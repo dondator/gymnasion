@@ -128,7 +128,11 @@ async function reconcile() {
   const locHas = Object.keys(loc).length > 0;
   if (locHas && (!srv || num(loc, "tot") > num(srv, "tot") || (num(loc, "tot") === num(srv, "tot") && num(loc, "best") > num(srv, "best")))) {
     const best = Math.max(0, Math.min(10000000, Math.floor(Math.max(num(loc, "best"), num(loc, "ybest")))));
-    await sb.from("game_progress").upsert({ user_id: me.id, game: GAME_ID, best_score: best, data: loc });
+    const up = await sb.from("game_progress").upsert({ user_id: me.id, game: GAME_ID, data: loc });
+    if (up.error) throw up.error;
+    // rekord z tohoto zařízení, který se ještě nedostal na server (třeba hra bez internetu)
+    if (best > Math.max(num(srv, "best"), num(srv, "ybest")))
+      await sb.rpc("submit_flight", { p_game: GAME_ID, p_score: best, p_pas: num(loc, "pas"), p_yr: num(loc, "yr") });
     sessionStorage.setItem("gy-sync-last", JSON.stringify(loc));
   } else if (srv) {
     Object.keys(loc).forEach((k) => localStorage.removeItem(pre + k));
