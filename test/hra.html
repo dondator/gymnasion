@@ -4080,6 +4080,7 @@ body.tight #wrap {
     const avg = perf.sum / perf.n,
       slow = perf.slow;
     perf.n = perf.sum = perf.slow = 0;
+    fxAuto(avg, slow);
     let nk = Kcap;
     // sekání = vysoký průměr nebo hodně dlouhých snímků; kvalita se sníží hned (do 1 s)
     if ((avg > 19.5 || slow >= 7) && K > KMIN + 0.01) {
@@ -4397,6 +4398,566 @@ body.tight #wrap {
       } catch (e) {}
     },
   };
+  // =====================================================================================================
+  // ---------- VÝKON A „MÉNĚ EFEKTŮ“ (samostatný blok; do kreslení se napojuje jen krátkými voláními)
+  // lowFx = méně efektů: bez sněhu, hvězdy a polární záře nehybné, méně částic a drobných kulis.
+  // Ruční volba setLowFx(true/false) se pamatuje (xm-santa-lowfx). Dokud hráč nic nezvolil, zapne se
+  // sám, když měřič plynulosti dlouhodobě hlásí sekání (xm-santa-lowfxa).
+  let lowFxUser = LS.get("xm-santa-lowfx", null),
+    lowFx = lowFxUser == null ? !!LS.get("xm-santa-lowfxa", 0) : !!lowFxUser;
+  const PF = { bad: 0, alt: 0, sky: null, skyKey: "", key: "", n: 0, gg: {} };
+  function setLowFx(v) {
+    lowFxUser = lowFx = !!v;
+    LS.set("xm-santa-lowfx", lowFx);
+    PF.bad = 0;
+    PF.skyKey = PF.key = "";
+  }
+  const isLowFx = () => lowFx;
+  // volá perfTick jednou za 45 snímků: avg = průměrná délka snímku v ms, slow = počet snímků nad 30 ms
+  function fxAuto(avg, slow) {
+    if (lowFx || lowFxUser != null) return;
+    if (avg > 21 || slow >= 7) {
+      if (++PF.bad >= 6) {
+        lowFx = true;
+        LS.set("xm-santa-lowfxa", 1);
+      }
+    } else if (PF.bad > 0) PF.bad--;
+  }
+  // méně efektů: z nově vzniklých částic zůstane každá druhá, najednou nejvýš 40 (náhodu hry to nemění)
+  function fxTrim() {
+    for (const p of parts) if (p._k == null) p._k = PF.alt ^= 1;
+    parts = parts.filter((p) => p._k);
+    if (parts.length > 40) parts.splice(0, parts.length - 40);
+  }
+  // hvězdy bez třpytu (jen pro méně efektů; kreslí se jednou do uložené oblohy)
+  function starsStill(c) {
+    c.fillStyle = "rgba(255,255,255," + (0.62 * Math.min(1, fx.star)).toFixed(3) + ")";
+    c.beginPath();
+    for (const s of stars) c.rect(s[0], s[1], s[2], s[2]);
+    c.fill();
+  }
+  // Obloha: přechod přes celé plátno je nejdražší věc snímku. Když se barvy nemění, vykreslí se jednou
+  // do pomocného plátna a pak se jen kopíruje. Během přeměny barev mezi úseky se kreslí postaru.
+  function skyFill() {
+    const m = g.getTransform(),
+      qv = (c) => (lowFx ? hx(c.map((v) => Math.min(255, Math.round(v / 4) * 4))) : hx(c)),
+      c0 = qv(skyC[0]),
+      c1 = qv(skyC[1]),
+      sa = lowFx && fx.star > 0.02 ? Math.round(Math.min(1, fx.star) * 8) : 0,
+      key = c0 + c1 + sa + "|" + cv.width + "|" + cv.height;
+    if (key === PF.key) PF.n++;
+    else {
+      PF.key = key;
+      PF.n = 0;
+    }
+    const flat = g.canvas === cv && !m.b && !m.c && Math.abs(m.a - K) < 1e-6 && Math.abs(m.d - K) < 1e-6;
+    if (!flat || (!lowFx && PF.n < 10)) {
+      const sky = g.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, hx(skyC[0]));
+      sky.addColorStop(1, hx(skyC[1]));
+      g.fillStyle = sky;
+      g.fillRect(0, 0, W, H);
+      if (sa) starsStill(g);
+      return;
+    }
+    if (PF.skyKey !== key) {
+      const c = PF.sky || (PF.sky = document.createElement("canvas"));
+      if (c.width !== cv.width || c.height !== cv.height) {
+        c.width = cv.width;
+        c.height = cv.height;
+      }
+      const x = c.getContext("2d", { alpha: false });
+      x.setTransform(K, 0, 0, K, 0, 0);
+      const sky = x.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, c0);
+      sky.addColorStop(1, c1);
+      x.fillStyle = sky;
+      x.fillRect(0, 0, W + 2, H + 2);
+      if (sa) starsStill(x);
+      PF.skyKey = key;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(PF.sky, Math.round(m.e), Math.round(m.f));
+    g.setTransform(m);
+  }
+  // Měsíc / slunce jako předkreslený obrázek. Při plné viditelnosti je k nerozeznání od kreslení po částech;
+  // když ho zakrývá mlha nebo bouřka (mA < 1), kreslí se postaru (vrací false), aby se nezměnil vzhled.
+  function moonSpr(L, mA) {
+    if (!lowFx && mA < 0.985) return false;
+    const big = L.big ? 1.6 : 1,
+      R2 = Math.ceil(60 * big) + 2;
+    g.globalAlpha = mA;
+    spr("moon" + (L.big ? 1 : 0) + (L.sun ? 1 : 0), 800, 90, R2 * 2, R2 * 2, R2, R2, () => {
+      g.fillStyle = L.sun ? "rgba(255,200,150,.14)" : "rgba(253,246,216,.12)";
+      g.beginPath();
+      g.arc(0, 0, 60 * big, 0, 7);
+      g.fill();
+      g.fillStyle = L.sun ? "#ffe8c2" : "#fdf6d8";
+      g.beginPath();
+      g.arc(0, 0, 38 * big, 0, 7);
+      g.fill();
+      if (L.big) {
+        g.fillStyle = "rgba(200,190,160,.35)";
+        g.beginPath();
+        g.arc(-15, -10, 12, 0, 7);
+        g.arc(18, 15, 8, 0, 7);
+        g.fill();
+      }
+    });
+    g.globalAlpha = 1;
+    return true;
+  }
+  // polární záře bez vlnění (jen pro méně efektů): jeden uložený obrázek místo tří velkých průhledných ploch
+  function aurStill() {
+    g.globalAlpha = Math.min(1, fx.aur);
+    spr("aurS", 0, 0, W, 270, 0, -40, () => {
+      for (let k = 0; k < 3; k++) {
+        g.fillStyle = ["rgba(52,211,153,.16)", "rgba(96,165,250,.16)", "rgba(167,139,250,.16)"][k];
+        g.beginPath();
+        g.moveTo(0, 260);
+        for (let x = 0; x <= W; x += 32) g.lineTo(x, 90 + k * 30 + Math.sin(x / 170 + k * 2) * 40);
+        for (let x = W; x >= 0; x -= 32) g.lineTo(x, 150 + k * 30 + Math.sin(x / 170 + k * 2) * 40 + 40);
+        g.fill();
+      }
+    });
+    g.globalAlpha = 1;
+  }
+  // přechod sněhu / ledu na zemi se vytvoří jednou (dřív každý snímek)
+  function groundGrad(ice) {
+    const k = (ice ? "i" : "s") + H;
+    let gg = PF.gg[k];
+    if (!gg) {
+      gg = PF.gg[k] = g.createLinearGradient(0, GROUND - 8, 0, H);
+      gg.addColorStop(0, ice ? "#f2fbff" : "#ffffff");
+      gg.addColorStop(0.3, ice ? "#cfeaf7" : "#e4ecf7");
+      gg.addColorStop(1, ice ? "#86bcd6" : "#aebfd9");
+    }
+    return gg;
+  }
+  // Sníh (při „méně efektů“ se nekreslí). Jedna cesta se všemi vločkami vyšla v měření nejlevněji.
+  function flakesDraw() {
+    if (lowFx) return;
+    g.fillStyle = fx.cl > 0.5 && fx.storm < 0.5 ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.8)";
+    g.beginPath();
+    for (const f of flakes) {
+      g.moveTo(f[0] + f[2], f[1]);
+      g.arc(f[0], f[1], f[2], 0, 7);
+    }
+    g.fill();
+  }
+  // Postava v letu z předkresleného obrázku (jen při „méně efektů“). Kreslení postavy po částech je
+  // nejdražší jednotlivá věc snímku (desítky malých tvarů). Plamen bliká ve 4 uložených fázích, nohy při
+  // běhu mají 5 poloh. Obrázek je ve dvojnásobném rozlišení, aby při naklonění zůstal ostrý.
+  const FIGC = new Map();
+  let figS = 0;
+  function figFast(c, L, o) {
+    if (c !== g || g.canvas !== cv) return figure(c, L, o);
+    const S = Math.min(4, K * 2);
+    if (figS !== S) {
+      FIGC.clear();
+      figS = S;
+    }
+    const sw = o.sw === 2 ? 2 : Math.round((o.sw || 0) / 3.5) * 3.5,
+      bl = Math.floor(flame * 2) % 2,
+      ph = o.flame ? Math.floor(flame * 16) % 4 : bl,
+      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "");
+    let sp = FIGC.get(key);
+    if (!sp) {
+      if (FIGC.size > 60) FIGC.clear();
+      const BW = 280,
+        BH = 260,
+        ox = 150,
+        oy = 130,
+        big = document.createElement("canvas");
+      big.width = Math.ceil(BW * S);
+      big.height = Math.ceil(BH * S);
+      const x = big.getContext("2d", { willReadFrequently: true }),
+        f0 = flame;
+      x.setTransform(S, 0, 0, S, ox * S, oy * S);
+      flame = o.flame ? [0.02, 0.1, 0.56, 0.64][ph] : bl * 0.5 + 0.01;
+      try {
+        figure(x, L, Object.assign({}, o, { sw }));
+      } finally {
+        flame = f0;
+      }
+      // oříznutí na pokreslenou část (hrubé vzorkování po 3 bodech, s okrajem)
+      const d = x.getImageData(0, 0, big.width, big.height).data;
+      let x0 = big.width,
+        y0 = big.height,
+        x1 = 0,
+        y1 = 0;
+      for (let yy = 0; yy < big.height; yy += 3)
+        for (let xx = 0; xx < big.width; xx += 3)
+          if (d[(yy * big.width + xx) * 4 + 3]) {
+            if (xx < x0) x0 = xx;
+            if (xx > x1) x1 = xx;
+            if (yy < y0) y0 = yy;
+            if (yy > y1) y1 = yy;
+          }
+      if (x1 < x0) return figure(c, L, o);
+      x0 = Math.max(0, x0 - 6);
+      y0 = Math.max(0, y0 - 6);
+      x1 = Math.min(big.width, x1 + 7);
+      y1 = Math.min(big.height, y1 + 7);
+      const cc = document.createElement("canvas");
+      cc.width = x1 - x0;
+      cc.height = y1 - y0;
+      cc.getContext("2d").drawImage(big, -x0, -y0);
+      sp = { c: cc, x: x0 / S - ox, y: y0 / S - oy, w: cc.width / S, h: cc.height / S };
+      FIGC.set(key, sp);
+    }
+    c.drawImage(sp.c, sp.x, sp.y, sp.w, sp.h);
+  }
+  // ---------- konec bloku VÝKON
+  // =====================================================================================================
+  // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu, žádné soubory)
+  // Použití odjinud:  SFX.play("jméno")  — gift (2. parametr = pořadí v řadě), row, del, pu (2. parametr
+  //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn.
+  // Nastavení: SFX.setSound(bool), SFX.setMusic(bool); stav SFX.sound(), SFX.musicOn(). Pamatuje se
+  //   v xm-santa-snd a xm-santa-mus, výchozí zapnuto. Hudba: SFX.music(url) (smyčka s plynulým náběhem;
+  //   bez adresy nedělá nic, SFX.music("") ji zastaví).
+  // Zvuk se odemkne až prvním dotykem nebo klávesou. Když prohlížeč Web Audio nemá, všechno tiše nedělá nic.
+  const SFX = (() => {
+    const AC = window.AudioContext || window.webkitAudioContext,
+      VOL = 1, // celková hlasitost efektů (jednotlivé zvuky mají špičku asi 0,1–0,3)
+      THR = 0.16, // tah rakety
+      MVOL = 0.3; // hudba
+    let ac = null,
+      out = null,
+      thrG = null,
+      thrOn = false,
+      gest = false,
+      snd = LS.get("xm-santa-snd", true) !== false,
+      mus = LS.get("xm-santa-mus", true) !== false,
+      gN = 0,
+      gAt = 0,
+      mEl = null,
+      mUrl = "",
+      mWant = false,
+      mVol = 0,
+      mTimer = 0;
+    const lastAt = {},
+      seen = { st: "", row: 0, near: 0, balls: 0, rec: false, arm: false };
+    // měkký šum (2 s, konec plynule navazuje na začátek, aby smyčka nelupala)
+    function noiseOf(c) {
+      if (c._nz) return c._nz;
+      const n = Math.floor(c.sampleRate * 2),
+        L = Math.floor(c.sampleRate * 0.1),
+        raw = new Float32Array(n + L),
+        b = c.createBuffer(1, n, c.sampleRate),
+        d = b.getChannelData(0);
+      let v = 0;
+      for (let i = 0; i < n + L; i++) {
+        v += (Math.random() * 2 - 1 - v) * 0.22;
+        raw[i] = v * 1.6;
+      }
+      for (let i = 0; i < n; i++) d[i] = i < L ? raw[i] * (i / L) + raw[n + i] * (1 - i / L) : raw[i];
+      return (c._nz = b);
+    }
+    // tón s měkkým náběhem a dozněním; o = { v hlasitost, w tvar vlny, to cílová výška, a náběh v s }
+    function tone(c, d, t, f, dur, o) {
+      o = o || {};
+      const os = c.createOscillator(),
+        gn = c.createGain();
+      os.type = o.w || "sine";
+      os.frequency.setValueAtTime(f, t);
+      if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.linearRampToValueAtTime(o.v == null ? 0.15 : o.v, t + (o.a || 0.008));
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      os.connect(gn);
+      gn.connect(d);
+      os.start(t);
+      os.stop(t + dur + 0.03);
+    }
+    // šum přes pásmovou propust, která se plynule přelaďuje z f0 na f1
+    function hiss(c, d, t, dur, f0, f1, v, q) {
+      const s = c.createBufferSource(),
+        bp = c.createBiquadFilter(),
+        gn = c.createGain();
+      s.buffer = noiseOf(c);
+      s.loop = true;
+      bp.type = "bandpass";
+      bp.Q.value = q || 0.9;
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.linearRampToValueAtTime(v, t + Math.min(0.03, dur * 0.3));
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(bp);
+      bp.connect(gn);
+      gn.connect(d);
+      s.start(t, Math.random() * 1.5);
+      s.stop(t + dur + 0.03);
+    }
+    const semi = (f, n) => f * Math.pow(2, n / 12),
+      SCALE = [0, 2, 4, 7, 9, 12, 14, 16];
+    // jednotlivé zvuky: (kontext, výstup, čas začátku, parametr)
+    const SND = {
+      // sebraný dárek: výška stoupá s pořadím v řadě (pentatonika od G4, strop H5)
+      gift(c, d, t, n) {
+        const f = semi(392, SCALE[Math.max(0, Math.min(SCALE.length - 1, n | 0))]);
+        tone(c, d, t, f, 0.15, { v: 0.13 });
+        tone(c, d, t, f * 2, 0.09, { v: 0.03 });
+      },
+      // celá řada
+      row(c, d, t) {
+        [784, 988, 1175].forEach((f, i) => tone(c, d, t + i * 0.06, f, 0.24, { v: 0.11 }));
+      },
+      // dárek do komína: měkké „žuch“ a zvonek
+      del(c, d, t) {
+        tone(c, d, t, 330, 0.17, { v: 0.17, to: 165 });
+        tone(c, d, t + 0.09, 659, 0.32, { v: 0.09 });
+      },
+      // bonus: každý druh zní jinak
+      pu(c, d, t, k) {
+        if (k === "mag") {
+          tone(c, d, t, 220, 0.3, { v: 0.12, to: 440, w: "triangle" });
+          tone(c, d, t + 0.1, 330, 0.3, { v: 0.1, to: 660, w: "triangle" });
+        } else if (k === "x2") {
+          tone(c, d, t, 587, 0.13, { v: 0.13 });
+          tone(c, d, t + 0.11, 880, 0.13, { v: 0.13 });
+          tone(c, d, t + 0.22, 587, 0.13, { v: 0.11 });
+          tone(c, d, t + 0.33, 880, 0.26, { v: 0.13 });
+        } else if (k === "sled") {
+          for (let i = 0; i < 5; i++) tone(c, d, t + i * 0.075, i % 2 ? 1319 : 1047, 0.1, { v: 0.1 });
+        } else if (k === "shield") {
+          tone(c, d, t, 196, 0.5, { v: 0.16, to: 392, a: 0.12 });
+          tone(c, d, t, 392, 0.5, { v: 0.05, to: 784, a: 0.12 });
+        } else {
+          tone(c, d, t, 523, 0.14, { v: 0.12 });
+          tone(c, d, t + 0.1, 784, 0.24, { v: 0.12 });
+        }
+      },
+      // těsný průlet: krátké zasvištění
+      near(c, d, t) {
+        hiss(c, d, t, 0.2, 500, 1700, 0.6);
+      },
+      // zásah do štítu
+      hit(c, d, t) {
+        tone(c, d, t, 420, 0.24, { v: 0.17, to: 180, w: "triangle" });
+        tone(c, d, t, 880, 0.12, { v: 0.05 });
+        hiss(c, d, t, 0.16, 900, 300, 0.3);
+      },
+      // náraz
+      crash(c, d, t) {
+        tone(c, d, t, 160, 0.48, { v: 0.3, to: 45 });
+        hiss(c, d, t, 0.36, 520, 120, 0.5, 0.7);
+      },
+      // druhá šance (oživení)
+      rev(c, d, t) {
+        [330, 440, 660].forEach((f, i) => tone(c, d, t + i * 0.09, f, 0.26, { v: 0.13 }));
+      },
+      // dokončený úsek
+      sec(c, d, t) {
+        tone(c, d, t, 587, 0.2, { v: 0.12 });
+        tone(c, d, t + 0.1, 784, 0.34, { v: 0.13 });
+      },
+      // dokončená kapitola: krátká fanfára a akord
+      chapter(c, d, t) {
+        [523, 659, 784, 1047].forEach((f, i) => tone(c, d, t + i * 0.11, f, 0.3, { v: 0.12 }));
+        [523, 659, 784].forEach((f) => tone(c, d, t + 0.46, f, 0.9, { v: 0.07, a: 0.03 }));
+      },
+      // nový rekord
+      record(c, d, t) {
+        [659, 784, 988, 1175, 1319].forEach((f, i) => tone(c, d, t + i * 0.07, f, 0.28, { v: 0.1 }));
+      },
+      // klepnutí na tlačítko
+      click(c, d, t) {
+        tone(c, d, t, 520, 0.055, { v: 0.09, to: 410, a: 0.004 });
+      },
+      // nákup
+      buy(c, d, t) {
+        tone(c, d, t, 880, 0.09, { v: 0.11 });
+        tone(c, d, t + 0.08, 1175, 0.32, { v: 0.12 });
+      },
+      // varování před hrozbou
+      warn(c, d, t) {
+        tone(c, d, t, 330, 0.13, { v: 0.13, w: "triangle" });
+        tone(c, d, t + 0.17, 330, 0.13, { v: 0.13, w: "triangle" });
+      },
+    };
+    // první dotyk / klávesa: založí a odemkne AudioContext
+    function unlock() {
+      gest = true;
+      try {
+        if (!ac && AC) {
+          ac = new AC();
+          out = ac.createGain();
+          out.gain.value = VOL;
+          // strop výšek a pojistka proti přebuzení při souběhu více zvuků
+          const lp = ac.createBiquadFilter(),
+            cmp = ac.createDynamicsCompressor();
+          lp.type = "lowpass";
+          lp.frequency.value = 5000;
+          cmp.threshold.value = -10;
+          cmp.knee.value = 6;
+          cmp.ratio.value = 4;
+          out.connect(lp);
+          lp.connect(cmp);
+          cmp.connect(ac.destination);
+          // tah rakety: stále běžící tichý šum, mění se jen jeho hlasitost (plynule)
+          const s = ac.createBufferSource(),
+            f = ac.createBiquadFilter();
+          thrG = ac.createGain();
+          thrG.gain.value = 0;
+          s.buffer = noiseOf(ac);
+          s.loop = true;
+          f.type = "lowpass";
+          f.frequency.value = 900;
+          f.Q.value = 0.4;
+          s.connect(f);
+          f.connect(thrG);
+          thrG.connect(out);
+          s.start();
+        }
+        if (ac && ac.state !== "running" && !document.hidden) {
+          const p = ac.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (e) {}
+      musicSync();
+    }
+    function play(name, arg) {
+      try {
+        if (!snd || !ac || ac.state !== "running" || document.hidden || !SND[name]) return;
+        const now = performance.now();
+        if (now - (lastAt[name] || 0) < 40) return;
+        lastAt[name] = now;
+        SND[name](ac, out, ac.currentTime + 0.005, arg);
+      } catch (e) {}
+    }
+    // napojení na juice(k, x, yy, c)
+    function juice(k, c) {
+      if (k === "gift") {
+        const now = performance.now();
+        gN = now - gAt < 700 ? gN + 1 : 0;
+        gAt = now;
+        play("gift", gN);
+      } else if (k === "miss") gAt = 0;
+      else if (k === "pu") play("pu", c);
+      else if (k === "del" || k === "hit" || k === "rev") play(k);
+    }
+    function thrust(on) {
+      if (!thrG || on === thrOn) return;
+      thrOn = on;
+      thrG.gain.setTargetAtTime(on ? THR : 0, ac.currentTime, on ? 0.07 : 0.1);
+    }
+    // jednou za snímek (volá loop): tah rakety, hudba a události, které hra nehlásí přes juice
+    function frame() {
+      try {
+        const fly = st === "play" && !paused;
+        if (fly) {
+          if (N.row > seen.row) play("row");
+          if (N.near > seen.near) play("near");
+          if (balls.length > seen.balls) play("warn");
+          const rb = yMode ? ybest : best,
+            rec = rb > 0 && score() > rb;
+          if (rec && !seen.rec && seen.arm) play("record");
+          if (!rec) seen.arm = true;
+          seen.rec = rec;
+        } else if (st !== "play") seen.arm = seen.rec = false;
+        seen.row = N.row;
+        seen.near = N.near;
+        seen.balls = balls.length;
+        if (st !== seen.st) {
+          if (seen.st === "play" && (st === "pdone" || st === "home")) play("chapter");
+          seen.st = st;
+        }
+        thrust(snd && fly && hold && sledT <= 0 && !document.hidden);
+        if (mUrl) musicSync();
+      } catch (e) {}
+    }
+    // hudba: obyčejný přehrávač ve smyčce, hlasitost nabíhá a doznívá plynule
+    function musicSync() {
+      try {
+        const want = !!(mUrl && mus && gest && !document.hidden && !(st === "play" && paused));
+        if (want === mWant && (mEl || !want)) return;
+        mWant = want;
+        if (want && !mEl) {
+          mEl = new Audio(mUrl);
+          mEl.loop = true;
+          mEl.preload = "auto";
+          mEl.volume = 0;
+          mVol = 0;
+        }
+        if (!mEl) return;
+        if (want && mEl.paused) {
+          const p = mEl.play();
+          if (p && p.catch) p.catch(() => {});
+        }
+        if (!mTimer) mTimer = setInterval(mFade, 50);
+      } catch (e) {}
+    }
+    function mFade() {
+      try {
+        const tgt = mWant ? MVOL : 0;
+        mVol += Math.max(-0.03, Math.min(0.01, tgt - mVol)); // náběh asi 1,5 s, doznění 0,5 s
+        if (mEl) {
+          mEl.volume = Math.max(0, Math.min(1, mVol));
+          if (!mWant && mVol <= 0.001) mEl.pause();
+        }
+        if (!mEl || Math.abs(mVol - tgt) < 0.001) {
+          clearInterval(mTimer);
+          mTimer = 0;
+        }
+      } catch (e) {}
+    }
+    function music(url) {
+      url = url || "";
+      if (url !== mUrl && mEl) {
+        try {
+          mEl.pause();
+        } catch (e) {}
+        mEl = null;
+        mWant = false;
+      }
+      mUrl = url;
+      musicSync();
+    }
+    function setSound(v) {
+      snd = !!v;
+      LS.set("xm-santa-snd", snd);
+      if (!snd) thrust(false);
+    }
+    function setMusic(v) {
+      mus = !!v;
+      LS.set("xm-santa-mus", mus);
+      musicSync();
+    }
+    try {
+      for (const ev of ["pointerdown", "pointerup", "touchend", "keydown", "click"])
+        window.addEventListener(ev, unlock, { capture: true, passive: true });
+      // skrytá stránka: všechno ztichne hned (kontext se uspí), po návratu se probudí
+      document.addEventListener("visibilitychange", () => {
+        try {
+          if (document.hidden) {
+            thrust(false);
+            if (mEl) {
+              mEl.pause();
+              mEl.volume = mVol = 0;
+              mWant = false;
+            }
+            if (ac && ac.state === "running") ac.suspend();
+          } else if (gest) unlock();
+        } catch (e) {}
+      });
+      // klepnutí na tlačítka: jeden posluchač na dokumentu; když klepnutí ubralo dárky z pytle, zní nákup
+      document.addEventListener(
+        "click",
+        (e) => {
+          const b = e.target && e.target.closest && e.target.closest("button,a,[role=button]");
+          if (!b) return;
+          const b0 = bank;
+          setTimeout(() => play(bank < b0 ? "buy" : "click"), 0);
+        },
+        true,
+      );
+    } catch (e) {}
+    return { play, juice, frame, music, setSound, setMusic, sound: () => snd, musicOn: () => mus, unlock, _snd: SND };
+  })();
+  if (location.protocol === "file:") window.__fx = { SFX, setLowFx, isLowFx, PF };
+  // ---------- konec bloku ZVUK
   let best = +LS.get("xm-santa-best", 0) || 0,
     bank = +LS.get("xm-santa-bank", 0) || 0,
     tot = +LS.get("xm-santa-tot", -1);
@@ -5202,6 +5763,7 @@ body.tight #wrap {
   }
   // hranice úseku za letu: odemkne další, skóre se doplní na pevnou hranici, pár vteřin klidu
   function secCross(k) {
+    SFX.play("sec");
     secUnlock(k);
     scN = k;
     secP0 = pts;
@@ -5886,6 +6448,7 @@ body.tight #wrap {
     if (!yMode && !tJump) hhSet(zi, hh[0] === zi ? hh[1] + 1 : 1);
     st = "dead";
     deadT = 0;
+    SFX.play("crash");
     boom(PX, y, "#fbbf24", "#fff", 16);
     {
       let nx = PX - npx,
@@ -6037,6 +6600,7 @@ body.tight #wrap {
       p.l -= dt;
     }
     parts = parts.filter((p) => p.l > 0);
+    if (lowFx) fxTrim();
     for (const p of pops) {
       p.y -= 40 * dt;
       p.l -= dt;
@@ -11931,7 +12495,7 @@ body.tight #wrap {
       g.ellipse(20, 4, 95, 50, 0, 0, 7);
       g.fill();
     }
-    figure(g, loadout(), {
+    (lowFx && (st === "play" || st === "dead") ? figFast : figure)(g, loadout(), {
       sw:
         (y >= GROUND - 19 && st === "play") || (st === "home" && !HF && homeT > 1.2) || (st === "pdone" && PD.walk)
           ? Math.sin(flame * 22) * 7
@@ -12404,6 +12968,7 @@ body.tight #wrap {
   const SCX = 40,
     SCY = 32;
   function juice(k, x, yy, c) {
+    SFX.juice(k, c);
     if (k === "hit") {
       FX.sh = Math.max(FX.sh, 6);
       FX.fl = 0.22;
@@ -15025,7 +15590,7 @@ body.tight #wrap {
     const P2 = Math.round(Math.PI * 2 * per),
       w = P2 + W,
       top = base - amp * 1.6 - (jag ? amp : 0);
-    spr("r" + key + col + jag, -(((off % P2) + P2) % P2), top, w, H - top, 0, 0, () => {
+    spr("r" + key + col + jag, -(((off % P2) + P2) % P2), top, w, Math.min(H, GROUND + 12) - top, 0, 0, () => {
       const gr = g.createLinearGradient(0, 0, 0, H - top);
       gr.addColorStop(0, lerpC(col, "#dbe6f5", jag ? 0.45 : 0.28));
       gr.addColorStop(0.5, col);
@@ -15068,11 +15633,7 @@ body.tight #wrap {
       c1 = qc(skyC[1]),
       bgx = dist * 0.35;
     // obloha
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, hx(skyC[0]));
-    sky.addColorStop(1, hx(skyC[1]));
-    g.fillStyle = sky;
-    g.fillRect(0, 0, W, H);
+    skyFill();
     if (fx.storm > 0.02) {
       const fl = Math.max(0, Math.sin(flame * 1.7) * Math.sin(flame * 5.3) - 0.82) * 5;
       if (fl > 0) {
@@ -15087,7 +15648,7 @@ body.tight #wrap {
         g.stroke();
       }
     }
-    if (fx.star > 0.02) {
+    if (fx.star > 0.02 && !lowFx) {
       g.fillStyle = "#fff";
       const a0 = Math.min(1, fx.star);
       for (const s of stars) {
@@ -15100,7 +15661,8 @@ body.tight #wrap {
       }
       g.globalAlpha = 1;
     }
-    if (fx.aur > 0.02) {
+    if (fx.aur > 0.02 && lowFx) aurStill();
+    else if (fx.aur > 0.02) {
       for (let k = 0; k < 3; k++) {
         g.fillStyle = ["rgba(52,211,153,", "rgba(96,165,250,", "rgba(167,139,250,"][k] + 0.16 * fx.aur + ")";
         g.beginPath();
@@ -15112,7 +15674,7 @@ body.tight #wrap {
     }
     // měsíc / slunce
     const mA = 1 - 0.65 * fx.fog - fx.storm * 0.9;
-    if (mA > 0.05) {
+    if (mA > 0.05 && !moonSpr(L, mA)) {
       g.globalAlpha = mA;
       const big = L.big ? 1.6 : 1,
         mc = L.sun ? "#ffe8c2" : "#fdf6d8";
@@ -15144,7 +15706,7 @@ body.tight #wrap {
         g.fillRect(x, 430 - bh, bw, bh + 20);
       }
       g.fillStyle = "rgba(253,230,138,.5)";
-      for (let i = 0; i < 60; i++) {
+      for (let i = lowFx ? 60 : 0; i < 60; i++) {
         const x = ((((i * 29 - dist * 0.05) % 1460) + 1460) % 1460) - 80;
         g.fillRect(x, 300 + ((i * 37) % 120), 3, 4);
       }
@@ -15164,7 +15726,7 @@ body.tight #wrap {
       g.globalAlpha = 1;
     }
     // oblačné valy
-    if (fx.cl > 0.02) {
+    if (fx.cl > 0.02 && !lowFx) {
       g.globalAlpha = fx.cl;
       const cc = fx.storm > 0.5 ? "rgba(70,76,104,.75)" : "rgba(160,170,220,.5)";
       g.fillStyle = cc;
@@ -15207,10 +15769,7 @@ body.tight #wrap {
       }
     } else {
       const ice = gt === "ice",
-        gg = g.createLinearGradient(0, GROUND - 8, 0, H);
-      gg.addColorStop(0, ice ? "#f2fbff" : "#ffffff");
-      gg.addColorStop(0.3, ice ? "#cfeaf7" : "#e4ecf7");
-      gg.addColorStop(1, ice ? "#86bcd6" : "#aebfd9");
+        gg = groundGrad(ice);
       g.fillStyle = gg;
       g.beginPath();
       g.moveTo(0, H);
@@ -15218,7 +15777,7 @@ body.tight #wrap {
       g.lineTo(W, H);
       g.fill();
       g.fillStyle = ice ? "rgba(40,110,150,.25)" : "rgba(120,145,185,.28)";
-      for (let i = 0; i < 10; i++) {
+      for (let i = lowFx ? 10 : 0; i < 10; i++) {
         const x = ((((i * 131 - dist) % 1310) + 1310) % 1310) - 80;
         if (ice) g.fillRect(x, GROUND + 22 + (i % 3) * 11, 60 + (i % 4) * 12, 2);
         else {
@@ -15228,7 +15787,7 @@ body.tight #wrap {
         }
       }
       g.fillStyle = "#fff";
-      for (let i = 0; i < 26; i++) {
+      for (let i = lowFx ? 26 : 0; i < 26; i++) {
         const x = ((((i * 53 - dist) % 1378) + 1378) % 1378) - 20;
         g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(flame * 2.2 + i * 1.7));
         g.fillRect(x, GROUND + 10 + ((i * 17) % 44), 2, 2);
@@ -15801,9 +16360,6 @@ body.tight #wrap {
   // ===== konec SVĚT =====
   function draw() {
     camOn();
-    const c0 = hx(skyC[0]),
-      c1 = hx(skyC[1]),
-      bgx = dist * 0.35;
     drawWorldBack();
     krPeek();
     if (st === "home" || st === "ynew") home();
@@ -15886,19 +16442,13 @@ body.tight #wrap {
     k5Draw();
     gadDraw(1);
     featDraw();
-    g.fillStyle = fx.cl > 0.5 && fx.storm < 0.5 ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.8)";
-    g.beginPath();
-    for (const f of flakes) {
-      g.moveTo(f[0] + f[2], f[1]);
-      g.arc(f[0], f[1], f[2], 0, 7);
-    }
-    g.fill();
+    flakesDraw();
     if (fx.fog > 0.02) {
       g.fillStyle = "rgba(203,213,225," + 0.22 * fx.fog + ")";
       g.fillRect(0, 0, W, H);
       g.strokeStyle = "rgba(255,255,255," + 0.25 * fx.fog + ")";
       g.lineWidth = 2;
-      for (let i = 0; i < 10; i++) {
+      for (let i = lowFx ? 10 : 0; i < 10; i++) {
         const x = ((((i * 137 - flame * 900) % 1100) + 1100) % 1100) - 60,
           yy = (i * 83) % H;
         g.beginPath();
@@ -16293,6 +16843,7 @@ body.tight #wrap {
     perfTick(raw);
     if (FPSD) fpsTick(raw);
     step(dt);
+    SFX.frame();
     draw();
     storyPost();
     requestAnimationFrame(loop);
