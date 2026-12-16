@@ -64,6 +64,9 @@ button{font:inherit;cursor:pointer}
 .gyy i{position:absolute;right:-4px;bottom:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#0b1326;color:#fde68a;border:1px solid #fbbf24;font:900 10px/13px Arial,sans-serif;font-style:normal;text-align:center}
 .gylg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding-top:10px;margin-top:8px;border-top:1px solid rgba(148,163,184,.15);font-size:12px;color:var(--dim);font-weight:600}
 .gylg span{display:inline-flex;align-items:center;gap:5px}
+.pw{position:relative}.pw input{padding-right:52px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:none;border:0;color:#93c5fd;display:flex;align-items:center;justify-content:center}
+.eye svg{width:24px;height:24px}.eye.on .sl{display:none}.eye.on{color:#fbbf24}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -78,10 +81,10 @@ button{font:inherit;cursor:pointer}
     <label for="nick">Přezdívka</label>
     <input id="nick" maxlength="16" autocapitalize="words" spellcheck="false">
     <label for="pin">Heslo</label>
-    <input id="pin" maxlength="30" type="password">
+    <div class="pw"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
     <div id="again" hidden>
       <label for="pin2">Nový hráč. Zopakuj heslo (aspoň 6 znaků)</label>
-      <input id="pin2" maxlength="30" type="password">
+      <div class="pw"><input id="pin2" maxlength="30" type="password"><button type="button" class="eye" data-for="pin2" aria-label="Ukázat heslo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
     </div>
     <button class="play2" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span id="goT">Hrát</span></button>
     <div class="msg" id="msg"></div>
@@ -245,6 +248,12 @@ $("f").addEventListener("submit", async (ev) => {
   if (pending) { pending = null; $("again").hidden = true; $("goT").textContent = "Hrát"; $("msg").textContent = ""; }
 }));
 
+document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () => {
+  const i = $(b.dataset.for), show = i.type === "password";
+  i.type = show ? "text" : "password";
+  b.classList.toggle("on", show);
+  i.focus();
+}));
 $("play").addEventListener("click", async () => {
   $("play").disabled = true; $("msg2").textContent = "";
   try {
