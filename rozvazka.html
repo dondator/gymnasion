@@ -3869,6 +3869,8 @@ canvas {
 .urow.lkd { opacity: 0.55; }
 .urow.lkd .ubuy { background: #334155; color: #cbd5e1; }
 
+/* WEB: Santa vlevo dole se vždy vejde celý (menší a s odstupem od okraje) */
+.gyweb .scr .hb{bottom:18px!important;width:min(calc(19% - 10px),190px)!important}
 /* WEB: kapitoly v menu jako malé obdélníčky */
 .gyweb .pcs.y5{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;margin-top:2px}
 .gyweb .pc{aspect-ratio:auto;height:32px;width:auto;flex:0 0 auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 10px 0 6px;border-radius:10px;border-width:1.5px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -7045,6 +7047,8 @@ canvas {
   }
   const BKH =
     '<a class="bkh" href="index.html" aria-label="Zpět do Gymnasionu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>';
+  // náhled grafiky pro ladění (jen s ?art=1 v adrese; nic nemění)
+  if (/[?&]art=1/.test(location.search)) window.__gyArt = { figure: (c, L, o) => figure(c, L, o || {}), SHOP, mkTrail };
   // ---------- WEB (GitHub): žebříček v Supabase. Mimo web (GU.web) se nic z toho nepoužije.
   const GYW = (() => {
     if (!GU.web) return null;
