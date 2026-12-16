@@ -55,8 +55,9 @@ let me = null;
     $("who").textContent = me.name;
     $("play").hidden = false;
   } catch (e) {
-    $("info").textContent = "Nejdřív se přihlas v ostré hře, pak se sem vrať.";
-    $("login").hidden = false;
+    me = { id: "host", name: "Host" };
+    $("info").textContent = "Hraješ jako host. Postup se ukládá jen do tohoto zařízení a do žebříčku se nic neposílá.";
+    $("play").hidden = false;
   }
 })();
 $("play").addEventListener("click", () => {
