@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noční rozvážka – zkušební verze</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1326">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rozvážka">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;min-height:100%;background:#0b1326;color:#f1f3f7;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;min-height:100dvh}
+.card{width:min(420px,100%);background:#16203a;border:1px solid #24304a;border-radius:18px;padding:22px;text-align:center}
+img{width:96px;height:96px;border-radius:22px}
+h1{font-size:22px;margin:12px 0 2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#1a1400;background:#fbbf24;border-radius:999px;padding:3px 10px}
+p{color:#a3a9b6;font-size:14px;line-height:1.45;margin:12px 0}
+button,a.b{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
+#play{background:#fbbf24;color:#1a1400}
+#inst,a.b{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:15px}
+#ios{display:none;text-align:left;background:#0f172a;border-radius:12px;padding:10px 14px;font-size:14px;color:#cbd5e1}
+#who{color:#fde68a;font-weight:700}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="../js/sb.js"></script>
+</head>
+<body>
+<div class="card">
+  <img src="icon-192.png" alt="">
+  <h1>Noční rozvážka</h1>
+  <span class="tag">ZKUŠEBNÍ VERZE</span>
+  <p id="info">Načítám…</p>
+  <button id="play" hidden>Hrát</button>
+  <button id="inst" hidden>Nainstalovat jako aplikaci</button>
+  <div id="ios"><b>iPhone:</b> dole klepni na Sdílet a vyber „Přidat na plochu“. Hra se pak spouští přes celou obrazovku.</div>
+  <a class="b" id="login" href="../" hidden>Přihlásit se v ostré hře</a>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+let me = null;
+(async () => {
+  try {
+    const { data } = await sb.auth.getSession();
+    const u = data && data.session && data.session.user;
+    if (!u) throw 0;
+    const r = await sb.from("profiles").select("display_name").eq("id", u.id).maybeSingle();
+    me = { id: u.id, name: (r.data && r.data.display_name) || "Hráč" };
+    $("info").innerHTML = 'Přihlášen: <span id="who"></span><br>Postup se tady ukládá zvlášť jen do tohoto zařízení a do žebříčku se nic neposílá.';
+    $("who").textContent = me.name;
+    $("play").hidden = false;
+  } catch (e) {
+    $("info").textContent = "Nejdřív se přihlas v ostré hře, pak se sem vrať.";
+    $("login").hidden = false;
+  }
+})();
+$("play").addEventListener("click", () => {
+  // oddělený postup: jiný klíč uživatele i jiná předpona uložených dat než v ostré hře
+  sessionStorage.setItem("gy-user-test", JSON.stringify({ sid: "T-" + me.id, name: me.name, cls: "Web", teach: false, web: true, test: true, t: new Date().toISOString() }));
+  location.href = "hra.html";
+});
+let dp = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; $("inst").hidden = false; });
+$("inst").addEventListener("click", async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $("inst").hidden = true; });
+const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $("ios").style.display = "block";
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
