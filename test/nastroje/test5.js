@@ -13,7 +13,7 @@ const OUT = process.env.OUT || require('os').tmpdir();
     const FAR = { nextObs: 1e9, nextBall: 1e9, nextPU: 1e9 };
     const G = () => T.g(), K = () => T.k5(), K5 = T.k5().K5;
     // nový let bez náhodných překážek
-    const fresh = (o) => { window.__god = false; T.set('hh', [0, 0]); T.set('upl', (o && o.upl) || {}); if (o && o.hh) T.set('hh', o.hh); T.sec(0); T.start(); T.k5set(Object.assign({ obs: [], prs: [], rows: {} }, FAR)); T.hold(false); };
+    const fresh = (o) => { window.__god = false; T.set('hh', [0, 0]); T.set('upl', (o && o.upl) || {}); T.set('norev', 1); T.set('one', (o && o.one) || {}); if (o && o.hh) T.set('hh', o.hh); T.sec(0); T.start(); T.k5set(Object.assign({ obs: [], prs: [], rows: {} }, FAR)); T.hold(false); };
     const ch = (dx, h) => ({ k: 'ch', x: G().PX + dx, y: G().GROUND - h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 });
     const ic = (dx, h) => ({ k: 'ic', x: G().PX + dx, y: G().CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 });
     const topOf = (o) => o.y - o.len / 2, syOf = (o) => topOf(o) - K5.ST;
@@ -118,8 +118,8 @@ const OUT = process.env.OUT || require('os').tmpdir();
       T.k5set({ obs: [] }); fly(250, 22); ok('8h trvalý štít pak čas neubírá', G().shield === 1, G().shield);
       const o2 = ic(200, 200); T.k5set({ obs: [o2] }); fly(o2.y, 1.2, () => G().shield < 1); T.k5set({ obs: [] });
       ok('8i trvalý štít vydrží právě jeden náraz', G().st === 'play' && !G().shield, { st: G().st, sh: G().shield }); }
-    fresh({ upl: { sh0: 1 } });
-    fly(250, 25); ok('8j štít ze startu (vylepšení sh0) vydrží i po 25 s', G().shield === 1 && K().shPerm === 1, G().shield);
+    fresh({ one: { sh: 1 } }); // krok 4: štít ze startu už není vylepšení sh0, ale věc na jeden let
+    fly(250, 25); ok('8j štít ze startu (věc na jeden let) vydrží i po 25 s', G().shield === 1 && K().shPerm === 1, G().shield);
     fresh(); fly(250, 0.1); T.give('shield'); fly(250, 5); T.give('shield'); fly(250, 0.1);
     ok('8k druhý sebraný štít jen obnoví čas (nepřibude)', G().shield === 1 && K().k5.shT > 19.5, { sh: G().shield, shT: K().k5.shT });
 
