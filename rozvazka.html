@@ -3869,6 +3869,8 @@ canvas {
 .urow.lkd { opacity: 0.55; }
 .urow.lkd .ubuy { background: #334155; color: #cbd5e1; }
 /* ---------- WEB: žebříček */
+.gyps{cursor:pointer;font:inherit;color:#fff;gap:6px}
+.gyps small{font:800 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
 .gyr{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:7px 12px;border-radius:14px;background:rgba(147,197,253,.08);border:1px solid rgba(147,197,253,.22);font:inherit;color:var(--ink);min-height:40px}
 .gyw0{display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:700;font-size:14px}
 .gyw0 .trp,.gyrk .trp{width:18px;height:18px}
@@ -7046,11 +7048,12 @@ canvas {
       last.then((d) => {
         if (!el.isConnected) return;
         if (!d) { el.innerHTML = '<span class="gyw0">' + TRP + "Žebříček</span>"; return; }
+        setPos(d.rank);
         const nxt = d.next_name ? "Na hráče <b>" + esc(d.next_name) + "</b> chybí " + cs(d.next_gap) + "&nbsp;b." : "Jsi na špici";
         const up = d.new_best && (d.rank_old == null || d.rank < d.rank_old);
         if (up && !quiet) {
           // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
-          const H = innerHeight < 650 ? 27 : 34, ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
+          const H = 30, ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
           const row = (cls, pos, nm, sc, p, y) =>
             '<div class="gylr ' + cls + '"><span class="gyp">' + pos + '</span>' + badge(p, y, H - 10) +
             '<span class="gylnm">' + esc(nm) + '</span><span class="gysc">' + cs(sc) + "</span></div>";
@@ -7064,6 +7067,7 @@ canvas {
             '<div class="gylad" style="--h:' + (H - 4) + 'px;height:' + (m + (ab ? 2 : 1)) * H + 'px"></div>';
           const lad = el.querySelector(".gylad");
           lad.innerHTML = h;
+          fit();
           const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
           rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
           setTimeout(() => {
@@ -7091,6 +7095,7 @@ canvas {
             '<span class="gyrk">' + TRP + "<b>" + d.rank + ".</b><small>z " + d.total + "</small></span>" +
             '<span class="gysub">' + nxt + "</span>" +
             (d.day_rank ? '<span class="gyday">dnes ' + d.day_rank + ".</span>" : "");
+          fit();
         }
       });
     }
@@ -7141,7 +7146,45 @@ canvas {
       if (e.code === "Escape") closeBoard();
       e.stopPropagation();
     }, true);
-    return { flight, endPanel, openBoard, closeBoard };
+    // pořadí vlevo nahoře (místo úrovně); klik otevře žebříček
+    let myPos = null;
+    const posH = () => '<button class="rec2 gyps" id="gyPs"><small>pořadí</small><b>' + (myPos ? myPos + "." : "–") + "</b></button>";
+    function setPos(n) {
+      myPos = n || myPos;
+      const b = document.querySelector("#gyPs b");
+      if (b && myPos) b.textContent = myPos + ".";
+    }
+    function fillPos(el, afterFlight) {
+      el.addEventListener("click", (e) => { e.stopPropagation(); openBoard(); });
+      if (afterFlight && last) return last.then((d) => d && setPos(d.rank));
+      if (!ok()) return;
+      sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 1 }).then((r) => {
+        const me = !r.error && (r.data || []).find((x) => x.is_me);
+        if (me) setPos(me.pos);
+      });
+    }
+    // karta a tlačítko uprostřed se vždy vejdou na obrazovku: když přetékají, zmenší se
+    function fit() {
+      const m = ov.querySelector(".scr .mid");
+      if (!m) return;
+      const ch = [...m.children];
+      ch.forEach((c) => (c.style.zoom = ""));
+      const mr = m.getBoundingClientRect();
+      if (!ch.length || !mr.height) return;
+      let top = Infinity, bot = -Infinity;
+      ch.forEach((c) => {
+        const b = c.getBoundingClientRect(), cs = getComputedStyle(c);
+        top = Math.min(top, b.top - (parseFloat(cs.marginTop) || 0));
+        bot = Math.max(bot, b.bottom + (parseFloat(cs.marginBottom) || 0) + (parseFloat(cs.paddingBottom) ? 0 : 0));
+      });
+      const room = mr.height - 16, need = bot - top + 8;
+      if (need > room) {
+        const z = Math.max(0.5, room / need);
+        ch.forEach((c) => (c.style.zoom = z));
+      }
+    }
+    addEventListener("resize", () => requestAnimationFrame(fit));
+    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos };
   })();
   const SVBH = () =>
     GU.web ? '<button class="svb" id="gyLbB">' + TRP + "Žebříček</button>" : '<button class="svb" id="svB"><svg viewBox="0 0 24 24">' + SVI.save + "</svg>Uložit</button>";
@@ -7164,8 +7207,7 @@ canvas {
       BKH +
       '<div class="scr sm0">' +
       '<div class="tl2">' +
-      rankH(R, R.pr) +
-      (best > 0 ? recH() : "") +
+      (GYW ? recH(false, Math.max(best, ybest)) + GYW.posH() : rankH(R, R.pr) + (best > 0 ? recH() : "")) +
       "</div>" +
       SVBH() +
       '<div class="mid"><div class="logo2"><small>Santova</small>Noční rozvážka</div>' +
@@ -7451,7 +7493,7 @@ canvas {
       BKH +
       '<div class="scr se0">' +
       '<div class="tl2">' +
-      rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "") +
+      (GYW ? recH(isBest, Math.max(best, ybest)) + GYW.posH() : rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "")) +
       "</div>" +
       SVBH() +
       '<div class="mid"><div class="card2">' +
@@ -7464,8 +7506,7 @@ canvas {
       "</div>" +
       rib +
       '<div class="big2" id="cnt">0</div>' +
-      recH(isBest, yMode ? ybest : best) +
-      (GYW ? '<button class="gyr" id="gyR"></button>' : "") +
+      (GYW ? '<button class="gyr" id="gyR"></button>' : recH(isBest, yMode ? ybest : best)) +
       mapH +
       '<div class="sts2">' +
       stat("gift", gifts, S.gift, "Sebrané dárky", "tGift", "dárky") +
@@ -8324,6 +8365,9 @@ canvas {
         });
       const r = document.getElementById("gyR");
       if (r && GYW && screen === "end") GYW.endPanel(r, endQuiet);
+      const ps = document.getElementById("gyPs");
+      if (ps && GYW) GYW.fillPos(ps, screen === "end" && !endQuiet);
+      if (GYW) requestAnimationFrame(GYW.fit);
     }
     {
       const b = document.getElementById("svB");
