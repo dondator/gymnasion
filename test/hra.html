@@ -5627,6 +5627,9 @@ body.tight #wrap {
   // „Další rok“ používá původní (rychlé) hodnoty, příběh nové pomalejší.
   const DFY = JSON.parse(JSON.stringify(DF));
   DF.v[0] = [300, 460];
+  DF.v[1] = [440, 560];
+  DF.v[2] = [540, 640];
+  DF.v[3] = [620, 720];
   // Zasněžený les po úsecích [začátek, konec úseku]:
   // 1 = jen sloupy od země a od stropu s dvojnásobnými rozestupy, 2 = volné trámy a brány, 3 = první koule.
   const F1 = {
@@ -5656,15 +5659,87 @@ body.tight #wrap {
       [0, 0],
     ],
   };
+  // Krok 6: stejná tabulka po úsecích pro kapitoly 2–4 (FS[pasáž][klíč][úsek] = [začátek, konec úseku]).
+  // První úsek kapitoly = všechno předchozí v běžné hustotě + nová mechanika samostatně (solo) a pomalu,
+  // druhý ji rozvine, třetí kombinuje. Laděno botem (úroveň good): podíl doletů viz test/nastroje/README.md.
+  // Klíče navíc k F1: spv = rychlost točení (násobek), bl = průměrná doba mezi koulemi/holuby v s,
+  // lc = podíl světelných řetězů mezi překážkami, lc2 = podíl „závěsů“ (dva řetězy nad sebou, svítí jeden),
+  // lcW = varování řetězu v s, lcL = největší délka řetězu (px), gh = výška mezery pevné brány (px), mg = podíl pohyblivých bran, mgA = rozkmit mezery (px), mgW = rychlost kmitu (rad/s),
+  // mgH = výška mezery (px), lw = pauza mezi vlnami blesků v s (0 = žádné), ltN = nejvíc blesků ve vlně (nejmíň o 1 méně,
+  // aspoň 2), ltW = varování blesku v s, lt2 = podíl dvojitých blesků.
+  const FS = [
+    F1,
+    {
+      // 2. Velkoměsto: 2.1 řetězy samostatně, 2.2 řetězy + holubi + houpání, 2.3 kombinace
+      gT: [[2.15, 2.05], [1.95, 1.85], [1.78, 1.64]],
+      mL: [[190, 205], [195, 210], [200, 220]],
+      gate: [[0.2, 0.24], [0.2, 0.24], [0.22, 0.28]],
+      gh: [[230, 228], [226, 224], [222, 218]],
+      sp: [[0, 0], [0, 0], [0, 0]],
+      bb: [[0, 0], [0.5, 0.55], [0.3, 0.35]],
+      bl: [[11, 10], [7.5, 7], [6.5, 6]],
+      lc: [[0.36, 0.38], [0.22, 0.24], [0.22, 0.26]],
+      lc2: [[0, 0], [0.3, 0.4], [0.4, 0.5]],
+      lcW: [[1.5, 1.45], [1.25, 1.2], [1.15, 1.1]],
+      lcL: [[215, 225], [250, 260], [260, 270]],
+    },
+    {
+      // 3. Nad mraky: 3.1 pomalé točení samostatně, 3.2 vlny blesků, 3.3 obojí střídavě (i dvojité blesky)
+      gT: [[1.95, 1.85], [1.5, 1.42], [1.5, 1.42]],
+      mL: [[195, 205], [195, 205], [200, 215]],
+      gate: [[0.2, 0.24], [0.2, 0.24], [0.22, 0.28]],
+      gh: [[225, 225], [225, 225], [220, 216]],
+      sp: [[0.26, 0.3], [0.12, 0.16], [0.2, 0.26]],
+      spv: [[0.42, 0.48], [0.55, 0.65], [0.8, 0.95]],
+      bb: [[0.2, 0.22], [0.2, 0.22], [0.24, 0.28]],
+      bl: [[12, 11], [8, 7.5], [7, 6.5]],
+      lc: [[0.1, 0.1], [0.08, 0.08], [0.1, 0.12]],
+      lc2: [[0.3, 0.3], [0.3, 0.3], [0.4, 0.4]],
+      lcW: [[1.1, 1.1], [1.1, 1.1], [1.05, 1.05]],
+      lcL: [[250, 250], [250, 250], [260, 260]],
+      lw: [[0, 0], [6.5, 6], [7, 6]],
+      ltN: [[0, 0], [3, 3], [4, 4]],
+      ltW: [[0, 0], [1.3, 1.2], [1.15, 1.05]],
+      lt2: [[0, 0], [0, 0], [0.15, 0.18]],
+    },
+    {
+      // 4. Severní pól: 4.1 pohyblivé brány samostatně, 4.2 mix všeho, 4.3 finále (bouře a Krampus beze změny)
+      gT: [[2.05, 1.95], [1.95, 1.85], [1.95, 1.8]],
+      mL: [[195, 205], [200, 210], [200, 215]],
+      gate: [[0.05, 0.05], [0.06, 0.06], [0.08, 0.08]],
+      gh: [[225, 225], [222, 220], [218, 214]],
+      sp: [[0.16, 0.2], [0.2, 0.24], [0.24, 0.3]],
+      spv: [[0.7, 0.8], [0.85, 0.95], [0.9, 1.05]],
+      bb: [[0.22, 0.26], [0.26, 0.3], [0.3, 0.36]],
+      bl: [[11, 10.5], [8, 7.5], [7, 6.5]],
+      lc: [[0.08, 0.08], [0.1, 0.1], [0.1, 0.12]],
+      lc2: [[0.3, 0.3], [0.4, 0.4], [0.4, 0.5]],
+      lcW: [[1.05, 1.05], [1.05, 1.05], [1, 1]],
+      lcL: [[250, 250], [250, 250], [260, 260]],
+      mg: [[0.2, 0.24], [0.18, 0.2], [0.2, 0.22]],
+      mgA: [[45, 55], [60, 70], [70, 82]],
+      mgW: [[1.5, 1.7], [2.0, 2.3], [2.3, 2.7]],
+      mgH: [[240, 235], [228, 222], [218, 210]],
+      lw: [[0, 0], [18, 16], [14, 12]],
+      ltN: [[0, 0], [3, 3], [4, 4]],
+      ltW: [[0, 0], [1.15, 1.1], [1.05, 1.0]],
+      lt2: [[0, 0], [0, 0], [0.1, 0.12]],
+    },
+  ];
+  // nová mechanika úseku (zi), která se v něm ukazuje poprvé: cedulka + v prvním úseku kapitoly samostatně
+  const NEW6 = { 3: "lc", 4: "bob", 6: "spin", 7: "lt", 9: "mg" },
+    SOLO6 = { 3: "lc", 6: "spin", 9: "mg" };
   const forest1 = () => !yMode && pas === 0 && t < CHT;
   const dfv = (k) => {
     if (yMode) return ydv(k);
-    if (pas === 0 && F1[k]) {
+    const F = FS[pas];
+    if (F[k]) {
       const ci = zoneAt(t),
         u = Math.max(0, Math.min(1, (t - ci * CHT) / CHT)),
-        a = F1[k][ci];
+        a = F[k][ci];
       return a[0] + (a[1] - a[0]) * u;
     }
+    if (!DF[k]) return 0;
     const a = DF[k][pas],
       u = Math.max(0, Math.min(1, t / PEND));
     return a[0] + (a[1] - a[0]) * u;
@@ -5709,7 +5784,7 @@ body.tight #wrap {
   ];
   const hx = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
   const baseV = (tt) => {
-    if (yMode) return Math.min(880, yLerp(DFY.v, tt) * (1 + 0.04 * yK()));
+    if (yMode) return Math.min(YVMAX, yLerp(DFY.v, tt) * (1 + 0.04 * Math.min(yK(), YKCAP)));
     const a = DF.v[pas],
       u = Math.max(0, Math.min(1, tt / PEND));
     return a[0] + (a[1] - a[0]) * u;
@@ -5813,7 +5888,7 @@ body.tight #wrap {
     yMode = yPick && yr >= 2;
     carry = 0;
     yArch = null;
-    pas = yMode ? 0 : pasSel;
+    pas = yMode ? ySel : pasSel;
     {
       // start od záchytného bodu: úsek s0 vybrané pasáže
       const s0 = !yMode && Math.floor(secSel / 3) === pas ? secSel % 3 : 0;
@@ -5821,7 +5896,7 @@ body.tight #wrap {
       dist = distAt(t);
       nextObs = dist + 700;
       nextPU = t + 12;
-      nextBall = !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : Math.max(30, t + 6);
+      nextBall = !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : yMode ? Math.max(30, t + 6) : t + 6;
       zi = pas * 3 + s0;
       zone = PAS[pas].look[s0];
       scN = zi;
@@ -5876,6 +5951,7 @@ body.tight #wrap {
     }
     gadStart();
     featStart();
+    k6Start();
     if (!LS.get("xm-santa-intro", 0) && !boostTo) storyStart();
     else {
       FX.ban = 2.6;
@@ -5887,6 +5963,7 @@ body.tight #wrap {
   let laneY = 300;
   function obBlocks(o, x, yy, m) {
     // je bod (x,yy) v dosahu překážky o (s rezervou m)? počítá i s otáčením a houpáním
+    if (o.mg) return Math.abs(x - o.x) < thr(o) + m && Math.abs(yy - o.mg.gc0) > o.mg.gh / 2 - o.mg.amp - thr(o) - m;
     if (o.spin) return Math.hypot(x - o.x, yy - o.y) < o.len / 2 + thr(o) + m;
     if (o.bob) {
       for (let k = -1; k <= 1; k++) {
@@ -5973,7 +6050,7 @@ body.tight #wrap {
     for (const [x, yy] of ok) prs.push({ x, y: Math.max(CEIL + 24, Math.min(GROUND - 24, yy)), c: Math.floor(rnd() * 3), r: id, z: zi });
   }
   // dárek nikdy v překážce: řada skončí před překážkou a zbytek řady se nevytvoří
-  const giftBad = (x, yy) => obs.some((o) => Math.abs(o.x - x) < o.len / 2 + 60 && obBlocks(o, x, yy, 18));
+  const giftBad = (x, yy) => obs.some((o) => Math.abs(o.x - x) < o.len / 2 + 60 && obBlocks(o, x, yy, 18)) || lcBad(x, yy, 18);
   function giftFix(o) {
     // nová překážka: dárky řady od prvního zasaženého dál zmizí
     const cut = {};
@@ -5998,8 +6075,12 @@ body.tight #wrap {
         [0.42, 0.6],
         [0.24, 0.46],
         [0.3, 0.52],
-      ][zone],
-      kind = rnd() * (forest1() ? zw[1] : 1);
+      ][zone];
+    if (k6Spawn(x)) return;
+    // k6f = nová mechanika úseku vynucená samostatně (po chvíli klidu), viz k6Spawn
+    const k6f = K6.force,
+      kind = k6f === "spin" ? 0.99 : rnd() * (forest1() ? zw[1] : 1);
+    K6.force = "";
     let o;
     if (kind < zw[0]) {
       const h = R(120, maxL + 10);
@@ -6008,13 +6089,14 @@ body.tight #wrap {
       const h = R(110, maxL);
       o = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0 };
     } else {
-      const len = R(130, maxL);
+      const len = R(130, k6f === "spin" ? Math.min(maxL, 190) : maxL);
       let a = rnd() < 0.3 ? 0 : rnd() < 0.45 ? Math.PI / 2 : (rnd() < 0.5 ? 1 : -1) * R(0.5, 1.05);
-      const spin = (pas > 0 || (yMode && t > 50)) && rnd() < dfv("sp") ? (rnd() < 0.5 ? 1 : -1) * R(0.7, 1.2) : 0;
+      const spin = k6Spin(k6f);
       const hy = (Math.abs(Math.sin(a)) * len) / 2;
       o = { k: "cc", x, y: spin ? R(CEIL + len / 2 + 10, GROUND - len / 2 - 10) : R(CEIL + hy + 30, GROUND - hy - 30), len, a, spin };
     }
-    if (o.k === "cc" && !o.spin && (pas > 0 || (yMode && t > 60)) && rnd() < dfv("bb")) {
+    if (o.k === "cc" && !o.spin && (pas > 0 || (yMode && t > 60)) && (K6.due === "bob" || rnd() < dfv("bb")) && k6Can("bob")) {
+      if (K6.due === "bob") K6.due = "";
       o.bob = R(40, 75);
       o.ph = R(0, 6);
       o.y0 = Math.max(CEIL + o.len / 2 + o.bob, Math.min(GROUND - o.len / 2 - o.bob, o.y));
@@ -6025,7 +6107,7 @@ body.tight #wrap {
     let gated = false;
     if (o.k === "ch" && rnd() < dfv("gate")) {
       gated = true;
-      const gh = DF.gh[ch],
+      const gh = !yMode && FS[ch].gh ? dfv("gh") : (yMode ? DFY : DF).gh[ch],
         h = GROUND - (o.y - o.len / 2) - CEIL + 10 - gh;
       if (h > 60) {
         const o2 = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 };
@@ -6039,7 +6121,7 @@ body.tight #wrap {
       vNow = baseV(t),
       // férovost: po překážce u země a pak u stropu (nebo naopak) je potřeba čas na přelet
       turn = (lastK === "ch" && o.k === "ic") || (lastK === "ic" && o.k === "ch") ? (DF.turn * (lastLen + o.len)) / 300 : 0,
-      gap = vNow * (dfv("gT") + turn + (gated ? 0.15 : 0)),
+      gap = vNow * (dfv("gT") + turn + (gated ? 0.15 : 0) + (k6f ? K6.calm : 0)),
       id = ++rowId;
     rows[id] = { n, got: 0, dead: false };
     laneY = gy;
@@ -6056,7 +6138,7 @@ body.tight #wrap {
   }
   function spawnPU() {
     const x = VW + 60,
-      near = obs.filter((o) => Math.abs(o.x - x) < 260);
+      near = obs.concat(lcSolid()).filter((o) => Math.abs(o.x - x) < 260);
     if (near.some((o) => Math.abs(o.x - x) < 140)) {
       nextPU = t + 0.4;
       return;
@@ -6086,6 +6168,762 @@ body.tight #wrap {
     segDist.y = y1 + u * vy2;
     return Math.hypot(px - segDist.x, py - segDist.y);
   }
+  // =====================================================================================================
+  // ---------- KROK 6: NOVÉ HROZBY KAPITOL 2–4 (světelné řetězy, blesky, pohyblivé ledové brány, cedulky)
+  // Samostatný blok. Do zbytku hry vedou jen krátká volání: k6Start (start letu), k6Sec (nový úsek),
+  // k6Spawn / k6Spin / k6Can (spawn), k6BallOk (koule), k6Step (krok), k6Draw + mgDraw (kreslení ve světě), k6Hud (cedulka).
+  // Pravidla: každá nová hrozba má varování aspoň 1 s, nejvýš dvě různé zvláštní hrozby na obrazovce
+  // (koule/holub, řetěz, točení, houpání, pohyblivá brána, blesky), nová mechanika v prvním úseku kapitoly samostatně.
+  // Všechny texty jsou v TXT6 (později se sloučí do společné tabulky textů).
+  const TXT6 = {
+    warn: "Pozor",
+    lc: ["Blikající řetězy", "Zhasnuté neublíží. Když blikají, rozsvítí se."],
+    bob: ["Holubi a houpající se trámy", "Trámy se houpou nahoru a dolů."],
+    spin: ["Točící se překážky", "Obleť je obloukem."],
+    lt: ["Blesky", "Uhni z varovné čáry, než udeří."],
+    mg: ["Pohyblivé ledové brány", "Mezera jezdí nahoru a dolů."],
+    wave: "Bouřka",
+  };
+  // calm = chvíle klidu (s) před a po nové mechanice v úseku, kde je samostatně; banT = délka cedulky
+  // dead = která nová hrozba ukončila let (jen pro měření botem); due = nová mechanika úseku, která má přijít hned jako první (aby po cedulce nenechala čekat)
+  const K6 = { force: "", due: "", dead: "", calm: 0.6, lcN: 0, ban: null, banT: 3.4 };
+  // lead = kolik s před příletem k hráči se řetěz rozsvítí; thr = vzdálenost zásahu (jako u trámu)
+  const LC = { lead: 0.25, thr: 22, col: ["#f87171", "#fde047", "#4ade80", "#60a5fa"], off: ["#a36a6a", "#a39460", "#64946f", "#6a80ad"] };
+  let lcs = [];
+  // Blesky: ph 0 = klid, 1 = příprava (2 s nepřilétají překážky, obloha tmavne), 2 = blesky jdou po sobě
+  // thr = polovina zasaženého pásu, strike = jak dlouho blesk pálí, gap = pauza mezi blesky
+  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2 };
+  const k6Solo = () => (yMode ? "" : SOLO6[zi] || "");
+  function k6Start() {
+    lcs = [];
+    K6.dead = "";
+    K6.force = "";
+    K6.lcN = 0;
+    K6.ban = null;
+    LT.ph = 0;
+    LT.cur = null;
+    LT.dark = 0;
+    LT.next = 0;
+    // rok od záchytného bodu: přeskočené kapitoly se započítají pevnou hodnotou (součet hodnot jejich úseků)
+    if (yMode && pas > 0) carry = SVC[pas * 3];
+    k6Sec();
+  }
+  // začátek úseku (start letu nebo hranice za letu): cedulka nové mechaniky, první vlna blesků až po chvíli
+  function k6Sec() {
+    const k = yMode ? "" : NEW6[zi] || "";
+    if (k && tut >= 3 && !boostTo) {
+      K6.ban = { k, l: K6.banT };
+      // první překážka přiletí, až cedulka skoro zmizí (ať ji nezakrývá)
+      nextObs = Math.max(nextObs, dist + baseV(t) * 2);
+    }
+    K6.due = k;
+    if (!LT.ph) LT.next = t + (k === "lt" ? 5 : R(4, 6.5));
+  }
+  // které zvláštní hrozby jsou právě na obrazovce
+  function k6Kinds() {
+    const ks = { n: 0 },
+      ad = (k) => {
+        if (!ks[k]) {
+          ks[k] = 1;
+          ks.n++;
+        }
+      };
+    if (balls.length) ad("ball");
+    if (LT.ph === 2) ad("lt");
+    for (const c of lcs) if (c.x > -80) ad("lc");
+    for (const o of obs) {
+      if (o.x < -60) continue;
+      if (o.spin) ad("spin");
+      else if (o.bob) ad("bob");
+      else if (o.mg) ad("mg");
+    }
+    return ks;
+  }
+  // smí teď přibýt hrozba k? (nejvýš dvě různé; nová mechanika úseku vždy sama; při blescích nic)
+  function k6Can(k) {
+    if (LT.ph) return false;
+    if (K6.force && K6.force !== k) return false;
+    const ks = k6Kinds(),
+      solo = k6Solo();
+    if (solo && ((ks[solo] && k !== solo) || (k === solo && ks.n > (ks[solo] ? 1 : 0)))) return false;
+    return ks[k] ? ks.n <= 2 : ks.n < 2;
+  }
+  function k6BallOk() {
+    if (k6Can("ball")) return true;
+    nextBall = t + 0.4;
+    return false;
+  }
+  // rychlost točení nového trámu (0 = netočí se). f = vynucená mechanika z k6Spawn
+  function k6Spin(f) {
+    const sg = rnd() < 0.5 ? 1 : -1,
+      sv = (yMode ? 0 : dfv("spv")) || 1;
+    if (f === "spin") return sg * R(0.7, 1.2) * sv;
+    if (k6Solo() === "spin") return 0;
+    if (!(pas > 0 || (yMode && t > 50)) || rnd() >= dfv("sp") || !k6Can("spin")) return 0;
+    return sg * R(0.7, 1.2) * sv;
+  }
+  // volá spawn(): vrací true, když místo běžné skupiny vznikla nová hrozba (nebo chvíle klidu před ní)
+  function k6Spawn(x) {
+    if (pas === 0) return false;
+    const solo = k6Solo();
+    if (K6.force) {
+      const f = K6.force;
+      if (f === "spin") return false;
+      K6.force = "";
+      if (f === "lc") lcSpawn(x, true);
+      else mgSpawn(x, true);
+      return true;
+    }
+    const r = rnd(),
+      pl = dfv("lc"),
+      pm = dfv("mg"),
+      ps = solo === "spin" ? dfv("sp") : 0,
+      k = K6.due && K6.due === solo ? solo : r < pl ? "lc" : r < pl + pm ? "mg" : r < pl + pm + ps ? "spin" : "";
+    if (!k || !k6Can(k)) return false;
+    if (solo === k) {
+      K6.due = "";
+      // nová mechanika samostatně: nejdřív chvíle klidu, pak ona sama (a po ní zase klid)
+      K6.force = k;
+      nextObs = dist + baseV(t) * K6.calm;
+      return true;
+    }
+    if (k === "spin") return false;
+    if (k === "lc") lcSpawn(x, false);
+    else mgSpawn(x, false);
+    return true;
+  }
+  // řada dárků vodorovně přes bod (x, gy)
+  function k6Gifts(x, gy, n) {
+    const id = ++rowId;
+    let m = 0;
+    for (let i = 0; i < n; i++) {
+      const gx = x - (n - 1) * 19 + i * 38;
+      if (giftBad(gx, gy)) continue;
+      prs.push({ x: gx, y: Math.max(CEIL + 24, Math.min(GROUND - 24, gy)), c: Math.floor(rnd() * 3), r: id, z: zi });
+      m++;
+    }
+    if (m) rows[id] = { n: m, got: 0, dead: false };
+  }
+  // ---- SVĚTELNÉ ŘETĚZY: zhasnutý je neškodný, před rozsvícením problikává (varování), rozsvícený zabíjí
+  // st: 0 zhasnutý, 1 problikává, 2 svítí. lit = rozsvítí se, než doletí k hráči (jinak zůstane zhasnutý).
+  const lcMk = (y0, len, a, lit, warn) => ({ k: "lc", x: 0, y: y0, len, a, spin: 0, lit, warn, st: 0, u: 0, v: Math.floor(rnd() * 997), gone: false });
+  const lcSolid = () => lcs.filter((c) => c.lit && !c.gone);
+  const lcBad = (x, yy, m) => lcs.some((c) => c.lit && !c.gone && Math.abs(c.x - x) < c.len / 2 + 60 && segDistAt(x, yy, c, c.y) < LC.thr + m);
+  function lcSpawn(x0, solo) {
+    const v = baseV(t),
+      warn = Math.max(1, dfv("lcW") || 1.1),
+      add = [];
+    if (!solo && rnd() < dfv("lc2")) {
+      // závěs: dva řetězy nad sebou přes celou výšku, rozsvítí se jen jeden, druhým se proletí
+      const mid = R(205, 307),
+        up = rnd() < 0.5,
+        a0 = CEIL - 4,
+        b0 = GROUND + 4;
+      add.push(lcMk((a0 + mid - 9) / 2, mid - 9 - a0, Math.PI / 2, up, warn), lcMk((mid + 9 + b0) / 2, b0 - mid - 9, Math.PI / 2, !up, warn));
+    } else {
+      const len = R(175, dfv("lcL") || 260),
+        q = rnd(),
+        a = q < 0.45 ? Math.PI / 2 : q < 0.62 ? 0 : (rnd() < 0.5 ? 1 : -1) * R(0.6, 1.0),
+        hy = (Math.abs(Math.sin(a)) * len) / 2,
+        // v úseku, kde se řetězy učí: dva se rozsvítí, třetí zůstane zhasnutý a dárky vedou skrz něj
+        lit = solo ? K6.lcN++ % 3 !== 2 : rnd() < 0.72;
+      add.push(lcMk(R(CEIL + hy + 14, GROUND - hy - 14), len, a, lit, warn));
+    }
+    // varování musí být celé vidět: při vyšší rychlosti řetěz vzniká dál vpravo (u okraje ho hlásí značka)
+    const hx = Math.max(...add.map((c) => (Math.abs(Math.cos(c.a)) * c.len) / 2)),
+      x = Math.max(x0, PX + hx + v * (warn + LC.lead + 0.1));
+    for (const c of add) {
+      c.x = x;
+      lcs.push(c);
+      if (c.lit) giftFix(c);
+    }
+    const dim = add.find((c) => !c.lit),
+      gy = dim ? dim.y : safeY(add, x, laneY, 34);
+    if (gy != null) {
+      k6Gifts(x, gy, 6);
+      laneY = gy;
+    }
+    nextObs = dist + (x - x0) + hx + v * (dfv("gT") + (solo ? K6.calm : 0.15));
+    lastK = "lc";
+    lastLen = 0;
+  }
+  // ---- POHYBLIVÁ LEDOVÁ BRÁNA: dva ledové sloupy (v obs jako typ "ig"), mezera mezi nimi jezdí nahoru a dolů
+  const mgGap = (m, tt) => m.gc0 + Math.sin(tt * m.w + m.ph) * m.amp;
+  function mgUpd(o, tt) {
+    const m = o.mg,
+      gc = mgGap(m, tt == null ? t : tt);
+    if (o.low) {
+      o.len = Math.max(10, GROUND - (gc + m.gh / 2));
+      o.y = GROUND - o.len / 2;
+    } else {
+      o.len = Math.max(10, gc - m.gh / 2 - (CEIL - 10));
+      o.y = CEIL - 10 + o.len / 2;
+    }
+  }
+  function mgSpawn(x, solo) {
+    const gh = dfv("mgH") || 220,
+      amp = dfv("mgA") || 60,
+      lo = CEIL + gh / 2 + amp + 14,
+      hi = GROUND - gh / 2 - amp - 14,
+      mg = { gc0: lo < hi ? R(lo, hi) : (lo + hi) / 2, amp, w: dfv("mgW") || 2, ph: R(0, 6.283), gh };
+    for (const low of [1, 0]) {
+      const o = { k: "ig", x, y: 0, len: 0, a: Math.PI / 2, spin: 0, min: 999, mg, low };
+      mgUpd(o);
+      obs.push(o);
+      giftFix(o);
+    }
+    k6Gifts(x, mg.gc0, 6);
+    laneY = mg.gc0;
+    nextObs = dist + baseV(t) * (dfv("gT") + 0.25 + (solo ? K6.calm : 0));
+    lastK = "ig";
+    lastLen = 0;
+  }
+  // ---- BLESKY: vlna přichází sama. 2 s předem přestanou přilétat překážky a obloha potemní, pak jdou 2–4 blesky
+  // po sobě: tenká varovná čára (aspoň 1 s), úder přes celou obrazovku. Během vlny jen dárky v bezpečné výšce.
+  function ltWaveOk() {
+    if (boostTo > 0 || storyCalm() || sledT > 0) return false;
+    const n = Math.round(dfv("ltN")) || 3,
+      dur = LT.prep + n * ((dfv("ltW") || 1.1) + LT.strike + LT.gap) + 1.5,
+      // vlna se vejde do úseku a nepřekrývá klid před koncem kapitoly ani závěrečnou bouři na pólu
+      end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6, !yMode && pas === 3 ? PEND - 22.5 : 1e9);
+    return t + dur < end;
+  }
+  function ltBolt() {
+    const lo = CEIL + 40,
+      hi = GROUND - 40,
+      warn = Math.max(1, dfv("ltW") || 1.1),
+      // čitelnost: čára blízko země nebo stropu se přimkne až k okraji, aby pod ní (nad ní) nezbyl úzký pruh na vyhnutí
+      snap = (q) => (q > hi - 75 ? hi : q < lo + 75 ? lo : q),
+      y1 = snap(Math.max(lo, Math.min(hi, y + R(-22, 22)))),
+      ys = [y1];
+    if (rnd() < dfv("lt2")) {
+      // dvojitý blesk: druhá čára o kus výš nebo níž, mezi nimi a vedle nich zůstává místo
+      const d = R(185, 225),
+        up = y1 - d >= lo,
+        dn = y1 + d <= hi,
+        y2 = up || dn ? snap(up && dn ? (rnd() < 0.5 ? y1 - d : y1 + d) : up ? y1 - d : y1 + d) : y1;
+      if (Math.abs(y2 - y1) >= 180) ys.push(y2);
+    }
+    // dárky v bezpečné výšce: doletí k hráči právě při úderu
+    let gy = null,
+      bd = 1e9;
+    for (const by of ys)
+      for (const s of [-1, 1]) {
+        const c = by + s * 105;
+        if (c < lo - 10 || c > hi + 10 || ys.some((q) => Math.abs(q - c) < 80)) continue;
+        const d = Math.abs(c - 256);
+        if (d < bd) {
+          bd = d;
+          gy = c;
+        }
+      }
+    if (gy != null) {
+      const id = ++rowId,
+        v = baseV(t);
+      rows[id] = { n: 5, got: 0, dead: false };
+      for (let i = 0; i < 5; i++) prs.push({ x: PX + v * (warn - 0.08) + i * 38, y: gy, c: Math.floor(rnd() * 3), r: id, z: zi });
+    }
+    return { ys, w: warn, w0: warn, s: 0, hit: false, sd: Math.floor(rnd() * 997) };
+  }
+  // krok nových hrozeb; vrací true = konec letu (náraz)
+  function k6Step(dt, v) {
+    if (K6.ban && (K6.ban.l -= dt) <= 0) K6.ban = null;
+    for (const o of obs) if (o.mg) mgUpd(o);
+    for (const c of lcs) {
+      c.x -= v * dt;
+      if (!c.lit || c.gone) continue;
+      const tA = (c.x - (Math.abs(Math.cos(c.a)) * c.len) / 2 - PX) / v;
+      c.st = tA > c.warn + LC.lead ? 0 : tA > LC.lead ? 1 : 2;
+      c.u = Math.max(0, Math.min(1, 1 - (tA - LC.lead) / c.warn));
+      if (c.st === 2 && c.x > PX - c.len / 2 - 60 && segDistAt(PX, y, c, c.y) < LC.thr + (sledT > 0 ? 22 : 0)) {
+        npx = PX + 20;
+        npy = y;
+        K6.dead = "lc";
+        if (hit(c.x, c.y)) return true;
+        K6.dead = "";
+        // štít, sáně a podobně: řetěz se přepálí a zhasne
+        c.gone = true;
+        c.st = 0;
+      }
+    }
+    lcs = lcs.filter((c) => c.x > -220);
+    // blesky
+    const lw = dfv("lw");
+    if (!LT.ph && lw > 0 && t > LT.next && ltWaveOk()) {
+      LT.ph = 1;
+      LT.q = LT.prep;
+      LT.n = Math.max(2, Math.round(dfv("ltN")) - (rnd() < 0.5 ? 1 : 0));
+      LT.cur = null;
+      toasts.push({ l: 2.2, txt: TXT6.wave, z: 1 });
+    }
+    LT.dark += ((LT.ph ? 1 : 0) - LT.dark) * Math.min(1, dt * 2.2);
+    if (LT.ph) {
+      // během vlny nic jiného nepřilétá
+      nextObs = Math.max(nextObs, dist + v * 0.9);
+      nextBall = Math.max(nextBall, t + 2.5);
+      nextPU = Math.max(nextPU, t + 1.5);
+      K6.force = "";
+    }
+    if (LT.ph === 1) {
+      LT.q -= dt;
+      if (LT.q <= 0 && !balls.length && !obs.some((o) => o.x > PX - 70) && !lcs.some((c) => c.x > PX - 150)) {
+        LT.ph = 2;
+        LT.q = 0;
+      }
+    } else if (LT.ph === 2) {
+      const b = LT.cur;
+      if (!b) {
+        LT.q -= dt;
+        if (LT.q <= 0) {
+          if (LT.n-- > 0) LT.cur = ltBolt();
+          else {
+            LT.ph = 0;
+            LT.next = t + lw * R(0.85, 1.15);
+            nextObs = dist + v * 0.35;
+          }
+        }
+      } else if (b.w > 0) {
+        b.w -= dt;
+        if (b.w <= 0) {
+          b.s = LT.strike;
+          FX.fl = Math.max(FX.fl, 0.34);
+          FX.flc = "224,231,255";
+          FX.sh = Math.max(FX.sh || 0, 5);
+        }
+      } else {
+        b.s -= dt;
+        if (!b.hit)
+          for (const by of b.ys)
+            if (Math.abs(y - by) < LT.thr + (sledT > 0 ? 10 : 0)) {
+              b.hit = true;
+              npx = PX;
+              npy = by;
+              K6.dead = "lt";
+              if (hit(PX, by)) return true;
+              K6.dead = "";
+              break;
+            }
+        if (b.s <= 0) {
+          LT.cur = null;
+          LT.q = LT.gap;
+        }
+      }
+    }
+    return false;
+  }
+  // ---- kreslení ve světových souřadnicích (mezi camOn a camOff)
+  const k6h = (a, b) => {
+    const s2 = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+    return s2 - Math.floor(s2);
+  };
+  function lcDraw(c) {
+    const cx = (Math.cos(c.a) * c.len) / 2,
+      sy = (Math.sin(c.a) * c.len) / 2,
+      x1 = c.x - cx,
+      y1 = c.y - sy,
+      x2 = c.x + cx,
+      y2 = c.y + sy,
+      st2 = c.gone ? 0 : c.st;
+    if (Math.max(x1, x2) < -30) return;
+    if (Math.min(x1, x2) > VW + 16) {
+      // ještě za okrajem: značka u pravého okraje ve výšce řetězu (varování běží už teď)
+      if (c.lit && !c.gone && Math.floor(flame * 7) % 2 === 0) {
+        g.fillStyle = "#fde047";
+        g.beginPath();
+        g.moveTo(VW - 64, c.y);
+        g.lineTo(VW - 96, c.y - 20);
+        g.lineTo(VW - 96, c.y + 20);
+        g.fill();
+        g.fillStyle = "#422006";
+        g.font = "bold 22px Arial";
+        g.textAlign = "left";
+        g.fillText("!", VW - 91, c.y + 8);
+      }
+      return;
+    }
+    const n = Math.max(4, Math.round(c.len / 26)),
+      line = (w, col) => {
+        g.strokeStyle = col;
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.lineTo(x2, y2);
+        g.stroke();
+      };
+    g.save();
+    g.lineCap = "round";
+    if (st2 === 2) {
+      // záře = nebezpečný pás
+      const p = 0.5 + 0.5 * Math.sin(flame * 9 + c.v);
+      line(44, "rgba(251,146,60," + (0.16 + 0.06 * p) + ")");
+      line(24, "rgba(254,240,138," + (0.3 + 0.08 * p) + ")");
+    } else if (st2 === 1) {
+      const p = 0.5 + 0.5 * Math.sin(flame * (10 + 16 * c.u));
+      line(30, "rgba(254,240,138," + (0.05 + 0.13 * c.u * p) + ")");
+    }
+    g.globalAlpha = st2 ? 1 : 0.6;
+    line(st2 === 2 ? 3 : 2.5, st2 === 2 ? "#fef9c3" : "#64748b");
+    for (const [ex, ey] of [
+      [x1, y1],
+      [x2, y2],
+    ]) {
+      g.fillStyle = "#1e293b";
+      g.beginPath();
+      g.arc(ex, ey, 7, 0, 7);
+      g.fill();
+      g.strokeStyle = st2 === 2 ? "#fde68a" : "#94a3b8";
+      g.lineWidth = 2;
+      g.stroke();
+    }
+    const fr = Math.floor(flame * (7 + 9 * c.u));
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n,
+        bx = x1 + (x2 - x1) * u,
+        by = y1 + (y2 - y1) * u,
+        ci = (i + c.v) % 4,
+        on = st2 === 2 || (st2 === 1 && k6h(i + c.v, fr) < 0.22 + 0.4 * c.u);
+      if (on) {
+        const r = st2 === 2 ? 7.5 + Math.sin(flame * 10 + i) * 0.8 : 6.5;
+        g.globalAlpha = st2 === 2 ? 0.34 : 0.22;
+        g.fillStyle = LC.col[ci];
+        g.beginPath();
+        g.arc(bx, by, r + 7, 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
+        g.beginPath();
+        g.arc(bx, by, r, 0, 7);
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,.85)";
+        g.beginPath();
+        g.arc(bx - 1.5, by - 1.5, r * 0.38, 0, 7);
+        g.fill();
+      } else {
+        g.globalAlpha = st2 ? 0.8 : 0.6;
+        g.fillStyle = LC.off[ci];
+        g.beginPath();
+        g.arc(bx, by, 5.5, 0, 7);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  // ledový sloup pohyblivé brány: hrot míří do mezery, šipka ukazuje, kam právě jede
+  function mgDraw(o) {
+    if (o.x < -70 || o.x > VW + 70) return;
+    const w = 34,
+      low = o.low,
+      tip = low ? o.y - o.len / 2 : o.y + o.len / 2,
+      base = low ? VB + 6 : VT - 6,
+      d = low ? 1 : -1,
+      x = o.x,
+      vel = Math.cos(t * o.mg.w + o.mg.ph);
+    g.save();
+    // měkká záře kolem
+    g.fillStyle = "rgba(186,230,253,.16)";
+    g.beginPath();
+    g.roundRect(x - w / 2 - 9, Math.min(tip - d * 6, base), w + 18, Math.abs(base - tip) + 6, 18);
+    g.fill();
+    const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    gr.addColorStop(0, "#5fb0de");
+    gr.addColorStop(0.3, "#e6f7ff");
+    gr.addColorStop(0.62, "#a9defa");
+    gr.addColorStop(1, "#4f9dcc");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(x - w / 2, base);
+    g.lineTo(x - w / 2, tip + d * 26);
+    g.lineTo(x - w / 2 + 6, tip + d * 12);
+    g.lineTo(x, tip);
+    g.lineTo(x + w / 2 - 6, tip + d * 12);
+    g.lineTo(x + w / 2, tip + d * 26);
+    g.lineTo(x + w / 2, base);
+    g.fill();
+    g.strokeStyle = "rgba(240,249,255,.9)";
+    g.lineWidth = 2;
+    g.stroke();
+    // odlesky a praskliny
+    g.strokeStyle = "rgba(255,255,255,.55)";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(x - w / 2 + 8, tip + d * 34);
+    g.lineTo(x - w / 2 + 8, tip + d * Math.min(120, o.len * 0.7));
+    g.stroke();
+    g.strokeStyle = "rgba(56,130,176,.55)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    for (let k = 1; k * 58 < o.len; k++) {
+      const yy = tip + d * (k * 58 + 8);
+      g.moveTo(x - w / 2, yy);
+      g.lineTo(x + ((k % 2 ? 1 : -1) * w) / 6, yy + d * 9);
+      g.lineTo(x + w / 2, yy - d * 3);
+    }
+    g.stroke();
+    // šipka směru pohybu u hrotu (jen když se mezera hýbe znatelně)
+    if (Math.abs(vel) > 0.25) {
+      const up = vel < 0,
+        ay = tip + d * 46,
+        s2 = up ? -1 : 1;
+      g.fillStyle = "rgba(14,74,110,.8)";
+      g.beginPath();
+      g.moveTo(x, ay + s2 * 9);
+      g.lineTo(x - 8, ay - s2 * 5);
+      g.lineTo(x + 8, ay - s2 * 5);
+      g.fill();
+    }
+    g.restore();
+  }
+  function ltDraw() {
+    if (LT.dark > 0.01) {
+      g.fillStyle = "rgba(4,6,24," + 0.42 * LT.dark + ")";
+      g.fillRect(0, VT, VW, VB - VT);
+    }
+    const b = LT.cur;
+    if (!b) return;
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const by of b.ys) {
+      if (b.w > 0) {
+        // varování: tenká čára, která houstne a bliká čím dál rychleji, na obou krajích mráček s vykřičníkem
+        const u = 1 - b.w / b.w0,
+          p = 0.5 + 0.5 * Math.sin(flame * (9 + 22 * u));
+        g.strokeStyle = "rgba(254,240,138," + (0.1 + 0.1 * u) + ")";
+        g.lineWidth = 2 * LT.thr - 14;
+        g.beginPath();
+        g.moveTo(0, by);
+        g.lineTo(VW, by);
+        g.stroke();
+        g.setLineDash([18, 12]);
+        g.lineDashOffset = -flame * 160;
+        g.strokeStyle = "rgba(254,249,195," + (0.55 + 0.45 * p) + ")";
+        g.lineWidth = 2 + 2 * u;
+        g.beginPath();
+        g.moveTo(0, by);
+        g.lineTo(VW, by);
+        g.stroke();
+        g.setLineDash([]);
+        for (const ex of [34, VW - 34]) {
+          g.fillStyle = "#1e1b4b";
+          g.beginPath();
+          g.arc(ex - 12, by + 3, 13, 0, 7);
+          g.arc(ex + 12, by + 3, 13, 0, 7);
+          g.arc(ex, by - 6, 16, 0, 7);
+          g.fill();
+          g.fillStyle = p > 0.5 ? "#fde047" : "#fef9c3";
+          g.font = "bold 24px Arial";
+          g.textAlign = "center";
+          g.fillText("!", ex, by + 9);
+        }
+      } else {
+        // úder: klikatý blesk přes celou obrazovku
+        const fr = Math.floor(flame * 24),
+          a = Math.min(1, b.s / 0.12),
+          path = (amp, off) => {
+            g.beginPath();
+            g.moveTo(-10, by);
+            for (let i = 1; i <= 17; i++) g.lineTo(i * 60 - 10, by + (k6h(i + off + b.sd, fr) - 0.5) * amp);
+            g.stroke();
+          };
+        g.globalAlpha = a;
+        g.strokeStyle = "rgba(165,180,252,.28)";
+        g.lineWidth = 2 * LT.thr + 6;
+        g.beginPath();
+        g.moveTo(0, by);
+        g.lineTo(VW, by);
+        g.stroke();
+        g.strokeStyle = "rgba(199,210,254,.75)";
+        g.lineWidth = 12;
+        path(22, 0);
+        g.strokeStyle = "#fffbeb";
+        g.lineWidth = 4.5;
+        path(22, 0);
+        g.strokeStyle = "rgba(254,249,195,.8)";
+        g.lineWidth = 2;
+        path(40, 31);
+        g.globalAlpha = 1;
+      }
+    }
+    g.textAlign = "left";
+    g.restore();
+  }
+  function k6Draw() {
+    if ((st !== "play" && st !== "dead") || menuBg()) {
+      lcs.length = 0;
+      LT.ph = 0;
+      LT.cur = null;
+      LT.dark = 0;
+      K6.ban = null;
+      return;
+    }
+    ltDraw();
+    for (const c of lcs) lcDraw(c);
+  }
+  // obrázek na cedulku (malý, kolem bodu 0,0 v rámečku asi 44 × 44)
+  function k6Icon(k) {
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    if (k === "lc") {
+      g.strokeStyle = "#94a3b8";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(-18, -12);
+      g.quadraticCurveTo(0, 14, 18, -12);
+      g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const u = (i + 0.5) / 4,
+          bx = -18 + 36 * u,
+          by = -12 + 26 * 2 * u * (1 - u);
+        g.fillStyle = LC.col[i];
+        g.globalAlpha = 0.35;
+        g.beginPath();
+        g.arc(bx, by + 4, 9, 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
+        g.beginPath();
+        g.arc(bx, by + 4, 5, 0, 7);
+        g.fill();
+      }
+    } else if (k === "bob" || k === "spin") {
+      g.save();
+      g.rotate(k === "spin" ? -0.6 : 0);
+      g.fillStyle = "#facc15";
+      g.beginPath();
+      g.roundRect(-17, -4.5, 34, 9, 4.5);
+      g.fill();
+      g.fillStyle = "#b45309";
+      for (let i = -1; i <= 1; i++) g.fillRect(i * 10 - 2, -4.5, 4, 9);
+      g.restore();
+      g.strokeStyle = "#fff";
+      g.fillStyle = "#fff";
+      g.lineWidth = 2.5;
+      if (k === "bob")
+        for (const s of [-1, 1]) {
+          g.beginPath();
+          g.moveTo(0, s * 9);
+          g.lineTo(0, s * 15);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(0, s * 20);
+          g.lineTo(-5, s * 14);
+          g.lineTo(5, s * 14);
+          g.fill();
+        }
+      else {
+        g.beginPath();
+        g.arc(0, 0, 18, 0.5, 2.1);
+        g.stroke();
+        g.beginPath();
+        g.arc(0, 0, 18, 0.5 + Math.PI, 2.1 + Math.PI);
+        g.stroke();
+        for (const a of [2.1, 2.1 + Math.PI]) {
+          g.save();
+          g.translate(Math.cos(a) * 18, Math.sin(a) * 18);
+          g.rotate(a + Math.PI / 2);
+          g.beginPath();
+          g.moveTo(6, 0);
+          g.lineTo(-3, -5);
+          g.lineTo(-3, 5);
+          g.fill();
+          g.restore();
+        }
+      }
+    } else if (k === "lt") {
+      g.fillStyle = "#fde047";
+      g.beginPath();
+      g.moveTo(4, -19);
+      g.lineTo(-10, 3);
+      g.lineTo(-1, 3);
+      g.lineTo(-5, 19);
+      g.lineTo(11, -4);
+      g.lineTo(2, -4);
+      g.fill();
+    } else if (k === "mg") {
+      g.fillStyle = "#bae6fd";
+      g.beginPath();
+      g.moveTo(-7, -21);
+      g.lineTo(7, -21);
+      g.lineTo(7, -12);
+      g.lineTo(0, -6);
+      g.lineTo(-7, -12);
+      g.fill();
+      g.beginPath();
+      g.moveTo(-7, 21);
+      g.lineTo(7, 21);
+      g.lineTo(7, 12);
+      g.lineTo(0, 6);
+      g.lineTo(-7, 12);
+      g.fill();
+      g.fillStyle = "#fff";
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(15, s * 9);
+        g.lineTo(10, s * 2);
+        g.lineTo(20, s * 2);
+        g.fill();
+      }
+    }
+  }
+  // cedulka nové mechaniky (obrazovkové souřadnice, volá storyPost): pod uvedením kapitoly, když zrovna svítí
+  function k6Hud() {
+    const b = K6.ban;
+    if (!b || st !== "play" || paused) return;
+    const T = K6.banT - b.l,
+      a = Math.max(0, Math.min(1, T * 4, b.l * 2.5)),
+      tx = TXT6[b.k],
+      cy = (FX.ban > 0 ? 228 : 150) - (1 - Math.min(1, T * 3)) * 24,
+      t1 = TXT6.warn + ": " + tx[0].charAt(0).toLowerCase() + tx[0].slice(1);
+    g.save();
+    g.font = "800 24px 'Baloo 2',Arial";
+    const w1 = g.measureText(t1).width;
+    g.font = "700 15px 'Baloo 2',Arial";
+    const w = Math.max(w1, g.measureText(tx[1]).width) + 104;
+    banPanel(W / 2, cy, w, 68, a);
+    g.globalAlpha = a;
+    g.fillStyle = "rgba(15,23,42,.9)";
+    g.beginPath();
+    g.arc(W / 2 - w / 2 + 38, cy, 26, 0, 7);
+    g.fill();
+    g.strokeStyle = "#fbbf24";
+    g.lineWidth = 2;
+    g.stroke();
+    g.save();
+    g.translate(W / 2 - w / 2 + 38, cy);
+    k6Icon(b.k);
+    g.restore();
+    g.globalAlpha = a;
+    g.textAlign = "left";
+    g.fillStyle = "#fde68a";
+    g.font = "800 24px 'Baloo 2',Arial";
+    g.fillText(t1, W / 2 - w / 2 + 76, cy - 3);
+    g.fillStyle = "rgba(226,232,240,.92)";
+    g.font = "700 15px 'Baloo 2',Arial";
+    g.fillText(tx[1], W / 2 - w / 2 + 76, cy + 19);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+  // háček pro nástroje (jen při otevření ze souboru): stav nových hrozeb pro bota a zkoušky
+  if (location.protocol === "file:")
+    window.__k6 = {
+      g: () => ({ lcs, LT, LC, K6, FS, ycU, ySel, yr, kinds: k6Kinds() }),
+      mgAt: (o, tt) => {
+        const gc = mgGap(o.mg, tt);
+        return [gc - o.mg.gh / 2, gc + o.mg.gh / 2];
+      },
+      set: (k, v) => {
+        if (k === "FS") for (const p in v) Object.assign(FS[p], v[p]);
+        if (k === "LT") Object.assign(LT, v);
+        if (k === "LC") Object.assign(LC, v);
+        if (k === "yck") ycU = ySel = v;
+      },
+      yStartSet,
+      yStartMax,
+      yStartGet,
+      spawn: (k) => (k === "lc" ? lcSpawn(VW + 140, false) : k === "mg" ? mgSpawn(VW + 140, false) : null),
+      wave: () => {
+        LT.next = t;
+      },
+      now: () => t,
+    };
   // ---------- JISKRY: nenápadné potvrzení bodů bez čísel (světové souřadnice, posouvají se se světem)
   // Jednotný styl: čtyřcípé hvězdičky, zlatá/bílá, život do 0,5 s, pevný limit.
   const SPK = [],
@@ -6759,11 +7597,13 @@ body.tight #wrap {
       if (!yMode) secCross(zi);
       else if (!boostTo) toasts.push({ l: 2.4, txt: ZN[zi], z: 1 });
       gadChap();
+      k6Sec();
     }
     gadStep(dt, v);
     featStep(dt);
     zoneT = Math.max(0, zoneT - dt);
     yStep(dt, v);
+    if (k6Step(dt, v)) return;
     if (t >= PEND) {
       if (yMode && pas < 3) {
         yNextPas();
@@ -6948,10 +7788,10 @@ body.tight #wrap {
       }
     }
     pus = pus.filter((u) => u.x > -50 && !u.got);
-    if (t > nextBall && !storyCalm()) {
+    if (t > nextBall && !storyCalm() && k6BallOk()) {
       const f0 = !yMode && pas === 0;
       balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
-      nextBall = t + Math.max(3.2, R(6, 10) - (t + pas * 60) * 0.03) * DF.bl[pas] * (f0 ? 1.35 : 1);
+      nextBall = t + (yMode || pas === 0 ? Math.max(3.2, R(6, 10) - (t + pas * 60) * 0.03) * (yMode ? DFY : DF).bl[pas] * (f0 ? 1.35 : 1) : dfv("bl") * R(0.8, 1.25));
     }
     for (const b of balls) {
       if (!b.fired) {
@@ -7429,16 +8269,57 @@ body.tight #wrap {
       b = pas < 3 ? A[pas + 1][1] : A[3][1] + (A[3][1] - A[2][1]) * 0.5;
     return a + (b - a) * u;
   }
+  // Krok 6: každý další rok +4 % rychlosti do stropu YVMAX; strop platí zhruba od roku 5 (YKCAP = 3 roky navíc),
+  // potom se už nezrychluje a místo toho se zkracují rozestupy překážek o 3 % za rok, nejvýš o 15 %.
+  const YVMAX = 880,
+    YKCAP = 3,
+    yShrink = () => Math.min(0.15, 0.03 * Math.max(0, yK() - YKCAP + 1));
   function ydv(k) {
+    if (!DFY[k]) {
+      // nové mechaniky kapitol (řetězy, blesky, brány) se v roce objevují také: hodnoty konce 3. úseku kapitoly
+      const a = FS[pas][k];
+      return a ? a[2][1] : 0;
+    }
     let v = yLerp(DFY[k], t);
-    if (k === "gT") v = Math.max(0.42, v * (1 - 0.03 * yK()));
+    if (k === "gT") v = Math.max(0.42, v) * (1 - yShrink());
     else if (k === "sp" || k === "bb" || k === "gate") v = Math.min(0.65, v + 0.02 * yK());
     return v;
+  }
+  // Záchytné body roku: jen 3, na začátku 2., 3. a 4. kapitoly (kapitolu je nutné proletět celou naráz).
+  // ycU = nejdál odemčená kapitola v tomto roce (0–3), ySel = kapitola, ze které startuje další let roku.
+  // Menu později zavolá yStartSet(p) a pro kreslení si vezme yStartMax() / yStartGet(). Nový rok začíná zase od lesa.
+  let ycU = 0,
+    ySel = 0;
+  {
+    const a = LS.get("xm-santa-yck", [0, 0]) || [0, 0];
+    if (a[0] === yr) ycU = ySel = Math.max(0, Math.min(3, +a[1] || 0));
+  }
+  function yStartMax() {
+    return ycU;
+  }
+  function yStartGet() {
+    return ySel;
+  }
+  function yStartSet(p) {
+    ySel = Math.max(0, Math.min(ycU, p | 0));
+    return ySel;
+  }
+  function yCkpt(p) {
+    if (p > ycU) {
+      ycU = Math.min(3, p);
+      LS.set("xm-santa-yck", [yr, ycU]);
+    }
+    ySel = ycU;
+  }
+  function yCkReset() {
+    ycU = ySel = 0;
+    LS.set("xm-santa-yck", [yr, 0]);
   }
   // přechod do další pasáže bez zastavení
   function yNextPas() {
     msCheck();
     pas++;
+    yCkpt(pas);
     t -= PEND;
     nextBall -= PEND;
     nextPU -= PEND;
@@ -7450,6 +8331,7 @@ body.tight #wrap {
     FX.ban = 2.6;
     FX.banP = pas;
     gadChap();
+    k6Sec();
   }
   // svítící brána na hranici pasáží: Santa jí proletí přesně ve chvíli přechodu
   function yStep(dt, v) {
@@ -7527,6 +8409,7 @@ body.tight #wrap {
       yFrom = yr;
       pts += 10000 * (1 + 0.25 * yK());
       yr = Math.min(31, yr + 1);
+      yCkReset();
       scene = true;
     } else if (yr < 2 || tYS) {
       yFrom = yr < 2 ? 1 : yr - 1;
@@ -14998,6 +15881,7 @@ body.tight #wrap {
       }
       g.globalAlpha = 1;
     }
+    k6Hud();
     // přechod do další pasáže
     if (st === "pdone") pdCaps();
     if (st === "intro") introCap();
@@ -16135,6 +17019,7 @@ body.tight #wrap {
     g.restore();
   }
   function drawOb(o) {
+    if (o.mg) return mgDraw(o);
     const f = pas === 1 ? obsCity : pas === 2 ? obsSky : pas === 3 ? obsPole : garland;
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
     const sp = o.k === "ch" || (o.k === "ic" && (pas === 0 || pas === 3));
@@ -16434,6 +17319,7 @@ body.tight #wrap {
     }
     g.globalAlpha = 1;
     gadDraw(0);
+    k6Draw();
     yDraw();
     if (st === "pdone") pdClue();
     santa();
