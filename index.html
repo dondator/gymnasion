@@ -129,7 +129,7 @@ const num = (o, k) => { try { return +JSON.parse((o && o[k]) || "0") || 0; } cat
 // Srovná postup v zařízení a na serveru: vyhrává ten, kde je nasbíráno víc.
 async function reconcile() {
   const pre = "xm:" + me.id + ":";
-  const { data, error } = await sb.from("game_progress").select("data").eq("user_id", me.id).eq("game", GAME_ID).maybeSingle();
+  const { data, error } = await sb.from("game_progress").select("data,best_score").eq("user_id", me.id).eq("game", GAME_ID).maybeSingle();
   if (error) throw error;
   const srv = (data && data.data) || null, loc = localSnap(pre);
   const locHas = Object.keys(loc).length > 0;
@@ -137,15 +137,17 @@ async function reconcile() {
     const best = Math.max(0, Math.min(10000000, Math.floor(Math.max(num(loc, "best"), num(loc, "ybest")))));
     const up = await sb.from("game_progress").upsert({ user_id: me.id, game: GAME_ID, data: loc });
     if (up.error) throw up.error;
-    // rekord z tohoto zařízení, který se ještě nedostal na server (třeba hra bez internetu)
-    if (best > Math.max(num(srv, "best"), num(srv, "ybest")))
-      await sb.rpc("submit_flight", { p_game: GAME_ID, p_score: best, p_pas: num(loc, "pas"), p_yr: num(loc, "yr") });
+
     sessionStorage.setItem("gy-sync-last", JSON.stringify(loc));
   } else if (srv) {
     Object.keys(loc).forEach((k) => localStorage.removeItem(pre + k));
     Object.keys(srv).forEach((k) => localStorage.setItem(pre + k, srv[k]));
     sessionStorage.setItem("gy-sync-last", JSON.stringify(localSnap(pre)));
   }
+  // rekord uložený v postupu, který chybí v žebříčku (let se nepodařilo odeslat) – doplnit
+  const fin = localSnap(pre), fb = Math.floor(Math.max(num(fin, "best"), num(fin, "ybest")));
+  if (fb > ((data && data.best_score) || 0))
+    await sb.rpc("submit_flight", { p_game: GAME_ID, p_score: Math.min(fb, 10000000), p_pas: Math.min(4, num(fin, "pas")), p_yr: num(fin, "yr") });
 }
 
 let scope = "all";
