@@ -3868,6 +3868,20 @@ canvas {
 
 .urow.lkd { opacity: 0.55; }
 .urow.lkd .ubuy { background: #334155; color: #cbd5e1; }
+
+/* WEB: kapitoly v menu jako malé obdélníčky */
+.gyweb .pcs.y5{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;margin-top:2px}
+.gyweb .pc{aspect-ratio:auto;height:32px;width:auto;flex:0 0 auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 10px 0 6px;border-radius:10px;border-width:1.5px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.gyweb .pc::before,.gyweb .pc.yc::after{display:none}
+.gyweb .pc .pci{position:static;transform:none;width:20px!important;height:20px;top:auto!important;flex:none}
+.gyweb .pc .pci svg{filter:none}
+.gyweb .pc .pcn,.gyweb .pc .pcb{display:none}
+.gyweb .pc b{font-size:12.5px!important;line-height:1!important;white-space:nowrap}
+.gyweb .pc .pcl{position:static;transform:none;width:13px!important;height:13px;top:auto!important;flex:none;order:3}
+.gyweb .pc .pcd{position:static;width:15px!important;height:15px!important;padding:2px!important;flex:none;order:4}
+.gyweb .pc .pyb{margin:0;font-size:11px!important;order:5}
+.gyweb .pc.lk{filter:grayscale(.6) brightness(.6)}
+.gyweb .pc.on{transform:none;box-shadow:0 0 0 2px rgba(251,191,36,.45),0 2px 0 rgba(0,0,0,.35)}
 /* ---------- WEB: žebříček */
 .gyps{cursor:pointer;font:inherit;color:#fff;gap:6px}
 .gyps small{font:800 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
@@ -3901,8 +3915,8 @@ canvas {
 .gyy{position:relative;background:linear-gradient(180deg,#fde047,#d97706);color:#3b2500}
 .gyy svg{width:70%!important;height:70%!important}
 .gyy i{position:absolute;right:-4px;bottom:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#0b1326;color:#fde68a;border:1px solid #fbbf24;font:900 10px/13px Arial,sans-serif;font-style:normal;text-align:center}
-.gybd{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,8,20,.8);touch-action:pan-y;animation:gyFade .2s}
-.gypn{width:min(460px,100%);max-height:min(640px,100%);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,rgba(22,32,60,.98),rgba(10,16,34,.98));border:1px solid rgba(148,163,184,.25);box-shadow:0 14px 40px rgba(0,0,0,.5);overflow:hidden}
+.gybd{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,8,20,.8);touch-action:pan-y;animation:gyFade .2s}
+.gypn{width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,rgba(22,32,60,.98),rgba(10,16,34,.98));border:1px solid rgba(148,163,184,.25);box-shadow:0 14px 40px rgba(0,0,0,.5);overflow:hidden}
 .gyhd{display:flex;align-items:center;gap:8px;padding:14px 14px 6px 18px;font:900 26px/1 "Baloo 2",Arial,sans-serif;color:#fff}
 .gyhd .trp{width:24px;height:24px}
 .gyhd span{flex:1}
@@ -7013,6 +7027,7 @@ canvas {
   // ---------- WEB (GitHub): žebříček v Supabase. Mimo web (GU.web) se nic z toho nepoužije.
   const GYW = (() => {
     if (!GU.web) return null;
+    document.body.classList.add("gyweb");
     const ok = () => typeof sb !== "undefined";
     let last = null, boardEl = null, scope = "all";
     const cs = (n) => Number(n || 0).toLocaleString("cs-CZ");
@@ -7138,7 +7153,7 @@ canvas {
         const t = e.target.closest(".gytb");
         if (t && t.dataset.s !== scope) { scope = t.dataset.s; fill(); }
       });
-      document.body.appendChild(boardEl);
+      (document.getElementById("wrap") || document.body).appendChild(boardEl);
       fill();
     }
     window.addEventListener("keydown", (e) => {
@@ -14008,6 +14023,7 @@ canvas {
   document.addEventListener("pointerdown", (e) => {
     if (ovOpen()) {
       if (
+        !GU.web &&
         screen !== "shop" &&
         screen !== "pause" &&
         !ov.querySelector(".svw") &&
