@@ -3883,6 +3883,15 @@ canvas {
 .gyweb .pc.lk{filter:grayscale(.6) brightness(.6)}
 .gyweb .pc.on{transform:none;box-shadow:0 0 0 2px rgba(251,191,36,.45),0 2px 0 rgba(0,0,0,.35)}
 /* ---------- WEB: žebříček */
+.gyps .gysep{width:1px;height:22px;background:rgba(251,191,36,.35);margin:0 4px}
+.gyps .gypn2{font-size:20px}
+.gyps.nb{background:rgba(251,191,36,.28);border-color:#fde047}
+.gyavw{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:28%;overflow:hidden}
+.gyavw.has{background:radial-gradient(circle at 50% 60%,rgba(147,197,253,.28),rgba(147,197,253,.06) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.gyavw canvas{display:block}
+.gynm small{display:flex;align-items:center;gap:4px}
+.gynm small .gyb i{display:none}
+
 .gyps{cursor:pointer;font:inherit;color:#fff;gap:6px}
 .gyps small{font:800 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
 .gyr{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:7px 12px;border-radius:14px;background:rgba(147,197,253,.08);border:1px solid rgba(147,197,253,.22);font:inherit;color:var(--ink);min-height:40px}
@@ -7039,7 +7048,56 @@ canvas {
       return '<span class="gyb" style="width:' + sz + "px;height:" + sz + "px;--a:" + PST[p][0] + ";--b:" + PST[p][1] + '" title="' + PAS[p].n + '"><svg viewBox="0 0 64 60">' + PIC[p] + "</svg></span>";
     }
     const stage = (p, y) => (+p >= 4 ? "Rok " + Math.max(2, +y || 2) : PAS[Math.max(0, Math.min(3, +p || 0))].n);
+    // vzhled hráče: postava, raketa a jejich barvy (jen id, kreslí se tady ve hře)
+    function lookNow() {
+      try { const L = loadout(); return JSON.stringify({ c: L.char, cv: L.cv, p: L.pack, pv: L.pv }); } catch (e) { return null; }
+    }
+    function saveLook() {
+      const v = lookNow();
+      if (v) try { localStorage.setItem("xm:" + SID + ":look", v); } catch (e) {}
+    }
+    const okV = (cat, id, v) => { const vs = vars(cat, id); return !vs ? null : vs.find((q) => q[0] === v) ? v : vs[0][0]; };
+    function avatar(look, sz) {
+      let L = null;
+      try {
+        const o = typeof look === "string" ? JSON.parse(look) : look;
+        if (o && item("char", o.c)[0] === o.c && item("rocket", o.p)[0] === o.p)
+          L = { char: o.c, cv: okV("char", o.c, o.cv), pack: o.p, pv: okV("rocket", o.p, o.pv) };
+      } catch (e) {}
+      if (!L) return null;
+      // nakreslit na velké plátno, najít, kde postava skutečně je, a celou ji vměstnat do čtverečku
+      const W = 240, off = document.createElement("canvas");
+      off.width = off.height = W;
+      const ox = off.getContext("2d", { willReadFrequently: true });
+      ox.translate(W / 2, W / 2);
+      ox.scale(2, 2);
+      try { figure(ox, L, { sw: 0, flame: false, pv: 1 }); } catch (e) { return null; }
+      const px = ox.getImageData(0, 0, W, W).data;
+      let x0 = W, y0 = W, x1 = -1, y1 = -1;
+      for (let y = 0; y < W; y++)
+        for (let x = 0; x < W; x++)
+          if (px[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return null;
+      const cv = document.createElement("canvas"), d = 2, pad = sz * 0.08;
+      cv.width = cv.height = sz * d;
+      cv.className = "gyav";
+      cv.style.width = cv.style.height = sz + "px";
+      const x = cv.getContext("2d"), bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min((sz - 2 * pad) / bw, (sz - 2 * pad) / bh);
+      x.scale(d, d);
+      x.drawImage(off, x0, y0, bw, bh, (sz - bw * k) / 2, (sz - bh * k) / 2, bw * k, bh * k);
+      return cv;
+    }
+    // místo s data-av / data-me nahradí postavou (když není, nechá odznak kapitoly)
+    function fillAv(root, sz) {
+      root.querySelectorAll("[data-av]").forEach((sp) => {
+        const c = avatar(sp.dataset.me ? lookNow() : sp.dataset.av, sz);
+        if (c) { sp.textContent = ""; sp.appendChild(c); sp.classList.add("has"); }
+      });
+    }
+    const avH = (look, p, y, sz, me) =>
+      '<span class="gyavw" style="width:' + sz + "px;height:" + sz + 'px" data-av="' + esc(look || "") + '"' + (me ? ' data-me="1"' : "") + ">" + badge(p, y, sz) + "</span>";
     function flight(sc) {
+      saveLook();
       if (!ok()) return (last = Promise.resolve(null));
       last = sb
         .rpc("submit_flight", { p_game: GAME_ID, p_score: Math.max(0, Math.floor(sc || 0)), p_pas: pasU, p_yr: yr })
@@ -7069,12 +7127,12 @@ canvas {
         if (up && !quiet) {
           // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
           const H = 30, ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
-          const row = (cls, pos, nm, sc, p, y) =>
-            '<div class="gylr ' + cls + '"><span class="gyp">' + pos + '</span>' + badge(p, y, H - 10) +
+          const row = (cls, pos, nm, sc, p, y, lk) =>
+            '<div class="gylr ' + cls + '"><span class="gyp">' + pos + '</span>' + avH(lk, p, y, H - 6, cls === "gyme") +
             '<span class="gylnm">' + esc(nm) + '</span><span class="gysc">' + cs(sc) + "</span></div>";
           let h = "";
-          if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr);
-          pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr)));
+          if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr, ab.look);
+          pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr, q.look)));
           h += row("gyme", d.rank_old == null ? "–" : d.rank_old + ".", GU.name || "Ty", d.best, pasU, yr);
           el.className = "gyr gyup" + (d.rank === 1 ? " gy1" : "");
           el.innerHTML =
@@ -7082,6 +7140,7 @@ canvas {
             '<div class="gylad" style="--h:' + (H - 4) + 'px;height:' + (m + (ab ? 2 : 1)) * H + 'px"></div>';
           const lad = el.querySelector(".gylad");
           lad.innerHTML = h;
+          fillAv(lad, H - 6);
           fit();
           const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
           rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
@@ -7129,11 +7188,12 @@ canvas {
         prev = r.pos;
         h +=
           '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '">' +
-          '<span class="gyp">' + r.pos + ".</span>" + badge(r.pas, r.yr, 30) +
-          '<span class="gynm"><b>' + esc(r.display_name) + "</b><small>" + stage(r.pas, r.yr) + "</small></span>" +
+          '<span class="gyp">' + r.pos + ".</span>" + avH(r.look, r.pas, r.yr, 46, r.is_me) +
+          '<span class="gynm"><b>' + esc(r.display_name) + "</b><small>" + badge(r.pas, r.yr, 14) + stage(r.pas, r.yr) + "</small></span>" +
           '<span class="gysc">' + cs(r.score) + "</span></div>";
       });
       L.innerHTML = h;
+      fillAv(L, 46);
       const me = L.querySelector(".me");
       if (me) me.scrollIntoView({ block: "nearest" });
     }
@@ -7163,13 +7223,15 @@ canvas {
     }, true);
     // pořadí vlevo nahoře (místo úrovně); klik otevře žebříček
     let myPos = null;
-    const posH = () => '<button class="rec2 gyps" id="gyPs"><small>pořadí</small><b>' + (myPos ? myPos + "." : "–") + "</b></button>";
+    const posH = (rec, nb) =>
+      '<button class="rec2 gyps' + (nb ? " nb" : "") + '" id="gyPs" aria-label="Žebříček">' + TRP + "<b>" + cs(rec) + '</b><i class="gysep"></i><small>pořadí</small><b class="gypn2">' + (myPos ? myPos + "." : "–") + "</b></button>";
     function setPos(n) {
       myPos = n || myPos;
-      const b = document.querySelector("#gyPs b");
+      const b = document.querySelector("#gyPs .gypn2");
       if (b && myPos) b.textContent = myPos + ".";
     }
     function fillPos(el, afterFlight) {
+      saveLook();
       el.addEventListener("click", (e) => { e.stopPropagation(); openBoard(); });
       if (afterFlight && last) return last.then((d) => d && setPos(d.rank));
       if (!ok()) return;
@@ -7202,7 +7264,7 @@ canvas {
     return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos };
   })();
   const SVBH = () =>
-    GU.web ? '<button class="svb" id="gyLbB">' + TRP + "Žebříček</button>" : '<button class="svb" id="svB"><svg viewBox="0 0 24 24">' + SVI.save + "</svg>Uložit</button>";
+    GU.web ? "" : '<button class="svb" id="svB"><svg viewBox="0 0 24 24">' + SVI.save + "</svg>Uložit</button>";
   function heroLoop(scr) {
     const ec = document.getElementById("ech"),
       ex = ec.getContext("2d");
@@ -7222,7 +7284,7 @@ canvas {
       BKH +
       '<div class="scr sm0">' +
       '<div class="tl2">' +
-      (GYW ? recH(false, Math.max(best, ybest)) + GYW.posH() : rankH(R, R.pr) + (best > 0 ? recH() : "")) +
+      (GYW ? GYW.posH(Math.max(best, ybest)) : rankH(R, R.pr) + (best > 0 ? recH() : "")) +
       "</div>" +
       SVBH() +
       '<div class="mid"><div class="logo2"><small>Santova</small>Noční rozvážka</div>' +
@@ -7508,7 +7570,7 @@ canvas {
       BKH +
       '<div class="scr se0">' +
       '<div class="tl2">' +
-      (GYW ? recH(isBest, Math.max(best, ybest)) + GYW.posH() : rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "")) +
+      (GYW ? GYW.posH(Math.max(best, ybest), isBest) : rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "")) +
       "</div>" +
       SVBH() +
       '<div class="mid"><div class="card2">' +
