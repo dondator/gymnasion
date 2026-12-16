@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noční rozvážka</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Baloo 2",system-ui,sans-serif;font-weight:600;color:#e8eefc;background:#0b1530;
+background-image:radial-gradient(circle at 20% 10%,#1b2d5e 0,transparent 45%),radial-gradient(circle at 85% 0,#152450 0,transparent 40%);
+display:flex;justify-content:center;padding:28px 16px 40px}
+main{width:100%;max-width:420px}
+h1{font-size:40px;font-weight:800;line-height:1;margin:8px 0 22px;text-align:center;color:#fff}
+h1 small{display:block;font-size:15px;font-weight:600;color:#8fa3d6;margin-top:8px}
+.card{background:#12204a;border:1px solid #24376f;border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:14px;color:#9fb1de;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:20px;color:#fff;background:#0b1530;border:2px solid #2b4083;border-radius:12px;padding:10px 14px;outline:none}
+input:focus{border-color:#fbbf24}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.go{width:100%;font-size:26px;font-weight:800;color:#3b2500;background:#fbbf24;padding:12px;margin-top:16px;box-shadow:0 5px 0 #b97f0a}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b97f0a}
+.go[disabled]{opacity:.6}
+.lnk{background:none;color:#8fa3d6;font-size:15px;padding:8px;text-decoration:underline}
+.msg{min-height:22px;margin-top:10px;font-size:15px;color:#fca5a5;text-align:center}
+.hint{font-size:14px;color:#8fa3d6;margin:10px 0 0;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.who{font-size:22px;font-weight:800;color:#fff}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;font-size:18px}
+li:nth-child(odd){background:#0e1a3d}
+li.me{background:#3b2f08;color:#fde68a}
+li .r{width:28px;text-align:right;color:#8fa3d6}
+li:nth-child(1) .r{color:#fbbf24}li:nth-child(2) .r{color:#cbd5e1}li:nth-child(3) .r{color:#d39a6a}
+li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .s{font-weight:800}
+h2{font-size:20px;font-weight:800;margin:0;color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Noční rozvážka<small>Gymnasion · herna</small></h1>
+
+<section id="load" class="card"><p class="hint" style="margin:0">Načítám…</p></section>
+
+<section id="auth" class="card" hidden>
+  <form id="f" autocomplete="off">
+    <label for="nick">Přezdívka</label>
+    <input id="nick" maxlength="16" autocapitalize="words" spellcheck="false">
+    <label for="pin">PIN (4 číslice)</label>
+    <input id="pin" inputmode="numeric" maxlength="4" type="password">
+    <div id="again" hidden>
+      <label for="pin2">Nový hráč. Zopakuj PIN</label>
+      <input id="pin2" inputmode="numeric" maxlength="4" type="password">
+    </div>
+    <button class="go" id="goBtn">Hrát</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <p class="hint">Jsi tu poprvé? Vymysli si přezdívku a PIN. Příště se jimi přihlásíš a postup ti zůstane.</p>
+</section>
+
+<section id="menu" hidden>
+  <div class="card">
+    <div class="top"><span class="who" id="who"></span><button class="lnk" id="out">Odhlásit</button></div>
+    <button class="go" id="play">Hrát</button>
+    <div class="msg" id="msg2"></div>
+  </div>
+  <div class="card">
+    <h2>Nejlepší hráči</h2>
+    <ol id="lb"></ol>
+    <p class="hint" id="lbh"></p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/sb.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let me = null, pending = null;
+function show(id) { ["load", "auth", "menu"].forEach((x) => ($(x).hidden = x !== id)); }
+
+function localSnap(pre) {
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(pre)) o[k.slice(pre.length)] = localStorage.getItem(k);
+  }
+  return o;
+}
+const num = (o, k) => { try { return +JSON.parse((o && o[k]) || "0") || 0; } catch (e) { return 0; } };
+
+// Srovná postup v zařízení a na serveru: vyhrává ten, kde je nasbíráno víc.
+async function reconcile() {
+  const pre = "xm:" + me.id + ":";
+  const { data, error } = await sb.from("game_progress").select("data").eq("user_id", me.id).eq("game", GAME_ID).maybeSingle();
+  if (error) throw error;
+  const srv = (data && data.data) || null, loc = localSnap(pre);
+  const locHas = Object.keys(loc).length > 0;
+  if (locHas && (!srv || num(loc, "tot") > num(srv, "tot") || (num(loc, "tot") === num(srv, "tot") && num(loc, "best") > num(srv, "best")))) {
+    const best = Math.max(0, Math.min(10000000, Math.floor(num(loc, "best"))));
+    await sb.from("game_progress").upsert({ user_id: me.id, game: GAME_ID, best_score: best, data: loc });
+    sessionStorage.setItem("gy-sync-last", JSON.stringify(loc));
+  } else if (srv) {
+    Object.keys(loc).forEach((k) => localStorage.removeItem(pre + k));
+    Object.keys(srv).forEach((k) => localStorage.setItem(pre + k, srv[k]));
+    sessionStorage.setItem("gy-sync-last", JSON.stringify(localSnap(pre)));
+  }
+}
+
+async function board() {
+  const { data, error } = await sb.rpc("leaderboard", { p_game: GAME_ID, p_role: "guest", p_limit: 30 });
+  const ol = $("lb");
+  ol.textContent = "";
+  if (error || !data || !data.length) { $("lbh").textContent = error ? "Žebříček se nepodařilo načíst." : "Zatím nikdo. Buď první."; return; }
+  $("lbh").textContent = "";
+  data.forEach((r, i) => {
+    const li = document.createElement("li");
+    if (r.display_name === me.display_name) li.className = "me";
+    [["r", i + 1 + "."], ["n", r.display_name], ["s", Number(r.best_score).toLocaleString("cs-CZ")]].forEach(([c, t]) => {
+      const s = document.createElement("span"); s.className = c; s.textContent = t; li.appendChild(s);
+    });
+    ol.appendChild(li);
+  });
+}
+
+async function openMenu() {
+  $("who").textContent = me.display_name;
+  show("menu");
+  try { await reconcile(); } catch (e) {}
+  board();
+}
+
+async function loadProfile(nickTyped) {
+  const { data: s } = await sb.auth.getSession();
+  const user = s && s.session && s.session.user;
+  if (!user) return null;
+  let { data: p, error } = await sb.from("profiles").select("id,display_name,blocked").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  if (!p && nickTyped) {
+    const r = await sb.rpc("register_player", { p_name: nickTyped.trim() });
+    if (r.error) throw r.error;
+    p = r.data;
+  }
+  if (!p) { await sb.auth.signOut(); return null; }
+  if (p.blocked) { await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }
+  return p;
+}
+
+$("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nick = $("nick").value.trim(), pin = $("pin").value.trim(), m = $("msg");
+  m.textContent = "";
+  const np = nickProblem(nick);
+  if (np) return (m.textContent = np);
+  if (!/^\d{4}$/.test(pin)) return (m.textContent = "PIN jsou 4 číslice.");
+  $("goBtn").disabled = true;
+  try {
+    const email = nickEmail(nick), password = pinPass(nick, pin);
+    if (pending && pending.nick === nick && pending.pin === pin) {
+      if ($("pin2").value.trim() !== pin) throw new Error("PIN se neshoduje. Zkus to znovu.");
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        if (/invalid login credentials/i.test(error.message)) {
+          pending = { nick, pin };
+          $("again").hidden = false; $("pin2").value = ""; $("pin2").focus();
+          $("goBtn").textContent = "Založit a hrát";
+          m.style.color = "#fde68a";
+          m.textContent = "Tuhle přezdívku a PIN neznám. Jsi nový? Zopakuj PIN.";
+          return;
+        }
+        throw error;
+      }
+    }
+    me = await loadProfile(nick);
+    if (!me) throw new Error("Účet se nepodařilo dokončit.");
+    openMenu();
+  } catch (e) {
+    m.style.color = "";
+    m.textContent = /PIN se|Účet/.test(e.message || "") ? e.message : errCz(e);
+  } finally { $("goBtn").disabled = false; }
+});
+["nick", "pin"].forEach((id) => $(id).addEventListener("input", () => {
+  if (pending) { pending = null; $("again").hidden = true; $("goBtn").textContent = "Hrát"; $("msg").textContent = ""; }
+}));
+
+$("play").addEventListener("click", async () => {
+  $("play").disabled = true; $("msg2").textContent = "";
+  try {
+    await reconcile();
+    sessionStorage.setItem("gy-user", JSON.stringify({ sid: me.id, name: me.display_name, cls: "Web", teach: false, web: true, t: new Date().toISOString() }));
+    location.href = "rozvazka.html";
+  } catch (e) { $("msg2").textContent = errCz(e); $("play").disabled = false; }
+});
+$("out").addEventListener("click", async () => {
+  try { await reconcile(); } catch (e) {}
+  sessionStorage.removeItem("gy-user"); sessionStorage.removeItem("gy-sync-last");
+  await sb.auth.signOut(); me = null; show("auth");
+});
+
+(async () => {
+  try { me = await loadProfile(); } catch (e) { $("msg").textContent = errCz(e); }
+  me ? openMenu() : show("auth");
+})();
+addEventListener("pageshow", (e) => { if (e.persisted && me) openMenu(); });
+</script>
+</body>
+</html>
