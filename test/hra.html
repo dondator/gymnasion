@@ -5109,12 +5109,12 @@ body.tight #wrap {
     F1,
     {
       // 2. Velkoměsto: 2.1 řetězy samostatně, 2.2 řetězy + holubi + houpání, 2.3 kombinace
-      gT: [[2.15, 2.05], [1.95, 1.85], [1.7, 1.55]],
+      gT: [[2.15, 2.05], [1.95, 1.85], [1.78, 1.64]],
       mL: [[190, 205], [195, 210], [200, 220]],
       gate: [[0.2, 0.24], [0.2, 0.24], [0.22, 0.28]],
       gh: [[230, 228], [226, 224], [222, 218]],
       sp: [[0, 0], [0, 0], [0, 0]],
-      bb: [[0, 0], [0.5, 0.55], [0.4, 0.45]],
+      bb: [[0, 0], [0.5, 0.55], [0.3, 0.35]],
       bl: [[11, 10], [7.5, 7], [6.5, 6]],
       lc: [[0.36, 0.38], [0.22, 0.24], [0.22, 0.26]],
       lc2: [[0, 0], [0.3, 0.4], [0.4, 0.5]],
@@ -5123,7 +5123,7 @@ body.tight #wrap {
     },
     {
       // 3. Nad mraky: 3.1 pomalé točení samostatně, 3.2 vlny blesků, 3.3 obojí střídavě (i dvojité blesky)
-      gT: [[1.95, 1.85], [1.55, 1.45], [1.5, 1.42]],
+      gT: [[1.95, 1.85], [1.5, 1.42], [1.5, 1.42]],
       mL: [[195, 205], [195, 205], [200, 215]],
       gate: [[0.2, 0.24], [0.2, 0.24], [0.22, 0.28]],
       gh: [[225, 225], [225, 225], [220, 216]],
@@ -5142,7 +5142,7 @@ body.tight #wrap {
     },
     {
       // 4. Severní pól: 4.1 pohyblivé brány samostatně, 4.2 mix všeho, 4.3 finále (bouře a Krampus beze změny)
-      gT: [[2.05, 1.95], [1.95, 1.85], [1.85, 1.7]],
+      gT: [[2.0, 1.9], [1.95, 1.85], [1.85, 1.7]],
       mL: [[195, 205], [200, 210], [200, 215]],
       gate: [[0.05, 0.05], [0.06, 0.06], [0.08, 0.08]],
       gh: [[225, 225], [222, 220], [218, 214]],
@@ -5306,10 +5306,9 @@ body.tight #wrap {
     shield = false;
     S = { dist: 0, gift: 0, row: 0, near: 0, smash: 0, del: 0 };
     yMode = yPick && yr >= 2;
+    carry = 0;
     yArch = null;
     pas = yMode ? ySel : pasSel;
-    // rok od záchytného bodu: přeskočené kapitoly se započítají pevnou hodnotou (součet hodnot jejich úseků)
-    carry = yMode ? SVC[pas * 3] : 0;
     {
       // start od záchytného bodu: úsek s0 vybrané pasáže
       const s0 = !yMode && Math.floor(secSel / 3) === pas ? secSel % 3 : 0;
@@ -5624,6 +5623,8 @@ body.tight #wrap {
     LT.cur = null;
     LT.dark = 0;
     LT.next = 0;
+    // rok od záchytného bodu: přeskočené kapitoly se započítají pevnou hodnotou (součet hodnot jejich úseků)
+    if (yMode && pas > 0) carry = SVC[pas * 3];
     k6Sec();
   }
   // začátek úseku (start letu nebo hranice za letu): cedulka nové mechaniky, první vlna blesků až po chvíli
