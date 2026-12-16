@@ -22,8 +22,8 @@ function nickProblem(n) {
 }
 function errCz(e) {
   const m = String((e && (e.message || e.error_description)) || e || "");
-  if (/already registered|already been registered|user_already_exists/i.test(m)) return "Přezdívka je obsazená, nebo jsi zadal špatný PIN.";
-  if (/invalid login credentials/i.test(m)) return "Špatná přezdívka nebo PIN.";
+  if (/already registered|already been registered|user_already_exists/i.test(m)) return "Přezdívka je obsazená, nebo máš špatné heslo.";
+  if (/invalid login credentials/i.test(m)) return "Špatná přezdívka nebo heslo.";
   if (/rate limit|too many/i.test(m)) return "Moc pokusů za sebou. Zkus to za pár minut.";
   if (/failed to fetch|network/i.test(m)) return "Nejde se spojit se serverem. Zkontroluj internet.";
   if (/Přezdívka|Účet|zablokovan/.test(m)) return m;

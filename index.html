@@ -50,16 +50,16 @@ h2{font-size:20px;font-weight:800;margin:0;color:#fff}
   <form id="f" autocomplete="off">
     <label for="nick">Přezdívka</label>
     <input id="nick" maxlength="16" autocapitalize="words" spellcheck="false">
-    <label for="pin">PIN (4 číslice)</label>
-    <input id="pin" inputmode="numeric" maxlength="4" type="password">
+    <label for="pin">Heslo</label>
+    <input id="pin" maxlength="30" type="password">
     <div id="again" hidden>
-      <label for="pin2">Nový hráč. Zopakuj PIN</label>
-      <input id="pin2" inputmode="numeric" maxlength="4" type="password">
+      <label for="pin2">Nový hráč. Zopakuj heslo</label>
+      <input id="pin2" maxlength="30" type="password">
     </div>
     <button class="go" id="goBtn">Hrát</button>
     <div class="msg" id="msg"></div>
   </form>
-  <p class="hint">Jsi tu poprvé? Vymysli si přezdívku a PIN. Příště se jimi přihlásíš a postup ti zůstane.</p>
+  <p class="hint">Jsi tu poprvé? Vymysli si přezdívku a heslo. Příště se jimi přihlásíš a postup ti zůstane. Zapomenuté heslo ti obnoví pan učitel.</p>
 </section>
 
 <section id="menu" hidden>
@@ -152,16 +152,16 @@ async function loadProfile(nickTyped) {
 
 $("f").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const nick = $("nick").value.trim(), pin = $("pin").value.trim(), m = $("msg");
+  const nick = $("nick").value.trim(), pin = $("pin").value, m = $("msg");
   m.textContent = "";
   const np = nickProblem(nick);
   if (np) return (m.textContent = np);
-  if (!/^\d{4}$/.test(pin)) return (m.textContent = "PIN jsou 4 číslice.");
+  if (pin.length < 4) return (m.textContent = "Heslo má mít aspoň 4 znaky.");
   $("goBtn").disabled = true;
   try {
     const email = nickEmail(nick), password = pinPass(nick, pin);
     if (pending && pending.nick === nick && pending.pin === pin) {
-      if ($("pin2").value.trim() !== pin) throw new Error("PIN se neshoduje. Zkus to znovu.");
+      if ($("pin2").value !== pin) throw new Error("Heslo se neshoduje. Zkus to znovu.");
       const { data, error } = await sb.auth.signUp({ email, password });
       if (error) throw error;
       if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
@@ -173,7 +173,7 @@ $("f").addEventListener("submit", async (ev) => {
           $("again").hidden = false; $("pin2").value = ""; $("pin2").focus();
           $("goBtn").textContent = "Založit a hrát";
           m.style.color = "#fde68a";
-          m.textContent = "Tuhle přezdívku a PIN neznám. Jsi nový? Zopakuj PIN.";
+          m.textContent = "Tuhle přezdívku a heslo neznám. Jsi nový? Zopakuj heslo.";
           return;
         }
         throw error;
@@ -184,7 +184,7 @@ $("f").addEventListener("submit", async (ev) => {
     openMenu();
   } catch (e) {
     m.style.color = "";
-    m.textContent = /PIN se|Účet/.test(e.message || "") ? e.message : errCz(e);
+    m.textContent = /Heslo se|Účet/.test(e.message || "") ? e.message : errCz(e);
   } finally { $("goBtn").disabled = false; }
 });
 ["nick", "pin"].forEach((id) => $(id).addEventListener("input", () => {
