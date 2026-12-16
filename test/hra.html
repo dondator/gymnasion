@@ -3894,6 +3894,47 @@ body.tight #wrap {
 
 /* WEB: Santa vlevo dole se vždy vejde celý (menší a s odstupem od okraje) */
 .gyweb .scr .hb{bottom:18px!important;width:min(calc(19% - 10px),190px)!important}
+/* ---------- KROK 2: štítek startu, tlačítko Mapa, mapa úseků */
+.stc{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 7px;border-radius:11px;border:1.5px solid rgba(255,255,255,.2);background:linear-gradient(180deg,var(--a),var(--b));color:#fff;font:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35);margin-top:2px}
+.stc .sti2,.mpy .sti2{display:flex;width:22px;height:22px;flex:none;align-items:center;justify-content:center;color:var(--c)}
+.stc .sti2 svg,.mpy .sti2 svg{width:100%;height:100%}
+.stc b{font-size:13px;font-weight:800;line-height:1;color:#fff!important;white-space:nowrap}
+.stc em{font-style:normal;font-size:12px;font-weight:700;line-height:1;color:var(--c);white-space:nowrap}
+.stp{display:inline-flex;gap:3px;margin-left:2px}
+.stp i{width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.35);box-sizing:border-box}
+.stp i.dn{background:#22c55e;border-color:#bbf7d0}
+.stp i.cu{background:#fbbf24;border-color:#fff}
+.btn2.mrow{gap:10px}
+.mapb{margin-top:clamp(12px,13.86px,24px);display:inline-flex;align-items:center;gap:6px;height:clamp(48px,41.58px,64px);padding:0 14px 0 11px;border-radius:18px;background:rgba(30,41,59,.92);border:2px solid #475569;color:#e2e8f0;font:800 15px/1 "Baloo 2",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.mapb svg{width:22px;height:22px}
+.mapb:active,.sec2:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.mapw{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,.8);padding:10px;font-family:"Baloo 2",Arial,sans-serif}
+.mapp{position:relative;width:min(700px,97%);max-height:96%;overflow:auto;background:linear-gradient(180deg,#1a2544,#111a30);border:1px solid #2b3a5c;border-radius:20px;padding:12px 14px 14px;box-sizing:border-box}
+.maph{display:flex;align-items:center;gap:8px;color:#fde68a;margin:0 0 10px 2px;padding-right:44px}
+.maph svg{width:24px;height:24px}
+.maph b{font-size:20px;font-weight:800;line-height:1;color:#fde68a!important}
+.mapg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mpc{border-radius:14px;border:1.5px solid rgba(255,255,255,.16);background:linear-gradient(180deg,var(--a),var(--b));padding:8px 7px 7px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mpc.lk{filter:grayscale(.7) brightness(.55)}
+.mph{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:2px}
+.mph .mpi{display:flex;width:44px;height:40px}
+.mph .mpi svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.mph b{font-size:13px;font-weight:800;line-height:1.05;color:#fff!important;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.mpb{display:flex;align-items:center;gap:6px;width:100%;height:38px;padding:0 6px;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);background:rgba(6,12,28,.5);color:#fff;font:inherit;cursor:pointer;box-sizing:border-box;min-width:0;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.mpb i{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.16);font-style:normal;font-size:12px;font-weight:800;line-height:20px;text-align:center;color:var(--c)}
+.mpb span{flex:1;min-width:0;text-align:left;font-size:12.5px;font-weight:700;line-height:1.05;overflow:hidden;text-overflow:ellipsis}
+.mpb u{flex:none;display:flex;width:18px;height:18px;text-decoration:none}
+.mpb u svg{width:100%;height:100%}
+.mpb.dn u{border-radius:50%;background:#16a34a;color:#fff;padding:2.5px;box-sizing:border-box}
+.mpb.nw{border-color:#fbbf24;background:rgba(251,191,36,.2);box-shadow:0 0 0 2px rgba(251,191,36,.3),0 2px 0 rgba(0,0,0,.35)}
+.mpb.lk{cursor:default;opacity:.55;color:#cbd5e1}
+.mpb.lk u{color:#cbd5e1;width:15px;height:15px}
+.mpb:not(.lk):active{transform:translateY(2px)}
+.mpb.shk{animation:shk .35s}
+.mpy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:38px;margin-top:8px;border-radius:12px;border:1.5px solid rgba(253,230,138,.5);background:linear-gradient(90deg,#2a0f45,#9a3412);color:#fff;font:inherit;cursor:pointer;--c:#fde68a;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.mpy b{font-size:14px;font-weight:800;color:#fff!important}
+.mpy em{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:12px;font-weight:800;color:#fde68a}
+.mpy em svg{width:1.1em;height:1.1em}
 /* WEB: kapitoly v menu jako malé obdélníčky */
 .gyweb .pcs.y5{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;margin-top:2px}
 .gyweb .pc{aspect-ratio:auto;height:32px;width:auto;flex:0 0 auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:0 10px 0 6px;border-radius:10px;border-width:1.5px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -4222,7 +4263,7 @@ body.tight #wrap {
   const STANDALONE = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
   document.addEventListener("click", (e) => {
     if (!TOUCH || STANDALONE || !fsOk || fsNow()) return;
-    const b = e.target.closest && e.target.closest("button.go");
+    const b = e.target.closest && e.target.closest("button.go, button.mpb, button.mpy");
     if (b) fsToggle();
   }, true);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -4304,6 +4345,21 @@ body.tight #wrap {
           }
         }
         localStorage.setItem(rk, String(RSTV));
+      }
+    } catch (e) {}
+  // Zkušební verze: krok 2 přestavby mění skóre a úseky, proto zkušební postup v zařízení začíná jednou od nuly.
+  if (GU.test)
+    try {
+      const rk = "xm:" + SID + ":tv";
+      if ((+localStorage.getItem(rk) || 0) < 2) {
+        const pre = "xm:" + SID + ":",
+          del = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(pre)) del.push(k);
+        }
+        del.forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem(rk, "2");
       }
     } catch (e) {}
   function hubBest(b) {
@@ -4719,7 +4775,7 @@ body.tight #wrap {
     gval: (L) => (L <= 5 ? 10 + 4 * L : 30 + 2 * (L - 5)),
     del: (L) => (L <= 5 ? 20 + 20 * L : 120 + 10 * (L - 5)),
     bag: (L) => (L <= 5 ? 0.1 * L : 0.5 + 0.06 * (L - 5)),
-    head: (L) => [0, 8, 16, 24, 32, 40][L] || 0,
+    head: (L) => [0, 4, 6, 8, 9, 10][L] || 0,
   };
   const UPG = [
     { id: "mag", n: "Magnet", max: 10, base: 100, v: (L) => f1(EF.mag(L)) + " s" },
@@ -4824,7 +4880,7 @@ body.tight #wrap {
     z: (L) => {
       const gi2 = Math.min(L + 1, 12);
       return [
-        gi2 < 12 ? "Doleť do kapitoly " + ZN[gi2] : "Dovez Santu domů",
+        gi2 < 12 ? "Doleť do úseku " + ZN[gi2] : "Dovez Santu domů",
         () => Math.floor(pas * PEND + t),
         gi2 * CHT,
         50 + 40 * Math.min(L, 8),
@@ -4923,6 +4979,26 @@ body.tight #wrap {
     pasSel = Math.min(pasU, 3),
     zi = 0,
     passDone = false;
+  // ---------- ÚSEKY A ZÁCHYTNÉ BODY (krok 2 přestavby)
+  // 12 úseků = 4 pasáže × 3 po CHT s. secU = počet dokončených úseků (0–12) = číslo nejdál odemčeného.
+  // secSel = úsek, ze kterého startuje další let; scN = kolik úseků je hotových v tomto letu (pro skóre);
+  // secP0 = body letu ve chvíli vstupu do aktuálního úseku.
+  let secU = Math.max(pasU * 3, Math.min(12, +LS.get("xm-santa-sec", 0) || 0)),
+    secSel = Math.min(secU, 11),
+    scN = 0,
+    secP0 = 0,
+    boostK = 1;
+  pasSel = Math.floor(secSel / 3);
+  // Pevná hodnota každého úseku (roste postupně). Měřeno botem 16. 12. 2026 s dnešními vylepšeními na maximu:
+  // tolik bodů v úseku nasbírá jen výjimečný let, takže kdo je dál, je vždycky výš. Body z rozletěného úseku
+  // se počítají nejvýš do jeho hodnoty a dokončení úseku skóre doplní přesně na pevnou hranici.
+  // Po změně vylepšení (krok 4) a rychlostí (krok 6) přeměřit: tools bot, režim god + stopAtSec.
+  const SV = [10000, 11000, 12000, 18000, 20000, 22000, 24000, 26000, 28000, 34000, 38000, 42000],
+    SVC = SV.reduce((a, v) => (a.push(a[a.length - 1] + v), a), [0]);
+  // Pomocná ruka: [úsek, počet nárazů za sebou v něm]. Po 5 nárazech štít zdarma, dokud hráč úsek nedoletí.
+  let hh = LS.get("xm-santa-hh", [0, 0]) || [0, 0],
+    hhOn = false;
+  const HHN = 5;
   // ---------- REŽIM „DALŠÍ ROK“: jeden let přes všechny 4 pasáže bez zastavení; odemkne se po prvním příchodu domů
   let yr = Math.max(0, Math.min(31, +LS.get("xm-santa-yr", 0) || 0)),
     ybest = +LS.get("xm-santa-ybest", 0) || 0,
@@ -4986,8 +5062,47 @@ body.tight #wrap {
     bl: [1, 0.85, 0.75, 0.65],
     turn: 0.22,
   };
+  // „Další rok“ používá původní (rychlé) hodnoty, příběh nové pomalejší.
+  const DFY = JSON.parse(JSON.stringify(DF));
+  DF.v[0] = [300, 460];
+  // Zasněžený les po úsecích [začátek, konec úseku]:
+  // 1 = jen sloupy od země a od stropu s dvojnásobnými rozestupy, 2 = volné trámy a brány, 3 = první koule.
+  const F1 = {
+    gT: [
+      [2.0, 1.75],
+      [1.4, 1.15],
+      [1.1, 0.9],
+    ],
+    mL: [
+      [150, 175],
+      [165, 200],
+      [190, 225],
+    ],
+    gate: [
+      [0, 0],
+      [0.2, 0.26],
+      [0.22, 0.3],
+    ],
+    sp: [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ],
+    bb: [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ],
+  };
+  const forest1 = () => !yMode && pas === 0 && t < CHT;
   const dfv = (k) => {
     if (yMode) return ydv(k);
+    if (pas === 0 && F1[k]) {
+      const ci = zoneAt(t),
+        u = Math.max(0, Math.min(1, (t - ci * CHT) / CHT)),
+        a = F1[k][ci];
+      return a[0] + (a[1] - a[0]) * u;
+    }
     const a = DF[k][pas],
       u = Math.max(0, Math.min(1, t / PEND));
     return a[0] + (a[1] - a[0]) * u;
@@ -5032,7 +5147,7 @@ body.tight #wrap {
   ];
   const hx = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
   const baseV = (tt) => {
-    if (yMode) return Math.min(880, yLerp(DF.v, tt) * (1 + 0.04 * yK()));
+    if (yMode) return Math.min(880, yLerp(DFY.v, tt) * (1 + 0.04 * yK()));
     const a = DF.v[pas],
       u = Math.max(0, Math.min(1, tt / PEND));
     return a[0] + (a[1] - a[0]) * u;
@@ -5042,11 +5157,45 @@ body.tight #wrap {
   // Skóre přes celý příběh: pevná odměna za každou dokončenou pasáž (MSC = součet) + let v té nejvzdálenější.
   // Odměny jsou vyšší, než jde nahrát v pasáži bez jejího dokončení (měřeno botem s plnými vylepšeními),
   // takže kdo je dál, je vždycky výš, a návrat do starší pasáže skóre nezvedne. Rok má skóre zvlášť.
-  const MSC = [0, 100000, 200000, 320000, 520000];
+  // (Zrušeno v kroku 2: pevné odměny za pasáže MSC. Nově skóre = součet hodnot dokončených úseků SVC
+  // + body z rozletěného úseku, nejvýš do jeho hodnoty. Rok má skóre zvlášť: carry + pts.)
   let carry = 0,
     rawP = -1,
     lastAdd = 0;
-  const score = () => Math.floor(carry + pts);
+  const score = () =>
+    yMode ? Math.floor(carry + pts) : Math.floor(SVC[scN] + (scN < 12 ? Math.max(0, Math.min(pts - secP0, SV[scN] - 1)) : 0));
+  // vzdálenost, kterou by hráč uletěl od začátku pasáže do času tt (start od záchytného bodu)
+  function distAt(tt) {
+    let d = 0;
+    for (let q = 0; q < tt; q += 0.25) d += baseV(q) * 0.25;
+    return d;
+  }
+  function secUnlock(k) {
+    if (k > secU) {
+      secU = Math.min(12, k);
+      LS.set("xm-santa-sec", secU);
+    }
+  }
+  function selSec(k) {
+    secSel = Math.max(0, Math.min(11, secU, k));
+    pasSel = Math.floor(secSel / 3);
+  }
+  function hhSet(a, n) {
+    hh = [a, n];
+    LS.set("xm-santa-hh", hh);
+  }
+  // hranice úseku za letu: odemkne další, skóre se doplní na pevnou hranici, pár vteřin klidu
+  function secCross(k) {
+    secUnlock(k);
+    scN = k;
+    secP0 = pts;
+    hhSet(k, 0);
+    const v = baseV(t);
+    nextObs = Math.max(nextObs, dist + v * 2.4);
+    nextBall = Math.max(nextBall, t + 4);
+    toasts.push({ l: 2.4, txt: "Úsek dokončen", z: 1 });
+    FX.rings.push({ x: PX, y, r: 46, l: 0, c: "#fde68a" });
+  }
   function add(n, key, txt, px, py) {
     n = Math.round(n * mult());
     pts += n;
@@ -5059,6 +5208,8 @@ body.tight #wrap {
     seed = (Date.now() % 100000) + 7;
     t = 0;
     dist = 0;
+    secP0 = 0;
+    hhOn = false;
     pts = 0;
     rawP = -1;
     gifts = 0;
@@ -5080,11 +5231,21 @@ body.tight #wrap {
     shield = false;
     S = { dist: 0, gift: 0, row: 0, near: 0, smash: 0, del: 0 };
     yMode = yPick && yr >= 2;
-    carry = yMode ? 0 : MSC[pasSel] || 0;
+    carry = 0;
     yArch = null;
     pas = yMode ? 0 : pasSel;
-    zi = pas * 3;
-    zone = PAS[pas].look[0];
+    {
+      // start od záchytného bodu: úsek s0 vybrané pasáže
+      const s0 = !yMode && Math.floor(secSel / 3) === pas ? secSel % 3 : 0;
+      t = s0 * CHT;
+      dist = distAt(t);
+      nextObs = dist + 700;
+      nextPU = t + 12;
+      nextBall = !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : Math.max(30, t + 6);
+      zi = pas * 3 + s0;
+      zone = PAS[pas].look[s0];
+      scN = zi;
+    }
     zoneT = 0;
     passDone = false;
     lastK = "";
@@ -5103,7 +5264,7 @@ body.tight #wrap {
     hidden = false;
     won = false;
     sc = [];
-    scEdge = -60;
+    scEdge = dist * 0.35 - 60;
     fillSc();
   }
   function start() {
@@ -5117,11 +5278,21 @@ body.tight #wrap {
     SB = skinB();
     msFix();
     shield = lv("sh0");
-    const hT = EF.head(lv("head"));
-    if (hT && tut >= 3) boostTo = hT;
+    const hT = Math.min(10, EF.head(lv("head")));
+    if (hT && tut >= 3) {
+      // náskok se počítá od záchytného bodu a nikdy nepřeletí hranici úseku
+      boostTo = t + hT;
+      boostK = Math.max(6, hT / 2.4);
+    }
     FX.streak = 0;
     FX.rings = [];
     FX.sparks = [];
+    if (!yMode && hh[0] === zi && hh[1] >= HHN) {
+      // pomocná ruka: štít zdarma, vydrží do nárazu
+      shield += 1;
+      hhOn = true;
+      FX.rings.push({ x: PX, y, r: 70, l: 0, c: "#7dd3fc" });
+    }
     gadStart();
     featStart();
     if (!LS.get("xm-santa-intro", 0) && !boostTo) storyStart();
@@ -5247,7 +5418,7 @@ body.tight #wrap {
         [0.24, 0.46],
         [0.3, 0.52],
       ][zone],
-      kind = rnd();
+      kind = rnd() * (forest1() ? zw[1] : 1);
     let o;
     if (kind < zw[0]) {
       const h = R(120, maxL + 10);
@@ -5258,11 +5429,11 @@ body.tight #wrap {
     } else {
       const len = R(130, maxL);
       let a = rnd() < 0.3 ? 0 : rnd() < 0.45 ? Math.PI / 2 : (rnd() < 0.5 ? 1 : -1) * R(0.5, 1.05);
-      const spin = (pas > 0 || t > 50) && rnd() < dfv("sp") ? (rnd() < 0.5 ? 1 : -1) * R(0.7, 1.2) : 0;
+      const spin = (pas > 0 || (yMode && t > 50)) && rnd() < dfv("sp") ? (rnd() < 0.5 ? 1 : -1) * R(0.7, 1.2) : 0;
       const hy = (Math.abs(Math.sin(a)) * len) / 2;
       o = { k: "cc", x, y: spin ? R(CEIL + len / 2 + 10, GROUND - len / 2 - 10) : R(CEIL + hy + 30, GROUND - hy - 30), len, a, spin };
     }
-    if (o.k === "cc" && !o.spin && (pas > 0 || t > 60) && rnd() < dfv("bb")) {
+    if (o.k === "cc" && !o.spin && (pas > 0 || (yMode && t > 60)) && rnd() < dfv("bb")) {
       o.bob = R(40, 75);
       o.ph = R(0, 6);
       o.y0 = Math.max(CEIL + o.len / 2 + o.bob, Math.min(GROUND - o.len / 2 - o.bob, o.y));
@@ -5478,6 +5649,7 @@ body.tight #wrap {
     return true;
   }
   function die() {
+    if (!yMode && !tJump) hhSet(zi, hh[0] === zi ? hh[1] + 1 : 1);
     st = "dead";
     deadT = 0;
     boom(PX, y, "#fbbf24", "#fff", 16);
@@ -5551,7 +5723,8 @@ body.tight #wrap {
       pasU = n;
       LS.set("xm-santa-pas", pasU);
     }
-    pasSel = Math.min(pasU, 3);
+    secUnlock(n * 3);
+    selSec(secU);
   }
   function goDone() {
     msCheck();
@@ -5707,8 +5880,9 @@ body.tight #wrap {
         won = true;
         if (yMode) pts += 5000 * CM[3];
         else {
-          rawP = pts;
-          pts = Math.max(pts, MSC[4] - carry);
+          scN = 12;
+          secP0 = pts;
+          hhSet(11, 0);
         }
         unlock(4);
         yHomeEnd();
@@ -5747,7 +5921,7 @@ body.tight #wrap {
         }
       }
     }
-    const bk = boostTo > 0 ? Math.max(6, boostTo / 2.4) : 1;
+    const bk = boostTo > 0 ? boostK : 1;
     if (boostTo > 0) {
       nextObs = dist + 700;
       nextPU = t + 2.5;
@@ -5783,7 +5957,8 @@ body.tight #wrap {
       zi = pas * 3 + ci;
       zone = PAS[pas].look[ci];
       zoneT = 3;
-      if (!boostTo) toasts.push({ l: 2.4, txt: ZN[zi], z: 1 });
+      if (!yMode) secCross(zi);
+      else if (!boostTo) toasts.push({ l: 2.4, txt: ZN[zi], z: 1 });
       gadChap();
     }
     gadStep(dt, v);
@@ -5938,7 +6113,7 @@ body.tight #wrap {
         p.x += ((PX - p.x) / d) * a;
         p.y += ((y - p.y) / d) * a;
       }
-      if (!p.got && d < 34) {
+      if (!p.got && d < 40) {
         p.got = 1;
         gifts++;
         add(gV(), "gift");
@@ -5978,8 +6153,9 @@ body.tight #wrap {
     }
     pus = pus.filter((u) => u.x > -50 && !u.got);
     if (t > nextBall && !storyCalm()) {
-      balls.push({ w: 1.1, y, x: VW + 30, fired: false });
-      nextBall = t + Math.max(3.2, R(6, 10) - (t + pas * 60) * 0.03) * DF.bl[pas];
+      const f0 = !yMode && pas === 0;
+      balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
+      nextBall = t + Math.max(3.2, R(6, 10) - (t + pas * 60) * 0.03) * DF.bl[pas] * (f0 ? 1.35 : 1);
     }
     for (const b of balls) {
       if (!b.fired) {
@@ -6260,6 +6436,126 @@ body.tight #wrap {
     '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
   const CHK =
     '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // ---------- MAPA: 4 kapitoly po 3 úsecích, odemčený úsek jde vybrat a letí se rovnou z něj
+  const MAPI =
+    '<svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.500L9 17.500l6 2.500 6-2.500V4L15 6.500z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 4v13.500M15 6.500V20" stroke="currentColor" stroke-width="2.200"/></svg>';
+  const pips = (p, cur) =>
+    '<span class="stp">' +
+    [0, 1, 2].map((k) => '<i class="' + (p * 3 + k < secU ? "dn" : "") + (p * 3 + k === cur ? " cu" : "") + '"></i>').join("") +
+    "</span>";
+  // štítek v menu: odkud startuje tlačítko Hrát
+  function startChip() {
+    if (yPick && yr >= 2)
+      return '<button class="stc yr" id="mapC" style="--a:#2a0f45;--b:#9a3412;--c:#fde68a"><span class="sti2">' + YSTAR + "</span><b>Rok " + yr + "</b></button>";
+    const p = Math.floor(secSel / 3),
+      c = PST[p];
+    return (
+      '<button class="stc" id="mapC" style="--a:' +
+      c[0] +
+      ";--b:" +
+      c[1] +
+      ";--c:" +
+      c[2] +
+      '"><span class="sti2"><svg viewBox="0 0 64 60">' +
+      PIC[p] +
+      "</svg></span><b>" +
+      PAS[p].n +
+      "</b><em>" +
+      ZN[secSel] +
+      "</em>" +
+      pips(p, secSel) +
+      "</button>"
+    );
+  }
+  function mapPage() {
+    let h =
+      '<div class="mapw"><div class="mapp"><button class="svx" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><div class="maph">' +
+      MAPI +
+      '<b>Mapa</b></div><div class="mapg">';
+    for (let p = 0; p < 4; p++) {
+      const c = PST[p],
+        open = p * 3 <= secU;
+      h +=
+        '<div class="mpc' +
+        (open ? "" : " lk") +
+        '" style="--a:' +
+        c[0] +
+        ";--b:" +
+        c[1] +
+        ";--c:" +
+        c[2] +
+        '"><div class="mph"><span class="mpi"><svg viewBox="0 0 64 60">' +
+        PIC[p] +
+        "</svg></span><b>" +
+        PAS[p].n +
+        "</b></div>";
+      for (let k = 0; k < 3; k++) {
+        const i = p * 3 + k,
+          dn = i < secU,
+          op = i <= secU && i < 12;
+        h +=
+          '<button class="mpb' +
+          (dn ? " dn" : op ? " nw" : " lk") +
+          '" data-s="' +
+          i +
+          '"><i>' +
+          (k + 1) +
+          "</i><span>" +
+          ZN[i] +
+          "</span><u>" +
+          (dn ? CHK : op ? FLAG : LOCK) +
+          "</u></button>";
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+    if (yr >= 2)
+      h +=
+        '<button class="mpy" data-s="Y"><span class="sti2">' +
+        YSTAR +
+        "</span><b>Další rok: Rok " +
+        yr +
+        "</b>" +
+        (ybest ? "<em>" + YTRP + ybest + "</em>" : "") +
+        "</button>";
+    return h + "</div></div>";
+  }
+  function mapOpen() {
+    const old = ov.querySelector(".mapw");
+    if (old) old.remove();
+    const w = document.createElement("div");
+    ov.appendChild(w);
+    w.outerHTML = mapPage();
+    const ww = ov.querySelector(".mapw");
+    ww.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (e.target === ww) ww.remove();
+    });
+    ww.querySelector(".svx").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ww.remove();
+    });
+    ww.querySelectorAll("[data-s]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (b.dataset.s === "Y") {
+          yPick = true;
+          start();
+          return;
+        }
+        const i = +b.dataset.s;
+        if (i > secU || i > 11) {
+          b.classList.remove("shk");
+          void b.offsetWidth;
+          b.classList.add("shk");
+          return;
+        }
+        yPick = false;
+        selSec(i);
+        start();
+      }),
+    );
+  }
   const pasOpen = (i) => i <= pasU && i < 4,
     pasDoneQ = (i) => pasU > i;
   function pasCards() {
@@ -6338,7 +6634,7 @@ body.tight #wrap {
     return a + (b - a) * u;
   }
   function ydv(k) {
-    let v = yLerp(DF[k], t);
+    let v = yLerp(DFY[k], t);
     if (k === "gT") v = Math.max(0.42, v * (1 - 0.03 * yK()));
     else if (k === "sp" || k === "bb" || k === "gate") v = Math.min(0.65, v + 0.02 * yK());
     return v;
@@ -7399,8 +7695,11 @@ body.tight #wrap {
       "</div>" +
       SVBH() +
       '<div class="mid"><div class="logo2"><small>Santova</small>Noční rozvážka</div>' +
-      pasCards() +
-      '<button class="go play2" id="go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Hrát</button></div>' +
+      startChip() +
+      '<div class="btn2 mrow"><button class="go play2" id="go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Hrát</button>' +
+      '<button class="mapb" id="mapB">' +
+      MAPI +
+      "Mapa</button></div></div>" +
       '<div class="eL hb"><div class="plr">' +
       esc(GU.name) +
       '</div><canvas id="ech" width="220" height="200"></canvas></div>' +
@@ -7413,7 +7712,6 @@ body.tight #wrap {
       "</div></div></div>";
     ov.style.display = "flex";
     bind();
-    bindCards();
     heroLoop("menu");
     featMenu();
   }
@@ -7671,7 +7969,7 @@ body.tight #wrap {
     const rib = won
       ? '<div class="rib2 home">' + (yMode ? "Nový rok " + yr : "Santa je doma") + "</div>"
       : passDone
-        ? '<div class="rib2 done">Pasáž dokončena</div>'
+        ? '<div class="rib2 done">Kapitola dokončena</div>'
         : isBest
           ? '<div class="rib2">Nový rekord</div>'
           : far
@@ -7704,6 +8002,9 @@ body.tight #wrap {
       stat("smash", N.smash, S.smash, "Překážky rozbité na saních", "", "rozbito") +
       "</div></div>" +
       '<div class="btn2">' +
+      '<button class="sec2" id="mapB" aria-label="Mapa" title="Mapa">' +
+      MAPI +
+      "</button>" +
       (next
         ? '<button class="sec2" id="goR" aria-label="Znovu"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="go play2" id="go">' +
           '<span class="nxi" style="--a:' +
@@ -7712,7 +8013,7 @@ body.tight #wrap {
           PST[pas + 1][1] +
           '"><svg viewBox="0 0 64 60">' +
           PIC[pas + 1] +
-          "</svg></span>Další pasáž</button>"
+          "</svg></span>Další kapitola</button>"
         : '<button class="go play2" id="go"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Znovu</button>') +
       "</div></div>" +
       '<div class="eL hb"><canvas id="ech" width="220" height="200"></canvas></div>' +
@@ -7728,13 +8029,15 @@ body.tight #wrap {
     ov.style.display = "flex";
     bind();
     if (next) {
+      // „Další kapitola“ pokračuje hned za dokončenou, „Znovu“ ji letí od začátku
+      selSec(pas * 3 + 3);
       const r = document.getElementById("goR");
       r.addEventListener("click", (e) => {
         e.stopPropagation();
-        pasSel = pas;
+        selSec(pas * 3);
         start();
       });
-    } else pasSel = Math.min(pas, Math.min(pasU, 3));
+    } else if (!yMode) selSec(Math.min(zi, 11));
     setTimeout(
       () => {
         const i = document.getElementById("rkI");
@@ -7789,10 +8092,10 @@ body.tight #wrap {
   // ---------- GADGETY (API sdílené UI a logikou). Kupují se v obchodě, do letu se berou nejvýš 2.
   const GAD = [
     { id: "bag2", n: "Pytel navíc", p: 2500, d: "Při první srážce upustíš pytel a letíš dál, dárky z letu ale ztratíš" },
-    { id: "bomb", n: "Bomba", p: 3000, d: "Jednou za kapitolu rozstřelí překážku, do které bys narazil" },
-    { id: "glove", n: "Teplé rukavice", p: 1500, d: "Na začátku letu a každé kapitoly jsi 3 s nezranitelný" },
-    { id: "cap", n: "Magnetická čepice", p: 1800, d: "Na začátku každé kapitoly máš 8 s magnet" },
-    { id: "bell", n: "Kouzelný zvoneček", p: 2200, d: "Na začátku každé kapitoly dostaneš náhodný bonus" },
+    { id: "bomb", n: "Bomba", p: 3000, d: "Jednou za úsek rozstřelí překážku, do které bys narazil" },
+    { id: "glove", n: "Teplé rukavice", p: 1500, d: "Na začátku letu a každého úseku jsi 3 s nezranitelný" },
+    { id: "cap", n: "Magnetická čepice", p: 1800, d: "Na začátku každého úseku máš 8 s magnet" },
+    { id: "bell", n: "Kouzelný zvoneček", p: 2200, d: "Na začátku každého úseku dostaneš náhodný bonus" },
     { id: "star", n: "Vánoční hvězda", p: 2800, d: "Doručení do komína dává dvojnásobek bodů" },
   ];
   let gadOwn = LS.get("xm-santa-gad", []) || [],
@@ -8166,7 +8469,7 @@ body.tight #wrap {
         (m
           ? "Max"
           : lk
-            ? '<span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/></svg></span><small>dokonči 1. pasáž</small>'
+            ? '<span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/></svg></span><small>dokonči 1. kapitolu</small>'
             : "<span>" + gi() + " " + cc + "</span>" + (can ? "" : "<small>chybí " + (cc - bank) + "</small>")) +
         "</button></div>";
     }
@@ -8566,6 +8869,14 @@ body.tight #wrap {
         });
     }
     document.getElementById("go").addEventListener("click", start);
+    for (const id of ["mapB", "mapC"]) {
+      const m = document.getElementById(id);
+      if (m)
+        m.addEventListener("click", (e) => {
+          e.stopPropagation();
+          mapOpen();
+        });
+    }
     {
       const o = document.getElementById("shopO");
       if (o)
@@ -13212,8 +13523,9 @@ body.tight #wrap {
     if ((T > PDT.end || PD.skip) && !passDone) {
       passDone = true;
       if (!yMode) {
-        rawP = pts;
-        pts = Math.max(pts, MSC[pas + 1] - carry);
+        scN = pas * 3 + 3;
+        secP0 = pts;
+        hhSet(scN, 0);
       }
       unlock(pas + 1);
       fin();
@@ -15914,13 +16226,23 @@ body.tight #wrap {
         LS.set("xm-santa-up", upl);
         return n;
       },
-      econ: () => ({ bank, upl, best, tot, pasU, pasSel, yMode, yPick, screen, ovd: ov.style.display, pts, yr, ybest }),
+      econ: () => ({ bank, upl, best, tot, pasU, pasSel, secU, secSel, scN, hh, hhOn, yMode, yPick, screen, ovd: ov.style.display, pts, secP: pts - secP0, yr, ybest }),
+      sec: (u, sel) => {
+        secU = u;
+        pasU = Math.max(pasU, Math.floor(u / 3));
+        selSec(sel == null ? u : sel);
+      },
+      SV: () => ({ SV, SVC }),
+      menu: showMenu,
+      map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
       vel: () => speed(),
       g: () => ({ obs, prs, pus, balls, y, vy, PX, GROUND, CEIL, sledT, invT, boostTo, st, zone, zi, pas, t, hold, shield, usedRev, thr }),
       set: (k, v) => {
         if (k === "upl") upl = v;
         if (k === "pas") pasSel = v;
+        if (k === "hh") hh = v;
+        if (k === "yr") yr = v;
         if (k === "tut") tut = v;
         if (k === "yPick") yPick = v;
         if (k === "DF") for (const q in v) DF[q] = v[q];
