@@ -26,6 +26,6 @@ function errCz(e) {
   if (/invalid login credentials/i.test(m)) return "Špatná přezdívka nebo heslo.";
   if (/rate limit|too many/i.test(m)) return "Moc pokusů za sebou. Zkus to za pár minut.";
   if (/failed to fetch|network/i.test(m)) return "Nejde se spojit se serverem. Zkontroluj internet.";
-  if (/Přezdívka|Účet|zablokovan/.test(m)) return m;
+  if (/Přezdívka|Účet|zablokovan|Registrace|Příliš rychle/.test(m)) return m;
   return "Něco se nepovedlo (" + m.slice(0, 80) + ")";
 }

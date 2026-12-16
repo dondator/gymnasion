@@ -3883,6 +3883,18 @@ canvas {
 .gyweb .pc.lk{filter:grayscale(.6) brightness(.6)}
 .gyweb .pc.on{transform:none;box-shadow:0 0 0 2px rgba(251,191,36,.45),0 2px 0 rgba(0,0,0,.35)}
 /* ---------- WEB: žebříček */
+.gyrow{margin-bottom:3px}
+.gyavw.has{background:none!important;box-shadow:none!important}
+.gyavw .gypi{width:70%;height:70%;opacity:.8}
+.gyyi{display:flex;width:60%;color:#fbbf24}.gyyi svg{width:100%!important;height:auto!important}
+.gyyr{flex:none;display:inline-flex;align-items:center;gap:2px;font:900 13px/1 "Baloo 2",Arial,sans-serif;color:#fde68a}
+.gyyr svg{width:12px!important;height:12px!important;vertical-align:0!important;color:#fbbf24}
+.gylr{background:linear-gradient(90deg,var(--t,transparent),rgba(8,14,30,.55) 70%)!important}
+.gylr.gyme{background:linear-gradient(90deg,#b45309,#f59e0b)!important}
+.gylnm{display:flex;align-items:center;gap:6px}
+.gylg i{display:inline-block;width:18px;height:10px;border-radius:3px}
+.gylg span svg{width:12px;height:12px;color:#fbbf24}
+
 .gyps .gysep{width:1px;height:22px;background:rgba(251,191,36,.35);margin:0 4px}
 .gyps .gypn2{font-size:20px}
 .gyps.nb{background:rgba(251,191,36,.28);border-color:#fde047}
@@ -3936,11 +3948,11 @@ canvas {
 .gytb.on{background:linear-gradient(180deg,#fde047,#f59e0b);color:#1a1400;border-color:#f59e0b}
 .gyl{flex:1;overflow:auto;padding:0 10px 8px;touch-action:pan-y;-webkit-overflow-scrolling:touch;user-select:none}
 .gyrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px}
-.gyrow:nth-child(odd){background:rgba(255,255,255,.035)}
-.gyrow.me{background:rgba(251,191,36,.18);box-shadow:inset 0 0 0 1px #fbbf24}
+.gyrow{background:linear-gradient(90deg,var(--t,transparent),rgba(255,255,255,.02) 70%)}
+.gyrow.me{box-shadow:inset 0 0 0 1.5px #fbbf24}
 .gyp{width:30px;text-align:right;font:900 17px/1 "Baloo 2",Arial,sans-serif;color:var(--dim)}
 .gyrow.p1 .gyp{color:#fde047}.gyrow.p2 .gyp{color:#e5e7eb}.gyrow.p3 .gyp{color:#d9a273}
-.gynm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.gynm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;line-height:1.15}
 .gynm b{font-size:16px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gynm small{font-size:12px;color:var(--dim);font-weight:600}
 .gysc{font:900 18px/1 "Baloo 2",Arial,sans-serif;color:#fde68a}
@@ -3949,7 +3961,7 @@ canvas {
 .gylg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:10px 12px 12px;border-top:1px solid rgba(148,163,184,.15);font-size:12px;color:var(--dim);font-weight:600}
 .gylg span{display:inline-flex;align-items:center;gap:5px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/sb.js"></script>
 <script src="js/sync.js"></script>
 </head>
@@ -5440,7 +5452,7 @@ canvas {
         ]);
         LS.set("xm-santa-tlog", L.slice(-300));
       } catch (e) {}
-    if (GYW) GYW.flight(sc);
+    if (GYW) GYW.flight(sc, (yMode ? pas * PEND : 0) + (passDone || won ? PEND : t));
     maxTg();
     fin.pm = maxT;
     if (!yMode && t > maxT) {
@@ -7094,13 +7106,20 @@ canvas {
         if (c) { sp.textContent = ""; sp.appendChild(c); sp.classList.add("has"); }
       });
     }
+    const plainIc = (p) => (+p >= 4 ? '<span class="gyyi">' + YSTAR + "</span>" : '<svg viewBox="0 0 64 60" class="gypi">' + PIC[Math.max(0, Math.min(3, +p || 0))] + "</svg>");
     const avH = (look, p, y, sz, me) =>
-      '<span class="gyavw" style="width:' + sz + "px;height:" + sz + 'px" data-av="' + esc(look || "") + '"' + (me ? ' data-me="1"' : "") + ">" + badge(p, y, sz) + "</span>";
-    function flight(sc) {
+      '<span class="gyavw" style="width:' + sz + "px;height:" + sz + 'px" data-av="' + esc(look || "") + '"' + (me ? ' data-me="1"' : "") + ">" + plainIc(p) + "</span>";
+    // barva biomu: kapitoly 0–3 podle hry, dokončená hra (roky) zlatofialová
+    const tint = (p) => (+p >= 4 ? "rgba(217,119,6,.30)" : PST[Math.max(0, Math.min(3, +p || 0))][1] + "66");
+    const yrTag = (p, y) => (+p >= 4 ? '<span class="gyyr">' + YSTAR + Math.max(2, +y || 2) + "</span>" : "");
+    function flight(sc, dur) {
       saveLook();
       if (!ok()) return (last = Promise.resolve(null));
+      const a = { p_game: GAME_ID, p_score: Math.max(0, Math.floor(sc || 0)), p_pas: pasU, p_yr: yr };
       last = sb
-        .rpc("submit_flight", { p_game: GAME_ID, p_score: Math.max(0, Math.floor(sc || 0)), p_pas: pasU, p_yr: yr })
+        .rpc("submit_flight", Object.assign({ p_t: Math.max(0, Math.round(dur || 0)) }, a))
+        // starší databáze bez délky letu: zkusit znovu bez ní
+        .then((r) => (r.error && /p_t|function/i.test(r.error.message || "") ? sb.rpc("submit_flight", a) : r))
         .then((r) => (r.error ? null : r.data))
         .catch(() => null);
       return last;
@@ -7128,8 +7147,8 @@ canvas {
           // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
           const H = 30, ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
           const row = (cls, pos, nm, sc, p, y, lk) =>
-            '<div class="gylr ' + cls + '"><span class="gyp">' + pos + '</span>' + avH(lk, p, y, H - 6, cls === "gyme") +
-            '<span class="gylnm">' + esc(nm) + '</span><span class="gysc">' + cs(sc) + "</span></div>";
+            '<div class="gylr ' + cls + '" style="--t:' + tint(p) + '"><span class="gyp">' + pos + '</span>' + avH(lk, p, y, H - 8, cls === "gyme") +
+            '<span class="gylnm">' + esc(nm) + yrTag(p, y) + '</span><span class="gysc">' + cs(sc) + "</span></div>";
           let h = "";
           if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr, ab.look);
           pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr, q.look)));
@@ -7140,7 +7159,7 @@ canvas {
             '<div class="gylad" style="--h:' + (H - 4) + 'px;height:' + (m + (ab ? 2 : 1)) * H + 'px"></div>';
           const lad = el.querySelector(".gylad");
           lad.innerHTML = h;
-          fillAv(lad, H - 6);
+          fillAv(lad, H - 8);
           fit();
           const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
           rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
@@ -7187,13 +7206,13 @@ canvas {
         if (prev && r.pos > prev + 1) h += '<div class="gygap">⋯</div>';
         prev = r.pos;
         h +=
-          '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '">' +
-          '<span class="gyp">' + r.pos + ".</span>" + avH(r.look, r.pas, r.yr, 46, r.is_me) +
-          '<span class="gynm"><b>' + esc(r.display_name) + "</b><small>" + badge(r.pas, r.yr, 14) + stage(r.pas, r.yr) + "</small></span>" +
+          '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '" style="--t:' + tint(r.pas) + '">' +
+          '<span class="gyp">' + r.pos + ".</span>" + avH(r.look, r.pas, r.yr, 32, r.is_me) +
+          '<span class="gynm"><b>' + esc(r.display_name) + "</b>" + yrTag(r.pas, r.yr) + "</span>" +
           '<span class="gysc">' + cs(r.score) + "</span></div>";
       });
       L.innerHTML = h;
-      fillAv(L, 46);
+      fillAv(L, 32);
       const me = L.querySelector(".me");
       if (me) me.scrollIntoView({ block: "nearest" });
     }
@@ -7206,7 +7225,7 @@ canvas {
         '<div class="gypn"><div class="gyhd">' + TRP + '<span>Žebříček</span><button class="gyx" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
         '<div class="gytbs"><button class="gytb" data-s="all">Celkově</button><button class="gytb" data-s="day">Dnes</button></div>' +
         '<div class="gyl"></div>' +
-        '<div class="gylg">' + [0, 1, 2, 3].map((i) => '<span>' + badge(i, 0, 20) + PAS[i].n + "</span>").join("") + "<span>" + badge(4, 2, 20) + "Další roky</span></div></div>";
+        '<div class="gylg">' + [0, 1, 2, 3, 4].map((i) => '<span><i style="background:' + tint(i) + '"></i>' + (i < 4 ? PAS[i].n : "Další roky " + YSTAR) + "</span>").join("") + "</div></div>";
       ["pointerdown", "touchstart", "click"].forEach((ev) => boardEl.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
       boardEl.addEventListener("click", (e) => {
         if (e.target === boardEl || e.target.closest(".gyx")) return closeBoard();

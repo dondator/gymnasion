@@ -26,3 +26,6 @@ function gyBadge(p, y, sz) {
   return '<span class="gyb" style="width:' + sz + "px;height:" + sz + "px;--a:" + PST[p][0] + ";--b:" + PST[p][1] + '" title="' + PAS[p].n + '"><svg viewBox="0 0 64 60">' + PIC[p] + "</svg></span>";
 }
 const gyStage = (p, y) => (+p >= 4 ? "Rok " + Math.max(2, +y || 2) : PAS[Math.max(0, Math.min(3, +p || 0))].n);
+// jemné podbarvení řádku podle biomu; dokončená hra (roky) zlatofialová
+const gyTint = (p) => (+p >= 4 ? "rgba(217,119,6,.30)" : PST[Math.max(0, Math.min(3, +p || 0))][1] + "66");
+const gyYr = (p, y) => (+p >= 4 ? '<span class="gyyr">' + YSTAR + Math.max(2, +y || 2) + "</span>" : "");

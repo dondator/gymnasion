@@ -43,11 +43,15 @@ button{font:inherit;cursor:pointer}
 .gytb{flex:1;font-weight:800;font-size:15px;padding:8px;border-radius:12px;border:1px solid #2b3a5c;background:rgba(8,14,30,.6);color:var(--dim)}
 .gytb.on{background:linear-gradient(180deg,#fde047,#f59e0b);color:#1a1400;border-color:#f59e0b}
 .gyrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px}
-.gyrow:nth-child(odd){background:rgba(255,255,255,.035)}
-.gyrow.me{background:rgba(251,191,36,.18);box-shadow:inset 0 0 0 1px #fbbf24}
+.gyrow{margin-bottom:3px;background:linear-gradient(90deg,var(--t,transparent),rgba(255,255,255,.02) 70%)}
+.gyrow.me{box-shadow:inset 0 0 0 1.5px #fbbf24}
 .gyp{width:30px;text-align:right;font:900 17px/1 "Baloo 2",Arial,sans-serif;color:var(--dim)}
 .gyrow.p1 .gyp{color:#fde047}.gyrow.p2 .gyp{color:#e5e7eb}.gyrow.p3 .gyp{color:#d9a273}
-.gynm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.gynm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;line-height:1.15}
+.gyyr{flex:none;display:inline-flex;align-items:center;gap:2px;font:900 13px/1 "Baloo 2",Arial,sans-serif;color:#fde68a}
+.gyyr svg{width:12px;height:12px;color:#fbbf24}
+.gylg i{display:inline-block;width:18px;height:10px;border-radius:3px}
+.gylg span svg{width:12px;height:12px;color:#fbbf24}
 .gynm b{font-size:16px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gynm small{font-size:12px;color:var(--dim);font-weight:600}
 .gysc{font:900 18px/1 "Baloo 2",Arial,sans-serif;color:#fde68a}
@@ -76,7 +80,7 @@ button{font:inherit;cursor:pointer}
     <label for="pin">Heslo</label>
     <input id="pin" maxlength="30" type="password">
     <div id="again" hidden>
-      <label for="pin2">Nový hráč. Zopakuj heslo</label>
+      <label for="pin2">Nový hráč. Zopakuj heslo (aspoň 6 znaků)</label>
       <input id="pin2" maxlength="30" type="password">
     </div>
     <button class="play2" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span id="goT">Hrát</span></button>
@@ -101,7 +105,7 @@ button{font:inherit;cursor:pointer}
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/sb.js"></script>
 <script src="js/vzhled.js"></script>
 <script>
@@ -167,13 +171,13 @@ async function board() {
   rows.forEach((r) => {
     if (prev && r.pos > prev + 1) h += '<div class="gygap">⋯</div>';
     prev = r.pos;
-    h += '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '"><span class="gyp">' + r.pos + ".</span>" + gyBadge(r.pas, r.yr, 30) +
-      '<span class="gynm"><b>' + escH(r.display_name) + "</b><small>" + gyStage(r.pas, r.yr) + '</small></span><span class="gysc">' + cs(r.score) + "</span></div>";
+    h += '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '" style="--t:' + gyTint(r.pas) + '"><span class="gyp">' + r.pos + ".</span>" +
+      '<span class="gynm"><b>' + escH(r.display_name) + "</b>" + gyYr(r.pas, r.yr) + '</span><span class="gysc">' + cs(r.score) + "</span></div>";
   });
   L.innerHTML = h;
 }
 document.querySelectorAll(".gytb").forEach((b) => b.addEventListener("click", () => { if (b.dataset.s !== scope) { scope = b.dataset.s; board(); } }));
-$("lg").innerHTML = [0, 1, 2, 3].map((i) => "<span>" + gyBadge(i, 0, 20) + PAS[i].n + "</span>").join("") + "<span>" + gyBadge(4, 2, 20) + "Další roky</span>";
+$("lg").innerHTML = [0, 1, 2, 3, 4].map((i) => '<span><i style="background:' + gyTint(i) + '"></i>' + (i < 4 ? PAS[i].n : "Další roky " + YSTAR) + "</span>").join("");
 
 async function openMenu() {
   $("who").textContent = me.display_name;
@@ -211,6 +215,7 @@ $("f").addEventListener("submit", async (ev) => {
     const email = nickEmail(nick), password = pinPass(nick, pin);
     if (pending && pending.nick === nick && pending.pin === pin) {
       if ($("pin2").value !== pin) throw new Error("Heslo se neshoduje. Zkus to znovu.");
+      if (pin.length < 6) throw new Error("Heslo pro nového hráče má mít aspoň 6 znaků.");
       const { data, error } = await sb.auth.signUp({ email, password });
       if (error) throw error;
       if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
@@ -233,7 +238,7 @@ $("f").addEventListener("submit", async (ev) => {
     openMenu();
   } catch (e) {
     m.style.color = "";
-    m.textContent = /Heslo se|Účet/.test(e.message || "") ? e.message : errCz(e);
+    m.textContent = /Heslo |Účet/.test(e.message || "") ? e.message : errCz(e);
   } finally { $("goBtn").disabled = false; }
 });
 ["nick", "pin"].forEach((id) => $(id).addEventListener("input", () => {
