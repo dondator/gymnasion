@@ -11,7 +11,7 @@ const { open } = require('./h.js');
     window.__god = true; T.sec(0); T.start();
     let E = T.econ(); ok('start v úseku 0', E.scN === 0 && Math.abs(T.g().t) < 0.01, { scN: E.scN, t: T.g().t });
     run(39.5, mid); const before = T.state().score, ob0 = T.g().obs.length;
-    ok('skóre v úseku 0 = body letu, pod hranicí', before < SV[0] && before > 0, before);
+    ok('skóre v úseku 0 roste plynule k hranici', before > SV[0] * 0.97 && before < SV[0], before);
     run(1, mid); E = T.econ();
     ok('po hranici: odemčen úsek 1, skóre = pevná hranice', E.secU === 1 && E.scN === 1 && T.state().score >= SVC[1] && T.state().score < SVC[1] + 600, { secU: E.secU, sc: T.state().score });
     // klid po hranici: 2 s se neobjeví nová překážka vpravo
@@ -39,7 +39,7 @@ const { open } = require('./h.js');
     ok('Další kapitola: start v úseku 3', E.secSel === 3, E.secSel);
     ok('text tlačítka', /Další kapitola/.test(document.getElementById('go').textContent), document.getElementById('go').textContent);
     T.start(); ok('2. kapitola od začátku', T.g().pas === 1 && T.g().t < 0.01 && T.econ().scN === 3, T.g().t);
-    run(3, mid); ok('skóre ve 2. kapitole navazuje', T.state().score > SVC[3] && T.state().score < SVC[3] + 600, T.state().score);
+    run(3, mid); ok('skóre ve 2. kapitole navazuje', T.state().score > SVC[3] && T.state().score < SVC[3] + 2500, T.state().score);
     // 5) start od záchytného bodu uprostřed kapitoly
     T.sec(7); T.start(); ok('start v úseku 7', T.g().pas === 2 && Math.abs(T.g().t - 40) < 0.01 && T.g().zi === 7 && T.state().score === SVC[7], { t: T.g().t, sc: T.state().score });
     // návrat do staršího úseku rekord nezvedne

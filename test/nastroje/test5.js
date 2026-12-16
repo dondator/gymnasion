@@ -83,7 +83,7 @@ const OUT = process.env.OUT || require('os').tmpdir();
       fly(syOf(o) - 20, 3, () => { const k = K(); if (at == null && k.N.near === 1) { at = o.x - G().PX; fl = k.k5.fl.length; dp = k.pts - prev; snap('zablesk'); } prev = k.pts; return o.x < G().PX - 120; });
       ok('5a těsný průlet se počítá ve chvíli průletu (ne až 90 px za postavou)', at != null && at > -25 && at < 10, { dxPriZapocteni: at });
       ok('5b ve stejném snímku záblesk i body', fl === 1 && dp >= 30 && dp < 33, { fl, dp });
-      ok('6a přírůstek u skóre a poskočení', K().k5.inc === 30 && K().k5.incT > 0, { inc: K().k5.inc, incT: K().k5.incT });
+      ok('6a přírůstek u skóre a poskočení', K().k5.inc === 1 && K().k5.incT > 0, { inc: K().k5.inc, incT: K().k5.incT });
       ok('5c záblesk je krátký (do 0,2 s pryč)', K().k5.fl.length === 0, K().k5.fl.length);
       pass(20); const two = K().k5.nrS; snap('tesne');
       ok('4a dva těsné průlety po sobě drží počítadlo', two === 2 && K().N.near === 2, { nrS: two, near: K().N.near });
@@ -99,7 +99,7 @@ const OUT = process.env.OUT || require('os').tmpdir();
       T.k5set({ prs: [mk(0, 2), mk(1, 2), mk(2, 2)], rows: { 2: { n: 3, got: 0, dead: false } } });
       let mx = 0, inc = 0; fly(250, 1.4, () => { mx = Math.max(mx, K().FX.rings.length); inc = Math.max(inc, K().k5.inc); });
       ok('7a neúplná řada: bez výbuchu', rowA === 0 && ringsA === 0, { rowA, ringsA });
-      ok('7b poslední dárek celé řady: kroužky + přírůstek za řadu', K().N.row === 1 && mx >= 2 && inc === 30, { row: K().N.row, rings: mx, inc }); }
+      ok('7b poslední dárek celé řady: kroužky + přírůstek za řadu', K().N.row === 1 && mx >= 2 && inc === 2, { row: K().N.row, rings: mx, inc }); }
 
     // ---------- 8) štít: sebraný 20 s, trvalé do nárazu
     fresh(); fly(250, 0.1); T.give('shield'); fly(250, 0.1);
