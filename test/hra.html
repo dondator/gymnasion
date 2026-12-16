@@ -14403,11 +14403,12 @@ body.tight #wrap {
       g.textAlign = "left";
       g.fillText(name, W / 2 - w / 2 + 64, cy + 10);
       for (let i = 0; i < 3; i++) {
-        g.fillStyle = i === 0 ? "#fde68a" : "rgba(226,232,240,.35)";
+        g.fillStyle = i === (yMode ? 0 : zi % 3) ? "#fde68a" : "rgba(226,232,240,.35)";
         g.beginPath();
         g.arc(W / 2 - 14 + i * 14, cy + 40, 4, 0, 7);
         g.fill();
       }
+      g.globalAlpha = 1;
     }
     // přechod do další pasáže
     if (st === "pdone") pdCaps();
