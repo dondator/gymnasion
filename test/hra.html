@@ -5200,11 +5200,13 @@ body.tight #wrap {
     n = Math.round(n * mult());
     pts += n;
     S[key] += n;
+    k5Add(n, key);
   }
   function reset() {
     rmT0 = -1;
     rmHit = false;
     SPK.length = 0;
+    k5Reset();
     seed = (Date.now() % 100000) + 7;
     t = 0;
     dist = 0;
@@ -5617,6 +5619,219 @@ body.tight #wrap {
     for (let i = 0; i < n; i++)
       parts.push({ x, y: yy, vx: R(-260, 260), vy: R(-320, 120), l: R(0.5, 1.1), c: rnd() < 0.5 ? c1 : c2, s: 6 });
   }
+  // ---------- KROK 5: komíny (nízký průlet, dosednutí, násobič), těsné průlety, štít na čas, odezva u skóre
+  // Všechno nové je v tomto bloku; ze step(), hit(), add(), santa() a HUD sem vedou jen krátká volání.
+  // Texty (kvůli pozdější angličtině); jiné nápisy tento krok nemá, vše ostatní jsou ikony.
+  const TXT5 = { mul: "×", plus: "+" };
+  const K5 = {
+    HW: 34, // půlka šířky vršku komína (= tloušťka zásahu thr)
+    ST: 34, // výška středu postavy nad vrškem, když na komíně stojí (= thr, nohy na sněhové čepici)
+    SIDE: 10, // kdo je středem aspoň o tolik nad vrškem, ještě dosedne; níž je to náraz do boku
+    CHW: 90, // okno: dárek spadne, když postava letí nejvýš o tolik nad polohou „stojí na komíně“
+    CHMAX: 5, // strop násobiče komínů
+    SHT: 20, // trvání sebraného štítu (s)
+    NEARW: 38, // těsný průlet = mezera pod tolik px (jako dřív)
+    INC: 20, // přírůstek u skóre se ukáže od tolika bodů
+  };
+  // chS = série tref do komínů, nrS = série těsných průletů, shT = zbývající čas sebraného štítu
+  // (shield dál znamená celkový počet štítů; trvalé = shield − (shT > 0 ? 1 : 0)),
+  // inc/incT = přírůstek u skóre, bump = poskočení skóre, fl = záblesky těsných průletů, py = výška v minulém snímku
+  let k5 = { chS: 0, nrS: 0, shT: 0, inc: 0, incT: 0, bump: 0, fl: [], py: 300 };
+  function k5Reset() {
+    k5 = { chS: 0, nrS: 0, shT: 0, inc: 0, incT: 0, bump: 0, fl: [], py: 300 };
+  }
+  const k5ChM = () => Math.max(1, Math.min(K5.CHMAX, k5.chS));
+  // --- štít: sebraný je na čas, štít ze startu a z pomocné ruky vydrží do nárazu
+  function shGive() {
+    if (k5.shT <= 0) shield = (+shield || 0) + 1;
+    k5.shT = K5.SHT;
+  }
+  function shUse() {
+    // nejdřív se spotřebuje štít na čas (stejně by vypršel), trvalé zůstávají
+    if (k5.shT > 0) k5.shT = 0;
+    shield = Math.max(0, (+shield || 0) - 1);
+  }
+  const shPerm = () => Math.max(0, (+shield || 0) - (k5.shT > 0 ? 1 : 0));
+  function k5Step(dt) {
+    k5.py = y;
+    if (k5.shT > 0) {
+      k5.shT -= dt;
+      if (k5.shT <= 0) {
+        k5.shT = 0;
+        shield = Math.max(0, (+shield || 0) - 1);
+        ring(PX, y, "#7dd3fc", 56);
+      }
+    }
+    k5.incT = Math.max(0, k5.incT - dt);
+    k5.bump = Math.max(0, k5.bump - dt * 4.5);
+    for (const f of k5.fl) f.l += dt;
+    if (k5.fl.length) k5.fl = k5.fl.filter((f) => f.l < 0.16);
+  }
+  // --- komín jako plošina: true = dotyk shora (letí nad vrškem nebo na něm stojí), náraz se nepočítá
+  function k5Top(o) {
+    if (o.k !== "ch" || o.spin || o.bob || Math.abs(Math.sin(o.a)) < 0.99 || Math.abs(PX - o.x) >= K5.HW) return false;
+    const top = o.y - o.len / 2,
+      sy = top - K5.ST;
+    if (y <= sy) return true;
+    if (o.on || k5.py <= sy + 2 || y <= top - K5.SIDE) {
+      o.on = 1;
+      y = sy;
+      if (vy > 0) vy = 0;
+      return true;
+    }
+    return false;
+  }
+  // --- komín a dárek: volá se, dokud je komín pod postavou. true = teď shoď dárek (trefa)
+  function k5Chim(o) {
+    if (o.x < PX - K5.HW) {
+      // komín je za postavou a dárek nespadl: minutí vynuluje násobič
+      o.dl = 1;
+      if (gifts > 0) k5.chS = 0;
+      return false;
+    }
+    const sy = o.y - o.len / 2 - K5.ST;
+    if (gifts <= 0 || y > sy + 6 || y < sy - K5.CHW) return false;
+    o.dl = 1;
+    k5.chS++;
+    return true;
+  }
+  // --- těsný průlet: přesně ve chvíli, kdy se překážka začne vzdalovat. d = vzdálenost v tomto snímku
+  function k5Near(o, d) {
+    if (o.done) return;
+    if (d > o.min + 2 && o.min < thr(o) + K5.NEARW) {
+      o.done = true;
+      if (sledT > 0 || o.on) return;
+      add(30 + (SB.near || 0), "near");
+      N.near++;
+      k5.nrS++;
+      const qx = o.x + (o.nox || 0),
+        qy = o.noy == null ? y : o.noy,
+        L = Math.hypot(qx - PX, qy - y) || 1,
+        ux = (qx - PX) / L,
+        uy = (qy - y) / L,
+        m = Math.max(20, (26 + L - (thr(o) - 18)) / 2);
+      // záblesk leží v mezeře mezi tělem postavy a povrchem překážky, napříč směru k překážce
+      k5.fl.push({ x: PX + ux * m, y: y + uy * m, nx: -uy, ny: ux, l: 0 });
+      spkNear(qx, qy);
+    } else if (o.x < PX - 90) {
+      // překážka je pryč a těsně to nebylo: série těsných průletů končí
+      o.done = true;
+      k5.nrS = 0;
+    }
+  }
+  // --- poslední dárek řady: výraznější výbuch
+  function k5RowBoom(x, yy) {
+    spk(x, yy, 10, { sp: 210, ml: 0.55, s: 7.5 });
+    ring(x, yy, "#fde68a", 62);
+    ring(x, yy, "#ffffff", 34);
+    for (let i = 0; i < 8; i++)
+      parts.push({ x, y: yy, vx: R(-200, 200), vy: R(-260, 40), l: R(0.35, 0.6), s: 6, sh: "p", g: 600, c: ["#ef4444", "#22c55e", "#3b82f6", "#fbbf24"][i % 4] });
+  }
+  // --- body: přírůstek a poskočení skóre (volá add)
+  function k5Add(n, key) {
+    if (n <= 0 || st !== "play") return;
+    if (key === "gift" || key === "smash") {
+      k5.bump = Math.max(k5.bump, 0.3);
+      return;
+    }
+    k5.inc = (k5.incT > 0 ? k5.inc : 0) + n;
+    k5.incT = 0.9;
+    k5.bump = 1;
+  }
+  // --- kreslení ve světě: záblesk těsného průletu (bílá čárka mezi postavou a překážkou)
+  function k5Draw() {
+    if (!k5.fl.length) return;
+    g.lineCap = "round";
+    for (const f of k5.fl) {
+      const u = f.l / 0.16,
+        h = 16 + 14 * u;
+      g.globalAlpha = 1 - u;
+      g.strokeStyle = "rgba(255,255,255,.4)";
+      g.lineWidth = 11 * (1 - u) + 2;
+      g.beginPath();
+      g.moveTo(f.x - f.nx * h, f.y - f.ny * h);
+      g.lineTo(f.x + f.nx * h, f.y + f.ny * h);
+      g.stroke();
+      g.strokeStyle = "#fff";
+      g.lineWidth = 4 * (1 - u) + 1;
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.lineCap = "butt";
+  }
+  // --- kroužek štítu kolem postavy (souřadnice postavy); u trvalého štítu se nekreslí nic navíc
+  function k5ShArc() {
+    if (k5.shT <= 0) return;
+    if (k5.shT < 3 && Math.floor(k5.shT * 6) % 2) return;
+    g.strokeStyle = "#e0f2fe";
+    g.lineWidth = 4;
+    g.lineCap = "round";
+    g.beginPath();
+    g.arc(0, -4, 50, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (k5.shT / K5.SHT));
+    g.stroke();
+    g.lineCap = "butt";
+  }
+  // --- HUD: kroužek kolem ikony štítu (obrazovkové souřadnice, střed ikony)
+  function k5ShHud(cx, cy) {
+    if (k5.shT <= 0) return;
+    g.strokeStyle = "rgba(8,14,30,.6)";
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(cx, cy, 13.5, 0, 7);
+    g.stroke();
+    if (k5.shT < 3 && Math.floor(k5.shT * 6) % 2) return;
+    g.strokeStyle = "#7dd3fc";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(cx, cy, 13.5, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (k5.shT / K5.SHT));
+    g.stroke();
+  }
+  // --- HUD: poskočení skóre. Vrací true, když otevřelo g.save() (volající pak zavolá g.restore())
+  function k5Bump(x, yy) {
+    if (k5.bump <= 0.01) return false;
+    const s = 1 + 0.1 * k5.bump;
+    g.save();
+    g.translate(x, yy - 2 * k5.bump);
+    g.scale(s, s);
+    g.translate(-x, -yy);
+    return true;
+  }
+  // --- HUD v panelu skóre: násobič komínů za číslem skóre (jako odznak 2×), počítadlo těsných průletů
+  // ve druhém řádku za rekordem, přírůstek „+120“ krátce vpravo od panelu. k5W(řádek) = o kolik se panel rozšíří.
+  const k5W = (row) => (st !== "play" ? 0 : row === 1 ? (k5.chS >= 2 ? 60 : 0) : k5.nrS >= 2 ? 56 : 0);
+  function k5Chip(x, yy, h, im, txt, c) {
+    g.font = "800 " + (h > 22 ? 16 : 14) + "px 'Baloo 2',Arial";
+    const w = g.measureText(txt).width + 34;
+    g.fillStyle = "rgba(2,6,18,.7)";
+    g.beginPath();
+    g.roundRect(x, yy, w, h, h / 2);
+    g.fill();
+    g.strokeStyle = c;
+    g.lineWidth = 1.5;
+    g.stroke();
+    if (im.complete) g.drawImage(im, x + 7, yy + h / 2 - 8, 16, 16);
+    g.fillStyle = c;
+    g.fillText(txt, x + 26, yy + h / 2 + (h > 22 ? 6 : 5));
+  }
+  function k5Hud(x1, x2, x3) {
+    if (st !== "play") return;
+    g.textAlign = "left";
+    if (k5.chS >= 2) k5Chip(x1, 25, 24, mic("d"), TXT5.mul + k5ChM(), k5ChM() >= K5.CHMAX ? "#fb923c" : "#fde68a");
+    if (k5.nrS >= 2) k5Chip(x2, 62, 20, mic("n"), TXT5.mul + k5.nrS, "#e0f2fe");
+    if (k5.incT > 0) {
+      const a = Math.min(1, k5.incT / 0.3),
+        up = (0.9 - k5.incT) * 9;
+      g.globalAlpha = a;
+      g.font = "800 22px 'Baloo 2',Arial";
+      g.lineWidth = 4;
+      g.lineJoin = "round";
+      g.strokeStyle = "rgba(6,12,28,.75)";
+      g.strokeText(TXT5.plus + k5.inc, x3, 40 - up);
+      g.fillStyle = "#fde68a";
+      g.fillText(TXT5.plus + k5.inc, x3, 40 - up);
+      g.globalAlpha = 1;
+    }
+  }
   function hit(ox, oy) {
     // vrací true = konec
     if (boostTo > 0 || tScn || (location.protocol === "file:" && window.__god)) return false;
@@ -5630,7 +5845,7 @@ body.tight #wrap {
     if (invT > 0) return false;
     if (gadHit(ox, oy, 0)) return false;
     if (shield > 0) {
-      shield--;
+      shUse();
       invT = 1.2;
       juice("hit");
       spk(PX, y, 8, { sp: 150, ml: 0.45, s: 6, c: "#bae6fd" });
@@ -5945,6 +6160,7 @@ body.tight #wrap {
     magT = Math.max(0, magT - dt);
     x2T = Math.max(0, x2T - dt);
     invT = Math.max(0, invT - dt);
+    k5Step(dt);
     if (sledT > 0) {
       sledT -= dt;
       if (sledT <= 0) {
@@ -6048,11 +6264,10 @@ body.tight #wrap {
       o.x -= v * dt;
       o.a += o.spin * dt;
       if (o.bob) o.y = o.y0 + Math.sin(t * 2.2 + o.ph) * o.bob;
-      if (o.k === "ch" && !o.dl && o.x < PX + 8) {
-        o.dl = 1;
-        if (gifts > 0 && y < o.y - o.len / 2 - 4) {
+      if (o.k === "ch" && !o.dl && o.x < PX + K5.HW) {
+        if (k5Chim(o)) {
           const sk = sel.rocket === "sack" && sledT <= 0;
-          drops.push({ o, sx: PX - o.x - (sk ? 26 : 0), sy: y + (sk ? -16 : 12), u: 0, c: Math.floor(rnd() * 3), sk, z: zi });
+          drops.push({ o, sx: PX - o.x - (sk ? 26 : 0), sy: y + (sk ? -16 : 12), u: 0, c: Math.floor(rnd() * 3), sk, z: zi, m: k5ChM() });
           if (sk)
             for (let i = 0; i < 5; i++)
               parts.push({
@@ -6075,21 +6290,14 @@ body.tight #wrap {
         o.nox = segDist.x - o.x;
         o.noy = segDist.y;
       }
-      if (d < thr(o) + (sledT > 0 ? 22 : 0)) {
+      if (!k5Top(o) && d < thr(o) + (sledT > 0 ? 22 : 0)) {
         npx = segDist.x;
         npy = segDist.y;
         if (hit(o.x, o.y)) return;
         o.gone = true;
         continue;
       }
-      if (!o.done && o.x < PX - 90) {
-        o.done = true;
-        if (o.min < thr(o) + 38 && sledT <= 0) {
-          add(30 + (SB.near || 0), "near", "Těsně", PX + 20, y - 46);
-          N.near++;
-          spkNear(o.x + (o.nox || 0), o.noy == null ? y : o.noy);
-        }
-      }
+      k5Near(o, d);
     }
     spkStep(dt, v);
     for (const d of drops) {
@@ -6097,7 +6305,7 @@ body.tight #wrap {
       if (d.u >= 1 && !d.done) {
         d.done = 1;
         const tp = d.o.y - d.o.len / 2 - 8;
-        add(dV() * (gadHas("star") ? 2 : 1), "del", "", d.o.x - 14, tp - 14);
+        add(dV() * (gadHas("star") ? 2 : 1) * (d.m || 1), "del");
         N.del++;
         juice("del", d.o.x, tp);
         spkDel(d.o.x, tp);
@@ -6124,9 +6332,10 @@ body.tight #wrap {
         if (r) {
           r.got++;
           if (r.got === r.n && !r.dead) {
-            add(Math.round(r.n * gV() * (1 + (SB.row || 0))), "row", "Série", PX + 20, y - 70);
+            add(Math.round(r.n * gV() * (1 + (SB.row || 0))), "row");
             N.row++;
             spkRow(p.x, p.y - 14);
+            k5RowBoom(p.x, p.y);
           }
         }
       } else if (p.x < -30 && !p.got) {
@@ -6145,7 +6354,7 @@ body.tight #wrap {
         else if (u.k === "sled") {
           sledT = sledD();
           invT = 0;
-        } else shield = Math.max(shield, 1);
+        } else shGive();
         N.pu++;
         juice("pu", u.x, u.y, u.k);
         spk(u.x, u.y, 6, { sp: 110, ml: 0.4, s: 6 });
@@ -8140,7 +8349,6 @@ body.tight #wrap {
       gl: 0,
       fx: [],
       sack: null,
-      gold: null,
       goldZ: -1,
       goldAt: 0,
       goldG: 0,
@@ -8156,7 +8364,7 @@ body.tight #wrap {
       if (k === "mag") magT = Math.max(magT, magD());
       else if (k === "x2") x2T = Math.max(x2T, x2D());
       else if (k === "sled") sledT = Math.max(sledT, sledD());
-      else shield = Math.max(shield, 1);
+      else shGive();
       GG.fx.push({ k: "bell", x: PX, y: y - 50, u: 0, c: k });
     }
     // zlatý dárek: jednou za kapitolu v náhodné chvíli
@@ -8214,35 +8422,19 @@ body.tight #wrap {
     // zlatý dárek
     if (GG.goldZ === zi && t >= GG.goldAt && GG.goldAt > 0) {
       // jeden dárek z řady, která právě vjíždí, zezlátne
-      const c = prs.filter((p) => !p.got && !p.gold && p.r && p.x > VW - 40 && p.x < VW + 420);
+      const c = prs.filter((p) => !p.got && !p.gold && p.r && p.x > VW + 20 && p.x < VW + 420);
       if (c.length) {
         c[Math.floor(c.length / 2)].gold = 1;
         GG.goldAt = 0;
       }
     }
-    if (GG.gold) {
-      const q = GG.gold;
-      q.x -= v * dt;
-      const d = Math.hypot(q.x - PX, q.y - y);
-      if (magT > 0 && d < 230 && d > 1) {
-        const a = (v + 640) * dt;
-        q.x += ((PX - q.x) / d) * a;
-        q.y += ((y - q.y) / d) * a;
-      }
-      if (d < 40) {
-        GG.goldG += 50;
-        add(250, "gift");
-        juice("pu", q.x, q.y, "x2");
-        spk(q.x, q.y, 9, { sp: 140, ml: 0.5, s: 7 });
-        GG.fx.push({ k: "gold", x: q.x, y: q.y, u: 0 });
-        GG.gold = null;
-      } else if (q.x < -40) GG.gold = null;
-    }
   }
+  // zlatý dárek je obyčejný dárek z řady (stejný magnet, sebrání i řada); navíc dá body a 50 do banky
   function goldGot(q) {
     GG.goldG += 50;
     add(250, "gift");
-    juice("pu", q.x, q.y, "x2");
+    k5Add(Math.round(250 * mult()), "gold");
+    ring(q.x, q.y, "#fbbf24", 60);
     spk(q.x, q.y, 9, { sp: 140, ml: 0.5, s: 7 });
     GG.fx.push({ k: "gold", x: q.x, y: q.y, u: 0 });
   }
@@ -8281,7 +8473,6 @@ body.tight #wrap {
   function gadDraw(layer) {
     if (st === "menu") return;
     if (layer === 0) {
-      if (GG.gold) goldPic(GG.gold.x, GG.gold.y, 1);
       if (GG.sack) {
         const q = GG.sack;
         g.save();
@@ -11758,6 +11949,7 @@ body.tight #wrap {
       g.arc(0, -4, 44, 0, 7);
       g.fill();
       g.stroke();
+      k5ShArc();
     }
     if (magT > 0) {
       g.strokeStyle = "rgba(239,68,68," + (0.25 + 0.2 * Math.sin(flame * 8)) + ")";
@@ -15667,6 +15859,7 @@ body.tight #wrap {
     santa();
     if (st === "intro") krIntro();
     spkDraw();
+    k5Draw();
     gadDraw(1);
     featDraw();
     g.fillStyle = fx.cl > 0.5 && fx.storm < 0.5 ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.8)";
@@ -15821,7 +16014,7 @@ body.tight #wrap {
       g.font = "700 16px 'Baloo 2',Arial";
       const gw = g.measureText(gs).width,
         rw = g.measureText(rs).width,
-        pw = Math.max(sw + (x2T > 0 ? 58 : 0), gw + rw + 76) + 28;
+        pw = Math.max(sw + (x2T > 0 ? 58 : 0) + k5W(1), gw + rw + 76 + k5W(2)) + 28;
       g.fillStyle = "rgba(6,12,28,.55)";
       g.beginPath();
       g.roundRect(12, 10, pw, 80, 16);
@@ -15834,9 +16027,13 @@ body.tight #wrap {
       g.lineWidth = 5;
       g.lineJoin = "round";
       g.strokeStyle = "rgba(6,12,28,.75)";
+      const k5b = k5Bump(26, 50);
       g.strokeText(scs, 26, 50);
       g.fillStyle = "#fff";
       g.fillText(scs, 26, 50);
+      if (k5b) g.restore();
+      k5Hud(26 + sw + 10 + (x2T > 0 ? 54 : 0), 47 + gw + 18 + 19 + rw + 10, 12 + pw + 8);
+      g.font = "800 40px 'Baloo 2',Arial";
       if (x2T > 0) {
         const xx = 26 + sw + 10;
         g.fillStyle = "#fbbf24";
@@ -16000,6 +16197,7 @@ body.tight #wrap {
         g.arc(bx + 15, 43, 11, 0, 7);
         g.fill();
         icon("shield", bx + 15, 43, 10);
+        k5ShHud(bx + 15, 43);
         if (shield > 1) {
           g.fillStyle = "#fff";
           g.font = "bold 13px Arial";
@@ -16259,6 +16457,20 @@ body.tight #wrap {
       },
       give: (k) => {
         pus.push({ x: PX + 5, y, k });
+      },
+      k5: () => ({ k5, K5, TXT5, N, S, pts, shPerm: shPerm(), rows, FX }),
+      k5set: (o) => {
+        if (o.y != null) y = o.y;
+        if (o.vy != null) vy = o.vy;
+        if (o.gifts != null) gifts = o.gifts;
+        if (o.obs) obs = o.obs;
+        if (o.prs) prs = o.prs;
+        if (o.rows) rows = o.rows;
+        if (o.nextObs != null) nextObs = o.nextObs;
+        if (o.nextBall != null) nextBall = o.nextBall;
+        if (o.nextPU != null) nextPU = o.nextPU;
+        if (o.magT != null) magT = o.magT;
+        if (o.goldAt != null) GG.goldAt = o.goldAt;
       },
       setT: (v) => {
         t = v;

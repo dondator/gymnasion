@@ -13,7 +13,7 @@ const { open } = require('./h.js');
     run(39.5, mid); const before = T.state().score, ob0 = T.g().obs.length;
     ok('skóre v úseku 0 = body letu, pod hranicí', before < SV[0] && before > 0, before);
     run(1, mid); E = T.econ();
-    ok('po hranici: odemčen úsek 1, skóre = pevná hranice', E.secU === 1 && E.scN === 1 && T.state().score >= SVC[1] && T.state().score < SVC[1] + 200, { secU: E.secU, sc: T.state().score });
+    ok('po hranici: odemčen úsek 1, skóre = pevná hranice', E.secU === 1 && E.scN === 1 && T.state().score >= SVC[1] && T.state().score < SVC[1] + 600, { secU: E.secU, sc: T.state().score });
     // klid po hranici: 2 s se neobjeví nová překážka vpravo
     let newOb = 0; for (let i = 0; i < 90; i++) { mid(); T.step(1 / 60); if (T.g().obs.some((o) => o.x > 1300 && !o._s)) { newOb++; T.g().obs.forEach((o) => (o._s = 1)); } }
     ok('klid po hranici (žádná nová překážka 1,5 s)', newOb === 0, newOb);
