@@ -5138,11 +5138,11 @@ body.tight #wrap {
       lw: [[0, 0], [6.5, 6], [7, 6]],
       ltN: [[0, 0], [3, 3], [4, 4]],
       ltW: [[0, 0], [1.3, 1.2], [1.15, 1.05]],
-      lt2: [[0, 0], [0, 0], [0.2, 0.25]],
+      lt2: [[0, 0], [0, 0], [0.15, 0.18]],
     },
     {
       // 4. Severní pól: 4.1 pohyblivé brány samostatně, 4.2 mix všeho, 4.3 finále (bouře a Krampus beze změny)
-      gT: [[2.0, 1.9], [1.95, 1.85], [1.85, 1.7]],
+      gT: [[2.05, 1.95], [1.95, 1.85], [1.95, 1.8]],
       mL: [[195, 205], [200, 210], [200, 215]],
       gate: [[0.05, 0.05], [0.06, 0.06], [0.08, 0.08]],
       gh: [[225, 225], [222, 220], [218, 214]],
@@ -5630,7 +5630,11 @@ body.tight #wrap {
   // začátek úseku (start letu nebo hranice za letu): cedulka nové mechaniky, první vlna blesků až po chvíli
   function k6Sec() {
     const k = yMode ? "" : NEW6[zi] || "";
-    if (k && tut >= 3 && !boostTo) K6.ban = { k, l: K6.banT };
+    if (k && tut >= 3 && !boostTo) {
+      K6.ban = { k, l: K6.banT };
+      // první překážka přiletí, až cedulka skoro zmizí (ať ji nezakrývá)
+      nextObs = Math.max(nextObs, dist + baseV(t) * 2);
+    }
     K6.due = k;
     if (!LT.ph) LT.next = t + (k === "lt" ? 5 : R(4, 6.5));
   }
