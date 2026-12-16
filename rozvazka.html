@@ -15681,11 +15681,33 @@ canvas {
     }
   }
   let last = 0;
+  // měření plynulosti: klávesa F9 zapne/vypne malý panel vlevo dole (pro hráče nic nemění)
+  let FPSD = null;
+  const fpsBuf = [];
+  function fpsTick(raw) {
+    fpsBuf.push(raw);
+    if (fpsBuf.length > 120) fpsBuf.shift();
+    if (fpsBuf.length % 15) return;
+    const n = fpsBuf.length, sum = fpsBuf.reduce((a, b) => a + b, 0), worst = Math.max(...fpsBuf),
+      slow = fpsBuf.filter((x) => x > 25).length;
+    FPSD.textContent = "FPS " + Math.round((1000 * n) / sum) + " | nejhorší " + Math.round(worst) + " ms | sekance " + slow + "/" + n +
+      " | kvalita " + K.toFixed(2) + " | plátno " + cv.width + "×" + cv.height;
+  }
+  addEventListener("keydown", (e) => {
+    if (e.code !== "F9") return;
+    e.preventDefault();
+    if (FPSD) { FPSD.remove(); FPSD = null; return; }
+    FPSD = document.createElement("div");
+    FPSD.style.cssText = "position:absolute;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.75);color:#0f0;font:13px monospace;padding:4px 8px;border-radius:6px;pointer-events:none";
+    FPSD.textContent = "měřím…";
+    wrap.appendChild(FPSD);
+  });
   function loop(ts) {
     const raw = ts - last,
       dt = Math.min(0.033, raw / 1000 || 0);
     last = ts;
     perfTick(raw);
+    if (FPSD) fpsTick(raw);
     step(dt);
     draw();
     storyPost();
