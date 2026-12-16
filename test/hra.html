@@ -4619,8 +4619,8 @@ body.tight #wrap {
   // Zvuk se odemkne až prvním dotykem nebo klávesou. Když prohlížeč Web Audio nemá, všechno tiše nedělá nic.
   const SFX = (() => {
     const AC = window.AudioContext || window.webkitAudioContext,
-      VOL = 1, // celková hlasitost efektů (jednotlivé zvuky mají špičku asi 0,1–0,3)
-      THR = 0.16, // tah rakety
+      VOL = 0.55, // celková hlasitost efektů (jednotlivé zvuky mají špičku asi 0,1–0,3)
+      THR = 0.045, // tah rakety: jen tiché hluboké hučení, ať neruší
       MVOL = 0.3; // hudba
     let ac = null,
       out = null,
@@ -4804,8 +4804,8 @@ body.tight #wrap {
           s.buffer = noiseOf(ac);
           s.loop = true;
           f.type = "lowpass";
-          f.frequency.value = 900;
-          f.Q.value = 0.4;
+          f.frequency.value = 240;
+          f.Q.value = 0.3;
           s.connect(f);
           f.connect(thrG);
           thrG.connect(out);
@@ -4841,7 +4841,7 @@ body.tight #wrap {
     function thrust(on) {
       if (!thrG || on === thrOn) return;
       thrOn = on;
-      thrG.gain.setTargetAtTime(on ? THR : 0, ac.currentTime, on ? 0.07 : 0.1);
+      thrG.gain.setTargetAtTime(on ? THR : 0, ac.currentTime, on ? 0.15 : 0.2);
     }
     // jednou za snímek (volá loop): tah rakety, hudba a události, které hra nehlásí přes juice
     function frame() {
