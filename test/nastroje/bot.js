@@ -1,11 +1,15 @@
 // Bot: odehraje hodně letů a měří, kde končí. node bot.js '<json nastavení>'
+// Krok 6: umí i nové hrozby (světelné řetězy, blesky, pohyblivé ledové brány; holubi jsou koule 2. kapitoly).
+// Rok: {"yr":2,"ysel":0} = Další rok od záchytného bodu ysel (0–3); "stopAtPas":true zastaví na konci kapitoly.
 const { open } = require('./h.js');
 const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT: 400, stopAtSec: false }, JSON.parse(process.argv[2] || '{}'));
 (async () => {
   const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 }, wait: 600 });
   const out = await page.evaluate((cfg) => {
     const T = window.__t;
-    const LV = { nov: { d: 0.30, noise: 38, lapse: 0.10, look: 330, m: 16 }, avg: { d: 0.20, noise: 24, lapse: 0.05, look: 380, m: 20 }, good: { d: 0.12, noise: 12, lapse: 0.02, look: 430, m: 24 }, pro: { d: 0.05, noise: 4, lapse: 0, look: 480, m: 26 } }[cfg.lvl];
+    // pk = jak dobře hráč odhadne, kde bude mezera pohyblivé brány, až k ní doletí (0 = vůbec, 1 = přesně)
+    const LV = { nov: { d: 0.30, noise: 38, lapse: 0.10, look: 330, m: 16, pk: 0.3 }, avg: { d: 0.20, noise: 24, lapse: 0.05, look: 380, m: 20, pk: 0.5 }, good: { d: 0.12, noise: 12, lapse: 0.02, look: 430, m: 24, pk: 0.75 }, pro: { d: 0.05, noise: 4, lapse: 0, look: 480, m: 26, pk: 1 } }[cfg.lvl];
+    const K6 = window.__k6;
     let sd = cfg.seed || 12345;
     const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
     const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.2;
@@ -14,40 +18,63 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       let u = ((px - x1) * vx + (py - y1) * vy) / (vx * vx + vy * vy || 1); u = Math.max(0, Math.min(1, u));
       return Math.hypot(px - (x1 + u * vx), py - (y1 + u * vy));
     };
+    if (cfg.fs && K6) K6.set('FS', cfg.fs); // zkušební přepsání tabulky obtížnosti: {"1":{"gT":[[..],[..],[..]]}}
+    if (cfg.k6 && K6) for (const k in cfg.k6) K6.set(k, cfg.k6[k]);
     const res = [];
+    let okPrev = false;
     for (let f = 0; f < cfg.n; f++) {
       if (T.sec) T.sec(cfg.sec, cfg.sel == null ? cfg.sec : cfg.sel);
       else T.set('pas', Math.floor(cfg.sec / 3));
       T.set('upl', Object.assign({}, cfg.upl)); T.set('tut', 3); if (cfg.hh) T.set('hh', cfg.hh);
+      // pomocná ruka (štít po 5 nárazech v témže úseku): "hh0":1 ji vypne úplně (čistá obtížnost); jinak platí jako ve hře
+      // a po doletu se počítadlo vynuluje (na konci kapitoly to hra sama neudělá, bot by pak měl štít napořád)
+      if (cfg.hh0 || okPrev) T.set('hh', [0, 0]);
       window.__god = !!cfg.god;
+      if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
       T.start();
       let G = T.g();
-      const t0 = G.t, dt = 1 / 60, q = [];
+      const t0 = G.t, p0 = G.pas, dt = 1 / 60, q = [];
       let tgt = G.y, nz = 0, nzT = 0, lapse = 0, cmd = false, steps = 0;
+      const tr = [];
       while (true) {
         G = T.g();
-        if (G.st !== 'play' || G.t - t0 > cfg.maxT) break;
+        if (G.st !== 'play' || steps * dt > cfg.maxT) break;
+        if (cfg.stopAtPas && G.pas !== p0) break;
         if (cfg.stopAtSec && Math.floor(G.t / 40) > Math.floor(t0 / 40)) break;
         const PX = G.PX, lo = G.CEIL + 30, hi = G.GROUND - 30;
         // rozhodnutí: nejbližší volná výška vůči překážkám v dohledu
-        const near = G.obs.filter((o) => !o.gone && o.x > PX - 70 && o.x < PX + LV.look + Math.abs(Math.cos(o.a) * o.len) / 2);
+        const inLook = (o) => !o.gone && o.x > PX - 70 && o.x < PX + LV.look + Math.abs(Math.cos(o.a) * o.len) / 2;
+        const K = K6 ? K6.g() : null, vel = T.vel();
+        // řetězy: nebezpečné jsou jen ty, které blikají nebo svítí; zhasnuté bot ignoruje
+        const near = G.obs.filter((o) => !o.mg && inLook(o)).concat(K ? K.lcs.filter((c) => c.st > 0 && inLook(c)) : []);
+        // pohyblivé brány: volno je jen v mezeře, kde ji hráč čeká ve chvíli průletu
+        const gates = G.obs.filter((o) => o.mg && o.low && inLook(o)).map((o) => K6.mgAt(o, G.t + Math.max(0, (o.x - PX) / vel) * LV.pk));
+        // blesk: pás kolem varovné čáry i úderu
+        const bolts = K && K.LT.cur ? K.LT.cur.ys : [];
         const balls = G.balls.filter((b) => (b.fired ? b.x > PX - 40 : b.w < 0.9));
         let best = null, bd = 1e9;
         for (let yy = lo; yy <= hi; yy += 8) {
           let ok = true;
-          for (const o of near) {
-            const hx = Math.abs(Math.cos(o.a) * o.len) / 2 + 26, th = G.thr(o) + LV.m + (o.spin ? o.len / 2 : 0) + (o.bob ? o.bob * 0.6 : 0);
+          for (const o0 of near) {
+            // pomalé točení (3. kapitola): hráč odhadne, jak bude trám natočený, až k němu doletí; rychlé bere jako celý kruh
+            const slow = o0.spin && Math.abs(o0.spin) < 0.62, o = slow ? Object.assign({}, o0, { a: o0.a + o0.spin * Math.max(0, (o0.x - PX) / vel) }) : o0;
+            const hx = Math.abs(Math.cos(o.a) * o.len) / 2 + 26, th = G.thr(o) + LV.m + (slow ? 14 : o.spin ? o.len / 2 : 0) + (o.bob ? o.bob * 0.6 : 0);
             for (let k = -hx; k <= hx && ok; k += 13) if (segD(o.x + k, yy, o) < th) ok = false;
             if (!ok) break;
           }
           if (ok) for (const b of balls) if (Math.abs(yy - b.y) < 62) { ok = false; break; }
+          if (ok) for (const gp of gates) if (yy < gp[0] + 24 + LV.m * 0.6 || yy > gp[1] - 24 - LV.m * 0.6) { ok = false; break; }
+          if (ok) for (const by of bolts) if (Math.abs(yy - by) < K.LT.thr + LV.m + 8) { ok = false; break; }
           if (!ok) continue;
           // přednost: blízko současné výšky, lehce ke středu; dárky lákají
           let c = Math.abs(yy - G.y) + Math.abs(yy - 290) * 0.12;
+          // u blesků a pohyblivých bran míří dál od kraje volného místa (do středu mezery), ne těsně k hraně
+          for (const by of bolts) c += Math.max(0, K.LT.thr + LV.m + 48 - Math.abs(yy - by)) * 1.5;
+          for (const gp of gates) c += Math.max(0, 24 + LV.m * 0.6 + 34 - Math.min(yy - gp[0], gp[1] - yy)) * 1.2;
           if (c < bd) { bd = c; best = yy; }
         }
-        if (best == null) best = G.y;
-        if (!near.length && !balls.length) {
+        if (best == null) best = gates.length ? (gates[0][0] + gates[0][1]) / 2 : G.y;
+        if (!near.length && !balls.length && !gates.length && !bolts.length) {
           // volno: leť za dárky
           let p = null, pd = 1e9;
           for (const g of G.prs) if (g.x > PX + 10 && g.x < PX + 300 && g.x - PX < pd) { pd = g.x - PX; p = g; }
@@ -60,20 +87,32 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         if (lapse > 0) lapse -= dt;
         else { if (q.length > Math.round(LV.d / dt)) cmd = q.shift(); if (rnd() < LV.lapse * dt) lapse = 0.35 + rnd() * 0.3; }
         if (q.length > Math.round(LV.d / dt) + 1) q.shift();
+        if (cfg.trace) { tr.push([+G.t.toFixed(2), Math.round(G.y), Math.round(best), cmd ? 1 : 0, lapse > 0 ? 1 : 0, bolts.map(Math.round).join('/'), K && K.LT.cur ? +K.LT.cur.w.toFixed(2) : '']); if (tr.length > 110) tr.shift(); }
         T.hold(cmd);
         T.step(dt);
         if (++steps > 60 * 700) break;
       }
       const E = T.econ(), S = T.state();
-      res.push({ t: +(T.g().t).toFixed(1), fl: +(T.g().t - t0).toFixed(1), sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, st: T.g().st, hhOn: E.hhOn });
+      // příčina konce letu (pro ladění obtížnosti): co bylo při nárazu nejblíž
+      let why = '';
+      if (T.g().st === 'dead') {
+        const G2 = T.g(), k6 = K6 ? K6.g().K6.dead : '';
+        if (k6) why = k6;
+        else if (G2.balls.some((b) => b.fired && Math.hypot(b.x - G2.PX, b.y - G2.y) < 70)) why = 'ball';
+        else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
+      }
+      okPrev = T.g().st !== 'dead';
+      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, st: T.g().st, hhOn: E.hhOn });
     }
     return res;
   }, cfg);
   const fl = out.map((r) => r.fl).sort((a, b) => a - b), n = fl.length, avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const pct = (p) => fl[Math.min(n - 1, Math.floor(n * p))];
-  const summ = { lvl: cfg.lvl, sec: cfg.sec, n, med: pct(0.5), mean: +avg(fl).toFixed(1), p25: pct(0.25), p75: pct(0.75), max: fl[n - 1], pass40: +(out.filter((r) => r.fl >= 40).length / n).toFixed(2), alive: out.filter((r) => r.st === 'play' || r.st === 'pdone').length, ptsPerS: +(avg(out.map((r) => r.pts)) / avg(fl)).toFixed(1), giftsMean: +avg(out.map((r) => r.gifts)).toFixed(1), meanPts: Math.round(avg(out.map((r) => r.pts))), maxSecP: Math.max(...out.map((r) => r.secP || 0)), errs: errs.length };
+  const summ = { lvl: cfg.lvl, sec: cfg.sec, n, med: pct(0.5), mean: +avg(fl).toFixed(1), p25: pct(0.25), p75: pct(0.75), max: fl[n - 1], pass40: +(out.filter((r) => r.fl >= 39.95).length / n).toFixed(2), pass120: +(out.filter((r) => r.fl >= 119.9).length / n).toFixed(2), alive: out.filter((r) => r.st === 'play' || r.st === 'pdone').length, ptsPerS: +(avg(out.map((r) => r.pts)) / avg(fl)).toFixed(1), giftsMean: +avg(out.map((r) => r.gifts)).toFixed(1), meanPts: Math.round(avg(out.map((r) => r.pts))), maxSecP: Math.max(...out.map((r) => r.secP || 0)), errs: errs.length };
   { const sp = out.map((r) => r.secP || 0).sort((a, b) => a - b); summ.secP50 = sp[Math.floor(n * 0.5)]; summ.secP90 = sp[Math.floor(n * 0.9)]; }
+  summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
   if (cfg.dump) console.log(JSON.stringify(out.slice(0, cfg.dump)));
+  if (cfg.trace) for (const r of out.filter((r) => r.tr).slice(0, 4)) console.log(r.tr.map((x) => x.join(' ')).join('\n') + '\n--');
   await browser.close();
 })();
