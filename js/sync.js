@@ -1,4 +1,5 @@
-// Průběžné ukládání postupu Noční rozvážky na server (každých pár sekund, jen když se něco změnilo)
+// Průběžné ukládání postupu Noční rozvážky na server (každých pár sekund, jen když se něco změnilo).
+// Rekord do žebříčku posílá hra sama po každém letu (submit_flight).
 (function () {
   let u = null;
   try { u = JSON.parse(sessionStorage.getItem("gy-user")); } catch (e) {}
@@ -17,11 +18,9 @@
     if (busy) return;
     const o = snap(), j = JSON.stringify(o);
     if (j === last || j === "{}") return;
-    let best = 0;
-    try { best = Math.max(0, Math.min(10000000, Math.floor(+JSON.parse(o.best || "0") || 0))); } catch (e) {}
     busy = true;
     try {
-      const { error } = await sb.from("game_progress").upsert({ user_id: u.sid, game: GAME_ID, best_score: best, data: o });
+      const { error } = await sb.from("game_progress").upsert({ user_id: u.sid, game: GAME_ID, data: o });
       if (!error) { last = j; try { sessionStorage.setItem("gy-sync-last", j); } catch (e) {} }
     } catch (e) {}
     busy = false;
