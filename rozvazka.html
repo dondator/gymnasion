@@ -3879,19 +3879,20 @@ canvas {
 .gysub{font-size:13.5px;color:#cbd5e1;font-weight:600}
 .gysub b{color:#fff}
 .gyday{padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.07)}
-.gyup{position:relative;overflow:hidden;flex-wrap:nowrap;gap:12px;padding:6px 14px;background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(253,224,71,.12));border-color:#fbbf24;animation:gyIn .6s .35s both}
-.gyup::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:gyShine 1.6s 1s ease-out}
-.gyup .gysub{display:block;font-size:12.5px;margin-top:2px;animation:gyFade .5s both}
-.gyar{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#86efac,#16a34a);color:#052e16;animation:gyBob 1.2s .9s ease-in-out 3}
-.gyar svg{width:22px;height:22px}
-.gyt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;line-height:1.05;text-align:left}
-.gyt small{white-space:nowrap;font:800 11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fde68a}
-.gyt em{font:900 20px/1.05 "Baloo 2",Arial,sans-serif;font-style:normal;color:#fff}
-.gyn{flex:none;font:900 36px/1 "Baloo 2",Arial,sans-serif;background:linear-gradient(180deg,#fff 30%,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));min-width:2.2em;text-align:center}
-.gy1{border-color:#fde047;box-shadow:0 0 24px rgba(253,224,71,.35)}
+.gyup{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(245,158,11,.16),rgba(253,224,71,.06));border-color:#fbbf24;animation:gyIn .6s .35s both}
+.gylab{display:flex;align-items:center;justify-content:center;gap:6px;font:900 15px/1 "Baloo 2",Arial,sans-serif;color:#fde68a;letter-spacing:.02em}
+.gylab .trp{width:17px;height:17px}
+.gylad{position:relative;width:100%}
+.gylr{position:absolute;left:0;right:0;top:0;height:var(--h,30px);display:flex;align-items:center;gap:8px;padding:0 10px 0 6px;border-radius:10px;background:rgba(8,14,30,.55);border:1px solid rgba(148,163,184,.18);transition:transform .9s cubic-bezier(.34,1.25,.5,1),background .4s,box-shadow .4s}
+.gylr .gyp{width:28px;font-size:16px}
+.gylnm{flex:1;min-width:0;text-align:left;font-weight:700;font-size:14.5px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gylr .gysc{font-size:16px}
+.gylr.gyme{z-index:2;background:linear-gradient(90deg,#b45309,#f59e0b);border-color:#fde047;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+.gylr.gyme .gyp,.gylr.gyme .gylnm,.gylr.gyme .gysc{color:#1a1400}
+.gylr.gyme.gymv{transition:transform 1.1s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 26px rgba(245,158,11,.55)}
+.gyup.done .gylr.gyme{animation:gyPop .5s}
+@keyframes gyPop{40%{filter:brightness(1.35)}}
 @keyframes gyIn{from{transform:translateY(14px) scale(.9);opacity:0}60%{transform:translateY(-3px) scale(1.04)}to{transform:none;opacity:1}}
-@keyframes gyShine{to{left:130%}}
-@keyframes gyBob{50%{transform:translateY(-5px)}}
 @keyframes gyFade{from{opacity:0;transform:translateY(4px)}}
 .gyb{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:28%;background:linear-gradient(180deg,var(--a),var(--b));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .gyb svg{width:78%;height:78%}
@@ -7048,15 +7049,42 @@ canvas {
         const nxt = d.next_name ? "Na hráče <b>" + esc(d.next_name) + "</b> chybí " + cs(d.next_gap) + "&nbsp;b." : "Jsi na špici";
         const up = d.new_best && (d.rank_old == null || d.rank < d.rank_old);
         if (up && !quiet) {
-          const from = d.rank_old == null ? Math.max(d.rank, d.total) : d.rank_old, n = from - d.rank;
+          // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
+          const H = innerHeight < 650 ? 27 : 34, ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
+          const row = (cls, pos, nm, sc, p, y) =>
+            '<div class="gylr ' + cls + '"><span class="gyp">' + pos + '</span>' + badge(p, y, H - 10) +
+            '<span class="gylnm">' + esc(nm) + '</span><span class="gysc">' + cs(sc) + "</span></div>";
+          let h = "";
+          if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr);
+          pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr)));
+          h += row("gyme", d.rank_old == null ? "–" : d.rank_old + ".", GU.name || "Ty", d.best, pasU, yr);
           el.className = "gyr gyup" + (d.rank === 1 ? " gy1" : "");
           el.innerHTML =
-            '<span class="gyar"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4.5v8h-5v-8H5z" fill="currentColor"/></svg></span>' +
-            '<span class="gyt"><small>' + (d.rank === 1 ? "Jsi první!" : d.rank_old == null ? "Vstup do žebříčku" : "Posun v žebříčku") + "</small>" +
-            "<em>" + (d.rank_old == null ? "z " + d.total + " hráčů" : n > 0 ? "+" + n + (n === 1 ? " příčka" : n < 5 ? " příčky" : " příček") : "nové místo") + "</em></span>" +
-            '<span class="gyn" id="gyN">' + from + ".</span>";
-          setTimeout(() => { const g = document.getElementById("gyN"); if (g) countTo(g, from, d.rank, Math.min(2200, 500 + n * 120)); }, 650);
-          setTimeout(() => { const t = el.querySelector(".gyt"); if (t && el.isConnected) t.insertAdjacentHTML("beforeend", '<span class="gysub">' + nxt + "</span>"); }, 1300);
+            '<span class="gylab">' + TRP + "<b>" + (d.rank_old == null ? "Nový v žebříčku" : "+" + k + (k === 1 ? " příčka" : k < 5 ? " příčky" : " příček")) + "</b></span>" +
+            '<div class="gylad" style="--h:' + (H - 4) + 'px;height:' + (m + (ab ? 2 : 1)) * H + 'px"></div>';
+          const lad = el.querySelector(".gylad");
+          lad.innerHTML = h;
+          const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
+          rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
+          setTimeout(() => {
+            if (!el.isConnected) return;
+            me.classList.add("gymv");
+            me.style.transform = "translateY(" + off * H + "px) scale(1.04)";
+            const g = me.querySelector(".gyp");
+            if (d.rank_old != null) countTo(g, d.rank_old, d.rank, 1000);
+            else setTimeout(() => (g.textContent = d.rank + "."), 500);
+            for (let i = m - 1; i >= 0; i--) {
+              const r = rows[off + i];
+              setTimeout(() => {
+                r.style.transform = "translateY(" + (off + i + 1) * H + "px)";
+                r.querySelector(".gyp").textContent = d.rank + 1 + i + ".";
+              }, (m - 1 - i) * 160);
+            }
+            setTimeout(() => {
+              me.style.transform = "translateY(" + off * H + "px)";
+              el.classList.add("done");
+            }, 1150);
+          }, 900);
         } else {
           el.className = "gyr";
           el.innerHTML =
