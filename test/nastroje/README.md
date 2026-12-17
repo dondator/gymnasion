@@ -57,3 +57,10 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Naměřeno 17. 12. 2026, good, n = 120–150, bez vylepšení, let od záchytného bodu do nárazu: 1.1 152 dárků (80 s), 1.2 80 (43 s),
   1.3 40 (23 s), 2.1 60–66 (50 s), 3.1 53 (43 s), 4.1 42 (37 s); avg: 1.1 70, 1.2 36, 2.1 16. Plná vylepšení ve 2.1: 168.
   Gadgety ve 2.1 (bez 66): Bomba 121, Pytel navíc ~124, Čepice 103, Zvoneček 100, Hvězda 73, Rukavice 70, Bunda 50 (bot s ní neumí).
+## Obrazovky „Arkáda“ (menu, po letu, pauza, mapa)
+
+- `node ui.js` – skutečná klepnutí ve 4 velikostech okna (1280×720, 844×390, 390×844 otočeně, 667×375): nastavení z menu,
+  tlačítko pauzy za letu, Pokračovat / Znovu / Menu, Esc, P a mezerník, mezerník a velké Znovu po nárazu, počet letících
+  dárků (nejvýš 28), pytel po animaci = konto, výběr záchytného bodu roku. Obrázky pauzy a konce letu uloží do `$OUT`.
+- Háčky navíc: `__t.end(true)` znovu ukáže obrazovku po letu, `__t.lb({...})` podstrčí odpověď žebříčku (vzhled posunu
+  v žebříčku), `__t.TXTU` je tabulka textů obrazovek.
