@@ -8210,7 +8210,7 @@ body.tight #wrap {
         ux = (qx - PX) / L,
         uy = (qy - y) / L,
         m = Math.max(20, (26 + L - (thr(o) - 18)) / 2);
-      // K10: místo bílé čárky přes mezeru jen pár jisker v mezeře a malý popisek „+1“ s dárkem
+      // K10: místo bílé čárky přes mezeru jen pár jisker v mezeře
       k10Near(PX + ux * m, y + uy * m, GBV.near * (gadHas("glove") ? GADK.glove : 1));
     } else if (o.x < PX - 90) {
       // překážka je pryč a těsně to nebylo: série těsných průletů končí
@@ -8218,7 +8218,7 @@ body.tight #wrap {
       k5.nrS = 0;
     }
   }
-  // --- poslední dárek řady: drobné roztrysknutí v barvách dárků a popisek „+2“ (K10; dřív dva velké kroužky a konfety)
+  // --- poslední dárek řady: drobné roztrysknutí v barvách dárků (K10; dřív dva velké kroužky a konfety)
   function k5RowBoom(x, yy) {
     k10Row(x, yy, GBV.row);
   }
@@ -8233,58 +8233,26 @@ body.tight #wrap {
     k5.incT = 0.9;
     k5.bump = 1;
   }
-  // --- kreslení ve světě: popisky „+1“ / „+2“ (K10; bílá čárka těsného průletu je pryč)
+  // --- kreslení ve světě (K10; bílá čárka těsného průletu i popisky jsou pryč)
   function k5Draw() {
     k10Draw();
   }
   // ---------- K10: drobné efekty za letu a bonusy ve scénách
-  // Těsný průlet: 4 malé jiskry v mezeře u překážky (0,35 s) + popisek „+1“ s dárkem. Celá řada: 6 jisker v barvách
-  // dárků + „+2“. Popisek je předkreslený (akSpr), drží se nad hlavou Santy (ne před ním, aby nezakryl překážky),
-  // vystoupá o K10.RISE px a do K10.PL s zmizí. Při „méně efektů“ jen popisek. Pravidla a počty dárků se nemění.
-  const K10 = { PL: 0.6, RISE: 24, SPL: 0.35, DY: 54, W: 62, H: 32 };
+  // Těsný průlet: 4 malé jiskry v mezeře u překážky (0,35 s). Celá řada: 6 jisker v barvách dárků.
+  // Popisky „+1“ / „+2“ zrušil K11. Při „méně efektů“ nic. Pravidla a počty dárků se nemění.
+  const K10 = { SPL: 0.35 };
   const K10GC = ["#F0303A", "#3D8BFF", "#1FBF74", "#FFD21F", "#F0303A", "#3D8BFF"];
   let k10P = [];
-  function k10Pop(n) {
-    n = Math.round(n);
-    if (n <= 0) return;
-    // dva popisky hned po sobě se nepřekrývají: nový začne o kus níž, starší rychle doběhne
-    for (const q of k10P) q.l = Math.max(q.l, K10.PL * 0.55);
-    if (k10P.length > 3) k10P.shift();
-    k10P.push({ n, x: PX + 4, y: y - K10.DY, l: 0 });
-  }
   function k10Near(x, yy, n) {
     if (!lowFx) spk(x, yy, 4, { sp: 70, ml: K10.SPL, s: 5.5, dx: 4, dy: 4 });
-    k10Pop(n);
   }
   function k10Row(x, yy, n) {
     // vějíř nahoru a dozadu: nic neletí dopředu přes překážky
     if (!lowFx) for (let i = 0; i < 6; i++) spk(x, yy - 6, 1, { a: -Math.PI * (0.18 + (0.7 * i) / 5), sp: 150, ml: K10.SPL, s: 6, c: K10GC[i] });
-    k10Pop(n);
   }
-  function k10Step(dt) {
-    if (!k10P.length) return;
-    for (const q of k10P) q.l += dt;
-    k10P = k10P.filter((q) => q.l < K10.PL);
-  }
-  function k10Draw() {
-    if (!k10P.length || csOn()) return;
-    for (const q of k10P) {
-      const u = q.l / K10.PL,
-        a = u < 0.3 ? 1 : Math.max(0, 1 - (u - 0.3) / 0.7);
-      g.globalAlpha = a * a;
-      akSpr("k10p" + q.n, q.x, q.y - K10.RISE * (1 - (1 - u) * (1 - u)), K10.W, K10.H, 28, 17, () => {
-        g.save();
-        g.translate(-14, 1);
-        akGiftPic(AKGP[0][0], 7.5, -0.1);
-        g.restore();
-        g.font = AKF.b;
-        g.textAlign = "left";
-        g.fillStyle = AK.y;
-        g.fillText(TXT5.plus + q.n, -4, 8);
-      }, 2);
-    }
-    g.globalAlpha = 1;
-  }
+  // K11: popisky „+1“ / „+2“ jsou zrušené (nikdo je nečetl); zůstaly jen jiskry. k10P zůstává prázdné kvůli háčku __t.k10().
+  function k10Step() {}
+  function k10Draw() {}
   // začátek scény: end = let scénou končí (konec kapitoly, finále) → časované bonusy (magnet, dvojnásobné dárky,
   // saně, sebraný štít na 20 s) skončí; trvalý štít a gadget zůstanou v proměnných, ale ve scéně se nekreslí.
   // Úvod (end = false) je na začátku letu: nic sebraného ještě není, časy stojí a po scéně let pokračuje se vším.

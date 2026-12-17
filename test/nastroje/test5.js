@@ -80,11 +80,11 @@ const OUT = process.env.OUT || require('os').tmpdir();
     fresh(); T.k5set({ gifts: 0 });
     { const o = ch(260, 200); T.k5set({ obs: [o] });
       const p0 = K().pts; let at = null, fl = 0, dp = 0, prev = K().pts;
-      fly(syOf(o) - 20, 3, () => { const k = K(); if (at == null && k.N.near === 1) { at = o.x - G().PX; const q = T.k10(); fl = q.pops.length === 1 && q.pops[0].n === 1 && q.spk >= 3 && q.spk <= 4 && !k.k5.fl.length ? 1 : 0; dp = k.pts - prev; snap('zablesk'); } prev = k.pts; return o.x < G().PX - 120; });
+      fly(syOf(o) - 20, 3, () => { const k = K(); if (at == null && k.N.near === 1) { at = o.x - G().PX; const q = T.k10(); fl = q.pops.length === 0 && q.spk >= 3 && q.spk <= 4 && !k.k5.fl.length ? 1 : 0; dp = k.pts - prev; snap('zablesk'); } prev = k.pts; return o.x < G().PX - 120; });
       ok('5a těsný průlet se počítá ve chvíli průletu (ne až 90 px za postavou)', at != null && at > -25 && at < 10, { dxPriZapocteni: at });
-      ok('5b ve stejném snímku jiskry, popisek „+1“ (bez čáry) i body', fl === 1 && dp >= 30 && dp < 33, { fl, dp });
+      ok('5b ve stejném snímku jiskry (bez čáry a bez popisku „+1“) i body', fl === 1 && dp >= 30 && dp < 33, { fl, dp });
       ok('6a přírůstek u skóre a poskočení', K().k5.inc === 1 && K().k5.incT > 0, { inc: K().k5.inc, incT: K().k5.incT });
-      fly(G().y, 0.3); ok('5c popisek „+1“ je krátký (do 0,6 s pryč), nic nezůstává', T.k10().pops.length === 0 && T.k10().K10.PL <= 0.6, T.k10().pops);
+      fly(G().y, 0.4); ok('5c po průletu nic nezůstává (jiskry do 0,35 s pryč, žádný popisek)', T.k10().pops.length === 0 && T.k10().spkL.filter((p) => p.ml === T.k10().K10.SPL).length === 0 && T.k10().K10.SPL <= 0.35, T.k10());
       pass(20); const two = K().k5.nrS; snap('tesne');
       ok('4a dva těsné průlety po sobě drží počítadlo', two === 2 && K().N.near === 2, { nrS: two, near: K().N.near });
       pass(160); fly(100, 0.3);
@@ -95,19 +95,19 @@ const OUT = process.env.OUT || require('os').tmpdir();
     fresh();
     { const PX = G().PX, mk = (i, id) => ({ x: PX + 200 + i * 38, y: 250, c: i % 3, r: id, z: 0 });
       T.k5set({ prs: [mk(0, 1), mk(1, 1)], rows: { 1: { n: 3, got: 0, dead: false } } }); fly(250, 1.2);
-      const ringsA = K().FX.rings.length, rowA = K().N.row, popA = T.k10().pops.length;
+      const ringsA = K().FX.rings.length, rowA = K().N.row, popA = T.k10().pops.length + T.k10().spkL.filter((p) => p.ml === T.k10().K10.SPL).length;
       T.k5set({ prs: [mk(0, 2), mk(1, 2), mk(2, 2)], rows: { 2: { n: 3, got: 0, dead: false } } });
-      let mx = 0, inc = 0, pop = null, sp = null; fly(250, 1.4, () => { const q = T.k10(); mx = Math.max(mx, K().FX.rings.length); inc = Math.max(inc, K().k5.inc); if (!pop && q.pops.length) { pop = q.pops[0]; sp = q.spkL.filter((p) => p.ml === q.K10.SPL); } });
+      let mx = 0, inc = 0, pop = null, sp = null; fly(250, 1.4, () => { const q = T.k10(); mx = Math.max(mx, K().FX.rings.length); inc = Math.max(inc, K().k5.inc); if (q.pops.length) pop = q.pops[0]; if (!sp && K().N.row) sp = q.spkL.filter((p) => p.ml === q.K10.SPL); });
       ok('7a neúplná řada: bez efektu řady', rowA === 0 && ringsA === 0 && popA === 0, { rowA, ringsA, popA });
-      ok('7b poslední dárek celé řady: popisek „+2“, 5–6 jisker, přírůstek za řadu, žádný kroužek', K().N.row === 1 && pop && pop.n === 2 && sp.length >= 5 && sp.length <= 6 && mx === 0 && inc === 2, { row: K().N.row, pop, sp: sp && sp.length, rings: mx, inc });
+      ok('7b poslední dárek celé řady: 5–6 jisker, přírůstek za řadu, žádný kroužek ani popisek „+2“', K().N.row === 1 && !pop && sp && sp.length >= 5 && sp.length <= 6 && mx === 0 && inc === 2, { row: K().N.row, pop, sp: sp && sp.length, rings: mx, inc });
       const KK = T.k10().K10;
-      ok('7c efekty jsou malé: popisek do velikosti Santy nad jeho hlavou, jiskry drobné a krátké, nic před Santou', KK.W <= 70 && KK.H <= 40 && pop.y < G().y - 30 && Math.abs(pop.x - G().PX) < 20 && sp.every((p) => p.s <= 6 && p.ml <= 0.35 && p.x < G().PX + 60), { K10: KK, pop, sp }); }
-    // méně efektů: jen popisek, žádné jiskry
+      ok('7c efekty jsou malé: jiskry drobné a krátké, nic před Santou', KK.SPL <= 0.35 && sp.every((p) => p.s <= 6 && p.ml <= 0.35 && p.x < G().PX + 60), { K10: KK, sp }); }
+    // méně efektů: ani jiskry, ani popisek
     fresh(); window.__fx.setLowFx(true);
     { const PX = G().PX, mk = (i) => ({ x: PX + 200 + i * 38, y: 250, c: i % 3, r: 3, z: 0 });
       T.k5set({ prs: [mk(0), mk(1), mk(2)], rows: { 3: { n: 3, got: 0, dead: false } } });
-      let pop = null, sp = -1; fly(250, 1.4, () => { const q = T.k10(); if (!pop && q.pops.length) { pop = q.pops[0]; sp = q.spkL.filter((p) => p.ml === q.K10.SPL).length; } });
-      ok('7d „méně efektů“: u celé řady jen popisek', pop && pop.n === 2 && sp === 0, { pop, sp }); }
+      let pop = 0, sp = 0; fly(250, 1.4, () => { const q = T.k10(); pop += q.pops.length; sp += q.spkL.filter((p) => p.ml === q.K10.SPL).length; });
+      ok('7d „méně efektů“: celá řada se započte, ale bez jisker i popisku', K().N.row === 1 && pop === 0 && sp === 0, { row: K().N.row, pop, sp }); }
     window.__fx.setLowFx(false);
 
     // ---------- 8) štít: sebraný 20 s, trvalé do nárazu
