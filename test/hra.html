@@ -5009,6 +5009,76 @@ body.tight #wrap {
 .ak-rows.k7n .ak-r{height:46px}
 .k7up{position:absolute;left:640px;top:330px;transform:translate(-50%,-50%);z-index:24;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep),0 0 0 2000px rgba(5,13,46,.55);padding:26px 56px 30px;animation:k7In .5s cubic-bezier(.2,.9,.3,1.4) both}
 .k7up.out{animation:k7Out .4s forwards}
+/* K8: postava v menu kreslí do vyššího plátna (stejná velikost a místo postavy jako dřív; tlačítko obsah svisle centruje, proto margin-top kladný) */
+#ov .ak-menu .ak-hero canvas{width:200px;height:286px;max-width:none;margin-top:29px;pointer-events:none}
+/* K8: popisek úseku nad pruhem se nesmí lepit na značku pádu ani vlaječku */
+#ov .ak-end .ak-chap{margin-top:26px}
+#ov .ak-end .ak-chap .ak-bar{margin-top:22px}
+#ov .k7sg{grid-template-columns:.8fr 1.1fr 1.22fr .8fr 1.22fr}
+#ov .k7s b{white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.02;overflow-wrap:normal;word-break:normal;hyphens:none}
+/* ===== K8: odznaky a žebříček ve stylu Arkáda, karta hráče bez uřezaných hodnot ===== */
+.k7p.k8bdg{width:1120px;gap:18px;padding:28px 36px 32px}
+.k8bh{display:flex;align-items:center;gap:16px;width:100%;height:58px;padding-right:84px;box-sizing:border-box}
+.k8bh>.ak-ic{font-size:58px}
+.k8bn{font-size:40px;letter-spacing:.1em;text-transform:uppercase;padding-top:6px}
+.k8bk{font-size:40px;color:var(--ak-yellow);padding-top:6px;margin-left:4px}
+.k8bk i{font-style:normal;font-size:28px;color:var(--ak-ice)}
+.k8bs{flex:1;margin-left:14px}
+.k8bg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;width:100%}
+.k8bc{position:relative;display:flex;align-items:center;gap:12px;height:112px;box-sizing:border-box;padding:0 14px 0 12px;border-radius:var(--ak-r-m);background:var(--ak-bg);min-width:0}
+.k8bc>.ak-ic{font-size:62px}
+.k8bt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.k8bt b{font-size:22px;padding-top:3px;white-space:nowrap;color:inherit}
+.k8bt span{font-size:17px;line-height:1.12;color:var(--ak-ice);font-weight:700}
+.k8bt em{font-style:normal;display:flex;align-items:center;gap:5px;font-size:18px;color:var(--ak-yellow);padding-top:2px}
+.k8bt em .ak-ic{font-size:20px;margin-top:-4px}
+.k8bc.on{background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice)}
+#ov .k8bc.on .k8bt b{color:var(--ak-deep)}
+#ov .ak-st .gybd.k8b{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(5,13,46,.84);animation:none;touch-action:none}
+.k8p{position:relative;width:920px;max-height:640px;min-height:440px;box-sizing:border-box;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:30px 40px 30px;display:flex;flex-direction:column;gap:18px}
+#ov .k8p .svx{right:26px;top:26px}
+.k8h{display:flex;align-items:center;gap:16px;height:60px;padding-right:84px}
+.k8h>.ak-ic{font-size:52px;margin-top:-6px}
+.k8h>span{font-size:40px;letter-spacing:.1em;text-transform:uppercase;padding-top:6px;flex:1}
+.k8tb{display:flex;gap:6px;background:var(--ak-deep);border-radius:var(--ak-r-m);padding:6px}
+#ov .k8tb .gytb{all:unset;cursor:pointer;height:46px;padding:5px 22px 0;box-sizing:border-box;display:flex;align-items:center;border-radius:13px;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--ak-ice)}
+#ov .k8tb .gytb.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}
+#ov .k8b .gyl.k8l{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 10px 8px 0;margin-right:-10px;display:flex;flex-direction:column;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:var(--ak-dim) var(--ak-bg)}
+.k8l::-webkit-scrollbar{width:10px}
+.k8l::-webkit-scrollbar-track{background:var(--ak-bg);border-radius:5px}
+.k8l::-webkit-scrollbar-thumb{background:var(--ak-dim);border-radius:5px}
+.k8r{flex:none;display:flex;align-items:center;gap:16px;height:72px;box-sizing:border-box;padding:0 22px 0 12px;border-radius:var(--ak-r-m);background:var(--ak-bg)}
+.k8rk{flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--ak-ice);padding-top:4px;box-sizing:border-box}
+.k8r.p1 .k8rk{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}
+.k8r.p2 .k8rk{background:#fff;color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-ice)}
+.k8r.p3 .k8rk{background:#FFAE2B;color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}
+#ov .k8r .gyavw{border-radius:14px;background:var(--ak-panel)!important;box-shadow:none!important}
+#ov .k8r .gyavw .gypi{opacity:1}
+.k8nm{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.k8nm b{font-size:28px;padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+#ov .k8nm .gyyr{font:inherit;font-size:20px;color:var(--ak-yellow);padding-top:3px}
+#ov .k8nm .gyyr svg{width:18px!important;height:18px!important;margin-top:-4px}
+.k8r .k7lb{width:50px;height:50px}
+.k8r .k7lb b{font-size:20px}
+.k8nl{flex:none;width:50px}
+.k8sc{flex:none;min-width:150px;text-align:right;font-size:32px;padding-top:5px;color:var(--ak-yellow)}
+.k8r.me{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d);margin-bottom:6px}
+#ov .k8r.me .k8nm b,.k8r.me .k8sc,.k8r.me .k8rk{color:var(--ak-deep)}
+.k8r.me .k7lb{background:var(--ak-deep);border-radius:50%}
+.k8r.me .k7lb .ak-ic{inset:5px;width:auto;height:auto}
+.k8r.me .k7lb b{font-size:17px}
+.k8r.me .gyavw{background:var(--ak-yellow-m)!important}
+#ov .k8r.me .gyyr{color:var(--ak-deep)}
+.k8gap{flex:none;display:flex;justify-content:center;gap:10px;height:14px;align-items:center}
+.k8gap i{width:10px;height:10px;border-radius:50%;background:var(--ak-track)}
+.k8em{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;color:var(--ak-ice);font-size:28px;text-align:center;max-width:560px;line-height:1.15}
+.k8em .ak-ic{font-size:96px;opacity:.35}
+.k8dn{position:absolute;left:50%;bottom:-24px;width:64px;height:44px;margin-left:-32px;border-radius:14px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d);display:none;align-items:center;justify-content:center;font-size:30px;pointer-events:none}
+.k8dn .ak-ic{transform:rotate(-90deg)}
+.k8p.more .k8dn{display:flex}
+.k8bc.on .k8bt span{color:var(--ak-blue-d)}
+.k8bc.on em{color:var(--ak-green-d)}
+.k8bc.on em .ak-ic{font-size:22px}
 @keyframes k7In{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 @keyframes k7Out{to{transform:translate(-50%,-80%) scale(.9);opacity:0}}
 .k7ub{position:relative;width:180px;height:180px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 0 var(--ak-yellow-d))}
@@ -9235,6 +9305,14 @@ body.tight #wrap {
     st = "menu";
     showMenu();
   }
+  // po letu šipkou zpět do menu: výběr úseku nechá, jak ho připravila obrazovka po letu (i „Další kapitola“)
+  function akEndMenu() {
+    if (screen !== "end") return;
+    paused = false;
+    hold = false;
+    st = "menu";
+    showMenu();
+  }
   window.addEventListener("keydown", (e) => {
     if (e.code !== "Escape" || screen === "pause") return;
     const p = ov.querySelector(".ak-pz.ovl, .mapw");
@@ -9338,6 +9416,11 @@ body.tight #wrap {
   const K7D = {
     one: [0, 0.22, 0.9, 1.45],
     sum: [0, 0.45, 2.2, 4.5],
+    // lehká mise (K8): podíl průměru za let, souhrnně přes lety
+    easy: 0.06,
+    easyMin: 3,
+    easyT: 5,
+    easyTk: 0.15,
     tm: [0, 0.3, 1, 1.5],
     ema: 0.2,
     gift: [50, 75, 100, 125, 150, 200, 500],
@@ -9453,6 +9536,8 @@ body.tight #wrap {
     sec: { ic: "flag", f: 1, t: (n) => (n === 1 ? "Proleť celý úsek" : "Proleť " + n + " úseky") + " v jednom letu" },
     z: { ic: "pin", f: 1, t: (n) => "Doleť do úseku " + ZN[Math.min(11, n)] },
     sled: { ic: "sled", t: (n) => "Leť na saních" + (n > 1 ? " " + n + "×" : "") },
+    // K8: čas letu souhrnně přes lety (jen lehká mise; přispěje každý let, i krátký bez dárků)
+    tt: { ic: "time", w: (n) => n + " s", v: "Leť" },
   };
   // výchozí profil (průměr za let) podle nejdál odemčeného úseku; potom se učí z letů hráče
   const K7P0 = [
@@ -9486,13 +9571,22 @@ body.tight #wrap {
     };
     const one = K7D.one[d],
       sum = K7D.sum[d];
-    for (const k of ["g", "row", "del", "near", "pu"]) {
+    // K8: lehká mise musí vyjít skoro každý let (i když čtvrtina letů skončí do 10 s): jen souhrnná přes lety
+    // s malým cílem, nikdy „v jednom letu“ ani „leť N s v kuse“. Hlavně dárky (sbírají se pořád), ostatní jen
+    // když se jich za let posbírá dost a dárky jsou zabrané jinou misí.
+    if (d === 1) {
+      // kdo za let sbírá málo dárků (časté lety bez dárku), dostane hlavně čas
+      add("g", 0, Math.max(K7D.easyMin, P.g * K7D.easy), P.g >= 40 ? 1 : 0.3);
+      add("tt", 0, Math.max(K7D.easyT, P.t * K7D.easyTk), 1.5);
+      // „tt“ je jen u lehké mise, takže je volná vždy (nikdy nekoliduje se střední ani těžkou)
+    }
+    for (const k of d === 1 ? [] : ["g", "row", "del", "near", "pu"]) {
       const mn = k === "g" ? 10 : 1;
       // lehká mise jen z toho, čeho hráč za let posbírá hodně (malé počty kolísají a lehká by nebyla jistá)
       if (d > 1 || k === "g" || P[k] * one >= 2) add(k, 1, Math.max(mn, P[k] * one), k === "g" ? 1.4 : 1);
       if (d > 1 || k === "g" || P[k] * sum >= 2) add(k, 0, Math.max(mn, P[k] * sum), d === 1 ? 1 : 0.8);
     }
-    add("t", 1, Math.max(12, P.t * K7D.tm[d]), d === 1 ? 1 : 0.7);
+    if (d > 1) add("t", 1, Math.max(12, P.t * K7D.tm[d]), 0.7);
     if (d > 1) {
       if (!(skip.indexOf("t") >= 0)) add("cl", 1, Math.max(20, P.cl * K7D.tm[d]), 0.5);
       add("chs", 1, Math.max(2, Math.round(P.chs * (d === 2 ? 1.2 : 1.9) + 0.4)), 0.7);
@@ -9569,7 +9663,7 @@ body.tight #wrap {
   function k7Hit() {
     if (k7F) k7F.clc = 0;
   }
-  const k7Val = (m, F) => (m.k === "z" ? (F.zmax >= m.n ? 1 : 0) : m.k === "sled" ? F.sled : F[m.k] || 0);
+  const k7Val = (m, F) => (m.k === "z" ? (F.zmax >= m.n ? 1 : 0) : m.k === "sled" ? F.sled : m.k === "tt" ? Math.round(F.t) : F[m.k] || 0);
   const k7Prog = (m, F) => (m.k === "z" ? (F && F.zmax >= m.n ? m.n : 0) : (m.s ? 0 : m.p || 0) + (F ? k7Val(m, F) : 0));
   function k7Upd(dt) {
     const F = k7F;
@@ -9882,9 +9976,22 @@ body.tight #wrap {
       "k7card",
     );
     if (!w) return;
+    k8FitTiles(w);
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => w.isConnected && k8FitTiles(w));
     const a = document.getElementById("k7Ava"),
       c = akAvatar(120);
     if (a && c) a.appendChild(c);
+  }
+  // K8: hodnoty v dlaždicích karty se vždy vejdou celé (bez tří teček): nejdřív zalomit na 2 řádky, pak zmenšit písmo.
+  // Měří se jednou při otevření okna (ne každý snímek).
+  function k8FitTiles(w) {
+    w.querySelectorAll(".k7s b").forEach((b) => {
+      for (let f = 24; f >= 13; f--) {
+        b.style.fontSize = f + "px";
+        const lines = Math.round(b.scrollHeight / (f * 1.02));
+        if (b.scrollWidth <= b.clientWidth + 1 && lines <= 2) break;
+      }
+    });
   }
   const tx2 = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
   function k7DailyOpen() {
@@ -10611,7 +10718,8 @@ body.tight #wrap {
       figure(ex, loadout(), { sw: 2, flame: false, pv: 1 });
     } else {
       const sh = Math.sin(now / 400);
-      ex.translate(w * 0.55, w * 0.5 + sh * w * 0.014);
+      // plátno v menu je vyšší než tlačítko (K8): plamen rakety i vysoké čepice mají místo, nic se neuřízne
+      ex.translate(w * 0.55, w * 0.5 + (c.height - w) / 3 + sh * w * 0.014);
       ex.rotate(0.1);
       ex.scale(w / 84, w / 84);
       figure(ex, loadout(), { sw: 2, flame: true, pv: 1 });
@@ -11152,47 +11260,64 @@ body.tight #wrap {
         }
       });
     }
+    // vzhled Arkáda (K8): řádek = pořadí · postava · jméno · úroveň (hvězda) · skóre; vlastní řádek žlutý.
+    // Načítání dat (rpc "lb", rozsah, limit) je beze změny.
+    let fakeB = null; // jen pro zkoušení vzhledu (__t.lbBoard)
+    const k8Lv = (r) => {
+      const v = r.is_me ? lvlGet().lvl : r.lvl != null ? r.lvl : r.level;
+      return v != null && +v > 0 ? k7Lb(+v) : '<span class="k8nl"></span>';
+    };
+    const k8Msg = (t) => '<div class="k8em">' + ai("trophy") + "<span>" + t + "</span></div>";
+    function k8More() {
+      if (!boardEl) return;
+      const L = boardEl.querySelector(".gyl");
+      boardEl.querySelector(".k8p").classList.toggle("more", L.scrollHeight - L.clientHeight - L.scrollTop > 6);
+    }
     async function fill() {
       const L = boardEl.querySelector(".gyl");
       boardEl.querySelectorAll(".gytb").forEach((b) => b.classList.toggle("on", b.dataset.s === scope));
-      L.innerHTML = '<p class="gyem">Načítám…</p>';
-      if (!ok()) { L.innerHTML = '<p class="gyem">Žebříček není dostupný.</p>'; return; }
-      const { data, error } = await sb.rpc("lb", { p_game: GAME_ID, p_scope: scope, p_limit: 50 });
+      L.innerHTML = k8Msg(TXT8.load);
+      k8More();
+      if (!fakeB && !ok()) { L.innerHTML = k8Msg(TXT8.none); return; }
+      const { data, error } = fakeB ? { data: fakeB[scope] || [], error: null } : await sb.rpc("lb", { p_game: GAME_ID, p_scope: scope, p_limit: 50 });
       if (!boardEl) return;
-      if (error) { L.innerHTML = '<p class="gyem">Žebříček se nepodařilo načíst.</p>'; return; }
-      if (!data || !data.length) { L.innerHTML = '<p class="gyem">' + (scope === "day" ? "Dnes ještě nikdo nehrál. Buď první." : "Zatím nikdo. Buď první.") + "</p>"; return; }
+      if (error) { L.innerHTML = k8Msg(TXT8.err); return; }
+      if (!data || !data.length) { L.innerHTML = k8Msg(scope === "day" ? TXT8.emptyDay : TXT8.empty); return; }
       let h = "", prev = 0;
       data.forEach((r) => {
-        if (prev && r.pos > prev + 1) h += '<div class="gygap">⋯</div>';
+        if (prev && r.pos > prev + 1) h += '<div class="k8gap"><i></i><i></i><i></i></div>';
         prev = r.pos;
         h +=
-          '<div class="gyrow' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '" style="--t:' + tint(r.pas) + '">' +
-          '<span class="gyp">' + r.pos + ".</span>" + avH(r.look, r.pas, r.yr, 32, r.is_me) +
-          '<span class="gynm"><b>' + esc(r.display_name) + "</b>" + yrTag(r.pas, r.yr) + "</span>" +
-          '<span class="gysc">' + cs(r.score) + "</span></div>";
+          '<div class="k8r' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '">' +
+          '<span class="k8rk">' + r.pos + "</span>" + avH(r.look, r.pas, r.yr, 52, r.is_me) +
+          '<span class="k8nm"><b>' + esc(r.display_name) + "</b>" + yrTag(r.pas, r.yr) + "</span>" +
+          k8Lv(r) + '<span class="k8sc">' + akN(r.score) + "</span></div>";
       });
       L.innerHTML = h;
-      fillAv(L, 32);
+      fillAv(L, 52);
       const me = L.querySelector(".me");
-      if (me) me.scrollIntoView({ block: "nearest" });
+      if (me) L.scrollTop = Math.max(0, me.offsetTop - L.clientHeight / 2 + me.offsetHeight / 2);
+      k8More();
     }
     function closeBoard() { if (boardEl) { boardEl.remove(); boardEl = null; } }
     function openBoard() {
       closeBoard();
       boardEl = document.createElement("div");
-      boardEl.className = "gybd";
+      boardEl.className = "gybd k8b";
       boardEl.innerHTML =
-        '<div class="gypn"><div class="gyhd">' + TRP + '<span>Žebříček</span><button class="gyx" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
-        '<div class="gytbs"><button class="gytb" data-s="all">Celkově</button><button class="gytb" data-s="day">Dnes</button></div>' +
-        '<div class="gyl"></div>' +
-        '<div class="gylg">' + [0, 1, 2, 3, 4].map((i) => '<span><i style="background:' + tint(i) + '"></i>' + (i < 4 ? PAS[i].n : "Další roky " + YSTAR) + "</span>").join("") + "</div></div>";
+        '<div class="k8p"><button class="gyx svx" aria-label="' + TXT7.close + '">' + ai("x") + "</button>" +
+        '<div class="k8h">' + ai("trophy") + "<span>" + TXT8.lb + "</span>" +
+        '<div class="k8tb"><button class="gytb" data-s="all">' + TXT8.all + '</button><button class="gytb" data-s="day">' + TXT8.day + "</button></div></div>" +
+        '<div class="gyl k8l"></div><div class="k8dn">' + ai("back") + "</div></div>";
       ["pointerdown", "touchstart", "click"].forEach((ev) => boardEl.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
       boardEl.addEventListener("click", (e) => {
         if (e.target === boardEl || e.target.closest(".gyx")) return closeBoard();
         const t = e.target.closest(".gytb");
         if (t && t.dataset.s !== scope) { scope = t.dataset.s; fill(); }
       });
-      (document.getElementById("wrap") || document.body).appendChild(boardEl);
+      boardEl.querySelector(".gyl").addEventListener("scroll", k8More, { passive: true });
+      // do plochy Arkáda 1280×720 (zmenšuje se s ní); mimo ni (nemělo by nastat) přes celé okno
+      (ov.querySelector(".ak-st") || document.getElementById("wrap") || document.body).appendChild(boardEl);
       fill();
     }
     window.addEventListener("keydown", (e) => {
@@ -11240,7 +11365,7 @@ body.tight #wrap {
       }
     }
     addEventListener("resize", () => requestAnimationFrame(fit));
-    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d) };
+    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d) };
   })();
   const SVBH = () => (GU.web ? "" : '<button class="ak-chip" id="svB">' + ai("save") + TXTU.save + "</button>");
   function heroLoop(scr) {
@@ -11307,7 +11432,7 @@ body.tight #wrap {
       hbsH() +
       '<button class="ak-hero" data-look="1" aria-label="' +
       TXTU.look +
-      '"><canvas id="ech" width="560" height="560"></canvas></button>' +
+      '"><canvas id="ech" width="560" height="800"></canvas></button>' +
       '<button class="ak-chip sq ak-swap" data-look="1" aria-label="' +
       TXTU.look +
       '">' +
@@ -11661,7 +11786,8 @@ body.tight #wrap {
       (quiet ? " qk" : "") +
       '">' +
       akScene("end") +
-      BKH +
+      // šipka zpět po letu vede do menu hry (ne ze hry ven jako v menu)
+      '<button class="ak-chip sq ak-back" id="akEndBk" aria-label="' + TXTU.menu + '">' + ai("back") + "</button>" +
       '<div class="ak-lc"><div class="ak-rib ' +
       rib[0] +
       (rib[1].length > 14 ? " lg" : "") +
@@ -12509,6 +12635,8 @@ body.tight #wrap {
       "</small></button>"
     );
   }
+  // měřítko velkého náhledu v obchodě: postavy a pohony zabírají y −52…61, x −62…43 (změřeno se vším pohybem)
+  const K8PV = 1.72;
   function thumb(c, cat, id, big, v) {
     const x = c.getContext("2d"),
       w = c.width,
@@ -12519,15 +12647,16 @@ body.tight #wrap {
     if (cat === "char") {
       L.char = id;
       L.cv = v || curV("char", id);
-      x.translate(w / 2 - (big ? 8 : 5), h / 2 + (big ? 12 : 15));
-      x.scale(big ? 2.4 : 1.25, big ? 2.4 : 1.25);
+      // velký náhled (K8): postava i s plamenem a čepicí se celá vejde do plátna 240×210 (dřív se plamen uřízl)
+      x.translate(big ? w / 2 : w / 2 - 5, big ? h / 2 - 8 : h / 2 + 15);
+      x.scale(big ? K8PV : 1.25, big ? K8PV : 1.25);
       figure(x, L, { sw: 2, flame: big, pv: 1, noRocket: !big });
     } else if (cat === "rocket") {
       L.pack = id;
       L.pv = v || curV("rocket", id);
       if (big) {
-        x.translate(w / 2 - 8, h / 2 + 12);
-        x.scale(2.4, 2.4);
+        x.translate(w / 2, h / 2 - 8);
+        x.scale(K8PV, K8PV);
         figure(x, L, { sw: 2, flame: true, pv: 1 });
       } else {
         const wg = id === "bat" || id === "angel";
@@ -12558,8 +12687,8 @@ body.tight #wrap {
     } else {
       if (big) {
         x.save();
-        x.translate(w / 2 - 8, h / 2 + 12);
-        x.scale(2.4, 2.4);
+        x.translate(w / 2, h / 2 - 8);
+        x.scale(K8PV, K8PV);
         figure(x, L, { sw: 2, flame: true, pv: 1 });
         x.restore();
       }
@@ -12854,6 +12983,7 @@ body.tight #wrap {
     );
     on("akSetB", akSettings);
     on("akFs", fsToggle);
+    on("akEndBk", akEndMenu);
     k4SlotBind();
   }
   function lerpC(a, b, u) {
@@ -15866,52 +15996,31 @@ body.tight #wrap {
   function featFin() {
     if (FEAT.badges) die.bdg = bdgCheck(true);
   }
+  // ===================== K8: okno Odznaky ve stylu Arkáda (plocha 1280×720, karta jako karta hráče) =====================
+  // medaile v barvách palety: zlatá (získaná) a modrá zamčená
+  const K8MED = (on) =>
+    '<svg class="ak-ic" viewBox="0 0 48 48"><path d="M13 3h9l3 15h-9z" fill="' + (on ? "#F0303A" : "#27439A") + '"/><path d="M35 3h-9l-3 15h9z" fill="' + (on ? "#C81C28" : "#1B3A96") + '"/>' +
+    '<circle cx="24" cy="31" r="14" fill="' + (on ? "#C28400" : "#16307F") + '"/><circle cx="24" cy="29.5" r="12.5" fill="' + (on ? "#FFD21F" : "#2B5BE0") + '"/>' +
+    '<path d="M24 21.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="' + (on ? "#FFFFFF" : "#6E8CDB") + '"/></svg>';
   function bdgPage() {
     const o = bdgGet(),
       n = BDG.filter((b) => o[b.id]).length;
-    let h =
-      '<div class="bdgw"><div class="bdgp"><button class="svx" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
-    h +=
-      '<div class="bdgh">' +
-      BDI +
-      "<b>" +
-      n +
-      "/" +
-      BDG.length +
-      '</b><span class="ubar" style="--n:' +
-      BDG.length +
-      '"><i style="width:' +
-      Math.round((n / BDG.length) * 100) +
-      '%"></i></span></div><div class="bdgg">';
+    let g = "";
     for (const b of BDG)
-      h +=
-        '<div class="bdgc' +
-        (o[b.id] ? " on" : "") +
-        '"><span class="bdgi">' +
-        BDI +
-        "</span><b>" +
-        b.n +
-        "</b><small>" +
-        b.d +
-        "</small><em>+" +
-        b.r +
-        " " +
-        gi() +
-        "</em></div>";
-    return h + "</div></div></div>";
+      g +=
+        '<div class="k8bc' + (o[b.id] ? " on" : "") + '">' + K8MED(!!o[b.id]) +
+        '<div class="k8bt"><b>' + b.n + "</b><span>" + b.d + "</span>" +
+        "<em>" + (o[b.id] ? ai("check") : "") + "+" + akN(b.r) + ai(o[b.id] ? "gift" : "giftw") + "</em></div></div>";
+    return (
+      '<div class="k8bh">' + K8MED(true) + '<span class="k8bn">' + TXT8.bdg + '</span><b class="k8bk">' + n + "<i>/" + BDG.length + "</i></b>" +
+      '<span class="ak-seg k8bs">' + BDG.map((b, i) => '<i class="' + (i < n ? "on" : "") + '"></i>').join("") + "</span></div>" +
+      '<div class="k8bg">' + g + "</div>"
+    );
   }
+  const TXT8 = { bdg: "Odznaky", lb: "Žebříček", all: "Celkem", day: "Dnes", load: "Načítám…", none: "Žebříček není dostupný.", err: "Žebříček se nepodařilo načíst.", empty: "Zatím nikdo. Buď první.", emptyDay: "Dnes ještě nikdo nehrál. Buď první." };
   function bdgOpen() {
-    const old = ov.querySelector(".bdgw");
-    if (old) old.remove();
-    const w = document.createElement("div");
-    ov.appendChild(w);
-    w.outerHTML = bdgPage();
-    const ww = ov.querySelector(".bdgw");
-    ww.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      if (e.target === ww) ww.remove();
-    });
-    ww.querySelector(".svx").addEventListener("click", () => ww.remove());
+    // okno v ploše Arkáda (zmenšuje se s ní), zavře se křížkem, klepnutím vedle nebo Esc
+    k7Win(bdgPage(), "k8bdg");
   }
   // ---------- Denní dárek
   function dayGet() {
@@ -21586,6 +21695,7 @@ body.tight #wrap {
       menu: showMenu,
       end: showEnd,
       lb: (d) => GYW && GYW.fake(d),
+      lbBoard: (d) => GYW && GYW.fakeB(d),
       TXTU,
       map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
@@ -21639,7 +21749,7 @@ body.tight #wrap {
         k7Fake = d;
         return k7Today();
       },
-      k7do: { k7Fix, k7Gen, k7Stars, k7GiftTake, k7End, msCheck, achCheck, achHas, lvlGet, streakGet, lvlNeed, lvlGift, card: k7CardOpen, daily: k7DailyOpen, set: (o) => { if (o.M) K7M = Object.assign(K7M, o.M); if (o.L) K7L = Object.assign(K7L, o.L); if (o.Y) K7Y = Object.assign(K7Y, o.Y); }, F: (o) => Object.assign(k7F, o) },
+      k7do: { k7Fix, k7Gen, k7Stars, k7GiftTake, k7End, msCheck, achCheck, achHas, lvlGet, streakGet, lvlNeed, lvlGift, card: k7CardOpen, k8fit: k8FitTiles, daily: k7DailyOpen, set: (o) => { if (o.M) K7M = Object.assign(K7M, o.M); if (o.L) K7L = Object.assign(K7L, o.L); if (o.Y) K7Y = Object.assign(K7Y, o.Y); }, F: (o) => Object.assign(k7F, o) },
       state: () => ({ st, t, y, score: score(), obs: obs.length, prs: prs.length, gifts, bank, zone, S, magT, x2T, sledT, shield }),
       hold: (v) => {
         hold = v;

@@ -215,12 +215,97 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .ak-st .ak-m, .ak-st .ak-r, .k7eb, .k7dm')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .ak-st .ak-r, .k7eb, .k7dm'));
     await page.screenshot({ path: OUT + `/k7-end-${n}.png` });
     // let bez nové úrovně
-    await ev(() => { window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; for (let i = 0; i < 60 * 5; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; });
-    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
-    await page.waitForTimeout(5000);
-    const R2 = await ev(() => ({ up: !!document.querySelector('.k7up'), ru: !!document.querySelector('.k7ru'), w: document.querySelector('#k7eb .ak-bar i').style.width, k: __t.k7().last }));
-    ok(n + ': bez nové úrovně jen doplněný pruh', !R2.up && !R2.ru && R2.k.ups.length === 0 && parseFloat(R2.w) > 0, R2);
+    // (dřív se čekalo jen na screen === 'end', které po minulém letu ještě platilo: kontrola pak četla starou obrazovku)
+    await ev(() => { window.__k7p = __t.k7().last; window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; for (let i = 0; i < 60 * 5; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; });
+    await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last && __t.k7().last !== window.__k7p && !!document.getElementById('k7eb'), null, { timeout: 60000 });
+    // počkat, až pruh dojede na konečnou šířku (animace), nejvýš 9 s
+    await page.waitForFunction(() => { const K = __t.k7().last, i = document.querySelector('#k7eb .ak-bar i'); return i && i.style.width === Math.round((K.lv1.stars / K.lv1.need) * 100) + '%' && Math.abs(i.getBoundingClientRect().width - i.parentNode.getBoundingClientRect().width * K.lv1.stars / K.lv1.need) < 2; }, null, { timeout: 9000 }).catch(() => {});
+    const R2 = await ev(() => { const K = __t.k7().last, i = document.querySelector('#k7eb .ak-bar i'); return { up: !!document.querySelector('.k7up'), ru: !!document.querySelector('.k7ru'), w: i.style.width, want: Math.round((K.lv1.stars / K.lv1.need) * 100) + '%', k: K }; });
+    ok(n + ': bez nové úrovně jen doplněný pruh', !R2.up && !R2.ru && R2.k.ups.length === 0 && R2.k.stars > 0 && R2.w === R2.want && parseFloat(R2.w) > 0, R2);
     await page.screenshot({ path: OUT + `/k7-end0-${n}.png` });
+    await browser.close();
+  }
+  // ---------------- 9) obrazovka po letu dotykem: každé tlačítko reaguje na PRVNÍ klepnutí, i během doplňování
+  // pruhu a oslavy nové úrovně; šipka zpět vede do menu hry (ne ze hry ven na index.html)
+  for (const [n, vp] of [['tp', { width: 390, height: 844 }], ['tl', { width: 844, height: 390 }]]) {
+    const { browser, page, errs } = await open(vp, { touch: true, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3 }) });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    await ev(() => { __t.k7day('2026-12-20'); __t.menu(); });
+    // let s novou úrovní (oslava), konec letu nárazem; vrátí se, jakmile je obrazovka po letu
+    const endUp = async () => {
+      await ev(() => {
+        window.__k7p = __t.k7().last;
+        __t.k7do.set({ L: { lvl: 2, st: 24 } }); __t.set('norev', true); window.__god = true; __t.start();
+        const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 };
+        for (let i = 0; i < 60 * 4; i++) __t.step(1 / 60);
+        __t.k5set({ gifts: 40 }); window.__god = false;
+        for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60);
+      });
+      await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last !== window.__k7p && !!document.getElementById('go'), null, { timeout: 60000 });
+    };
+    const tapSel = async (sel) => {
+      const b = await ev((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return { x, y, top: !!h && (h === e || e.contains(h)) }; }, sel);
+      if (b) await page.touchscreen.tap(b.x, b.y);
+      await page.waitForTimeout(350);
+      return b;
+    };
+    const T = [
+      ['šipka zpět → menu hry', '#akEndBk', () => __t.econ().screen === 'menu' && !/index\.html/.test(location.href) && !!document.querySelector('.ak-menu')],
+      ['Znovu', '#go', () => __t.g().st === 'play'],
+      ['Mapa', '#mapB', () => !!document.querySelector('.mapw')],
+      ['Obchod', '#shopO', () => __t.econ().screen === 'shop'],
+      ['Žebříček', '#gyR', () => !!document.querySelector('.gybd')],
+    ];
+    for (const [lab, sel, f] of T)
+      for (const [kdy, ms] of [['hned', 150], ['při oslavě', 2700]]) {
+        await endUp();
+        await page.waitForTimeout(ms);
+        const st = await ev(() => ({ up: !!document.querySelector('.k7up'), fly: document.querySelectorAll('.ak-fly').length }));
+        const b = await tapSel(sel);
+        const res = await ev('(' + f.toString() + ')()').catch(() => false);
+        ok(n + ': po letu ' + kdy + ' – ' + lab + ' na první klepnutí', !!b && b.top && res, { b, st, url: page.url().split('/').pop(), scr: await ev(() => __t.econ().screen).catch(() => '?') });
+        if (kdy === 'při oslavě' && lab === 'Znovu') ok(n + ': klepnutí šlo během oslavy nové úrovně', st.up, st);
+        // zpět do výchozího stavu
+        await ev(() => { const w = document.querySelector('.gybd, .mapw'); if (w) w.remove(); window.__god = true; if (__t.g().st === 'play') __t.pause(true); __t.menu(); });
+        await ev(() => { window.__god = false; });
+      }
+    // z menu hry šipka zpět dál vede ze hry ven (jako dosud)
+    ok(n + ': šipka zpět v menu vede ze hry ven', await ev(() => { const a = document.querySelector('.ak-menu .ak-back'); return !!a && a.tagName === 'A' && /index\.html$/.test(a.getAttribute('href')); }));
+    await browser.close();
+  }
+  // ---------------- 10) postava v menu a velký náhled v obchodě: plamen ani čepice se neuříznou o okraj plátna
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3, 'xm:T-host:best': 420000 }) });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    // okraj plátna (2 px) musí zůstat průhledný po celou dobu animace (~1,5 s)
+    const edge = (id) => ev(async (id) => {
+      let hit = 0;
+      for (let k = 0; k < 30; k++) {
+        const c = document.getElementById(id); if (!c) return -1;
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+        for (let x = 0; x < W; x++) for (const y of [0, 1, H - 2, H - 1]) if (d[(y * W + x) * 4 + 3] > 30) hit++;
+        for (let y = 0; y < H; y++) for (const x of [0, 1, W - 2, W - 1]) if (d[(y * W + x) * 4 + 3] > 30) hit++;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return hit;
+    }, id);
+    await ev(() => { __t.sec(5); __t.menu(); });
+    ok('menu: postava s plamenem se celá vejde do plátna', (await edge('ech')) === 0);
+    const bad = [];
+    let nPv = 0;
+    for (const tb of ['char', 'rocket']) {
+      await ev((tb) => { __t.k4do.shop('char'); const b = document.querySelector('.sh-sb[data-t="' + tb + '"]'); if (b) b.click(); }, tb);
+      const n = await ev(() => (document.getElementById('pv') ? document.querySelectorAll('.sh-grid .sh-cd').length : 0));
+      nPv += n;
+      for (let i = 0; i < n; i++) {
+        await ev((i) => document.querySelectorAll('.sh-grid .sh-cd')[i].click(), i);
+        const e = await edge('pv');
+        if (e) bad.push([tb, await ev((i) => document.querySelectorAll('.sh-grid .sh-cd')[i].dataset.i, i), e]);
+      }
+    }
+    ok('obchod: velký náhled (postavy i pohony) bez uříznutého plamene a čepice', nPv >= 20 && bad.length === 0, [nPv, bad]);
     await browser.close();
   }
   const pe = errsAll.flat();

@@ -117,6 +117,8 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
   summ.earn = +avg(out.map((r) => r.earn)).toFixed(1); summ.earnMed = out.map((r) => r.earn).sort((a, b) => a - b)[Math.floor(n * 0.5)]; summ.giftsAvg = +avg(out.map((r) => r.gifts)).toFixed(1);
   summ.gbAvg = {}; for (const k of ['x2', 'row', 'del', 'near', 'smash', 'val', 'bag']) summ.gbAvg[k] = +avg(out.map((r) => r.gb[k] || 0)).toFixed(1);
   summ.N = {}; for (const k of ['row', 'near', 'pu', 'smash', 'del']) summ.N[k] = +avg(out.map((r) => r.N[k] || 0)).toFixed(2);
+  // K8: rozdělení dárků za let (10. a 25. percentil) a podíl letů kratších než 10 s – podle toho se ladí lehká mise
+  { const gs = out.map((r) => r.gifts).sort((a, b) => a - b), q = (p) => gs[Math.min(gs.length - 1, Math.floor(p * gs.length))]; summ.gP10 = q(0.1); summ.gP25 = q(0.25); summ.short10 = +(out.filter((r) => r.fl < 10).length / n).toFixed(2); }
   // krok 7 ("k7":1): jak často hráč plní mise podle obtížnosti, hvězdy za let a čas do další úrovně (let + 10 s mezi lety)
   if (cfg.k7) {
     const K = out.filter((r) => r.k7), tm = [];
