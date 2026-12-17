@@ -21,7 +21,7 @@ async function openPage(browser, file, low) {
   await ctx.route(/^https?:/, (r) => r.abort());
   await ctx.addInitScript((o) => {
     sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: 'Host', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
-    localStorage.setItem('xm:T-host:tv', '2'); for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
+    localStorage.setItem('xm:T-host:tv', '3'); for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
     if (o.kcap) localStorage.setItem('nr-kcap', String(o.kcap));
     // stejná „náhoda“ už od načtení (rozmístění hvězd a vloček), aby šly obrázky verzí porovnat
     window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // vlastní smyčka hry neběží: krokuje a kreslí jen měření

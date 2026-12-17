@@ -5392,7 +5392,7 @@ body.tight #wrap {
   if (GU.test)
     try {
       const rk = "xm:" + SID + ":tv";
-      if ((+localStorage.getItem(rk) || 0) < 2) {
+      if ((+localStorage.getItem(rk) || 0) < 3) {
         const pre = "xm:" + SID + ":",
           del = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -5400,7 +5400,7 @@ body.tight #wrap {
           if (k && k.startsWith(pre)) del.push(k);
         }
         del.forEach((k) => localStorage.removeItem(k));
-        localStorage.setItem(rk, "2");
+        localStorage.setItem(rk, "3");
       }
     } catch (e) {}
   function hubBest(b) {
@@ -15531,10 +15531,13 @@ body.tight #wrap {
       bubble(x + ELF[0], yb - 66, "!", Y > V.sit + 0.25 && Y < V.sit + 1.0 ? Math.min((Y - V.sit - 0.25) * 6, (V.sit + 1.0 - Y) * 4) : 0);
       // povzdech: obláček páry od úst
       if (!C3.short) {
-        const u = csLin(Y, V.go + 0.25, V.go + 1.0);
+        // (17. 12.: zvětšeno, ať je povzdech čitelný: tři velké obláčky stoupají od úst a rostou)
+        const u = csLin(Y, V.go + 0.15, V.go + 1.15);
         if (u > 0 && u < 1) {
-          cC(g, "#D5E2FF", sx + 20 + u * 26, y - 12 - u * 16, 4 + 7 * u * (1 - u * 0.5));
-          cC(g, "#fff", sx + 16 + u * 16, y - 10 - u * 8, 3 + 4 * Math.sin(u * Math.PI));
+          const f = Math.sin(u * Math.PI);
+          cC(g, "#D5E2FF", sx + 24 + u * 46, y - 14 - u * 30, 8 + 16 * u);
+          cC(g, "#fff", sx + 20 + u * 34, y - 12 - u * 20, 6 + 11 * f);
+          cC(g, "#fff", sx + 16 + u * 20, y - 10 - u * 9, 4 + 7 * f);
         }
       }
     }
