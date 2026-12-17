@@ -135,3 +135,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `node k9shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"menu,end0,endm,endup,first,gad"}']` – obrázky menu, po letu bez
   mise, se splněnou misí (i uprostřed animace), s novou úrovní (i při oslavě), před prvním letem a sloty po letu.
   `__t.set('passDone', true)` + `__t.end(true)` ukáže obrazovku po dokončené kapitole.
+## K12: medaile (34) a moje statistiky
+
+- Jeden seznam medailí `MEDS` (blok „K12“ ve hře): 4 příběhové + 10 řad po třech stupních (bronz / stříbro / zlato) = 34.
+  Splněný stupeň přejde do stavu **k vyzvednutí** (`M12.got`), dárky se nepřipíšou; hráč je vyzvedne v okně medailí
+  tlačítkem „Vyzvednout +N“ (`medClaim`, dárky letí do Obchodu, `M12.clm`). Tlačítko medailí = vyzvednuté / 34, tečka = něco čeká.
+  `achHas(id)` (i stará id ch1, lv5, st14…) a `medFlag(jméno)` platí už při splnění. Za letu jen hláška „Nová medaile: …“ (`medFly`).
+- Počítadla `xm-santa-stat` (`S12`): lety, čas ve vzduchu, dárky / komíny / těsné / řady celkem i nejvíc v letu, zlaté dárky,
+  bonusy, mise podle obtížnosti, útrata v obchodě (`statSpend`), druhé šance, postavy, pády podle překážky (`k12Snap` v `hit()`,
+  jména `DTHN`). Karta hráče → „Statistiky“ (`statOpen`, 2 strany). `statPublic()` = základ pro ostatní hráče.
+- Jednorázový převod: staré `xm-santa-bdg` a `xm-santa-k7ach` se smažou; příběhová medaile, za kterou hráč odměnu dostal, je rovnou vyzvednutá.
+- `node test12.js` – 105 kontrol (převod, počítadla za let i pád na konkrétní překážku, hláška za letu, splnění nepřipíše dárky,
+  vyzvednutí právě jednou i při dvojím klepnutí, navazující stupně, achHas, statistiky, rozložení oken ve 4 velikostech, písmo
+  aspoň 12,5 px na obrazovce). Obrázky `k12-*.png` do `$OUT`.
+- `node kariera.js '{"lvl":"good","h":14,"trj":"/tmp/trj.json"}'` – bot hraje kariéru od začátku (20 min denně, 10 s mezi lety,
+  od nejdál odemčeného bodu, po dohrání Další rok, kupuje vylepšení) a vypíše, po kolika hodinách padl každý stupeň. Háčky
+  `__t.k12()` (stav) a `__t.k12do` (medCheck, medClaim, medFin, statSpend, set…).

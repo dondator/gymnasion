@@ -35,15 +35,18 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok('staré klíče odznaků a výkonů smazány, nové uloženy', A.ls.join() === 'xm:T-host:med,xm:T-host:stat', A.ls);
     ok('převod: starý odznak „Les za námi“ jen označen (bez odměny)', A.K.M.got.p1 === 'old', A.K.M.got);
     // Světla města hráč splnil, ale odměnu nikdy nedostal → teď ji dostane; úroveň 6 dá bronz úrovně (300)
-    ok('převod: nesplacená příběhová medaile a úroveň 5 se udělí s odměnou jednou', !!A.K.M.got.p2 && A.K.M.got.p2 !== 'old' && !!A.K.M.got.lv1 && A.bank === 1000 + 400 + 300, { bank: A.bank, got: A.K.M.got });
+    ok('převod: starý odznak je rovnou vyzvednutý, nesplacená „Světla města“ a úroveň 5 čekají na vyzvednutí (bez dárků)', A.K.M.clm.p1 === 'old' && !!A.K.M.got.p2 && !A.K.M.clm.p2 && !!A.K.M.got.lv1 && !A.K.M.clm.lv1 && A.bank === 1000 && A.K.n === 1 && A.K.wait.length === 2, { bank: A.bank, M: A.K.M, w: A.K.wait });
+    const Cl = await ev(() => { const b0 = __t.econ().bank, r1 = __t.k12do.medClaim('p2'), r2 = __t.k12do.medClaim('p2'), r3 = __t.k12do.medClaim('p1'); return { r1, r2, r3, d: __t.econ().bank - b0, n: __t.k12().n }; });
+    ok('vyzvednutí připíše odměnu právě jednou (podruhé 0, starý odznak 0)', Cl.r1 === 400 && Cl.r2 === 0 && Cl.r3 === 0 && Cl.d === 400 && Cl.n === 2, Cl);
+    A.K = await ev(() => __t.k12());
     ok('převod: počet letů převzat (30), ostatní počítadla od nuly', A.K.S.fl === 30 && A.K.S.g === 0 && A.K.S.near === 0, A.K.S);
     // znovu načíst stránku (h.js při načtení znovu vloží staré klíče i konto 1000): převod se nezopakuje a nic se neudělí podruhé
     await page.reload(); await page.waitForTimeout(900);
     const B = await ev(() => ({ K: __t.k12(), bank: __t.econ().bank }));
     ok('po znovunačtení nic dvakrát', B.bank === 1000 && JSON.stringify(B.K.M.got) === JSON.stringify(A.K.M.got), { a: A.bank, b: B.bank, g: B.K.M.got });
     // kód uložení s postupem: příběhové medaile se jen označí
-    const C = await ev(() => { __t.k12do.set({ got: {} }); __t.sec(9); const b0 = __t.econ().bank; __t.k12do.medSilent(); const g = __t.k12().M.got; return { g, b: __t.econ().bank - b0 }; });
-    ok('načtený postup (medSilent): příběhové medaile označené bez odměny', C.g.p1 === 'old' && C.g.p2 === 'old' && C.g.p3 === 'old' && !C.g.home && C.b === 0, C);
+    const C = await ev(() => { __t.k12do.set({ got: {}, clm: {} }); __t.sec(9); const b0 = __t.econ().bank; __t.k12do.medSilent(); const M = __t.k12().M; return { g: M.got, c: M.clm, b: __t.econ().bank - b0, w: __t.k12().wait }; });
+    ok('načtený postup (medSilent): příběhové medaile rovnou vyzvednuté bez odměny', C.g.p1 === 'old' && C.c.p2 === 'old' && C.c.p3 === 'old' && !C.g.home && C.b === 0 && C.w.length === 0, C);
     await browser.close();
   }
   // ---------------- 2) počítadla za let, pády, medaile za letu i po letu
@@ -78,17 +81,21 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
       for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60);
       return { q, b0: b, got0: got, got: __t.k12().M.got.gt1, b1: __t.econ().bank, earn: __t.gb().gEarn, bdg: __t.k7().last && window.__t.k12().nw };
     });
-    ok('za letu: hláška „Dárky celkem – Bronz +150“ (s dárkem), medaile ještě nepřipsaná', C.q.some((x) => x.med && /Dárky celkem/.test(x.txt) && x.s === 150) && !C.got0, C.q);
-    ok('po letu: medaile připsaná, odměna v kontě právě jednou', !!C.got && C.b1 - C.b0 >= 150, C);
+    ok('za letu: hláška „Nová medaile: Dárky celkem – Bronz“, medaile ještě nesplněná', C.q.some((x) => x.med && /^Nová medaile: Dárky celkem – Bronz$/.test(x.txt)) && !C.got0, C.q);
+    const Cw = await ev(() => ({ w: __t.k12().wait, last: __t.k7().last }));
+    ok('po letu: medaile splněná, ale dárky se nepřipíšou (čeká na vyzvednutí)', !!C.got && Cw.w.includes('gt1') && C.b1 - C.b0 === C.earn + (Cw.last.bonus || 0), { C, w: Cw.w });
+    const Cc = await ev(() => { const b0 = __t.econ().bank; return [__t.k12do.medClaim('gt'), __t.k12do.medClaim('gt'), __t.econ().bank - b0]; });
+    ok('vyzvednutí Dárky celkem: +150 právě jednou', Cc[0] === 150 && Cc[1] === 0 && Cc[2] === 150, Cc);
     const E = await page.evaluate(() => { __t.set('norev', true); window.__god = true; __t.start(); __t.k5set({ gifts: 60 }); for (let i = 0; i < 30; i++) __t.step(1 / 60); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); return { q: __t.k7().q, got: __t.k12().M.got }; });
     ok('další let: tatáž medaile se neohlásí ani neudělí znovu', !Object.keys(E.got).some((k) => k === 'gt1' && E.got[k] !== C.got) && !(E.q || []).some((x) => x.med && /Dárky celkem/.test(x.txt)), E);
     // stupně navazují: přeskočení všech prahů naráz dá všechny tři stupně, odměna = součet, a jen jednou
-    const F = await ev(() => { const b0 = __t.econ().bank; __t.k12do.set({ S: { near: 5000 } }); const r1 = __t.k12do.medCheck(null, false); const r2 = __t.k12do.medCheck(null, false); const m = __t.k12().meds.find((x) => x.id === 'nr'); return { r1, r2, lv: m.lv, d: __t.econ().bank - b0, got: __t.k12().M.got }; });
-    ok('řada: všechny 3 stupně naráz, odměna 150 + 800 + 3 000 jednou', F.r1 === 3950 && F.r2 === 0 && F.lv === 3 && F.d === 3950 && F.got.nr1 && F.got.nr2 && F.got.nr3, F);
+    const F = await ev(() => { const b0 = __t.econ().bank; __t.k12do.set({ S: { near: 5000 } }); const r1 = __t.k12do.medCheck(null, false); const r2 = __t.k12do.medCheck(null, false); const d0 = __t.econ().bank - b0; const c1 = __t.k12do.medClaim('nr'), c2 = __t.k12do.medClaim('nr'); const m = __t.k12().meds.find((x) => x.id === 'nr'); return { r1, r2, d0, c1, c2, lv: m.lv, d: __t.econ().bank - b0, got: __t.k12().M.got }; });
+    ok('řada: všechny 3 stupně naráz, splnění nic nepřipíše, vyzvednutí 150 + 800 + 3 000 jednou', F.r1 === 3950 && F.r2 === 0 && F.d0 === 0 && F.c1 === 3950 && F.c2 === 0 && F.lv === 3 && F.d === 3950 && F.got.nr1 && F.got.nr2 && F.got.nr3, F);
     const G = await ev(() => { __t.k12do.set({ S: { row: 600 } }); __t.k12do.medCheck(null, false); const m = __t.k12().meds.find((x) => x.id === 'rw'); return { lv: m.lv, got: __t.k12().M.got }; });
     ok('řada: 600 celých řad = bronz + stříbro, zlato ne', G.lv === 2 && G.got.rw1 && G.got.rw2 && !G.got.rw3, G);
     // achHas se starými id a příznaky
     const H = await ev(() => { __t.k7do.set({ L: { lvl: 10, st: 0 } }); __t.k12do.medCheck(null, false); __t.sec(12); __t.k12do.medCheck(null, false); const D2 = __t.k12do; return { a: ['lv5', 'lv10', 'lv20', 'ch1', 'home', 'nic', 'lv2'].map((x) => D2.achHas(x)), f: __t.k12().flags }; });
+    // achHas platí už při splnění (bez vyzvednutí)
     ok('achHas: lv5, lv10 ano, lv20 ne, kapitoly a Santa doma ano, neznámé ne, nová id', H.a.join() === 'true,true,false,true,true,false,true', H.a);
     ok('příznak Zombík po Santovi doma, zlatý Santa ještě ne', H.f.includes('zombie') && !H.f.includes('goldSanta'), H.f);
     // útrata v obchodě (vrácení věci odečte)
@@ -126,24 +133,26 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
       return { bad: bad.slice(0, 6), minF: +minF.toFixed(1) };
     });
     // a) prázdné medaile (nic získáno)
-    await ev(() => { __t.k12do.set({ got: {}, seen: 0 }); __t.menu(); });
+    await ev(() => { __t.k12do.set({ got: {}, clm: {} }); __t.menu(); });
     const B0 = await ev(() => document.getElementById('bdgB').textContent);
     ok(n + ': tlačítko medailí 0/34', B0 === '0/34', B0);
     for (const [st, js] of [
-      ['prazdne', () => __t.k12do.set({ got: {}, seen: 0 })],
-      ['rozpracovane', () => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 60 }, got: {} }); __t.k7do.set({ L: { lvl: 6, st: 0 }, Y: { best: 4 } }); __t.sec(6); __t.k12do.medCheck(null, false); __t.k12do.set({ seen: 2 }); }],
-      ['vse', () => { __t.k12do.set({ S: { g: 99999, del: 9999, near: 9999, row: 9999, gMx: 999, fl: 9999 } }); __t.k7do.set({ L: { lvl: 25, st: 0 }, Y: { best: 30 }, M: { dmN: 40 } }); __t.sec(12); __t.set('yr', 7); __t.k12do.medCheck(null, false); }],
+      ['prazdne', () => __t.k12do.set({ got: {}, clm: {} })],
+      // čekají: Světla města, Série dní; vyzvednuté: Les za námi, Komíny, Úroveň hráče
+      ['rozpracovane', () => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 60 }, got: {}, clm: {} }); __t.k7do.set({ L: { lvl: 6, st: 0 }, Y: { best: 4 } }); __t.sec(6); __t.k12do.medCheck(null, false); for (const id of ['p1', 'ch', 'lv']) __t.k12do.medClaim(id); }],
+      ['vse', () => { __t.k12do.set({ S: { g: 99999, del: 9999, near: 9999, row: 9999, gMx: 999, fl: 9999 } }); __t.k7do.set({ L: { lvl: 25, st: 0 }, Y: { best: 30 }, M: { dmN: 40 } }); __t.sec(12); __t.set('yr', 7); __t.k12do.medCheck(null, false); for (const m of __t.k12().meds) __t.k12do.medClaim(m.id); }],
     ]) {
       await ev(js);
       await ev(() => __t.menu());
       await page.waitForTimeout(150);
       const btn = await ev(() => ({ t: document.getElementById('bdgB').textContent, dot: !!document.querySelector('#bdgB .ak-dot'), n: __t.k12().n }));
-      if (st === 'rozpracovane') ok(n + ': tlačítko ukazuje získané/34 a tečku za novou medaili', btn.t === btn.n + '/34' && btn.dot && btn.n > 3, btn);
-      if (st === 'vse') ok(n + ': vše získáno = 34/34', btn.t === '34/34', btn);
+      if (st === 'rozpracovane') ok(n + ': tlačítko ukazuje vyzvednuté/34 (3/34) a tečku = něco čeká', btn.t === '3/34' && btn.n === 3 && btn.dot, btn);
+      if (st === 'vse') ok(n + ': vše vyzvednuto = 34/34 bez tečky', btn.t === '34/34' && !btn.dot, btn);
+      if (st === 'prazdne') ok(n + ': nic = 0/34 bez tečky', btn.t === '0/34' && !btn.dot, btn);
       await ev(() => document.getElementById('bdgB').click());
       await page.waitForTimeout(250);
       const dot = await ev(() => !!document.querySelector('#bdgB .ak-dot'));
-      if (st === 'rozpracovane') ok(n + ': otevřením okna tečka zmizí', !dot);
+      if (st === 'rozpracovane') ok(n + ': otevřením okna tečka nezmizí (medaile čekají)', dot);
       for (const pg of [0, 1]) {
         if (pg) await ev(() => document.querySelector('.k12nx').click());
         await page.waitForTimeout(120);
@@ -155,6 +164,19 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
       if (st === 'rozpracovane') {
         const R = await ev(() => { document.querySelector('.k12pv').click(); const c = [...document.querySelectorAll('.k12c')].find((e) => /Úroveň hráče/.test(e.textContent)); return { on: c.querySelectorAll('.k12d i.on').length, v: c.querySelector('.k12v').textContent.replace(/\s/g, ' ') }; });
         ok(n + ': řada Úroveň hráče: 1 stupeň, postup 6 / 10', R.on === 1 && /^6 \/ 10$/.test(R.v), R);
+        // vyzvednutí v okně: dvojí klepnutí, odměna jednou, karta „získáno“, tečka zmizí až po posledním
+        const V = await ev(async () => {
+          const b0 = __t.econ().bank, c = document.querySelector('.k12c.cl[data-m=p2]'), b = c.querySelector('.k12take');
+          b.click(); b.click();
+          await new Promise((r) => setTimeout(r, 900));
+          const on = document.querySelector('.k12c[data-m=p2]').className, d1 = __t.econ().bank - b0, dot1 = !!document.querySelector('#bdgB .ak-dot');
+          document.querySelector('.k12c.cl[data-m=st] .k12take').click();
+          await new Promise((r) => setTimeout(r, 900));
+          return { d1, on, dot1, d2: __t.econ().bank - b0, dot2: !!document.querySelector('#bdgB .ak-dot'), hk: document.querySelector('.k12hk').textContent, btn: document.getElementById('bdgB').textContent, sack: document.getElementById('sackN') && document.getElementById('sackN').textContent.replace(/\D/g, ''), bank: __t.econ().bank };
+        });
+        ok(n + ': Vyzvednout +400 dvakrát klepnuto = +400 jednou, karta získaná', V.d1 === 400 && /\bon\b/.test(V.on) && !/\bcl\b/.test(V.on) && V.dot1, V);
+        ok(n + ': po posledním vyzvednutí tečka zmizí, počet 5/34 v okně i na tlačítku, Obchod ukazuje konto', V.d2 === 600 && !V.dot2 && V.hk === '5/34' && V.btn === '5/34' && (V.sack == null || +V.sack === V.bank), V);
+        await page.screenshot({ path: `${OUT}/k12-med-vyzvednuto-${n}.png` });
       }
       await ev(() => document.querySelector('.k7w').remove());
     }
