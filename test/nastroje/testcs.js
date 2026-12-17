@@ -46,11 +46,11 @@ const INIT = () => {
 
   // ---------- 2) konec kapitoly v roce 1: poprvé plná verze, potom krátká
   r = await page.evaluate(() => cs.chapter(0));
-  chk('2a konec lesa poprvé: plná verze 6,5 s', r.st === 'pdone' && r.short === false && r.end === 6.5 && r.Y === 1, { short: r.short, end: r.end });
+  chk('2a konec lesa poprvé: plná verze 6,0 s', r.st === 'pdone' && r.short === false && r.end === 6.0 && r.Y === 1, { short: r.short, end: r.end });
   r = await page.evaluate(() => { cs.run(1.0); window.__t.csTap(); const a = cs.run(0.1); const b = cs.run(1.2); return { a: a.st, btnA: a.btn, btnB: b.btn, T: b.homeT }; });
   chk('2b plná verze: klepnutí nepřeskočí, tlačítko až po 2 s', r.a === 'pdone' && !r.btnA && r.btnB, r);
   r = await page.evaluate(() => { const a = cs.run(6, (s) => s.st !== 'pdone'); return { st: a.st, T: a.homeT, seen: cs.seen(), ls: cs.ls('csseen') }; });
-  chk('2c po dohrání scény je zapsáno 1:e0 (i v úložišti)', r.st === 'dead' && Math.abs(r.T - 6.5) < 0.1 && r.seen['1:e0'] === 1 && r.ls && r.ls['1:e0'] === 1, { T: +r.T.toFixed(2), seen: r.seen });
+  chk('2c po dohrání scény je zapsáno 1:e0 (i v úložišti)', r.st === 'dead' && Math.abs(r.T - 6.0) < 0.1 && r.seen['1:e0'] === 1 && r.ls && r.ls['1:e0'] === 1, { T: +r.T.toFixed(2), seen: r.seen });
   r = await page.evaluate(() => cs.chapter(0));
   chk('2d konec lesa podruhé v témže roce: krátká verze 2,1 s', r.st === 'pdone' && r.short === true && r.end === 2.1, { short: r.short, end: r.end });
   r = await page.evaluate(() => { const a = cs.run(1.0); return { st: a.st, btn: a.btn, bar: a.bar, free: window.__t.cs().free }; });
@@ -110,7 +110,7 @@ const INIT = () => {
     T.csForce(0); window.__fx.setLowFx(false);
     return out;
   });
-  chk('5a úsporný režim: plné verze všech scén doběhnou', r.join() === 'dead:6.5,dead:6.9,dead:6.7,ynew,dead:7.5', r);
+  chk('5a úsporný režim: plné verze všech scén doběhnou', r.join() === 'dead:6.0,dead:6.9,dead:6.7,ynew,dead:7.5', r);
   const e1 = errs.slice();
   await browser.close();
 

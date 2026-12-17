@@ -48,6 +48,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (`csSpill`, `csDrop`, `csFallStep`); pózu Santy drží `C3.S` (`csSantaXf`), Krampuse pěšky `C3.K`. Úvod: `storyStep` +
   `csIntroDraw` (časy v komentáři a `CI`), konce kapitol: `csE0`/`csE1`/`csE2`, krátké `csEs`, finále `homeFull` +
   `csHomeDraw`, útěk `yScene` (časy `CVF` plná, `CVS` krátká). Kamera: `csZoom` (přiblížení), `csCam` (jízda vzhůru na konci města).
+  Konec lesa: město přijíždí zprava jako skutečné kulisy 2. kapitoly (`csWipeBack`, `csWipeGround`, první domy `csEdgeArt`).
 - Naklánění postavy: `__t.tilt(true/false)`, v adrese `?tilt=0` nebo `?tilt=1` (pamatuje se v `xm-santa-tilt`).
 - Evidence cutscén: `xm-santa-csseen` = `{ "rok:scéna": 1 }`, scény `i` (úvod), `e0`–`e2` (konec kapitoly), `h` (finále), `n` (útěk);
   rok je 1 mimo Další rok, jinak `yr`. Starý tvar bez roku se při načtení převede na rok 1. Poprvé v roce 1 jde scéna přeskočit
