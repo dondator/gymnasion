@@ -109,8 +109,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
 - `node fxshot.js složka [přípona]` – filmové pásy těsného průletu a celé řady dárků (výřez kolem Santy v 0–0,5 s + celý snímek)
   v 1280×720 a 844×390, běžně i s „méně efektů“: `fx-near-*.png`, `fx-row-*.png`. Porovnání se starší verzí: `HRA=cesta node fxshot.js …`.
-- Těsný průlet = 4 jiskry v mezeře u překážky + popisek „+1“ s dárkem nad hlavou Santy; celá řada = 6 jisker v barvách dárků + „+2“.
-  Popisek zmizí do 0,6 s (`K10` v bloku „K10“ ve hře). Při „méně efektů“ jen popisek.
+- Těsný průlet = 4 jiskry v mezeře u překážky; celá řada = 6 jisker v barvách dárků. Popisky „+1“ / „+2“ zrušil K11
+  (`__t.k10().pops` je vždy prázdné). Při „méně efektů“ žádné jiskry.
 - Ve scénách se bublina štítu, kroužek magnetu a efekty gadgetů nekreslí (`k10Hide`). Konec kapitoly a finále ukončí časované
   bonusy (`k10CsIn(true)`: sebraný štít na 20 s, magnet, dvojnásobné dárky, saně); let jimi končí. Úvod (`k10CsIn(false)`)
   nic nemaže: let po něm pokračuje s trvalým štítem a gadgetem.
@@ -135,3 +135,21 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `node k9shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"menu,end0,endm,endup,first,gad"}']` – obrázky menu, po letu bez
   mise, se splněnou misí (i uprostřed animace), s novou úrovní (i při oslavě), před prvním letem a sloty po letu.
   `__t.set('passDone', true)` + `__t.end(true)` ukáže obrazovku po dokončené kapitole.
+
+## K11: klidná obrazovka po letu, žebříček vpravo, ikona bonusu
+
+- Po letu: nahoře jen profil (avatar s hvězdou úrovně, jméno, ohýnek, pruh s číslem „hvězdy/potřeba“). Uprostřed stuha s úsekem,
+  skóre, rekord / „Nový rekord“, pruh úseků a tichý řádek „+N dárků“ (`#k11gN`); co přišlo navíc, má krátký řádek `.k11xr`
+  (Nová úroveň, Kapitola, Zlatý dárek, Medaile). Součet = přírůstek konta. Starý rozpis (`.ak-rows`) a „+N“ u Obchodu nejsou.
+- Vlevo pod profilem jen mise, které se letem pohnuly (`k11Pre` / `k11Mv` kolem `k7End`, `__t.k11().mv`); splněná se odškrtne,
+  hvězdy odletí do pruhu v profilu a mise se vytratí. Při 3+ misích Santa v kulise ustoupí (`.k11hm`).
+- Vpravo žebříček (`#k11B`, `GYW.endBoard`): 5 řádků (na telefonu 3 větší), vlastní žlutý; po přeskočení řádek hráče vyjede
+  nad přeskočené a pořadí se přepíše. Bez dat klidný prázdný stav. Data: `__t.lb(odpověď letu)` + `__t.lbBoard({ all: [...] })`;
+  stav `__t.k11().lb` (st, rows, me, from, anim, done). Klepnutí otevře velký žebříček. Pod ním sloty GADGET / NÁSKOK / ŠTÍT.
+- Měřič bonusu za letu a vylepšení „Měřič bonusu“ mají ikonu blesku v kolečku (`k11Bolt`, `AKP.bonus`); mise „Seber N bonusů“ také.
+- Menu: denní dárek nevyzvednutý zlatý s pohupováním (`.k7dy.rdy`), vyzvednutý tlumeně modrý; jméno se zmenší (34 → 22 px) a pak
+  ořízne (`k11NameFit`); Santa opticky na středu měsíce (`k11HeroDx`), šatník na okraji měsíce vpravo dole.
+- `node k11shot.js složka ['{"vps":[...],"only":"end0,endp,endm,endup,lb,max,off,chap","name":"..."}']` – obrázky po letu.
+  `h.js` umí `open(vp, { name: "..." })` (jméno hráče pro zkoušení dlouhých jmen).
+- `test7.js` má 166 kontrol (K11: „+N dárků“ = přírůstek, splněné mise zmizí, žebříček stojí / prázdný stav / vyjetí nahoru,
+  nic nezasahuje do spodní řady, tlačítka i žebříček reagují na první klepnutí během přeskakování).
