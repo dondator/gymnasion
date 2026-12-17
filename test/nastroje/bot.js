@@ -105,7 +105,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
       }
       okPrev = T.g().st !== 'dead';
-      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 ? T.k7().fl : undefined });
+      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
     }
     return res;
   }, cfg);
@@ -117,6 +117,13 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
   summ.earn = +avg(out.map((r) => r.earn)).toFixed(1); summ.earnMed = out.map((r) => r.earn).sort((a, b) => a - b)[Math.floor(n * 0.5)]; summ.giftsAvg = +avg(out.map((r) => r.gifts)).toFixed(1);
   summ.gbAvg = {}; for (const k of ['x2', 'row', 'del', 'near', 'smash', 'val', 'bag']) summ.gbAvg[k] = +avg(out.map((r) => r.gb[k] || 0)).toFixed(1);
   summ.N = {}; for (const k of ['row', 'near', 'pu', 'smash', 'del']) summ.N[k] = +avg(out.map((r) => r.N[k] || 0)).toFixed(2);
+  // krok 7 ("k7":1): jak často hráč plní mise podle obtížnosti, hvězdy za let a čas do další úrovně (let + 10 s mezi lety)
+  if (cfg.k7) {
+    const K = out.filter((r) => r.k7), tm = [];
+    let acc = 0, lv = 1;
+    for (const r of out) { acc += r.fl + 10; if (r.k7 && r.k7.lvl > lv) { tm.push([r.k7.lvl, +(acc / 60).toFixed(1)]); lv = r.k7.lvl; } }
+    summ.k7 = { flights: K.length, d1: +(K.filter((r) => r.k7.d.includes(1)).length / K.length).toFixed(2), d2: +(K.filter((r) => r.k7.d.includes(2)).length / K.length).toFixed(2), d3: +(K.filter((r) => r.k7.d.includes(3)).length / K.length).toFixed(2), dm: K.filter((r) => r.k7.dm).length, starsPerFl: +(avg(K.map((r) => r.k7.st))).toFixed(2), min: +(acc / 60).toFixed(1), lvlAt: tm };
+  }
   summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
   if (cfg.dump) console.log(JSON.stringify(out.slice(0, cfg.dump)));
