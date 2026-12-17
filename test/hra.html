@@ -5291,7 +5291,7 @@ body.tight #wrap {
     document.body.classList.toggle("tight", tight);
     wrap.style.setProperty("--gw", Math.floor(gw) + "px");
     fit();
-    akThumbs(w, h, Math.floor(gw), rot);
+    // (17. 12.: nápověda „drž“ po stranách zrušena, majitel ji nechce)
   }
   const layS = () => { lay(); setTimeout(lay, 120); setTimeout(lay, 450); };
   window.addEventListener("resize", layS);
@@ -7178,7 +7178,11 @@ body.tight #wrap {
   // začátek úseku (start letu nebo hranice za letu): cedulka nové mechaniky, první vlna blesků až po chvíli
   function k6Sec() {
     const k = yMode ? "" : NEW6[zi] || "";
-    if (k && tut >= 3 && !boostTo) {
+    // cedulka nové mechaniky se ukáže jen jednou za celou dobu (ne při každém letu)
+    const seen6 = LS.get("xm-santa-k6seen", {}) || {};
+    if (k && tut >= 3 && !boostTo && !seen6[k]) {
+      seen6[k] = 1;
+      LS.set("xm-santa-k6seen", seen6);
       K6.ban = { k, l: K6.banT };
       // první překážka přiletí, až cedulka skoro zmizí (ať ji nezakrývá)
       nextObs = Math.max(nextObs, dist + baseV(t) * 2);
@@ -7818,11 +7822,14 @@ body.tight #wrap {
     const T = K6.banT - b.l,
       a = Math.max(0, Math.min(1, T * 4, b.l * 2.5)),
       tx = TXT6[b.k],
-      cy = (FX.ban > 0 ? 232 : 150) - (1 - Math.min(1, T * 3)) * 24,
-      t1 = TXT6.warn + ": " + tx[0].charAt(0).toLowerCase() + tx[0].slice(1),
-      w = Math.max(akTW(AKF.k1, t1), akTW(AKF.k2, tx[1])) + 106,
+      cy = 0,
+      t1 = tx[0],
+      w = akTW(AKF.k1, t1) + 106,
       x0 = W / 2 - w / 2;
     g.save();
+    g.translate(W / 2, (FX.ban > 0 ? 196 : 74) - (1 - Math.min(1, T * 3)) * 10);
+    g.scale(0.52, 0.52);
+    g.translate(-W / 2, 0);
     g.globalAlpha = a;
     akRR(AK.ydd, x0, cy - 29, w, 66, 20);
     akRR(AK.y, x0, cy - 34, w, 66, 20);
@@ -7835,10 +7842,7 @@ body.tight #wrap {
     g.textAlign = "left";
     g.fillStyle = AK.sh;
     g.font = AKF.k1;
-    g.fillText(t1, x0 + 74, cy - 4);
-    g.fillStyle = "#6B4A00";
-    g.font = AKF.k2;
-    g.fillText(tx[1], x0 + 74, cy + 18);
+    g.fillText(t1, x0 + 74, cy + 8);
     g.restore();
     g.globalAlpha = 1;
   }
