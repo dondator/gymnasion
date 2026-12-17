@@ -11056,28 +11056,28 @@ body.tight #wrap {
     g.fill();
   }
   function k4BoomDraw(f) {
-    // 0–0,35 hvězdice vyrazí ven, pak se zevnitř „vykousne“ a zmizí
+    // 0–0,3 hvězdice vyrazí ven, pak ji vystřídají světlé obláčky kouře, které se zmenšují
     const u = f.u,
-      e = 1 - Math.pow(1 - Math.min(1, u / 0.35), 3),
-      R0 = 40 + 80 * e;
-    if (u < 0.75) {
-      k4Star(f.x + 5, f.y + 6, R0, 9, f.r, "#050D2E");
-      k4Star(f.x, f.y, R0, 9, f.r, "#F0303A");
-      k4Star(f.x, f.y, R0 * 0.72, 8, f.r + 0.4, "#FFD21F");
-      if (u < 0.4) k4Star(f.x, f.y, R0 * 0.42, 7, f.r + 0.9, "#FFFFFF");
-    }
-    if (u > 0.3) {
-      // kouřové obláčky po výbuchu
-      const k = (u - 0.3) / 0.7;
-      g.fillStyle = "#12276A";
-      for (let i = 0; i < 6; i++) {
-        const a = f.r + i * 1.05,
-          d = 30 + 70 * k,
-          rr = Math.max(0, 26 * (1 - k));
+      e = 1 - Math.pow(1 - Math.min(1, u / 0.3), 3),
+      R0 = 36 + 74 * e;
+    if (u > 0.35) {
+      const k = (u - 0.35) / 0.65;
+      for (let i = 0; i < 7; i++) {
+        const a = f.r + i * 0.9,
+          d = 34 + 60 * k + (i % 2) * 14,
+          rr = Math.max(0, (24 - (i % 3) * 5) * (1 - k));
+        g.fillStyle = i % 2 ? "#D5E2FF" : "#FFFFFF";
         g.beginPath();
-        g.arc(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d - 20 * k, rr, 0, 7);
+        g.arc(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d - 24 * k, rr, 0, 7);
         g.fill();
       }
+    }
+    if (u < 0.6) {
+      const sh = u < 0.42 ? 1 : 1 - (u - 0.42) / 0.18;
+      k4Star(f.x + 5, f.y + 6, R0 * sh, 9, f.r, "#050D2E");
+      k4Star(f.x, f.y, R0 * sh, 9, f.r, "#F0303A");
+      k4Star(f.x, f.y, R0 * 0.72 * sh, 8, f.r + 0.4, "#FFD21F");
+      if (u < 0.3) k4Star(f.x, f.y, R0 * 0.42, 7, f.r + 0.9, "#FFFFFF");
     }
   }
   // --- pytel navíc: pytel odletí dozadu, dárky se z něj vysypou, počítadlo spadne na nulu
