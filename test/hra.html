@@ -16184,6 +16184,8 @@ body.tight #wrap {
   // i okno Statistiky). Staré odznaky (xm-santa-bdg) a výkony (xm-santa-k7ach) se při prvním spuštění jednorázově smažou;
   // příběhové medaile, za které už hráč odměnu dostal, se jen označí bez odměny.
   // Rozhraní: achHas(id), medFlag(jméno) (zlatý Santa, titul, legendární pohon, Zombík), statPublic() pro server.
+  // Prahy změřené botem (test/nastroje/kariera.js, 20 min denně, 10 s mezi lety): bronz zhruba po 30–60 min hraní,
+  // zlato nejdřív po ~7 h (3 týdny po 20 min). Roky 2 / 3 / 5 bot nedohraje vůbec (nechané podle zadání).
   const MEDT = ["", "Bronz", "Stříbro", "Zlato"];
   const MEDS = [
     { id: "p1", n: "Les za námi", d: "Dokonči Zasněžený les", t: [1], r: [200], v: () => (pasU >= 1 ? 1 : 0) },
@@ -16191,15 +16193,15 @@ body.tight #wrap {
     { id: "p3", n: "Nad oblaky", d: "Dokonči Nad mraky", t: [1], r: [600], v: () => (pasU >= 3 ? 1 : 0) },
     { id: "home", n: "Santa je doma", d: "Doveď Santu domů", t: [1], r: [1000], v: () => (pasU >= 4 ? 1 : 0) },
     { id: "yr", n: "Další roky", d: (x) => "Dokonči rok " + x, t: [2, 3, 5], r: [2000, 5000, 15000], v: () => (pasU >= 4 ? Math.max(1, yr - 1) : 0) },
-    { id: "lv", n: "Úroveň hráče", d: (x) => "Dosáhni úrovně " + x, t: [5, 10, 20], r: [300, 1000, 3000], v: () => K7L.lvl },
+    { id: "lv", n: "Úroveň hráče", d: (x) => "Dosáhni úrovně " + x, t: [5, 10, 25], r: [300, 1000, 3000], v: () => K7L.lvl },
     { id: "dm", n: "Mise dne", d: (x) => "Splň " + x + " " + k7Pl(x, ["misi", "mise", "misí"]) + " dne", t: [3, 10, 30], r: [200, 800, 3000], v: () => K7M.dmN || 0 },
-    { id: "st", n: "Série dní", d: (x) => "Hraj " + x + " " + k7Pl(x, TXT7.days) + " v sérii", t: [3, 7, 14], r: [200, 600, 1500], v: () => Math.max(K7Y.best || 0, streakGet().n) },
-    { id: "gt", n: "Dárky celkem", d: (x) => "Seber " + akN(x) + " dárků", t: [1000, 10000, 50000], r: [150, 800, 3000], v: (L) => S12.g + (L ? L.g : 0), live: 1 },
-    { id: "ch", n: "Komíny celkem", d: (x) => "Doruč " + akN(x) + " dárků do komínů", t: [50, 300, 1500], r: [150, 800, 3000], v: (L) => S12.del + (L ? L.del : 0), live: 1 },
-    { id: "nr", n: "Těsné průlety celkem", d: (x) => "Proleť " + akN(x) + "× těsně", t: [50, 300, 1500], r: [150, 800, 3000], v: (L) => S12.near + (L ? L.near : 0), live: 1 },
-    { id: "rw", n: "Celé řady celkem", d: (x) => "Seber " + akN(x) + " celých řad", t: [30, 200, 1000], r: [150, 800, 3000], v: (L) => S12.row + (L ? L.row : 0), live: 1 },
-    { id: "g1", n: "Dárky v jednom letu", d: (x) => "Seber " + akN(x) + " dárků v jednom letu", t: [50, 100, 200], r: [150, 500, 2000], v: (L) => Math.max(S12.gMx, L ? L.g : 0), live: 1 },
-    { id: "fl", n: "Počet letů", d: (x) => "Odehraj " + akN(x) + " letů", t: [50, 250, 1000], r: [100, 500, 2000], v: () => S12.fl },
+    { id: "st", n: "Série dní", d: (x) => "Hraj " + x + " " + k7Pl(x, TXT7.days) + " v sérii", t: [3, 7, 21], r: [200, 600, 1500], v: () => Math.max(K7Y.best || 0, streakGet().n) },
+    { id: "gt", n: "Dárky celkem", d: (x) => "Seber " + akN(x) + " dárků", t: [4000, 15000, 50000], r: [150, 800, 3000], v: (L) => S12.g + (L ? L.g : 0), live: 1 },
+    { id: "ch", n: "Komíny celkem", d: (x) => "Doruč " + akN(x) + " dárků do komínů", t: [100, 400, 1200], r: [150, 800, 3000], v: (L) => S12.del + (L ? L.del : 0), live: 1 },
+    { id: "nr", n: "Těsné průlety celkem", d: (x) => "Proleť " + akN(x) + "× těsně", t: [100, 500, 2000], r: [150, 800, 3000], v: (L) => S12.near + (L ? L.near : 0), live: 1 },
+    { id: "rw", n: "Celé řady celkem", d: (x) => "Seber " + akN(x) + " celých řad", t: [150, 500, 1200], r: [150, 800, 3000], v: (L) => S12.row + (L ? L.row : 0), live: 1 },
+    { id: "g1", n: "Dárky v jednom letu", d: (x) => "Seber " + akN(x) + " dárků v jednom letu", t: [300, 500, 800], r: [150, 500, 2000], v: (L) => Math.max(S12.gMx, L ? L.g : 0), live: 1 },
+    { id: "fl", n: "Počet letů", d: (x) => "Odehraj " + akN(x) + " letů", t: [75, 300, 1500], r: [100, 500, 2000], v: () => S12.fl },
   ];
   // id stupně: příběh = id medaile, řada = id + číslo stupně (yr1, lv3…). Celkem stupňů:
   const MEDN = MEDS.reduce((a, m) => a + m.t.length, 0);
