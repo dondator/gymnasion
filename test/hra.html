@@ -4965,8 +4965,8 @@ body.tight #wrap {
           0,
           0,
           [
-            ["red", "Červený", 0, "#dc2626"],
-            ["blue", "Modrý", 200, "#2563eb"],
+            ["red", "Červený", 0, "#F0303A"],
+            ["blue", "Modrý", 200, "#2B5BE0"],
             ["green", "Zelený", 200, "#16a34a"],
             ["purple", "Fialový", 300, "#7c3aed"],
             ["black", "Černý", 450, "#1f2937"],
@@ -7880,7 +7880,7 @@ body.tight #wrap {
         b.vx = R(-200, -100);
       } else {
         b.sh = "*";
-        b.c = P(["#fde047", "#fff7c2", "#fbbf24", "#fde047"]);
+        b.c = P(["#FFD21F", "#fff7c2", "#FFD21F", "#FFD21F"]);
         b.s = R(5.5, 10);
         b.l = R(0.4, 0.85);
       }
@@ -7908,14 +7908,14 @@ body.tight #wrap {
       b.l = R(0.3, 0.6);
       b.g = R(60, 180);
     } else if (k === "conf") {
-      b.c = P(["#ef4444", "#f97316", "#fde047", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#22d3ee"]);
+      b.c = P(["#F0303A", "#FF8A1F", "#FFD21F", "#1FBF74", "#3D8BFF", "#a855f7", "#ec4899", "#22d3ee"]);
       b.sh = q < 0.5 ? "f" : "";
       b.s = b.sh ? R(7, 11) : R(4, 6.5);
       b.l = R(0.5, 1);
       b.g = R(180, 300);
       b.vy = R(-80, 60);
     } else if (k === "pizza" || k === "banana") {
-      b.c = k === "pizza" ? "#fbbf24" : "#fde047";
+      b.c = k === "pizza" ? "#FFD21F" : "#FFD21F";
       b.sh = k === "pizza" ? "z" : "n";
       b.s = R(10, 15.5);
       b.l = R(0.55, 0.95);
@@ -7926,12 +7926,12 @@ body.tight #wrap {
     } else if (k === "gold") {
       if (q < 0.18) {
         b.sh = "*";
-        b.c = P(["#fff7c2", "#fde047"]);
+        b.c = P(["#fff7c2", "#FFD21F"]);
         b.s = R(3, 5);
         b.l = R(0.25, 0.5);
         b.g = 80;
       } else {
-        b.c = "#fbbf24";
+        b.c = "#FFD21F";
         b.sh = "m";
         b.s = R(7.5, 11.5);
         b.l = R(0.5, 0.9);
@@ -7941,7 +7941,7 @@ body.tight #wrap {
       }
     } else {
       b.sh = q < 0.12 ? "" : "o";
-      b.c = q < 0.12 ? "#fff7c2" : P(["#fde047", "#fbbf24", "#fbbf24", "#f97316", "#f97316", "#ef4444"]);
+      b.c = q < 0.12 ? "#fff7c2" : P(["#FFD21F", "#FFD21F", "#FFD21F", "#FF8A1F", "#FF8A1F", "#F0303A"]);
       b.s = q < 0.12 ? R(2, 3) : R(4, 8);
       b.l = R(0.18, 0.5);
       b.g = R(200, 420);
@@ -10628,20 +10628,21 @@ body.tight #wrap {
             c.quadraticCurveTo(x + w * 0.95, 22 + len * 0.55, x + w, 22);
             c.fill();
           };
-        T(5.8, f + 8, col || "#f97316");
-        T(3.9, f + 1, col ? "#a5f3fc" : "#fbbf24");
-        T(1.9, f * 0.5, col ? "#f0f9ff" : "#fff7d6");
+        T(6.6, f + 9, col ? "#2B86CC" : "#F0303A");
+        T(5, f + 4, col || "#FF8A1F");
+        T(3.4, f * 0.78, col ? "#D4F5FF" : "#FFD21F");
+        T(1.7, f * 0.42, col ? "#ffffff" : "#FFF7D6");
       };
     if (id === "sack") {
-      c.fillStyle = "#16a34a";
+      c.fillStyle = "#19A866";
       c.fillRect(-28, -27, 9, 9);
-      c.fillStyle = "#fde68a";
+      c.fillStyle = "#FFE680";
       c.fillRect(-24.5, -27, 2, 9);
       c.beginPath();
       c.arc(-25.5, -28, 1.8, 0, 7);
       c.arc(-22, -28, 1.8, 0, 7);
       c.fill();
-      c.fillStyle = "#3b82f6";
+      c.fillStyle = "#3D8BFF";
       c.fillRect(-21, -24, 7, 7);
       c.fillStyle = "#f8fafc";
       c.fillRect(-21, -21.5, 7, 1.6);
@@ -10687,7 +10688,7 @@ body.tight #wrap {
       c.strokeRect(-4, -3.5, 8, 7);
       c.setLineDash([]);
       c.restore();
-      c.strokeStyle = "#fde68a";
+      c.strokeStyle = "#FFE680";
       c.lineWidth = 2.5;
       c.lineCap = "round";
       c.beginPath();
@@ -10701,7 +10702,7 @@ body.tight #wrap {
       c.moveTo(-24, -12);
       c.quadraticCurveTo(-21, -7, -22.5, -4);
       c.stroke();
-      c.fillStyle = "#fde68a";
+      c.fillStyle = "#FFE680";
       c.beginPath();
       c.arc(-24, -12, 1.8, 0, 7);
       c.fill();
@@ -10744,7 +10745,7 @@ body.tight #wrap {
       E(-23.5 - w / 2, -41, w / 2, 3.4);
       c.fillStyle = "rgba(148,163,184,.95)";
       E(-23.5 + w / 2, -41, w / 2, 3.4);
-      c.fillStyle = "#ef4444";
+      c.fillStyle = "#F0303A";
       c.beginPath();
       c.arc(-23.5, -41, 3.2, 0, 7);
       c.fill();
@@ -10756,7 +10757,7 @@ body.tight #wrap {
       c.save();
       c.translate(-24, 2);
       c.rotate(0.12);
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.beginPath();
       c.roundRect(-8, -16, 16, 30, 6);
       c.fill();
@@ -10767,13 +10768,13 @@ body.tight #wrap {
       c.fillRect(3.5, -11, 3, 22);
       c.fillStyle = "#fff";
       c.fillRect(-8, -6, 16, 9);
-      c.fillStyle = "#ef4444";
+      c.fillStyle = "#F0303A";
       c.fillRect(-8, 1.5, 16, 1.5);
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.beginPath();
       c.arc(0, -1.5, 3, 0, 7);
       c.fill();
-      c.fillStyle = "#fde047";
+      c.fillStyle = "#FFD21F";
       c.beginPath();
       c.arc(-0.8, -2.3, 1, 0, 7);
       c.fill();
@@ -10819,7 +10820,7 @@ body.tight #wrap {
         c.fillRect(x + 1.5, -12, 3, 26);
         c.fillStyle = "rgba(255,255,255,.8)";
         c.fillRect(x - 3.2, -11, 1.8, 22);
-        c.fillStyle = "#3b82f6";
+        c.fillStyle = "#3D8BFF";
         c.fillRect(x - 5, -7, 10, 4);
         c.fillStyle = "#1d4ed8";
         c.fillRect(x - 5, -3.6, 10, 0.9);
@@ -10829,7 +10830,7 @@ body.tight #wrap {
         c.fillRect(x - 3, -20, 6, 1.6);
         c.fillStyle = "#b45309";
         c.fillRect(x - 5, 0, 10, 2.4);
-        F(x, "#38bdf8");
+        F(x, "#39B8F2");
       }
       c.fillStyle = "#f8fafc";
       c.beginPath();
@@ -10838,7 +10839,7 @@ body.tight #wrap {
       c.strokeStyle = "#475569";
       c.lineWidth = 0.9;
       c.stroke();
-      c.strokeStyle = "#ef4444";
+      c.strokeStyle = "#F0303A";
       c.lineWidth = 0.9;
       c.beginPath();
       c.moveTo(-33, 8);
@@ -10946,7 +10947,7 @@ body.tight #wrap {
       c.save();
       c.translate(-25, 2);
       c.rotate(0.08);
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.beginPath();
       c.roundRect(-8, -16, 16, 34, 7);
       c.fill();
@@ -10958,7 +10959,7 @@ body.tight #wrap {
       c.fillRect(-5, -12, 3, 26);
       c.fillStyle = "#f8fafc";
       c.fillRect(-8, -3, 16, 8);
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.fillRect(-5, -1, 10, 1.5);
       c.fillRect(-5, 2, 10, 1.5);
       c.fillStyle = "#111827";
@@ -10970,7 +10971,7 @@ body.tight #wrap {
       c.strokeStyle = "#111827";
       c.lineWidth = 0.9;
       c.stroke();
-      c.strokeStyle = "#22c55e";
+      c.strokeStyle = "#1FBF74";
       c.lineWidth = 1.1;
       c.beginPath();
       c.arc(-5.5, -18, 1.7, 3.4, 4.6);
@@ -11077,7 +11078,7 @@ body.tight #wrap {
       c.fill();
       c.fillStyle = "rgba(255,255,255,.4)";
       c.fillRect(-38.5, 5, 1.8, 10);
-      c.fillStyle = "#ef4444";
+      c.fillStyle = "#F0303A";
       c.fillRect(-40, 10, 10, 2.4);
       c.beginPath();
       c.moveTo(-40, 2);
@@ -11096,8 +11097,8 @@ body.tight #wrap {
             c.quadraticCurveTo(-42 - len * 0.55, 12 + w * 0.9, -42, 12 + w);
             c.fill();
           };
-        H(4, f + 10, "#f97316");
-        H(2.6, f + 3, "#fbbf24");
+        H(4, f + 10, "#FF8A1F");
+        H(2.6, f + 3, "#FFD21F");
         H(1.2, f * 0.5, "#fff7d6");
       }
     } else if (id === "duck") {
@@ -11114,13 +11115,13 @@ body.tight #wrap {
       E(-6, 26, 26, 6);
       c.fillStyle = "rgba(255,255,255,.35)";
       E(-22, 15, 6, 2.2, -0.25);
-      c.fillStyle = "#fde047";
+      c.fillStyle = "#FFD21F";
       c.beginPath();
       c.moveTo(-22, 13);
       c.quadraticCurveTo(-10, 6, 2, 13);
       c.quadraticCurveTo(-8, 21, -22, 13);
       c.fill();
-      c.strokeStyle = "#eab308";
+      c.strokeStyle = "#F2B400";
       c.lineWidth = 1;
       c.beginPath();
       c.moveTo(-17, 14.5);
@@ -11130,7 +11131,7 @@ body.tight #wrap {
       c.beginPath();
       c.arc(26, 6, 11, 0, 7);
       c.fill();
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       E(37, 9, 7, 3.6, 0.1);
       c.fillStyle = "#ea580c";
       E(36.5, 10.6, 5.5, 1.6, 0.1);
@@ -11194,73 +11195,127 @@ body.tight #wrap {
         c.beginPath();
         c.arc(i * 12, 31.5, 4, 0, 7);
         c.fill();
-        c.fillStyle = on ? "#22d3ee" : "#fde047";
+        c.fillStyle = on ? "#22d3ee" : "#FFD21F";
         c.beginPath();
         c.arc(i * 12, 31.5, 2.4, 0, 7);
         c.fill();
       }
     } else {
-      const rk = vCol("rocket", "rk", L.pv)[0],
-        cap = { red: "#fef3c7", cyan: "#f0f9ff", pink: "#fdf2f8", gold: "#fffbeb", black: "#f59e0b", rainbow: "#fff" }[L.pv] || "#ef4444";
+      // raketa ve stylu Arkáda: plné barvy, dvoubarevné stínování, okénko, pruhy (souřadnice návrhu, viz ART)
+      const def = !L.pv || L.pv === "grey",
+        rk = def ? "#EEF3FF" : vCol("rocket", "rk", L.pv)[0],
+        rk2 = def ? "#C8D6F7" : shd(rk),
+        cap = { red: "#FFF1C2", cyan: "#FFFFFF", pink: "#FFE3F1", gold: "#FFF7D6", black: "#FFAE2B", rainbow: "#FFFFFF" }[L.pv] || "#F0303A",
+        cap2 = def ? "#C81C28" : shd(cap, 0.84),
+        fin = def ? "#C81C28" : rk2,
+        fin2 = def ? "#A3121E" : shd(rk2, 0.8);
+      c.save();
+      c.translate(0, 2);
+      c.scale(ART.k, ART.k);
+      c.translate(-129, -150);
+      c.fillStyle = fin2;
+      c.fill(ART.rk.finL);
+      c.fillStyle = fin;
+      c.fill(ART.rk.finR);
       c.fillStyle = rk;
       c.beginPath();
-      c.moveTo(-31, 4);
-      c.lineTo(-37, 15);
-      c.lineTo(-37, 20);
-      c.lineTo(-30, 16);
+      c.roundRect(30, 80, 54, 116, 14);
       c.fill();
-      c.fillStyle = "rgba(0,0,0,.25)";
-      c.fill();
-      c.fillStyle = "#64748b";
+      c.fillStyle = rk2;
       c.beginPath();
-      c.moveTo(-31, 16);
-      c.lineTo(-16, 16);
-      c.lineTo(-18.5, 21.5);
-      c.lineTo(-28.5, 21.5);
-      c.fill();
-      c.fillStyle = "#334155";
-      c.fillRect(-29, 20.5, 11, 2);
-      c.fillStyle = "rgba(255,255,255,.3)";
-      c.fillRect(-28, 17, 2, 3.5);
-      c.fillStyle = rk;
-      c.beginPath();
-      c.roundRect(-31, -14, 15, 30, 6);
+      c.roundRect(62, 80, 22, 116, [0, 14, 14, 0]);
       c.fill();
       c.fillStyle = cap;
+      c.fill(ART.rk.nose);
+      c.fillStyle = cap2;
+      c.fill(ART.rk.nose2);
+      c.fillStyle = "#FFD21F";
+      c.fillRect(30, 108, 54, 7);
+      c.fillStyle = "#2B5BE0";
+      c.fillRect(30, 172, 54, 7);
+      c.fillStyle = "#050D2E";
       c.beginPath();
-      c.roundRect(-31, -14, 15, 8, [6, 6, 0, 0]);
+      c.arc(55, 140, 14, 0, 7);
       c.fill();
-      c.fillStyle = "rgba(0,0,0,.18)";
-      c.fillRect(-20.5, -6, 4.5, 18);
-      c.fillRect(-31, -6.8, 15, 1.2);
-      c.fillStyle = "rgba(255,255,255,.4)";
+      c.fillStyle = "#39B8F2";
       c.beginPath();
-      c.roundRect(-29, -4, 2.4, 15, 1.2);
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,.55)";
-      c.fillRect(-29, -12, 2.2, 3.5);
-      c.fillStyle = "#e2e8f0";
-      c.beginPath();
-      c.arc(-23.5, 1.5, 3.8, 0, 7);
-      c.fill();
-      c.fillStyle = "#38bdf8";
-      c.beginPath();
-      c.arc(-23.5, 1.5, 2.5, 0, 7);
+      c.arc(55, 140, 9, 0, 7);
       c.fill();
       c.fillStyle = "#fff";
       c.beginPath();
-      c.arc(-24.4, 0.6, 0.9, 0, 7);
+      c.arc(51.5, 136.5, 3.2, 0, 7);
       c.fill();
-      c.fillStyle = "rgba(0,0,0,.28)";
-      c.fillRect(-31, 11, 15, 2.6);
-      c.fillStyle = "rgba(255,255,255,.75)";
-      for (const x of [-28, -23.5, -19]) {
-        c.beginPath();
-        c.arc(x, 12.3, 0.75, 0, 7);
-        c.fill();
-      }
-      F(-23.5, sel.trail === "ice" && !o.pv ? "#22d3ee" : null);
+      c.fillStyle = "#6F83BD";
+      c.beginPath();
+      c.roundRect(38, 192, 38, 13, 4);
+      c.fill();
+      c.fillStyle = "#44568F";
+      c.beginPath();
+      c.roundRect(44, 200, 26, 8, 2);
+      c.fill();
+      c.restore();
+      F(-24.5, sel.trail === "ice" && !o.pv ? "#22d3ee" : null);
     }
+  }
+  // ---------- VZHLED POSTAV „ARKÁDA“ (pomocné tvary a barvy; souřadnice Santy a rakety jsou z návrhu grafika-les.html,
+  // do herních jednotek se převádějí měřítkem ART.k se středem těla v [129,150] -> [0,2])
+  const ART = { k: 0.34, rk: null, sa: null, sh: {} };
+  if (typeof Path2D !== "undefined") {
+    const P = (d) => new Path2D(d);
+    ART.rk = {
+      finL: P("M8 212 L30 146 L36 200Z"),
+      finR: P("M84 160 L104 210 L80 200Z"),
+      nose: P("M30 108 Q30 58 57 44 Q84 58 84 108Z"),
+      nose2: P("M57 44 Q84 58 84 108L64 108Q65 66 57 44Z"),
+    };
+    ART.sa = {
+      beard: P("M96 76 Q90 128 112 140 Q118 150 128 144 Q136 154 144 144 Q156 150 160 138 Q180 126 174 76 Q160 98 134 96 Q110 98 96 76Z"),
+      beard2: P("M134 96 Q160 98 174 76 Q180 126 160 138 Q156 150 144 144 Q140 150 134 150Z"),
+      hat: P("M100 60 Q104 16 144 18 Q174 24 172 60Z"),
+      hat2: P("M144 18 Q174 24 172 60H150Q158 36 144 18Z"),
+      tail: P("M144 18 Q100 0 74 34 L90 48 Q108 30 150 40Z"),
+    };
+  }
+  // tmavší odstín plné barvy (#rrggbb); jiné zápisy vrací beze změny
+  function shd(col, k) {
+    k = k || 0.8;
+    const key = col + k;
+    let v = ART.sh[key];
+    if (v) return v;
+    const m = /^#([0-9a-f]{6})$/i.exec(col);
+    if (!m) return col;
+    const n = parseInt(m[1], 16);
+    v = "#" + [n >> 16, (n >> 8) & 255, n & 255].map((q) => Math.round(q * k).toString(16).padStart(2, "0")).join("");
+    return (ART.sh[key] = v);
+  }
+  const isDark = (col) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(col);
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 62;
+  };
+  // hodně tmavé plochy o něco zesvětlí, aby postava bez obrysu nesplývala s noční oblohou
+  function lift(col) {
+    if (!isDark(col)) return col;
+    const key = "L" + col;
+    let v = ART.sh[key];
+    if (v) return v;
+    const n = parseInt(col.slice(1), 16),
+      to = [58, 74, 128];
+    v = "#" + [n >> 16, (n >> 8) & 255, n & 255].map((q, i) => Math.round(q + (to[i] - q) * 0.45).toString(16).padStart(2, "0")).join("");
+    return (ART.sh[key] = v);
+  }
+  // naklánění postavy při letu: přepínač pro porovnání obou variant (xm-santa-tilt; adresa ?tilt=0 / ?tilt=1)
+  let TILT = LS.get("xm-santa-tilt", 1) !== 0;
+  function setTilt(v) {
+    TILT = !!v;
+    LS.set("xm-santa-tilt", TILT ? 1 : 0);
+    if (typeof FIGC !== "undefined") FIGC.clear();
+  }
+  const isTilt = () => TILT;
+  {
+    const m = /[?&]tilt=([01])/.exec(location.search);
+    if (m) setTilt(m[1] === "1");
   }
   function figure(c, L, o) {
     const id = L.char,
@@ -11296,20 +11351,15 @@ body.tight #wrap {
         c.stroke();
       };
     const B = (col) => {
-        c.fillStyle = col;
+        c.fillStyle = lift(col);
         c.beginPath();
         c.ellipse(0, 2, 17, 17, 0, 0, 7);
         c.fill();
+        // dvoubarevné stínování: pravá třetina tmavší, u hodně tmavých barev navíc světlejší levá strana
         c.save();
         c.clip();
-        c.fillStyle = "rgba(0,0,0,.2)";
-        c.beginPath();
-        c.ellipse(-5, 13, 21, 11, 0.2, 0, 7);
-        c.fill();
-        c.fillStyle = "rgba(255,255,255,.16)";
-        c.beginPath();
-        c.ellipse(6, -9, 9, 6, -0.4, 0, 7);
-        c.fill();
+        c.fillStyle = "rgba(5,13,46,.22)";
+        c.fillRect(6, -16, 14, 38);
         c.restore();
       },
       A = (col, hand, x2, y2) => {
@@ -11326,16 +11376,14 @@ body.tight #wrap {
         c.fill();
       };
     const H = (col, r) => {
-        c.fillStyle = col;
+        c.fillStyle = lift(col);
         c.beginPath();
         c.arc(6, -20, r || 11, 0, 7);
         c.fill();
         c.save();
         c.clip();
-        c.fillStyle = "rgba(0,0,0,.14)";
-        c.beginPath();
-        c.ellipse(0, -13, 13, 7, 0.3, 0, 7);
-        c.fill();
+        c.fillStyle = "rgba(5,13,46,.13)";
+        c.fillRect(6 + (r || 11) * 0.45, -34, 12, 28);
         c.restore();
       },
       E = (x, yy, r, col) => {
@@ -11347,7 +11395,7 @@ body.tight #wrap {
       belt = (col) => {
         c.fillStyle = "#111827";
         c.fillRect(-17, 0, 34, 6);
-        c.fillStyle = col || "#fbbf24";
+        c.fillStyle = col || "#FFD21F";
         c.fillRect(-4, -1, 9, 8);
         c.fillStyle = "#111827";
         c.fillRect(-2, 1, 5, 4);
@@ -11358,234 +11406,131 @@ body.tight #wrap {
         if (!o.noLegs) Lg(a, b);
       };
     if (id === "santa") {
-      const OL = "#0b1020",
-        ol = (w) => {
-          c.strokeStyle = OL;
-          c.lineWidth = w || 1.4;
-          c.lineJoin = "round";
-          c.stroke();
-        },
-        rimB = (r) => {
-          c.fillStyle = OL;
+      // Santa podle návrhu Arkáda: bez obrysu, plné barvy, vpravo tmavší odstín
+      const S2 = shd(M, 0.82),
+        SA = ART.sa,
+        d = sw / ART.k,
+        R4 = (col, x, y, w, h, r) => {
+          c.fillStyle = col;
           c.beginPath();
-          c.arc(0, 2, (r || 17) + 1.7, 0, 7);
+          c.roundRect(x, y, w, h, r);
           c.fill();
         },
-        rimH = (r) => {
-          c.fillStyle = OL;
+        C = (col, x, y, r) => {
+          c.fillStyle = col;
           c.beginPath();
-          c.arc(6, -20, (r || 11) + 1.7, 0, 7);
+          c.arc(x, y, r, 0, 7);
           c.fill();
-        },
-        rimL = () => {
-          if (o.noLegs) return;
-          c.strokeStyle = OL;
-          c.lineCap = "round";
-          c.lineWidth = 12.4;
-          c.beginPath();
-          c.moveTo(-6, 12);
-          c.lineTo(-8 - sw, 24);
-          c.moveTo(7, 12);
-          c.lineTo(9 + sw, 24);
-          c.stroke();
-          c.lineWidth = 11.4;
-          c.beginPath();
-          c.moveTo(-8 - sw, 25);
-          c.lineTo(-3 - sw, 25);
-          c.moveTo(9 + sw, 25);
-          c.lineTo(14 + sw, 25);
-          c.stroke();
-        },
-        rimA = (x2, y2) => {
-          x2 = x2 || 20;
-          y2 = y2 == null ? 4 : y2;
-          c.strokeStyle = OL;
-          c.lineCap = "round";
-          c.lineWidth = 11.4;
-          c.beginPath();
-          c.moveTo(8, -4);
-          c.lineTo(x2, y2);
-          c.stroke();
-          E(x2 + 2, y2 + 1, 6.7, OL);
-        },
-        shine = () => {
-          c.strokeStyle = "rgba(255,255,255,.3)";
-          c.lineWidth = 1.6;
-          c.lineCap = "round";
-          c.beginPath();
-          c.arc(0, 2, 14.6, -1.45, -0.4);
-          c.stroke();
-        },
-        eye = (x, y, r) => {
-          E(x, y, r, "#111");
-          E(x + r * 0.35, y - r * 0.4, r * 0.42, "#fff");
         };
-      const suit = M;
-      rimL();
-      rimB();
-      legs(suit, "#111827");
-      B(suit);
-      shine();
-      // kožíšek na lemu
-      c.fillStyle = "#e2e8f0";
-      c.beginPath();
-      c.roundRect(-17.5, 9.5, 35, 6.5, 3.2);
-      c.fill();
-      ol(1.3);
-      c.fillStyle = "#fff";
-      c.beginPath();
-      c.roundRect(-17, 9.5, 34, 4.2, 2.2);
-      c.fill();
-      belt();
-      c.fillStyle = "#fde68a";
-      c.fillRect(-4, -1, 9, 1.6);
-      c.fillStyle = "#fff";
-      c.fillRect(-2, -13, 5, 22.5);
-      c.fillStyle = "rgba(15,23,42,.12)";
-      c.fillRect(1.6, -13, 1.4, 22.5);
-      for (const by of [-6.5, 4.5]) {
-        E(0.5, by, 2, "#b45309");
-        E(0.5, by, 1.4, "#fbbf24");
-      }
-      if (!o.noLegs) {
-        c.strokeStyle = OL;
-        c.lineWidth = 6.6;
-        c.lineCap = "round";
-        c.beginPath();
-        c.moveTo(-9.5 - sw, 21);
-        c.lineTo(-3.5 - sw, 21);
-        c.moveTo(7.5 + sw, 21);
-        c.lineTo(13.5 + sw, 21);
-        c.stroke();
-        c.strokeStyle = "#fff";
-        c.lineWidth = 4.6;
-        c.stroke();
-      }
-      rimA();
-      A(suit, "#fff");
-      c.strokeStyle = "#fff";
-      c.lineWidth = 8.6;
-      c.lineCap = "butt";
-      c.beginPath();
-      c.moveTo(16.4, 1.6);
-      c.lineTo(18.6, 3.1);
-      c.stroke();
-      c.lineCap = "round";
-      E(23, 6.5, 2.6, "rgba(15,23,42,.1)");
-      rimH();
-      H("#f5c9a6");
-      // vousy s plastickým stínem
-      const beard = () => {
-        c.beginPath();
-        c.moveTo(-5, -19);
-        c.quadraticCurveTo(-4, -2, 7, 1);
-        c.quadraticCurveTo(18, -2, 20, -17);
-        c.quadraticCurveTo(8, -11, -5, -19);
-      };
-      c.fillStyle = OL;
       c.save();
-      c.translate(0, 1.4);
-      beard();
+      c.translate(0, 2);
+      c.scale(ART.k, ART.k);
+      c.translate(-129, -150);
+      if (!o.noLegs) {
+        // nohy (kývou se o d), boty s podrážkou a kožíšek
+        c.strokeStyle = S2;
+        c.lineWidth = 24;
+        c.lineCap = "butt";
+        c.beginPath();
+        c.moveTo(108, 188);
+        c.lineTo(108 - d, 218);
+        c.moveTo(146, 188);
+        c.lineTo(146 + d, 218);
+        c.stroke();
+        R4("#5A3826", 90 - d, 212, 38, 24, 10);
+        R4("#5A3826", 130 + d, 212, 42, 24, 10);
+        R4("#2A1810", 90 - d, 228, 38, 8, 4);
+        R4("#2A1810", 130 + d, 228, 42, 8, 4);
+        R4("#fff", 92 - d, 204, 32, 11, 5.5);
+        R4("#fff", 131 + d, 204, 32, 11, 5.5);
+      }
+      // kabát
+      R4(M, 80, 100, 98, 106, 44);
+      c.save();
+      c.clip();
+      c.fillStyle = S2;
+      c.fillRect(148, 100, 40, 110);
+      c.restore();
+      R4("#fff", 78, 188, 102, 20, 10);
+      R4("#D5E2FF", 146, 188, 34, 20, 10);
+      c.fillStyle = "#2A1810";
+      c.fillRect(80, 152, 98, 18);
+      R4("#FFD21F", 130, 147, 28, 28, 6);
+      R4("#2A1810", 138, 155, 12, 12, 2);
+      // hlava
+      C("#FFCDA6", 134, 78, 36);
+      C("#FF9F8E", 110, 86, 7);
+      C("#FF9F8E", 160, 86, 7);
+      c.fillStyle = "#E4ECFF";
+      c.fill(SA.beard);
+      c.fillStyle = "#CBD8F7";
+      c.fill(SA.beard2);
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.ellipse(121, 97, 18, 9.5, 0, 0, 7);
+      c.ellipse(151, 97, 18, 9.5, 0, 0, 7);
+      c.fill();
+      C("#FF8E7C", 136, 88, 8);
+      C("#050D2E", 122, 75, 5);
+      C("#050D2E", 150, 75, 5);
+      C("#fff", 123.5, 73.5, 1.7);
+      C("#fff", 151.5, 73.5, 1.7);
+      // čepice
+      c.fillStyle = M;
+      c.fill(SA.hat);
+      c.fillStyle = S2;
+      c.fill(SA.hat2);
+      c.fill(SA.tail);
+      C("#fff", 78, 40, 14);
+      C("#D5E2FF", 82, 44, 8);
+      R4("#fff", 94, 50, 84, 20, 10);
+      R4("#D5E2FF", 150, 50, 28, 20, 10);
+      // ruka s rukavicí
+      c.lineCap = "round";
+      c.strokeStyle = S2;
+      c.lineWidth = 26;
+      c.beginPath();
+      c.moveTo(140, 128);
+      c.lineTo(186, 144);
+      c.stroke();
+      c.strokeStyle = "#fff";
+      c.lineWidth = 28;
+      c.beginPath();
+      c.moveTo(186, 144);
+      c.lineTo(192, 146);
+      c.stroke();
+      C("#19A866", 209, 150, 15);
+      C("#19A866", 204, 136, 7);
+      c.fillStyle = "#0E7F4C";
+      c.beginPath();
+      c.arc(209, 150, 15, -Math.PI / 2, Math.PI / 2);
       c.fill();
       c.restore();
-      c.fillStyle = "#e2e8f0";
-      beard();
-      c.fill();
-      const curls = [
-        [-1, -6],
-        [5, -2],
-        [11, -3],
-        [16, -8],
-      ];
-      c.fillStyle = OL;
-      for (const q of curls) {
-        c.beginPath();
-        c.arc(q[0], q[1] + 1, 5, 0, 7);
-        c.fill();
-      }
-      c.fillStyle = "#cbd5e1";
-      for (const q of curls) {
-        c.beginPath();
-        c.arc(q[0] + 0.6, q[1] + 0.8, 4.2, 0, 7);
-        c.fill();
-      }
-      c.fillStyle = "#fff";
-      for (const q of curls) {
-        c.beginPath();
-        c.arc(q[0] - 0.3, q[1] - 0.4, 3.7, 0, 7);
-        c.fill();
-      }
-      c.fillStyle = "#cbd5e1";
-      c.beginPath();
-      c.ellipse(8.3, -13.6, 5, 2.8, 0.25, 0, 7);
-      c.ellipse(15.3, -13.6, 4.5, 2.6, -0.25, 0, 7);
-      c.fill();
-      c.fillStyle = "#fff";
-      c.beginPath();
-      c.ellipse(8, -14.5, 5, 2.8, 0.25, 0, 7);
-      c.ellipse(15, -14.5, 4.5, 2.6, -0.25, 0, 7);
-      c.fill();
-      eye(11, -20.6, 1.9);
-      E(15.5, -18, 2.8, "#e58a7b");
-      E(16.3, -19, 0.9, "rgba(255,255,255,.7)");
-      E(6, -17, 2.6, "rgba(229,138,123,.45)");
-      // čepice
-      c.fillStyle = suit;
-      c.beginPath();
-      c.moveTo(-5, -25);
-      c.quadraticCurveTo(2, -44, -18, -36);
-      c.quadraticCurveTo(-6, -34, -6, -22);
-      c.lineTo(17, -27);
-      c.lineTo(4, -36);
-      c.quadraticCurveTo(-1, -33, -5, -25);
-      c.fill();
-      ol(1.5);
-      c.fillStyle = "rgba(0,0,0,.2)";
-      c.beginPath();
-      c.moveTo(-5, -26);
-      c.quadraticCurveTo(-4, -33, -16, -35.5);
-      c.quadraticCurveTo(-6, -33, -6, -25);
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,.2)";
-      c.beginPath();
-      c.moveTo(4, -35);
-      c.lineTo(12, -28.5);
-      c.lineTo(5, -29);
-      c.fill();
-      c.fillStyle = "#e2e8f0";
-      c.beginPath();
-      c.roundRect(-7.5, -29.5, 26, 6.2, 3.1);
-      c.fill();
-      ol(1.4);
-      c.fillStyle = "#fff";
-      c.beginPath();
-      c.roundRect(-7, -29.5, 25, 4, 2);
-      c.fill();
-      E(-19, -36, 6.5, OL);
-      E(-19, -36, 5, "#e2e8f0");
-      E(-19.6, -36.8, 3.8, "#fff");
-      c.lineJoin = "miter";
     } else if (id === "elf") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -11605,6 +11550,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -11644,13 +11590,13 @@ body.tight #wrap {
           c.lineWidth = 2.6;
           c.stroke();
           E(fx + 4, 19.6, 2.3, OL);
-          E(fx + 4, 19.6, 1.6, "#fde047");
+          E(fx + 4, 19.6, 1.6, "#FFD21F");
         }
       }
       B(M);
       shine();
       belt();
-      c.fillStyle = "#fde68a";
+      c.fillStyle = "#FFE680";
       c.fillRect(-4, -1, 9, 1.6);
       c.fillStyle = M2;
       c.beginPath();
@@ -11727,7 +11673,7 @@ body.tight #wrap {
       c.fillStyle = "rgba(255,255,255,.22)";
       c.fillRect(-5, -28.6, 21, 1.4);
       E(-21, -44, 5.4, OL);
-      E(-21, -44, 4, "#fbbf24");
+      E(-21, -44, 4, "#FFD21F");
       E(-22, -45.2, 1.5, "#fef9c3");
       c.strokeStyle = "#92400e";
       c.lineWidth = 1;
@@ -11737,26 +11683,30 @@ body.tight #wrap {
       c.stroke();
       c.lineJoin = "miter";
     } else if (id === "snow") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -11776,6 +11726,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -11841,7 +11792,7 @@ body.tight #wrap {
         c.stroke();
       }
       // šála
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.beginPath();
       c.roundRect(-4.5, -10, 7, 15, 2);
       c.fill();
@@ -11861,7 +11812,7 @@ body.tight #wrap {
       c.moveTo(-4, -2);
       c.lineTo(2, -2);
       c.stroke();
-      c.strokeStyle = "#dc2626";
+      c.strokeStyle = "#C81C28";
       c.lineWidth = 1.4;
       c.beginPath();
       for (const fx of [-3.2, -1, 1.2]) {
@@ -11880,7 +11831,7 @@ body.tight #wrap {
         [11.6, -13.4],
       ])
         E(q[0], q[1], 1.1, "#1f2937");
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.beginPath();
       c.moveTo(13, -20.5);
       c.lineTo(26, -17);
@@ -11909,39 +11860,43 @@ body.tight #wrap {
       c.fillStyle = "#111827";
       c.fillRect(-7, -31, 26, 4);
       c.fillRect(-2, -45, 16, 15);
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.fillRect(-2, -35, 16, 3);
       c.fillStyle = "rgba(255,255,255,.14)";
       c.fillRect(0, -44, 2, 8);
       c.fillRect(-6, -31, 24, 1);
-      c.fillStyle = "#16a34a";
+      c.fillStyle = "#19A866";
       c.beginPath();
       c.ellipse(9.5, -35.5, 3, 1.5, -0.4, 0, 7);
       c.ellipse(13.5, -35.5, 3, 1.5, 0.4, 0, 7);
       c.fill();
-      E(11.5, -34.6, 1.6, "#ef4444");
+      E(11.5, -34.6, 1.6, "#F0303A");
       c.lineJoin = "miter";
     } else if (id === "peng") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -11961,6 +11916,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -11986,7 +11942,7 @@ body.tight #wrap {
         };
       rimL();
       rimB();
-      legs("#f97316", "#f97316");
+      legs("#FF8A1F", "#FF8A1F");
       if (!o.noLegs) {
         c.strokeStyle = "rgba(124,45,18,.45)";
         c.lineWidth = 1;
@@ -12043,7 +11999,7 @@ body.tight #wrap {
       c.closePath();
       c.fill();
       ol(1);
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.beginPath();
       c.moveTo(15, -20);
       c.lineTo(25, -16.4);
@@ -12051,7 +12007,7 @@ body.tight #wrap {
       c.closePath();
       c.fill();
       ol(1);
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.beginPath();
       c.arc(5, -26, 10, Math.PI, 0);
       c.closePath();
@@ -12074,26 +12030,30 @@ body.tight #wrap {
       E(4.5, -37.6, 2.6, "#fff");
       c.lineJoin = "miter";
     } else if (id === "zomb") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -12113,6 +12073,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -12157,7 +12118,7 @@ body.tight #wrap {
       c.roundRect(-11, -6, 7, 7, 1);
       c.fill();
       ol(1);
-      c.strokeStyle = "#fde68a";
+      c.strokeStyle = "#FFE680";
       c.lineWidth = 0.9;
       c.beginPath();
       c.moveTo(-10, -5);
@@ -12230,26 +12191,30 @@ body.tight #wrap {
       E(-1, -17, 2.2, "#4d7c0f");
       c.lineJoin = "miter";
     } else if (id === "ninja") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -12269,6 +12234,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -12319,11 +12285,11 @@ body.tight #wrap {
       c.moveTo(-15.5, -18.5);
       c.lineTo(-8.5, -22.5);
       c.stroke();
-      c.strokeStyle = "#fbbf24";
+      c.strokeStyle = "#FFD21F";
       c.lineWidth = 2.4;
       c.stroke();
       E(-18.4, -31.6, 2.4, OL);
-      E(-18.4, -31.6, 1.5, "#fbbf24");
+      E(-18.4, -31.6, 1.5, "#FFD21F");
       rimL();
       rimB();
       legs(M, M);
@@ -12409,26 +12375,30 @@ body.tight #wrap {
       c.stroke();
       c.lineJoin = "miter";
     } else if (id === "robot") {
-      const OL = "#0b1020",
+      const OL = "rgba(0,0,0,0)",
         ol = (w) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.strokeStyle = OL;
           c.lineWidth = w || 1.4;
           c.lineJoin = "round";
           c.stroke();
         },
         rimB = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(0, 2, (r || 17) + 1.7, 0, 7);
           c.fill();
         },
         rimH = (r) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           c.fillStyle = OL;
           c.beginPath();
           c.arc(6, -20, (r || 11) + 1.7, 0, 7);
           c.fill();
         },
         rimL = () => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           if (o.noLegs) return;
           c.strokeStyle = OL;
           c.lineCap = "round";
@@ -12448,6 +12418,7 @@ body.tight #wrap {
           c.stroke();
         },
         rimA = (x2, y2) => {
+          return; // bez tmavého obrysu (vzhled Arkáda)
           x2 = x2 || 20;
           y2 = y2 == null ? 4 : y2;
           c.strokeStyle = OL;
@@ -12503,8 +12474,8 @@ body.tight #wrap {
       c.roundRect(-9, -5, 18, 11, 2);
       c.fill();
       ol(1.2);
-      E(-4, 0, 2.5, "#22c55e");
-      E(4, 0, 2.5, Math.floor(flame * 3) % 2 ? "#ef4444" : "#7f1d1d");
+      E(-4, 0, 2.5, "#1FBF74");
+      E(4, 0, 2.5, Math.floor(flame * 3) % 2 ? "#F0303A" : "#7f1d1d");
       E(-4.7, -0.8, 0.8, "rgba(255,255,255,.7)");
       c.fillStyle = "rgba(0,0,0,.28)";
       c.fillRect(-6, 9, 12, 1.4);
@@ -12561,7 +12532,7 @@ body.tight #wrap {
       c.lineWidth = 2;
       c.stroke();
       E(4, -41, 4.3, OL);
-      E(4, -41, 3, "#ef4444");
+      E(4, -41, 3, "#F0303A");
       E(3.1, -42, 1, "rgba(255,255,255,.7)");
       c.lineJoin = "miter";
     } else if (id === "astro") {
@@ -12594,10 +12565,10 @@ body.tight #wrap {
       c.fillStyle = "#334155";
       c.fillRect(-7, -2.5, 7, 4);
       E(-5, -0.5, 1.1, "#4ade80");
-      E(3, -0.5, 1.9, "#ef4444");
-      E(7, -0.5, 1.4, "#3b82f6");
+      E(3, -0.5, 1.9, "#F0303A");
+      E(7, -0.5, 1.4, "#3D8BFF");
       hl(2.4, -1.2, 0.6);
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.fillRect(-7, 3.5, 14, 2.2);
       c.fillStyle = "#facc15";
       c.fillRect(-7, 3.5, 5, 2.2);
@@ -12614,7 +12585,7 @@ body.tight #wrap {
       c.moveTo(-3, -31);
       c.lineTo(-6, -38);
       c.stroke();
-      E(-6, -39, 2.2, Math.floor(flame * 2) % 2 ? "#ef4444" : "#fca5a5");
+      E(-6, -39, 2.2, Math.floor(flame * 2) % 2 ? "#F0303A" : "#fca5a5");
       c.fillStyle = "#cbd5e1";
       c.beginPath();
       c.ellipse(9, -20, 10.5, 10, 0, 0, 7);
@@ -12786,8 +12757,8 @@ body.tight #wrap {
       c.quadraticCurveTo(6, -7, 11, -10);
       c.stroke();
       for (const g of [
-        [1, -3.5, "#ef4444"],
-        [1, 3, "#22c55e"],
+        [1, -3.5, "#F0303A"],
+        [1, 3, "#1FBF74"],
       ]) {
         E(g[0], g[1], 2.7, g[2]);
         E(g[0] - 0.9, g[1] - 0.9, 0.9, "rgba(255,255,255,.75)");
@@ -12848,13 +12819,13 @@ body.tight #wrap {
       c.lineTo(-6, 13);
       c.stroke();
       A(fur, "#3f2a14");
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.fillRect(-14, -10, 30, 5);
       c.fillStyle = "#fff";
       for (const x of [-9, -2, 9]) c.fillRect(x, -10, 2, 5);
       c.fillStyle = "rgba(0,0,0,.2)";
       c.fillRect(-14, -6.5, 30, 1.5);
-      E(1, -4, 3.4, "#fbbf24");
+      E(1, -4, 3.4, "#FFD21F");
       E(1, -3, 1.1, "#7c2d12");
       E(0, -5.2, 1, "rgba(255,255,255,.8)");
       c.strokeStyle = ant;
@@ -12912,7 +12883,7 @@ body.tight #wrap {
       c.beginPath();
       c.arc(19, -16, 8, 0, 7);
       c.fill();
-      E(19, -16, 4, "#ef4444");
+      E(19, -16, 4, "#F0303A");
       E(17.8, -17.4, 1.3, "rgba(255,255,255,.75)");
     } else if (id === "shiba") {
       const fur = "#e8913a",
@@ -12985,11 +12956,11 @@ body.tight #wrap {
       c.arc(6, -27, 1.8, 0, 7);
       c.arc(13, -27, 1.8, 0, 7);
       c.fill();
-      c.fillStyle = "#dc2626";
+      c.fillStyle = "#C81C28";
       c.beginPath();
       c.roundRect(-6, -11, 22, 4, 2);
       c.fill();
-      E(9, -5.5, 2.6, "#fbbf24");
+      E(9, -5.5, 2.6, "#FFD21F");
       E(8.2, -6.3, 0.8, "rgba(255,255,255,.8)");
       c.fillStyle = "#f472b6";
       c.beginPath();
@@ -13109,7 +13080,7 @@ body.tight #wrap {
       c.moveTo(24, -18);
       c.quadraticCurveTo(26.5, -16.5, 29, -18);
       c.stroke();
-      c.fillStyle = "#f97316";
+      c.fillStyle = "#FF8A1F";
       c.beginPath();
       c.arc(4, -41, 7.5, 0, 7);
       c.fill();
@@ -13131,7 +13102,7 @@ body.tight #wrap {
         c.arc(q[0], q[1], 0.6, 0, 7);
         c.fill();
       }
-      c.fillStyle = "#16a34a";
+      c.fillStyle = "#19A866";
       c.beginPath();
       c.ellipse(8, -49, 5, 2.4, -0.5, 0, 7);
       c.fill();
@@ -13151,7 +13122,7 @@ body.tight #wrap {
       const lime = "#a3e635";
       legs("#94a3b8", "#475569");
       B("#cbd5e1");
-      c.fillStyle = "#22c55e";
+      c.fillStyle = "#1FBF74";
       c.beginPath();
       c.roundRect(-8, -14, 22, 6, 3);
       c.fill();
@@ -13242,7 +13213,9 @@ body.tight #wrap {
           ? 0
           : st === "pdone"
             ? PD.rot
-            : Math.max(-0.3, Math.min(0.35, vy / 1300)) * (st === "intro" ? 0.6 : 1),
+            : TILT || st === "intro"
+              ? Math.max(-0.3, Math.min(0.35, vy / 1300)) * (st === "intro" ? 0.6 : 1)
+              : 0,
     );
     if (boostTo > 0) {
       g.strokeStyle = "rgba(253,230,138,.55)";
@@ -14401,7 +14374,12 @@ body.tight #wrap {
       yy = GROUND - 175 - Math.sin(u * Math.PI) * 40;
     // v Dalším roce je Krampus kamarád: šála, čepice, radost, žádný ukradený pytel
     if (yMode) krampus({ x, y: yy, s: 0.42, flip: true, pose: "happy", flap: flame * 14, a: 0.6, hat: true, scarf: true });
-    else krampus({ x, y: yy, s: 0.42, flip: true, pose: "laugh", flap: flame * 14, a: 0.55, sack: pas < 3 });
+    else {
+      // malá silueta saní v dálce (kulisa, ne překážka)
+      g.globalAlpha = 0.6;
+      csKr(g, x, yy - 40, 0.2, 0.1, { flip: true, sack: pas < 3, jet: flame * 6 });
+      g.globalAlpha = 1;
+    }
   }
   // domov: Krampus čeká u dílny s ukradeným dárkem, Santa mu dá dárek, Krampus roztaje a jdou dovnitř
   function krHome(x, yb) {
@@ -15366,7 +15344,7 @@ body.tight #wrap {
       vy += (300 - y) * dt * 6 - vy * dt * 2.5;
       y += vy * dt;
     }
-    if (T > 4.4) storyEnd();
+    if (T > CS.IEND) storyEnd();
     return true;
   }
   function storyStart() {
@@ -15645,6 +15623,7 @@ body.tight #wrap {
     g.restore();
   }
   function storyPost() {
+    if (csFrame()) return;
     g.setTransform(K, 0, 0, K, 0, 0);
     // kroužky (bonus, náraz, komín)
     for (const r of FX.rings) {
@@ -15693,6 +15672,1336 @@ body.tight #wrap {
     }
     g.textAlign = "left";
   }
+  // >>> CS
+  // =====================================================================================================
+  // ---------- CUTSCÉNY „ARKÁDA“ (samostatný blok)
+  // Úvod, konce kapitol 1–3, finále doma, domov v Dalším roce a nový rok se kreslí jako samostatné filmové
+  // obrazy přes celé plátno: neměnné pozadí je předkreslené v pomocném plátně, hýbou se jen postavy.
+  // Prostor obrazů je návrhových 1280×720 (měřítko 0,75 vůči hře), pruhy nahoře a dole mají 84.
+  // Časování a konce scén dál řídí storyStep (úvod), storyDone (konce kapitol), homeFull a yScene.
+  // Přeskakování: při prvním zhlédnutí jen tlačítkem po 2 s, příště klepnutím kamkoli (xm-santa-csseen).
+  const CS = { key: "", bg: null, bgKey: "", seen: LS.get("xm-santa-csseen", {}) || {}, btn: null, P: {}, SC: {} };
+  const csKey = () =>
+    st === "intro" ? "i" : st === "pdone" ? "e" + Math.min(2, pas) : st === "home" ? (HF ? "h" : "y") : st === "ynew" ? "n" : "";
+  const csT = (k) => (k === "i" ? FX.it : k === "n" ? ynT : homeT);
+  const csEnd = (k) => (k === "i" ? CS.IEND : k === "n" ? 6.4 : k === "h" ? HT.end : k === "y" ? 4.4 : PDT.end);
+  CS.IEND = 5;
+  const csFree = (k) => !!CS.seen[k] || tScn;
+  function csMark(k) {
+    if (CS.seen[k]) return;
+    CS.seen[k] = 1;
+    LS.set("xm-santa-csseen", CS.seen);
+  }
+  // klepnutí kamkoli nebo mezerník: přeskočí jen scénu, kterou hráč už jednou viděl celou nebo ji přeskočil tlačítkem
+  function csTap() {
+    const k = csKey();
+    if (k && csFree(k)) csSkip();
+  }
+  function csSkip() {
+    const k = csKey();
+    if (!k) return;
+    if (csT(k) > 0.5) csMark(k);
+    if (st === "ynew") ySkipF = true;
+    else storySkip();
+  }
+  // malé tlačítko „přeskočit“ v horním pruhu (prvek stránky, aby fungovalo i při otočeném plátně)
+  function csBtn(show) {
+    let b = CS.btn;
+    if (!b) {
+      if (!show) return;
+      b = CS.btn = document.createElement("button");
+      b.type = "button";
+      b.id = "csSkip";
+      b.title = "Přeskočit";
+      b.setAttribute("aria-label", "Přeskočit");
+      b.style.cssText =
+        "position:absolute;right:1%;top:0;width:10%;height:11.7%;padding:0;margin:0;border:0;background:none;cursor:pointer;z-index:6;display:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation";
+      b.innerHTML =
+        '<svg viewBox="0 0 64 42" style="height:64%;display:block;margin:auto"><rect x="2" y="7" width="60" height="32" rx="10" fill="#6E8CDB"/><rect x="2" y="3" width="60" height="32" rx="10" fill="#fff"/><path d="M17 11l12 8-12 8zM30 11l12 8-12 8z" fill="#27439A"/><rect x="44" y="11" width="4.5" height="16" rx="1.5" fill="#27439A"/></svg>';
+      b.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+      });
+      const go = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        csSkip();
+      };
+      b.addEventListener("pointerup", go);
+      b.addEventListener("click", go);
+      wrap.appendChild(b);
+    }
+    const d = show ? "block" : "none";
+    if (b._d !== d) b.style.display = b._d = d;
+  }
+  // ----- pomocné kreslení (c = plátno, souřadnice návrhu)
+  const csP = (d) => CS.P[d] || (CS.P[d] = new Path2D(d));
+  const cF = (c, col, d) => {
+    c.fillStyle = col;
+    c.fill(csP(d));
+  };
+  const cR = (c, col, x, y, w, h, r) => {
+    c.fillStyle = col;
+    if (r) {
+      c.beginPath();
+      c.roundRect(x, y, w, h, r);
+      c.fill();
+    } else c.fillRect(x, y, w, h);
+  };
+  const cC = (c, col, x, y, r) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  };
+  const cE = (c, col, x, y, rx, ry, a) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, a || 0, 0, 7);
+    c.fill();
+  };
+  const cS = (c, col, w, d) => {
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    c.lineCap = "round";
+    c.stroke(csP(d));
+  };
+  // vlastní pevná náhoda (stejné kulisy při každém spuštění)
+  const csRng = (s) => () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  const csStar4 = (c, col, x, y, r) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(x, y - r);
+    c.lineTo(x + r * 0.22, y - r * 0.22);
+    c.lineTo(x + r, y);
+    c.lineTo(x + r * 0.22, y + r * 0.22);
+    c.lineTo(x, y + r);
+    c.lineTo(x - r * 0.22, y + r * 0.22);
+    c.lineTo(x - r, y);
+    c.lineTo(x - r * 0.22, y - r * 0.22);
+    c.fill();
+  };
+  // noční obloha ve třech pásech a hvězdy
+  function csSky(c, seed, yMax, tone) {
+    const T3 = tone || ["#0A1640", "#071238", "#050D2E"];
+    cR(c, T3[0], 0, 0, 1280, 720);
+    cF(c, T3[1], "M0 0H1280V190 Q960 230 620 200 T0 214Z");
+    cF(c, T3[2], "M0 0H1280V112 Q900 140 560 120 T0 130Z");
+    const r = csRng(seed || 7);
+    for (let i = 0; i < 84; i++) {
+      const x = r() * 1280,
+        y = 86 + r() * ((yMax || 430) - 86),
+        q = r();
+      if (q < 0.5) cC(c, "#6E8CDB", x, y, 1.6);
+      else if (q < 0.8) {
+        c.fillStyle = "#A9BEF0";
+        c.beginPath();
+        c.moveTo(x, y - 3);
+        c.lineTo(x + 3, y);
+        c.lineTo(x, y + 3);
+        c.lineTo(x - 3, y);
+        c.fill();
+      } else if (q < 0.93) {
+        c.fillStyle = "#fff";
+        c.beginPath();
+        c.moveTo(x, y - 4.5);
+        c.lineTo(x + 4.5, y);
+        c.lineTo(x, y + 4.5);
+        c.lineTo(x - 4.5, y);
+        c.fill();
+      } else csStar4(c, "#fff", x, y, 7);
+    }
+  }
+  // měsíc s krátery; záře (dva kruhy) jen v běžném režimu
+  function csMoon(c, x, y, r, low) {
+    if (!low) {
+      cC(c, "#122869", x, y, r * 1.72);
+      cC(c, "#1D3C96", x, y, r * 1.36);
+    }
+    cC(c, "#FFF1C2", x, y, r);
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.clip();
+    const k = r / 116;
+    c.strokeStyle = "#F3E0A4";
+    c.lineWidth = 39.4 * k;
+    c.beginPath();
+    c.arc(x - 25.5 * k, y - 23.2 * k, 125.3 * k, 0, 7);
+    c.stroke();
+    for (const [ox, oy, cr] of [
+      [-48.7, -44.1, 23.2],
+      [34.8, 41.8, 29],
+      [48.7, -48.7, 12.8],
+      [-58, 48.7, 11.6],
+      [-5.8, 2.3, 8.1],
+      [71.9, 2.3, 9.3],
+      [-11.6, 76.6, 8.1],
+    ]) {
+      cC(c, "#E6CF8C", x + ox * k, y + oy * k, cr * k);
+      cC(c, "#F0DC9C", x + (ox + cr * 0.16) * k, y + (oy + cr * 0.18) * k, cr * 0.8 * k);
+    }
+    c.restore();
+  }
+  // zasněžený smrk z návrhu (střed paty x, yb; výška h)
+  const CS_TF = [
+    [176, 292, 100, 58],
+    [112, 228, 84, 60.3],
+    [52, 160, 66, 60.5],
+    [0, 92, 46, 57],
+  ];
+  function csTree(c, x, yb, h, dim) {
+    const s = h / 324;
+    c.save();
+    c.translate(x - 100 * s, yb - h);
+    c.scale(s, s);
+    cR(c, "#3E2619", 89, 282, 22, 42);
+    cR(c, "#6B4630", 89, 282, 10, 42);
+    const G1 = dim ? "#0B3B52" : "#0E4A63",
+      G2 = dim ? "#072A3C" : "#093449",
+      W1 = dim ? "#C9D8FA" : "#fff",
+      W2 = dim ? "#A9BEF0" : "#D5E2FF";
+    for (const [y0, y1, hw, sn] of CS_TF) {
+      const q = hw / 4,
+        sw = (hw * sn) / (y1 - y0),
+        sy = y0 + sn;
+      c.fillStyle = G1;
+      c.beginPath();
+      c.moveTo(100, y0);
+      c.lineTo(100 + hw, y1);
+      c.quadraticCurveTo(100 + hw - q, y1 + 12, 100 + hw - 2 * q, y1 - 3);
+      c.quadraticCurveTo(100 + q, y1 + 13, 100, y1);
+      c.quadraticCurveTo(100 - q, y1 + 13, 100 - 2 * q, y1 - 3);
+      c.quadraticCurveTo(100 - 3 * q, y1 + 12, 100 - hw, y1);
+      c.fill();
+      c.fillStyle = G2;
+      c.beginPath();
+      c.moveTo(100, y0);
+      c.lineTo(100 + hw, y1);
+      c.quadraticCurveTo(100 + hw - q, y1 + 12, 100 + hw - 2 * q, y1 - 3);
+      c.quadraticCurveTo(100 + q, y1 + 13, 100, y1);
+      c.fill();
+      const p = sw / 4;
+      c.fillStyle = W1;
+      c.beginPath();
+      c.moveTo(100, y0);
+      c.lineTo(100 + sw, sy);
+      c.quadraticCurveTo(100 + sw - p, sy + 11, 100 + sw - 2 * p, sy - 1);
+      c.quadraticCurveTo(100 + p, sy + 13, 100, sy + 1);
+      c.quadraticCurveTo(100 - p, sy + 14, 100 - 2 * p - 2, sy);
+      c.quadraticCurveTo(100 - 3 * p, sy + 10, 100 - sw, sy);
+      c.fill();
+      c.fillStyle = W2;
+      c.beginPath();
+      c.moveTo(100, y0);
+      c.lineTo(100 + sw, sy);
+      c.quadraticCurveTo(100 + sw - p, sy + 11, 100 + sw - 2 * p, sy - 1);
+      c.quadraticCurveTo(100 + p, sy + 13, 100, sy + 1);
+      c.fill();
+    }
+    c.restore();
+  }
+  // vzdálený smrček (silueta)
+  function csTreeD(c, x, yb, h) {
+    const s = h / 100;
+    c.save();
+    c.translate(x - 30 * s, yb - h);
+    c.scale(s, s);
+    cF(c, "#15357F", "M30 0 50 40H40L56 72H44L60 100H0L16 72H4L20 40H10Z");
+    cF(c, "#102A68", "M30 0 50 40H40L56 72H44L60 100H30Z");
+    cF(c, "#7C9AE8", "M30 0 41 22 34 18 30 25 26 18 19 22Z");
+    c.restore();
+  }
+  // dárek s mašlí a tvrdým stínem (střed x,y; s = měřítko; k = barva 0–3)
+  const CS_GC = [
+    ["#F0303A", "#C81C28", "#FFD21F"],
+    ["#3D8BFF", "#2364D6", "#fff"],
+    ["#1FBF74", "#178F57", "#fff"],
+    ["#FFD21F", "#F2B400", "#F0303A"],
+    ["#B14DFF", "#8A2FD6", "#FFD21F"],
+  ];
+  function csGift(c, x, y, s, rot, k, noSh) {
+    const G = CS_GC[k % CS_GC.length];
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot || 0);
+    c.scale(s, s);
+    if (!noSh) cR(c, "#050D2E", -7, -7, 24, 24, 5);
+    cF(c, G[2], "M0 -10C-5 -26 -22 -22 -13 -10Z M0 -10C5 -26 22 -22 13 -10Z");
+    cR(c, G[0], -12, -12, 24, 24, 5);
+    cR(c, G[1], 0, -12, 12, 24, [0, 5, 5, 0]);
+    cR(c, G[2], -2.64, -12, 5.28, 24);
+    cR(c, G[2], -12, -3.36, 24, 4.8);
+    c.restore();
+  }
+  // pytel s dárky (souřadnice saní; samostatně se posouvá o [82,70])
+  function csSackArt(c) {
+    cF(c, "#7A5230", "M-124 -24 Q-150 -96 -92 -112 Q-44 -124 -28 -82 Q-18 -50 -40 -24Z");
+    cF(c, "#573920", "M-70 -116 Q-44 -124 -28 -82 Q-18 -50 -40 -24 H-66 Q-46 -70 -70 -116Z");
+    c.save();
+    c.translate(-89, -119);
+    c.rotate(-0.245);
+    cR(c, "#F0303A", -15, -15, 30, 30, 4);
+    cR(c, "#FFD21F", -3, -17, 7, 30);
+    c.restore();
+    c.save();
+    c.translate(-53, -123);
+    c.rotate(0.21);
+    cR(c, "#3D8BFF", -13, -13, 26, 26, 4);
+    cR(c, "#fff", -3, -13, 6, 26);
+    c.restore();
+    cF(c, "#3E2619", "M-110 -112 Q-80 -96 -40 -108 L-36 -98 Q-80 -84 -114 -100Z");
+  }
+  function csSack(c, x, y, s, rot) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot || 0);
+    c.scale(s, s);
+    c.translate(82, 70);
+    csSackArt(c);
+    c.restore();
+  }
+  // Krampus na saních: tmavá silueta s rohy, zlaté sanice, pytel; o = { sack, flip, jet, whip }
+  function csKr(c, x, y, s, rot, o) {
+    o = o || {};
+    c.save();
+    c.translate(x, y);
+    c.scale(o.flip ? -s : s, s);
+    c.rotate(rot || 0);
+    if (o.jet) {
+      const w = o.jet;
+      c.fillStyle = "#3A2466";
+      for (const [px, py, pr] of [
+        [-186, 16, 16],
+        [-226, 30, 12],
+        [-262, 38, 9],
+        [-292, 50, 6],
+      ]) {
+        c.beginPath();
+        c.arc(px - w * 4, py + Math.sin(w * 2 + px) * 2, pr, 0, 7);
+        c.fill();
+      }
+      cF(c, "#B14DFF", "M-152 0 Q-196 12 -152 26Z");
+      cF(c, "#F3D6FF", "M-152 6 Q-178 12 -152 20Z");
+    }
+    cF(c, "#44568F", "M-150 -6 H-128 L-118 22 H-150Z");
+    cS(c, "#F2B400", 9, "M-128 44 Q-60 66 60 58 Q126 54 146 10 Q152 -6 138 -12");
+    cR(c, "#F2B400", -90, 30, 8, 26);
+    cR(c, "#F2B400", 40, 30, 8, 26);
+    cF(c, "#7A0F1A", "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 Q122 -14 100 14 Q84 36 40 36 H-110 Q-134 34 -134 8Z");
+    cF(c, "#FFD21F", "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 L104 -30 Q92 -48 64 -34 Q22 -14 -20 -16 H-132Z");
+    cF(c, "#4E0810", "M-134 8 Q-134 34 -110 36 H40 Q84 36 100 14 Q60 26 20 24 H-100 Q-124 24 -134 8Z");
+    if (o.sack !== false) csSackArt(c);
+    // Krampus
+    cF(c, "#150A26", "M-30 -22 Q-34 -84 10 -92 Q52 -94 56 -44 L52 -22Z");
+    cF(c, "#261440", "M-30 -22 Q-34 -60 -14 -80 Q-18 -50 -6 -22Z");
+    cF(c, "#150A26", "M20 -70 L74 -46 L70 -34 L22 -48Z");
+    cC(c, "#150A26", 76, -40, 9);
+    cF(c, "#150A26", "M10 -128 Q-16 -122 -6 -92 Q4 -72 34 -74 L58 -80 Q64 -88 56 -96 L42 -104 Q36 -126 10 -128Z");
+    cF(c, "#150A26", "M-4 -106 L-22 -122 L-6 -122Z");
+    cF(c, "#261440", "M6 -124 Q-10 -168 -44 -160 Q-22 -152 -14 -120Z");
+    cF(c, "#150A26", "M26 -124 Q30 -170 70 -168 Q44 -156 42 -118Z");
+    cF(c, "#261440", "M26 -124 Q30 -170 70 -168 Q46 -162 36 -122Z");
+    cC(c, "#F0303A", 34, -102, 5);
+    cF(c, "#fff", "M40 -84 L58 -80 L44 -78Z");
+    c.strokeStyle = "#150A26";
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    c.stroke(csP("M72 -40 Q110 -30 132 -10"));
+    c.restore();
+  }
+  // Santa (figure) v souřadnicích návrhu; s = 1 odpovídá velikosti v návrhu cutscény
+  function csSanta(c, x, y, s, rot, o) {
+    c.save();
+    c.translate(x, y);
+    c.scale((o && o.flip ? -1 : 1) * s * 1.82, s * 1.82);
+    c.rotate(rot || 0);
+    figure(c, loadout(), o || { sw: 2 });
+    c.restore();
+  }
+  // oblak z plných kruhů s rovnou spodní hranou
+  function csCloud(c, col, x, y, w, h) {
+    cR(c, col, x, y, w, h, h / 2);
+  }
+  function csPuff(c, col, x, y, s, col2) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    if (col2) {
+      c.fillStyle = col2;
+      c.beginPath();
+      c.arc(-52, 4, 30, 0, 7);
+      c.arc(-10, -20, 44, 0, 7);
+      c.arc(44, -6, 36, 0, 7);
+      c.arc(84, 10, 24, 0, 7);
+      c.fill();
+      c.fillRect(-82, 4, 190, 30);
+    }
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(-56, 2, 28, 0, 7);
+    c.arc(-16, -22, 42, 0, 7);
+    c.arc(38, -8, 34, 0, 7);
+    c.arc(78, 8, 22, 0, 7);
+    c.fill();
+    c.beginPath();
+    c.roundRect(-84, 0, 184, 30, 15);
+    c.fill();
+    c.restore();
+  }
+  // okna v mřížce
+  function csWin(c, r, x, y, w, h, ww, wh, px, py, lit, dark, p) {
+    const n = Math.max(1, Math.floor((w - 4) / px)),
+      x0 = x + (w - (n - 1) * px - ww) / 2;
+    for (let yy = y; yy + wh < y + h - 4; yy += py)
+      for (let i = 0; i < n; i++) {
+        const q = r();
+        c.fillStyle = q < p ? (r() < 0.25 ? "#FFAE2B" : lit) : dark;
+        c.fillRect(x0 + i * px, yy, ww, wh);
+      }
+  }
+  // obecný dům: L = 1 střední řada, 2 přední řada; roof 0 rovná, 1 sedlová, 2 nástavba
+  function csBld(c, r, L, x, top, w, base, roof) {
+    const F = L === 2,
+      col = F ? "#050F36" : "#0B1B55",
+      col2 = F ? "#030A28" : "#081545",
+      sw = F ? 10 : 8,
+      sn = F ? "#fff" : "#A9BEF0";
+    cR(c, col, x, top, w, base - top);
+    cR(c, col2, x + w - sw, top, sw, base - top);
+    if (F) csWin(c, r, x, top + 10, w - sw, base - top - 10, 7, 10, 13, 19, "#FFD21F", "#0F2262", 0.42);
+    else csWin(c, r, x, top + 10, w - sw, base - top - 10, 5, 7, 10, 15, "#FFD21F", "#16307F", 0.45);
+    if (roof === 1) {
+      const rh = F ? 32 : 22;
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x - 4, top);
+      c.lineTo(x + w / 2, top - rh);
+      c.lineTo(x + w + 4, top);
+      c.fill();
+      c.fillStyle = sn;
+      c.beginPath();
+      c.moveTo(x - 4, top);
+      c.lineTo(x + w / 2, top - rh);
+      c.lineTo(x + w / 2 + 9, top - rh + 8);
+      c.lineTo(x + 12, top);
+      c.fill();
+      if (F) {
+        cR(c, col, x + w * 0.66, top - rh + 4, 9, 24);
+        cR(c, "#fff", x + w * 0.66 - 2, top - rh + 1, 13, 5, 2);
+      }
+    } else {
+      if (roof === 2) {
+        cR(c, col, x + 7, top - 14, w - 16, 14);
+        cR(c, sn, x + 5, top - 17, w - 12, F ? 6 : 4, 2);
+      }
+      cR(c, sn, x - 3, top - 5, w + 6, F ? 7 : 5, F ? 3.5 : 2.5);
+      if (F) cR(c, "#D5E2FF", x + w * 0.6, top - 5, w * 0.4 + 3, 7, 3.5);
+    }
+  }
+  // girlanda světýlek mezi dvěma body
+  function csString(c, x0, y0, x1, y1, sag) {
+    const mx = (x0 + x1) / 2,
+      my = (y0 + y1) / 2 + sag;
+    c.strokeStyle = "#02071C";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(x0, y0);
+    c.quadraticCurveTo(mx, my, x1, y1);
+    c.stroke();
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 13));
+    for (let i = 1; i < n; i++) {
+      const u = i / n,
+        v = 1 - u;
+      cC(c, ["#FFD21F", "#fff", "#39E08A", "#F0303A"][(i - 1) % 4], v * v * x0 + 2 * v * u * mx + u * u * x1, v * v * y0 + 2 * v * u * my + u * u * y1, 3.4);
+    }
+  }
+  // zadní a střední řada města mezi x0 a x1 nad linkou base
+  function csCityBack(c, x0, x1, base, seed) {
+    const r = csRng(seed);
+    for (let x = x0; x < x1; ) {
+      const w = 27 + r() * 33,
+        h = 56 + r() * 112;
+      cR(c, "#112766", x, base - h, w, h);
+      if (r() < 0.3) {
+        c.beginPath();
+        c.moveTo(x, base - h);
+        c.lineTo(x + w / 2, base - h - 18);
+        c.lineTo(x + w, base - h);
+        c.fill();
+      }
+      for (let i = 0; i < 5; i++) cR(c, r() < 0.5 ? "#4D6FD6" : "#FFAE2B", x + 5 + Math.floor(r() * ((w - 12) / 9)) * 9, base - h + 10 + Math.floor(r() * ((h - 20) / 12)) * 12, 4, 5);
+      x += w + 1 + r() * 5;
+    }
+    for (let x = x0 + 20; x < x1; ) {
+      const w = 35 + r() * 34,
+        h = 80 + r() * 100,
+        q = r();
+      csBld(c, r, 1, x, base - h, w, base, q < 0.5 ? 0 : q < 0.75 ? 1 : 2);
+      x += w + 4 + r() * 6;
+    }
+  }
+  // přední řada města přesně podle návrhu (ox posouvá, base = 552)
+  function csCityFront(c, ox, seed) {
+    const r = csRng(seed || 3);
+    c.save();
+    c.translate(ox, 0);
+    // dům se sedlovou střechou a komínem
+    csBld(c, r, 2, 640, 448, 60, 552, 1);
+    // dům s vodojemem
+    csBld(c, r, 2, 708, 384, 54, 552, 0);
+    cR(c, "#050F36", 722, 356, 4, 28);
+    cR(c, "#050F36", 742, 356, 4, 28);
+    cR(c, "#050F36", 716, 340, 36, 22, 3);
+    cF(c, "#fff", "M714 340 L734 326 L754 340Z");
+    // stupňovitý dům
+    cR(c, "#050F36", 768, 434, 72, 118);
+    cR(c, "#030A28", 830, 434, 10, 118);
+    csWin(c, r, 768, 444, 62, 108, 7, 10, 13, 19, "#FFD21F", "#0F2262", 0.42);
+    cR(c, "#050F36", 780, 406, 48, 28);
+    cR(c, "#050F36", 792, 386, 24, 20);
+    cR(c, "#FFD21F", 787, 414, 8, 10);
+    cR(c, "#FFD21F", 813, 414, 8, 10);
+    cR(c, "#FFAE2B", 800, 392, 8, 10);
+    for (const [bx, by, bw] of [
+      [765, 429, 16],
+      [827, 429, 16],
+      [777, 401, 16],
+      [815, 401, 16],
+      [789, 381, 30],
+    ]) {
+      cR(c, "#fff", bx, by, bw, 7, 3.5);
+      cR(c, "#D5E2FF", bx + bw * 0.58, by, bw * 0.42, 7, 3.5);
+    }
+    // věž s hodinami
+    cR(c, "#050F36", 852, 316, 56, 236);
+    cR(c, "#030A28", 898, 316, 10, 236);
+    csWin(c, r, 852, 396, 46, 156, 7, 12, 15, 24, "#FFD21F", "#0F2262", 0.6);
+    cR(c, "#050F36", 846, 312, 68, 10);
+    cR(c, "#fff", 843, 307, 74, 7, 3.5);
+    cR(c, "#D5E2FF", 886.8, 307, 30.2, 7, 3.5);
+    cR(c, "#050F36", 858, 286, 44, 28);
+    for (const wx of [865, 877, 889]) cR(c, "#FFD21F", wx, 292, 6, 16, 3);
+    cF(c, "#050F36", "M854 286 L880 224 L906 286Z");
+    cF(c, "#fff", "M854 286 L880 224 L887 238 L868 286Z");
+    cR(c, "#050F36", 878.5, 204, 3, 22);
+    csStar4(c, "#FFD21F", 880, 200, 8);
+    cC(c, "#C28400", 875, 350, 21);
+    cC(c, "#FFF1C2", 875, 350, 17);
+    cS(c, "#050D2E", 3.2, "M875 350 V338 M875 350 L884 355");
+    // dům s kopulí
+    csBld(c, r, 2, 916, 420, 66, 552, 0);
+    cF(c, "#050F36", "M926 416 A23 23 0 0 1 972 416Z");
+    cF(c, "#fff", "M926 416 A23 23 0 0 1 949 393 Q938 402 938 416Z");
+    cR(c, "#050F36", 947.5, 376, 3, 18);
+    // dům s nástavbou
+    cR(c, "#050F36", 988, 356, 58, 196);
+    cR(c, "#030A28", 1036, 356, 10, 196);
+    csWin(c, r, 988, 366, 48, 186, 7, 10, 13, 19, "#FFD21F", "#0F2262", 0.55);
+    cR(c, "#050F36", 998, 330, 38, 26);
+    cR(c, "#FFD21F", 1005, 338, 7, 10);
+    cR(c, "#FFD21F", 1022, 338, 7, 10);
+    for (const [bx, by, bw] of [
+      [985, 351, 14],
+      [1035, 351, 14],
+      [995, 325, 44],
+    ]) {
+      cR(c, "#fff", bx, by, bw, 7, 3.5);
+      cR(c, "#D5E2FF", bx + bw * 0.58, by, bw * 0.42, 7, 3.5);
+    }
+    // nejvyšší věž s anténou a červeným světlem
+    cR(c, "#050F36", 1052, 284, 62, 268);
+    cR(c, "#030A28", 1104, 284, 10, 268);
+    csWin(c, r, 1052, 294, 52, 258, 7, 10, 13, 19, "#FFAE2B", "#0F2262", 0.6);
+    cF(c, "#050F36", "M1060 284 L1068 250 H1098 L1106 284Z");
+    cR(c, "#FFD21F", 1072, 258, 8, 14);
+    cR(c, "#FFD21F", 1086, 258, 8, 14);
+    for (const [bx, by, bw] of [
+      [1049, 279, 12],
+      [1103, 279, 12],
+      [1065, 245, 36],
+    ]) {
+      cR(c, "#fff", bx, by, bw, 7, 3.5);
+      cR(c, "#D5E2FF", bx + bw * 0.58, by, bw * 0.42, 7, 3.5);
+    }
+    cR(c, "#050F36", 1081, 180, 4, 70);
+    cR(c, "#050F36", 1073, 222, 20, 3);
+    cR(c, "#050F36", 1076, 204, 14, 3);
+    cC(c, "#7A0F1A", 1083, 176, 13);
+    cC(c, "#F0303A", 1083, 176, 7);
+    // dům s reklamou
+    csBld(c, r, 2, 1120, 402, 74, 552, 0);
+    cR(c, "#050F36", 1130, 370, 4, 32);
+    cR(c, "#050F36", 1176, 370, 4, 32);
+    cR(c, "#F0303A", 1124, 362, 62, 26, 4);
+    csStar4(c, "#fff", 1142, 375, 8);
+    csStar4(c, "#FFD21F", 1160, 375, 6);
+    csStar4(c, "#fff", 1174, 375, 5);
+    csBld(c, r, 2, 1200, 366, 52, 552, 1);
+    csBld(c, r, 2, 1256, 432, 44, 552, 0);
+    csString(c, 735, 334, 852, 320, 28);
+    csString(c, 908, 316, 988, 354, 24);
+    csString(c, 1036, 330, 1052, 284, 8);
+    csString(c, 1114, 284, 1200, 336, 24);
+    csString(c, 670, 414, 708, 384, 12);
+    c.restore();
+  }
+  // nábřeží s lampami a řeka s odlesky
+  function csRiver(c, x0, x1, y, h, seed) {
+    cR(c, "#030A28", x0 + 80, y - 12, x1 - x0, 12);
+    for (let x = x0 + 350; x < x1; x += 46) {
+      cR(c, "#030A28", x, y - 28, 3, 18);
+      cC(c, "#FFD21F", x + 1.5, y - 30, 4.5);
+    }
+    cR(c, "#16307F", x0, y, x1 - x0, h);
+    const r = csRng(seed || 11);
+    for (let i = 0; i < 52; i++) {
+      const q = r();
+      cR(c, q < 0.6 ? "#FFD21F" : q < 0.85 ? "#3D5FC8" : "#F0303A", x0 + 120 + r() * (x1 - x0 - 120), y + 6 + Math.floor(r() * ((h - 14) / 9)) * 9, 10 + r() * 26, 4, 2);
+    }
+  }
+  function csBridge(c) {
+    cF(c, "#3657BC", "M372 602 V528 H660 V602 H636 A34 34 0 0 0 568 602 H544 A34 34 0 0 0 476 602 H452 A34 34 0 0 0 384 602Z");
+    cR(c, "#3657BC", 360, 518, 312, 12);
+    cR(c, "#fff", 360, 515, 312, 5, 2.5);
+    for (const px of [443, 571]) {
+      cR(c, "#3657BC", px, 426, 18, 96);
+      cR(c, "#27439A", px + 12, 426, 6, 96);
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.moveTo(px - 3, 426);
+      c.lineTo(px + 9, 408);
+      c.lineTo(px + 21, 426);
+      c.fill();
+      cR(c, "#FFD21F", px + 5, 442, 8, 12, 4);
+    }
+    c.strokeStyle = "#3657BC";
+    c.lineWidth = 3;
+    c.stroke(csP("M452 428 Q516 512 580 428 M452 428 Q410 488 362 516 M580 428 Q622 488 670 516"));
+    for (const [hx, hy] of [
+      [467, 446.4],
+      [483, 459.5],
+      [499, 467.4],
+      [515, 470],
+      [531, 467.4],
+      [547, 459.5],
+      [563, 446.4],
+    ])
+      cR(c, "#3657BC", hx, hy, 2, 518 - hy);
+    for (let i = 0; i < 9; i++) cC(c, ["#FFD21F", "#fff", "#39E08A", "#F0303A"][i % 4], 376 + i * 35, 512, 3.2);
+  }
+  // sněžení přes obraz (jen běžný režim): pevné vločky posouvané časem
+  function csSnow(c, T) {
+    const r = csRng(99);
+    for (let i = 0; i < 46; i++) {
+      const sp = 26 + r() * 40,
+        x = (r() * 1400 - T * (14 + r() * 22) + 2800) % 1400 - 60,
+        y = 84 + ((r() * 552 + T * sp) % 552),
+        q = r();
+      cC(c, q < 0.55 ? "#A9BEF0" : "#fff", x, y, q < 0.55 ? 1.8 : q < 0.9 ? 2.6 : 4);
+    }
+  }
+  // jiskřičky při sebrání nebo chycení (u = 0..1)
+  function csBurst(c, x, y, u, n, rad) {
+    if (u <= 0 || u >= 1) return;
+    const e = 1 - (1 - u) * (1 - u);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + 0.4,
+        d = (rad || 70) * e * (0.6 + (i % 3) * 0.2);
+      csStar4(c, i % 2 ? "#FFD21F" : "#fff", x + Math.cos(a) * d, y + Math.sin(a) * d, (i % 2 ? 9 : 6) * (1 - u));
+    }
+  }
+  // vykřičník nad postavou
+  function csBang(c, x, y, u) {
+    if (u <= 0) return;
+    const s = Math.min(1, u * 5);
+    c.save();
+    c.translate(x, y - 10 * s);
+    c.scale(s, s);
+    cR(c, "#050D2E", -9, -29, 24, 40, 8);
+    cR(c, "#FFD21F", -12, -32, 24, 40, 8);
+    cR(c, "#050D2E", -3, -26, 6, 18, 3);
+    cC(c, "#050D2E", 0, -1, 3.6);
+    c.restore();
+  }
+  // ----- jednotlivé obrazy: bg(c, low) = neměnné pozadí, draw(c, T, low) = pohyblivé věci, caps = titulky [od, do, text]
+  const csHop = (T, t0, d, h) => (T > t0 && T < t0 + d ? Math.sin(((T - t0) / d) * Math.PI) * h : 0);
+  const csMix = (a, b, u) => a + (b - a) * u;
+  // společný odlet Santy po dráze: vrací [x, y, natočení, letí]
+  function csFly(T, x, y, dirx, diry, len) {
+    const u = clamp01((T - PDT.look) / (PDT.fly - PDT.look)),
+      e = u * u;
+    return [x + dirx * e * len, y + diry * e * len - Math.sin(Math.min(1, u * 3) * Math.PI) * 14, Math.atan2(diry, dirx) * 0.45 * Math.min(1, u * 4), u > 0];
+  }
+  // --- ÚVOD: Krampus sebere Santovi pytel nad lesem
+  CS.SC.i = {
+    caps: [[2.1, 4.7, "Krampus ukradl dárky!"]],
+    bg(c, low) {
+      csSky(c, 51, 420);
+      csMoon(c, 1000, 226, 100, low);
+      csCloud(c, "#24479F", 120, 150, 190, 20);
+      csCloud(c, "#24479F", 170, 168, 150, 16);
+      csCloud(c, "#24479F", 640, 118, 170, 18);
+      csCloud(c, "#152C73", 420, 300, 220, 20);
+      csCloud(c, "#152C73", 480, 318, 150, 16);
+      cF(c, "#1A3488", "M0 520 L150 380 L250 470 L400 330 L560 500 L700 410 L860 520 L1010 400 L1150 500 L1280 420 V720 H0Z");
+      cF(c, "#142A70", "M400 330 L560 500 L520 520 L455 420Z M150 380 L250 470 L230 500 L185 430Z M1010 400 L1150 500 L1110 520 L1050 450Z M700 410 L860 520 H800Z");
+      cF(c, "#7F9BE4", "M400 330 L436 368 L414 362 L400 376 L386 360 L366 368Z M150 380 L176 404 L160 400 L150 412 L140 400 L126 402Z M1010 400 L1040 426 L1022 420 L1010 434 L998 420 L982 424Z");
+      cF(c, "#1F3F9E", "M0 520 Q200 470 420 520 T860 510 T1280 500 V720H0Z");
+      const r = csRng(5);
+      for (let i = 0; i < 16; i++) csTreeD(c, 30 + i * 82 + r() * 30, 536 + r() * 14, 46 + r() * 30);
+      cF(c, "#3158C4", "M0 560 Q240 520 500 566 T980 560 T1280 552 V720H0Z");
+      for (let i = 0; i < 9; i++) csTree(c, 60 + i * 150 + r() * 50, 640 + r() * 20, 110 + r() * 50, true);
+      cF(c, "#7C9AE8", "M0 610 Q300 574 620 612 T1280 600 V720H0Z");
+    },
+    fg(c) {
+      csTree(c, 70, 730, 250);
+      csTree(c, 1210, 740, 280);
+      csTree(c, 1090, 700, 150);
+    },
+    draw(c, T, low) {
+      const sx0 = 430,
+        bob = Math.sin(T * 3) * 10;
+      let sx = csMix(-140, sx0, 1 - Math.pow(1 - clamp01(T / 1.3), 3)),
+        sy = 372 + bob,
+        rot = 0;
+      const grab = 1.95,
+        got = T >= grab;
+      if (got && T < grab + 0.5) sx += Math.sin(T * 60) * 5 * (1 - (T - grab) / 0.5);
+      if (T > 3.5) {
+        const u = clamp01((T - 3.5) / 1.2),
+          e = u * u;
+        sx += e * 1100;
+        sy -= e * 130;
+        rot = -0.22 * Math.min(1, u * 4);
+      }
+      // Krampus: nálet zprava shora, sebrání pytle, výsměch, útěk přes měsíc
+      let kx, ky, ks = 0.62, krot = 0, flip = true;
+      if (T < grab) {
+        const u = clamp01((T - 0.6) / (grab - 0.6)),
+          e = ease(u);
+        kx = csMix(1480, sx0 + 30, e);
+        ky = csMix(110, 296, e) - Math.sin(u * Math.PI) * 50;
+        krot = csMix(0.3, -0.1, e);
+      } else if (T < 2.9) {
+        const u = clamp01((T - grab) / 0.45),
+          e = 1 - (1 - u) * (1 - u);
+        kx = sx0 + 30 + e * 210;
+        ky = 296 - e * 110 + Math.sin(T * 9) * 5;
+        krot = -0.12;
+      } else {
+        const u = clamp01((T - 2.9) / 1.5),
+          e = u * u;
+        flip = false;
+        kx = csMix(sx0 + 240, 1500, e);
+        ky = csMix(186, 150, u) + Math.sin(T * 9) * 3;
+        ks = csMix(0.62, 0.46, u);
+        krot = -0.14;
+      }
+      if (T > 0.5 && T < 4.5) csKr(c, kx, ky, ks, krot, { flip, sack: got, jet: T * 6 });
+      // dárky, které se při trhnutí vysypou z pytle
+      if (got)
+        for (let i = 0; i < (low ? 3 : 6); i++) {
+          const a = T - grab - i * 0.05;
+          if (a < 0) continue;
+          const gx = sx0 - 60 + (i * 53 % 7 - 3) * 26 * a * 2.2,
+            gy = 360 - (150 + i * 22) * a + 430 * a * a;
+          if (gy < 660) csGift(c, gx, gy, 1.15, a * (3 + i), i);
+        }
+      if (!got) csSack(c, sx - 62, sy + 4, 0.78, -0.25 + (T > 1.5 ? Math.sin(T * 40) * 0.04 : 0));
+      if (sx < 1400) csSanta(c, sx, sy, 1, rot + (TILT ? Math.cos(T * 3) * 0.04 : 0), { sw: 2, flame: true });
+      csBurst(c, sx0 - 60, 350, (T - grab) / 0.5, 9, 90);
+      csBang(c, sx + 8, sy - 96, T > grab + 0.1 && T < 3.3 ? Math.min(T - grab - 0.1, 3.3 - T) : 0);
+      this.fg(c);
+    },
+  };
+  // --- KONEC 1. KAPITOLY: Krampus letí do města (obraz z návrhu)
+  CS.SC.e0 = {
+    bg(c, low) {
+      csSky(c, 7, 430);
+      csMoon(c, 700, 236, 116, low);
+      for (const q of [
+        [960, 262, 140, 20],
+        [990, 280, 130, 18],
+        [1170, 122, 120, 18],
+        [560, 96, 170, 18],
+        [600, 112, 200, 16],
+      ])
+        csCloud(c, "#24479F", q[0], q[1], q[2], q[3]);
+      csCloud(c, "#152C73", 120, 250, 200, 20);
+      csCloud(c, "#152C73", 170, 268, 230, 16);
+      csCityBack(c, 420, 1300, 552, 5);
+      csCityFront(c, 0, 3);
+      csRiver(c, 300, 1280, 558, 64, 11);
+      csBridge(c);
+      csCloud(c, "#24479F", 520, 330, 170, 20);
+      csCloud(c, "#24479F", 480, 348, 130, 16);
+      csCloud(c, "#24479F", 760, 150, 150, 18);
+      cF(c, "#3158C4", "M0 520 Q150 480 330 548 T640 612 T1280 622 V720H0Z");
+      csTreeD(c, 300, 560, 60);
+      csTreeD(c, 330, 566, 44);
+      cF(c, "#7C9AE8", "M0 570 Q260 540 470 614 T900 634 T1280 630 V720H0Z");
+      csTree(c, 40, 520, 300);
+      csTree(c, 150, 500, 200);
+      csTree(c, 384, 548, 130);
+      cF(c, "#fff", "M0 498 Q150 468 300 486 Q400 500 450 560 Q480 600 520 640 V720 H0Z");
+      cF(c, "#D5E2FF", "M300 486 Q400 500 450 560 Q480 600 520 640 H440 Q420 560 300 486Z");
+    },
+    fg(c) {
+      csTree(c, -34, 668, 250);
+      cF(c, "#D5E2FF", "M0 640 Q120 596 260 622 Q330 636 380 680 H0Z");
+    },
+    draw(c, T, low) {
+      // stopy kopyt na svahu se po nalezení dárku rozsvítí
+      const FP = [
+        [336, 520],
+        [366, 540],
+        [392, 562],
+        [414, 586],
+      ];
+      for (let i = 0; i < 4; i++) {
+        c.save();
+        c.translate(FP[i][0], FP[i][1]);
+        c.rotate(0.6);
+        cE(c, T > 3.5 + i * 0.16 && T < 6.6 ? "#FFD21F" : "#A9BEF0", 0, 0, 10, 5);
+        c.restore();
+      }
+      csGift(c, 432, 612, 1, 0.28, 1);
+      // Krampus pluje přes měsíc k městu a trousí dárky
+      const u = clamp01((T - 0.3) / 4.7),
+        v = clamp01((T - 5.0) / 1.7);
+      const kx = 560 + 160 * u + 600 * v * v,
+        ky = 264 - 18 * Math.sin(u * Math.PI) + Math.sin(T * 2.4) * 5 - 120 * v * v;
+      if (v < 1) csKr(c, kx, ky, 0.76 * (1 - 0.5 * v), -0.14 - 0.1 * v, { jet: T * 6 });
+      // dárek padající ze saní
+      if (T > 3.0) {
+        const a = clamp01((T - 3.0) / 1.15),
+          gx = csMix(590, 468, a),
+          gy = csMix(300, 566, a * a);
+        if (a < 1 && !low) {
+          c.fillStyle = "#A9BEF0";
+          for (let i = 1; i < 5; i++) {
+            const b = a - i * 0.06;
+            if (b > 0) {
+              c.beginPath();
+              c.arc(csMix(590, 468, b), csMix(300, 566, b * b), 2.4, 0, 7);
+              c.fill();
+            }
+          }
+        }
+        csGift(c, gx, gy, 1, -0.42 + a * 5, 0, a < 1);
+      }
+      // ztracený dárek u Santy: zvedne ho
+      const px = 344,
+        py = 478;
+      if (T < 2.55) csGift(c, px, py, 1.25, -0.1, 4);
+      else if (T < 2.95) {
+        const a = (T - 2.55) / 0.4;
+        csGift(c, csMix(px, 268, a), py - Math.sin(a * Math.PI) * 70 - a * 40, 1.25 * (1 - a * 0.6), -a * 3, 4, true);
+      }
+      // Santa: přílet, dosednutí, poskok, odlet k městu
+      const gx0 = 256,
+        gy0 = 437;
+      let sx, sy, rot = 0, o = { sw: 2 };
+      if (T < PDT.land) {
+        const e = ease(T / PDT.land);
+        sx = csMix(-90, gx0, e);
+        sy = csMix(250, gy0, e * e);
+        rot = 0.2 * Math.sin(e * Math.PI);
+        o = { sw: 2, flame: e < 0.85 };
+      } else if (T < PDT.look) {
+        sx = gx0;
+        sy = gy0 - csHop(T, 2.4, 0.4, 22) - csHop(T, 5.5, 0.45, 32);
+      } else {
+        const f = csFly(T, gx0, gy0, 1.1, -0.36, 1150);
+        sx = f[0];
+        sy = f[1];
+        rot = f[2];
+        o = { sw: 2, flame: true };
+      }
+      if (sx < 1420) csSanta(c, sx, sy, 1, rot, o);
+      if (!low && T > PDT.land && T < PDT.land + 0.5) {
+        const a = (T - PDT.land) / 0.5;
+        for (let i = 0; i < 6; i++) cC(c, "#fff", gx0 - 50 + i * 20 + (i - 2.5) * 30 * a, 492 - Math.sin(a * Math.PI) * (14 + (i % 3) * 8), 6 * (1 - a));
+      }
+      csBurst(c, 268, 400, (T - 2.9) / 0.5, 8, 60);
+      csBang(c, gx0 + 8, gy0 - 96, T > 1.6 && T < 2.4 ? Math.min(T - 1.6, 2.4 - T) : T > 4.1 && T < 5.2 ? Math.min(T - 4.1, 5.2 - T) : 0);
+      this.fg(c);
+    },
+  };
+  // --- KONEC 2. KAPITOLY: Krampus na anténě nad střechami, ujíždí do oblak
+  CS.SC.e1 = {
+    bg(c, low) {
+      csSky(c, 21, 400);
+      csMoon(c, 900, 236, 108, low);
+      csCloud(c, "#152C73", 80, 210, 220, 20);
+      csCloud(c, "#152C73", 140, 228, 170, 16);
+      csCloud(c, "#24479F", 380, 300, 180, 18);
+      c.save();
+      c.translate(-150, 130);
+      csCityBack(c, 150, 1500, 552, 9);
+      csCityFront(c, 0, 8);
+      c.restore();
+      // vysílač, na kterém sedí Krampus
+      const X = 900;
+      cF(c, "#030A28", "M" + (X - 44) + " 700 L" + (X - 10) + " 300 H" + (X + 10) + " L" + (X + 44) + " 700 H" + (X + 34) + " L" + (X + 4) + " 330 H" + (X - 4) + " L" + (X - 34) + " 700Z");
+      c.strokeStyle = "#030A28";
+      c.lineWidth = 4;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const y0 = 360 + i * 56,
+          y1 = y0 + 56,
+          w0 = 8 + (y0 - 300) * 0.085,
+          w1 = 8 + (y1 - 300) * 0.085;
+        c.moveTo(X - w0, y0);
+        c.lineTo(X + w1, y1);
+        c.moveTo(X + w0, y0);
+        c.lineTo(X - w1, y1);
+        c.moveTo(X - w1, y1);
+        c.lineTo(X + w1, y1);
+      }
+      c.stroke();
+      cR(c, "#F0303A", X - 15, 420, 30, 12);
+      cR(c, "#F0303A", X - 25, 540, 50, 12);
+      cR(c, "#030A28", X - 62, 292, 124, 12, 3);
+      cR(c, "#fff", X - 66, 286, 132, 8, 4);
+      cR(c, "#D5E2FF", X + 10, 286, 56, 8, 4);
+      for (const lx of [-58, 58]) {
+        cR(c, "#030A28", X + lx - 1.5, 268, 3, 20);
+        cC(c, "#7A0F1A", X + lx, 266, 7);
+        cC(c, "#F0303A", X + lx, 266, 4);
+      }
+      // střecha v popředí, na kterou Santa dosedne
+      cR(c, "#050F36", 0, 510, 590, 220);
+      cR(c, "#030A28", 548, 510, 42, 220);
+      for (let i = 0; i < 6; i++) cR(c, i % 3 === 1 ? "#0F2262" : i % 2 ? "#FFAE2B" : "#FFD21F", 34 + i * 86, 548, 36, 46, 5);
+      for (let i = 0; i < 6; i++) cR(c, "#fff", 30 + i * 86, 592, 44, 7, 3.5);
+      cR(c, "#fff", -10, 494, 612, 22, 11);
+      cR(c, "#D5E2FF", 420, 494, 182, 22, 11);
+      cF(c, "#fff", "M0 500 Q60 474 130 494 T300 490 T470 497 V510 H0Z");
+      // komín a přístavek na střeše
+      cR(c, "#C9432B", 50, 384, 66, 114);
+      cR(c, "#9C2A1B", 92, 384, 24, 114);
+      for (let i = 0; i < 5; i++) cR(c, "#9C2A1B", 56 + (i % 2) * 14, 400 + i * 19, 20, 7);
+      cR(c, "#fff", 42, 370, 82, 18, 9);
+      cR(c, "#D5E2FF", 92, 370, 32, 18, 9);
+      cR(c, "#0B1B55", 462, 436, 76, 62);
+      cR(c, "#081545", 516, 436, 22, 62);
+      cR(c, "#FFD21F", 478, 454, 18, 26, 3);
+      cR(c, "#fff", 455, 427, 90, 12, 6);
+      cR(c, "#030A28", 534, 372, 3, 58);
+      csString(c, 116, 382, 462, 432, 34);
+      // nižší střecha vpravo
+      cR(c, "#050F36", 1090, 610, 200, 110);
+      cR(c, "#fff", 1082, 600, 210, 16, 8);
+      cR(c, "#030A28", 1130, 560, 4, 44);
+      cR(c, "#030A28", 1176, 560, 4, 44);
+      cR(c, "#0B1B55", 1122, 528, 66, 38, 6);
+      cF(c, "#fff", "M1118 530 L1155 506 L1192 530Z");
+    },
+    fg(c, T, low) {
+      // oblaka, do kterých Krampus zmizí
+      csPuff(c, "#24479F", 1120, 176, 1.6, "#152C73");
+      csPuff(c, "#3158C4", 1250, 226, 1.2, "#24479F");
+      csPuff(c, "#24479F", 1000, 128, 1, "#152C73");
+    },
+    draw(c, T, low) {
+      const X = 900,
+        v = clamp01((T - 3.4) / 1.9);
+      if (v < 1) {
+        const e = v * v;
+        csKr(c, X + 4 + 300 * e, 250 - 200 * e - Math.sin(v * Math.PI) * 30 + (v <= 0 ? Math.abs(Math.sin(T * 5)) * -4 : 0), 0.58 * (1 - 0.3 * v), v > 0 ? -0.5 * Math.min(1, v * 3) : 0, { jet: v > 0 ? T * 6 : 0 });
+      }
+      this.fg(c, T, low);
+      const gx0 = 190,
+        gy0 = 446;
+      let sx, sy, rot = 0, o = { sw: 2 };
+      if (T < PDT.land) {
+        const e = ease(T / PDT.land);
+        sx = csMix(-90, gx0, e);
+        sy = csMix(300, gy0, e * e);
+        rot = 0.2 * Math.sin(e * Math.PI);
+        o = { sw: 2, flame: e < 0.85 };
+      } else if (T < PDT.look) {
+        const w = clamp01((T - 1.8) / 1.1);
+        sx = gx0 + ease(w) * 250;
+        sy = gy0 - csHop(T, 3.9, 0.35, 24) - csHop(T, 5.2, 0.45, 34);
+        rot = T > 2.9 && T < 3.5 ? Math.sin(((T - 2.9) / 0.6) * Math.PI) * 0.2 : 0;
+        o = { sw: w > 0 && w < 1 ? Math.sin(T * 22) * 7 : 2 };
+      } else {
+        const f = csFly(T, gx0 + 250, gy0, 0.62, -0.78, 900);
+        sx = f[0];
+        sy = f[1];
+        rot = f[2];
+        o = { sw: 2, flame: true };
+      }
+      if (sy > -80) csSanta(c, sx, sy, 1, rot, o);
+      csBang(c, sx + 8, sy - 96, T > 1.5 && T < 2.5 ? Math.min(T - 1.5, 2.5 - T) : T > 3.5 && T < 4.3 ? Math.min(T - 3.5, 4.3 - T) : 0);
+    },
+  };
+  // --- KONEC 3. KAPITOLY: nad oblaky, blesk, pytel zpátky, Krampus míří k Santovu domu
+  CS.SC.e2 = {
+    bg(c, low) {
+      csSky(c, 33, 470, ["#0C1B4D", "#071238", "#050D2E"]);
+      csMoon(c, 290, 250, 112, low);
+      // hory se Santovým domem v dálce
+      c.save();
+      c.translate(-40, -84);
+      cF(c, "#1A3488", "M930 600 L1040 430 L1090 480 L1150 400 L1230 500 L1280 460 V600Z");
+      cF(c, "#142A70", "M1150 400 L1230 500 L1200 540 L1165 470Z M1040 430 L1090 480 L1070 520Z");
+      cF(c, "#7F9BE4", "M1150 400 L1176 432 L1160 428 L1150 440 L1140 428 L1126 434Z M1040 430 L1058 448 L1046 446 L1040 456 L1032 446 L1024 452Z");
+      if (!low) cC(c, "#1D3C96", 1104, 470, 34);
+      cR(c, "#C9432B", 1086, 462, 36, 22);
+      cR(c, "#9C2A1B", 1110, 462, 12, 22);
+      cF(c, "#fff", "M1080 464 L1104 444 L1128 464Z");
+      cR(c, "#FFD21F", 1092, 468, 7, 9);
+      cR(c, "#FFD21F", 1103, 468, 7, 9);
+      csStar4(c, "#FFD21F", 1104, 430, 9);
+      c.restore();
+      // bouřkový mrak nahoře
+      csPuff(c, "#152C73", 820, 150, 1.6, "#0F2262");
+      csPuff(c, "#152C73", 1010, 132, 1.1, "#0F2262");
+      csCloud(c, "#24479F", 90, 120, 200, 20);
+      csCloud(c, "#24479F", 520, 250, 170, 18);
+      // moře oblak ve vrstvách
+      const r = csRng(8);
+      for (let i = 0; i < 8; i++) csPuff(c, "#24479F", i * 190 - 40 + r() * 60, 520 + r() * 14, 1.5 + r() * 0.5, "#1D3C96");
+      cR(c, "#24479F", 0, 540, 1280, 180);
+      for (let i = 0; i < 7; i++) csPuff(c, "#3158C4", i * 215 + 40 + r() * 60, 574 + r() * 12, 1.6 + r() * 0.5, "#2B4DB3");
+      cR(c, "#3158C4", 0, 596, 1280, 130);
+      for (let i = 0; i < 6; i++) csPuff(c, "#7C9AE8", i * 250 - 20 + r() * 70, 624 + r() * 10, 1.7 + r() * 0.4, "#5F80DB");
+      cR(c, "#7C9AE8", 0, 650, 1280, 80);
+    },
+    draw(c, T, low) {
+      const hit = 3.0,
+        v = clamp01((T - 4.3) / 2.3),
+        e = ease(v);
+      // Krampus letí vpředu; po blesku bez pytle prchá k domu v dálce
+      const kx = csMix(csMix(700, 830, clamp01(T / 3)), 1064, e),
+        ky = csMix(300 + Math.sin(T * 3.2) * 9, 372, e),
+        ks = csMix(0.66, 0.1, e),
+        jolt = T > hit && T < hit + 0.6 ? Math.sin((T - hit) * 30) * 0.16 * (1 - (T - hit) / 0.6) : 0;
+      if (v < 1) csKr(c, kx, ky, ks, -0.1 + jolt, { sack: T < hit, jet: T * 6 });
+      // blesk z mraku do saní
+      if (T > hit - 0.05 && T < hit + 0.4) {
+        const bx = kx - 20,
+          by = ky - 60;
+        c.fillStyle = "#FFD21F";
+        c.beginPath();
+        c.moveTo(800, 168);
+        c.lineTo(836, 168);
+        c.lineTo(bx + 34, by - 46);
+        c.lineTo(bx + 62, by - 46);
+        c.lineTo(bx, by + 30);
+        c.lineTo(bx + 12, by - 22);
+        c.lineTo(bx - 14, by - 22);
+        c.fill();
+        c.fillStyle = "#FFF7D6";
+        c.beginPath();
+        c.moveTo(812, 168);
+        c.lineTo(826, 168);
+        c.lineTo(bx + 30, by - 38);
+        c.lineTo(bx + 46, by - 38);
+        c.lineTo(bx + 6, by + 10);
+        c.lineTo(bx + 18, by - 28);
+        c.lineTo(bx + 2, by - 28);
+        c.fill();
+        csBurst(c, bx, by + 10, (T - hit) / 0.4, 7, 70);
+      }
+      // Santa doletí, chytí padající pytel a pak vyrazí za Krampusem
+      const gx0 = 400,
+        gy0 = 392;
+      let sx, sy, rot = 0;
+      if (T < PDT.look) {
+        const a = ease(clamp01(T / 1.6));
+        sx = csMix(-120, gx0, a);
+        sy = gy0 + Math.sin(T * 3) * 9 - csHop(T, 3.62, 0.5, 40);
+        rot = -0.05;
+      } else {
+        const f = csFly(T, gx0, gy0, 1, 0.02, 1200);
+        sx = f[0];
+        sy = f[1] + Math.sin(T * 3) * 9;
+        rot = -0.16;
+      }
+      const cat = 3.87;
+      if (T > hit && T < cat) {
+        const a = (T - hit) / (cat - hit);
+        csSack(c, csMix(kx - 60, sx - 40, a), csMix(ky - 40, sy - 30, a) - Math.sin(a * Math.PI) * 90, 0.74, a * -5);
+      }
+      if (T >= cat && sx < 1420) csSack(c, sx - 62, sy + 4, 0.78, -0.25);
+      if (sx < 1420) csSanta(c, sx, sy, 1, rot + (TILT ? Math.cos(T * 3) * 0.04 : 0), { sw: 2, flame: true });
+      csBurst(c, sx - 40, sy - 40, (T - cat) / 0.55, 10, 110);
+      if (!low && T > cat && T < cat + 1)
+        for (let i = 0; i < 5; i++) {
+          const a = T - cat;
+          csGift(c, sx - 50 + (i - 2) * 70 * a, sy - 50 - (160 + i * 20) * a + 380 * a * a, 0.9 * (1 - a * 0.5), a * (4 + i), i, true);
+        }
+      csBang(c, kx + 30, ky - 140, T > hit + 0.15 && T < hit + 1.1 ? Math.min(T - hit - 0.15, hit + 1.1 - T) : 0);
+    },
+  };
+  // --- DOMA (finále, Další rok, nový rok): nové kulisy, postavy řídí původní homeFull / krFull / yDrawScene
+  // okno do světa hry: dům stojí ve světě na x = 760, země GROUND + 6; měřítko 1,4
+  CS.HZ = 1.4;
+  CS.HX = 900 - 760 * 1.4;
+  CS.HY = 612 - (GROUND + 6) * 1.4;
+  function csHouse(c) {
+    const x = 760,
+      yb = GROUND + 6,
+      top = yb - 150;
+    // komín
+    cR(c, "#9C2A1B", x + 60, yb - 242, 34, 80);
+    cR(c, "#7C1F14", x + 82, yb - 242, 12, 80);
+    cR(c, "#fff", x + 54, yb - 252, 46, 13, 6.5);
+    cR(c, "#D5E2FF", x + 82, yb - 252, 18, 13, 6.5);
+    // štít a stěny
+    c.fillStyle = "#9C2A1B";
+    c.beginPath();
+    c.moveTo(x - 132, top + 2);
+    c.lineTo(x, top - 96);
+    c.lineTo(x + 132, top + 2);
+    c.fill();
+    cR(c, "#C9432B", x - 125, top, 250, 150);
+    cR(c, "#9C2A1B", x + 88, top, 37, 150);
+    c.fillStyle = "#9C2A1B";
+    for (let i = 0; i < 14; i++) c.fillRect(x - 118 + ((i * 67) % 190), top + 8 + ((i * 41) % 9) * 15, 20, 6);
+    cR(c, "#7C1F14", x - 125, yb - 12, 250, 12);
+    // kulaté okno ve štítu
+    cC(c, "#fff", x, top - 36, 17);
+    cC(c, "#FFD21F", x, top - 36, 12);
+    cR(c, "#7C1F14", x - 1.5, top - 48, 3, 24);
+    cR(c, "#7C1F14", x - 12, top - 37.5, 24, 3);
+    // sníh na střeše
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.moveTo(x - 158, top + 8);
+    c.lineTo(x, top - 114);
+    c.lineTo(x + 158, top + 8);
+    c.quadraticCurveTo(x + 150, top + 20, x + 138, top + 6);
+    c.quadraticCurveTo(x + 124, top + 4, x + 118, top - 8);
+    c.lineTo(x, top - 92);
+    c.lineTo(x - 118, top - 8);
+    c.quadraticCurveTo(x - 124, top + 4, x - 138, top + 6);
+    c.quadraticCurveTo(x - 150, top + 20, x - 158, top + 8);
+    c.fill();
+    c.fillStyle = "#D5E2FF";
+    c.beginPath();
+    c.moveTo(x, top - 114);
+    c.lineTo(x + 158, top + 8);
+    c.quadraticCurveTo(x + 150, top + 20, x + 138, top + 6);
+    c.quadraticCurveTo(x + 124, top + 4, x + 118, top - 8);
+    c.lineTo(x, top - 92);
+    c.fill();
+    // rámy oken
+    for (const wx of [x - 92, x + 42]) {
+      cR(c, "#fff", wx - 6, top + 30, 62, 56, 6);
+      cR(c, "#FFAE2B", wx, top + 36, 50, 44);
+      cR(c, "#fff", wx - 10, top + 82, 70, 9, 4.5);
+    }
+    // dveře s věncem
+    cR(c, "#fff", x - 45, yb - 84, 54, 84, [8, 8, 0, 0]);
+    cR(c, "#19A866", x - 40, yb - 78, 44, 78, [5, 5, 0, 0]);
+    cR(c, "#0E7F4C", x - 12, yb - 78, 16, 78, [0, 5, 0, 0]);
+    cC(c, "#FFD21F", x - 4, yb - 36, 3.5);
+    c.strokeStyle = "#0E4A63";
+    c.lineWidth = 7;
+    c.beginPath();
+    c.arc(x - 18, yb - 56, 11, 0, 7);
+    c.stroke();
+    cC(c, "#F0303A", x - 18, yb - 45, 4.5);
+    cC(c, "#F0303A", x - 26, yb - 62, 2.4);
+    cC(c, "#F0303A", x - 9, yb - 61, 2.4);
+    // závěje u paty a cukrové hole
+    cE(c, "#fff", x - 120, yb + 2, 40, 12);
+    cE(c, "#fff", x + 110, yb + 2, 46, 13);
+    for (const px of [x - 345, x + 190]) {
+      c.lineCap = "round";
+      c.strokeStyle = "#fff";
+      c.lineWidth = 9;
+      c.beginPath();
+      c.moveTo(px, yb);
+      c.lineTo(px, yb - 76);
+      c.arc(px + 13, yb - 76, 13, Math.PI, 0);
+      c.stroke();
+      c.strokeStyle = "#F0303A";
+      c.lineCap = "butt";
+      c.setLineDash([9, 9]);
+      c.stroke();
+      c.setLineDash([]);
+      cE(c, "#fff", px, yb + 2, 16, 6);
+    }
+  }
+  function csHomeBg(c, low) {
+    csSky(c, 77, 380, ["#0C1B4D", "#091541", "#050D2E"]);
+    // polární záře: dva plné pruhy
+    cF(c, "#0B3B52", "M0 262 Q200 190 430 246 T860 206 T1280 166 V200 Q1060 226 860 244 T430 284 T0 304Z");
+    cF(c, "#0E5A63", "M0 262 Q200 190 430 246 T860 206 T1280 166 V182 Q1060 210 860 224 T430 264 T0 282Z");
+    cF(c, "#178F57", "M0 262 Q200 190 430 246 T860 206 T1280 166 V172 Q1060 198 860 212 T430 252 T0 269Z");
+    csMoon(c, 230, 196, 78, low);
+    cF(c, "#1A3488", "M0 540 L120 400 L230 480 L380 340 L520 470 L640 400 L800 520 L960 380 L1110 470 L1210 410 L1280 460 V720 H0Z");
+    cF(c, "#142A70", "M380 340 L520 470 L480 520 L430 420Z M120 400 L230 480 L200 520 L160 440Z M960 380 L1110 470 L1070 520 L1005 440Z");
+    cF(c, "#7F9BE4", "M380 340 L416 376 L396 370 L380 386 L366 370 L346 376Z M120 400 L146 424 L130 420 L120 432 L110 420 L96 424Z M960 380 L996 414 L976 408 L960 424 L946 408 L926 414Z");
+    cF(c, "#1F3F9E", "M0 530 Q220 480 460 530 T900 520 T1280 500 V720H0Z");
+    const r = csRng(15);
+    for (let i = 0; i < 12; i++) csTreeD(c, 20 + i * 108 + r() * 40, 548 + r() * 12, 50 + r() * 34);
+    cF(c, "#3158C4", "M0 572 Q260 536 520 580 T1000 566 T1280 560 V720H0Z");
+    csTree(c, 560, 600, 170, true);
+    csTree(c, 1190, 606, 230, true);
+    csTree(c, 1262, 610, 150, true);
+    cF(c, "#fff", "M0 606 Q300 588 620 604 T1280 600 V720H0Z");
+    cF(c, "#D5E2FF", "M0 660 Q300 636 640 652 T1280 646 V720H0Z");
+    c.save();
+    c.translate(CS.HX, CS.HY);
+    c.scale(CS.HZ, CS.HZ);
+    csHouse(c);
+    c.restore();
+  }
+  function csHomeDraw(c, T, low, key) {
+    const x = 760,
+      yb = GROUND + 6;
+    c.save();
+    c.translate(CS.HX, CS.HY);
+    c.scale(CS.HZ, CS.HZ);
+    // pravé okno svítí podle děje (levé se stromkem kreslí homeExtra)
+    cR(c, homeLit() ? "#FFE680" : "#FFAE2B", x + 42, yb - 114, 50, 44);
+    cR(c, "#7C1F14", x + 65.5, yb - 114, 3, 44);
+    cR(c, "#7C1F14", x + 42, yb - 93.5, 50, 3);
+    if (!low)
+      for (let k = 0; k < 4; k++) {
+        const p = (flame * 0.4 + k / 4) % 1;
+        cC(c, k % 2 ? "#A9BEF0" : "#D5E2FF", x + 77 + Math.sin(p * 6 + k) * 10, yb - 262 - p * 70, (7 + p * 10) * (1 - p * 0.6));
+      }
+    homeExtra(x, yb, 150);
+    if (key === "n") yDrawScene();
+    santa();
+    if (!low)
+      for (const p of parts) {
+        c.globalAlpha = Math.max(0, Math.min(1, p.l * 2));
+        if (p.sh === "*") csStar4(c, p.c, p.x, p.y, p.s);
+        else cC(c, p.c, p.x, p.y, p.s / 2);
+      }
+    c.globalAlpha = 1;
+    c.restore();
+    csTree(c, 40, 700, 300);
+    if (HS.flash > 0 && !low && key === "h") {
+      c.globalAlpha = HS.flash * 0.3;
+      cR(c, "#FFE680", 0, 0, 1280, 720);
+      c.globalAlpha = 1;
+    }
+  }
+  CS.SC.h = { caps: HCAP, bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "h") };
+  CS.SC.y = { caps: [[0.8, 4.0, "Vítej doma, Santo!"]], bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "y") };
+  CS.SC.n = { caps: [[2.3, 6.1, "Šťastný nový rok!"]], bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "n") };
+  CS.SC.e0.caps = PDCAP[0];
+  CS.SC.e1.caps = PDCAP[1];
+  CS.SC.e2.caps = PDCAP[2];
+  // titulní karta další kapitoly na konci scény (u = 0..1 náběh)
+  function csCard(c, nx, u) {
+    cR(c, "#071238", 0, 0, 1280, 720);
+    cF(c, "#050D2E", "M0 0H1280V250 Q900 300 560 262 T0 290Z");
+    const r = csRng(40 + nx);
+    for (let i = 0; i < 40; i++) {
+      const x = r() * 1280,
+        y = 90 + r() * 540;
+      if (r() < 0.7) cC(c, "#6E8CDB", x, y, 1.8);
+      else csStar4(c, "#fff", x, y, 6);
+    }
+    const e = 1 - Math.pow(1 - clamp01(u), 3),
+      cy = 300 + (1 - e) * 30;
+    cC(c, "#C28400", 640, cy - 54, 46);
+    cC(c, "#FFD21F", 640, cy - 60, 46);
+    c.fillStyle = "#050D2E";
+    c.font = "800 58px 'Baloo 2',Arial";
+    c.textAlign = "center";
+    c.fillText(String(nx + 1), 640, cy - 40);
+    c.fillStyle = "#A9BEF0";
+    c.font = "800 24px 'Baloo 2',Arial";
+    c.fillText("K A P I T O L A", 640, cy + 34);
+    c.font = "800 76px 'Baloo 2',Arial";
+    c.fillStyle = "#27439A";
+    c.fillText(PAS[nx].n, 640, cy + 112);
+    c.fillStyle = "#fff";
+    c.fillText(PAS[nx].n, 640, cy + 106);
+    c.textAlign = "left";
+  }
+  // jeden snímek cutscény; vrací true, když se kreslila (hra se pak nekreslí)
+  function csFrame() {
+    const k = csKey();
+    if (CS.key && CS.key !== k && CS.done) csMark(CS.key);
+    if (CS.key !== k) {
+      CS.key = k;
+      CS.done = false;
+    }
+    if (!k) {
+      csBtn(false);
+      return false;
+    }
+    const T = csT(k),
+      low = lowFx,
+      sc = CS.SC[k],
+      end = csEnd(k),
+      z = cv.width / 1280;
+    if (T > end - 0.6) CS.done = true;
+    const bk = (k === "y" || k === "n" ? "h" : k) + "|" + cv.width + "|" + (low ? 1 : 0);
+    if (CS.bgKey !== bk) {
+      if (!CS.bg) CS.bg = document.createElement("canvas");
+      if (CS.bg.width !== cv.width || CS.bg.height !== cv.height) {
+        CS.bg.width = cv.width;
+        CS.bg.height = cv.height;
+      }
+      const b = CS.bg.getContext("2d");
+      b.setTransform(z, 0, 0, z, 0, 0);
+      sc.bg(b, low);
+      CS.bgKey = bk;
+    }
+    const card = k[0] === "e" && T > PDT.fly;
+    g.globalAlpha = 1;
+    if (card) {
+      g.setTransform(z, 0, 0, z, 0, 0);
+      csCard(g, Math.min(3, pas + 1), (T - PDT.fly) / 0.5);
+    } else {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(CS.bg, 0, 0);
+      g.setTransform(z, 0, 0, z, 0, 0);
+      const g0 = g;
+      sc.draw(g, T, low);
+      g = g0;
+      g.setTransform(z, 0, 0, z, 0, 0);
+      if (!low) csSnow(g, T);
+    }
+    // prolnutí do tmy na začátku, před kartou a na konci
+    let dark = Math.max(1 - T / 0.35, 1 - (end - T) / 0.3);
+    if (k[0] === "e") dark = Math.max(dark, 1 - Math.abs(T - PDT.fly) / 0.25);
+    if (k === "e2" && !low && T > 3.0 && T < 3.25) {
+      g.globalAlpha = 1 - (T - 3.0) / 0.25;
+      cR(g, "#FFF7D6", 0, 0, 1280, 720);
+    }
+    if (dark > 0) {
+      g.globalAlpha = Math.min(1, dark);
+      cR(g, "#02061A", 0, 0, 1280, 720);
+    }
+    g.globalAlpha = 1;
+    // filmové pruhy a titulek v dolním pruhu
+    cR(g, "#02061A", 0, 0, 1280, 84);
+    cR(g, "#02061A", 0, 636, 1280, 84);
+    if (!card)
+      for (const [a, b, txt] of sc.caps || []) {
+        if (T < a || T > b) continue;
+        g.globalAlpha = Math.min(clamp01((T - a) / 0.25), clamp01((b - T) / 0.25));
+        g.fillStyle = "#fff";
+        g.font = "800 34px 'Baloo 2',Arial";
+        g.textAlign = "center";
+        g.fillText(txt, 640, 690);
+        g.textAlign = "left";
+        g.globalAlpha = 1;
+      }
+    g.setTransform(K, 0, 0, K, 0, 0);
+    csBtn(!csFree(k) && T >= 2 && T < end - 0.3);
+    return true;
+  }
+  // <<< CS
   // filmové pruhy nahoře a dole (a = 0..1)
   function storyBars(a) {
     if (a <= 0) return;
@@ -17701,6 +19010,7 @@ body.tight #wrap {
   }
   // ===== konec SVĚT =====
   function draw() {
+    if (csKey()) return; // cutscény kreslí csFrame ve storyPost
     camOn();
     drawWorldBack();
     krPeek();
@@ -18167,6 +19477,7 @@ body.tight #wrap {
     wrap.appendChild(FPSD);
   });
   function loop(ts) {
+    if (window.__frz) return void requestAnimationFrame(loop); // zkoušky: krokuje se jen ručně
     const raw = ts - last,
       dt = Math.min(0.033, raw / 1000 || 0);
     last = ts;
@@ -18180,8 +19491,7 @@ body.tight #wrap {
   }
   const ovOpen = () => ov.style.display !== "none";
   function down() {
-    if (st === "intro" || st === "pdone" || st === "home") storySkip();
-    else if (st === "ynew") ySkipF = true;
+    if (csKey()) csTap();
     if (st === "play") hold = true;
   }
   function up() {
@@ -18230,8 +19540,7 @@ body.tight #wrap {
         setPause(false);
         return;
       }
-      if (st === "intro" || st === "pdone" || st === "home") storySkip();
-      else if (st === "ynew") ySkipF = true;
+      if (csKey()) csTap();
       else if (st === "play") hold = true;
       else if (
         screen !== "shop" &&
@@ -18349,8 +19658,25 @@ body.tight #wrap {
         if (k === "yr") yr = v;
         if (k === "tut") tut = v;
         if (k === "yPick") yPick = v;
+        if (k === "tScn") tScn = v;
         if (k === "DF") for (const q in v) DF[q] = v[q];
       },
+      tilt: (v) => (v == null ? isTilt() : setTilt(v)),
+      // ukázka scén jako z učitelské lišty: "i" úvod, "e" konec kapitoly p (0–2), "h" domov s novým rokem, "y" domov v Dalším roce
+      scene: (k, p) => {
+        if (k === "y") {
+          yr = Math.max(2, yr);
+          yPick = true;
+          start();
+          tut = 3;
+          goHome();
+        } else startAt(k === "h" ? 3 : k === "i" ? 0 : p, k === "i" ? 0 : 115);
+        tScn = k !== "y";
+        tJump = true;
+        if (k === "i") storyStart();
+        if (k === "h") tYS = true;
+      },
+      scT: () => ({ st, homeT, it: FX.it, ynT, HF, yMode, t }),
       step,
       draw,
       post: () => storyPost(),

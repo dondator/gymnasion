@@ -30,3 +30,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
 - `node bgshot.js složka` – obrázky pozadí všech 12 úseků v letu, běžně i s „méně efektů“ (`bg-<úsek>[-low].png`).
   Volby: `'{"secs":[3,4],"t":14,"vps":[[1280,720],[844,390]],"low":[0,1]}'`.
+## Postavy a cutscény (vzhled Arkáda)
+
+- `node postavy.js složka [přípona]` – velké náhledy všech postav, barevných variant, pohonů a Santy (háček `__gyArt`, adresa `?art=1`).
+- `node sceny.js složka [přípona] ['{"low":1,"vp":"tl","only":"k1"}']` – snímky klíčových okamžiků cutscén (úvod, konce kapitol 1–3,
+  finále doma, nový rok, domov v Dalším roce). Scény spouští `__t.scene(k, p)`, čas vrací `__t.scT()`.
+  `window.__frz = true` zastaví běžnou smyčku hry, takže se krokuje jen ručně přes `__t.step`.
+- Naklánění postavy: `__t.tilt(true/false)`, v adrese `?tilt=0` nebo `?tilt=1` (pamatuje se v `xm-santa-tilt`).
+- Přeskakování cutscén: viděné scény jsou v `xm-santa-csseen` (klíče i, e0, e1, e2, h, y, n).
