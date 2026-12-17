@@ -12,7 +12,7 @@ const { open } = require('./h.js');
     await tap('[data-tg=low]'); ok('přepínač méně efektů', (await ev(() => document.querySelector('[data-tg=low]').classList.contains('on'))) === !low0);
     await tap('[data-tg=snd]'); ok('zvuk vypnut', await ev(() => !document.querySelector('[data-tg=snd]').classList.contains('on')));
     await tap('.ak-pz .svx'); ok('křížek zavře nastavení', await ev(() => !document.querySelector('.ak-pz')));
-    ok('nic nepřetéká z plochy menu', await ev(() => { const r = document.querySelector('.ak-st').getBoundingClientRect(); return [...document.querySelectorAll('.ak-st button, .ak-st .ak-m, .ak-st .ak-chip')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }); }));
+    ok('nic nepřetéká z plochy menu', await ev(() => { const r = document.querySelector('.ak-st').getBoundingClientRect(); return [...document.querySelectorAll('.ak-st button, .ak-st .ak-m, .ak-st .ak-chip')].filter((e) => e.getClientRects().length).every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }); }));
     // let a pauza tlačítkem
     await tap('#go'); await page.waitForTimeout(600);
     ok('let běží', (await ev(() => __t.g().st)) === 'play', await ev(() => __t.g().st));

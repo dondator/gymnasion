@@ -7,7 +7,7 @@ async function open(vp, opts = {}) {
   await ctx.route(/^https?:/, (r) => r.abort());
   await ctx.addInitScript((o) => {
     sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: 'Host', cls: 'Web', teach: false, web: o.web !== false, test: true, t: new Date().toISOString() }));
-    localStorage.setItem('xm:T-host:tv', '2'); if (o.ls) for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
+    localStorage.setItem('xm:T-host:tv', '2'); if (!o.first) localStorage.setItem('xm:T-host:fl', '1'); if (o.ls) for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
     const res = { data: null, error: null };
     const mk = () => new Proxy(function () {}, {
       get: (t, k) => (k === 'then' ? (f) => Promise.resolve(res).then(f) : k === 'catch' || k === 'finally' ? () => Promise.resolve(res) : mk()),
