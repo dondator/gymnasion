@@ -104,3 +104,23 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Lehká mise je vždy souhrnná přes lety: „Seber celkem N dárků“ (`K7D.easy` × průměr, nejmíň `easyMin`) nebo „Leť celkem N s“
   (druh `tt`, `easyTk` × průměrná délka letu, nejmíň `easyT`). `bot.js` u `"k7":1` vypisuje i `gP10`, `gP25` (percentily dárků za let)
   a `short10` (podíl letů kratších než 10 s).
+
+## K9: společná kostra menu a obrazovky po letu
+
+- Menu i obrazovka po letu mají stejné prvky na stejných místech: vlevo nahoře profil (avatar s hvězdou úrovně, jméno, ohýnek
+  série, pruh hvězd; klepnutí = karta hráče), dál pohár (žebříček), denní dárek, medaile, vpravo kolo. Pytel vpravo nahoře
+  není: počet dárků nese tlačítko **Obchod** dole (`#shopO`, číslo `#sackN`) – jediný vstup do obchodu. Dole malé čtverce
+  Mapa (`#mapB`) a po letu Domů (`#akHome`), velké Hrát / Znovu vždy uprostřed; po dokončené kapitole „Další kapitola“
+  uprostřed a Znovu jako čtverec vpravo (`#goR`). Sloty GADGET / NÁSKOK / ŠTÍT jsou i po letu (nákup na příští let).
+- Číslo na Obchodu mění jen objekt `SK` ve hře (`SK.set`, `SK.add`; nikdy neukáže víc, než je na kontě), takže letící dárky,
+  nákup ve slotu a denní dárek se nepřepisují.
+- Po letu: splněná mise se odškrtne (`k9pre` → `k9ck`), z odměny vyletí hvězdy (`.ak-fly.k9st`) do pruhu `.k7pb` v profilu
+  (`k9StarFx`), plný pruh = nová úroveň (`k7Burst`). Bez splněné mise nic neletí; druhý pruh úrovně uprostřed a řádek „Mise 0“
+  už nejsou. Posun v žebříčku ukáže pohár (zelená šipka, pořadí odpočítá).
+- Klepací plocha každého tlačítka je aspoň 44 px na telefonu (neviditelné `::after`); `test7.js` ji měří přes `elementFromPoint`.
+- `test7.js` má 158 kontrol (nově: první let bez Obchodu/Mapy/slotů, hvězdy letí, let bez mise, Domů/sloty/profil/denní dárek/
+  medaile dotykem i během oslavy, pořadí dolní řady, 44 px). Pozor: `start()` nemění `screen`, proto testy čekají na **novou**
+  `.ak-end` (`window.__oe`), ne jen na `screen === 'end'`.
+- `node k9shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"menu,end0,endm,endup,first,gad"}']` – obrázky menu, po letu bez
+  mise, se splněnou misí (i uprostřed animace), s novou úrovní (i při oslavě), před prvním letem a sloty po letu.
+  `__t.set('passDone', true)` + `__t.end(true)` ukáže obrazovku po dokončené kapitole.
