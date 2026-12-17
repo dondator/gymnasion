@@ -104,3 +104,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Lehká mise je vždy souhrnná přes lety: „Seber celkem N dárků“ (`K7D.easy` × průměr, nejmíň `easyMin`) nebo „Leť celkem N s“
   (druh `tt`, `easyTk` × průměrná délka letu, nejmíň `easyT`). `bot.js` u `"k7":1` vypisuje i `gP10`, `gP25` (percentily dárků za let)
   a `short10` (podíl letů kratších než 10 s).
+
+## K10: malé efekty za letu a bonusy ve scénách
+
+- `node fxshot.js složka [přípona]` – filmové pásy těsného průletu a celé řady dárků (výřez kolem Santy v 0–0,5 s + celý snímek)
+  v 1280×720 a 844×390, běžně i s „méně efektů“: `fx-near-*.png`, `fx-row-*.png`. Porovnání se starší verzí: `HRA=cesta node fxshot.js …`.
+- Těsný průlet = 4 jiskry v mezeře u překážky + popisek „+1“ s dárkem nad hlavou Santy; celá řada = 6 jisker v barvách dárků + „+2“.
+  Popisek zmizí do 0,6 s (`K10` v bloku „K10“ ve hře). Při „méně efektů“ jen popisek.
+- Ve scénách se bublina štítu, kroužek magnetu a efekty gadgetů nekreslí (`k10Hide`). Konec kapitoly a finále ukončí časované
+  bonusy (`k10CsIn(true)`: sebraný štít na 20 s, magnet, dvojnásobné dárky, saně); let jimi končí. Úvod (`k10CsIn(false)`)
+  nic nemaže: let po něm pokračuje s trvalým štítem a gadgetem.
+- `test5.js` má 41 kontrol (5b, 5c, 7a–7d hlídají nové efekty), `testcs.js` 41 (část 8: štít a bonusy ve scénách, obrázky `k10-*.png` do `$OUT`).
+- Háček `__t.k10()`: popisky, jiskry, štít, časy bonusů, `hide` (ve scéně).

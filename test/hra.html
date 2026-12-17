@@ -8007,31 +8007,9 @@ body.tight #wrap {
     }
   }
   // události (volá herní logika)
-  function spkNear(x, yy) {
-    spk(x, yy, 4, { sp: 70, ml: 0.4, s: 6.5, dx: 6, dy: 6 });
-  }
   function spkGift(x, yy) {
     spk(x, yy, 1, { sp: 0, ml: 0.22, s: 9, c: "#fff" });
     spk(x, yy, 2, { sp: 60, ml: 0.28, s: 4 });
-  }
-  function spkRow(x, yy) {
-    // krátký zlatý oblouk z hvězdiček nad posledním dárkem
-    for (let i = 0; i < 5 && SPK.length < SPK_MAX; i++) {
-      const a = -Math.PI / 2 + (i - 2) * 0.42;
-      SPK.push({
-        x: x + Math.cos(a) * 22,
-        y: yy + Math.sin(a) * 22,
-        vx: Math.cos(a) * 50,
-        vy: Math.sin(a) * 50 - 30,
-        l: -i * 0.04,
-        ml: 0.45,
-        s: 7.5,
-        c: i % 2 ? "#fff" : "#FFD21F",
-        k: "s",
-        r: 0,
-        w: 0,
-      });
-    }
   }
   function spkDel(x, yy) {
     spk(x, yy, 5, { a: -Math.PI / 2, sp: 110, ml: 0.42, s: 6.5, dx: 8 });
@@ -8099,6 +8077,7 @@ body.tight #wrap {
   let k5 = { chS: 0, nrS: 0, shT: 0, inc: 0, incT: 0, bump: 0, fl: [], py: 300 };
   function k5Reset() {
     k5 = { chS: 0, nrS: 0, shT: 0, inc: 0, incT: 0, bump: 0, fl: [], py: 300 };
+    k10P = [];
   }
   const k5ChM = () => Math.max(1, Math.min(K5.CHMAX, k5.chS));
   // --- štít: sebraný je na čas, štít ze startu a z pomocné ruky vydrží do nárazu
@@ -8119,7 +8098,7 @@ body.tight #wrap {
       if (k5.shT <= 0) {
         k5.shT = 0;
         shield = Math.max(0, (+shield || 0) - 1);
-        ring(PX, y, "#7dd3fc", 56);
+        ring(PX, y, "#7dd3fc", 28);
       }
     }
     k5.incT = Math.max(0, k5.incT - dt);
@@ -8171,22 +8150,17 @@ body.tight #wrap {
         ux = (qx - PX) / L,
         uy = (qy - y) / L,
         m = Math.max(20, (26 + L - (thr(o) - 18)) / 2);
-      // záblesk leží v mezeře mezi tělem postavy a povrchem překážky, napříč směru k překážce
-      k5.fl.push({ x: PX + ux * m, y: y + uy * m, nx: -uy, ny: ux, l: 0 });
-      spkNear(qx, qy);
+      // K10: místo bílé čárky přes mezeru jen pár jisker v mezeře a malý popisek „+1“ s dárkem
+      k10Near(PX + ux * m, y + uy * m, GBV.near * (gadHas("glove") ? GADK.glove : 1));
     } else if (o.x < PX - 90) {
       // překážka je pryč a těsně to nebylo: série těsných průletů končí
       o.done = true;
       k5.nrS = 0;
     }
   }
-  // --- poslední dárek řady: výraznější výbuch
+  // --- poslední dárek řady: drobné roztrysknutí v barvách dárků a popisek „+2“ (K10; dřív dva velké kroužky a konfety)
   function k5RowBoom(x, yy) {
-    spk(x, yy, 10, { sp: 210, ml: 0.55, s: 7.5 });
-    ring(x, yy, "#fde68a", 62);
-    ring(x, yy, "#ffffff", 34);
-    for (let i = 0; i < 8; i++)
-      parts.push({ x, y: yy, vx: R(-200, 200), vy: R(-260, 40), l: R(0.35, 0.6), s: 6, sh: "p", g: 600, c: ["#ef4444", "#22c55e", "#3b82f6", "#fbbf24"][i % 4] });
+    k10Row(x, yy, GBV.row);
   }
   // --- body: přírůstek a poskočení skóre (volá add)
   function k5Add(n, key) {
@@ -8199,28 +8173,76 @@ body.tight #wrap {
     k5.incT = 0.9;
     k5.bump = 1;
   }
-  // --- kreslení ve světě: záblesk těsného průletu (bílá čárka mezi postavou a překážkou)
+  // --- kreslení ve světě: popisky „+1“ / „+2“ (K10; bílá čárka těsného průletu je pryč)
   function k5Draw() {
-    if (!k5.fl.length) return;
-    g.lineCap = "round";
-    for (const f of k5.fl) {
-      const u = f.l / 0.16,
-        h = 14 + 16 * u,
-        w = 7 * (1 - u) + 1.5,
-        ln = (c, lw, d) => {
-          g.strokeStyle = c;
-          g.lineWidth = lw;
-          g.beginPath();
-          g.moveTo(f.x - f.nx * h + d, f.y - f.ny * h + d);
-          g.lineTo(f.x + f.nx * h + d, f.y + f.ny * h + d);
-          g.stroke();
-        };
-      ln(AK.sh, w + 3, 3);
-      ln(AK.y, w + 3, 0);
-      ln(AK.w, w, 0);
-    }
-    g.lineCap = "butt";
+    k10Draw();
   }
+  // ---------- K10: drobné efekty za letu a bonusy ve scénách
+  // Těsný průlet: 4 malé jiskry v mezeře u překážky (0,35 s) + popisek „+1“ s dárkem. Celá řada: 6 jisker v barvách
+  // dárků + „+2“. Popisek je předkreslený (akSpr), drží se nad hlavou Santy (ne před ním, aby nezakryl překážky),
+  // vystoupá o K10.RISE px a do K10.PL s zmizí. Při „méně efektů“ jen popisek. Pravidla a počty dárků se nemění.
+  const K10 = { PL: 0.6, RISE: 24, SPL: 0.35, DY: 54, W: 62, H: 32 };
+  const K10GC = ["#F0303A", "#3D8BFF", "#1FBF74", "#FFD21F", "#F0303A", "#3D8BFF"];
+  let k10P = [];
+  function k10Pop(n) {
+    n = Math.round(n);
+    if (n <= 0) return;
+    // dva popisky hned po sobě se nepřekrývají: nový začne o kus níž, starší rychle doběhne
+    for (const q of k10P) q.l = Math.max(q.l, K10.PL * 0.55);
+    if (k10P.length > 3) k10P.shift();
+    k10P.push({ n, x: PX + 4, y: y - K10.DY, l: 0 });
+  }
+  function k10Near(x, yy, n) {
+    if (!lowFx) spk(x, yy, 4, { sp: 70, ml: K10.SPL, s: 5.5, dx: 4, dy: 4 });
+    k10Pop(n);
+  }
+  function k10Row(x, yy, n) {
+    // vějíř nahoru a dozadu: nic neletí dopředu přes překážky
+    if (!lowFx) for (let i = 0; i < 6; i++) spk(x, yy - 6, 1, { a: -Math.PI * (0.18 + (0.7 * i) / 5), sp: 150, ml: K10.SPL, s: 6, c: K10GC[i] });
+    k10Pop(n);
+  }
+  function k10Step(dt) {
+    if (!k10P.length) return;
+    for (const q of k10P) q.l += dt;
+    k10P = k10P.filter((q) => q.l < K10.PL);
+  }
+  function k10Draw() {
+    if (!k10P.length || csOn()) return;
+    for (const q of k10P) {
+      const u = q.l / K10.PL,
+        a = u < 0.3 ? 1 : Math.max(0, 1 - (u - 0.3) / 0.7);
+      g.globalAlpha = a * a;
+      akSpr("k10p" + q.n, q.x, q.y - K10.RISE * (1 - (1 - u) * (1 - u)), K10.W, K10.H, 28, 17, () => {
+        g.save();
+        g.translate(-14, 1);
+        akGiftPic(AKGP[0][0], 7.5, -0.1);
+        g.restore();
+        g.font = AKF.b;
+        g.textAlign = "left";
+        g.fillStyle = AK.y;
+        g.fillText(TXT5.plus + q.n, -4, 8);
+      }, 2);
+    }
+    g.globalAlpha = 1;
+  }
+  // začátek scény: end = let scénou končí (konec kapitoly, finále) → časované bonusy (magnet, dvojnásobné dárky,
+  // saně, sebraný štít na 20 s) skončí; trvalý štít a gadget zůstanou v proměnných, ale ve scéně se nekreslí.
+  // Úvod (end = false) je na začátku letu: nic sebraného ještě není, časy stojí a po scéně let pokračuje se vším.
+  function k10CsIn(end) {
+    if (end) {
+      magT = x2T = sledT = 0;
+      if (k5.shT > 0) {
+        k5.shT = 0;
+        shield = Math.max(0, (+shield || 0) - 1);
+      }
+      invT = 0;
+    }
+    k10P = [];
+    SPK.length = 0;
+    FX.rings = [];
+  }
+  // ve scéně se bonusy kolem Santy nekreslí (bublina štítu, kroužek magnetu, efekty gadgetů)
+  const k10Hide = () => csOn();
   // --- kroužek štítu kolem postavy (souřadnice postavy); u trvalého štítu se nekreslí nic navíc
   function k5ShArc() {
     if (k5.shT <= 0) return;
@@ -8429,6 +8451,7 @@ body.tight #wrap {
   }
   function goHome() {
     msCheck();
+    k10CsIn(true);
     st = "home";
     homeT = 0;
     HF = true;
@@ -8499,6 +8522,7 @@ body.tight #wrap {
       p.l -= dt;
     }
     pops = pops.filter((p) => p.l > 0);
+    k10Step(dt);
     for (const q of toasts) q.l -= dt;
     toasts = toasts.filter((q) => q.l > 0);
     if (storyStep(dt)) return;
@@ -8814,7 +8838,6 @@ body.tight #wrap {
             add(Math.round(r.n * gV()), "row");
             gAdd(GBV.row, "row");
             N.row++;
-            spkRow(p.x, p.y - 14);
             k5RowBoom(p.x, p.y);
           }
         }
@@ -12041,7 +12064,7 @@ body.tight #wrap {
     GG.goldG += 50;
     add(250, "gift");
     k5Add(50, "gold");
-    ring(q.x, q.y, "#fbbf24", 60);
+    ring(q.x, q.y, "#fbbf24", 30);
     spk(q.x, q.y, 9, { sp: 140, ml: 0.5, s: 7 });
     GG.fx.push({ k: "gold", x: q.x, y: q.y, u: 0 });
   }
@@ -12067,6 +12090,7 @@ body.tight #wrap {
       if (GG.sack) k4SackDraw(GG.sack);
       return;
     }
+    if (k10Hide()) return;
     for (const f of GG.fx) {
       if (f.k === "boom") {
         k4BoomDraw(f);
@@ -15694,7 +15718,7 @@ body.tight #wrap {
       g.lineTo(20, 27);
       g.stroke();
     }
-    if (shield) {
+    if (shield && !k10Hide()) {
       g.strokeStyle = "rgba(125,211,252,.9)";
       g.lineWidth = 3;
       g.fillStyle = "rgba(125,211,252,.16)";
@@ -15704,7 +15728,7 @@ body.tight #wrap {
       g.stroke();
       k5ShArc();
     }
-    if (magT > 0) {
+    if (magT > 0 && !k10Hide()) {
       g.strokeStyle = "rgba(239,68,68," + (0.25 + 0.2 * Math.sin(flame * 8)) + ")";
       g.lineWidth = 2;
       g.beginPath();
@@ -15839,7 +15863,7 @@ body.tight #wrap {
     } else if (k === "pu") {
       FX.fl = Math.max(FX.fl, 0.08);
       FX.flc = c === "mag" ? "254,202,202" : c === "x2" ? "253,230,138" : c === "sled" ? "254,243,199" : "224,242,254";
-      ring(x, yy, c === "mag" ? "#f87171" : c === "x2" ? "#fbbf24" : c === "sled" ? "#fde68a" : "#7dd3fc", 60);
+      ring(x, yy, c === "mag" ? "#f87171" : c === "x2" ? "#fbbf24" : c === "sled" ? "#fde68a" : "#7dd3fc", 30);
     } else if (k === "gift") {
       FX.streak++;
       FX.bump = 1;
@@ -17782,6 +17806,7 @@ body.tight #wrap {
     return true;
   }
   function storyStart() {
+    k10CsIn(false);
     st = "intro";
     FX.it = 0;
     hold = false;
@@ -17861,6 +17886,7 @@ body.tight #wrap {
   // Plná verze jen při prvním dokončení kapitoly v roce 1 (csShort): les 6,5 s, město 6,9 s, mraky 6,7 s.
   // Jinak krátká verze 2,1 s: pruhy, Krampus mizí v dálce u kulisy další kapitoly, Santa vyrazí za ním.
   function pdStart() {
+    k10CsIn(true);
     PD.v0 = baseV(t);
     PD.y0 = y;
     PD.skip = false;
@@ -21758,6 +21784,8 @@ body.tight #wrap {
         pus.push({ x: PX + 5, y, k });
       },
       k5: () => ({ k5, K5, TXT5, N, S, pts, shPerm: shPerm(), rows, FX }),
+      // K10: drobné efekty a bonusy ve scénách
+      k10: () => ({ hide: k10Hide(), cs: csOn(), shield, perm: shPerm(), shT: k5.shT, magT, x2T, sledT, invT, pops: k10P.map((q) => ({ n: q.n, l: q.l, x: q.x, y: q.y })), K10, spk: SPK.length, rings: FX.rings.length, spkL: SPK.map((p) => ({ x: p.x, y: p.y, s: p.s, ml: p.ml, c: p.c })), lowFx, gad: gadSel.slice(), GB: Object.assign({}, GB) }),
       k5set: (o) => {
         if (o.y != null) y = o.y;
         if (o.vy != null) vy = o.vy;

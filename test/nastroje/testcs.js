@@ -1,4 +1,4 @@
-// Kontroly cutscén: pravidla opakování, zkrácené verze, přeskakování a evidence xm-santa-csseen (rok:scéna).
+// Kontroly cutscén (+ K10: bonusy a štít ve scénách, část 8): pravidla opakování, zkrácené verze, přeskakování a evidence xm-santa-csseen (rok:scéna).
 //   node testcs.js
 // Hra se krokuje ručně (window.__frz), nezranitelnost přes window.__god. Scény se spouštějí jako ve hře (tScn = false),
 // takže se zapisují do evidence stejně jako u hráče.
@@ -131,7 +131,43 @@ const INIT = () => {
   chk('7a úvod jde po 2 s přeskočit tlačítkem; hra začne ve výšce letu', r.a === 'intro' && r.b === 'play' && r.y > 150 && r.y < 350 && r.intro === 1, r);
   const e3 = errs.slice();
   await browser.close();
-  const E = e1.concat(e2, e3);
+  // ---------- 8) K10: bonusy ve scénách. Bublina štítu (kruh r = 44 kolem Santy) a kroužek magnetu se ve scéně nekreslí;
+  // úvod: let pokračuje, trvalý štít a gadget (Čepice = magnet ze startu) zůstanou a po scéně se zase kreslí;
+  // konec kapitoly a finále: časované bonusy (sebraný štít na 20 s, magnet, dvojnásobné dárky) skončí, let scénou končí.
+  ({ browser, page, errs } = await open(VP, { ls: { 'xm:T-host:tut': 3 }, wait: 600 }));
+  await page.evaluate(INIT);
+  const OUTD = process.env.OUT;
+  r = await page.evaluate(() => {
+    const T = window.__t, P = CanvasRenderingContext2D.prototype, a0 = P.arc, shots = {};
+    // počítá nakreslené kruhy bubliny štítu (r = 44) a magnetu (r 60–100) při jednom snímku
+    const look = (n) => { let sh = 0, mg = 0; P.arc = function (x, y, rr) { if (rr === 44) sh++; if (rr >= 60 && rr <= 100 && x === 0 && y === 0) mg++; return a0.apply(this, arguments); }; T.draw(); T.post(); P.arc = a0; if (n) shots[n] = document.getElementById('c').toDataURL('image/png'); return { sh, mg }; };
+    const o = {};
+    // úvod s trvalým štítem ze startu a Čepicí
+    T.set('gad', 'cap'); T.set('one', { sh: 1 }); T.set('tut', 3); T.start();
+    o.i0 = T.scT().st; cs.run(2.5); o.iIn = Object.assign(look('uvod'), T.k10());
+    cs.run(8, (s) => s.st !== 'intro'); cs.run(0.3); o.iOut = Object.assign(look('po-uvodu'), T.k10(), { st: T.scT().st });
+    // konec kapitoly: trvalý + sebraný štít, magnet, dvojnásobné dárky
+    T.set('gad', null); T.set('one', { sh: 1 }); T.scene('e', 0); T.set('tScn', false); T.set('tut', 3);
+    T.give('shield'); cs.run(0.2); T.k5set({ magT: 6 }); o.e0 = Object.assign(look('pred-koncem'), T.k10());
+    cs.wait('pdone'); cs.run(1.5); o.eIn = Object.assign(look('konec-kapitoly'), T.k10());
+    const e = cs.run(8, (s) => s.st !== 'pdone'); o.eEnd = { st: e.st };
+    // finále se sebraným štítem
+    T.set('one', { sh: 1 }); T.scene('h', 3); T.set('tScn', false); T.set('tut', 3); T.give('shield'); cs.run(0.2);
+    o.h0 = T.k10(); cs.wait('home'); cs.run(2); o.hIn = Object.assign(look('finale'), T.k10());
+    T.set('one', {});
+    return { o, shots };
+  });
+  const o = r.o;
+  chk('8a úvod: trvalý štít a magnet z Čepice existují, ale ve scéně se nekreslí', o.i0 === 'intro' && o.iIn.cs && o.iIn.shield === 1 && o.iIn.magT > 0 && o.iIn.sh === 0 && o.iIn.mg === 0, o.iIn);
+  chk('8b po úvodu let pokračuje: trvalý štít i magnet z gadgetu zůstanou a zase se kreslí', o.iOut.st === 'play' && o.iOut.perm === 1 && o.iOut.magT > 0 && o.iOut.sh >= 1 && o.iOut.mg >= 1 && o.iOut.gad[0] === 'cap', o.iOut);
+  chk('8c před koncem kapitoly: trvalý + sebraný štít a magnet se kreslí', o.e0.shield === 2 && o.e0.shT > 0 && o.e0.sh >= 1 && o.e0.mg >= 1, o.e0);
+  chk('8d konec kapitoly: sebraný štít a magnet skončí, nic se nekreslí, žádné popisky', o.eIn.cs && o.eIn.shT === 0 && o.eIn.shield === 1 && o.eIn.magT === 0 && o.eIn.x2T === 0 && o.eIn.sledT === 0 && o.eIn.sh === 0 && o.eIn.mg === 0 && o.eIn.pops.length === 0, o.eIn);
+  chk('8e let scénou konce kapitoly končí (obrazovka po letu)', o.eEnd.st === 'dead', o.eEnd);
+  chk('8f finále: sebraný štít skončí a bublina se nekreslí', o.h0.shT > 0 && o.hIn.cs && o.hIn.shT === 0 && o.hIn.sh === 0 && o.hIn.mg === 0, { h0: o.h0.shT, hIn: o.hIn });
+  if (OUTD) for (const n in r.shots) require('fs').writeFileSync(require('path').join(OUTD, 'k10-' + n + '.png'), Buffer.from(r.shots[n].split(',')[1], 'base64'));
+  const e4 = errs.slice();
+  await browser.close();
+  const E = e1.concat(e2, e3, e4);
   console.log(`\n${ok} OK, ${bad} FAIL; chyby na stránce: ${JSON.stringify(E)}`);
   process.exit(bad || E.length ? 1 : 0);
 })();
