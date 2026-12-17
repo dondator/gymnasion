@@ -17881,6 +17881,21 @@ body.tight #wrap {
         if (k === "DF") for (const q in v) DF[q] = v[q];
       },
       tilt: (v) => (v == null ? isTilt() : setTilt(v)),
+      // ukázka scén jako z učitelské lišty: "i" úvod, "e" konec kapitoly p (0–2), "h" domov s novým rokem, "y" domov v Dalším roce
+      scene: (k, p) => {
+        if (k === "y") {
+          yr = Math.max(2, yr);
+          yPick = true;
+          start();
+          t = 115;
+          tut = 3;
+        } else startAt(k === "h" ? 3 : k === "i" ? 0 : p, k === "i" ? 0 : 115);
+        tScn = k !== "y";
+        tJump = true;
+        if (k === "i") storyStart();
+        if (k === "h") tYS = true;
+      },
+      scT: () => ({ st, homeT, it: FX.it, ynT, HF, yMode, t }),
       step,
       draw,
       post: () => storyPost(),
