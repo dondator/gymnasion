@@ -1,4 +1,4 @@
-// Obrázky klíčových okamžiků cutscén: node sceny.js [složka] [přípona] ['{"low":1,"vp":"tl","only":"k1"}']
+// Filmový pás cutscén (scény běží ve světě hry, pruhy zajedou a odjedou): node sceny.js [složka] [přípona] ['{"low":1,"vp":"tl","only":"k1"}']
 // Scény spouští háček __t.scene (stejné jako tlačítka učitelské lišty) a krokuje je po 1/60 s.
 const { open } = require('./h.js');
 const OUT = process.argv[2] || require('os').tmpdir(), SUF = process.argv[3] || '';
@@ -6,13 +6,13 @@ const O = JSON.parse(process.argv[4] || '{}');
 const VP = { pc: { width: 1280, height: 720 }, tl: { width: 844, height: 390 } }[O.vp || 'pc'];
 // [jméno, scéna, kapitola, časy snímků v sekundách od začátku scény]
 const S = [
-  ['uvod', 'i', 0, [0.6, 1.5, 2.3, 3.2, 4.2]],
-  ['k1', 'e', 0, [0.8, 2.2, 3.4, 4.6, 5.8, 6.9, 8.0]],
-  ['k2', 'e', 1, [0.8, 2.2, 3.4, 4.6, 5.8, 6.9, 7.9]],
-  ['k3', 'e', 2, [0.8, 2.2, 3.3, 4.1, 5.2, 6.4, 7.6, 8.8]],
-  ['domov', 'h', 3, [1.5, 3.5, 5.5, 7.0, 8.6, 10.2, 11.8, 13.0, 15.0]],
+  ['uvod', 'i', 0, [0.3, 0.8, 1.5, 2.0, 2.5, 3.2, 4.0, 4.9]],
+  ['k1', 'e', 0, [0.2, 0.5, 1.2, 2.0, 2.8, 3.6, 4.6, 5.8]],
+  ['k2', 'e', 1, [0.2, 0.5, 1.2, 2.0, 2.8, 3.6, 4.6, 5.8]],
+  ['k3', 'e', 2, [0.2, 0.5, 1.2, 2.0, 2.8, 3.6, 4.6, 5.8]],
+  ['domov', 'h', 3, [0.5, 2.0, 4.0, 5.5, 7.5, 9.5, 11.5, 13.0, 15.3]],
   ['novyrok', 'h', 3, [16.5, 18.5, 20.5]],
-  ['domov-rok', 'y', 3, [1.0, 2.5, 4.0, 5.5, 7.5, 9.5]],
+  ['domov-rok', 'y', 3, [0.5, 1.5, 2.5, 3.5, 4.2, 5.5]],
 ];
 (async () => {
   const { browser, page, errs } = await open(VP, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 }, wait: 600 });

@@ -8350,6 +8350,7 @@ body.tight #wrap {
   }
   function step(dt) {
     if (menuBg()) menuScene();
+    csStep(dt);
     const wind = 20 + 120 * fx.fog;
     for (const f of flakes) {
       f[1] += f[3] * dt * (1 + 0.6 * fx.fog);
@@ -14704,7 +14705,6 @@ body.tight #wrap {
   }
   function santa() {
     if (hidden || menuBg()) return;
-    if (st === "intro") introSack();
     const sled = (sledT > 0 || boostTo > 0) && st === "play";
     if (invT > 0 && st === "play" && Math.floor(invT * 12) % 2 === 0) return;
     g.save();
@@ -14820,105 +14820,6 @@ body.tight #wrap {
   function homeX() {
     const u = Math.min(1, homeT / 1.8);
     return VW + 260 - (VW + 260 - 760) * (1 - Math.pow(1 - u, 3));
-  }
-  function home() {
-    const x = homeX(),
-      yb = GROUND + 6,
-      w = 250,
-      h = 150;
-    g.fillStyle = "rgba(251,191,36,.12)";
-    g.beginPath();
-    g.ellipse(x, yb - 80, 230, 150, 0, 0, 7);
-    g.fill();
-    const wl = g.createLinearGradient(0, yb - h, 0, yb);
-    wl.addColorStop(0, "#8b3a2a");
-    wl.addColorStop(1, "#5e2519");
-    g.fillStyle = wl;
-    g.fillRect(x - w / 2, yb - h, w, h);
-    g.strokeStyle = "rgba(0,0,0,.18)";
-    g.lineWidth = 2;
-    for (let yy = yb - h + 16; yy < yb; yy += 16) {
-      g.beginPath();
-      g.moveTo(x - w / 2, yy);
-      g.lineTo(x + w / 2, yy);
-      g.stroke();
-    }
-    g.fillStyle = "#4a2a22";
-    g.fillRect(x + 60, yb - h - 92, 34, 70);
-    g.fillStyle = "#eef3fa";
-    g.beginPath();
-    g.roundRect(x + 55, yb - h - 100, 44, 12, 5);
-    g.fill();
-    g.fillStyle = "rgba(226,232,240,.4)";
-    for (let k = 0; k < 4; k++) {
-      const p = (flame * 0.5 + k / 4) % 1;
-      g.beginPath();
-      g.arc(x + 77 + Math.sin(p * 6 + k) * 10, yb - h - 110 - p * 70, 9 + p * 14, 0, 7);
-      g.fill();
-    }
-    g.fillStyle = "#3a2230";
-    g.beginPath();
-    g.moveTo(x - w / 2 - 22, yb - h);
-    g.lineTo(x, yb - h - 100);
-    g.lineTo(x + w / 2 + 22, yb - h);
-    g.fill();
-    g.fillStyle = "#eef3fa";
-    g.beginPath();
-    g.moveTo(x - w / 2 - 26, yb - h + 4);
-    g.lineTo(x, yb - h - 108);
-    g.lineTo(x + w / 2 + 26, yb - h + 4);
-    g.quadraticCurveTo(x + w / 2, yb - h + 10, x + w / 2 - 6, yb - h + 1);
-    g.lineTo(x, yb - h - 90);
-    g.lineTo(x - w / 2 + 6, yb - h + 1);
-    g.quadraticCurveTo(x - w / 2, yb - h + 10, x - w / 2 - 26, yb - h + 4);
-    g.fill();
-    const lit = homeLit() ? 1 : 0.55;
-    for (const wx of [x - 92, x + 42]) {
-      g.fillStyle = "rgba(251,191,36," + 0.3 * lit + ")";
-      g.fillRect(wx - 6, yb - h + 30, 62, 56);
-      g.fillStyle = lit > 0.9 ? "#fde68a" : "#fbbf24";
-      g.fillRect(wx, yb - h + 36, 50, 44);
-      g.strokeStyle = "#5e2519";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(wx + 25, yb - h + 36);
-      g.lineTo(wx + 25, yb - h + 80);
-      g.moveTo(wx, yb - h + 58);
-      g.lineTo(wx + 50, yb - h + 58);
-      g.stroke();
-    }
-    const dw = 44,
-      dh = 78,
-      dx0 = x - 18 - dw / 2,
-      dy0 = yb - dh;
-    g.fillStyle = "#fde68a";
-    g.fillRect(dx0, dy0, dw, dh);
-    const op =
-      st === "ynew" && HF
-        ? 0
-        : HF
-          ? 1 - Math.min(1, Math.max(0, (homeT - 4.6) / 0.35))
-          : homeT < 2.7
-            ? 1
-            : Math.max(0, 1 - (homeT - 2.7) / 0.35);
-    g.fillStyle = "#14532d";
-    g.fillRect(dx0, dy0, dw * (1 - op * 0.85), dh);
-    g.fillStyle = "#fbbf24";
-    if (op < 0.2) {
-      g.beginPath();
-      g.arc(dx0 + dw - 9, dy0 + dh * 0.55, 3, 0, 7);
-      g.fill();
-    }
-    g.strokeStyle = "#166534";
-    g.lineWidth = 7;
-    g.beginPath();
-    g.arc(x - 18, dy0 - 16, 11, 0, 7);
-    g.stroke();
-    g.fillStyle = "#dc2626";
-    g.beginPath();
-    g.arc(x - 18, dy0 - 5, 4, 0, 7);
-    g.fill();
-    homeExtra(x, yb, h);
   }
   function icon(k, x, yy, r) {
     g.save();
@@ -15323,442 +15224,6 @@ body.tight #wrap {
     });
   }
   // ---------- KRAMPUS: zlobivý padouch příběhu (kreslí se ve světových souřadnicích)
-  // o = {x, y, s, flip, pose: 'fly'|'stand'|'laugh'|'happy'|'grumpy', flap, gift, a, rot, hat}
-  function krampus(o) {
-    const P = o.pose || "fly",
-      fl = o.flap || 0,
-      flyP = P === "fly" || P === "laugh";
-    g.save();
-    g.translate(o.x, o.y);
-    g.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1);
-    if (o.rot) g.rotate(o.rot);
-    if (o.a != null) g.globalAlpha = o.a;
-    const FUR = "#3b2417",
-      FUR2 = "#563620",
-      DARK = "#24150c";
-    // křídla (za tělem)
-    if (flyP) {
-      const wa = Math.sin(fl) * 0.45;
-      for (const k of [0, 1]) {
-        g.save();
-        g.translate(-4 + k * 3, -6);
-        g.rotate(-0.15 + wa + k * 0.25);
-        g.fillStyle = k ? "#3a2418" : DARK;
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(-36, -24);
-        g.lineTo(-31, -12);
-        g.lineTo(-40, -6);
-        g.lineTo(-28, -1);
-        g.lineTo(-32, 8);
-        g.lineTo(-14, 4);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = "#5c3a22";
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(-31, -12);
-        g.moveTo(0, 0);
-        g.lineTo(-28, -1);
-        g.stroke();
-        g.restore();
-      }
-    }
-    // koš s metlami na zádech
-    g.fillStyle = "#a16207";
-    g.beginPath();
-    g.roundRect(-27, -12, 15, 22, 3);
-    g.fill();
-    g.strokeStyle = "#713f12";
-    g.lineWidth = 1.4;
-    g.beginPath();
-    for (let i = 0; i < 3; i++) {
-      g.moveTo(-27, -6 + i * 6);
-      g.lineTo(-12, -6 + i * 6);
-    }
-    g.moveTo(-20, -12);
-    g.lineTo(-20, 10);
-    g.stroke();
-    g.strokeStyle = "#7c4a21";
-    g.lineWidth = 1.6;
-    g.beginPath();
-    for (let i = 0; i < 4; i++) {
-      g.moveTo(-23 + i * 3, -12);
-      g.lineTo(-27 + i * 4.5, -26 - (i % 2) * 4);
-    }
-    g.stroke();
-    // ukradený pytel dárků přes rameno
-    if (o.sack) {
-      g.save();
-      g.translate(-22, -22);
-      g.rotate(-0.35);
-      g.fillStyle = "#b91c1c";
-      g.beginPath();
-      g.moveTo(-12, -4);
-      g.quadraticCurveTo(-18, 18, 0, 19);
-      g.quadraticCurveTo(18, 18, 12, -4);
-      g.closePath();
-      g.fill();
-      g.fillStyle = "#22c55e";
-      g.fillRect(-10, -11, 8, 8);
-      g.fillStyle = "#3b82f6";
-      g.fillRect(0, -13, 8, 9);
-      g.fillStyle = "#eab308";
-      g.fillRect(-4, -15, 6, 6);
-      g.fillStyle = "#fde68a";
-      g.fillRect(-11, -5, 22, 3);
-      g.restore();
-    }
-    // nohy s kopýtky
-    g.strokeStyle = FUR;
-    g.lineWidth = 7;
-    g.lineCap = "round";
-    const lb = flyP ? 1 : 0,
-      sw = P === "stand" || P === "happy" || P === "grumpy" ? Math.sin(fl * 0.5) * 2 : 0;
-    g.beginPath();
-    g.moveTo(-6, 15);
-    g.lineTo(-8 - lb * 7 - sw, 27 - lb * 2);
-    g.moveTo(6, 15);
-    g.lineTo(7 - lb * 4 + sw, 28 - lb * 3);
-    g.stroke();
-    g.fillStyle = "#111";
-    g.beginPath();
-    g.ellipse(-9 - lb * 7 - sw, 29 - lb * 2, 4.5, 3, 0, 0, 7);
-    g.ellipse(7 - lb * 4 + sw, 30 - lb * 3, 4.5, 3, 0, 0, 7);
-    g.fill();
-    // chlupaté tělo
-    g.fillStyle = FUR;
-    g.beginPath();
-    for (let k = 0; k <= 22; k++) {
-      const an = (k / 22) * Math.PI * 2,
-        r = 17 + (k % 2 ? 2.6 : 0);
-      g.lineTo(Math.cos(an) * r, 3 + Math.sin(an) * r * 1.05);
-    }
-    g.fill();
-    g.strokeStyle = "#7a5132";
-    g.lineWidth = 1.2;
-    g.stroke();
-    g.fillStyle = FUR2;
-    g.beginPath();
-    g.ellipse(4, 8, 9, 10, 0, 0, 7);
-    g.fill();
-    // řetěz a zvoneček
-    g.strokeStyle = "#9ca3af";
-    g.lineWidth = 1.6;
-    for (let i = -3; i <= 3; i++) {
-      g.beginPath();
-      g.ellipse(i * 5, 12 + Math.abs(i) * 0.7, 2.6, 1.8, 0, 0, 7);
-      g.stroke();
-    }
-    g.fillStyle = "#fbbf24";
-    g.beginPath();
-    g.arc(9, 17, 3, 0, 7);
-    g.fill();
-    // ruce
-    g.strokeStyle = FUR;
-    g.lineWidth = 7;
-    const arms =
-      P === "scared"
-        ? [
-            [7, -4, 15, -24],
-            [-5, -4, -13, -22],
-          ]
-        : P === "laugh"
-          ? [
-              [7, -4, 17, -18 - Math.sin(fl * 2) * 3],
-              [-5, -4, -12, -19 + Math.sin(fl * 2) * 3],
-            ]
-          : P === "happy"
-            ? [
-                [7, -3, 18, -14 + Math.sin(fl * 3) * 6],
-                [-5, -3, -10, 6],
-              ]
-            : o.gift
-              ? [
-                  [7, -2, 19, 2],
-                  [-3, -2, 12, 6],
-                ]
-              : [
-                  [7, -3, 20, 3],
-                  [-5, -3, -11, 8],
-                ];
-    for (const a of arms) {
-      g.beginPath();
-      g.moveTo(a[0], a[1]);
-      g.lineTo(a[2], a[3]);
-      g.stroke();
-      const ax = a[2] - a[0],
-        ay = a[3] - a[1],
-        al = Math.hypot(ax, ay) || 1,
-        ux = ax / al,
-        uy = ay / al;
-      g.strokeStyle = "#e7d7b9";
-      g.lineWidth = 1.6;
-      g.beginPath();
-      for (let k = -1; k <= 1; k++) {
-        const bx = a[2] + ux * 2 - uy * k * 2.2,
-          by = a[3] + uy * 2 + ux * k * 2.2;
-        g.moveTo(bx, by);
-        g.lineTo(bx + ux * 4 - uy * k * 1.2, by + uy * 4 + ux * k * 1.2);
-      }
-      g.stroke();
-      g.strokeStyle = FUR;
-      g.lineWidth = 7;
-    }
-    // pytel uhlí
-    if (o.coal) {
-      g.fillStyle = "#1f1f24";
-      g.beginPath();
-      g.moveTo(12, -8);
-      g.quadraticCurveTo(36, -6, 34, 12);
-      g.quadraticCurveTo(22, 18, 10, 12);
-      g.closePath();
-      g.fill();
-      g.fillStyle = "#4b4b55";
-      for (const [cx, cy] of [
-        [18, -9],
-        [25, -10],
-        [30, -7],
-      ]) {
-        g.beginPath();
-        g.arc(cx, cy, 3, 0, 7);
-        g.fill();
-      }
-    }
-    // šála od Santy
-    if (o.scarf) {
-      g.fillStyle = "#dc2626";
-      g.beginPath();
-      g.roundRect(-10, -10, 26, 7, 3);
-      g.fill();
-      g.beginPath();
-      g.roundRect(8, -6, 7, 18, 2);
-      g.fill();
-      g.fillStyle = "#fff";
-      for (const xx of [-5, 3, 11]) g.fillRect(xx, -10, 3, 7);
-      g.fillRect(8, 3, 7, 3);
-    }
-    // ukradený velký dárek
-    if (o.gift) {
-      g.fillStyle = "#7c3aed";
-      g.beginPath();
-      g.roundRect(10, -10, 24, 22, 3);
-      g.fill();
-      g.fillStyle = "#fde047";
-      g.fillRect(20, -10, 4, 22);
-      g.fillRect(10, -1, 24, 4);
-      g.beginPath();
-      g.arc(18, -13, 4, 0, 7);
-      g.arc(26, -13, 4, 0, 7);
-      g.fill();
-    }
-    // hlava
-    const hy2 = -18 + (P === "laugh" ? Math.sin(fl * 3) * 1.5 : 0);
-    g.save();
-    g.translate(6, hy2);
-    if (P === "laugh") g.rotate(-0.15);
-    // rohy
-    g.fillStyle = "#ead9b5";
-    g.beginPath();
-    g.moveTo(-6, -8);
-    g.quadraticCurveTo(-12, -24, -24, -22);
-    g.quadraticCurveTo(-14, -19, -10, -5);
-    g.fill();
-    g.beginPath();
-    g.moveTo(2, -10);
-    g.quadraticCurveTo(2, -28, -10, -31);
-    g.quadraticCurveTo(-3, -24, 7, -8);
-    g.fill();
-    g.strokeStyle = "#b89f72";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(-10, -15);
-    g.lineTo(-7, -13);
-    g.moveTo(-15, -19);
-    g.lineTo(-13, -16);
-    g.moveTo(0, -17);
-    g.lineTo(3, -16);
-    g.moveTo(-3, -23);
-    g.lineTo(0, -21);
-    g.stroke();
-    // hlava a ucho
-    g.fillStyle = FUR;
-    g.beginPath();
-    for (let k = 0; k <= 18; k++) {
-      const an = (k / 18) * Math.PI * 2,
-        r = 11.5 + (k % 2 ? 1.8 : 0);
-      g.lineTo(Math.cos(an) * r, Math.sin(an) * r);
-    }
-    g.fill();
-    g.strokeStyle = "#7a5132";
-    g.lineWidth = 1.2;
-    g.stroke();
-    g.fillStyle = "#4a2e1d";
-    g.beginPath();
-    g.moveTo(-8, -5);
-    g.lineTo(-17, -9);
-    g.lineTo(-9, 1);
-    g.fill();
-    // obličej
-    g.fillStyle = "#b07a4c";
-    g.beginPath();
-    g.ellipse(4, 2, 8, 7.5, 0, 0, 7);
-    g.fill();
-    // oči
-    g.fillStyle = "#fde047";
-    g.beginPath();
-    g.ellipse(1.5, -1, 2.7, 3, 0, 0, 7);
-    g.ellipse(7.5, -1, 2.7, 3, 0, 0, 7);
-    g.fill();
-    g.fillStyle = "#111";
-    const lk = o.flip ? -0.6 : 0.6;
-    g.beginPath();
-    g.arc(2 + lk, -0.6, 1.3, 0, 7);
-    g.arc(8 + lk, -0.6, 1.3, 0, 7);
-    g.fill();
-    // obočí
-    g.strokeStyle = DARK;
-    g.lineWidth = 2;
-    g.beginPath();
-    if (P === "happy") {
-      g.moveTo(-1.5, -6);
-      g.quadraticCurveTo(1.5, -8, 4.5, -6);
-      g.moveTo(5, -6);
-      g.quadraticCurveTo(8, -8, 11, -6);
-    } else if (P === "grumpy") {
-      g.moveTo(-1.5, -7);
-      g.lineTo(4.5, -4.5);
-      g.moveTo(5, -4.5);
-      g.lineTo(11, -7);
-    } else {
-      g.moveTo(-1.5, -4.5);
-      g.lineTo(4.5, -6.5);
-      g.moveTo(5, -6.5);
-      g.lineTo(11, -4.5);
-    }
-    g.stroke();
-    // nos
-    g.fillStyle = "#5c2f1c";
-    g.beginPath();
-    g.ellipse(4.8, 3, 2, 1.4, 0, 0, 7);
-    g.fill();
-    // pusa
-    if (P === "happy") {
-      g.strokeStyle = "#3a120a";
-      g.lineWidth = 1.8;
-      g.beginPath();
-      g.arc(4.8, 5, 4, 0.2, Math.PI - 0.2);
-      g.stroke();
-      g.fillStyle = "rgba(244,114,182,.5)";
-      g.beginPath();
-      g.arc(-1, 5, 2.2, 0, 7);
-      g.arc(10.5, 5, 2.2, 0, 7);
-      g.fill();
-    } else if (P === "grumpy") {
-      g.strokeStyle = "#3a120a";
-      g.lineWidth = 1.8;
-      g.beginPath();
-      g.arc(4.8, 10, 3.5, Math.PI + 0.4, -0.4);
-      g.stroke();
-    } else {
-      const open = P === "laugh" ? 2.5 + Math.abs(Math.sin(fl * 3)) * 1.5 : 1.6;
-      g.fillStyle = "#2a0f0a";
-      g.beginPath();
-      g.moveTo(0, 6);
-      g.quadraticCurveTo(4.8, 6 + open * 2.4, 10, 6);
-      g.quadraticCurveTo(4.8, 7.4, 0, 6);
-      g.fill();
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.moveTo(1.6, 6.2);
-      g.lineTo(2.6, 8.6);
-      g.lineTo(3.6, 6.4);
-      g.moveTo(6, 6.4);
-      g.lineTo(7, 8.6);
-      g.lineTo(8, 6.2);
-      g.fill();
-      // jazyk
-      g.fillStyle = "#f472b6";
-      g.beginPath();
-      g.ellipse(5 + Math.sin(fl * 2) * 0.8, 9 + open, 2, 2.6 + open * 0.4, 0, 0, 7);
-      g.fill();
-    }
-    // čepička na oslavu
-    if (o.hat) {
-      g.fillStyle = "#ef4444";
-      g.beginPath();
-      g.moveTo(-6, -9);
-      g.lineTo(8, -10);
-      g.lineTo(-2, -28);
-      g.fill();
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.arc(-2, -28, 3, 0, 7);
-      g.fill();
-      g.fillRect(-7, -11, 16, 3);
-    }
-    g.restore();
-    g.restore();
-  }
-  // drápy: tři bílé šrámy (úvod)
-  function krSlash(x, yy, a) {
-    if (a <= 0) return;
-    g.save();
-    g.globalAlpha = Math.min(1, a);
-    g.strokeStyle = "#fff";
-    g.lineCap = "round";
-    for (let i = 0; i < 3; i++) {
-      g.lineWidth = 3.5 - i * 0.5;
-      g.beginPath();
-      g.moveTo(x - 18 + i * 9, yy - 20);
-      g.quadraticCurveTo(x - 6 + i * 9, yy, x - 14 + i * 9, yy + 20);
-      g.stroke();
-    }
-    g.restore();
-  }
-  // titulek úvodu: komu jsou dárky ukradené
-  function introCap() {
-    const T = FX.it;
-    if (T < 2.1) return;
-    storyCap("Krampus ukradl dárky!", Math.min(clamp01((T - 2.1) / 0.3), clamp01((4.4 - T) / 0.4)));
-  }
-  // úvod: Krampus přiletí, roztrhne pytel, zachechtá se a zmizí
-  function krIntro() {
-    const T = FX.it;
-    if (T < 0.7 || T > 3.9) return;
-    const sx = PX + dx - 30,
-      sy = y - 6;
-    let kx,
-      ky,
-      pose = "fly",
-      flip = true,
-      rot = 0;
-    if (T < 1.95) {
-      // nálet zezadu shora na pytel
-      const u = (T - 0.7) / 1.25,
-        e = u * u * (3 - 2 * u);
-      kx = VW + 80 + (sx + 30 - (VW + 80)) * e;
-      ky = -40 + (sy - 16 - -40) * e - Math.sin(u * Math.PI) * 60;
-      rot = -0.35 * (1 - e) + 0.25 * e;
-    } else if (T < 2.9) {
-      // odskočí a chechtá se
-      const u = Math.min(1, (T - 1.95) / 0.35),
-        e = 1 - (1 - u) * (1 - u);
-      kx = sx + 30 + e * 170;
-      ky = sy - 16 - e * 110 + Math.sin(T * 9) * 3;
-      pose = "laugh";
-    } else {
-      // odletí pryč do tmy
-      const u = (T - 2.9) / 1.0;
-      kx = sx + 200 + u * u * 700;
-      ky = sy - 126 - u * 220;
-      flip = false;
-      rot = -0.25;
-    }
-    krampus({ x: kx, y: ky, s: 1.35, flip, pose, flap: flame * 14, rot, sack: T > 1.95 });
-    krSlash(sx, sy, T > 1.9 && T < 2.4 ? 1 - (T - 1.9) / 0.5 : 0);
-  }
   // během letu se Krampus jednou za pasáž mihne daleko na obzoru
   function krPeek() {
     if (st !== "play" || tut < 3 || paused) return;
@@ -15824,12 +15289,6 @@ body.tight #wrap {
   // ---------- FINÁLE DOMA (plná verze, mimo Další rok) ----------
   // 1 příchod 0–4.3 · 2 konfrontace 4.3–7.2 · 3 dárek 7.2–11 · 4 komín a Vánoce 11–15.6
   const HT = { land: 4.3, give: 7.4, open: 9.2, up: 11, chim: 12.2, lit: 12.5, end: 15.6 };
-  const HCAP = [
-    [1.0, 3.9, "Krampus u Santova domu!"],
-    [4.9, 7.0, "Konec zlobení, Krampusi!"],
-    [7.6, 10.9, "I zlobivci dostanou dárek."],
-    [12.6, 15.4, "Veselé Vánoce!"],
-  ];
   const clamp01 = (u) => (u < 0 ? 0 : u > 1 ? 1 : u);
   // přiblížení kamery: [zoom, střed x ve světě]; země zůstává na místě
   function homeZoom() {
@@ -15924,86 +15383,6 @@ body.tight #wrap {
   function deerMove(i) {
     return (i ? 75 : 83) * ease((homeT - 5.0 - i * 0.25) / 1.3);
   }
-  // skřítek: stojí na zemi (yb), s = velikost, w = mávání 0/1, run = běh
-  function elfPic(x, yb, s, flip, w, run) {
-    g.save();
-    g.translate(x, yb);
-    g.scale(flip ? -s : s, s);
-    const st2 = run ? Math.sin(flame * 20) * 5 : 0,
-      hop = w ? Math.abs(Math.sin(flame * 7 + x)) * 4 : 0;
-    g.translate(0, -hop);
-    g.strokeStyle = "#166534";
-    g.lineWidth = 4;
-    g.lineCap = "round";
-    g.beginPath();
-    g.moveTo(-3, -10);
-    g.lineTo(-4 - st2, -1);
-    g.moveTo(3, -10);
-    g.lineTo(4 + st2, -1);
-    g.stroke();
-    g.fillStyle = "#7f1d1d";
-    g.beginPath();
-    g.ellipse(-4 - st2, 0, 3.5, 2, 0, 0, 7);
-    g.ellipse(5 + st2, 0, 3.5, 2, 0, 0, 7);
-    g.fill();
-    // tělo
-    g.fillStyle = "#16a34a";
-    g.beginPath();
-    g.moveTo(-9, -9);
-    g.lineTo(9, -9);
-    g.lineTo(6, -26);
-    g.lineTo(-6, -26);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#fbbf24";
-    g.fillRect(-8, -14, 16, 3);
-    // ruce
-    g.strokeStyle = "#16a34a";
-    g.lineWidth = 3.5;
-    g.beginPath();
-    g.moveTo(5, -23);
-    if (w) g.lineTo(12, -36 + Math.sin(flame * 12 + x) * 4);
-    else g.lineTo(11, -15 + st2 * 0.6);
-    g.moveTo(-5, -23);
-    g.lineTo(-10, -15 - st2 * 0.6);
-    g.stroke();
-    // hlava a uši
-    g.fillStyle = "#fcd9b6";
-    g.beginPath();
-    g.arc(0, -32, 7, 0, 7);
-    g.fill();
-    g.beginPath();
-    g.moveTo(-6, -33);
-    g.lineTo(-12, -37);
-    g.lineTo(-6, -29);
-    g.moveTo(6, -33);
-    g.lineTo(12, -37);
-    g.lineTo(6, -29);
-    g.fill();
-    g.fillStyle = "#111";
-    g.fillRect(1, -34, 2, 2);
-    g.fillRect(-3, -34, 2, 2);
-    g.strokeStyle = "#7c2d12";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.arc(0, -30, 2.5, 0.2, Math.PI - 0.2);
-    g.stroke();
-    // čepice se zvonečkem
-    g.fillStyle = "#dc2626";
-    g.beginPath();
-    g.moveTo(-8, -36);
-    g.lineTo(8, -36);
-    g.quadraticCurveTo(4, -48, 13, -52);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#fff";
-    g.fillRect(-8, -38, 16, 3);
-    g.fillStyle = "#fde047";
-    g.beginPath();
-    g.arc(13, -52, 2.5, 0, 7);
-    g.fill();
-    g.restore();
-  }
   // tři skřítci vyběhnou z domu (dveře x-18) a obklíčí Krampuse
   const ELF = [
     [4.9, -270, 1],
@@ -16021,25 +15400,6 @@ body.tight #wrap {
         cheer = (T > HT.open + 0.1 && T < HT.open + 1.4) || T > HT.lit;
       elfPic(ex, yb, sc * 1.15, run ? goLeft : tx < 0 ? false : true, !run && cheer ? 1 : 0, run ? 1 : 0);
     }
-  }
-  function bubble(x, yy, ch, a) {
-    if (a <= 0) return;
-    g.save();
-    g.globalAlpha = Math.min(1, a);
-    g.fillStyle = "#fff";
-    g.beginPath();
-    g.arc(x, yy, 14, 0, 7);
-    g.fill();
-    g.beginPath();
-    g.moveTo(x - 5, yy + 10);
-    g.lineTo(x - 9, yy + 20);
-    g.lineTo(x + 2, yy + 12);
-    g.fill();
-    g.fillStyle = ch === "!" ? "#dc2626" : "#1e293b";
-    g.font = "800 22px 'Baloo 2',Arial";
-    g.textAlign = "center";
-    g.fillText(ch, x, yy + 8);
-    g.restore();
   }
   function krFull(x, yb) {
     const T = homeT,
@@ -16184,649 +15544,11 @@ body.tight #wrap {
       g.globalAlpha = 1;
     }
   }
-  // filmové pruhy, titulky a záblesk rozsvícení (obrazovkové souřadnice)
-  function homeOverlay() {
-    const T = homeT,
-      a = Math.min(clamp01((T - 0.3) / 0.6), clamp01((HT.end - T) / 0.5));
-    if (HS.flash > 0) {
-      g.fillStyle = "rgba(253,230,138," + HS.flash * 0.35 + ")";
-      g.fillRect(0, 0, W, H);
-    }
-    storyBars(a);
-    // titulek nahoře pod pruhem, ať nezakrývá postavy na zemi
-    g.save();
-    g.translate(0, 92 - (H - 74));
-    for (const [t0, t1, tx] of HCAP) if (T > t0 && T < t1) storyCap(tx, Math.min((T - t0) * 3, (t1 - T) * 3));
-    g.restore();
-  }
   // ---------- KONEC PASÁŽE: klid, přistání, stopa, odlet, náznak další pasáže
-  // Časy fáze (s): přistání 0–1.5, stopa 1.5–2.9, odlet 2.9–3.9, další pasáž 3.4–5.2, konec 5.2
-  const PD = { v0: 0, cd: 0, rot: 0, flip: false, fly: false, skip: false, y0: 0, hop: 0, clue: 0, gone: false };
-  const PDT = { land: 1.5, look: 2.9, fly: 3.9, end: 5.2 };
   function storyCalm() {
     return st === "play" && t > PEND - (yMode && pas < 3 ? 1.5 : 3.2);
   }
-  function pdStart() {
-    Object.assign(PDT, PDTS[Math.min(2, pas)]);
-    PD.v0 = baseV(t);
-    // vzdálenost, kterou svět ujede při zpomalování v=v0*(1-u)^2 během PDT.land
-    PD.cd = (PD.v0 * PDT.land) / 3;
-    PD.rot = 0;
-    PD.flip = false;
-    PD.fly = false;
-    PD.skip = false;
-    PD.y0 = y;
-    PD.hop = 0;
-    PD.gone = false;
-    sledT = 0;
-    magT = 0;
-    x2T = 0;
-    vy = 0;
-    dx = 0;
-    PD.dust = [];
-    PD.landed = false;
-    PD.walk = false;
-    PD.got = false;
-    PD.bolt = false;
-    PD.dx0 = 0;
-    PD.yl = 0;
-  }
   const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-  // časy scén konce pasáže: dosednutí, odlet, titulní karta další pasáže
-  const PDTS = [
-    { land: 1.5, look: 6.2, fly: 7.2, end: 8.5 },
-    { land: 1.5, look: 5.9, fly: 6.9, end: 8.2 },
-    { land: 1.5, look: 6.8, fly: 7.8, end: 9.1 },
-  ];
-  // titulky scén [od, do, text]
-  const PDCAP = [
-    [
-      [1.7, 3.6, "Krampus tu ztratil dárek!"],
-      [3.9, 6.3, "Stopy vedou do města!"],
-    ],
-    [
-      [1.4, 3.3, "Tamhle je, na anténě!"],
-      [3.6, 6.0, "Ujíždí do oblak!"],
-    ],
-    [
-      [1.6, 3.0, "Dohnal ho v oblacích!"],
-      [3.4, 5.1, "Dárky zpátky!"],
-      [5.3, 6.9, "Míří k Santovu domu!"],
-    ],
-  ];
-  const hop = (T, t0, d, h) => (T > t0 && T < t0 + d ? Math.sin(((T - t0) / d) * Math.PI) * h : 0);
-  function storyDone(dt) {
-    homeT += dt;
-    const T = homeT;
-    flame += dt;
-    // svět dojede a zastaví
-    if (T < PDT.land) {
-      const u = T / PDT.land,
-        v = PD.v0 * (1 - u) * (1 - u);
-      dist += v * dt;
-      PD.cd -= v * dt;
-      for (const p of prs) p.x -= v * dt;
-      for (const o of obs) o.x -= v * dt;
-    } else PD.cd = 0;
-    const gy = GROUND - 18 - (pas === 2 ? 30 : 0);
-    PD.walk = false;
-    if (T < PDT.land) {
-      // plynulé snesení na zem
-      const u = ease(T / PDT.land);
-      y = PD.y0 + (gy - PD.y0) * u;
-      PD.rot = Math.sin(u * Math.PI) * 0.18 * Math.sign(gy - PD.y0);
-    } else if (T < PDT.look) {
-      if (!PD.landed) {
-        PD.landed = true;
-        for (let i = 0; i < 10; i++)
-          parts.push({
-            x: PX + R(-16, 16),
-            y: gy + 16,
-            vx: R(-110, 110),
-            vy: R(-140, -30),
-            l: R(0.35, 0.6),
-            s: 5,
-            sh: "o",
-            c: "#fff",
-            g: 500,
-          });
-      }
-      PD.rot = 0;
-      y = gy;
-      if (pas === 0) {
-        // dojde k dárku, zvedne ho, dívá se na stopy, odhodlaný poskok
-        const w = clamp01((T - PDT.land) / 0.8);
-        PD.walk = w > 0 && w < 1;
-        dx = ease(w) * 150;
-        y = gy - hop(T, 2.4, 0.4, 16) - hop(T, 5.5, 0.45, 24);
-        if (!PD.got && T > 2.55) {
-          PD.got = true;
-          FX.rings.push({ x: PX + dx - 20, y: gy - 20, r: 50, l: 0, c: "#fde68a" });
-        }
-      } else if (pas === 1) {
-        // rozběh k okraji střechy, zabrzdí, Krampus uletí, vztekle poskočí
-        const w = clamp01((T - 1.8) / 1.1);
-        PD.walk = w > 0 && w < 1;
-        dx = ease(w) * 230;
-        PD.rot = T > 2.9 && T < 3.5 ? Math.sin(((T - 2.9) / 0.6) * Math.PI) * 0.22 : 0;
-        y = gy - hop(T, 3.9, 0.35, 18) - hop(T, 5.2, 0.45, 26);
-      } else {
-        // přiblíží se, blesk, chytí padající pytel, Krampus uletí k severu
-        const w = clamp01((T - 1.5) / 1.0);
-        PD.walk = w > 0 && w < 1;
-        dx = ease(w) * 120;
-        y = gy - hop(T, 3.62, 0.5, 34) - hop(T, 6.3, 0.45, 22);
-        if (!PD.bolt && T > 3.0) {
-          PD.bolt = true;
-          FX.fl = 0.5;
-          FX.flc = "254,249,195";
-          FX.sh = 8;
-        }
-        if (!PD.got && T > 3.87) {
-          PD.got = true;
-          FX.rings.push({ x: PX + dx - 20, y: y - 30, r: 70, l: 0, c: "#fde68a" });
-          const cols = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#a855f7"];
-          for (let i = 0; i < 14; i++)
-            parts.push({
-              x: PX + dx - 20,
-              y: y - 30,
-              vx: R(-160, 160),
-              vy: R(-260, -60),
-              l: R(0.5, 0.9),
-              s: R(6, 9),
-              sh: "p",
-              g: 420,
-              c: cols[i % 5],
-            });
-        }
-      }
-      PD.dx0 = dx;
-      PD.yl = y;
-    } else {
-      // odlet za Krampusem
-      PD.fly = true;
-      const u = Math.min(1, (T - PDT.look) / (PDT.fly - PDT.look)),
-        e = u * u;
-      const dir = pas === 0 ? [1.1, -0.35] : pas === 1 ? [0.45, -1] : [0.8, -0.8];
-      dx = (PD.dx0 || 0) + dir[0] * e * 760;
-      y = (PD.yl || gy) + dir[1] * e * 560 - Math.sin(Math.min(1, u * 3) * Math.PI) * 10;
-      PD.rot = Math.atan2(dir[1], dir[0]) * 0.45;
-      if (u > 0.95) PD.gone = true;
-    }
-    if ((T > PDT.end || PD.skip) && !passDone) {
-      passDone = true;
-      if (!yMode) {
-        scN = pas * 3 + 3;
-        secP0 = pts;
-        hhSet(scN, 0);
-      }
-      unlock(pas + 1);
-      fin();
-      st = "dead";
-      deadT = 9;
-      hidden = true;
-      showEnd();
-    }
-  }
-  // malý dárek (střed dole na x,yb)
-  function pdGift(x, yb, s, c) {
-    g.save();
-    g.translate(x, yb);
-    g.scale(s, s);
-    g.fillStyle = c;
-    g.fillRect(-9, -16, 18, 16);
-    g.fillStyle = "#fde68a";
-    g.fillRect(-1.5, -16, 3, 16);
-    g.fillRect(-9, -9, 18, 3);
-    g.beginPath();
-    g.arc(-3, -18, 3, 0, 7);
-    g.arc(3, -18, 3, 0, 7);
-    g.fill();
-    g.restore();
-  }
-  // ukradený pytel (střed x,y)
-  function pdSack(x, y, s, rot) {
-    g.save();
-    g.translate(x, y);
-    g.rotate(rot || 0);
-    g.scale(s, s);
-    g.fillStyle = "#b91c1c";
-    g.beginPath();
-    g.moveTo(-14, -8);
-    g.quadraticCurveTo(-20, 14, 0, 16);
-    g.quadraticCurveTo(20, 14, 14, -8);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#22c55e";
-    g.fillRect(-11, -15, 9, 9);
-    g.fillStyle = "#3b82f6";
-    g.fillRect(1, -17, 9, 10);
-    g.fillStyle = "#fde68a";
-    g.fillRect(-12, -9, 24, 4);
-    g.restore();
-  }
-  // děj scény ve světě (kreslí se před Santou)
-  function pdClue() {
-    const T = homeT,
-      cx = PX + 175 + PD.cd,
-      gy = GROUND - 4 - (pas === 2 ? 30 : 0);
-    g.save();
-    if (pas === 0) {
-      // ztracený dárek ve sněhu: Santa ho zvedne a dárek vletí do pytle
-      if (T < 2.55) pdGift(cx - 10, gy, 1.5, "#a855f7");
-      else if (T < 2.95) {
-        const u = (T - 2.55) / 0.4;
-        pdGift(cx - 10 - u * 70, gy - Math.sin(u * Math.PI) * 50 - u * 10, 1.5 * (1 - u * 0.6), "#a855f7");
-      }
-      // stopy kopyt k městu, rozsvěcí se postupně
-      for (let i = 0; i < 11; i++) {
-        const hx2 = cx + 40 + i * 50,
-          hy2 = gy + 4 + (i % 2) * 7,
-          lit = clamp01((T - 3.2 - i * 0.09) * 4) * clamp01((6.4 - T) * 2);
-        g.fillStyle = "rgba(70,45,30,.6)";
-        g.beginPath();
-        g.ellipse(hx2, hy2, 6.5, 3, 0, 0, 7);
-        g.ellipse(hx2 + 9, hy2, 6.5, 3, 0, 0, 7);
-        g.fill();
-        if (lit > 0) {
-          g.fillStyle = "rgba(253,230,138," + 0.55 * lit + ")";
-          g.beginPath();
-          g.ellipse(hx2 + 4, hy2, 14, 6, 0, 0, 7);
-          g.fill();
-        }
-      }
-      // město na obzoru + Krampus skáče mezi domy
-      const a = clamp01((T - 3.3) * 1.5);
-      if (a > 0) {
-        const ku = T - 3.8;
-        if (ku > 0 && ku < 2.4) {
-          // poskoky po obzoru doprava, pak seskok za domy
-          let kx = W - 330 + ku * 70,
-            ky = 318 - Math.abs(Math.sin(ku * 4.2)) * 26;
-          if (ku > 1.7) {
-            const v = (ku - 1.7) / 0.7;
-            kx += v * 40;
-            ky = 318 - Math.sin(v * Math.PI) * 30 + v * v * 90;
-          }
-          krampus({ x: kx, y: ky, s: 0.95, flip: ku < 0.9, pose: ku < 0.9 ? "laugh" : "fly", flap: flame * 14, sack: true });
-        }
-        g.globalAlpha = a * 0.95;
-        g.fillStyle = "#1e1b4b";
-        for (let i = 0; i < 9; i++) {
-          const bx = W - 260 + i * 34,
-            bh = 40 + ((i * 37) % 60);
-          g.fillRect(bx, 400 - bh, 28, bh + 10);
-        }
-        g.fillStyle = "#fde68a";
-        for (let i = 0; i < 24; i++) g.fillRect(W - 254 + (i % 9) * 34 + ((i * 7) % 16), 392 - ((i * 23) % 70), 4, 5);
-        // záře města
-        g.globalAlpha = a * 0.1;
-        g.fillStyle = "#fde68a";
-        g.beginPath();
-        g.ellipse(W - 110, 400, 190, 40, 0, 0, 7);
-        g.fill();
-        g.globalAlpha = 1;
-      }
-    } else if (pas === 1) {
-      // Santa stojí na střeše, vedle je vyšší věž s anténou a na ní Krampus
-      const edge = cx + 125;
-      g.fillStyle = "#334155";
-      g.fillRect(-20, gy + 6, edge + 20, 200);
-      g.fillStyle = "#94a3b8";
-      g.fillRect(-20, gy, edge + 24, 8);
-      g.fillStyle = "#475569";
-      g.fillRect(cx - 150, gy - 22, 40, 22);
-      g.fillRect(cx - 100, gy - 14, 26, 14);
-      const tx = cx + 330,
-        top = gy - 170;
-      g.fillStyle = "#3b3f63";
-      g.fillRect(tx - 80, top, 160, 400);
-      g.fillStyle = "#94a3b8";
-      g.fillRect(tx - 84, top - 6, 168, 8);
-      g.fillStyle = "#fbbf24";
-      for (let r2 = 0; r2 < 6; r2++)
-        for (let c2 = 0; c2 < 4; c2++) if ((r2 * 3 + c2) % 3) g.fillRect(tx - 62 + c2 * 34, top + 22 + r2 * 34, 12, 15);
-      // anténa s blikajícím světlem
-      const ax = tx + 10,
-        aTop = top - 90;
-      g.strokeStyle = "#cbd5e1";
-      g.lineWidth = 4;
-      g.beginPath();
-      g.moveTo(ax, top - 6);
-      g.lineTo(ax, aTop);
-      g.moveTo(ax - 18, top - 6);
-      g.lineTo(ax, aTop + 40);
-      g.lineTo(ax + 18, top - 6);
-      g.stroke();
-      g.fillStyle = "#94a3b8";
-      g.fillRect(ax - 22, aTop - 4, 44, 6);
-      g.fillStyle = Math.floor(flame * 2) % 2 ? "#ef4444" : "#7f1d1d";
-      g.beginPath();
-      g.arc(ax, aTop - 12, 5, 0, 7);
-      g.fill();
-      // temný mrak připluje, Krampus na něj skočí a odletí do oblak
-      const cu = clamp01((T - 2.3) / 1.1),
-        rise = Math.max(0, T - 3.7),
-        rx2 = rise * rise * 70,
-        ry2 = rise * rise * 140;
-      let clx = ax + 340 - ease(cu) * 330 + rx2,
-        cly = aTop - 70 - ry2;
-      if (cu > 0) {
-        g.fillStyle = "rgba(100,116,139,.95)";
-        for (const [ox, oy, r] of [
-          [-34, 6, 30],
-          [0, -8, 38],
-          [36, 4, 30],
-          [10, 12, 30],
-        ]) {
-          g.beginPath();
-          g.arc(clx + ox, cly + oy, r, 0, 7);
-          g.fill();
-        }
-      }
-      let kx = ax,
-        ky = aTop - 36,
-        pose = T > 1.0 ? "laugh" : "stand";
-      if (T > 3.35) {
-        const j = clamp01((T - 3.35) / 0.3);
-        kx = ax + (clx - ax) * j;
-        ky = aTop - 36 + (cly - 40 - (aTop - 36)) * j - Math.sin(j * Math.PI) * 30;
-        pose = T > 3.7 ? "laugh" : "fly";
-      }
-      krampus({ x: kx, y: ky, s: 1.15, flip: true, pose, flap: flame * 14, sack: true });
-    } else if (pas === 2) {
-      // Krampus na bouřkovém mraku; blesk, upustí pytel, Santa ho chytí
-      const kx0 = cx + 270,
-        ky0 = gy - 150;
-      const fall = T > 3.0,
-        away = Math.max(0, T - 5.0);
-      const clOff = fall ? Math.min(1, (T - 3.0) * 2) * 30 : 0;
-      g.fillStyle = "rgba(51,45,82,.92)";
-      for (const [ox, oy, r] of [
-        [-46, 10, 40],
-        [0, -6, 50],
-        [46, 8, 38],
-        [12, 22, 36],
-      ]) {
-        g.beginPath();
-        g.arc(kx0 + ox + clOff * (ox > 0 ? 1 : -1), ky0 + 30 + oy, r, 0, 7);
-        g.fill();
-      }
-      // blesk do Krampusova mraku
-      if (T > 2.9 && T < 3.45 && Math.floor(T * 16) % 2 === 0) {
-        g.strokeStyle = "#fef08a";
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(kx0 + 40, -20);
-        g.lineTo(kx0 + 6, ky0 - 90);
-        g.lineTo(kx0 + 26, ky0 - 80);
-        g.lineTo(kx0 - 4, ky0 - 10);
-        g.stroke();
-      }
-      let kx = kx0,
-        ky = ky0 + Math.sin(T * 3) * 5,
-        pose = T > 1.0 ? "laugh" : "fly",
-        flip = true,
-        rot = 0;
-      if (fall) {
-        const u = Math.min(1, (T - 3.0) / 0.5);
-        rot = Math.sin(u * Math.PI) * 1.2;
-        ky -= Math.sin(u * Math.PI) * 40;
-        kx += u * 30;
-        pose = "grumpy";
-      }
-      if (away > 0) {
-        // vztekle zahrozí a odletí k severce
-        const u = Math.max(0, away - 0.4);
-        kx -= u * u * 50;
-        ky -= u * u * 300;
-        pose = away < 0.4 ? "grumpy" : "fly";
-        flip = away < 0.4;
-        rot = away < 0.4 ? 0 : -0.45;
-      }
-      if (away < 2.2) krampus({ x: kx, y: ky, s: 1.15, flip, pose, flap: flame * 14, rot, sack: !fall });
-      // padající pytel do Santových rukou
-      if (fall && !PD.got) {
-        const u = clamp01((T - 3.05) / 0.82),
-          sx0 = kx0 - 14,
-          sy0 = ky0 - 10,
-          sx1 = PX + dx - 6,
-          sy1 = y - 36;
-        pdSack(sx0 + (sx1 - sx0) * u, sy0 + (sy1 - sy0) * u - Math.sin(u * Math.PI) * 70, 1.5, u * 6);
-      }
-      // severka ukazuje, kam Krampus letí
-      if (T > 4.8) {
-        const sa = clamp01((T - 4.8) * 1.5),
-          stx = W - 380,
-          sty = 150;
-        g.globalAlpha = sa;
-        g.translate(stx, sty);
-        g.rotate(flame * 0.6);
-        g.fillStyle = "rgba(253,230,138,.25)";
-        g.beginPath();
-        g.arc(0, 0, 34 + Math.sin(flame * 4) * 4, 0, 7);
-        g.fill();
-        g.fillStyle = "#fde68a";
-        g.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const r = i % 2 ? 6 : 20,
-            an = (i * Math.PI) / 4;
-          g.lineTo(Math.cos(an) * r, Math.sin(an) * r);
-        }
-        g.fill();
-        g.globalAlpha = 1;
-      }
-    }
-    g.restore();
-    // chycený pytel na Santových zádech
-    if (pas === 2 && PD.got && !PD.gone) pdSack(PX + dx - 34, y - 8, 1.25, -0.3);
-  }
-  // filmové pruhy a titulky scén (souřadnice obrazovky)
-  function pdCaps() {
-    const T = homeT,
-      out = clamp01((PDT.fly - 0.2 - T) / 0.5);
-    storyBars(clamp01((T - 0.3) / 0.6) * out);
-    for (const [a, b, txt] of PDCAP[Math.min(2, pas)] || []) {
-      if (T < a || T > b) continue;
-      storyCap(txt, Math.min(clamp01((T - a) / 0.3), clamp01((b - T) / 0.3)));
-    }
-  }
-  // náznak další pasáže přes celou obrazovku (souřadnice obrazovky)
-  const PDC = {};
-  function pdOverlay() {
-    const T = homeT;
-    if (pas >= 3 || T < PDT.fly - 0.5) return;
-    const a = Math.min(1, (T - (PDT.fly - 0.5)) / 0.8),
-      nx = pas + 1,
-      L = WL[nx * 3] || WL[0];
-    if (!PDC[nx]) {
-      const gr = g.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, "rgb(" + L.sky[0].join(",") + ")");
-      gr.addColorStop(1, "rgb(" + L.sky[1].join(",") + ")");
-      PDC[nx] = gr;
-    }
-    g.globalAlpha = a;
-    g.fillStyle = PDC[nx];
-    g.fillRect(0, 0, W, H);
-    // silueta další krajiny se zvedá zespodu
-    const rise = (1 - ease(Math.min(1, (T - (PDT.fly - 0.2)) / 0.9))) * 160;
-    g.fillStyle = "rgba(8,10,28,.75)";
-    if (nx === 1) {
-      for (let i = 0; i < 16; i++) {
-        const bw = 38 + ((i * 29) % 40),
-          bh = 90 + ((i * 53) % 150),
-          bx = i * 62 - 10;
-        g.fillRect(bx, H - bh + rise, bw, bh);
-      }
-      g.fillStyle = "rgba(253,230,138,.8)";
-      for (let i = 0; i < 40; i++) g.fillRect(((i * 97) % W) + 6, H - 40 - ((i * 41) % 170) + rise, 4, 5);
-    } else if (nx === 2) {
-      g.fillStyle = "rgba(240,244,255,.9)";
-      for (let i = 0; i < 12; i++) {
-        g.beginPath();
-        g.arc(i * 90 + 20, H - 30 + rise + (i % 2) * 14, 70 + (i % 3) * 16, 0, 7);
-        g.fill();
-      }
-    } else {
-      g.fillStyle = "rgba(224,242,254,.9)";
-      g.beginPath();
-      g.moveTo(0, H);
-      const pk = [80, 210, 120, 260, 150, 190, 90, 240, 130, 70];
-      for (let i = 0; i < pk.length; i++) g.lineTo(i * 107, H - pk[i] + rise);
-      g.lineTo(W, H);
-      g.fill();
-    }
-    // název další pasáže
-    const ta = Math.max(0, Math.min(1, (T - PDT.fly) * 2.5));
-    if (ta > 0) {
-      g.globalAlpha = ta;
-      g.save();
-      g.translate(W / 2, H / 2 - 64);
-      g.scale(1.8, 1.8);
-      passBadge(0, 0, nx + 1, ta);
-      g.restore();
-      g.fillStyle = "#fff";
-      g.font = "800 54px 'Baloo 2',Arial";
-      g.textAlign = "center";
-      g.fillText(PAS[nx].n, W / 2, H / 2 + 18);
-      g.textAlign = "left";
-    }
-    g.globalAlpha = 1;
-  }
-  function storyStep(dt) {
-    FX.sh = Math.max(0, FX.sh - dt * 40);
-    FX.sx = FX.sh ? (Math.random() - 0.5) * FX.sh : 0;
-    FX.sy = FX.sh ? (Math.random() - 0.5) * FX.sh : 0;
-    FX.fl = Math.max(0, FX.fl - dt * 1.6);
-    FX.bump = Math.max(0, FX.bump - dt * 5);
-    for (const r of FX.rings) r.l += dt * 2.2;
-    FX.rings = FX.rings.filter((r) => r.l < 1);
-    for (const p of FX.sparks) p.u += dt * 2.4;
-    FX.sparks = FX.sparks.filter((p) => p.u < 1);
-    if (FX.ban > 0 && st === "play") FX.ban -= dt;
-    if (st !== "intro") return false;
-    FX.it += dt;
-    const T = FX.it;
-    flame += dt;
-    dist += 230 * dt;
-    if (T < 1.4) {
-      const u = 1 - Math.pow(1 - T / 1.4, 3);
-      dx = -PX - 90 + (PX + 90) * u;
-      y = 250 + Math.sin(T * 3) * 10;
-    } else if (T < 1.95) {
-      dx = 0;
-      y = 250 + Math.sin(T * 3) * 10;
-    } else {
-      if (!FX.rip) {
-        FX.rip = true;
-        FX.sh = 7;
-        vy = -260;
-        const cols = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#a855f7"];
-        for (let i = 0; i < 26; i++)
-          parts.push({
-            x: PX - 34,
-            y: y - 6,
-            vx: R(-320, 140),
-            vy: R(-380, -40),
-            l: R(1.6, 2.4),
-            s: R(9, 14),
-            sh: "p",
-            g: 520,
-            c: cols[i % 5],
-          });
-      }
-      vy += (300 - y) * dt * 6 - vy * dt * 2.5;
-      y += vy * dt;
-    }
-    if (T > CS.IEND) storyEnd();
-    return true;
-  }
-  function storyStart() {
-    st = "intro";
-    FX.it = 0;
-    FX.rip = false;
-    dx = -PX - 90;
-    hold = false;
-  }
-  function storyEnd() {
-    if (st !== "intro") return;
-    // ukázka úvodu z učitelské lišty: po scéně zpět do menu
-    if (tScn) {
-      st = "menu";
-      hold = false;
-      tScn = false;
-      showMenu();
-      return;
-    }
-    st = "play";
-    dx = 0;
-    vy = 0;
-    y = Math.max(CEIL + 40, Math.min(GROUND - 40, y));
-    hold = false;
-    LS.set("xm-santa-intro", 1);
-    FX.ban = 2.6;
-    FX.banP = pas;
-  }
-  function storySkip() {
-    if (st === "pdone" && homeT > 0.5) PD.skip = true;
-    if (st === "home" && homeT > 0.5 && !won) {
-      homeT = Math.max(homeT, HF ? HT.end + 0.01 : 4.41);
-      if (HF) hidden = true;
-    }
-    if (st === "intro" && FX.it > 0.35) storyEnd();
-  }
-  // pytel na zádech během úvodu (kreslí se před Santou)
-  function introSack() {
-    const x = PX + dx - 30,
-      yy = y - 2,
-      wob = FX.it > 1.4 && !FX.rip ? Math.sin(FX.it * 40) * 2.5 : 0;
-    g.save();
-    g.translate(x + wob, yy);
-    if (!FX.rip) {
-      g.fillStyle = "#8b5e34";
-      g.beginPath();
-      g.ellipse(0, 0, 26, 30, -0.2, 0, 7);
-      g.fill();
-      g.fillStyle = "#6b4423";
-      g.beginPath();
-      g.ellipse(-8, 10, 12, 16, -0.2, 0, 7);
-      g.fill();
-      for (const [gx, gy2, c] of [
-        [-10, -32, "#ef4444"],
-        [4, -34, "#22c55e"],
-        [14, -28, "#3b82f6"],
-      ]) {
-        g.fillStyle = c;
-        g.fillRect(gx - 6, gy2 - 6, 12, 12);
-        g.fillStyle = "#fde68a";
-        g.fillRect(gx - 1, gy2 - 6, 2, 12);
-      }
-      g.strokeStyle = "#fde68a";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(-18, -22);
-      g.lineTo(18, -22);
-      g.stroke();
-    } else {
-      g.fillStyle = "#8b5e34";
-      g.beginPath();
-      g.moveTo(-14, -6);
-      g.lineTo(-4, -14);
-      g.lineTo(2, -4);
-      g.lineTo(10, -12);
-      g.lineTo(14, 10);
-      g.quadraticCurveTo(0, 18, -14, 10);
-      g.fill();
-      g.strokeStyle = "#3f2a14";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(-4, -14);
-      g.lineTo(2, -4);
-      g.lineTo(10, -12);
-      g.stroke();
-    }
-    g.restore();
-  }
   function banPanel(cx, cy, w, h, a) {
     g.globalAlpha = a;
     akRR(AK.sh, cx - w / 2, cy - h / 2 + 5, w, h, h / 2);
@@ -16866,11 +15588,9 @@ body.tight #wrap {
     g.setTransform(K, 0, 0, K, 0, 0);
   }
   function storyPost() {
-    if (csFrame()) return;
     g.setTransform(K, 0, 0, K, 0, 0);
     // kroužky (bonus, náraz, komín)
     akRings();
-    if (st === "home" && HF) homeOverlay();
     // uvedení pasáže
     if (FX.ban > 0 && st === "play" && !paused && tut >= 3) {
       const T = 2.6 - FX.ban,
@@ -16893,10 +15613,8 @@ body.tight #wrap {
       g.globalAlpha = 1;
     }
     k6Hud();
-    // přechod do další pasáže
-    if (st === "pdone") pdCaps();
-    if (st === "intro") introCap();
-    if (st === "pdone") pdOverlay();
+    // filmové pruhy cutscén a tlačítko přeskočit
+    csOverlay();
     // záblesk
     if (FX.fl > 0.01) {
       g.globalAlpha = FX.fl;
@@ -16908,18 +15626,24 @@ body.tight #wrap {
   }
   // >>> CS
   // =====================================================================================================
-  // ---------- CUTSCÉNY „ARKÁDA“ (samostatný blok)
-  // Úvod, konce kapitol 1–3, finále doma, domov v Dalším roce a nový rok se kreslí jako samostatné filmové
-  // obrazy přes celé plátno: neměnné pozadí je předkreslené v pomocném plátně, hýbou se jen postavy.
-  // Prostor obrazů je návrhových 1280×720 (měřítko 0,75 vůči hře), pruhy nahoře a dole mají 84.
-  // Časování a konce scén dál řídí storyStep (úvod), storyDone (konce kapitol), homeFull a yScene.
-  // Přeskakování: při prvním zhlédnutí jen tlačítkem po 2 s, příště klepnutím kamkoli (xm-santa-csseen).
-  const CS = { key: "", bg: null, bgKey: "", seen: LS.get("xm-santa-csseen", {}) || {}, btn: null, P: {}, SC: {} };
+  // ---------- CUTSCÉNY VE SVĚTĚ HRY „ARKÁDA“ (samostatný blok)
+  // Scény se odehrávají přímo ve světě hry a plynule navazují na let: svět jede dál, postava letí sama,
+  // shora a zdola zajedou černé filmové pruhy (0,4 s) a po scéně zase odjedou. Žádné titulky ani prolnutí do tmy.
+  // Úvod (st intro): Krampus na saních přiletí a sebere Santovi pytel. Konec kapitoly 1–3 (st pdone): zprava za
+  // kopci přijíždí kulisa další kapitoly, Krampus vpředu odlétá k ní a trousí dárky, Santa zpomalí, dívá se
+  // a pak se pustí za ním; potom obrazovka po letu. Domov, Další rok a nový rok řídí homeFull / krFull / yScene.
+  // Přeskakování: při prvním zhlédnutí jen tlačítkem po 2 s, příště klepnutím nebo mezerníkem (xm-santa-csseen).
+  const CS = { key: "", seen: LS.get("xm-santa-csseen", {}) || {}, btn: null, P: {}, bar: 0, fall: [], done: false, bkF: -1, drop: 0, gx: 0, gy: 0 };
   const csKey = () =>
     st === "intro" ? "i" : st === "pdone" ? "e" + Math.min(2, pas) : st === "home" ? (HF ? "h" : "y") : st === "ynew" ? "n" : "";
-  const csT = (k) => (k === "i" ? FX.it : k === "n" ? ynT : homeT);
-  const csEnd = (k) => (k === "i" ? CS.IEND : k === "n" ? 6.4 : k === "h" ? HT.end : k === "y" ? 4.4 : PDT.end);
+  // konec kapitoly: příjezd Krampuse, odlet k cíli, shozy dárků, Santa vyrazí za ním, zmizení Krampuse, konec
+  const PDE = { kin: 0.15, go: 1.45, drop: [1.7, 2.15, 2.6, 3.05, 3.5], chase: 4.0, gone: 4.7, end: 6.2 };
+  const PD = { v0: 0, y0: 0, rot: 0, flip: false, fly: false, walk: false, skip: false };
   CS.IEND = 5;
+  const csT = (k) => (k === "i" ? FX.it : k === "n" ? ynT : homeT);
+  const csEnd = (k) => (k === "i" ? CS.IEND : k === "n" ? 6.4 : k === "h" ? HT.end : k === "y" ? 4.4 : PDE.end);
+  // po domově hned následuje nový rok: pruhy mezi scénami neodjedou
+  const csKeep = (k) => k === "y" || (k === "h" && (yr < 2 || tYS));
   const csFree = (k) => !!CS.seen[k] || tScn;
   function csMark(k) {
     if (CS.seen[k]) return;
@@ -16949,7 +15673,7 @@ body.tight #wrap {
       b.title = "Přeskočit";
       b.setAttribute("aria-label", "Přeskočit");
       b.style.cssText =
-        "position:absolute;right:1%;top:0;width:10%;height:11.7%;padding:0;margin:0;border:0;background:none;cursor:pointer;z-index:6;display:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation";
+        "position:absolute;right:1%;top:0;width:8%;height:8.5%;padding:0;margin:0;border:0;background:none;cursor:pointer;z-index:6;display:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation";
       b.innerHTML =
         '<svg viewBox="0 0 64 42" style="height:64%;display:block;margin:auto"><rect x="2" y="7" width="60" height="32" rx="10" fill="#6E8CDB"/><rect x="2" y="3" width="60" height="32" rx="10" fill="#fff"/><path d="M17 11l12 8-12 8zM30 11l12 8-12 8z" fill="#27439A"/><rect x="44" y="11" width="4.5" height="16" rx="1.5" fill="#27439A"/></svg>';
       b.addEventListener("pointerdown", (e) => {
@@ -17018,126 +15742,6 @@ body.tight #wrap {
     c.lineTo(x - r * 0.22, y - r * 0.22);
     c.fill();
   };
-  // noční obloha ve třech pásech a hvězdy
-  function csSky(c, seed, yMax, tone) {
-    const T3 = tone || ["#0A1640", "#071238", "#050D2E"];
-    cR(c, T3[0], 0, 0, 1280, 720);
-    cF(c, T3[1], "M0 0H1280V190 Q960 230 620 200 T0 214Z");
-    cF(c, T3[2], "M0 0H1280V112 Q900 140 560 120 T0 130Z");
-    const r = csRng(seed || 7);
-    for (let i = 0; i < 84; i++) {
-      const x = r() * 1280,
-        y = 86 + r() * ((yMax || 430) - 86),
-        q = r();
-      if (q < 0.5) cC(c, "#6E8CDB", x, y, 1.6);
-      else if (q < 0.8) {
-        c.fillStyle = "#A9BEF0";
-        c.beginPath();
-        c.moveTo(x, y - 3);
-        c.lineTo(x + 3, y);
-        c.lineTo(x, y + 3);
-        c.lineTo(x - 3, y);
-        c.fill();
-      } else if (q < 0.93) {
-        c.fillStyle = "#fff";
-        c.beginPath();
-        c.moveTo(x, y - 4.5);
-        c.lineTo(x + 4.5, y);
-        c.lineTo(x, y + 4.5);
-        c.lineTo(x - 4.5, y);
-        c.fill();
-      } else csStar4(c, "#fff", x, y, 7);
-    }
-  }
-  // měsíc s krátery; záře (dva kruhy) jen v běžném režimu
-  function csMoon(c, x, y, r, low) {
-    if (!low) {
-      cC(c, "#122869", x, y, r * 1.72);
-      cC(c, "#1D3C96", x, y, r * 1.36);
-    }
-    cC(c, "#FFF1C2", x, y, r);
-    c.save();
-    c.beginPath();
-    c.arc(x, y, r, 0, 7);
-    c.clip();
-    const k = r / 116;
-    c.strokeStyle = "#F3E0A4";
-    c.lineWidth = 39.4 * k;
-    c.beginPath();
-    c.arc(x - 25.5 * k, y - 23.2 * k, 125.3 * k, 0, 7);
-    c.stroke();
-    for (const [ox, oy, cr] of [
-      [-48.7, -44.1, 23.2],
-      [34.8, 41.8, 29],
-      [48.7, -48.7, 12.8],
-      [-58, 48.7, 11.6],
-      [-5.8, 2.3, 8.1],
-      [71.9, 2.3, 9.3],
-      [-11.6, 76.6, 8.1],
-    ]) {
-      cC(c, "#E6CF8C", x + ox * k, y + oy * k, cr * k);
-      cC(c, "#F0DC9C", x + (ox + cr * 0.16) * k, y + (oy + cr * 0.18) * k, cr * 0.8 * k);
-    }
-    c.restore();
-  }
-  // zasněžený smrk z návrhu (střed paty x, yb; výška h)
-  const CS_TF = [
-    [176, 292, 100, 58],
-    [112, 228, 84, 60.3],
-    [52, 160, 66, 60.5],
-    [0, 92, 46, 57],
-  ];
-  function csTree(c, x, yb, h, dim) {
-    const s = h / 324;
-    c.save();
-    c.translate(x - 100 * s, yb - h);
-    c.scale(s, s);
-    cR(c, "#3E2619", 89, 282, 22, 42);
-    cR(c, "#6B4630", 89, 282, 10, 42);
-    const G1 = dim ? "#0B3B52" : "#0E4A63",
-      G2 = dim ? "#072A3C" : "#093449",
-      W1 = dim ? "#C9D8FA" : "#fff",
-      W2 = dim ? "#A9BEF0" : "#D5E2FF";
-    for (const [y0, y1, hw, sn] of CS_TF) {
-      const q = hw / 4,
-        sw = (hw * sn) / (y1 - y0),
-        sy = y0 + sn;
-      c.fillStyle = G1;
-      c.beginPath();
-      c.moveTo(100, y0);
-      c.lineTo(100 + hw, y1);
-      c.quadraticCurveTo(100 + hw - q, y1 + 12, 100 + hw - 2 * q, y1 - 3);
-      c.quadraticCurveTo(100 + q, y1 + 13, 100, y1);
-      c.quadraticCurveTo(100 - q, y1 + 13, 100 - 2 * q, y1 - 3);
-      c.quadraticCurveTo(100 - 3 * q, y1 + 12, 100 - hw, y1);
-      c.fill();
-      c.fillStyle = G2;
-      c.beginPath();
-      c.moveTo(100, y0);
-      c.lineTo(100 + hw, y1);
-      c.quadraticCurveTo(100 + hw - q, y1 + 12, 100 + hw - 2 * q, y1 - 3);
-      c.quadraticCurveTo(100 + q, y1 + 13, 100, y1);
-      c.fill();
-      const p = sw / 4;
-      c.fillStyle = W1;
-      c.beginPath();
-      c.moveTo(100, y0);
-      c.lineTo(100 + sw, sy);
-      c.quadraticCurveTo(100 + sw - p, sy + 11, 100 + sw - 2 * p, sy - 1);
-      c.quadraticCurveTo(100 + p, sy + 13, 100, sy + 1);
-      c.quadraticCurveTo(100 - p, sy + 14, 100 - 2 * p - 2, sy);
-      c.quadraticCurveTo(100 - 3 * p, sy + 10, 100 - sw, sy);
-      c.fill();
-      c.fillStyle = W2;
-      c.beginPath();
-      c.moveTo(100, y0);
-      c.lineTo(100 + sw, sy);
-      c.quadraticCurveTo(100 + sw - p, sy + 11, 100 + sw - 2 * p, sy - 1);
-      c.quadraticCurveTo(100 + p, sy + 13, 100, sy + 1);
-      c.fill();
-    }
-    c.restore();
-  }
   // vzdálený smrček (silueta)
   function csTreeD(c, x, yb, h) {
     const s = h / 100;
@@ -17198,6 +15802,15 @@ body.tight #wrap {
     csSackArt(c);
     c.restore();
   }
+  // sáně (souřadnice csKr): sanice, vzpěry, korba v barvě col se stínem col2 a zlatým lemem
+  function csSleighArt(c, col, col2) {
+    cS(c, "#F2B400", 9, "M-128 44 Q-60 66 60 58 Q126 54 146 10 Q152 -6 138 -12");
+    cR(c, "#F2B400", -90, 30, 8, 26);
+    cR(c, "#F2B400", 40, 30, 8, 26);
+    cF(c, col, "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 Q122 -14 100 14 Q84 36 40 36 H-110 Q-134 34 -134 8Z");
+    cF(c, "#FFD21F", "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 L104 -30 Q92 -48 64 -34 Q22 -14 -20 -16 H-132Z");
+    cF(c, col2, "M-134 8 Q-134 34 -110 36 H40 Q84 36 100 14 Q60 26 20 24 H-100 Q-124 24 -134 8Z");
+  }
   // Krampus na saních: tmavá silueta s rohy, zlaté sanice, pytel; o = { sack, flip, jet, whip }
   function csKr(c, x, y, s, rot, o) {
     o = o || {};
@@ -17222,12 +15835,7 @@ body.tight #wrap {
       cF(c, "#F3D6FF", "M-152 6 Q-178 12 -152 20Z");
     }
     cF(c, "#44568F", "M-150 -6 H-128 L-118 22 H-150Z");
-    cS(c, "#F2B400", 9, "M-128 44 Q-60 66 60 58 Q126 54 146 10 Q152 -6 138 -12");
-    cR(c, "#F2B400", -90, 30, 8, 26);
-    cR(c, "#F2B400", 40, 30, 8, 26);
-    cF(c, "#7A0F1A", "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 Q122 -14 100 14 Q84 36 40 36 H-110 Q-134 34 -134 8Z");
-    cF(c, "#FFD21F", "M-132 -26 H-20 Q20 -24 60 -44 Q96 -62 112 -36 L104 -30 Q92 -48 64 -34 Q22 -14 -20 -16 H-132Z");
-    cF(c, "#4E0810", "M-134 8 Q-134 34 -110 36 H40 Q84 36 100 14 Q60 26 20 24 H-100 Q-124 24 -134 8Z");
+    csSleighArt(c, "#7A0F1A", "#4E0810");
     if (o.sack !== false) csSackArt(c);
     // Krampus
     cF(c, "#150A26", "M-30 -22 Q-34 -84 10 -92 Q52 -94 56 -44 L52 -22Z");
@@ -17245,15 +15853,6 @@ body.tight #wrap {
     c.lineWidth = 3;
     c.lineCap = "round";
     c.stroke(csP("M72 -40 Q110 -30 132 -10"));
-    c.restore();
-  }
-  // Santa (figure) v souřadnicích návrhu; s = 1 odpovídá velikosti v návrhu cutscény
-  function csSanta(c, x, y, s, rot, o) {
-    c.save();
-    c.translate(x, y);
-    c.scale((o && o.flip ? -1 : 1) * s * 1.82, s * 1.82);
-    c.rotate(rot || 0);
-    figure(c, loadout(), o || { sw: 2 });
     c.restore();
   }
   // oblak z plných kruhů s rovnou spodní hranou
@@ -17483,20 +16082,6 @@ body.tight #wrap {
     csString(c, 670, 414, 708, 384, 12);
     c.restore();
   }
-  // nábřeží s lampami a řeka s odlesky
-  function csRiver(c, x0, x1, y, h, seed) {
-    cR(c, "#030A28", x0 + 80, y - 12, x1 - x0, 12);
-    for (let x = x0 + 350; x < x1; x += 46) {
-      cR(c, "#030A28", x, y - 28, 3, 18);
-      cC(c, "#FFD21F", x + 1.5, y - 30, 4.5);
-    }
-    cR(c, "#16307F", x0, y, x1 - x0, h);
-    const r = csRng(seed || 11);
-    for (let i = 0; i < 52; i++) {
-      const q = r();
-      cR(c, q < 0.6 ? "#FFD21F" : q < 0.85 ? "#3D5FC8" : "#F0303A", x0 + 120 + r() * (x1 - x0 - 120), y + 6 + Math.floor(r() * ((h - 14) / 9)) * 9, 10 + r() * 26, 4, 2);
-    }
-  }
   function csBridge(c) {
     cF(c, "#3657BC", "M372 602 V528 H660 V602 H636 A34 34 0 0 0 568 602 H544 A34 34 0 0 0 476 602 H452 A34 34 0 0 0 384 602Z");
     cR(c, "#3657BC", 360, 518, 312, 12);
@@ -17527,17 +16112,6 @@ body.tight #wrap {
       cR(c, "#3657BC", hx, hy, 2, 518 - hy);
     for (let i = 0; i < 9; i++) cC(c, ["#FFD21F", "#fff", "#39E08A", "#F0303A"][i % 4], 376 + i * 35, 512, 3.2);
   }
-  // sněžení přes obraz (jen běžný režim): pevné vločky posouvané časem
-  function csSnow(c, T) {
-    const r = csRng(99);
-    for (let i = 0; i < 46; i++) {
-      const sp = 26 + r() * 40,
-        x = (r() * 1400 - T * (14 + r() * 22) + 2800) % 1400 - 60,
-        y = 84 + ((r() * 552 + T * sp) % 552),
-        q = r();
-      cC(c, q < 0.55 ? "#A9BEF0" : "#fff", x, y, q < 0.55 ? 1.8 : q < 0.9 ? 2.6 : 4);
-    }
-  }
   // jiskřičky při sebrání nebo chycení (u = 0..1)
   function csBurst(c, x, y, u, n, rad) {
     if (u <= 0 || u >= 1) return;
@@ -17561,430 +16135,8 @@ body.tight #wrap {
     cC(c, "#050D2E", 0, -1, 3.6);
     c.restore();
   }
-  // ----- jednotlivé obrazy: bg(c, low) = neměnné pozadí, draw(c, T, low) = pohyblivé věci, caps = titulky [od, do, text]
-  const csHop = (T, t0, d, h) => (T > t0 && T < t0 + d ? Math.sin(((T - t0) / d) * Math.PI) * h : 0);
-  const csMix = (a, b, u) => a + (b - a) * u;
-  // společný odlet Santy po dráze: vrací [x, y, natočení, letí]
-  function csFly(T, x, y, dirx, diry, len) {
-    const u = clamp01((T - PDT.look) / (PDT.fly - PDT.look)),
-      e = u * u;
-    return [x + dirx * e * len, y + diry * e * len - Math.sin(Math.min(1, u * 3) * Math.PI) * 14, Math.atan2(diry, dirx) * 0.45 * Math.min(1, u * 4), u > 0];
-  }
-  // --- ÚVOD: Krampus sebere Santovi pytel nad lesem
-  CS.SC.i = {
-    caps: [[2.1, 4.7, "Krampus ukradl dárky!"]],
-    bg(c, low) {
-      csSky(c, 51, 420);
-      csMoon(c, 1000, 226, 100, low);
-      csCloud(c, "#24479F", 120, 150, 190, 20);
-      csCloud(c, "#24479F", 170, 168, 150, 16);
-      csCloud(c, "#24479F", 640, 118, 170, 18);
-      csCloud(c, "#152C73", 420, 300, 220, 20);
-      csCloud(c, "#152C73", 480, 318, 150, 16);
-      cF(c, "#1A3488", "M0 520 L150 380 L250 470 L400 330 L560 500 L700 410 L860 520 L1010 400 L1150 500 L1280 420 V720 H0Z");
-      cF(c, "#142A70", "M400 330 L560 500 L520 520 L455 420Z M150 380 L250 470 L230 500 L185 430Z M1010 400 L1150 500 L1110 520 L1050 450Z M700 410 L860 520 H800Z");
-      cF(c, "#7F9BE4", "M400 330 L436 368 L414 362 L400 376 L386 360 L366 368Z M150 380 L176 404 L160 400 L150 412 L140 400 L126 402Z M1010 400 L1040 426 L1022 420 L1010 434 L998 420 L982 424Z");
-      cF(c, "#1F3F9E", "M0 520 Q200 470 420 520 T860 510 T1280 500 V720H0Z");
-      const r = csRng(5);
-      for (let i = 0; i < 16; i++) csTreeD(c, 30 + i * 82 + r() * 30, 536 + r() * 14, 46 + r() * 30);
-      cF(c, "#3158C4", "M0 560 Q240 520 500 566 T980 560 T1280 552 V720H0Z");
-      for (let i = 0; i < 9; i++) csTree(c, 60 + i * 150 + r() * 50, 640 + r() * 20, 110 + r() * 50, true);
-      cF(c, "#7C9AE8", "M0 610 Q300 574 620 612 T1280 600 V720H0Z");
-    },
-    fg(c) {
-      csTree(c, 70, 730, 250);
-      csTree(c, 1210, 740, 280);
-      csTree(c, 1090, 700, 150);
-    },
-    draw(c, T, low) {
-      const sx0 = 430,
-        bob = Math.sin(T * 3) * 10;
-      let sx = csMix(-140, sx0, 1 - Math.pow(1 - clamp01(T / 1.3), 3)),
-        sy = 372 + bob,
-        rot = 0;
-      const grab = 1.95,
-        got = T >= grab;
-      if (got && T < grab + 0.5) sx += Math.sin(T * 60) * 5 * (1 - (T - grab) / 0.5);
-      if (T > 3.5) {
-        const u = clamp01((T - 3.5) / 1.2),
-          e = u * u;
-        sx += e * 1100;
-        sy -= e * 130;
-        rot = -0.22 * Math.min(1, u * 4);
-      }
-      // Krampus: nálet zprava shora, sebrání pytle, výsměch, útěk přes měsíc
-      let kx, ky, ks = 0.62, krot = 0, flip = true;
-      if (T < grab) {
-        const u = clamp01((T - 0.6) / (grab - 0.6)),
-          e = ease(u);
-        kx = csMix(1480, sx0 + 30, e);
-        ky = csMix(110, 296, e) - Math.sin(u * Math.PI) * 50;
-        krot = csMix(0.3, -0.1, e);
-      } else if (T < 2.9) {
-        const u = clamp01((T - grab) / 0.45),
-          e = 1 - (1 - u) * (1 - u);
-        kx = sx0 + 30 + e * 210;
-        ky = 296 - e * 110 + Math.sin(T * 9) * 5;
-        krot = -0.12;
-      } else {
-        const u = clamp01((T - 2.9) / 1.5),
-          e = u * u;
-        flip = false;
-        kx = csMix(sx0 + 240, 1500, e);
-        ky = csMix(186, 150, u) + Math.sin(T * 9) * 3;
-        ks = csMix(0.62, 0.46, u);
-        krot = -0.14;
-      }
-      if (T > 0.5 && T < 4.5) csKr(c, kx, ky, ks, krot, { flip, sack: got, jet: T * 6 });
-      // dárky, které se při trhnutí vysypou z pytle
-      if (got)
-        for (let i = 0; i < (low ? 3 : 6); i++) {
-          const a = T - grab - i * 0.05;
-          if (a < 0) continue;
-          const gx = sx0 - 60 + (i * 53 % 7 - 3) * 26 * a * 2.2,
-            gy = 360 - (150 + i * 22) * a + 430 * a * a;
-          if (gy < 660) csGift(c, gx, gy, 1.15, a * (3 + i), i);
-        }
-      if (!got) csSack(c, sx - 62, sy + 4, 0.78, -0.25 + (T > 1.5 ? Math.sin(T * 40) * 0.04 : 0));
-      if (sx < 1400) csSanta(c, sx, sy, 1, rot + (TILT ? Math.cos(T * 3) * 0.04 : 0), { sw: 2, flame: true });
-      csBurst(c, sx0 - 60, 350, (T - grab) / 0.5, 9, 90);
-      csBang(c, sx + 8, sy - 96, T > grab + 0.1 && T < 3.3 ? Math.min(T - grab - 0.1, 3.3 - T) : 0);
-      this.fg(c);
-    },
-  };
-  // --- KONEC 1. KAPITOLY: Krampus letí do města (obraz z návrhu)
-  CS.SC.e0 = {
-    bg(c, low) {
-      csSky(c, 7, 430);
-      csMoon(c, 700, 236, 116, low);
-      for (const q of [
-        [960, 262, 140, 20],
-        [990, 280, 130, 18],
-        [1170, 122, 120, 18],
-        [560, 96, 170, 18],
-        [600, 112, 200, 16],
-      ])
-        csCloud(c, "#24479F", q[0], q[1], q[2], q[3]);
-      csCloud(c, "#152C73", 120, 250, 200, 20);
-      csCloud(c, "#152C73", 170, 268, 230, 16);
-      csCityBack(c, 420, 1300, 552, 5);
-      csCityFront(c, 0, 3);
-      csRiver(c, 300, 1280, 558, 64, 11);
-      csBridge(c);
-      csCloud(c, "#24479F", 520, 330, 170, 20);
-      csCloud(c, "#24479F", 480, 348, 130, 16);
-      csCloud(c, "#24479F", 760, 150, 150, 18);
-      cF(c, "#3158C4", "M0 520 Q150 480 330 548 T640 612 T1280 622 V720H0Z");
-      csTreeD(c, 300, 560, 60);
-      csTreeD(c, 330, 566, 44);
-      cF(c, "#7C9AE8", "M0 570 Q260 540 470 614 T900 634 T1280 630 V720H0Z");
-      csTree(c, 40, 520, 300);
-      csTree(c, 150, 500, 200);
-      csTree(c, 384, 548, 130);
-      cF(c, "#fff", "M0 498 Q150 468 300 486 Q400 500 450 560 Q480 600 520 640 V720 H0Z");
-      cF(c, "#D5E2FF", "M300 486 Q400 500 450 560 Q480 600 520 640 H440 Q420 560 300 486Z");
-    },
-    fg(c) {
-      csTree(c, -34, 668, 250);
-      cF(c, "#D5E2FF", "M0 640 Q120 596 260 622 Q330 636 380 680 H0Z");
-    },
-    draw(c, T, low) {
-      // stopy kopyt na svahu se po nalezení dárku rozsvítí
-      const FP = [
-        [336, 520],
-        [366, 540],
-        [392, 562],
-        [414, 586],
-      ];
-      for (let i = 0; i < 4; i++) {
-        c.save();
-        c.translate(FP[i][0], FP[i][1]);
-        c.rotate(0.6);
-        cE(c, T > 3.5 + i * 0.16 && T < 6.6 ? "#FFD21F" : "#A9BEF0", 0, 0, 10, 5);
-        c.restore();
-      }
-      csGift(c, 432, 612, 1, 0.28, 1);
-      // Krampus pluje přes měsíc k městu a trousí dárky
-      const u = clamp01((T - 0.3) / 4.7),
-        v = clamp01((T - 5.0) / 1.7);
-      const kx = 560 + 160 * u + 600 * v * v,
-        ky = 264 - 18 * Math.sin(u * Math.PI) + Math.sin(T * 2.4) * 5 - 120 * v * v;
-      if (v < 1) csKr(c, kx, ky, 0.76 * (1 - 0.5 * v), -0.14 - 0.1 * v, { jet: T * 6 });
-      // dárek padající ze saní
-      if (T > 3.0) {
-        const a = clamp01((T - 3.0) / 1.15),
-          gx = csMix(590, 468, a),
-          gy = csMix(300, 566, a * a);
-        if (a < 1 && !low) {
-          c.fillStyle = "#A9BEF0";
-          for (let i = 1; i < 5; i++) {
-            const b = a - i * 0.06;
-            if (b > 0) {
-              c.beginPath();
-              c.arc(csMix(590, 468, b), csMix(300, 566, b * b), 2.4, 0, 7);
-              c.fill();
-            }
-          }
-        }
-        csGift(c, gx, gy, 1, -0.42 + a * 5, 0, a < 1);
-      }
-      // ztracený dárek u Santy: zvedne ho
-      const px = 344,
-        py = 478;
-      if (T < 2.55) csGift(c, px, py, 1.25, -0.1, 4);
-      else if (T < 2.95) {
-        const a = (T - 2.55) / 0.4;
-        csGift(c, csMix(px, 268, a), py - Math.sin(a * Math.PI) * 70 - a * 40, 1.25 * (1 - a * 0.6), -a * 3, 4, true);
-      }
-      // Santa: přílet, dosednutí, poskok, odlet k městu
-      const gx0 = 256,
-        gy0 = 437;
-      let sx, sy, rot = 0, o = { sw: 2 };
-      if (T < PDT.land) {
-        const e = ease(T / PDT.land);
-        sx = csMix(-90, gx0, e);
-        sy = csMix(250, gy0, e * e);
-        rot = 0.2 * Math.sin(e * Math.PI);
-        o = { sw: 2, flame: e < 0.85 };
-      } else if (T < PDT.look) {
-        sx = gx0;
-        sy = gy0 - csHop(T, 2.4, 0.4, 22) - csHop(T, 5.5, 0.45, 32);
-      } else {
-        const f = csFly(T, gx0, gy0, 1.1, -0.36, 1150);
-        sx = f[0];
-        sy = f[1];
-        rot = f[2];
-        o = { sw: 2, flame: true };
-      }
-      if (sx < 1420) csSanta(c, sx, sy, 1, rot, o);
-      if (!low && T > PDT.land && T < PDT.land + 0.5) {
-        const a = (T - PDT.land) / 0.5;
-        for (let i = 0; i < 6; i++) cC(c, "#fff", gx0 - 50 + i * 20 + (i - 2.5) * 30 * a, 492 - Math.sin(a * Math.PI) * (14 + (i % 3) * 8), 6 * (1 - a));
-      }
-      csBurst(c, 268, 400, (T - 2.9) / 0.5, 8, 60);
-      csBang(c, gx0 + 8, gy0 - 96, T > 1.6 && T < 2.4 ? Math.min(T - 1.6, 2.4 - T) : T > 4.1 && T < 5.2 ? Math.min(T - 4.1, 5.2 - T) : 0);
-      this.fg(c);
-    },
-  };
-  // --- KONEC 2. KAPITOLY: Krampus na anténě nad střechami, ujíždí do oblak
-  CS.SC.e1 = {
-    bg(c, low) {
-      csSky(c, 21, 400);
-      csMoon(c, 900, 236, 108, low);
-      csCloud(c, "#152C73", 80, 210, 220, 20);
-      csCloud(c, "#152C73", 140, 228, 170, 16);
-      csCloud(c, "#24479F", 380, 300, 180, 18);
-      c.save();
-      c.translate(-150, 130);
-      csCityBack(c, 150, 1500, 552, 9);
-      csCityFront(c, 0, 8);
-      c.restore();
-      // vysílač, na kterém sedí Krampus
-      const X = 900;
-      cF(c, "#030A28", "M" + (X - 44) + " 700 L" + (X - 10) + " 300 H" + (X + 10) + " L" + (X + 44) + " 700 H" + (X + 34) + " L" + (X + 4) + " 330 H" + (X - 4) + " L" + (X - 34) + " 700Z");
-      c.strokeStyle = "#030A28";
-      c.lineWidth = 4;
-      c.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const y0 = 360 + i * 56,
-          y1 = y0 + 56,
-          w0 = 8 + (y0 - 300) * 0.085,
-          w1 = 8 + (y1 - 300) * 0.085;
-        c.moveTo(X - w0, y0);
-        c.lineTo(X + w1, y1);
-        c.moveTo(X + w0, y0);
-        c.lineTo(X - w1, y1);
-        c.moveTo(X - w1, y1);
-        c.lineTo(X + w1, y1);
-      }
-      c.stroke();
-      cR(c, "#F0303A", X - 15, 420, 30, 12);
-      cR(c, "#F0303A", X - 25, 540, 50, 12);
-      cR(c, "#030A28", X - 62, 292, 124, 12, 3);
-      cR(c, "#fff", X - 66, 286, 132, 8, 4);
-      cR(c, "#D5E2FF", X + 10, 286, 56, 8, 4);
-      for (const lx of [-58, 58]) {
-        cR(c, "#030A28", X + lx - 1.5, 268, 3, 20);
-        cC(c, "#7A0F1A", X + lx, 266, 7);
-        cC(c, "#F0303A", X + lx, 266, 4);
-      }
-      // střecha v popředí, na kterou Santa dosedne
-      cR(c, "#050F36", 0, 510, 590, 220);
-      cR(c, "#030A28", 548, 510, 42, 220);
-      for (let i = 0; i < 6; i++) cR(c, i % 3 === 1 ? "#0F2262" : i % 2 ? "#FFAE2B" : "#FFD21F", 34 + i * 86, 548, 36, 46, 5);
-      for (let i = 0; i < 6; i++) cR(c, "#fff", 30 + i * 86, 592, 44, 7, 3.5);
-      cR(c, "#fff", -10, 494, 612, 22, 11);
-      cR(c, "#D5E2FF", 420, 494, 182, 22, 11);
-      cF(c, "#fff", "M0 500 Q60 474 130 494 T300 490 T470 497 V510 H0Z");
-      // komín a přístavek na střeše
-      cR(c, "#C9432B", 50, 384, 66, 114);
-      cR(c, "#9C2A1B", 92, 384, 24, 114);
-      for (let i = 0; i < 5; i++) cR(c, "#9C2A1B", 56 + (i % 2) * 14, 400 + i * 19, 20, 7);
-      cR(c, "#fff", 42, 370, 82, 18, 9);
-      cR(c, "#D5E2FF", 92, 370, 32, 18, 9);
-      cR(c, "#0B1B55", 462, 436, 76, 62);
-      cR(c, "#081545", 516, 436, 22, 62);
-      cR(c, "#FFD21F", 478, 454, 18, 26, 3);
-      cR(c, "#fff", 455, 427, 90, 12, 6);
-      cR(c, "#030A28", 534, 372, 3, 58);
-      csString(c, 116, 382, 462, 432, 34);
-      // nižší střecha vpravo
-      cR(c, "#050F36", 1090, 610, 200, 110);
-      cR(c, "#fff", 1082, 600, 210, 16, 8);
-      cR(c, "#030A28", 1130, 560, 4, 44);
-      cR(c, "#030A28", 1176, 560, 4, 44);
-      cR(c, "#0B1B55", 1122, 528, 66, 38, 6);
-      cF(c, "#fff", "M1118 530 L1155 506 L1192 530Z");
-    },
-    fg(c, T, low) {
-      // oblaka, do kterých Krampus zmizí
-      csPuff(c, "#24479F", 1120, 176, 1.6, "#152C73");
-      csPuff(c, "#3158C4", 1250, 226, 1.2, "#24479F");
-      csPuff(c, "#24479F", 1000, 128, 1, "#152C73");
-    },
-    draw(c, T, low) {
-      const X = 900,
-        v = clamp01((T - 3.4) / 1.9);
-      if (v < 1) {
-        const e = v * v;
-        csKr(c, X + 4 + 300 * e, 250 - 200 * e - Math.sin(v * Math.PI) * 30 + (v <= 0 ? Math.abs(Math.sin(T * 5)) * -4 : 0), 0.58 * (1 - 0.3 * v), v > 0 ? -0.5 * Math.min(1, v * 3) : 0, { jet: v > 0 ? T * 6 : 0 });
-      }
-      this.fg(c, T, low);
-      const gx0 = 190,
-        gy0 = 446;
-      let sx, sy, rot = 0, o = { sw: 2 };
-      if (T < PDT.land) {
-        const e = ease(T / PDT.land);
-        sx = csMix(-90, gx0, e);
-        sy = csMix(300, gy0, e * e);
-        rot = 0.2 * Math.sin(e * Math.PI);
-        o = { sw: 2, flame: e < 0.85 };
-      } else if (T < PDT.look) {
-        const w = clamp01((T - 1.8) / 1.1);
-        sx = gx0 + ease(w) * 250;
-        sy = gy0 - csHop(T, 3.9, 0.35, 24) - csHop(T, 5.2, 0.45, 34);
-        rot = T > 2.9 && T < 3.5 ? Math.sin(((T - 2.9) / 0.6) * Math.PI) * 0.2 : 0;
-        o = { sw: w > 0 && w < 1 ? Math.sin(T * 22) * 7 : 2 };
-      } else {
-        const f = csFly(T, gx0 + 250, gy0, 0.62, -0.78, 900);
-        sx = f[0];
-        sy = f[1];
-        rot = f[2];
-        o = { sw: 2, flame: true };
-      }
-      if (sy > -80) csSanta(c, sx, sy, 1, rot, o);
-      csBang(c, sx + 8, sy - 96, T > 1.5 && T < 2.5 ? Math.min(T - 1.5, 2.5 - T) : T > 3.5 && T < 4.3 ? Math.min(T - 3.5, 4.3 - T) : 0);
-    },
-  };
-  // --- KONEC 3. KAPITOLY: nad oblaky, blesk, pytel zpátky, Krampus míří k Santovu domu
-  CS.SC.e2 = {
-    bg(c, low) {
-      csSky(c, 33, 470, ["#0C1B4D", "#071238", "#050D2E"]);
-      csMoon(c, 290, 250, 112, low);
-      // hory se Santovým domem v dálce
-      c.save();
-      c.translate(-40, -84);
-      cF(c, "#1A3488", "M930 600 L1040 430 L1090 480 L1150 400 L1230 500 L1280 460 V600Z");
-      cF(c, "#142A70", "M1150 400 L1230 500 L1200 540 L1165 470Z M1040 430 L1090 480 L1070 520Z");
-      cF(c, "#7F9BE4", "M1150 400 L1176 432 L1160 428 L1150 440 L1140 428 L1126 434Z M1040 430 L1058 448 L1046 446 L1040 456 L1032 446 L1024 452Z");
-      if (!low) cC(c, "#1D3C96", 1104, 470, 34);
-      cR(c, "#C9432B", 1086, 462, 36, 22);
-      cR(c, "#9C2A1B", 1110, 462, 12, 22);
-      cF(c, "#fff", "M1080 464 L1104 444 L1128 464Z");
-      cR(c, "#FFD21F", 1092, 468, 7, 9);
-      cR(c, "#FFD21F", 1103, 468, 7, 9);
-      csStar4(c, "#FFD21F", 1104, 430, 9);
-      c.restore();
-      // bouřkový mrak nahoře
-      csPuff(c, "#152C73", 820, 150, 1.6, "#0F2262");
-      csPuff(c, "#152C73", 1010, 132, 1.1, "#0F2262");
-      csCloud(c, "#24479F", 90, 120, 200, 20);
-      csCloud(c, "#24479F", 520, 250, 170, 18);
-      // moře oblak ve vrstvách
-      const r = csRng(8);
-      for (let i = 0; i < 8; i++) csPuff(c, "#24479F", i * 190 - 40 + r() * 60, 520 + r() * 14, 1.5 + r() * 0.5, "#1D3C96");
-      cR(c, "#24479F", 0, 540, 1280, 180);
-      for (let i = 0; i < 7; i++) csPuff(c, "#3158C4", i * 215 + 40 + r() * 60, 574 + r() * 12, 1.6 + r() * 0.5, "#2B4DB3");
-      cR(c, "#3158C4", 0, 596, 1280, 130);
-      for (let i = 0; i < 6; i++) csPuff(c, "#7C9AE8", i * 250 - 20 + r() * 70, 624 + r() * 10, 1.7 + r() * 0.4, "#5F80DB");
-      cR(c, "#7C9AE8", 0, 650, 1280, 80);
-    },
-    draw(c, T, low) {
-      const hit = 3.0,
-        v = clamp01((T - 4.3) / 2.3),
-        e = ease(v);
-      // Krampus letí vpředu; po blesku bez pytle prchá k domu v dálce
-      const kx = csMix(csMix(700, 830, clamp01(T / 3)), 1064, e),
-        ky = csMix(300 + Math.sin(T * 3.2) * 9, 372, e),
-        ks = csMix(0.66, 0.1, e),
-        jolt = T > hit && T < hit + 0.6 ? Math.sin((T - hit) * 30) * 0.16 * (1 - (T - hit) / 0.6) : 0;
-      if (v < 1) csKr(c, kx, ky, ks, -0.1 + jolt, { sack: T < hit, jet: T * 6 });
-      // blesk z mraku do saní
-      if (T > hit - 0.05 && T < hit + 0.4) {
-        const bx = kx - 20,
-          by = ky - 60;
-        c.fillStyle = "#FFD21F";
-        c.beginPath();
-        c.moveTo(800, 168);
-        c.lineTo(836, 168);
-        c.lineTo(bx + 34, by - 46);
-        c.lineTo(bx + 62, by - 46);
-        c.lineTo(bx, by + 30);
-        c.lineTo(bx + 12, by - 22);
-        c.lineTo(bx - 14, by - 22);
-        c.fill();
-        c.fillStyle = "#FFF7D6";
-        c.beginPath();
-        c.moveTo(812, 168);
-        c.lineTo(826, 168);
-        c.lineTo(bx + 30, by - 38);
-        c.lineTo(bx + 46, by - 38);
-        c.lineTo(bx + 6, by + 10);
-        c.lineTo(bx + 18, by - 28);
-        c.lineTo(bx + 2, by - 28);
-        c.fill();
-        csBurst(c, bx, by + 10, (T - hit) / 0.4, 7, 70);
-      }
-      // Santa doletí, chytí padající pytel a pak vyrazí za Krampusem
-      const gx0 = 400,
-        gy0 = 392;
-      let sx, sy, rot = 0;
-      if (T < PDT.look) {
-        const a = ease(clamp01(T / 1.6));
-        sx = csMix(-120, gx0, a);
-        sy = gy0 + Math.sin(T * 3) * 9 - csHop(T, 3.62, 0.5, 40);
-        rot = -0.05;
-      } else {
-        const f = csFly(T, gx0, gy0, 1, 0.02, 1200);
-        sx = f[0];
-        sy = f[1] + Math.sin(T * 3) * 9;
-        rot = -0.16;
-      }
-      const cat = 3.87;
-      if (T > hit && T < cat) {
-        const a = (T - hit) / (cat - hit);
-        csSack(c, csMix(kx - 60, sx - 40, a), csMix(ky - 40, sy - 30, a) - Math.sin(a * Math.PI) * 90, 0.74, a * -5);
-      }
-      if (T >= cat && sx < 1420) csSack(c, sx - 62, sy + 4, 0.78, -0.25);
-      if (sx < 1420) csSanta(c, sx, sy, 1, rot + (TILT ? Math.cos(T * 3) * 0.04 : 0), { sw: 2, flame: true });
-      csBurst(c, sx - 40, sy - 40, (T - cat) / 0.55, 10, 110);
-      if (!low && T > cat && T < cat + 1)
-        for (let i = 0; i < 5; i++) {
-          const a = T - cat;
-          csGift(c, sx - 50 + (i - 2) * 70 * a, sy - 50 - (160 + i * 20) * a + 380 * a * a, 0.9 * (1 - a * 0.5), a * (4 + i), i, true);
-        }
-      csBang(c, kx + 30, ky - 140, T > hit + 0.15 && T < hit + 1.1 ? Math.min(T - hit - 0.15, hit + 1.1 - T) : 0);
-    },
-  };
-  // --- DOMA (finále, Další rok, nový rok): nové kulisy, postavy řídí původní homeFull / krFull / yDrawScene
-  // okno do světa hry: dům stojí ve světě na x = 760, země GROUND + 6; měřítko 1,4
-  CS.HZ = 1.4;
-  CS.HX = 900 - 760 * 1.4;
-  CS.HY = 612 - (GROUND + 6) * 1.4;
-  function csHouse(c) {
-    const x = 760,
-      yb = GROUND + 6,
-      top = yb - 150;
+  function csHouse(c, x, yb) {
+    const top = yb - 150;
     // komín
     cR(c, "#9C2A1B", x + 60, yb - 242, 34, 80);
     cR(c, "#7C1F14", x + 82, yb - 242, 12, 80);
@@ -18067,294 +16219,634 @@ body.tight #wrap {
       cE(c, "#fff", px, yb + 2, 16, 6);
     }
   }
-  function csHomeBg(c, low) {
-    csSky(c, 77, 380, ["#0C1B4D", "#091541", "#050D2E"]);
-    // polární záře: dva plné pruhy
-    cF(c, "#0B3B52", "M0 262 Q200 190 430 246 T860 206 T1280 166 V200 Q1060 226 860 244 T430 284 T0 304Z");
-    cF(c, "#0E5A63", "M0 262 Q200 190 430 246 T860 206 T1280 166 V182 Q1060 210 860 224 T430 264 T0 282Z");
-    cF(c, "#178F57", "M0 262 Q200 190 430 246 T860 206 T1280 166 V172 Q1060 198 860 212 T430 252 T0 269Z");
-    csMoon(c, 230, 196, 78, low);
-    cF(c, "#1A3488", "M0 540 L120 400 L230 480 L380 340 L520 470 L640 400 L800 520 L960 380 L1110 470 L1210 410 L1280 460 V720 H0Z");
-    cF(c, "#142A70", "M380 340 L520 470 L480 520 L430 420Z M120 400 L230 480 L200 520 L160 440Z M960 380 L1110 470 L1070 520 L1005 440Z");
-    cF(c, "#7F9BE4", "M380 340 L416 376 L396 370 L380 386 L366 370 L346 376Z M120 400 L146 424 L130 420 L120 432 L110 420 L96 424Z M960 380 L996 414 L976 408 L960 424 L946 408 L926 414Z");
-    cF(c, "#1F3F9E", "M0 530 Q220 480 460 530 T900 520 T1280 500 V720H0Z");
-    const r = csRng(15);
-    for (let i = 0; i < 12; i++) csTreeD(c, 20 + i * 108 + r() * 40, 548 + r() * 12, 50 + r() * 34);
-    cF(c, "#3158C4", "M0 572 Q260 536 520 580 T1000 566 T1280 560 V720H0Z");
-    csTree(c, 560, 600, 170, true);
-    csTree(c, 1190, 606, 230, true);
-    csTree(c, 1262, 610, 150, true);
-    cF(c, "#fff", "M0 606 Q300 588 620 604 T1280 600 V720H0Z");
-    cF(c, "#D5E2FF", "M0 660 Q300 636 640 652 T1280 646 V720H0Z");
-    c.save();
-    c.translate(CS.HX, CS.HY);
-    c.scale(CS.HZ, CS.HZ);
-    csHouse(c);
-    c.restore();
-  }
-  function csHomeDraw(c, T, low, key) {
-    const x = 760,
-      yb = GROUND + 6;
-    c.save();
-    c.translate(CS.HX, CS.HY);
-    c.scale(CS.HZ, CS.HZ);
-    // pravé okno svítí podle děje (levé se stromkem kreslí homeExtra)
-    cR(c, homeLit() ? "#FFE680" : "#FFAE2B", x + 42, yb - 114, 50, 44);
-    cR(c, "#7C1F14", x + 65.5, yb - 114, 3, 44);
-    cR(c, "#7C1F14", x + 42, yb - 93.5, 50, 3);
-    if (!low)
-      for (let k = 0; k < 4; k++) {
-        const p = (flame * 0.4 + k / 4) % 1;
-        cC(c, k % 2 ? "#A9BEF0" : "#D5E2FF", x + 77 + Math.sin(p * 6 + k) * 10, yb - 262 - p * 70, (7 + p * 10) * (1 - p * 0.6));
-      }
-    homeExtra(x, yb, 150);
-    if (key === "n") yDrawScene();
-    santa();
-    if (!low)
-      for (const p of parts) {
-        c.globalAlpha = Math.max(0, Math.min(1, p.l * 2));
-        if (p.sh === "*") csStar4(c, p.c, p.x, p.y, p.s);
-        else cC(c, p.c, p.x, p.y, p.s / 2);
-      }
-    c.globalAlpha = 1;
-    c.restore();
-    csTree(c, 40, 700, 300);
-    if (HS.flash > 0 && !low && key === "h") {
-      c.globalAlpha = HS.flash * 0.3;
-      cR(c, "#FFE680", 0, 0, 1280, 720);
-      c.globalAlpha = 1;
-    }
-  }
-  CS.SC.h = { caps: HCAP, bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "h") };
-  CS.SC.y = { caps: [[0.8, 4.0, "Vítej doma, Santo!"]], bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "y") };
-  CS.SC.n = { caps: [[2.3, 6.1, "Šťastný nový rok!"]], bg: csHomeBg, draw: (c, T, low) => csHomeDraw(c, T, low, "n") };
-  CS.SC.e0.caps = PDCAP[0];
-  CS.SC.e1.caps = PDCAP[1];
-  CS.SC.e2.caps = PDCAP[2];
-  // titulní karta další kapitoly na konci scény (u = 0..1 náběh)
-  function csCard(c, nx, u) {
-    cR(c, "#071238", 0, 0, 1280, 720);
-    cF(c, "#050D2E", "M0 0H1280V250 Q900 300 560 262 T0 290Z");
-    const r = csRng(40 + nx);
-    for (let i = 0; i < 40; i++) {
-      const x = r() * 1280,
-        y = 90 + r() * 540;
-      if (r() < 0.7) cC(c, "#6E8CDB", x, y, 1.8);
-      else csStar4(c, "#fff", x, y, 6);
-    }
-    const e = 1 - Math.pow(1 - clamp01(u), 3),
-      cy = 300 + (1 - e) * 30;
-    cC(c, "#C28400", 640, cy - 54, 46);
-    cC(c, "#FFD21F", 640, cy - 60, 46);
-    c.fillStyle = "#050D2E";
-    c.font = "800 58px 'Baloo 2',Arial";
-    c.textAlign = "center";
-    c.fillText(String(nx + 1), 640, cy - 40);
-    c.fillStyle = "#A9BEF0";
-    c.font = "800 24px 'Baloo 2',Arial";
-    c.fillText("K A P I T O L A", 640, cy + 34);
-    c.font = "800 76px 'Baloo 2',Arial";
-    c.fillStyle = "#27439A";
-    c.fillText(PAS[nx].n, 640, cy + 112);
-    c.fillStyle = "#fff";
-    c.fillText(PAS[nx].n, 640, cy + 106);
-    c.textAlign = "left";
-  }
-  // jeden snímek cutscény; vrací true, když se kreslila (hra se pak nekreslí)
-  function csFrame() {
+  // ----- průběh scén
+  // každý snímek z step(): evidence zhlédnutí a pruhy (CS.bar 0..1 jede k cíli rychlostí 1/0,4 s)
+  function csStep(dt) {
     const k = csKey();
-    if (CS.key && CS.key !== k && CS.done) csMark(CS.key);
     if (CS.key !== k) {
+      if (CS.key && CS.done) csMark(CS.key);
       CS.key = k;
       CS.done = false;
     }
-    if (!k) {
-      csBtn(false);
-      return false;
+    let on = 0;
+    if (k) {
+      const T = csT(k),
+        end = csEnd(k);
+      if (T > end - 0.6) CS.done = true;
+      on = T < end - 0.45 || csKeep(k) ? 1 : 0;
     }
-    const T = csT(k),
-      low = lowFx,
-      sc = CS.SC[k],
-      end = csEnd(k),
-      z = cv.width / 1280;
-    if (T > end - 0.6) CS.done = true;
-    const bk = (k === "y" || k === "n" ? "h" : k) + "|" + cv.width + "|" + (low ? 1 : 0);
-    if (CS.bgKey !== bk) {
-      if (!CS.bg) CS.bg = document.createElement("canvas");
-      if (CS.bg.width !== cv.width || CS.bg.height !== cv.height) {
-        CS.bg.width = cv.width;
-        CS.bg.height = cv.height;
-      }
-      const b = CS.bg.getContext("2d");
-      b.setTransform(z, 0, 0, z, 0, 0);
-      sc.bg(b, low);
-      CS.bgKey = bk;
-    }
-    const card = k[0] === "e" && T > PDT.fly;
-    g.globalAlpha = 1;
-    if (card) {
-      g.setTransform(z, 0, 0, z, 0, 0);
-      csCard(g, Math.min(3, pas + 1), (T - PDT.fly) / 0.5);
-    } else {
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.drawImage(CS.bg, 0, 0);
-      g.setTransform(z, 0, 0, z, 0, 0);
-      const g0 = g;
-      sc.draw(g, T, low);
-      g = g0;
-      g.setTransform(z, 0, 0, z, 0, 0);
-      if (!low) csSnow(g, T);
-    }
-    // prolnutí do tmy na začátku, před kartou a na konci
-    let dark = Math.max(1 - T / 0.35, 1 - (end - T) / 0.3);
-    if (k[0] === "e") dark = Math.max(dark, 1 - Math.abs(T - PDT.fly) / 0.25);
-    if (k === "e2" && !low && T > 3.0 && T < 3.25) {
-      g.globalAlpha = 1 - (T - 3.0) / 0.25;
-      cR(g, "#FFF7D6", 0, 0, 1280, 720);
-    }
-    if (dark > 0) {
-      g.globalAlpha = Math.min(1, dark);
-      cR(g, "#02061A", 0, 0, 1280, 720);
-    }
-    g.globalAlpha = 1;
-    // filmové pruhy a titulek v dolním pruhu
-    cR(g, "#02061A", 0, 0, 1280, 84);
-    cR(g, "#02061A", 0, 636, 1280, 84);
-    if (!card)
-      for (const [a, b, txt] of sc.caps || []) {
-        if (T < a || T > b) continue;
-        g.globalAlpha = Math.min(clamp01((T - a) / 0.25), clamp01((b - T) / 0.25));
-        g.fillStyle = "#fff";
-        g.font = "800 34px 'Baloo 2',Arial";
-        g.textAlign = "center";
-        g.fillText(txt, 640, 690);
-        g.textAlign = "left";
-        g.globalAlpha = 1;
-      }
-    g.setTransform(K, 0, 0, K, 0, 0);
-    csBtn(!csFree(k) && T >= 2 && T < end - 0.3);
-    return true;
+    const d = on - CS.bar,
+      m = dt / 0.4;
+    CS.bar += d > m ? m : d < -m ? -m : d;
   }
-  // <<< CS
-  // filmové pruhy nahoře a dole (a = 0..1)
-  function storyBars(a) {
-    if (a <= 0) return;
-    const h = 46 * Math.min(1, a);
-    g.fillStyle = "#05070d";
-    g.fillRect(0, 0, W, h);
-    g.fillRect(0, H - h, W, h);
-  }
-  // krátký titulek scény dole uprostřed (max ~6 slov), a = 0..1
-  function storyCap(text, a) {
-    return; // titulky vypnuté (Dominik 16. 12.: děj je čitelný i bez textu)
-    if (!text || a <= 0) return;
-    g.save();
-    g.globalAlpha = Math.min(1, a);
-    g.font = "700 22px 'Baloo 2',Arial";
-    const w = g.measureText(text).width + 44,
-      cy = 84 - (1 - Math.min(1, a)) * 10;
-    g.fillStyle = "rgba(8,12,24,.78)";
-    g.beginPath();
-    g.roundRect(W / 2 - w / 2, cy - 22, w, 40, 20);
-    g.fill();
-    g.strokeStyle = "rgba(253,230,138,.55)";
-    g.lineWidth = 1.5;
-    g.stroke();
-    g.fillStyle = "#fff";
-    g.textAlign = "center";
-    g.fillText(text, W / 2, cy + 6);
-    g.restore();
-  }
-  // doplňky domova: stromek s dárky v okně, sobi se saněmi, světlo na sněhu
-  function homeExtra(x, yb, h) {
-    krHome(x, yb);
-    const lit = homeLit();
-    // stromek a dárky v levém okně
-    const wx = x - 92,
-      wy = yb - h + 36;
-    g.save();
-    g.beginPath();
-    g.rect(wx, wy, 50, 44);
-    g.clip();
-    g.fillStyle = lit ? "#fde68a" : "#fbbf24";
-    g.fillRect(wx, wy, 50, 44);
-    g.fillStyle = "#166534";
-    g.beginPath();
-    g.moveTo(wx + 25, wy + 6);
-    g.lineTo(wx + 40, wy + 36);
-    g.lineTo(wx + 10, wy + 36);
-    g.fill();
-    for (const [ox, oy, c] of [
-      [20, 24, "#ef4444"],
-      [30, 30, "#3b82f6"],
-      [26, 16, "#fff"],
-    ]) {
-      g.fillStyle = c;
-      g.beginPath();
-      g.arc(wx + ox, wy + oy, 2.2, 0, 7);
-      g.fill();
-    }
-    for (const [ox, c] of [
-      [8, "#ef4444"],
-      [36, "#22c55e"],
-    ]) {
-      g.fillStyle = c;
-      g.fillRect(wx + ox, wy + 36, 9, 8);
-    }
-    g.restore();
-    g.strokeStyle = "#5e2519";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(wx + 25, wy);
-    g.lineTo(wx + 25, wy + 44);
-    g.moveTo(wx, wy + 22);
-    g.lineTo(wx + 50, wy + 22);
-    g.stroke();
-    // světlo na sněhu
-    if (lit) {
-      g.globalAlpha = 0.25;
-      g.fillStyle = "#fde68a";
-      for (const ox of [-67, 67]) {
-        g.beginPath();
-        g.ellipse(x + ox, yb + 10, 40, 7, 0, 0, 7);
-        g.fill();
-      }
+  // pruhy, záblesk rozsvícení domu a tlačítko přeskočit (souřadnice obrazovky, volá storyPost)
+  function csOverlay() {
+    if (st === "home" && HF && HS.flash > 0 && !lowFx) {
+      g.globalAlpha = HS.flash * 0.3;
+      g.fillStyle = "#FFE680";
+      g.fillRect(0, 0, W, H);
       g.globalAlpha = 1;
     }
-    // sobi a sáně vedle domu
-    const sx = x - (HF ? 520 : 300),
-      sy = yb - 22;
-    g.fillStyle = "#b91c1c";
-    g.beginPath();
-    g.moveTo(sx - 40, sy);
-    g.lineTo(sx + 6, sy);
-    g.quadraticCurveTo(sx + 14, sy, sx + 14, sy - 12);
-    g.lineTo(sx + 18, sy - 12);
-    g.quadraticCurveTo(sx + 20, sy + 12, sx + 4, sy + 14);
-    g.lineTo(sx - 36, sy + 14);
-    g.fill();
-    g.strokeStyle = "#fbbf24";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(sx - 42, sy + 22);
-    g.lineTo(sx + 12, sy + 22);
-    g.quadraticCurveTo(sx + 20, sy + 22, sx + 20, sy + 14);
-    g.stroke();
-    for (let i = 0; i < 2; i++) {
-      g.save();
-      const dm = HF ? deerMove(i) : 0;
-      g.translate(
-        sx + 62 + i * 58 + dm,
-        sy - 2 + Math.sin(flame * 2 + i) * 1.5 - (HF && homeT > 4.9 && homeT < 6.5 ? Math.abs(Math.sin(homeT * 9 + i)) * 5 : 0),
-      );
-      g.scale(0.85, 0.85);
-      const f0 = flame;
-      flame = i * 3.1;
-      deerPic();
-      flame = f0;
-      g.restore();
+    if (CS.bar > 0) {
+      const h = Math.round(46 * ease(CS.bar));
+      g.fillStyle = "#02061A";
+      g.fillRect(-4, -4, W + 8, h + 4);
+      g.fillRect(-4, H - h, W + 8, h + 4);
+    }
+    const k = CS.key;
+    csBtn(!!k && !csFree(k) && csT(k) >= 2 && csT(k) < csEnd(k) - 0.3);
+  }
+  // dárek, který padá ze saní (far = daleko: zmizí za kopci, jinak dopadne do sněhu a jede se světem)
+  function csDrop(x, y, s, k, far, vx, vy) {
+    CS.fall.push({ x, y, vx, vy, r: k * 1.3, vr: (k % 2 ? 1 : -1) * (3 + k), s, k, far, fl: far ? 388 : GROUND + 3 - 12 * s, on: false });
+  }
+  function csFallStep(dt, v) {
+    let n = 0;
+    for (const f of CS.fall) {
+      if (f.on) f.x -= v * dt;
+      else {
+        f.vx += (-v * 0.55 - f.vx) * Math.min(1, dt * 1.4);
+        f.vy += 620 * dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.r += f.vr * dt;
+        if (f.y > f.fl) {
+          if (f.far) continue;
+          f.y = f.fl;
+          f.on = true;
+          f.r = (f.k % 3) * 0.12 - 0.12;
+        }
+      }
+      if (f.x > -60) CS.fall[n++] = f;
+    }
+    CS.fall.length = n;
+  }
+  // úvod: Santa přiletí s pytlem, Krampus na saních ho přepadne, pytel sebere, vysměje se a uletí
+  function storyStep(dt) {
+    FX.sh = Math.max(0, FX.sh - dt * 40);
+    FX.sx = FX.sh ? (Math.random() - 0.5) * FX.sh : 0;
+    FX.sy = FX.sh ? (Math.random() - 0.5) * FX.sh : 0;
+    FX.fl = Math.max(0, FX.fl - dt * 1.6);
+    FX.bump = Math.max(0, FX.bump - dt * 5);
+    for (const r of FX.rings) r.l += dt * 2.2;
+    FX.rings = FX.rings.filter((r) => r.l < 1);
+    for (const p of FX.sparks) p.u += dt * 2.4;
+    FX.sparks = FX.sparks.filter((p) => p.u < 1);
+    if (FX.ban > 0 && st === "play") FX.ban -= dt;
+    if (st !== "intro") return false;
+    FX.it += dt;
+    const T = FX.it;
+    flame += dt;
+    dist += 230 * dt;
+    if (T < 1.4) {
+      const u = 1 - Math.pow(1 - T / 1.4, 3);
+      dx = -PX - 90 + (PX + 90) * u;
+      y = 250 + Math.sin(T * 3) * 10;
+    } else if (T < 1.95) {
+      dx = 0;
+      y = 250 + Math.sin(T * 3) * 10;
+    } else {
+      if (!FX.rip) {
+        FX.rip = true;
+        FX.sh = 7;
+        vy = -260;
+        CS.gx = PX + 14;
+        CS.gy = y - 40;
+        // dárky se z trhnutého pytle vysypou do sněhu
+        for (let i = 0; i < 6; i++) csDrop(PX - 34 + (i - 2.5) * 6, y - 8, 0.62 + (i % 3) * 0.1, i, false, -200 + i * 70, -330 + (i % 3) * 70);
+      }
+      vy += (300 - y) * dt * 6 - vy * dt * 2.5;
+      y += vy * dt;
+    }
+    csFallStep(dt, 230);
+    if (T > CS.IEND) storyEnd();
+    return true;
+  }
+  function storyStart() {
+    st = "intro";
+    FX.it = 0;
+    FX.rip = false;
+    dx = -PX - 90;
+    hold = false;
+    CS.fall.length = 0;
+  }
+  function storyEnd() {
+    if (st !== "intro") return;
+    CS.fall.length = 0;
+    // ukázka úvodu z učitelské lišty: po scéně zpět do menu
+    if (tScn) {
+      st = "menu";
+      hold = false;
+      tScn = false;
+      showMenu();
+      return;
+    }
+    st = "play";
+    dx = 0;
+    vy = 0;
+    y = Math.max(CEIL + 40, Math.min(GROUND - 40, y));
+    hold = false;
+    LS.set("xm-santa-intro", 1);
+    FX.ban = 2.6;
+    FX.banP = pas;
+  }
+  function storySkip() {
+    if (st === "pdone" && homeT > 0.5) PD.skip = true;
+    if (st === "home" && homeT > 0.5 && !won) {
+      homeT = Math.max(homeT, HF ? HT.end + 0.01 : 4.41);
+      if (HF) hidden = true;
+    }
+    if (st === "intro" && FX.it > 0.35) storyEnd();
+  }
+  // konec kapitoly 1–3
+  function pdStart() {
+    PD.v0 = baseV(t);
+    PD.y0 = y;
+    PD.rot = 0;
+    PD.flip = false;
+    PD.fly = true;
+    PD.walk = false;
+    PD.skip = false;
+    sledT = 0;
+    magT = 0;
+    x2T = 0;
+    vy = 0;
+    dx = 0;
+    CS.fall.length = 0;
+    CS.drop = 0;
+  }
+  function storyDone(dt) {
+    homeT += dt;
+    const T = homeT;
+    flame += dt;
+    // svět jede dál: zpomalí na polovinu (Santa se dívá) a při pronásledování zase zrychlí
+    const v = PD.v0 * (1 - 0.5 * (ease(T / 1.4) - ease((T - PDE.chase) / 1.2)));
+    dist += v * dt;
+    for (const p of prs) p.x -= v * dt;
+    // Santa plynule do výšky letu a houpe se; pak za Krampusem doprava vzhůru
+    const yc = 236 + Math.sin(T * 2.6) * 7,
+      u = ease(T / 1.3),
+      c = clamp01((T - PDE.chase) / (PDE.end - PDE.chase));
+    y = PD.y0 + (yc - PD.y0) * u - c * c * 80;
+    dx = c * c * 560;
+    PD.rot = Math.sin(u * Math.PI) * 0.12 * Math.sign(yc - PD.y0) - 0.16 * Math.min(1, c * 4);
+    // Krampus trousí dárky
+    while (CS.drop < PDE.drop.length && T > PDE.drop[CS.drop]) {
+      const K2 = csKrE(T),
+        far = K2.s < 0.2;
+      csDrop(K2.x - 72 * K2.s, K2.y - 96 * K2.s, far ? K2.s * 3 : 0.42 + K2.s * 1.2, CS.drop, far, -20, -40);
+      CS.drop++;
+    }
+    csFallStep(dt, v);
+    if ((T > PDE.end || PD.skip) && !passDone) {
+      passDone = true;
+      CS.fall.length = 0;
+      if (!yMode) {
+        scN = pas * 3 + 3;
+        secP0 = pts;
+        hhSet(scN, 0);
+      }
+      unlock(pas + 1);
+      fin();
+      st = "dead";
+      deadT = 9;
+      hidden = true;
+      showEnd();
     }
   }
+  // kulisy další kapitoly: kreslí se jednou do pomocného plátna (spr), pata y ve světě, x0 = konečná levá hrana,
+  // fx/fy = místo v kulise, kam Krampus letí. Přijíždějí zprava za nejvzdálenější vrstvou úseku.
+  function csBkCity(c, low) {
+    c.save();
+    c.scale(0.5, 0.5);
+    c.translate(-400, -552);
+    if (!low) {
+      cE(c, "#0F2262", 860, 552, 500, 190);
+      cE(c, "#132B78", 860, 552, 360, 120);
+    }
+    csCityBack(c, 410, 1370, 552, 5);
+    csCityFront(c, 0, 3);
+    c.translate(48, 0);
+    csBridge(c);
+    c.restore();
+  }
+  function csBkCloud(c, low) {
+    const r = csRng(12);
+    // mrakodrapy v dálce, jejichž špičky trčí z oblak
+    for (let i = 0; i < 6; i++) {
+      const x = 50 + i * 96 + r() * 30,
+        w = 30 + r() * 18,
+        h = 210 + r() * 120;
+      cR(c, "#0B1B55", x, -h, w, h);
+      cR(c, "#081545", x + w - 7, -h, 7, h);
+      c.fillStyle = "#0B1B55";
+      c.beginPath();
+      c.moveTo(x + 2, -h);
+      c.lineTo(x + w / 2, -h - 26 - r() * 20);
+      c.lineTo(x + w - 2, -h);
+      c.fill();
+      csWin(c, r, x, -h + 12, w - 7, h - 12, 4, 6, 9, 14, "#FFD21F", "#16307F", 0.45);
+      if (!low) cC(c, "#F0303A", x + w / 2, -h - 30, 3);
+    }
+    // oblačné věže: stohy oblaků, nahoře světlejší
+    for (const [x, n, s] of [
+      [110, 3, 1.15],
+      [330, 5, 1.35],
+      [540, 4, 1.15],
+    ])
+      for (let k = 0; k < n; k++) csPuff(c, k === n - 1 ? "#3158C4" : k ? "#24479F" : "#1D3C96", x + Math.sin(k * 2.1) * 22, -30 - k * 52 * s, s * (1.05 - k * 0.08), "#152C73");
+    for (let i = 0; i < 7; i++) csPuff(c, "#24479F", 10 + i * 100, -6, 1.15, "#1D3C96");
+  }
+  function csBkPole(c, low) {
+    // hory
+    cF(c, "#164A7C", "M0 0 L70 -150 L130 -90 L230 -210 L330 -100 L400 -160 L500 -60 L560 -120 L620 -70 V0Z");
+    cF(c, "#103A66", "M230 -210 L330 -100 L300 -70 L255 -150Z M70 -150 L130 -90 L110 -70 L85 -120Z M400 -160 L500 -60 L470 -40 L420 -120Z");
+    cF(c, "#7F9BE4", "M230 -210 L254 -184 L240 -186 L230 -174 L220 -186 L206 -182Z M70 -150 L88 -132 L78 -134 L70 -124 L62 -134 L52 -130Z M400 -160 L420 -140 L408 -142 L400 -132 L392 -142 L380 -138Z");
+    // zasněžený kopec se Santovým domem
+    cF(c, "#2C4BA8", "M150 0 Q250 -92 360 -96 Q470 -92 560 0Z");
+    cF(c, "#3D5FC0", "M200 0 Q280 -70 360 -74 Q440 -70 520 0Z");
+    for (const [x, h] of [
+      [214, 40],
+      [238, 30],
+      [482, 36],
+      [506, 28],
+    ])
+      csTreeD(c, x, -40 + (x > 400 ? 8 : 6), h);
+    c.save();
+    c.translate(360, -72);
+    c.scale(0.27, 0.27);
+    csHouse(c, 0, 0);
+    c.restore();
+    csStar4(c, "#FFD21F", 360, -130, 8);
+  }
+  const CSB = [
+    null,
+    { w: 490, h: 250, y: 400, x0: 430, fx: 240, fy: -120, fn: csBkCity },
+    { w: 640, h: 420, y: 436, x0: 370, fx: 330, fy: -250, fn: csBkCloud },
+    { w: 620, h: 240, y: 388, x0: 360, fx: 360, fy: -110, fn: csBkPole },
+  ];
+  const csBkX = (B) => B.x0 + (VW + 30 - B.x0) * (1 - ease((homeT - 0.1) / 2.6));
+  // volá bgLayers hned po nejvzdálenější vrstvě úseku
+  function csBack() {
+    if (st !== "pdone" || CS.bkF === BG.fr) return;
+    CS.bkF = BG.fr;
+    const B = CSB[pas + 1];
+    if (B) spr("csbk" + (pas + 1) + (lowFx ? "l" : ""), csBkX(B), B.y, B.w, B.h, 0, B.h, () => B.fn(g, lowFx));
+  }
+  // Krampus na konci kapitoly: přiletí shora zprava, chvíli letí vpředu a pak se vzdaluje ke kulise
+  const CSK = { x: 0, y: 0, s: 0, r: 0 };
+  function csKrE(T) {
+    const B = CSB[pas + 1] || CSB[3],
+      a = ease((T - PDE.kin) / 1.1),
+      v = clamp01((T - PDE.go) / (PDE.gone - PDE.go)),
+      e = v * v * (3 - 2 * v),
+      hx = VW + 150 + (690 - VW - 150) * a,
+      hy = 60 + 130 * a + Math.sin(T * 2.4) * 6;
+    CSK.x = hx + (B.x0 + B.fx - hx) * e;
+    CSK.y = hy + (B.y + B.fy - hy) * e;
+    CSK.s = 0.42 * (1 - 0.84 * e);
+    CSK.r = 0.14 * (1 - a) + 0.06 * e;
+    return CSK;
+  }
+  // vykřičník v menším měřítku (souřadnice světa)
+  function csBangW(x, yy, u) {
+    if (u <= 0) return;
+    g.save();
+    g.translate(x, yy);
+    g.scale(0.6, 0.6);
+    csBang(g, 0, 0, u);
+    g.restore();
+  }
+  // děj scény ve světě (kreslí draw() těsně před Santou)
+  function csWorld() {
+    if (st === "intro") {
+      const T = FX.it,
+        sx = PX + dx,
+        sy = y,
+        grab = 1.95;
+      if (!FX.rip) csSack(g, sx - 34, sy + 2, 0.43, -0.25 + (T > 1.5 ? Math.sin(T * 40) * 0.04 : 0));
+      if (T > 0.5 && T < 4.6) {
+        let kx,
+          ky,
+          ks = 0.36,
+          kr,
+          flip = true;
+        if (T < grab) {
+          const u = clamp01((T - 0.6) / (grab - 0.6)),
+            e = ease(u);
+          kx = VW + 140 + (sx + 14 - VW - 140) * e;
+          ky = -30 + (sy - 10) * e - Math.sin(u * Math.PI) * 40;
+          kr = 0.3 - 0.4 * e;
+        } else if (T < 2.9) {
+          const u = clamp01((T - grab) / 0.45),
+            e = 1 - (1 - u) * (1 - u);
+          kx = CS.gx + e * 170;
+          ky = CS.gy - e * 50 + Math.sin(T * 9) * 4;
+          kr = -0.12;
+        } else {
+          const u = clamp01((T - 2.9) / 1.5);
+          flip = false;
+          kx = CS.gx + 170 + (VW + 260 - CS.gx - 170) * u * u;
+          ky = CS.gy - 50 - 40 * u + Math.sin(T * 9) * 3;
+          ks = 0.36 - 0.08 * u;
+          kr = -0.14;
+        }
+        csKr(g, kx, ky, ks, kr, { flip, sack: T >= grab, jet: flame * 6 });
+      }
+      if (!lowFx) csBurst(g, sx - 34, sy - 4, (T - grab) / 0.5, 9, 50);
+      csBangW(sx + 4, sy - 54, T > grab + 0.1 && T < 3.3 ? Math.min(T - grab - 0.1, 3.3 - T) : 0);
+    } else if (st === "pdone") {
+      const T = homeT;
+      if (T > PDE.kin && T < PDE.gone) {
+        const K2 = csKrE(T);
+        g.globalAlpha = clamp01((PDE.gone - T) / 0.4);
+        csKr(g, K2.x, K2.y, K2.s, K2.r, { jet: flame * 6 });
+        g.globalAlpha = 1;
+      }
+      // Santa se lekne, když Krampus přiletí
+      csBangW(PX + 4, y - 54, T > 0.6 && T < 1.5 ? Math.min(T - 0.6, 1.5 - T) : 0);
+    }
+    for (const f of CS.fall) {
+      const a = f.far ? clamp01((f.fl - f.y) / 36) : 1;
+      if (a <= 0) continue;
+      g.globalAlpha = a;
+      csGift(g, f.x, f.y, f.s, f.r, f.k, f.far);
+    }
+    g.globalAlpha = 1;
+  }
+  // ----- postavy domova ve stylu Arkáda (plné barvy, bez obrysu; kreslí do g ve světových souřadnicích)
+  // Krampus: o = { x, y, s, flip, pose (fly, laugh, stand, grumpy, scared, happy), flap, rot, a, coal, gift, scarf, hat, sack }
+  // výchozí směr doprava, nohy končí 32 pod středem
+  function csArm(c, col, x, y, ang, len) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(ang);
+    cR(c, col, -2.5, -2.5, len + 2.5, 5.5, 2.75);
+    cC(c, col, len, 0, 3.6);
+    c.restore();
+  }
+  function krampus(o) {
+    const P = o.pose || "fly",
+      fl = o.flap || 0,
+      fly = P === "fly" || P === "laugh",
+      c = g,
+      D = "#150A26",
+      D2 = "#261440",
+      D3 = "#3A2466";
+    c.save();
+    c.translate(o.x, o.y);
+    c.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1);
+    if (o.rot) c.rotate(o.rot);
+    if (o.a != null) c.globalAlpha = o.a;
+    // ocas
+    c.strokeStyle = D;
+    c.lineWidth = 4;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-10, 12);
+    c.quadraticCurveTo(-30, 16 + Math.sin(fl * 0.7) * 3, -29, -2);
+    c.stroke();
+    cF(c, D, "M-29 -10 L-23 0 L-35 0Z");
+    // křídla
+    if (fly) {
+      const wa = Math.sin(fl) * 0.5;
+      for (const k of [0, 1]) {
+        c.save();
+        c.translate(-6 + k * 4, -12);
+        c.rotate(-0.2 + wa + k * 0.3);
+        cF(c, k ? D3 : D2, "M0 0 L-38 -26 L-33 -13 L-44 -7 L-31 -1 L-35 9 L-15 5Z");
+        c.restore();
+      }
+    }
+    if (o.sack) csSack(c, -24, -4, 0.3, -0.25);
+    // nohy a kopyta
+    if (fly) {
+      cR(c, D, -10, 12, 8, 13, 4);
+      cR(c, D, 3, 12, 8, 11, 4);
+    } else {
+      const sw = P === "scared" ? Math.sin(fl * 10) * 1.5 : 0;
+      cR(c, D, -10 + sw, 12, 8, 18, 3);
+      cR(c, D, 3 - sw, 12, 8, 18, 3);
+      cR(c, "#050D2E", -11 + sw, 27, 10, 5, 2);
+      cR(c, "#050D2E", 2 - sw, 27, 10, 5, 2);
+    }
+    // zadní ruka
+    const wv = Math.sin(fl * 3) * 0.25;
+    const A =
+      P === "happy"
+        ? [-2.3 + wv, -0.8 - wv]
+        : P === "scared"
+          ? [-2.0 + Math.sin(fl * 12) * 0.1, -1.0]
+          : P === "laugh"
+            ? [2.2, -0.9 + wv]
+            : P === "grumpy"
+              ? [0.35, 0.15]
+              : o.gift
+                ? [0.15, 0.3]
+                : [2.0, 1.25];
+    csArm(c, D, -6, -10, A[0], 16);
+    // tělo
+    cE(c, D, 0, 2, 16, 19);
+    cE(c, D2, -6, 3, 7, 13);
+    if (o.coal) {
+      cE(c, "#2A2A33", -16, 16, 12, 10);
+      for (const ox of [-22, -15, -9]) cC(c, "#4B4B55", ox, 9, 3.4);
+    }
+    // hlava, čenich, ucho, rohy
+    cC(c, D, 6, -24, 13);
+    cE(c, D2, 17, -20, 9, 6);
+    cF(c, D, "M-4 -26 L-14 -30 L-4 -20Z");
+    cF(c, "#E3D2A8", "M0 -34 Q-6 -54 -24 -56 Q-12 -48 -8 -31Z");
+    cF(c, "#B8A27A", "M-8 -31 Q-12 -48 -24 -56 Q-14 -45 -12 -32Z");
+    cF(c, "#E3D2A8", "M9 -36 Q12 -56 30 -60 Q19 -50 16 -35Z");
+    cF(c, "#B8A27A", "M16 -35 Q19 -50 30 -60 Q22 -48 20 -36Z");
+    // oči a pusa podle nálady
+    if (P === "happy" || P === "laugh") {
+      c.strokeStyle = "#FFD21F";
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(12, -25, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+      c.stroke();
+    } else if (P === "scared") {
+      cC(c, "#fff", 12, -26, 5);
+      cC(c, "#050D2E", 13.5, -26, 2);
+    } else if (P === "grumpy") {
+      c.save();
+      c.translate(12, -26);
+      c.rotate(0.35);
+      cR(c, "#F0303A", -4, -1.4, 8, 3, 1.5);
+      c.restore();
+    } else cC(c, "#F0303A", 12, -26, 3.2);
+    if (P === "laugh") {
+      cE(c, "#7A0F1A", 19, -15, 6, 4);
+      cE(c, "#F0303A", 18, -13.5, 3.4, 2);
+    } else if (P === "happy") {
+      cF(c, "#fff", "M13 -17 Q19 -11 25 -18 Q19 -14 13 -17Z");
+    } else if (P === "scared") cE(c, "#7A0F1A", 20, -15, 3, 3.5);
+    else cF(c, "#fff", "M18 -17 L21 -11 L23 -17Z");
+    if (o.scarf) {
+      cR(c, "#F0303A", -6, -14, 24, 6, 3);
+      cR(c, "#fff", 0, -14, 4, 6);
+      cR(c, "#fff", 9, -14, 4, 6);
+      c.save();
+      c.translate(-2, -10);
+      c.rotate(0.25 + Math.sin(fl * 2) * 0.1);
+      cR(c, "#F0303A", -2.5, 0, 6, 15, 2);
+      cR(c, "#fff", -2.5, 6, 6, 3);
+      c.restore();
+    }
+    if (o.hat) {
+      cF(c, "#F0303A", "M-5 -34 L19 -37 L-6 -56Z");
+      cF(c, "#C81C28", "M-5 -34 L4 -35 L-6 -56Z");
+      cR(c, "#fff", -7, -38, 28, 6, 3);
+      cC(c, "#fff", -6, -57, 4);
+    }
+    // přední ruka a dárek
+    if (o.gift) csGift(c, 24, -4, 0.75, -0.08, 4, true);
+    csArm(c, D3, 6, -8, A[1], 16);
+    c.restore();
+  }
+  // skřítek: stojí na zemi (yb), s = velikost, w = mávání 0/1, run = běh
+  function elfPic(x, yb, s, flip, w, run) {
+    const c = g,
+      st2 = run ? Math.sin(flame * 20) * 5 : 0,
+      hop = w ? Math.abs(Math.sin(flame * 7 + x)) * 4 : 0;
+    c.save();
+    c.translate(x, yb - hop);
+    c.scale(flip ? -s : s, s);
+    cR(c, "#0E7F4C", -6 - st2 * 0.4, -11, 5, 10, 2);
+    cR(c, "#0E7F4C", 1 + st2 * 0.4, -11, 5, 10, 2);
+    cE(c, "#C81C28", -5 - st2, -1, 4.5, 2.6);
+    cE(c, "#C81C28", 5 + st2, -1, 4.5, 2.6);
+    csArm(c, "#178F57", -4, -22, run ? 2.0 - st2 * 0.08 : 2.2, 9);
+    cF(c, "#1FBF74", "M-9 -9 L9 -9 L6 -27 L-6 -27Z");
+    cF(c, "#178F57", "M2 -9 L9 -9 L6 -27 L2 -27Z");
+    cR(c, "#FFD21F", -8, -15, 16, 3.5);
+    csArm(c, "#1FBF74", 4, -22, w ? -2.0 + Math.sin(flame * 12 + x) * 0.35 : run ? 1.0 + st2 * 0.08 : 1.25, 9);
+    cC(c, "#F7C9A0", 0, -32, 7);
+    cF(c, "#F7C9A0", "M-6 -33 L-12 -37 L-6 -29Z M6 -33 L12 -37 L6 -29Z");
+    cR(c, "#050D2E", 1, -34, 2, 2.4);
+    cR(c, "#050D2E", -3, -34, 2, 2.4);
+    cF(c, "#C81C28", "M-2.5 -30 Q0 -27 2.5 -30Z");
+    cF(c, "#F0303A", "M-8 -36 L8 -36 Q4 -48 13 -52Z");
+    cR(c, "#fff", -9, -38, 18, 4, 2);
+    cC(c, "#FFD21F", 13, -52, 2.5);
+    c.restore();
+  }
+  // sob (nohy končí na yb), i = který (první má červený nos), run = běh
+  function csDeer(x, yb, s, run, i) {
+    const c = g,
+      sw = run ? Math.sin(flame * 20 + i) * 6 : Math.sin(flame * 2 + i) * 0.6;
+    c.save();
+    c.translate(x, yb);
+    c.scale(s, s);
+    for (const [lx, ph] of [
+      [-14, 1],
+      [-7, -1],
+      [8, -1],
+      [15, 1],
+    ]) {
+      c.save();
+      c.translate(lx, -20);
+      c.rotate(ph * sw * 0.06);
+      cR(c, lx < -10 || lx > 12 ? "#6B4630" : "#7A5230", -2.5, 0, 5, 19, 2);
+      cR(c, "#3E2619", -3, 16, 6, 4, 1.5);
+      c.restore();
+    }
+    cE(c, "#9C6A3C", 0, -24, 22, 11);
+    cE(c, "#7A5230", 2, -18, 18, 5);
+    cE(c, "#E3D2A8", -20, -27, 4, 3);
+    cF(c, "#9C6A3C", "M12 -30 L20 -50 L28 -46 L22 -24Z");
+    cE(c, "#9C6A3C", 28, -50, 9, 6, 0.15);
+    cE(c, "#7A5230", 20, -54, 5, 2.5, -0.5);
+    cC(c, i ? "#3E2619" : "#F0303A", 37, -48, 3.2);
+    cR(c, "#050D2E", 28, -53, 2.2, 2.4);
+    c.strokeStyle = "#E3D2A8";
+    c.lineWidth = 2.6;
+    c.lineCap = "round";
+    c.stroke(csP("M24 -55 L20 -70 L13 -76 M20 -70 L26 -76 M28 -55 L31 -68 L37 -73"));
+    cR(c, "#C81C28", 12, -33, 14, 4, 2);
+    cC(c, "#FFD21F", 19, -29, 2.6);
+    c.restore();
+  }
+  // bublina nad postavou: "!" nebo "?" (jen tvary, žádné písmo)
+  function bubble(x, yy, ch, a) {
+    if (a <= 0) return;
+    const s = Math.min(1, a * 5);
+    g.save();
+    g.translate(x, yy + 10);
+    g.scale(0.62 * s, 0.62 * s);
+    cR(g, "#050D2E", -9, -29, 24, 40, 8);
+    cR(g, "#FFD21F", -12, -32, 24, 40, 8);
+    if (ch === "!") {
+      cR(g, "#050D2E", -3, -26, 6, 18, 3);
+      cC(g, "#050D2E", 0, -1, 3.6);
+    } else {
+      g.strokeStyle = "#050D2E";
+      g.lineWidth = 5;
+      g.lineCap = "round";
+      g.stroke(csP("M-6 -19 Q-6 -27 0 -27 Q7 -27 7 -20 Q7 -15 0 -12 V-8"));
+      cC(g, "#050D2E", 0, -1, 3.4);
+    }
+    g.restore();
+  }
+  // Santův dům ve světě (x = střed, pata na GROUND + 6): nové kulisy, okna a dveře podle děje
+  function home() {
+    const x = homeX(),
+      yb = GROUND + 6;
+    csHouse(g, x, yb);
+    cR(g, homeLit() ? "#FFE680" : "#FFAE2B", x + 42, yb - 114, 50, 44);
+    cR(g, "#7C1F14", x + 65.5, yb - 114, 3, 44);
+    cR(g, "#7C1F14", x + 42, yb - 93.5, 50, 3);
+    if (!lowFx)
+      for (let k = 0; k < 4; k++) {
+        const p = (flame * 0.4 + k / 4) % 1;
+        cC(g, k % 2 ? "#A9BEF0" : "#D5E2FF", x + 77 + Math.sin(p * 6 + k) * 10, yb - 262 - p * 70, (7 + p * 10) * (1 - p * 0.6));
+      }
+    // otevřené dveře (op = jak moc): uvnitř svítí
+    const op = st === "ynew" && HF ? 0 : HF ? 1 - clamp01((homeT - 4.6) / 0.35) : homeT < 2.7 ? 1 : Math.max(0, 1 - (homeT - 2.7) / 0.35);
+    if (op > 0) {
+      cR(g, "#FFE680", x - 40, yb - 78, 44, 78);
+      cR(g, "#19A866", x - 40, yb - 78, 44 * (1 - op * 0.85), 78);
+    }
+    homeExtra(x, yb, 150);
+  }
+  // doplňky domova: stromek s dárky v okně, sobi se saněmi, světlo na sněhu, Krampus a skřítci
+  function homeExtra(x, yb, h) {
+    const lit = homeLit(),
+      wx = x - 92,
+      wy = yb - h + 36;
+    cR(g, lit ? "#FFE680" : "#FFAE2B", wx, wy, 50, 44);
+    g.fillStyle = "#0E4A63";
+    g.beginPath();
+    g.moveTo(wx + 25, wy + 6);
+    g.lineTo(wx + 40, wy + 37);
+    g.lineTo(wx + 10, wy + 37);
+    g.fill();
+    cC(g, "#F0303A", wx + 20, wy + 24, 2.3);
+    cC(g, "#3D8BFF", wx + 30, wy + 30, 2.3);
+    cC(g, "#fff", wx + 26, wy + 16, 2.3);
+    cR(g, "#F0303A", wx + 8, wy + 36, 9, 8);
+    cR(g, "#1FBF74", wx + 35, wy + 36, 9, 8);
+    cR(g, "#7C1F14", wx + 23.5, wy, 3, 44);
+    cR(g, "#7C1F14", wx, wy + 20.5, 50, 3);
+    if (lit && !lowFx) {
+      cE(g, "#FFF1C2", x - 67, yb + 8, 34, 4);
+      cE(g, "#FFF1C2", x + 67, yb + 8, 34, 4);
+    }
+    // sáně s pytlem a dva sobi
+    const sx = x - (HF ? 520 : 300);
+    g.save();
+    g.translate(sx - 12, yb - 18);
+    g.scale(0.3, 0.3);
+    csSleighArt(g, "#C81C28", "#A3121E");
+    csSackArt(g);
+    g.restore();
+    const run = HF && homeT > 4.9 && homeT < 6.5;
+    for (let i = 0; i < 2; i++) csDeer(sx + 62 + i * 58 + (HF ? deerMove(i) : 0), yb - (run ? Math.abs(Math.sin(homeT * 9 + i)) * 5 : 0), 0.85, run, i);
+    krHome(x, yb);
+  }
+  // <<< CS
   // ===== SVĚT: vzhled 12 kapitol (zi = pas*3 + kapitola) =====
   // sky = [horní, dolní] barva, fx cíle (star, aur, fog, cl, city, ice, storm), gr = typ země, sc = kulisy.
   const WL = [
@@ -18985,7 +17477,10 @@ body.tight #wrap {
   function bgLayers(z, a) {
     const Z = bgZone(z);
     if (a < 1) g.globalAlpha = a;
-    for (const l of Z.L) if (l.lo || !lowFx) bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn);
+    for (const l of Z.L) {
+      if (l.lo || !lowFx) bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn);
+      if (l === Z.L[0]) csBack(); // kulisa další kapitoly v cutscéně
+    }
     g.globalAlpha = 1;
   }
   // ---- hvězdy: tři velikosti do uložené oblohy, jiskry blikají zvlášť ----
@@ -21052,7 +19547,6 @@ body.tight #wrap {
   }
   // ===== konec SVĚT =====
   function draw() {
-    if (csKey()) return; // cutscény kreslí csFrame ve storyPost
     camOn();
     drawWorldBack();
     krPeek();
@@ -21115,9 +19609,8 @@ body.tight #wrap {
     gadDraw(0);
     k6Draw();
     yDraw();
-    if (st === "pdone") pdClue();
+    if (st === "intro" || st === "pdone") csWorld();
     santa();
-    if (st === "intro") krIntro();
     spkDraw();
     k5Draw();
     gadDraw(1);
@@ -21243,7 +19736,7 @@ body.tight #wrap {
       g.restore();
       g.textAlign = "left";
     }
-    if (st !== "menu" && !won && !(st === "home" && HF) && st !== "pdone" && !(st === "dead" && ov.style.display !== "none")) {
+    if (st !== "menu" && !won && st !== "home" && st !== "pdone" && st !== "intro" && !(st === "dead" && ov.style.display !== "none")) {
       akHud();
     }
   }
