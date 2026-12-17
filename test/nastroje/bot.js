@@ -20,7 +20,8 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     };
     if (cfg.fs && K6) K6.set('FS', cfg.fs); // zkušební přepsání tabulky obtížnosti: {"1":{"gT":[[..],[..],[..]]}}
     if (cfg.k6 && K6) for (const k in cfg.k6) K6.set(k, cfg.k6[k]);
-    if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13); // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
+    if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13);
+    if (cfg.k13L && T.k13) Object.assign(T.k13().K13L, cfg.k13L); // K13: dvojité blesky {"d0":185,"d1":225} // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
     const res = [];
     let okPrev = false;
     for (let f = 0; f < cfg.n; f++) {
@@ -38,6 +39,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       let G = T.g();
       const t0 = G.t, p0 = G.pas, dt = 1 / 60, q = [];
       let tgt = G.y, nz = 0, nzT = 0, lapse = 0, cmd = false, steps = 0;
+      let ltPick = null;
       let bonT = 0; // K13: čas letu s aktivním časovaným bonusem (magnet, dvojnásobné dárky, saně, sebraný štít)
       const tr = [];
       while (true) {
@@ -57,7 +59,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         // blesk: pás kolem varovné čáry i úderu
         const bolts = K && K.LT.cur ? K.LT.cur.ys : [];
         const balls = G.balls.filter((b) => (b.fired ? b.x > PX - 40 : b.w < 0.9));
-        const puT = G.pus.find((u) => u.x > PX - 10 && u.x < PX + 360);
+        const puT = cfg.pu && G.pus.find((u) => u.x > PX - 10 && u.x < PX + 360);
         let best = null, bd = 1e9;
         for (let yy = lo; yy <= hi; yy += 8) {
           let ok = true;
@@ -76,18 +78,21 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
           let c = Math.abs(yy - G.y) + Math.abs(yy - 290) * 0.12;
           // u blesků a pohyblivých bran míří dál od kraje volného místa (do středu mezery), ne těsně k hraně
           for (const by of bolts) c += Math.max(0, K.LT.thr + LV.m + 48 - Math.abs(yy - by)) * 1.5;
+          // u blesku hráč zůstane v jednou zvolené mezeře (nepřeskakuje mezi mezerami, když jsou stejně daleko)
+          if (bolts.length && ltPick != null && Math.abs(yy - ltPick) > 70) c += 60;
           for (const gp of gates) c += Math.max(0, 24 + LV.m * 0.6 + 34 - Math.min(yy - gp[0], gp[1] - yy)) * 1.2;
           if (puT) c += Math.min(Math.abs(yy - puT.y), 300) * 1.8; // bonus na dosah láká i mezi překážkami
           if (c < bd) { bd = c; best = yy; }
         }
+        ltPick = bolts.length ? (best != null ? best : ltPick) : null;
         if (best == null) best = gates.length ? (gates[0][0] + gates[0][1]) / 2 : G.y;
         if (!near.length && !balls.length && !gates.length && !bolts.length) {
           // volno: leť za dárky
           let p = null, pd = 1e9;
           for (const g of G.prs) if (g.x > PX + 10 && g.x < PX + 300 && g.x - PX < pd) { pd = g.x - PX; p = g; }
           if (p) best = p.y;
-          // bonus láká víc než dárek (skutečný hráč si pro něj doletí)
-          for (const u of G.pus) if (u.x > PX - 10 && u.x < PX + 420) { best = u.y; break; }
+          // "pu":1 = bonus láká víc než dárek (skutečný hráč si pro něj doletí); mer.js ho nechává vypnutý (stejná obtížnost jako dřív)
+          if (cfg.pu) for (const u of G.pus) if (u.x > PX - 10 && u.x < PX + 420) { best = u.y; break; }
         }
         nzT -= dt; if (nzT <= 0) { nzT = 0.35 + rnd() * 0.3; nz = gauss() * LV.noise; }
         tgt = best + nz;
@@ -107,7 +112,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       let why = '';
       if (T.g().st === 'dead') {
         const G2 = T.g(), k6 = K6 ? K6.g().K6.dead : '';
-        if (k6) why = k6;
+        if (k6) why = k6 === 'lt' && K6.g().LT.cur ? 'lt' + K6.g().LT.cur.ys.length : k6; // lt1/lt2/lt3 = blesk s 1–3 čarami
         else if (G2.balls.some((b) => b.fired && Math.hypot(b.x - G2.PX, b.y - G2.y) < 70)) why = 'ball';
         else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
       }

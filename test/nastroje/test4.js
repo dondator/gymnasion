@@ -96,6 +96,34 @@ const fs = require('fs');
     ok('4m péřová bunda: stoupání se nemění', Math.abs(up(null) - up('coat')) < 0.01);
     ok('4n hvězda a rukavice: komíny a těsné průlety dávají víc dárků', K().GADK.star >= 2 && K().GADK.glove >= 2 && /gadHas\("star"\) \? GADK\.star/.test(document.documentElement.innerHTML) && /gadHas\("glove"\) \? GADK\.glove/.test(document.documentElement.innerHTML), K().GADK);
 
+    // ---- 9) K13: bonus jako událost, stupňované blesky, značka nové mechaniky
+    const Q = () => T.k13(), Z = T.k13do;
+    fresh(); T.k5set({ nextPU: 1e9 }); Z.set({ magT: 5 }); const q0 = Q().K4S.met; gifts(6);
+    ok('9a měřič se během bonusu neplní', Q().act && Q().K4S.met === q0, { m: Q().K4S.met, q0 });
+    Z.set({ magT: 0.05 }); run(6); const cdA = Q().K4S.cd, mA = Q().K4S.met; gifts(4);
+    ok('9b po konci bonusu krátká pauza (měřič stojí) a měřič začíná od nuly', cdA > 4 && mA === 0 && Q().K4S.met === 0, { cdA, mA, m: Q().K4S.met });
+    Q().K4S.cd = 0; Q().K4S.te = null; Q().K4S.nb = 4; gifts(3);
+    ok('9c potřeba měřiče se s dalšími bonusy nezvyšuje (dlouhý let se netrestá)', Q().need === e0.met && Q().K4S.met === 3, { need: Q().need, m: Q().K4S.met });
+    Q().K4S.met = 0; Q().K4S.te = Q().K4S.ft; T.k5set({ nextPU: 0 }); run(60);
+    const noPU = Q().pus.length === 0 && Q().nextPU > Q().t;
+    Q().K4S.te = Q().K4S.ft - Q().K13.GAP - 0.5; T.k5set({ nextPU: 0 }); run(5);
+    ok('9d po bonusu nepřiletí další (ani z pojistky) dřív než za K13.GAP s', Q().K13.GAP >= 10 && noPU && Q().pus.length === 1, { noPU, n: Q().pus.length, gap: Q().K13.GAP });
+    { let same = 0; const seen = {}; T.setT(30); for (let i = 0; i < 400; i++) { const lk = Q().K4S.lk, k = Z.kind(); if (k === lk) same++; seen[k] = 1; Q().K4S.lk = k; }
+      ok('9e stejný bonus nikdy dvakrát po sobě', same === 0 && Object.keys(seen).length >= 3, { same, seen }); }
+    { const lim = Z.lim(), res = {}; let bad = null;
+      for (const sec of [7, 8, 10, 11]) { fresh({ sec }); T.setT((sec % 3) * 40 + 20); const c = {};
+        for (let i = 0; i < 400; i++) { const ys = Z.ys(lim.lo + Math.random() * (lim.hi - lim.lo)).slice().sort((a, b) => a - b); c[ys.length] = (c[ys.length] || 0) + 1;
+          if (ys[0] < lim.lo - 0.5 || ys[ys.length - 1] > lim.hi + 0.5) bad = { sec, ys };
+          for (let j = 1; j < ys.length; j++) if (ys[j] - ys[j - 1] - 2 * lim.thr < Q().K13L.free) bad = { sec, ys }; }
+        res[sec] = c; }
+      ok('9f blesky podle úseku: 3.2 jedna čára, 3.3 dvě i tři, 4.2 dvě, 4.3 dvě i tři', !res[7][2] && !res[7][3] && res[8][2] > 90 && res[8][3] > 15 && res[10][2] > 100 && !res[10][3] && res[11][3] > 20, res);
+      ok('9g mezi čarami blesku vždy průletná mezera (aspoň K13L.free px mimo pásy zásahu), čáry v hracím poli', !bad, bad || lim); }
+    fresh({ sec: 6 }); Z.set({ ban: { k: 'lt', l: 2.5, on: false, wt: 0 }, fxBan: 2, toasts: [] }); run(30); const bA = Object.assign({}, Q().ban);
+    Z.set({ fxBan: 0, toasts: [{ l: 1, txt: 'Úsek dokončen', z: 1 }] }); run(20); const bB = Object.assign({}, Q().ban);
+    run(60); const bC = Object.assign({}, Q().ban);
+    ok('9h značka nové mechaniky počká, až zmizí uvedení kapitoly i hláška úseku, pak se ukáže', !bA.on && bA.l === 2.5 && !bB.on && bC.on && bC.l < 2.5, { bA, bB, bC });
+    run(170); ok('9i značka zmizí do ~2,5 s', Q().ban === null, Q().ban);
+
     // ---- 5) postavy jsou jen kosmetické
     const src = document.documentElement.innerHTML;
     ok('5a bonusy postav jsou pryč z kódu (SKB, SB.*, skinB)', !/\bSKB\b|\bskinB\b|\bSB\.[a-z]/.test(src));
