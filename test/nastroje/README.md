@@ -82,7 +82,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
 ## Krok 7: mise za hvězdy, úroveň hráče, denní dárek, série dní
 
-- `node test7.js` – 95 kontrol: 3 mise (obtížnost 1–3, různé druhy, text „v jednom letu“ / „celkem“), mise dne podle data
+- `node test7.js` – 121 kontrol: 3 mise (obtížnost 1–3, různé druhy, text „v jednom letu“ / „celkem“), mise dne podle data
   (stejná pro všechny, jiná další den), splnění za letu a hlášky po jedné, výměna splněných, souhrnný postup, zrušené milníky
   skóre, úrovně (potřeba a odměna rostou), denní dárek jednou za den, 7denní cyklus, série dní (přežije jeden vynechaný den),
   posun hodin zpět, výkony, uložení v LS, postupné odemykání, karta hráče, okno denního dárku, rozpis po letu (součet řádků
@@ -92,3 +92,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Vyvážení: `node bot.js '{"n":70,"lvl":"good","sec":3,"k7":1}'` vypíše podíl letů se splněnou lehkou/střední/těžkou misí
   (d1/d2/d3), hvězdy za let a minuty do každé další úrovně (let + 10 s mezi lety). Ladí se v `K7D` (násobky průměru hráče),
   `lvlNeed`, `lvlGift` v bloku „KROK 7“ ve hře.
+
+## K8: návrat po letu, odznaky a žebříček Arkáda, lehká mise
+
+- `test7.js` navíc (26 kontrol): obrazovka po letu **dotykem** (390×844 otočeně a 844×390) – šipka zpět, Znovu, Mapa, Obchod
+  a Žebříček reagují na první klepnutí hned po zobrazení i během oslavy nové úrovně; šipka po letu vede do menu hry, šipka v menu
+  dál ven ze hry (`index.html`). Kontrola plamene: okraj plátna postavy v menu a velkého náhledu v obchodě (všechny postavy a pohony)
+  zůstane po celou animaci průhledný. Kontrola „bez nové úrovně jen doplněný pruh“ čeká na nový let a na konec animace pruhu.
+- Háčky: `__t.lbBoard({ all: [...], day: [...] })` podstrčí řádky velkého žebříčku (vzhled; `null` = zase skutečná data),
+  `__t.k7do.k8fit(okno)` znovu přizpůsobí hodnoty v dlaždicích karty hráče.
+- Lehká mise je vždy souhrnná přes lety: „Seber celkem N dárků“ (`K7D.easy` × průměr, nejmíň `easyMin`) nebo „Leť celkem N s“
+  (druh `tt`, `easyTk` × průměrná délka letu, nejmíň `easyT`). `bot.js` u `"k7":1` vypisuje i `gP10`, `gP25` (percentily dárků za let)
+  a `short10` (podíl letů kratších než 10 s).
