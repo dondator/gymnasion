@@ -20,6 +20,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     };
     if (cfg.fs && K6) K6.set('FS', cfg.fs); // zkušební přepsání tabulky obtížnosti: {"1":{"gT":[[..],[..],[..]]}}
     if (cfg.k6 && K6) for (const k in cfg.k6) K6.set(k, cfg.k6[k]);
+    if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13); // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
     const res = [];
     let okPrev = false;
     for (let f = 0; f < cfg.n; f++) {
@@ -37,6 +38,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       let G = T.g();
       const t0 = G.t, p0 = G.pas, dt = 1 / 60, q = [];
       let tgt = G.y, nz = 0, nzT = 0, lapse = 0, cmd = false, steps = 0;
+      let bonT = 0; // K13: čas letu s aktivním časovaným bonusem (magnet, dvojnásobné dárky, saně, sebraný štít)
       const tr = [];
       while (true) {
         G = T.g();
@@ -55,6 +57,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         // blesk: pás kolem varovné čáry i úderu
         const bolts = K && K.LT.cur ? K.LT.cur.ys : [];
         const balls = G.balls.filter((b) => (b.fired ? b.x > PX - 40 : b.w < 0.9));
+        const puT = G.pus.find((u) => u.x > PX - 10 && u.x < PX + 360);
         let best = null, bd = 1e9;
         for (let yy = lo; yy <= hi; yy += 8) {
           let ok = true;
@@ -74,6 +77,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
           // u blesků a pohyblivých bran míří dál od kraje volného místa (do středu mezery), ne těsně k hraně
           for (const by of bolts) c += Math.max(0, K.LT.thr + LV.m + 48 - Math.abs(yy - by)) * 1.5;
           for (const gp of gates) c += Math.max(0, 24 + LV.m * 0.6 + 34 - Math.min(yy - gp[0], gp[1] - yy)) * 1.2;
+          if (puT) c += Math.min(Math.abs(yy - puT.y), 300) * 1.8; // bonus na dosah láká i mezi překážkami
           if (c < bd) { bd = c; best = yy; }
         }
         if (best == null) best = gates.length ? (gates[0][0] + gates[0][1]) / 2 : G.y;
@@ -82,6 +86,8 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
           let p = null, pd = 1e9;
           for (const g of G.prs) if (g.x > PX + 10 && g.x < PX + 300 && g.x - PX < pd) { pd = g.x - PX; p = g; }
           if (p) best = p.y;
+          // bonus láká víc než dárek (skutečný hráč si pro něj doletí)
+          for (const u of G.pus) if (u.x > PX - 10 && u.x < PX + 420) { best = u.y; break; }
         }
         nzT -= dt; if (nzT <= 0) { nzT = 0.35 + rnd() * 0.3; nz = gauss() * LV.noise; }
         tgt = best + nz;
@@ -91,6 +97,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         else { if (q.length > Math.round(LV.d / dt)) cmd = q.shift(); if (rnd() < LV.lapse * dt) lapse = 0.35 + rnd() * 0.3; }
         if (q.length > Math.round(LV.d / dt) + 1) q.shift();
         if (cfg.trace) { tr.push([+G.t.toFixed(2), Math.round(G.y), Math.round(best), cmd ? 1 : 0, lapse > 0 ? 1 : 0, bolts.map(Math.round).join('/'), K && K.LT.cur ? +K.LT.cur.w.toFixed(2) : '']); if (tr.length > 110) tr.shift(); }
+        { const q2 = T.gg(); if (q2.magT > 0 || q2.x2T > 0 || q2.sledT > 0 || T.k5().k5.shT > 0) bonT += dt; }
         T.hold(cmd);
         T.step(dt);
         if (++steps > 60 * 700) break;
@@ -105,7 +112,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
       }
       okPrev = T.g().st !== 'dead';
-      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
+      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
     }
     return res;
   }, cfg);
@@ -126,6 +133,13 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     for (const r of out) { acc += r.fl + 10; if (r.k7 && r.k7.lvl > lv) { tm.push([r.k7.lvl, +(acc / 60).toFixed(1)]); lv = r.k7.lvl; } }
     summ.k7 = { flights: K.length, d1: +(K.filter((r) => r.k7.d.includes(1)).length / K.length).toFixed(2), d2: +(K.filter((r) => r.k7.d.includes(2)).length / K.length).toFixed(2), d3: +(K.filter((r) => r.k7.d.includes(3)).length / K.length).toFixed(2), dm: K.filter((r) => r.k7.dm).length, starsPerFl: +(avg(K.map((r) => r.k7.st))).toFixed(2), min: +(acc / 60).toFixed(1), lvlAt: tm };
   }
+  // K13: podíl času letu s aktivním časovaným bonusem a sebrané bonusy za minutu
+  summ.bon = +(out.reduce((a, r) => a + r.bonT, 0) / out.reduce((a, r) => a + r.fl, 0)).toFixed(3); summ.puMin = +(out.reduce((a, r) => a + (r.N.pu || 0), 0) / out.reduce((a, r) => a + r.fl, 0) * 60).toFixed(2);
+  // K13: mezery normálního letu mezi koncem jednoho a začátkem dalšího bonusu; začátky bonusů za minutu v oknech letu
+  { const gp = [].concat(...out.map((r) => r.gaps)).sort((a, b) => a - b), q = (p) => gp.length ? gp[Math.min(gp.length - 1, Math.floor(p * gp.length))] : null;
+    summ.gap = { n: gp.length, min: q(0), p10: q(0.1), med: q(0.5) };
+    summ.bsWin = [[0, 40], [40, 80], [80, 120], [120, 400]].map(([a, b]) => { let ti = 0, nb = 0; for (const r of out) { ti += Math.max(0, Math.min(r.fl, b) - a); nb += r.bs.filter((x) => x >= a && x < b).length; } return ti > 30 ? +(nb / ti * 60).toFixed(2) : null; }); }
+  summ.nsMin = +(out.reduce((a, r) => a + r.ns, 0) / out.reduce((a, r) => a + r.fl, 0) * 60).toFixed(2);
   summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
   if (cfg.dump) console.log(JSON.stringify(out.slice(0, cfg.dump)));

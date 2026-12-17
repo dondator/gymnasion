@@ -6535,7 +6535,7 @@ body.tight #wrap {
     x2: (L) => 8 + 1.4 * L,
     sled: (L) => 6 + L,
     gval: (L) => 1 + 0.2 * L, // dárků do pytle za jeden sebraný dárek
-    met: (L) => [30, 26, 22, 19, 16, 14][L], // kolik sebraných dárků naplní měřič bonusu
+    met: (L) => [20, 18, 16, 14, 12, 10][L], // kolik sebraných dárků naplní měřič bonusu (K13: měřič stojí během bonusu, proto méně než dřív 30–14)
   };
   const UPG = [
     // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
@@ -7282,8 +7282,13 @@ body.tight #wrap {
       nextPU = t + 0.4;
       return;
     }
-    let k = rnd();
-    k = k < 0.34 ? "mag" : k < 0.68 ? "x2" : k < 0.78 ? (sledT > 0 || t < 25 ? "x2" : "sled") : shield ? "mag" : "shield";
+    const k13w = K4S.te != null ? K13.GAP - (K4S.ft - K4S.te) : 0;
+    if (k13Act() || K4S.cd > 0 || k13w > 0) {
+      nextPU = t + Math.max(K4S.cd || 0, k13w, 0) + 0.3;
+      return;
+    }
+    const k = (K4S.lk = k13Kind());
+    K4S.ns = (K4S.ns || 0) + 1;
     // bonus leží na dráze (u poslední bezpečné výšky), ne náhodně
     const yy = safeY(near.length ? near : [], x, laneY, 50);
     pus.push({ x, y: yy != null ? yy : laneY, k });
@@ -8718,6 +8723,7 @@ body.tight #wrap {
     x2T = Math.max(0, x2T - dt);
     invT = Math.max(0, invT - dt);
     k5Step(dt);
+    k13Step(dt);
     if (sledT > 0) {
       sledT -= dt;
       if (sledT <= 0) {
@@ -8918,6 +8924,7 @@ body.tight #wrap {
           sledT = sledD();
           invT = 0;
         } else shGive();
+        K4S.nb = (K4S.nb || 0) + 1;
         N.pu++;
         juice("pu", u.x, u.y, u.k);
         spk(u.x, u.y, 6, { sp: 110, ml: 0.4, s: 6 });
@@ -12350,7 +12357,7 @@ body.tight #wrap {
   function k4Start() {
     nFl++;
     LS.set("xm-santa-fl", nFl);
-    K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev };
+    K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev, nb: 0, cd: 0, on: false, lk: "", bt: 0, ft: 0, te: null, gaps: [], bs: [] };
     shield = shBlock() ? 0 : Math.min(2, ONE.sh || 0);
     if (ONE.head && tut >= 3) {
       // náskok se počítá od záchytného bodu a nikdy nepřeletí hranici úseku (úsek má 40 s)
@@ -12367,6 +12374,41 @@ body.tight #wrap {
   const HEADT = 10;
   // řídká pojistka: bonus na čas přiletí, jen když dlouho žádný nepřivolal měřič
   const k4PuGap = () => R(40, 55);
+  // --- K13: bonus je událost, ne trvalý stav. Měřič se neplní, dokud běží časovaný bonus (magnet, dvojnásobné dárky,
+  // saně, sebraný štít) nebo leží bonus na dráze; po konci bonusu pauza K13.CD s a měřič
+  // začíná od nuly; další bonus nepřiletí (ani z pojistky) dřív než K13.GAP s po konci. Potřeba měřiče se během letu NEzvyšuje (dlouhý let se nesmí trestat). Stejný bonus nepřijde dvakrát po sobě.
+  // K4S.ft = čas letu, K4S.te = konec posledního bonusu, K4S.gaps = mezery normálního letu mezi bonusy (pro měření).
+  // CD = měřič stojí po konci bonusu; GAP = nejkratší mezera normálního letu (konec bonusu → další bonus smí přiletět)
+  const K13 = { CD: 6, GAP: 10 };
+  const k13Act = () => magT > 0 || x2T > 0 || sledT > 0 || k5.shT > 0;
+  const k13Hold = () => k13Act() || (K4S.cd || 0) > 0 || pus.length > 0;
+  function k13Step(dt) {
+    const a = k13Act();
+    if (st === "play") K4S.ft = (K4S.ft || 0) + dt;
+    if (K4S.on && !a) {
+      K4S.cd = K13.CD;
+      K4S.met = 0;
+      K4S.te = K4S.ft;
+      nextPU = Math.max(nextPU, t + k4PuGap());
+    }
+    if (!K4S.on && a && K4S.te != null) (K4S.gaps = K4S.gaps || []).push(+(K4S.ft - K4S.te).toFixed(2));
+    if (!K4S.on && a) (K4S.bs = K4S.bs || []).push(+K4S.ft.toFixed(2));
+    K4S.on = a;
+    if (K4S.cd > 0) K4S.cd = Math.max(0, K4S.cd - dt);
+    if (st === "play") K4S.bt = (K4S.bt || 0) + (a ? dt : 0);
+  }
+  // druh bonusu: stejné váhy jako dřív, ale bez posledního druhu
+  function k13Kind() {
+    const w = { mag: 0.34, x2: 0.34, sled: sledT > 0 || t < 25 ? 0 : 0.1, shield: shield ? 0 : 0.22 };
+    if (w.sled === 0) w.x2 += 0.1;
+    if (w.shield === 0) w.mag += 0.22;
+    if (K4S.lk) w[K4S.lk] = 0;
+    let s = 0;
+    for (const k in w) s += w[k];
+    let r = rnd() * s;
+    for (const k in w) if ((r -= w[k]) < 0) return k;
+    return K4S.lk === "mag" ? "x2" : "mag";
+  }
   // --- každý sebraný dárek: cennější dárky (víc dárků do pytle) a měřič bonusu
   function k4Gift() {
     const e = EF.gval(lv("gval")) - 1;
@@ -12378,6 +12420,7 @@ body.tight #wrap {
         gAdd(n, "val");
       }
     }
+    if (k13Hold()) return;
     if (++K4S.met >= EF.met(lv("met"))) {
       K4S.met = 0;
       K4S.metF = 1;
@@ -21926,6 +21969,7 @@ body.tight #wrap {
         pus.push({ x: PX + 5, y, k });
       },
       k5: () => ({ k5, K5, TXT5, N, S, pts, shPerm: shPerm(), rows, FX }),
+      k13: () => ({ K13, K4S, act: k13Act(), need: EF.met(lv("met")), hold: k13Hold(), nextPU, t, pus }),
       // K10: drobné efekty a bonusy ve scénách
       k10: () => ({ hide: k10Hide(), cs: csOn(), shield, perm: shPerm(), shT: k5.shT, magT, x2T, sledT, invT, pops: k10P.map((q) => ({ n: q.n, l: q.l, x: q.x, y: q.y })), K10, spk: SPK.length, rings: FX.rings.length, spkL: SPK.map((p) => ({ x: p.x, y: p.y, s: p.s, ml: p.ml, c: p.c })), lowFx, gad: gadSel.slice(), GB: Object.assign({}, GB) }),
       k5set: (o) => {
