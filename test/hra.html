@@ -6686,7 +6686,7 @@ body.tight #wrap {
     x2: (L) => 8 + 1.4 * L,
     sled: (L) => 6 + L,
     gval: (L) => 1 + 0.2 * L, // dárků do pytle za jeden sebraný dárek
-    met: (L) => [30, 26, 22, 19, 16, 14][L], // kolik sebraných dárků naplní měřič bonusu
+    met: (L) => [20, 18, 16, 14, 12, 10][L], // kolik sebraných dárků naplní měřič bonusu (K13: měřič stojí během bonusu, proto méně než dřív 30–14)
   };
   const UPG = [
     // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
@@ -6995,9 +6995,12 @@ body.tight #wrap {
       lcW: [[1.1, 1.1], [1.1, 1.1], [1.05, 1.05]],
       lcL: [[250, 250], [250, 250], [260, 260]],
       lw: [[0, 0], [6.5, 6], [7, 6]],
-      ltN: [[0, 0], [3, 3], [4, 4]],
+      // K13: blesky se stupňují – 3.2 jedna čára, 3.3 často dvě současně a občas tři; aby průchodnost 3.3 zůstala
+      // na křivce (bot good ±5 bodů), má vlna ve 3.3 nejvýš 3 blesky (dřív 4) a vícečarové blesky delší varování (LT.wx)
+      ltN: [[0, 0], [3, 3], [3, 3]],
       ltW: [[0, 0], [1.3, 1.2], [1.15, 1.05]],
-      lt2: [[0, 0], [0, 0], [0.15, 0.18]],
+      lt2: [[0, 0], [0, 0], [0.35, 0.4]],
+      lt3: [[0, 0], [0, 0], [0.08, 0.12]],
     },
     {
       // 4. Severní pól: 4.1 pohyblivé brány samostatně, 4.2 mix všeho, 4.3 finále (bouře a Krampus beze změny)
@@ -7020,7 +7023,9 @@ body.tight #wrap {
       lw: [[0, 0], [18, 16], [14, 12]],
       ltN: [[0, 0], [3, 3], [4, 4]],
       ltW: [[0, 0], [1.15, 1.1], [1.05, 1.0]],
-      lt2: [[0, 0], [0, 0], [0.1, 0.12]],
+      // K13: 4.2 často dvě čáry, 4.3 dvě i tři
+      lt2: [[0, 0], [0.4, 0.45], [0.35, 0.4]],
+      lt3: [[0, 0], [0, 0], [0.1, 0.14]],
     },
   ];
   // nová mechanika úseku (zi), která se v něm ukazuje poprvé: cedulka + v prvním úseku kapitoly samostatně
@@ -7433,8 +7438,13 @@ body.tight #wrap {
       nextPU = t + 0.4;
       return;
     }
-    let k = rnd();
-    k = k < 0.34 ? "mag" : k < 0.68 ? "x2" : k < 0.78 ? (sledT > 0 || t < 25 ? "x2" : "sled") : shield ? "mag" : "shield";
+    const k13w = K4S.te != null ? K13.GAP - (K4S.ft - K4S.te) : 0;
+    if (k13Act() || K4S.cd > 0 || k13w > 0) {
+      nextPU = t + Math.max(K4S.cd || 0, k13w, 0) + 0.3;
+      return;
+    }
+    const k = (K4S.lk = k13Kind());
+    K4S.ns = (K4S.ns || 0) + 1;
     // bonus leží na dráze (u poslední bezpečné výšky), ne náhodně
     const yy = safeY(near.length ? near : [], x, laneY, 50);
     pus.push({ x, y: yy != null ? yy : laneY, k });
@@ -7476,13 +7486,14 @@ body.tight #wrap {
   };
   // calm = chvíle klidu (s) před a po nové mechanice v úseku, kde je samostatně; banT = délka cedulky
   // dead = která nová hrozba ukončila let (jen pro měření botem); due = nová mechanika úseku, která má přijít hned jako první (aby po cedulce nenechala čekat)
-  const K6 = { force: "", due: "", dead: "", calm: 0.6, lcN: 0, ban: null, banT: 3.4 };
+  const K6 = { force: "", due: "", dead: "", calm: 0.6, lcN: 0, ban: null, banT: 2.5 };
   // lead = kolik s před příletem k hráči se řetěz rozsvítí; thr = vzdálenost zásahu (jako u trámu)
   const LC = { lead: 0.25, tOn: 0.9, tOff: 0.8, lock: 1, thr: 22, col: ["#F0303A", "#FFD21F", "#1FBF74", "#3D8BFF"], off: ["#4A4470", "#4D4F6C", "#3B5578", "#3F5390"] };
   let lcs = [];
   // Blesky: ph 0 = klid, 1 = příprava (2 s nepřilétají překážky, obloha tmavne), 2 = blesky jdou po sobě
   // thr = polovina zasaženého pásu, strike = jak dlouho blesk pálí, gap = pauza mezi blesky
-  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2 };
+  // wx = o kolik s je delší varování za každou čáru navíc (K13: dvojité a trojité blesky)
+  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2, wx: 0.3 };
   const k6Solo = () => (yMode ? "" : SOLO6[zi] || "");
   function k6Start() {
     lcs = [];
@@ -7506,7 +7517,7 @@ body.tight #wrap {
     if (k && tut >= 3 && !boostTo && !seen6[k]) {
       seen6[k] = 1;
       LS.set("xm-santa-k6seen", seen6);
-      K6.ban = { k, l: K6.banT };
+      K6.ban = { k, l: K6.banT, on: false, wt: 0 };
       // první překážka přiletí, až cedulka skoro zmizí (ať ji nezakrývá)
       nextObs = Math.max(nextObs, dist + baseV(t) * 2);
     }
@@ -7698,12 +7709,51 @@ body.tight #wrap {
     lastK = "ig";
     lastLen = 0;
   }
+  // ---- K13: kolik čar má jeden blesk. Stupňuje se po úsecích (tabulka FS: lt2 = podíl dvojitých, lt3 = trojitých):
+  // 3.2 jen jedna čára, 3.3 a 4.2 často dvě současně, poslední úseky kapitol (3.3, 4.3) i tři. V dalších letech trojitých
+  // jemně přibývá (yK). Mezi čarami vždy zůstane průletná mezera: tři čáry rozložené přes celou
+  // výšku (mezi pásy zásahu zbude aspoň K13L.free px pro střed postavy), dvě čáry K13L.d0–d1 px od sebe. Varování ukazuje všechny čáry najednou.
+  // free = nejmenší volné místo pro střed postavy mezi pásy zásahu; d0–d1 = vzdálenost čar dvojitého blesku
+  // (dřív 185–225: mezera uprostřed byla na trysku příliš těsná, bot good v ní umíral)
+  const K13L = { free: 100, d0: 220, d1: 260 };
+  function k13LtYs(y1, lo, hi, snap) {
+    const p3 = Math.min(0.45, dfv("lt3") + (yMode ? 0.03 * Math.min(5, yK()) : 0)),
+      p2 = dfv("lt2"),
+      r = rnd();
+    if (r < p3) {
+      // tři čáry: u stropu, uprostřed a u země (posunuté), dvě mezery stejně široké
+      const a = lo + R(0, 10),
+        c = hi - R(0, 10),
+        m = (a + c) / 2 + R(-8, 8);
+      return [a, m, c];
+    }
+    const ys = [y1];
+    if (r < p3 + p2) {
+      // dvojitý blesk: druhá čára o kus výš nebo níž, mezi nimi a vedle nich zůstává místo
+      const d = R(K13L.d0, K13L.d1),
+        up = y1 - d >= lo,
+        dn = y1 + d <= hi,
+        y2 = up || dn ? snap(up && dn ? (rnd() < 0.5 ? y1 - d : y1 + d) : up ? y1 - d : y1 + d) : y1;
+      if (Math.abs(y2 - y1) >= 180) ys.push(y2);
+    }
+    return ys;
+  }
+  // dárky u trojitého blesku: doprostřed mezery bližší středu obrazovky
+  function k13LtMid(ys) {
+    const q = ys.slice().sort((a, b) => a - b);
+    let best = null;
+    for (let i = 0; i < q.length - 1; i++) {
+      const c = (q[i] + q[i + 1]) / 2;
+      if (best == null || Math.abs(c - 256) < Math.abs(best - 256)) best = c;
+    }
+    return best;
+  }
   // ---- BLESKY: vlna přichází sama. 2 s předem přestanou přilétat překážky a obloha potemní, pak jdou 2–4 blesky
   // po sobě: tenká varovná čára (aspoň 1 s), úder přes celou obrazovku. Během vlny jen dárky v bezpečné výšce.
   function ltWaveOk() {
     if (boostTo > 0 || storyCalm() || sledT > 0) return false;
     const n = Math.round(dfv("ltN")) || 3,
-      dur = LT.prep + n * ((dfv("ltW") || 1.1) + LT.strike + LT.gap) + 1.5,
+      dur = LT.prep + n * ((dfv("ltW") || 1.1) + 2 * LT.wx + LT.strike + LT.gap) + 1.5,
       // vlna se vejde do úseku a nepřekrývá klid před koncem kapitoly ani závěrečnou bouři na pólu
       end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6, !yMode && pas === 3 ? PEND - 22.5 : 1e9);
     return t + dur < end;
@@ -7715,19 +7765,11 @@ body.tight #wrap {
       // čitelnost: čára blízko země nebo stropu se přimkne až k okraji, aby pod ní (nad ní) nezbyl úzký pruh na vyhnutí
       snap = (q) => (q > hi - 75 ? hi : q < lo + 75 ? lo : q),
       y1 = snap(Math.max(lo, Math.min(hi, y + R(-22, 22)))),
-      ys = [y1];
-    if (rnd() < dfv("lt2")) {
-      // dvojitý blesk: druhá čára o kus výš nebo níž, mezi nimi a vedle nich zůstává místo
-      const d = R(185, 225),
-        up = y1 - d >= lo,
-        dn = y1 + d <= hi,
-        y2 = up || dn ? snap(up && dn ? (rnd() < 0.5 ? y1 - d : y1 + d) : up ? y1 - d : y1 + d) : y1;
-      if (Math.abs(y2 - y1) >= 180) ys.push(y2);
-    }
+      ys = k13LtYs(y1, lo, hi, snap);
     // dárky v bezpečné výšce: doletí k hráči právě při úderu
     let gy = null,
       bd = 1e9;
-    for (const by of ys)
+    for (const by of ys.length > 2 ? [] : ys)
       for (const s of [-1, 1]) {
         const c = by + s * 105;
         if (c < lo - 10 || c > hi + 10 || ys.some((q) => Math.abs(q - c) < 80)) continue;
@@ -7737,17 +7779,19 @@ body.tight #wrap {
           gy = c;
         }
       }
+    if (ys.length > 2) gy = k13LtMid(ys);
     if (gy != null) {
       const id = ++rowId,
         v = baseV(t);
       rows[id] = { n: 5, got: 0, dead: false };
       for (let i = 0; i < 5; i++) prs.push({ x: PX + v * (warn - 0.08) + i * 38, y: gy, c: Math.floor(rnd() * 3), r: id, z: zi });
     }
-    return { ys, w: warn, w0: warn, s: 0, hit: false, sd: Math.floor(rnd() * 997) };
+    const wn = warn + LT.wx * (ys.length - 1); // víc čar = delší varování (čitelnost, vyvážení)
+    return { ys, w: wn, w0: wn, s: 0, hit: false, sd: Math.floor(rnd() * 997) };
   }
   // krok nových hrozeb; vrací true = konec letu (náraz)
   function k6Step(dt, v) {
-    if (K6.ban && (K6.ban.l -= dt) <= 0) K6.ban = null;
+    if (K6.ban) k13BanStep(dt);
     for (const o of obs) if (o.mg) mgUpd(o);
     for (const c of lcs) {
       c.x -= v * dt;
@@ -8138,34 +8182,46 @@ body.tight #wrap {
       }
     }
   }
-  // cedulka nové mechaniky (obrazovkové souřadnice, volá storyPost): pod uvedením kapitoly, když zrovna svítí
+  // ---- K13: značka nové mechaniky. Jednou za celou hru (xm-santa-k6seen), nikdy současně s uvedením kapitoly (FX.ban)
+  // ani s hláškou úseku (toasts): počká, až zmizí, pak ~2,5 s malý průhledný štítek vpravo nahoře pod misemi
+  // (ikona + krátký název, mimo dráhu postavy a mimo ostatní HUD).
+  const TXT13 = { lc: "Blikající řetězy", bob: "Houpající trámy", spin: "Točící se překážky", lt: "Blesky", mg: "Pohyblivé brány" };
+  const K13B = { r: 842, y: 48, h: 22, f: "700 13px 'Baloo 2',Arial" };
+  function k13BanStep(dt) {
+    const b = K6.ban;
+    if (!b.on) {
+      if (FX.ban > 0 || toasts.length) {
+        b.wt += dt;
+        return;
+      }
+      b.on = true;
+    }
+    if ((b.l -= dt) <= 0) K6.ban = null;
+  }
+  // cedulka nové mechaniky (obrazovkové souřadnice, volá storyPost)
   function k6Hud() {
     const b = K6.ban;
-    if (!b || st !== "play" || paused) return;
+    if (!b || !b.on || st !== "play" || paused) return;
     const T = K6.banT - b.l,
       a = Math.max(0, Math.min(1, T * 4, b.l * 2.5)),
-      tx = TXT6[b.k],
-      cy = 0,
-      t1 = tx[0],
-      w = akTW(AKF.k1, t1) + 106,
-      x0 = W / 2 - w / 2;
+      t1 = TXT13[b.k] || TXT6[b.k][0],
+      w = akTW(K13B.f, t1) + 38,
+      x0 = K13B.r - w,
+      y0 = K13B.y - (1 - Math.min(1, T * 4)) * 6;
     g.save();
-    g.translate(W / 2, (FX.ban > 0 ? 196 : 74) - (1 - Math.min(1, T * 3)) * 10);
-    g.scale(0.52, 0.52);
-    g.translate(-W / 2, 0);
+    g.globalAlpha = 0.72 * a;
+    akRR(AK.sh, x0, y0, w, K13B.h, K13B.h / 2);
     g.globalAlpha = a;
-    akRR(AK.ydd, x0, cy - 29, w, 66, 20);
-    akRR(AK.y, x0, cy - 34, w, 66, 20);
-    akDot(AK.sh, x0 + 38, cy - 1, 25);
-    g.save();
-    g.translate(x0 + 38, cy - 1);
+    g.translate(x0 + 13, y0 + K13B.h / 2);
+    g.scale(0.38, 0.38);
     k6Icon(b.k);
     g.restore();
-    g.globalAlpha = a;
+    g.save();
+    g.globalAlpha = 0.9 * a;
     g.textAlign = "left";
-    g.fillStyle = AK.sh;
-    g.font = AKF.k1;
-    g.fillText(t1, x0 + 74, cy + 8);
+    g.fillStyle = AK.w;
+    g.font = K13B.f;
+    g.fillText(t1, x0 + 28, y0 + 15.5);
     g.restore();
     g.globalAlpha = 1;
   }
@@ -8840,6 +8896,7 @@ body.tight #wrap {
     x2T = Math.max(0, x2T - dt);
     invT = Math.max(0, invT - dt);
     k5Step(dt);
+    k13Step(dt);
     if (sledT > 0) {
       sledT -= dt;
       if (sledT <= 0) {
@@ -9041,6 +9098,7 @@ body.tight #wrap {
           sledT = sledD();
           invT = 0;
         } else shGive();
+        K4S.nb = (K4S.nb || 0) + 1;
         N.pu++;
         juice("pu", u.x, u.y, u.k);
         spk(u.x, u.y, 6, { sp: 110, ml: 0.4, s: 6 });
@@ -12612,7 +12670,7 @@ body.tight #wrap {
   function k4Start() {
     nFl++;
     LS.set("xm-santa-fl", nFl);
-    K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev };
+    K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev, nb: 0, cd: 0, on: false, lk: "", bt: 0, ft: 0, te: null, gaps: [], bs: [] };
     shield = shBlock() ? 0 : Math.min(2, ONE.sh || 0);
     if (ONE.head && tut >= 3) {
       // náskok se počítá od záchytného bodu a nikdy nepřeletí hranici úseku (úsek má 40 s)
@@ -12629,6 +12687,41 @@ body.tight #wrap {
   const HEADT = 10;
   // řídká pojistka: bonus na čas přiletí, jen když dlouho žádný nepřivolal měřič
   const k4PuGap = () => R(40, 55);
+  // --- K13: bonus je událost, ne trvalý stav. Měřič se neplní, dokud běží časovaný bonus (magnet, dvojnásobné dárky,
+  // saně, sebraný štít) nebo leží bonus na dráze; po konci bonusu pauza K13.CD s a měřič
+  // začíná od nuly; další bonus nepřiletí (ani z pojistky) dřív než K13.GAP s po konci. Potřeba měřiče se během letu NEzvyšuje (dlouhý let se nesmí trestat). Stejný bonus nepřijde dvakrát po sobě.
+  // K4S.ft = čas letu, K4S.te = konec posledního bonusu, K4S.gaps = mezery normálního letu mezi bonusy (pro měření).
+  // CD = měřič stojí po konci bonusu; GAP = nejkratší mezera normálního letu (konec bonusu → další bonus smí přiletět)
+  const K13 = { CD: 6, GAP: 10 };
+  const k13Act = () => magT > 0 || x2T > 0 || sledT > 0 || k5.shT > 0;
+  const k13Hold = () => k13Act() || (K4S.cd || 0) > 0 || pus.length > 0;
+  function k13Step(dt) {
+    const a = k13Act();
+    if (st === "play") K4S.ft = (K4S.ft || 0) + dt;
+    if (K4S.on && !a) {
+      K4S.cd = K13.CD;
+      K4S.met = 0;
+      K4S.te = K4S.ft;
+      nextPU = Math.max(nextPU, t + k4PuGap());
+    }
+    if (!K4S.on && a && K4S.te != null) (K4S.gaps = K4S.gaps || []).push(+(K4S.ft - K4S.te).toFixed(2));
+    if (!K4S.on && a) (K4S.bs = K4S.bs || []).push(+K4S.ft.toFixed(2));
+    K4S.on = a;
+    if (K4S.cd > 0) K4S.cd = Math.max(0, K4S.cd - dt);
+    if (st === "play") K4S.bt = (K4S.bt || 0) + (a ? dt : 0);
+  }
+  // druh bonusu: stejné váhy jako dřív, ale bez posledního druhu
+  function k13Kind() {
+    const w = { mag: 0.34, x2: 0.34, sled: sledT > 0 || t < 25 ? 0 : 0.1, shield: shield ? 0 : 0.22 };
+    if (w.sled === 0) w.x2 += 0.1;
+    if (w.shield === 0) w.mag += 0.22;
+    if (K4S.lk) w[K4S.lk] = 0;
+    let s = 0;
+    for (const k in w) s += w[k];
+    let r = rnd() * s;
+    for (const k in w) if ((r -= w[k]) < 0) return k;
+    return K4S.lk === "mag" ? "x2" : "mag";
+  }
   // --- každý sebraný dárek: cennější dárky (víc dárků do pytle) a měřič bonusu
   function k4Gift() {
     const e = EF.gval(lv("gval")) - 1;
@@ -12640,6 +12733,7 @@ body.tight #wrap {
         gAdd(n, "val");
       }
     }
+    if (k13Hold()) return;
     if (++K4S.met >= EF.met(lv("met"))) {
       K4S.met = 0;
       K4S.metF = 1;
@@ -22585,6 +22679,29 @@ body.tight #wrap {
         pus.push({ x: PX + 5, y, k });
       },
       k5: () => ({ k5, K5, TXT5, N, S, pts, shPerm: shPerm(), rows, FX }),
+      // K13: stav bonusů (K4S.ft čas letu, te konec bonusu, gaps mezery, bs začátky, nb sebrané, lk poslední druh)
+      k13: () => ({ K13, K4S, K13L, act: k13Act(), need: EF.met(lv("met")), hold: k13Hold(), nextPU, t, pus, LT, ban: K6.ban, fxBan: FX.ban, toasts: toasts.length }),
+      k13do: {
+        kind: k13Kind,
+        spawn: spawnPU,
+        ys: (y1) => {
+          const lo = CEIL + 40,
+            hi = GROUND - 40;
+          return k13LtYs(y1, lo, hi, (q) => (q > hi - 75 ? hi : q < lo + 75 ? lo : q));
+        },
+        set: (o) => {
+          if (o.magT != null) magT = o.magT;
+          if (o.x2T != null) x2T = o.x2T;
+          if (o.sledT != null) sledT = o.sledT;
+          if (o.shT != null) k5.shT = o.shT;
+          if (o.pus) pus = o.pus;
+          if (o.ban !== undefined) K6.ban = o.ban;
+          if (o.fxBan != null) FX.ban = o.fxBan;
+          if (o.toasts) toasts = o.toasts;
+          if (o.LT) Object.assign(LT, o.LT);
+        },
+        lim: () => ({ lo: CEIL + 40, hi: GROUND - 40, thr: LT.thr }),
+      },
       // K10: drobné efekty a bonusy ve scénách
       k10: () => ({ hide: k10Hide(), cs: csOn(), shield, perm: shPerm(), shT: k5.shT, magT, x2T, sledT, invT, pops: k10P.map((q) => ({ n: q.n, l: q.l, x: q.x, y: q.y })), K10, spk: SPK.length, rings: FX.rings.length, spkL: SPK.map((p) => ({ x: p.x, y: p.y, s: p.s, ml: p.ml, c: p.c })), lowFx, gad: gadSel.slice(), GB: Object.assign({}, GB) }),
       k5set: (o) => {

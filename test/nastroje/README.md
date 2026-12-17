@@ -169,3 +169,22 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `node kariera.js '{"lvl":"good","h":14,"trj":"/tmp/trj.json"}'` – bot hraje kariéru od začátku (20 min denně, 10 s mezi lety,
   od nejdál odemčeného bodu, po dohrání Další rok, kupuje vylepšení) a vypíše, po kolika hodinách padl každý stupeň. Háčky
   `__t.k12()` (stav) a `__t.k12do` (medCheck, medClaim, medFin, statSpend, set…).
+## K13: bonusy jako událost, stupňované blesky, značka nové mechaniky
+
+- Bonus (magnet, dvojnásobné dárky, saně, sebraný štít) je událost, ne trvalý stav: měřič bonusu se neplní, dokud bonus běží
+  nebo leží na dráze; po konci bonusu stojí ještě `K13.CD` = 6 s a začíná od nuly; další bonus nepřiletí (ani z pojistky) dřív
+  než `K13.GAP` = 10 s po konci; stejný druh nikdy dvakrát po sobě (`k13Kind`). Potřeba měřiče se během letu **nezvyšuje**
+  (dlouhý let se netrestá). Měřič má teď 20–10 dárků (`EF.met`, dřív 30–14), protože během bonusu stojí. Blok „K13“ ve hře.
+- Blesky: `lt2` / `lt3` v tabulce FS = podíl dvojitých / trojitých. 3.2 jen jedna čára, 3.3 a 4.2 dvě, 3.3 a 4.3 i tři
+  (`k13LtYs`); v Dalším roce trojitých přibývá podle `yK()`. Dvojitý blesk má čáry `K13L.d0–d1` = 220–260 px od sebe, trojitý
+  je rozložený přes celou výšku; mezi pásy zásahu vždy zbude aspoň `K13L.free` = 100 px. Každá čára navíc prodlužuje varování
+  o `LT.wx` = 0,3 s. Vlna ve 3.3 má nejvýš 3 blesky.
+- Značka nové mechaniky (`k6Hud`, `TXT13`, `K13B`): jednou za celou hru, počká, až zmizí uvedení kapitoly (`FX.ban`) i hláška
+  úseku (`toasts`), pak ~2,5 s malý průhledný štítek vpravo nahoře pod misemi (ikona + krátký název).
+- `test4.js` má 63 kontrol (9a–9i: měřič během bonusu, pauza, potřeba neroste, mezera, druh, blesky po úsecích, mezera mezi
+  čarami, značka čeká na banner a zmizí). `node k13shot.js složka [část,jména]` – značka a blesky v 1280×720 a 844×390.
+- Bot: `"pu":1` = bonus láká (sbírá ho i mezi překážkami; `mer.js` ho nechává vypnutý, aby obtížnost byla srovnatelná), ve výpisu
+  `bon` = podíl času letu s aktivním bonusem, `puMin` / `nsMin` = sebrané / položené bonusy za minutu, `gap` = mezery normálního
+  letu mezi bonusy (min / p10 / medián), `bsWin` = začátky bonusů za minutu v oknech letu 0–40, 40–80, 80–120 s, konce `lt1`–`lt3`
+  = blesk s 1–3 čarami. Zkušební hodnoty: `"k13":{"CD":6,"GAP":10}`, `"k13L":{"d0":220,"d1":260}`, `"k6":{"LT":{"wx":0.3}}`.
+  U blesků bot drží jednou zvolenou mezeru (dřív mezi stejně vzdálenými mezerami přeskakoval).
