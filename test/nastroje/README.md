@@ -25,3 +25,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   než jsou: úsek 1.3 je správně asi 20 %, ne 36 %).
 - Naměřeno 16. 12. 2026, good, n = 300: 1.1 79–86 %, 1.2 59–62 %, 1.3 18–20 %, 2.1 57 %, 2.2 39 %, 2.3 33 %, 3.1 49 %, 3.2 35 %,
   3.3 30 %, 4.1 41 %, 4.2 33 %, 4.3 24 %.
+
+## Obrazovky „Arkáda“ (menu, po letu, pauza, mapa)
+
+- `node ui.js` – skutečná klepnutí ve 4 velikostech okna (1280×720, 844×390, 390×844 otočeně, 667×375): nastavení z menu,
+  tlačítko pauzy za letu, Pokračovat / Znovu / Menu, Esc, P a mezerník, mezerník a velké Znovu po nárazu, počet letících
+  dárků (nejvýš 28), pytel po animaci = konto, výběr záchytného bodu roku. Obrázky pauzy a konce letu uloží do `$OUT`.
+- Háčky navíc: `__t.end(true)` znovu ukáže obrazovku po letu, `__t.lb({...})` podstrčí odpověď žebříčku (vzhled posunu
+  v žebříčku), `__t.TXTU` je tabulka textů obrazovek.
