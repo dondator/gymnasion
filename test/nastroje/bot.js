@@ -46,7 +46,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         const inLook = (o) => !o.gone && o.x > PX - 70 && o.x < PX + LV.look + Math.abs(Math.cos(o.a) * o.len) / 2;
         const K = K6 ? K6.g() : null, vel = T.vel();
         // řetězy: nebezpečné jsou jen ty, které blikají nebo svítí; zhasnuté bot ignoruje
-        const near = G.obs.filter((o) => !o.mg && inLook(o)).concat(K ? K.lcs.filter((c) => c.st > 0 && inLook(c)) : []);
+        const near = G.obs.filter((o) => !o.mg && inLook(o)).concat(K ? K.lcs.filter((c) => c.lit && !c.gone && inLook(c)) : []);
         // pohyblivé brány: volno je jen v mezeře, kde ji hráč čeká ve chvíli průletu
         const gates = G.obs.filter((o) => o.mg && o.low && inLook(o)).map((o) => K6.mgAt(o, G.t + Math.max(0, (o.x - PX) / vel) * LV.pk));
         // blesk: pás kolem varovné čáry i úderu

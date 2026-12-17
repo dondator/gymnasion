@@ -38,3 +38,10 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   `window.__frz = true` zastaví běžnou smyčku hry, takže se krokuje jen ručně přes `__t.step`.
 - Naklánění postavy: `__t.tilt(true/false)`, v adrese `?tilt=0` nebo `?tilt=1` (pamatuje se v `xm-santa-tilt`).
 - Přeskakování cutscén: viděné scény jsou v `xm-santa-csseen` (klíče i, e0, e1, e2, h, y, n).
+## Vzhled Arkáda (herní vrstva)
+
+- `node sceny.js složka [šířka výška] [low|x] [výběr]` – postaví pevné scény a uloží obrázky: `obs` (překážky, dárky, střela, varování),
+  `obs2` (varianty rampouchů, točící a houpající se trám, bonusy), `hud` (všechny prvky HUD), `k6` (řetězy ve třech stavech, blesk, brána,
+  cedulka), `chim` (typy komínů); číslo za jménem je kapitola 0–3. `low` = méně efektů.
+- Světelné řetězy teď střídají svítí / zhasnuto / problikává (viz `lcState` ve hře). `c.lit` znamená „u hráče bude svítit“;
+  bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).

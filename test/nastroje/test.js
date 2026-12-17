@@ -67,9 +67,17 @@ const { open } = require('./h.js');
     // les: žádná nová hrozba, točení ani houpání
     { let bad = 0; fly(1, 39, (G, K) => { if (K.lcs.length || K.LT.ph || G.obs.some((o) => o.mg || o.spin || o.bob)) bad++; }); ok('les bez nových hrozeb, točení a houpání', bad === 0, bad); }
     // 2.1 řetězy: varování (blikání) aspoň 1 s před rozsvícením, bez točení a houpání, nejvýš dvě zvláštní hrozby
-    { const w = {}; let n = 0, minW = 9, bad = 0, max = 0;
+    { const w = {}; let n = 0, minW = 9, bad = 0, max = 0, cyc = 0, offBad = 0;
       fly(3, 39, (G, K) => { max = Math.max(max, K.kinds.n); if (G.obs.some((o) => o.spin || o.bob)) bad++;
-        for (const c of K.lcs) { if (!c._id) c._id = ++n; if (c.st === 1) w[c._id] = (w[c._id] || 0) + 1 / 60; if (c.st === 2 && !c._d) { c._d = 1; minW = Math.min(minW, w[c._id] || 0); } } });
+        for (const c of K.lcs) { if (!c._id) c._id = ++n;
+          // řetěz teď střídá svítí / nesvítí: měří se souvislé blikání před rozsvícením, které hráče zastihne (typ lit, blízko)
+          if (c.st === 1) w[c._id] = (w[c._id] || 0) + 1 / 60; else if (c.st === 0) w[c._id] = 0;
+          if (c.st === 2 && c.x > G.PX) { if (c._p === 0 || c._p === 1) cyc++; }
+          if (c.st === 0 && c._p === 2) cyc++;
+          if (!c.lit && c.st !== 0 && c.x < G.PX + 300 && c.x > G.PX - 100) offBad++;
+          if (c.lit && c.st === 2 && c.x < G.PX + 420 && !c._d) { c._d = 1; minW = Math.min(minW, w[c._id] || 0); }
+          c._p = c.st; } });
+      ok('2.1: řetězy střídají svítí a nesvítí', cyc >= 2, cyc); ok('2.1: řetěz, který má být u hráče zhasnutý, se blízko něj nerozsvítí', offBad === 0, offBad);
       ok('2.1: řetězy přilétají', n >= 2, n); ok('2.1: řetěz bliká aspoň 1 s, než se rozsvítí', minW >= 1 && minW < 9, minW);
       ok('2.1: bez točení a houpání', bad === 0, bad); ok('2.1: nejvýš dvě zvláštní hrozby najednou', max <= 2, max); }
     // rozsvícený řetěz zabíjí, zhasnutý ne
