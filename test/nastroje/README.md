@@ -25,3 +25,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   než jsou: úsek 1.3 je správně asi 20 %, ne 36 %).
 - Naměřeno 16. 12. 2026, good, n = 300: 1.1 79–86 %, 1.2 59–62 %, 1.3 18–20 %, 2.1 57 %, 2.2 39 %, 2.3 33 %, 3.1 49 %, 3.2 35 %,
   3.3 30 %, 4.1 41 %, 4.2 33 %, 4.3 24 %.
+
+## Vzhled Arkáda (herní vrstva)
+
+- `node sceny.js složka [šířka výška] [low|x] [výběr]` – postaví pevné scény a uloží obrázky: `obs` (překážky, dárky, střela, varování),
+  `obs2` (varianty rampouchů, točící a houpající se trám, bonusy), `hud` (všechny prvky HUD), `k6` (řetězy ve třech stavech, blesk, brána,
+  cedulka), `chim` (typy komínů); číslo za jménem je kapitola 0–3. `low` = méně efektů.
+- Světelné řetězy teď střídají svítí / zhasnuto / problikává (viz `lcState` ve hře). `c.lit` znamená „u hráče bude svítit“;
+  bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).
