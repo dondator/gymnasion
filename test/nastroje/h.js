@@ -6,7 +6,7 @@ async function open(vp, opts = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   await ctx.route(/^https?:/, (r) => r.abort());
   await ctx.addInitScript((o) => {
-    sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: 'Host', cls: 'Web', teach: false, web: o.web !== false, test: true, t: new Date().toISOString() }));
+    sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: o.name || 'Host', cls: 'Web', teach: false, web: o.web !== false, test: true, t: new Date().toISOString() }));
     localStorage.setItem('xm:T-host:tv', '3'); if (!o.first) localStorage.setItem('xm:T-host:fl', '1'); if (o.ls) for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
     const res = { data: null, error: null };
     const mk = () => new Proxy(function () {}, {

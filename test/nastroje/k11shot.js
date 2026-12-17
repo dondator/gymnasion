@@ -1,19 +1,21 @@
-// K11: obrázky klidné obrazovky po letu a okna žebříčku. node k11shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"end0,endp,endm,endup,lb,chap"}']
+// K11: obrázky klidné obrazovky po letu a okna žebříčku. node k11shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"end0,endp,endm,endup,lb,max,off,chap"}']
 // end0 = let, kterým se žádná mise nepohnula (výsledek sám uprostřed); endp = pohnutá souhrnná mise a mise dne;
 // endm = splněné mise (i uprostřed animace -a); endup = nová úroveň (řádek „Nová úroveň“, oslava -a);
-// lb = okno žebříčku po přeskočení (-a nástup, -b po přeskočení, pak obrazovka po zavření); chap = dokončená kapitola.
+// lb = žebříček vpravo s přeskočením (-a před, -b během, pak po dosednutí); max = nejdelší obsah (mise dne + 3 mise vlevo,
+// plný žebříček vpravo); chap = dokončená kapitola s plným obsahem. Jméno: '{"name":"..."}'.
 const { open } = require('./h.js');
 const DIR = process.argv[2] || require('os').tmpdir();
 const O = JSON.parse(process.argv[3] || '{}');
 const VP = { pc: [1280, 720], tl: [844, 390], sm: [667, 375], tp: [390, 844] };
 const only = O.only ? O.only.split(',') : null, want = (k) => !only || only.includes(k);
 const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 40472, 'xm:T-host:bank': 2450, 'xm:T-host:fl': 3 };
+const BOARD = { all: [['Klára', 45210, 7], ['Host', 41020, 2], ['Tomáš', 40990, 5], ['Bára Nováková', 39800, 3], ['Ondra', 35120, 4], ['Eliška', 30200, 1], ['Vojta', 28800, 2], ['Kuba', 21000, 6]].map(([n, s, l], i) => ({ pos: i + 2, display_name: n, score: s, lvl: l, is_me: n === 'Host' })) };
 const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above: { name: 'Klára', score: 45210, pas: 1, yr: 2 }, passed: [{ name: 'Tomáš', score: 40990, pas: 1 }, { name: 'Bára Nováková', score: 39800, pas: 0 }], passed_n: 3 };
 (async () => {
   for (const n of O.vps || ['pc', 'tl', 'sm', 'tp']) {
     const [w, h] = VP[n], touch = n !== 'pc';
     const shot = (page, k) => page.screenshot({ path: `${DIR}/k11-${k}-${n}.png` });
-    const { browser, page, errs } = await open({ width: w, height: h }, { touch, ls: Object.assign({}, LS0, O.ls || {}) });
+    const { browser, page, errs } = await open({ width: w, height: h }, { touch, name: O.name, ls: Object.assign({}, LS0, O.ls || {}) });
     const ev = (f, a) => page.evaluate(f, a);
     await ev(() => { __t.k7day('2026-12-20'); __t.k7do.set({ L: { lvl: 2, st: 12 }, Y: { last: '2026-12-19', st: 4, best: 4 } }); __t.sec(3); __t.menu(); });
     await page.waitForTimeout(300);
@@ -23,6 +25,7 @@ const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above
       __t.set('norev', true); window.__god = true; __t.start();
       const M = __t.k7().M.m;
       if (ms === 1) { M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; }
+      else if (ms === 'x') { M[0] = { k: 'g', s: 0, n: 3000, d: 1, p: 120 }; M[1] = { k: 'tt', s: 0, n: 300, d: 2, p: 10 }; M[2] = { k: 'g', s: 0, n: 7000, d: 3, p: 900 }; __t.k5set({ gifts: 0 }); }
       else if (ms === 'p') { M[0] = { k: 'g', s: 0, n: 300, d: 1, p: 120 }; M[1] = { k: 'g', s: 1, n: 6000, d: 2, p: 0 }; M[2] = { k: 'g', s: 1, n: 7000, d: 3, p: 0 }; }
       else { M[0] = { k: 'g', s: 1, n: 5000, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6000, d: 2, p: 0 }; M[2] = { k: 'g', s: 1, n: 7000, d: 3, p: 0 }; }
       for (let i = 0; i < 60 * 8; i++) __t.step(1 / 60);
@@ -38,12 +41,20 @@ const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above
       await fly(1, 40); await endWait(); await page.waitForTimeout(2700); await shot(page, 'endup-a'); await page.waitForTimeout(6000); await shot(page, 'endup');
     }
     if (want('lb')) {
-      await ev((d) => __t.lb(d), LB);
-      await fly(1, 40); await endWait(); await page.waitForTimeout(450); await shot(page, 'lb-a'); await page.waitForTimeout(1700); await shot(page, 'lb-b');
+      await ev(([d, b]) => { __t.lb(d); __t.lbBoard(b); }, [LB, BOARD]);
+      await fly(1, 40); await endWait(); await page.waitForTimeout(300); await shot(page, 'lb-a'); await page.waitForTimeout(800); await shot(page, 'lb-b');
       await page.waitForTimeout(6500); await shot(page, 'lb-c');
-      await ev(() => __t.lb(null));
+    }
+    if (want('max')) {
+      await ev(([d, b]) => { __t.lb(d); __t.lbBoard(b); }, [LB, BOARD]);
+      await fly('x', 60); await endWait(); await page.waitForTimeout(5000); await shot(page, 'max');
+    }
+    if (want('off')) {
+      await ev(() => { __t.lb(null); __t.lbBoard(null); });
+      await fly(0, 10); await endWait(); await page.waitForTimeout(3000); await shot(page, 'off');
     }
     if (want('chap')) {
+      await ev(([d, b]) => { __t.lb(d); __t.lbBoard(b); }, [LB, BOARD]);
       await ev(() => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); __t.sec(3); __t.set('norev', true); window.__god = true; __t.start(); __t.setT(117); });
       await ev(() => { for (let i = 0; i < 60 * 40 && __t.econ().screen !== 'end'; i++) __t.step(1 / 60); window.__god = false; });
       await endWait(); await page.waitForTimeout(5000); await shot(page, 'chap');
