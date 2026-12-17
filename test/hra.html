@@ -5293,6 +5293,42 @@ body.tight #wrap {
 #ov .ak-menu .ak-hero{clip-path:inset(0 0 16px 0)}
 .ak-st .ak-pn.k7tap::after{content:"";position:absolute;inset:-12px -6px}
 .ak-st .ak-ava.k7tap::after{content:"";position:absolute;inset:-12px}
+/* ===== K11: klidná obrazovka po letu – nahoře jen profil, výsledek uprostřed, vpravo jen pohnuté mise; okno žebříčku ===== */
+.k11c{position:absolute;left:390px;top:120px;width:500px;display:flex;flex-direction:column;align-items:center}
+.k11e .k11c .ak-score{margin-top:14px}
+.k11rec{display:flex;align-items:center;gap:8px;margin-top:14px;height:26px;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--ak-ice);white-space:nowrap}
+.k11rec .ak-ic{font-size:25px;margin-top:-6px}
+.k11rec.nw{color:var(--ak-yellow);font-size:24px}
+.k11e:not(.qk) .k11rec.nw{animation:akPop .35s .8s cubic-bezier(.2,.9,.3,1.5) both}
+#ov .k11e .k11c .ak-chap{width:400px;margin-top:26px}
+.k11g{display:flex;align-items:center;gap:10px;margin-top:22px;height:48px;white-space:nowrap}
+.k11g>.ak-ic{font-size:44px;margin-top:-6px}
+#ov .k11g b{font-size:44px;color:var(--ak-yellow);padding-top:6px;min-width:0}
+.k11g span{font-size:26px;color:var(--ak-ice);padding-top:8px;letter-spacing:.04em}
+.k11x{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin-top:10px;max-width:500px}
+.k11x:empty{display:none}
+.k11xr{display:flex;align-items:center;gap:7px;height:38px;padding:4px 12px 0 9px;box-sizing:border-box;border-radius:12px;background:var(--ak-track);box-shadow:0 4px 0 var(--ak-blue-d);font-size:19px;letter-spacing:.04em;white-space:nowrap}
+.k11xr .ak-ic{font-size:23px;margin-top:-5px}
+.k11xr b{color:var(--ak-yellow);font-size:21px;margin-left:3px}
+.k11e:not(.qk) .k11xr{animation:akPop .3s 1.1s cubic-bezier(.2,.9,.3,1.5) both}
+.ak-end .k11rc{left:910px;top:138px;width:330px}
+.k11rc .ak-bar i{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.k11rc .k7dm{margin-top:14px}
+.k11lb{position:absolute;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;background:rgba(5,13,46,.62);pointer-events:none;animation:k11In .2s both}
+.k11lb.out{animation:k11Out .28s forwards}
+@keyframes k11In{from{opacity:0}}
+@keyframes k11Out{to{opacity:0}}
+.k11lp{width:620px;box-sizing:border-box;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:26px 34px 30px;animation:k11Pp .45s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes k11Pp{from{transform:scale(.4);opacity:0}}
+.k11lh{display:flex;align-items:center;gap:12px;height:52px;margin-bottom:18px;font-size:32px;letter-spacing:.1em;text-transform:uppercase}
+.k11lh>span{padding-top:5px}
+.k11lh>.ak-ic{font-size:42px;margin-top:-4px}
+.k11lh em{margin-left:auto;display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:6px 14px 0 10px;border-radius:14px;background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d);color:#fff;font-style:normal;font-size:23px;letter-spacing:.04em;text-transform:none;white-space:nowrap}
+.k11lh em .ak-ic{font-size:22px;margin-top:-6px}
+.k11lb .ak-lbr{height:52px;font-size:27px;grid-template-columns:62px 44px minmax(0,1fr) auto;padding:0 18px 0 14px}
+.k11lb .ak-lbr .ak-rk{font-size:27px}
+.k11lb .ak-lbr:not(.me){background:var(--ak-bg)}
+.k11lb .ak-lad .ak-lbr{transition:transform .55s cubic-bezier(.2,.8,.2,1),background .3s}
 /* tlačítko pauzy nad plátnem (za letu) */
 #akPb{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1));width:clamp(40px,calc(44px*var(--z,1)),58px);height:clamp(40px,calc(44px*var(--z,1)),58px);z-index:7;display:none;border:0;border-radius:27%;background:#fff;color:#050D2E;box-shadow:0 4px 0 #A9BEF0;padding:0;cursor:pointer;touch-action:none}
 #akPb svg{display:block;width:56%;height:56%;margin:22%}
@@ -6553,7 +6589,7 @@ body.tight #wrap {
     mag: '<path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0z" fill="#ef4444"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#e5e7eb"/>',
     x2: '<circle cx="12" cy="12" r="10" fill="#fbbf24"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1a1400" font-family="Arial">2×</text>',
     sled: '<path d="M3 9h11c2 0 3-1 3-4h2c1 8-1 9-4 9H5z" fill="#dc2626"/><path d="M3 19h15c2 0 3-1 3-3" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/><path d="M7 14v5M15 14v5" stroke="#fbbf24" stroke-width="2"/>',
-    met: '<rect x="2" y="8" width="20" height="8" rx="4" fill="#27439A"/><rect x="4" y="10" width="11" height="4" rx="2" fill="#FFD21F"/><path d="M19 1.5l1.2 2.6 2.8.4-2 2 .5 2.8-2.500-1.300-2.500 1.300.5-2.800-2-2 2.800-.4z" fill="#FFD21F"/>',
+    met: '<rect x="1" y="8.5" width="17" height="7" rx="3.5" fill="#27439A"/><rect x="2.8" y="10.3" width="9" height="3.4" rx="1.7" fill="#FFD21F"/><circle cx="17.6" cy="12" r="5.6" fill="#FFD21F" stroke="#27439A" stroke-width="1.2"/><path d="M18.6 7.9 15.3 12.7h2.1l-.8 3.4 3.3-4.8h-2.1z" fill="#0C1B4D"/>',
     freq: '<circle cx="12" cy="13" r="8" fill="none" stroke="#7dd3fc" stroke-width="2.4"/><path d="M12 8v5l3.5 2M9 2h6" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>',
     gval: '<rect x="3" y="9" width="18" height="12" rx="2" fill="#22c55e"/><rect x="10.5" y="9" width="3" height="12" fill="#fde68a"/><circle cx="9" cy="6" r="3" fill="#fde68a"/><circle cx="15" cy="6" r="3" fill="#fde68a"/>',
     del: '<rect x="7" y="10" width="10" height="12" fill="#8a3b2a"/><rect x="5" y="7" width="14" height="4" rx="1.5" fill="#f4f7fb"/><rect x="9" y="1" width="6" height="5" rx="1" fill="#ef4444"/>',
@@ -8446,7 +8482,9 @@ body.tight #wrap {
       bdp[pas] = dist;
       LS.set("xm-santa-bdp", bdp);
     }
+    const k11p = k11Pre();
     die.k7 = k7End();
+    die.k11 = k11Mv(k11p, die.k7);
     die.bonus = die.k7.gifts + (won ? 1000 : 0) + (passDone ? 250 * (pas + 1) : 0) + (GG.goldG || 0);
     die.gEarn = k4Earn();
     bank += die.gEarn + die.bonus;
@@ -9151,6 +9189,13 @@ body.tight #wrap {
     home: "Domů",
     yStart: "Start od kapitoly",
     hold: "drž",
+    // K11: obrazovka po letu a okno žebříčku
+    k11g: ["dárek", "dárky", "dárků"],
+    k11lv: "Nová úroveň",
+    k11ch: "Kapitola",
+    k11gold: "Zlatý dárek",
+    k11bdg: "Medaile",
+    k11lb: "Žebříček",
   };
   const tx = (k, o) => String(TXTU[k]).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
   // číslo s mezerou po tisících
@@ -9462,6 +9507,8 @@ body.tight #wrap {
     time: '<rect x="9" y="1" width="6" height="3.2" rx="1.2" fill="#fff"/><circle cx="12" cy="13.5" r="9" fill="#fff"/><circle cx="12" cy="13.5" r="6.3" fill="#12276A"/><path d="M12 9.3v4.6l3.1 2" stroke="#FFD21F" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
     shield:
       '<path d="M12 1.5 21 5v6.5c0 5.5-4 9.5-9 11-5-1.5-9-5.5-9-11V5Z" fill="#3D8BFF"/><path d="M12 1.5 21 5v6.5c0 5.5-4 9.5-9 11Z" fill="#2364D6"/><path d="M7.5 12l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    // K11: ikona bonusu (blesk v kolečku) – stejná jako na konci měřiče bonusu za letu a u vylepšení Měřič bonusu
+    bonus: '<circle cx="12" cy="12" r="10.5" fill="#FFD21F"/><path d="M13.6 4.6 7.6 13.3h3.9l-1.4 6.1 6-8.7h-3.9z" fill="#0C1B4D"/>',
     sled: '<rect x="4" y="6" width="13" height="7" rx="2" fill="#F0303A"/><rect x="4" y="6" width="13" height="2.6" rx="1.2" fill="#FFD21F"/><path d="M7 13v5M15 13v5" stroke="#fff" stroke-width="2.2"/><path d="M2 18h17.5a2.6 2.6 0 0 0 2.6-2.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
   });
   // ladění: násobky průměru hráče za jeden let (one) a souhrnně (sum) pro obtížnost 1–3
@@ -9581,7 +9628,7 @@ body.tight #wrap {
     row: { ic: "row", w: (n) => n + " " + k7Pl(n, ["celou řadu", "celé řady", "celých řad"]), v: "Seber" },
     del: { ic: "chim", w: (n) => n + " " + k7Pl(n, ["dárek", "dárky", "dárků"]) + " do komínů", v: "Doruč" },
     near: { ic: "near", w: (n) => n + "× těsně", v: "Proleť" },
-    pu: { ic: "star", w: (n) => n + " " + k7Pl(n, ["bonus", "bonusy", "bonusů"]), v: "Seber" },
+    pu: { ic: "bonus", w: (n) => n + " " + k7Pl(n, ["bonus", "bonusy", "bonusů"]), v: "Seber" },
     chs: { ic: "chim", f: 1, t: (n) => "Trefuj " + n + " " + k7Pl(n, ["komín", "komíny", "komínů"]) + " za sebou" },
     t: { ic: "time", f: 1, t: (n) => "Leť " + n + " s v kuse" },
     cl: { ic: "shield", f: 1, t: (n) => "Leť " + n + " s bez nárazu" },
@@ -9674,7 +9721,7 @@ body.tight #wrap {
     { k: "del", n: 12, t: "Doruč dnes 12 dárků do komínů", ic: "chim" },
     { k: "near", n: 8, t: "Proleť dnes 8× těsně", ic: "near" },
     { k: "row", n: 8, t: "Seber dnes 8 celých řad", ic: "row" },
-    { k: "pu", n: 5, t: "Seber dnes 5 bonusů", ic: "star" },
+    { k: "pu", n: 5, t: "Seber dnes 5 bonusů", ic: "bonus" },
     { k: "fl", n: 6, t: "Odehraj dnes 6 letů", ic: "play" },
     { k: "t", n: 300, t: "Nalétej dnes 5 minut", ic: "time" },
   ];
@@ -10201,6 +10248,61 @@ body.tight #wrap {
     }
     return d + 1200 + (K.ups.length ? 2700 : 0);
   }
+  // ===================== K11: obrazovka po letu – jen mise, které se letem pohnuly =====================
+  // k11Pre() před k7End() zapamatuje postup misí a mise dne, k11Mv() po něm vybere ty, které se pohnuly:
+  // splněné (i „v jednom letu“), souhrnné s přírůstkem a mise dne s přírůstkem. Mise „v jednom letu“ bez splnění
+  // se nepočítá (postup se jí po letu nuluje, nic se nepohnulo).
+  function k11Pre() {
+    return {
+      on: !!k7F && !tScn && !tJump,
+      m: K7M.m.map((m) => m && { o: m, p: m.s ? 0 : m.p || 0 }),
+      dm: K7M.dm ? { o: K7M.dm, p: K7M.dm.p || 0, done: !!K7M.dm.done } : null,
+    };
+  }
+  function k11Mv(P, R) {
+    const o = { m: [], dm: null };
+    if (!P || !P.on || !R) return o;
+    P.m.forEach((q, i) => {
+      if (!q) return;
+      const d = R.done.find((x) => x.i === i);
+      if (d) o.m.push({ i, done: d, p0: q.p, n: q.o.n });
+      else if (K7M.m[i] === q.o && !q.o.s && (q.o.p || 0) > q.p) o.m.push({ i, p0: q.p, p1: q.o.p, n: q.o.n, d: q.o.d, t: k7Txt(q.o), ic: K7T[q.o.k].ic });
+    });
+    const D = K7M.dm;
+    if (P.dm && !P.dm.done && D === P.dm.o && (D.done || (D.p || 0) > P.dm.p))
+      o.dm = { p0: P.dm.p, p1: D.p || 0, n: K7DM[D.i].n, done: !!D.done, t: K7DM[D.i].t, ic: K7DM[D.i].ic };
+    return o;
+  }
+  // HTML pravého sloupce (stejné třídy jako msHtml, aby na ně seděla animace k9StarFx); pruh dojede z hodnoty před letem
+  function k11MsH(MV, K, quiet) {
+    const pc = (p, n) => Math.round(Math.max(0, Math.min(1, n ? p / n : 0)) * 100),
+      bar = (p0, p1, n) => '<span class="ak-bar"><i style="width:' + (quiet ? pc(p1, n) : pc(p0, n)) + '%" data-w="' + pc(p1, n) + '"></i></span>',
+      rew = (n) => '<span class="ak-mr">' + ai("star") + n + "</span>",
+      pre = quiet ? "" : " k9pre";
+    let h = '<div class="ak-ms k7ms">';
+    const D = MV.dm;
+    if (D)
+      h +=
+        '<div class="k7dm' +
+        (D.done ? " done" + pre : "") +
+        '"><span class="k7dt">' +
+        TXT7.dm +
+        "</span>" +
+        ai(D.done ? "check" : D.ic) +
+        '<span class="ak-mt">' +
+        D.t +
+        "</span>" +
+        rew(K7D.dmStars) +
+        bar(D.p0, D.done ? D.n : D.p1, D.n) +
+        "</div>";
+    if (MV.m.length) h += '<div class="ak-mh">' + TXT7.ms + "</div>";
+    for (const q of MV.m)
+      h += q.done
+        ? '<div class="ak-m done k7d' + pre + '">' + ai("check") + '<span class="ak-mt">' + q.done.txt + "</span>" + rew(q.done.s) + bar(q.p0, q.n, q.n) + "</div>"
+        : '<div class="ak-m k7l' + q.d + '">' + ai(q.ic) + '<span class="ak-mt">' + q.t + "</span>" + rew(q.d) + bar(q.p0, q.p1, q.n) + "</div>";
+    return h + "</div>";
+  }
+  // ===================== konec bloku K11 (mise po letu) =====================
   // starý systém úkolů (zrušen): kvůli načítání starých kódů uložení zůstává prázdný objekt
   let MS = { lv: {}, act: [] };
   const msFix = () => {};
@@ -11268,63 +11370,91 @@ body.tight #wrap {
         if (u < 1) requestAnimationFrame(f);
       })();
     }
-    function endPanel(el, quiet) {
-      if (!el) return;
-      const empty = '<span class="ak-lb0">' + ai("trophy") + TXTU.board + "</span>";
-      el.innerHTML = empty;
-      el.addEventListener("click", (e) => { e.stopPropagation(); openBoard(); });
-      if (!last) return;
-      last.then((d) => {
-        if (!el.isConnected || !d) return;
-        setPos(d.rank);
-        const head = (x) => '<span class="ak-mh">' + ai("trophy") + TXTU.board + (x || "") + "</span>";
-        const H = 52, row = (cls, pos, nm, sc, p, y, lk) =>
-          '<span class="ak-lbr ' + cls + '"><span class="ak-rk">' + pos + "</span>" + avH(lk, p, y, 38, cls === "me") +
-          '<span class="ak-nm">' + esc(nm) + yrTag(p, y) + '</span><span class="ak-sc">' + akN(sc) + "</span></span>";
-        const up = d.new_best && (d.rank_old == null || d.rank < d.rank_old);
-        if (up && !quiet) {
-          // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
-          const ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 1 : 2), m = pas0.length, k = d.passed_n || m;
-          let h = "";
-          if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr, ab.look);
-          pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr, q.look)));
-          h += row("me", d.rank_old == null ? "–" : d.rank_old + ".", GU.name || TXTU.lbMe, d.best, pasU, yr);
-          el.className = "ak-lb up" + (d.rank === 1 ? " top" : "");
-          el.innerHTML =
-            head('<em class="ak-lbup">' + (d.rank_old == null ? TXTU.lbNew : TXTU.lbUp[k === 1 ? 0 : k < 5 ? 1 : 2].replace("{n}", k)) + "</em>") +
-            '<span class="ak-lad" style="height:' + (m + (ab ? 2 : 1)) * H + 'px">' + h + "</span>";
-          const lad = el.querySelector(".ak-lad");
-          fillAv(lad, 38);
-          const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
-          rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
+    // K11: žebříček po letu „jako v Kahootu“. Když hráč novým rekordem někoho přeskočil, na ~3,7 s vyskočí okno s několika
+    // řádky kolem něj: jeho řádek vyjede nahoru nad přeskočené, pořadí se přepíše, pak okno samo zmizí. Bez přeskočení nic.
+    // Okno nechytá klepnutí: klepnutí kamkoli ho zavře a zároveň projde na tlačítko pod ním (nic neblokuje).
+    // go() = animace obrazovky po letu; spustí se hned, a když okno vyskočí, až po jeho zavření.
+    let lbSeen = null, lbEl = null;
+    const K11L = { H: 60, IN: 650, MOVE: 1150, HOLD: 3700, OUT: 280, WAIT: 600 };
+    function lbOver(d) {
+      return !!d && !!d.new_best && ((d.passed_n || 0) > 0 || (d.passed || []).length > 0 || (d.rank_old != null && d.rank < d.rank_old));
+    }
+    function endLb(root, go, dd) {
+      let ran = false;
+      const run = () => { if (!ran) { ran = true; go(); } };
+      const p = dd ? Promise.resolve(dd) : last;
+      if (!p || (!dd && lbSeen === p)) return run();
+      lbSeen = p;
+      // na odpověď serveru se čeká nejvýš K11L.WAIT ms, pak se obrazovka rozběhne a okno případně přijde přes ni
+      const tm = setTimeout(run, K11L.WAIT);
+      p.then((d) => {
+        if (d) setPos(d.rank);
+        if (!root.isConnected || screen !== "end" || !lbOver(d)) return (clearTimeout(tm), run());
+        clearTimeout(tm);
+        lbShow(root, d, run);
+      }).catch(() => (clearTimeout(tm), run()));
+    }
+    function lbShow(root, d, done) {
+      lbClose(true);
+      const row = (cls, pos, nm, sc, p, y, lk) =>
+        '<span class="ak-lbr ' + cls + '"><span class="ak-rk">' + pos + "</span>" + avH(lk, p, y, 44, cls === "me") +
+        '<span class="ak-nm">' + esc(nm) + yrTag(p, y) + '</span><span class="ak-sc">' + akN(sc) + "</span></span>";
+      const H = K11L.H, ab = d.above, ps = (d.passed || []).slice(0, ab ? 2 : 3), m = ps.length, k = d.passed_n || m || 1;
+      let h = "";
+      if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr, ab.look);
+      ps.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr, q.look)));
+      h += row("me", d.rank_old == null ? "–" : d.rank_old + ".", GU.name || TXTU.lbMe, d.best, pasU, yr);
+      const w = document.createElement("div");
+      w.className = "k11lb";
+      w.innerHTML =
+        '<div class="k11lp"><div class="k11lh">' + ai("trophy") + "<span>" + TXTU.k11lb + '</span><em class="ak-lbup">' + ai("up") +
+        (d.rank_old == null ? TXTU.lbNew : TXTU.lbUp[k === 1 ? 0 : k < 5 ? 1 : 2].replace("{n}", k)) + "</em></div>" +
+        '<span class="ak-lad" style="height:' + (m + (ab ? 2 : 1)) * H + 'px">' + h + "</span></div>";
+      root.appendChild(w);
+      lbEl = { w, done, T: [] };
+      const L = lbEl, lad = w.querySelector(".ak-lad");
+      fillAv(lad, 44);
+      const rows = [...lad.children], off = ab ? 1 : 0, me = rows[rows.length - 1];
+      rows.forEach((r, i) => (r.style.transform = "translateY(" + i * H + "px)"));
+      const at = (ms, f) => L.T.push(setTimeout(() => w.isConnected && f(), ms));
+      at(K11L.IN, () => {
+        me.style.transform = "translateY(" + off * H + "px) scale(1.05)";
+        const g = me.querySelector(".ak-rk");
+        if (d.rank_old != null) countTo(g, d.rank_old, d.rank, 1000);
+        else setTimeout(() => (g.textContent = d.rank + "."), 500);
+        for (let i = m - 1; i >= 0; i--) {
+          const r = rows[off + i];
           setTimeout(() => {
-            if (!el.isConnected) return;
-            me.style.transform = "translateY(" + off * H + "px) scale(1.04)";
-            const g = me.querySelector(".ak-rk");
-            if (d.rank_old != null) countTo(g, d.rank_old, d.rank, 1000);
-            else setTimeout(() => (g.textContent = d.rank + "."), 500);
-            for (let i = m - 1; i >= 0; i--) {
-              const r = rows[off + i];
-              setTimeout(() => {
-                r.style.transform = "translateY(" + (off + i + 1) * H + "px)";
-                r.querySelector(".ak-rk").textContent = d.rank + 1 + i + ".";
-              }, (m - 1 - i) * 160);
-            }
-            setTimeout(() => {
-              me.style.transform = "translateY(" + off * H + "px)";
-              el.classList.add("done");
-            }, 1150);
-          }, 900);
-        } else {
-          el.className = "ak-lb";
-          el.innerHTML =
-            head('<em class="ak-lbof">' + tx("lbOf", { n: akN(d.total) }) + "</em>") +
-            row("me", d.rank + ".", GU.name || TXTU.lbMe, d.best != null ? d.best : Math.max(best, ybest), pasU, yr) +
-            '<span class="ak-lbs">' + (d.next_name ? tx("lbGap", { name: "<em>" + esc(d.next_name) + "</em>", n: "<em>" + akN(d.next_gap) + "</em>" }) : TXTU.lbTop) +
-            (d.day_rank ? " · " + tx("lbDay", { n: d.day_rank }) : "") + "</span>";
-          fillAv(el, 38);
+            r.style.transform = "translateY(" + (off + i + 1) * H + "px)";
+            r.querySelector(".ak-rk").textContent = d.rank + 1 + i + ".";
+          }, (m - 1 - i) * 160);
         }
       });
+      at(K11L.IN + K11L.MOVE, () => {
+        me.style.transform = "translateY(" + off * H + "px)";
+        w.classList.add("done");
+      });
+      at(K11L.HOLD, () => lbClose());
+      // klepnutí kamkoli okno zavře; událost se nezastavuje, takže tlačítko pod prstem zareaguje hned
+      L.pd = () => lbClose();
+      document.addEventListener("pointerdown", L.pd, true);
+      L.kd = (e) => { if (e.code === "Escape" || e.code === "Space" || e.code === "Enter") lbClose(); };
+      window.addEventListener("keydown", L.kd, true);
+    }
+    // fast = bez doběhu (nové okno, odchod z obrazovky)
+    function lbClose(fast) {
+      const L = lbEl;
+      if (!L) return;
+      lbEl = null;
+      L.T.forEach(clearTimeout);
+      document.removeEventListener("pointerdown", L.pd, true);
+      window.removeEventListener("keydown", L.kd, true);
+      if (fast) L.w.remove();
+      else {
+        L.w.classList.add("out");
+        setTimeout(() => L.w.remove(), K11L.OUT);
+      }
+      L.done();
     }
     // vzhled Arkáda (K8): řádek = pořadí · postava · jméno · úroveň (hvězda) · skóre; vlastní řádek žlutý.
     // Načítání dat (rpc "lb", rozsah, limit) je beze změny.
@@ -11445,7 +11575,7 @@ body.tight #wrap {
       }
     }
     addEventListener("resize", () => requestAnimationFrame(fit));
-    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d) };
+    return { flight, endLb, lbClose, lbOn: () => !!lbEl, K11L, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d) };
   })();
   const SVBH = () => (GU.web ? "" : '<button class="ak-chip" id="svB">' + ai("save") + TXTU.save + "</button>");
   function heroLoop(scr) {
@@ -11868,9 +11998,6 @@ body.tight #wrap {
     const sc = score(),
       rec = yMode ? ybest : best,
       isBest = sc >= rec && sc > 0,
-      R = rankOf(tot),
-      R0 = rankOf(Math.max(0, tot - lastAdd)),
-      up = R0.nm !== R.nm,
       tt = passDone || won ? PEND : t;
     // nejlepší čas v kapitole (pro vlaječku); pruh kreslíme ještě se starým nejlepším
     const bt0 = pbtGet(),
@@ -11881,54 +12008,41 @@ body.tight #wrap {
       LS.set("xm-santa-pbt", bt0);
       hudBT = null;
     }
-    // krok 7: dárky za novou úroveň mají vlastní řádek; odznaky (die.bdg) patří do bonusu, ať rozpis sedí s pytlem
+    // K11: místo rozpisu jeden řádek „+N dárků“ (sebrané za let); co přišlo navíc (nová úroveň, kapitola, zlatý dárek,
+    // medaile), má vlastní krátký řádek. Součet řádků = přírůstek konta = číslo na Obchodu.
     const K7 = die.k7 || null,
       lvG = (K7 && K7.gifts) || 0,
       bdg = die.bdg || 0,
-      earn = (die.gEarn || 0) + (die.bonus || 0) + bdg,
-      extra = Math.max(0, (die.bonus || 0) - lvG) + bdg,
-      next = passDone && pas < 3;
-    const row = (ic, lab, v, p) =>
-      '<div class="ak-r' +
-      (v || p ? "" : " z") +
-      '">' +
-      ai(ic) +
-      "<span>" +
-      lab +
-      '</span><span class="ak-rv">' +
-      (p ? '<span class="ak-rb">+' + akN(p) + ai("giftw") + "</span>" : "") +
-      (v == null ? "" : akN(v)) +
-      "</span></div>";
+      gE = die.gEarn || 0,
+      gold = Math.min(Math.max(0, (die.bonus || 0) - lvG), GG.goldG || 0),
+      chp = Math.max(0, (die.bonus || 0) - lvG - gold),
+      earn = gE + (die.bonus || 0) + bdg,
+      next = passDone && pas < 3,
+      MV = (unl().mise && die.k11) || { m: [], dm: null },
+      hasMs = !!(MV.dm || MV.m.length);
     const rib = won
       ? ["green", yMode ? tx("ribYear", { n: yr }) : TXTU.ribHome]
       : passDone
         ? ["green", TXTU.ribChap]
-        : isBest
-          ? ["gold", TXTU.ribBest]
-          : !yMode && scN > secFrom
-            ? ["", TXTU.ribSec]
-            : far
-              ? ["blue", TXTU.ribFar]
-              : ["plain", yMode ? tx("year", { n: yr }) : ZN[Math.min(11, zi)]];
+        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yr }) : ZN[Math.min(11, zi)]];
+    const xl = (ic, lab, v) =>
+      v > 0 ? '<span class="k11xr">' + ai(ic) + "<span>" + lab + '</span><b>+' + akN(v) + "</b>" + ai("gift") + "</span>" : "";
     const scT = akN(sc),
       BT = (cls, id, ic, lab) => '<button class="ak-btn ' + cls + '" id="' + id + '">' + ai(ic) + lab + "</button>";
-    // K9: stejná kostra jako menu – profil a horní řada, sloty na příští let, dole Domů · Mapa · Znovu · Obchod (se stavem konta)
+    // K9/K11: nahoře jen profil; vlevo sloty na příští let; uprostřed výsledek; vpravo jen mise, které se letem pohnuly;
+    // dole Domů · Mapa · Znovu · Obchod (se stavem konta)
     SK.v = quiet ? bank : bank - earn;
     ov.innerHTML =
-      '<div class="ak-st scr ak-end' +
+      '<div class="ak-st scr ak-end k11e' +
       (quiet ? " qk" : "") +
+      (hasMs ? "" : " k11nm") +
       '">' +
       akScene("end") +
       '<div class="ak-top">' +
       akProfile(rec) +
-      '<div class="tl2">' +
-      (GYW ? GYW.posH(rec) : '<span class="ak-old">' + rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "") + "</span>") +
-      '<span id="pfDaily" class="ak-pf" hidden></span>' +
-      SVBH() +
-      "</div></div>" +
-      akTR() +
+      "</div>" +
       hbsH() +
-      '<div class="ak-lc"><div class="ak-rib ' +
+      '<div class="k11c"><div class="ak-rib ' +
       rib[0] +
       (rib[1].length > 14 ? " lg" : "") +
       '"><span>' +
@@ -11936,24 +12050,26 @@ body.tight #wrap {
       '</span></div><div class="ak-score s' +
       scT.length +
       '" id="cnt">0</div>' +
-      (rec > 0 && !isBest ? '<div class="ak-best">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
-      "</div>" +
-      '<div class="ak-cc">' +
+      (isBest
+        ? '<div class="k11rec nw">' + ai("trophy") + TXTU.ribBest + "</div>"
+        : rec > 0
+          ? '<div class="k11rec">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>"
+          : "") +
       strip +
-      '<div class="ak-rows">' +
-      row("gift", TXTU.rGift, gifts, GB.x2 + GB.val + GB.bag) +
-      row("row", TXTU.rRow, N.row, GB.row) +
-      row("chim", TXTU.rChim, N.del, GB.del) +
-      row("near", TXTU.rNear, N.near, GB.near) +
-      (N.smash || GB.smash ? row("smash", TXTU.rSmash, N.smash, GB.smash) : "") +
-      (extra ? row("star", TXTU.rBonus, null, extra) : "") +
-      k7EndRows(K7, row) +
-      "</div>" +
-      "</div>" +
-      '<div class="ak-rc">' +
-      '<div class="ak-msw">' +
-      msHtml(K7 ? K7.done : []) +
+      '<div class="k11g" id="k11g">' +
+      ai("gift") +
+      '<b id="k11gN">+' +
+      akN(quiet ? gE : 0) +
+      "</b><span>" +
+      k7Pl(gE, TXTU.k11g) +
+      "</span></div>" +
+      '<div class="k11x">' +
+      xl("star", TXTU.k11lv, lvG) +
+      xl("flag", won ? TXTU.ribHome : TXTU.k11ch, chp) +
+      xl("gift", TXTU.k11gold, gold) +
+      xl("star", TXTU.k11bdg, bdg) +
       "</div></div>" +
+      (hasMs ? '<div class="ak-rc k11rc"><div class="ak-msw">' + k11MsH(MV, K7, quiet) + "</div></div>" : "") +
       '<div class="ak-drift"><svg viewBox="0 0 330 70" preserveAspectRatio="none"><path d="M0 70 Q40 20 110 26 Q170 0 230 28 Q300 26 330 70Z" fill="#fff"/><path d="M170 70 Q200 30 230 28 Q300 26 330 70Z" fill="#D5E2FF"/></svg></div>' +
       '<button class="ak-hero2" data-look="1" aria-label="' +
       TXTU.look +
@@ -11967,7 +12083,7 @@ body.tight #wrap {
       (next ? BT("main go", "go", "next", TXTU.next) : BT("main go", "go", "retry", TXTU.again)) +
       '<div class="ak-rr">' +
       (next ? akSq("goR", "retry", TXTU.again) : "") +
-      shopQ(earn) +
+      shopQ(0) +
       "</div></div></div>";
     ov.style.display = "block";
     akAvaFill();
@@ -11982,38 +12098,48 @@ body.tight #wrap {
         start();
       });
     } else akSelBack();
-    setTimeout(
-      () => {
-        const i = document.getElementById("rkI");
-        if (i) i.style.width = R.pr + "%";
-        ov.querySelectorAll(".ak-chap i[data-w]").forEach((f) => (f.style.width = f.dataset.w + "%"));
-      },
-      quiet ? 0 : 450,
-    );
     const root = ov.querySelector(".scr"),
       sn = document.getElementById("sackN");
     const addN = (a) => SK.add(a);
     // profil vlevo nahoře: před animací ukazuje úroveň z doby před letem (po návratu z obchodu rovnou tu novou)
     k7Menu(K7 && !quiet ? K7.lv0 : null);
-    if (!quiet) {
-      flyTo(root, document.getElementById("ech"), 0.5, 0.45, gifts, die.gEarn || 0, 650, addN);
-      // splněné mise se odškrtnou, jejich hvězdy letí do pruhu úrovně v profilu; nová úroveň = oslava a dárky do Obchodu
-      let d = k9StarFx(K7, 900, addN);
-      d = Math.max(d, 650 + (die.gEarn ? 2200 : 0));
-      // na konci číslo srovnat přesně se stavem konta (bonus za kapitolu apod. nemá vlastní ikony)
-      setTimeout(() => {
-        if (sn.isConnected) SK.set(bank);
-      }, d + 1900);
-    } else root.classList.add("qk");
     const cn = document.getElementById("cnt"),
-      t0 = performance.now();
-    (function an() {
-      if (screen !== "end" || !cn.isConnected) return;
-      const u = quiet ? 1 : Math.min(1, (performance.now() - t0) / 900),
-        e = 1 - Math.pow(1 - u, 3);
-      cn.textContent = akN(sc * e);
-      if (u < 1) setTimeout(an, 33);
-    })();
+      gN = document.getElementById("k11gN");
+    // animace obrazovky; když hráč novým rekordem přeskočí někoho v žebříčku, nejdřív se ukáže okno žebříčku (K11)
+    const run = () => {
+      if (!root.isConnected || screen !== "end") return;
+      setTimeout(
+        () => ov.querySelectorAll(".ak-chap i[data-w], .k11rc .ak-bar i[data-w]").forEach((f) => (f.style.width = f.dataset.w + "%")),
+        quiet ? 0 : 450,
+      );
+      if (!quiet) {
+        flyTo(root, document.getElementById("k11g"), 0.12, 0.5, gifts, gE, 650, addN);
+        // splněné mise se odškrtnou, jejich hvězdy letí do pruhu úrovně v profilu; nová úroveň = oslava a dárky do Obchodu
+        let d = k9StarFx(K7, 900, addN);
+        d = Math.max(d, 650 + (gE ? 2200 : 0));
+        // na konci číslo srovnat přesně se stavem konta (bonus za kapitolu apod. nemá vlastní ikony)
+        setTimeout(() => {
+          if (sn.isConnected) SK.set(bank);
+        }, d + 1900);
+      }
+      const t0 = performance.now();
+      (function an() {
+        if (screen !== "end" || !cn.isConnected) return;
+        const u = quiet ? 1 : Math.min(1, (performance.now() - t0) / 900),
+          e = 1 - Math.pow(1 - u, 3);
+        cn.textContent = akN(sc * e);
+        gN.textContent = "+" + akN(gE * e);
+        if (u < 1) setTimeout(an, 33);
+      })();
+    };
+    if (quiet) {
+      root.classList.add("qk");
+      run();
+    } else {
+      // do spuštění animace vypadají splněné mise jako nesplněné (k9StarFx je pak odškrtne)
+      if (GYW) GYW.endLb(root, run);
+      else run();
+    }
     heroLoop("end");
     featEnd();
   }
@@ -12360,6 +12486,24 @@ body.tight #wrap {
     return gifts + gbSum();
   }
   // ukazatel měřiče bonusu v HUD: volá se jedním řádkem u počtu dárků, (x, y) = levý horní roh, zabere 70×8
+  // K11: ikona bonusu na plátně (kolečko + blesk), jen cesty bez stínů a gradientů
+  function k11Bolt(cx, cy, r, c) {
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, 6.2832);
+    g.fill();
+    const k = r / 10.5;
+    g.fillStyle = "#0C1B4D";
+    g.beginPath();
+    g.moveTo(cx + 1.6 * k, cy - 7.4 * k);
+    g.lineTo(cx - 4.4 * k, cy + 1.3 * k);
+    g.lineTo(cx - 0.5 * k, cy + 1.3 * k);
+    g.lineTo(cx - 1.9 * k, cy + 7.4 * k);
+    g.lineTo(cx + 4.1 * k, cy - 1.3 * k);
+    g.lineTo(cx + 0.2 * k, cy - 1.3 * k);
+    g.closePath();
+    g.fill();
+  }
   function k4Hud(x, yy) {
     const need = EF.met(lv("met")),
       u = Math.min(1, K4S.met / need),
@@ -12380,15 +12524,8 @@ body.tight #wrap {
       g.roundRect(x, yy, Math.max(6, w * u), 6, 3);
       g.fill();
     }
-    // hvězdička na konci = bonus
-    g.fillStyle = K4S.metF > 0 ? "#FFFFFF" : u > 0.8 ? "#FFD21F" : "#6E8CDB";
-    g.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 ? 2.6 : 6,
-        a = (i * Math.PI) / 5 - Math.PI / 2;
-      g.lineTo(x + w + 8 + Math.cos(a) * r, yy + 3 + Math.sin(a) * r);
-    }
-    g.fill();
+    // K11: na konci ikona bonusu (blesk v kolečku) – hvězda ve hře patří jen misím a úrovni
+    k11Bolt(x + w + 9, yy + 3, 7.5, K4S.metF > 0 ? "#FFFFFF" : u > 0.8 ? "#FFD21F" : "#6E8CDB");
   }
   // --- druhá šance: nabídka ve chvíli nárazu. Hra stojí (st = "rev"), 3 s ubíhá kroužek.
   const REVC = [120, 300]; // cena prvního a druhého oživení v jednom letu
@@ -21830,6 +21967,13 @@ body.tight #wrap {
       menu: showMenu,
       end: showEnd,
       lb: (d) => GYW && GYW.fake(d),
+      // K11: stav okna žebříčku po letu a pohnuté mise; k11lb(d) ukáže okno hned na současné obrazovce po letu (vzhled)
+      k11: () => ({ lb: !!(GYW && GYW.lbOn()), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
+      k11lb: (d) => {
+        const r = ov.querySelector(".ak-end");
+        if (r && GYW) GYW.endLb(r, () => {}, d);
+        return !!r;
+      },
       lbBoard: (d) => GYW && GYW.fakeB(d),
       TXTU,
       map: mapOpen,
