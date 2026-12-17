@@ -4026,6 +4026,829 @@ body.tight #wrap {
 .gyem{text-align:center;color:var(--dim);font-weight:600;padding:24px 8px;margin:0}
 .gylg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:10px 12px 12px;border-top:1px solid rgba(148,163,184,.15);font-size:12px;color:var(--dim);font-weight:600}
 .gylg span{display:inline-flex;align-items:center;gap:5px}
+/* ===== KROK 4: obchod ve stylu Arkáda (třídy sh-…), sloty věcí na let (k4s) a nabídka druhé šance (rv-…) ===== */
+#ov.shopOn {
+  background: #071238;
+}
+.sh-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 9px 12px 8px;
+  text-align: left;
+  color: #fff;
+}
+.sh-root,
+.sh-root button,
+.rv-box,
+.rv-box button {
+  font-family: "Baloo 2", "Trebuchet MS", Arial, sans-serif;
+}
+.sh-root button {
+  cursor: pointer;
+  border: 0;
+}
+.sh-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.sh-tabs {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sh-tab {
+  position: relative;
+  height: 31px;
+  padding: 0 11px 0 9px;
+  border-radius: 10px;
+  background: #2b5be0;
+  color: #fff;
+  box-shadow: 0 3px 0 #27439a;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.sh-tab svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.sh-tab.lk {
+  background: #12276a;
+  color: #6e8cdb;
+  box-shadow: 0 3px 0 #0c1b4d;
+}
+.sh-tab.on {
+  background: #ffd21f;
+  color: #050d2e;
+  box-shadow: 0 3px 0 #c28400;
+}
+.sh-tab:active,
+.sh-back:active,
+.sh-buy:active {
+  transform: translateY(2px);
+}
+.sh-dot {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f0303a;
+  border: 2px solid #071238;
+}
+.sh-bal {
+  height: 31px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 0 #a9bef0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  line-height: 1;
+}
+#ov .sh-bal b {
+  color: #050d2e;
+  font-weight: 800;
+}
+.sh-back {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: #2b5be0;
+  box-shadow: 0 3px 0 #a9bef0;
+  font-weight: 800;
+  font-size: 13px;
+}
+.sh-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sh-body.sh-col {
+  flex-direction: column;
+  justify-content: center;
+}
+.sh-row {
+  display: flex;
+  gap: 9px;
+  width: 100%;
+  align-items: stretch;
+}
+.sh-row3 {
+  width: 88%;
+  gap: 14px;
+}
+.sh-card {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #12276a;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #050d2e;
+  padding: 12px 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.sh-up {
+  padding: 16px 8px 10px;
+  min-height: 286px;
+}
+.sh-up .sh-ic {
+  width: 70px;
+  height: 70px;
+}
+.sh-up .sh-ic svg {
+  width: 44px;
+  height: 44px;
+}
+#ov .sh-up .sh-nm {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.sh-up .sh-ds {
+  margin-top: 5px;
+  font-size: 10.5px;
+}
+.sh-up .sh-val {
+  font-size: 13px;
+}
+.sh-up .sh-buy {
+  margin-top: 11px;
+  min-height: 40px;
+  font-size: 16px;
+}
+.sh-card.pop {
+  animation: shpop 0.3s;
+}
+@keyframes shpop {
+  40% {
+    transform: scale(1.05);
+  }
+}
+.sh-ic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #0c1b4d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.sh-ic svg {
+  width: 38px;
+  height: 38px;
+}
+.sh-ic.big {
+  width: 74px;
+  height: 74px;
+}
+.sh-ic.big svg {
+  width: 48px;
+  height: 48px;
+}
+#ov .sh-nm {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.08;
+  margin-top: 8px;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+}
+.sh-ds {
+  font-size: 10px;
+  line-height: 1.22;
+  color: #a9bef0;
+  font-weight: 600;
+  margin-top: 3px;
+  flex: 1 1 auto;
+}
+.sh-lv {
+  display: flex;
+  gap: 3px;
+  margin: 9px 0 6px;
+}
+.sh-lv i {
+  width: 18px;
+  height: 8px;
+  border-radius: 4px;
+  background: #27439a;
+}
+.sh-lv i.on {
+  background: #ffd21f;
+}
+.sh-lv i.lit {
+  animation: shlit 0.5s;
+}
+@keyframes shlit {
+  0% {
+    background: #fff;
+    transform: scale(1.5);
+  }
+}
+.sh-val {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.sh-val em {
+  font-style: normal;
+  color: #ffd21f;
+}
+.sh-buy {
+  margin-top: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 4px;
+  border-radius: 10px;
+  background: #ffd21f;
+  color: #050d2e;
+  box-shadow: 0 4px 0 #c28400;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.02;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.sh-buy > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.sh-buy small {
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.sh-buy.no {
+  background: #27439a;
+  color: #a9bef0;
+  box-shadow: 0 4px 0 #142a70;
+}
+.sh-buy.mx,
+.sh-buy.ok {
+  background: #1fbf74;
+  color: #050d2e;
+  box-shadow: 0 4px 0 #128a52;
+  flex-direction: row;
+  gap: 4px;
+  font-size: 13px;
+}
+.sh-buy.use {
+  background: #fff;
+  color: #2b5be0;
+  box-shadow: 0 4px 0 #a9bef0;
+  font-size: 13px;
+}
+.sh-buy.lk {
+  background: #0c1b4d;
+  color: #6e8cdb;
+  box-shadow: 0 4px 0 #050d2e;
+  flex-direction: row;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.05;
+  cursor: default;
+}
+.sh-buy.lk svg {
+  width: 14px;
+  height: 14px;
+}
+.sh-shk {
+  animation: shshk 0.35s;
+}
+@keyframes shshk {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+/* na let */
+.sh-one {
+  padding: 16px 14px 12px;
+}
+.sh-one .sh-nm {
+  font-size: 17px;
+  min-height: 0;
+  margin-top: 11px;
+}
+.sh-one .sh-ds {
+  font-size: 11.5px;
+  margin-top: 5px;
+  min-height: 30px;
+}
+.sh-one.rdy {
+  box-shadow: 0 5px 0 #050d2e, inset 0 0 0 3px #1fbf74;
+}
+.sh-rdy {
+  margin-top: 9px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #1fbf74;
+  font-weight: 800;
+  font-size: 15px;
+}
+.sh-rdy svg {
+  width: 18px;
+  height: 18px;
+}
+.sh-ret,
+.sh-ret0 {
+  height: 20px;
+  margin-top: 2px;
+}
+.sh-ret {
+  background: none;
+  color: #a9bef0;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 0 8px;
+}
+.sh-one .sh-buy {
+  margin-bottom: 22px;
+}
+#ov .sh-note {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6e8cdb;
+}
+/* gadgety */
+.sh-gg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px 9px;
+  width: 100%;
+}
+.sh-gad {
+  padding: 10px 9px 9px;
+  height: 148px;
+}
+.sh-gh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.sh-gad .sh-ic {
+  width: 46px;
+  height: 46px;
+}
+.sh-gad .sh-ic svg {
+  width: 30px;
+  height: 30px;
+}
+#ov .sh-gad .sh-nm {
+  font-size: 14px;
+  min-height: 0;
+  margin-top: 0;
+  text-align: left;
+}
+.sh-gad .sh-ds {
+  font-size: 10.5px;
+  margin-top: 7px;
+  text-align: left;
+  width: 100%;
+}
+.sh-gad .sh-buy {
+  margin-top: 5px;
+  min-height: 33px;
+  font-size: 14px;
+}
+.sh-gad.sel {
+  box-shadow: 0 5px 0 #050d2e, inset 0 0 0 3px #ffd21f;
+}
+.sh-gnote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: #6e8cdb;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0 12px;
+}
+.sh-gnote svg {
+  width: 30px;
+  height: 30px;
+}
+/* postavy, pohony, stopy */
+.sh-lockp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #6e8cdb;
+}
+.sh-lockp svg {
+  width: 70px;
+  height: 70px;
+}
+#ov .sh-lockp b {
+  color: #a9bef0;
+  font-size: 18px;
+}
+.sh-pv {
+  flex: 0 0 178px;
+  align-self: stretch;
+  background: #12276a;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #050d2e;
+  margin-bottom: 5px;
+  padding: 10px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.sh-pod {
+  width: 146px;
+  height: 128px;
+  border-radius: 14px;
+  background: #0c1b4d;
+  flex: 0 0 auto;
+}
+.sh-pod canvas {
+  width: 146px;
+  height: 128px;
+}
+#ov .sh-pn {
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.1;
+  margin-top: 7px;
+}
+.sh-rr {
+  font-size: 11px;
+  font-weight: 800;
+}
+.sh-vs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sh-vb {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #0c1b4d;
+  padding: 3px;
+}
+.sh-vb i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.sh-vb.on {
+  background: #ffd21f;
+}
+.sh-vb.lk i {
+  opacity: 0.45;
+}
+.sh-vn {
+  font-size: 10.5px;
+  color: #a9bef0;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.sh-act {
+  margin-top: auto;
+}
+.sh-sr {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.sh-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+.sh-sb {
+  height: 25px;
+  padding: 0 11px;
+  border-radius: 13px;
+  background: #12276a;
+  color: #a9bef0;
+  font-weight: 800;
+  font-size: 12px;
+}
+.sh-sb.on {
+  background: #fff;
+  color: #050d2e;
+}
+.sh-coll {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #a9bef0;
+}
+#ov .sh-coll b {
+  color: #fff;
+}
+.sh-coll em {
+  font-style: normal;
+  color: #ffd21f;
+}
+.sh-cbar {
+  width: 54px;
+  height: 7px;
+  border-radius: 4px;
+  background: #27439a;
+  overflow: hidden;
+}
+.sh-cbar i {
+  display: block;
+  height: 100%;
+  background: #ffd21f;
+}
+.sh-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 7px;
+  align-content: start;
+  padding: 0 3px 8px 0;
+  scrollbar-width: none;
+}
+.sh-grid::-webkit-scrollbar {
+  display: none;
+}
+.sh-root .sh-cd {
+  position: relative;
+  background: #12276a;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #050d2e;
+  border-top: 4px solid var(--rc, #a9bef0);
+  padding: 2px 3px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+}
+.sh-cd canvas {
+  width: 80px;
+  height: 70px;
+}
+#ov .sh-cd b {
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.05;
+  min-height: 23px;
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+.sh-cd small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #ffd21f;
+  line-height: 1.2;
+}
+.sh-cd.lock canvas {
+  opacity: 0.8;
+}
+.sh-root .sh-cd.pk {
+  background: #1f3f9e;
+}
+.sh-root .sh-cd.on {
+  background: #1f3f9e;
+  box-shadow: 0 4px 0 #050d2e, inset 0 0 0 3px #ffd21f;
+  border-top-color: #ffd21f;
+}
+.sh-cd.on small {
+  color: #1fbf74;
+}
+.sh-cd:not(.lock):not(.on) small {
+  color: #a9bef0;
+}
+.sh-nv {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: conic-gradient(#f0303a, #ffd21f, #1fbf74, #3d8bff, #f0303a);
+  color: #fff;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-shadow: 0 1px 0 #050d2e;
+}
+/* sloty věcí na jeden let v menu (vedle gadgetu) */
+.gsb.k4s {
+  position: relative;
+  flex-direction: column;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 3px 0 #a9bef0;
+  overflow: visible;
+}
+.gsb.k4s.lk {
+  background: #12276a;
+  color: #6e8cdb;
+  box-shadow: 0 3px 0 #0c1b4d;
+}
+.gsb.k4s.on {
+  border: 0;
+  background: #ffd21f;
+  box-shadow: 0 3px 0 #c28400;
+}
+.gsb.k4g {
+  border: 0;
+  background: #12276a;
+  color: #6e8cdb;
+  box-shadow: 0 3px 0 #0c1b4d;
+}
+.gsb.k4g.on {
+  border: 0;
+  background: #ffd21f;
+  box-shadow: 0 3px 0 #c28400;
+}
+.k4n {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 8px;
+  background: #f0303a;
+  color: #fff;
+  font: 800 10px/15px Arial, sans-serif;
+  font-style: normal;
+}
+.k4p {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 800 9.5px/1 "Baloo 2", Arial, sans-serif;
+  color: #fff;
+}
+.k4p .gi {
+  width: 9px;
+  height: 9px;
+}
+/* druhá šance */
+#ov.revOn {
+  background: rgba(5, 13, 46, 0.62);
+  padding: 0;
+  align-items: center;
+  justify-content: center !important;
+  overflow: hidden;
+}
+#ov.revOn::before,
+#ov.revOn::after {
+  display: none;
+}
+.rv-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: rvin 0.22s;
+}
+@keyframes rvin {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.rv-go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  border-radius: 22px;
+  background: #ffd21f;
+  color: #050d2e;
+  box-shadow: 0 7px 0 #c28400;
+  padding: 12px 30px 12px 14px;
+  cursor: pointer;
+}
+.rv-go:active {
+  transform: translateY(3px);
+  box-shadow: 0 4px 0 #c28400;
+}
+.rv-ring {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex: 0 0 auto;
+}
+.rv-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rv-tr {
+  fill: #fff;
+  stroke: #c28400;
+  stroke-width: 10;
+}
+.rv-pr {
+  fill: none;
+  stroke: #f0303a;
+  stroke-width: 10;
+  stroke-dasharray: 276.5;
+  stroke-dashoffset: 0;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.rv-ring .rv-hrt {
+  inset: 22px;
+  width: 40px;
+  height: 40px;
+}
+.rv-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+#ov .rv-tx b {
+  color: #050d2e;
+  font-size: 30px;
+  font-weight: 800;
+}
+.rv-pc {
+  margin-top: 7px;
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-low {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rv-bal {
+  color: #a9bef0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rv-no {
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #2b5be0;
+  box-shadow: 0 3px 0 #a9bef0;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 7px 16px;
+  cursor: pointer;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../js/sb.js"></script>
@@ -5075,104 +5898,6 @@ body.tight #wrap {
       ],
     ],
   };
-  const SKB = {
-    char: {
-      santa: { del: 10 },
-      elf: { bag: 0.08 },
-      snow: { mag: 2 },
-      peng: { sled: 1 },
-      pern: { gift: 3 },
-      zomb: { near: 25 },
-      ninja: { row: 0.3 },
-      robot: { x2: 2 },
-      astro: { freq: 0.12 },
-      deer: { sled: 2 },
-      shiba: { mag: 2.5, rng: 0.2 },
-      skel: { x2: 3, gift: 3 },
-      alien: { sled: 3, rng: 0.3 },
-      capy: { x2: 2, sled: 2 },
-    },
-    rocket: {
-      rk: {},
-      sack: { bag: 0.05 },
-      prop: { mag: 1 },
-      soda: { x2: 1 },
-      ext: { sled: 0.5 },
-      tanks: { sled: 1 },
-      bat: { near: 15 },
-      angel: { freq: 0.08 },
-      cloud: { mag: 1, freq: 0.04 },
-      chair: { x2: 1.5 },
-      ufo: { rng: 0.3, mag: 2 },
-      duck: { x2: 2 },
-    },
-    trail: {
-      fire: {},
-      snow: { bag: 0.03 },
-      bub: { freq: 0.04 },
-      stars: { del: 10 },
-      conf: { gift: 2 },
-      pizza: { gift: 2 },
-      ice: { sled: 0.7 },
-      rainbow: { row: 0.2 },
-      banana: { bag: 0.1 },
-      gold: { bag: 0.15, gift: 3 },
-    },
-  };
-  function skinB() {
-    const o = {};
-    for (const c of ["char", "rocket", "trail"]) {
-      const b = SKB[c][sel[c]] || {};
-      for (const k in b) o[k] = (o[k] || 0) + b[k];
-    }
-    return o;
-  }
-  const SBI = { mag: "mag", x2: "x2", sled: "sled", freq: "freq", gift: "gval", del: "del", bag: "bag", rng: "mag" };
-  const pcv = (v) => Math.round(v * 100),
-    bod = (v) => v + " " + (v === 1 ? "bod" : v < 5 ? "body" : "bodů");
-  const ABX = {
-    mag: (v) => "Magnet vydrží o " + f1(v) + " s déle",
-    x2: (v) => "2× body vydrží o " + f1(v) + " s déle",
-    sled: (v) => "Sáně vydrží o " + f1(v) + " s déle",
-    freq: (v) => "Bonusy přilétají o " + pcv(v) + " % častěji",
-    gift: (v) => "Každý dárek o " + bod(v) + " víc",
-    del: (v) => "Komín o " + bod(v) + " víc",
-    bag: (v) => "Z letu o " + pcv(v) + " % dárků víc",
-    near: (v) => "Těsný průlet o " + bod(v) + " víc",
-    row: (v) => "Série o " + pcv(v) + " % bodů víc",
-    rng: (v) => "Magnet přitahuje z " + pcv(v) + " % větší dálky",
-  };
-  const abIc = (k) => (SBI[k] ? UIC[SBI[k]] : IC[k === "near" ? "near" : "row"].replace(/currentColor/g, "#93c5fd"));
-  const abTxt = (cat, id) => {
-    const b = SKB[cat][id] || {};
-    return Object.keys(b)
-      .map((k) => ABX[k](b[k]))
-      .join(" · ");
-  };
-  function abil(cat, id, full) {
-    const b = SKB[cat][id];
-    if (!b || !Object.keys(b).length) return "";
-    let h = '<div class="abl">';
-    for (const k in b) {
-      const v = b[k],
-        t =
-          k === "mag" || k === "x2" || k === "sled"
-            ? "+" + f1(v) + " s"
-            : k === "gift" || k === "del" || k === "near"
-              ? "+" + v + " b."
-              : "+" + Math.round(v * 100) + " %";
-      h += '<span><svg viewBox="0 0 24 24">' + abIc(k) + "</svg>" + (k === "rng" ? "<i>⌀</i>" : "") + t + "</span>";
-    }
-    h += "</div>";
-    if (full)
-      h +=
-        '<p class="abx">' +
-        Object.keys(b)
-          .map((k) => ABX[k](b[k]))
-          .join("<br>") +
-        "</p>";
-    return h;
-  }
   const COL = () => {
     let n = 0,
       m = 0;
@@ -5312,32 +6037,66 @@ body.tight #wrap {
     return { i, nm, col: RANK[i][2], pr: Math.max(3, Math.min(100, Math.round(((v - lo) / (hi - lo)) * 100))), nx: Math.min(5, i + 1) };
   }
   const f1 = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
+  // KROK 4: trvalá vylepšení mají 5 úrovní. Síla hráče je jen z nich a z gadgetů (postavy jsou kosmetické).
+  // Texty kroku 4 (obchod, věci na let, gadgety, druhá šance) – později se sloučí do společné tabulky textů.
+  const TXT4 = {
+    tabUp: "Vylepšení", tabOne: "Na let", tabGad: "Gadgety", tabChar: "Postavy",
+    subChar: "Postavy", subRocket: "Pohony", subTrail: "Stopy",
+    back: "Zpět", max: "Max", miss: "chybí", lvl: "úroveň",
+    up: {
+      mag: ["Magnet", "Magnet vydrží déle"],
+      x2: ["Dvojnásobné dárky", "Dvojnásobné dárky vydrží déle"],
+      sled: ["Sáně", "Sáně vydrží déle"],
+      gval: ["Cennější dárky", "Za každý sebraný dárek víc dárků do pytle"],
+      met: ["Měřič bonusu", "Sbírané dárky plní měřič, plný přivolá bonus"],
+    },
+    sec: " s", times: "×", gifts: " dárků",
+    one: {
+      head: ["Náskok", "Prvních 10 s úseku proletíš na saních"],
+      sh: ["Štít na start", "Vydrží do prvního nárazu"],
+      sh2: ["Druhý štít", "Ještě jeden štít k tomu prvnímu"],
+    },
+    oneNote: "Platí jen pro příští let.",
+    buy: "Koupit", ready: "Připraveno", giveBack: "Vrátit", noShield: "Ne s Bombou a Pytlem navíc",
+    gad: {
+      bomb: ["Bomba", "Jednou za let rozstřelí překážku, do které bys narazil"],
+      bag2: ["Pytel navíc", "Dvakrát víc dárků z letu. Při prvním nárazu upustíš pytel s dárky a letíš dál"],
+      cap: ["Magnetická čepice", "Na začátku každého úseku magnet"],
+      bell: ["Kouzelný zvoneček", "Na začátku každého úseku náhodný bonus"],
+      star: ["Vánoční hvězda", "Komíny dávají pětkrát víc dárků"],
+      glove: ["Teplé rukavice", "Těsné průlety dávají pětkrát víc dárků"],
+      coat: ["Péřová bunda", "Padáš pomaleji, líp se míří"],
+    },
+    gadOne: "Do letu jde jen jeden gadget.", gadOn: "Vybráno", gadUse: "Vzít", gadNone: "Gadget",
+    lockFly: "Po prvním letu", lockSec: "Dokonči úsek 1.2", lockCh2: "Od 2. kapitoly", lockCh3: "Od 3. kapitoly",
+    sel: "Vybráno", use: "Použít", have: "Máš", colors: " barev", afterBuy: " po koupi",
+    rev: "Druhá šance", revNo: "Ne, díky", revHave: "Máš",
+    head: "Náskok", shield: "Štít",
+  };
   const EF = {
-    mag: (L) => (L <= 5 ? 9 + 1.2 * L : 15 + 0.4 * (L - 5)),
-    x2: (L) => (L <= 5 ? 8 + 1.4 * L : 15 + 0.4 * (L - 5)),
-    sled: (L) => (L <= 5 ? 6 + L : 11 + 0.3 * (L - 5)),
-    freq: (L) => (L <= 5 ? 0.06 * L : 0.3 + 0.02 * (L - 5)),
-    gval: (L) => (L <= 5 ? 10 + 4 * L : 30 + 2 * (L - 5)),
-    del: (L) => (L <= 5 ? 20 + 20 * L : 120 + 10 * (L - 5)),
-    bag: (L) => (L <= 5 ? 0.1 * L : 0.5 + 0.06 * (L - 5)),
-    head: (L) => [0, 4, 6, 8, 9, 10][L] || 0,
+    mag: (L) => 9 + 1.2 * L,
+    x2: (L) => 8 + 1.4 * L,
+    sled: (L) => 6 + L,
+    gval: (L) => 1 + 0.2 * L, // dárků do pytle za jeden sebraný dárek
+    met: (L) => [30, 26, 22, 19, 16, 14][L], // kolik sebraných dárků naplní měřič bonusu
   };
   const UPG = [
-    { id: "mag", n: "Magnet", max: 10, base: 100, v: (L) => f1(EF.mag(L)) + " s" },
-    { id: "x2", n: "Dvojnásobné dárky", max: 10, base: 100, v: (L) => f1(EF.x2(L)) + " s" },
-    { id: "sled", n: "Sáně se sobem", max: 10, base: 130, v: (L) => f1(EF.sled(L)) + " s" },
-    { id: "freq", n: "Častější bonusy", max: 10, base: 160, v: (L) => "+" + Math.round(EF.freq(L) * 100) + " %" },
-    { id: "gval", n: "Cennější dárky", max: 10, base: 150, v: (L) => EF.gval(L) + " b." },
-    { id: "del", n: "Přesná rozvážka", max: 10, base: 110, v: (L) => EF.del(L) + " b." },
-    { id: "bag", n: "Větší pytel", max: 10, base: 190, v: (L) => "+" + Math.round(EF.bag(L) * 100) + " %" },
-    { id: "head", n: "Náskok", max: 5, base: 180, lk: 1, v: (L) => (L ? "+" + EF.head(L) + " s" : "–") },
-    { id: "sh0", n: "Štít od začátku", max: 3, base: 310, lk: 1, v: (L) => (L ? L + "×" : "–") },
-    { id: "rev", n: "Druhá šance", max: 3, base: 470, lk: 1, v: (L) => (L ? L + "×" : "–") },
+    // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
+    { id: "mag", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
+    { id: "x2", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
+    { id: "sled", max: 5, c: [180, 320, 560, 950, 1500], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
+    { id: "gval", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
+    { id: "met", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => String(EF.met(L)), un: TXT4.gifts },
   ];
+  for (const u of UPG) {
+    u.n = TXT4.up[u.id][0];
+    u.d = TXT4.up[u.id][1];
+  }
   const UIC = {
     mag: '<path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0z" fill="#ef4444"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#e5e7eb"/>',
     x2: '<circle cx="12" cy="12" r="10" fill="#fbbf24"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1a1400" font-family="Arial">2×</text>',
     sled: '<path d="M3 9h11c2 0 3-1 3-4h2c1 8-1 9-4 9H5z" fill="#dc2626"/><path d="M3 19h15c2 0 3-1 3-3" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/><path d="M7 14v5M15 14v5" stroke="#fbbf24" stroke-width="2"/>',
+    met: '<rect x="2" y="8" width="20" height="8" rx="4" fill="#27439A"/><rect x="4" y="10" width="11" height="4" rx="2" fill="#FFD21F"/><path d="M19 1.5l1.2 2.6 2.8.4-2 2 .5 2.8-2.500-1.300-2.500 1.300.5-2.800-2-2 2.800-.4z" fill="#FFD21F"/>',
     freq: '<circle cx="12" cy="13" r="8" fill="none" stroke="#7dd3fc" stroke-width="2.4"/><path d="M12 8v5l3.5 2M9 2h6" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>',
     gval: '<rect x="3" y="9" width="18" height="12" rx="2" fill="#22c55e"/><rect x="10.5" y="9" width="3" height="12" fill="#fde68a"/><circle cx="9" cy="6" r="3" fill="#fde68a"/><circle cx="15" cy="6" r="3" fill="#fde68a"/>',
     del: '<rect x="7" y="10" width="10" height="12" fill="#8a3b2a"/><rect x="5" y="7" width="14" height="4" rx="1.5" fill="#f4f7fb"/><rect x="9" y="1" width="6" height="5" rx="1" fill="#ef4444"/>',
@@ -5347,17 +6106,29 @@ body.tight #wrap {
     rev: '<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7-10 13z" fill="#ef4444"/><path d="M12 9v6M9 12h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
   };
   let upl = LS.get("xm-santa-up", {}) || {};
-  const lv = (id) => upl[id] || 0,
-    ucost = (u, L) => (u.c ? u.c[L] : Math.round((u.base * [3, 4, 5.5, 7, 8.5, 10, 11.5, 13.5, 15.5, 19][L]) / 10) * 10),
-    uLock = (u) => !!u.lk && pasU < u.lk && !lv(u.id),
+  // převod starých úrovní (do 10, deset vylepšení) na nové (do 5, pět vylepšení); zrušená vylepšení zanikají
+  function upConv(o) {
+    const h = (v) => Math.min(5, Math.ceil((+v || 0) / 2)),
+      n = { mag: h(o.mag), x2: h(o.x2), sled: h(o.sled), gval: Math.max(h(o.gval), h(o.bag)), met: h(o.freq) };
+    for (const k in n) if (!n[k]) delete n[k];
+    return n;
+  }
+  if (+LS.get("xm-santa-upv", 0) !== 4) {
+    upl = upConv(upl);
+    LS.set("xm-santa-up", upl);
+    LS.set("xm-santa-upv", 4);
+  }
+  const lv = (id) => Math.min(5, upl[id] || 0),
+    ucost = (u, L) => u.c[L],
+    uLock = (u) => !unl().shop,
     canUp = () => UPG.some((u) => !uLock(u) && lv(u.id) < u.max && ucost(u, lv(u.id)) <= bank);
-  let usedRev = 0,
-    SB = {};
-  const magD = () => EF.mag(lv("mag")) + (SB.mag || 0),
-    x2D = () => EF.x2(lv("x2")) + (SB.x2 || 0),
-    sledD = () => EF.sled(lv("sled")) + (SB.sled || 0),
-    gV = () => EF.gval(lv("gval")) + (SB.gift || 0),
-    dV = () => EF.del(lv("del")) + (SB.del || 0);
+  let usedRev = 0;
+  const magD = () => EF.mag(lv("mag")),
+    x2D = () => EF.x2(lv("x2")),
+    sledD = () => EF.sled(lv("sled")),
+    // body za dárek a komín (počítají se už jen do skóre Dalšího roku) jsou pevné
+    gV = () => 10,
+    dV = () => 20;
   let toasts = [],
     drops = [],
     tut = LS.get("xm-santa-tut", 0) ? 3 : 0,
@@ -5791,7 +6562,7 @@ body.tight #wrap {
       ? Math.floor(carry + pts)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
-  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0 };
+  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
   const GBV = { row: 2, del: 1, near: 1, smash: 1 };
   function gAdd(n, key) {
     n = Math.round(n);
@@ -5799,7 +6570,7 @@ body.tight #wrap {
     GB[key] += n;
     k5Add(n, key);
   }
-  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash;
+  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash + GB.val + GB.bag;
   // vzdálenost, kterou by hráč uletěl od začátku pasáže do času tt (start od záchytného bodu)
   function distAt(tt) {
     let d = 0;
@@ -5848,7 +6619,7 @@ body.tight #wrap {
     dist = 0;
     secP0 = 0;
     hhOn = false;
-    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0 };
+    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
     pts = 0;
     rawP = -1;
     gifts = 0;
@@ -5915,15 +6686,9 @@ body.tight #wrap {
     st = "play";
     ov.style.display = "none";
     usedRev = 0;
-    SB = skinB();
     msFix();
-    shield = lv("sh0");
-    const hT = Math.min(10, EF.head(lv("head")));
-    if (hT && tut >= 3) {
-      // náskok se počítá od záchytného bodu a nikdy nepřeletí hranici úseku
-      boostTo = t + hT;
-      boostK = Math.max(6, hT / 2.4);
-    }
+    // věci na jeden let (štít na start, náskok) se spotřebují tímto letem
+    k4Start();
     FX.streak = 0;
     FX.rings = [];
     FX.sparks = [];
@@ -6132,7 +6897,7 @@ body.tight #wrap {
     // bonus leží na dráze (u poslední bezpečné výšky), ne náhodně
     const yy = safeY(near.length ? near : [], x, laneY, 50);
     pus.push({ x, y: yy != null ? yy : laneY, k });
-    nextPU = t + R(11, 16) * (1 - EF.freq(lv("freq")) - (SB.freq || 0));
+    nextPU = t + k4PuGap();
   }
   function thr(o) {
     return o.k === "ch" ? 34 : o.k === "ic" ? 26 : 24;
@@ -7062,8 +7827,8 @@ body.tight #wrap {
     if (d > o.min + 2 && o.min < thr(o) + K5.NEARW) {
       o.done = true;
       if (sledT > 0 || o.on) return;
-      add(30 + (SB.near || 0), "near");
-      gAdd(GBV.near, "near");
+      add(30, "near");
+      gAdd(GBV.near * (gadHas("glove") ? GADK.glove : 1), "near");
       N.near++;
       k5.nrS++;
       const qx = o.x + (o.nox || 0),
@@ -7230,14 +7995,8 @@ body.tight #wrap {
       return false;
     }
     if (gadHit(ox, oy, 1)) return false;
-    if (usedRev < lv("rev")) {
-      usedRev++;
-      invT = 2;
-      juice("rev");
-      spk(PX, y, 10, { sp: 170, ml: 0.5, s: 6, c: "#fecaca" });
-      toasts.push({ l: 2.2, txt: "Druhá šance", z: 1 });
-      return false;
-    }
+    // druhá šance: hra se zastaví a nabídne oživení za dárky (k4Rev…)
+    if (k4RevOffer()) return false;
     die();
     return true;
   }
@@ -7304,7 +8063,7 @@ body.tight #wrap {
     }
     die.ms = msDone.map((k) => mInfo(k));
     die.bonus = msEnd() + (won ? 1000 : 0) + (passDone ? 250 * (pas + 1) : 0) + (GG.goldG || 0);
-    die.gEarn = Math.round((gifts + gbSum()) * (1 + EF.bag(lv("bag")) + (SB.bag || 0)));
+    die.gEarn = k4Earn();
     bank += die.gEarn + die.bonus;
     LS.set("xm-santa-bank", bank);
     lastAdd = Math.floor(rawP >= 0 ? rawP : pts);
@@ -7408,6 +8167,10 @@ body.tight #wrap {
     if (storyStep(dt)) return;
     if (st === "ynew") {
       yScene(dt);
+      return;
+    }
+    if (st === "rev") {
+      k4RevStep(dt);
       return;
     }
     if (st === "dead") {
@@ -7572,7 +8335,7 @@ body.tight #wrap {
       else goHome();
       return;
     }
-    vy += (hold ? -1850 : 1600) * dt;
+    vy += (hold ? -1850 : 1600 * k4Fall()) * dt;
     vy = Math.max(-520, Math.min(610, vy));
     y += vy * dt;
     if (y > GROUND - 18) {
@@ -7687,8 +8450,8 @@ body.tight #wrap {
       if (d.u >= 1 && !d.done) {
         d.done = 1;
         const tp = d.o.y - d.o.len / 2 - 8;
-        add(dV() * (gadHas("star") ? 2 : 1) * (d.m || 1), "del");
-        gAdd(GBV.del * (gadHas("star") ? 2 : 1) * (d.m || 1), "del");
+        add(dV() * (d.m || 1), "del");
+        gAdd(GBV.del * (gadHas("star") ? GADK.star : 1) * (d.m || 1), "del");
         N.del++;
         juice("del", d.o.x, tp);
         spkDel(d.o.x, tp);
@@ -7699,7 +8462,7 @@ body.tight #wrap {
     for (const p of prs) {
       p.x -= v * dt;
       const d = Math.hypot(p.x - PX, p.y - y);
-      if ((magT > 0 || sledT > 0) && d < (sledT > 0 ? 300 : 230 * (1 + (SB.rng || 0))) && d > 1) {
+      if ((magT > 0 || sledT > 0) && d < (sledT > 0 ? 300 : 230) && d > 1) {
         const a = (v + 640) * dt;
         p.x += ((PX - p.x) / d) * a;
         p.y += ((y - p.y) / d) * a;
@@ -7708,6 +8471,7 @@ body.tight #wrap {
         p.got = 1;
         gifts++;
         add(gV(), "gift");
+        k4Gift();
         if (x2T > 0) gAdd(1, "x2");
         k5Add(1, "gift");
         juice("gift", p.x, p.y);
@@ -7717,7 +8481,7 @@ body.tight #wrap {
         if (r) {
           r.got++;
           if (r.got === r.n && !r.dead) {
-            add(Math.round(r.n * gV() * (1 + (SB.row || 0))), "row");
+            add(Math.round(r.n * gV()), "row");
             gAdd(GBV.row, "row");
             N.row++;
             spkRow(p.x, p.y - 14);
@@ -8813,14 +9577,14 @@ body.tight #wrap {
       [131072, Math.min(131071, Math.round(best / 10))],
       [16384, Math.min(16383, Math.round(tot / 1000))],
       [5, Math.min(4, pasU)],
-      [64, GAD.reduce((a, q, i) => a | (gadOwn.indexOf(q.id) >= 0 ? 1 << i : 0), 0)],
+      [128, GAD.reduce((a, q, i) => a | (gadOwn.indexOf(q.id) >= 0 ? 1 << i : 0), 0)],
       [32, Math.min(31, yr)],
       [131072, Math.min(131071, Math.round(ybest / 10))],
     );
     let n = 0n;
     for (let i = 0; i < SVK2.length; i++) if (own.indexOf(SVK2[i]) >= 0) n |= 1n << BigInt(i);
     for (let i = f.length - 1; i >= 0; i--) n = n * BigInt(f[i][0]) + BigInt(f[i][1]);
-    return b31(n * 4096n + BigInt(svH(n.toString(), "nr13", 12)));
+    return b31(n * 4096n + BigInt(svH(n.toString(), "nr14", 12)));
   }
   function svNum(t) {
     t = String(t)
@@ -8852,12 +9616,15 @@ body.tight #wrap {
     const h = Number(N % 4096n);
     let n = N / 4096n;
     if (svH(n.toString(), salt, 12) !== h) return false;
-    if (salt === "nr13") salt = "nr12"; // stejný formát
+    // nr14 (krok 4) = pět vylepšení po 5 úrovních a 7 gadgetů; starší kódy mají deset vylepšení (UR9) a 6 gadgetů
+    const k4f = salt === "nr14";
+    if (salt === "nr13" || k4f) salt = "nr12"; // stejné pořadí polí
     const v = [];
-    const UU = salt === "nr8" ? UR8 : salt === "nr9" ? UR9 : UPG.map((u) => [u.id, u.max]);
+    const UU = salt === "nr8" ? UR8 : k4f ? UPG.map((u) => [u.id, u.max]) : UR9;
+    const GO = k4f ? GAD.map((q) => q.id) : ["bag2", "bomb", "glove", "cap", "bell", "star"];
     const R = UU.map((u) => u[1] + 1).concat(
       [16, 131072, 131072, 16384],
-      salt === "nr10" ? [5] : salt === "nr11" ? [5, 64] : salt === "nr12" ? [5, 64, 32, 131072] : [],
+      salt === "nr10" ? [5] : salt === "nr11" ? [5, 64] : salt === "nr12" ? [5, k4f ? 128 : 64, 32, 131072] : [],
     );
     for (const r of R) {
       v.push(Number(n % BigInt(r)));
@@ -8870,6 +9637,7 @@ body.tight #wrap {
       const L = v[p++];
       if (L) upl[u[0]] = L;
     }
+    if (!k4f) upl = upConv(upl);
     smI = Math.min(SM.length, v[p++]);
     bank = v[p++] * 10;
     best = Math.max(best, v[p++] * 10);
@@ -8877,8 +9645,8 @@ body.tight #wrap {
     if (salt === "nr10" || salt === "nr11" || salt === "nr12") unlock(v[p++]);
     if (salt === "nr11" || salt === "nr12") {
       const gb = v[p++];
-      gadOwn = GAD.filter((q, i) => gb & (1 << i)).map((q) => q.id);
-      gadSel = gadSel.filter((q) => gadOwn.indexOf(q) >= 0);
+      gadOwn = GO.filter((q, i) => gb & (1 << i));
+      gadSel = gadSel.filter((q) => gadOwn.indexOf(q) >= 0).slice(0, 1);
       LS.set("xm-santa-gad", gadOwn);
       LS.set("xm-santa-gsel", gadSel);
     }
@@ -8935,6 +9703,7 @@ body.tight #wrap {
       const L = v[p++];
       if (L) upl[u[0]] = L;
     }
+    upl = upConv(Object.fromEntries(Object.entries(upl).map((e) => [e[0], e[1] * 2])));
     const ml = {};
     for (const k of MO1) ml[k] = v[p++];
     MS.lv = Object.assign(MS.lv, ml);
@@ -8960,7 +9729,7 @@ body.tight #wrap {
     let ok = false;
     const keep = [best, bank, tot, smI, JSON.stringify(upl), JSON.stringify(own), JSON.stringify(sel), JSON.stringify(MS)];
     // nr13 = stejný formát jako nr12, jen po resetu 16. 12.; učitel a 1. ročník berou jen nr13
-    for (const salt of RSTG ? ["nr13"] : ["nr13", "nr12", "nr11", "nr10", "nr9", "nr8"])
+    for (const salt of RSTG ? ["nr14", "nr13"] : ["nr14", "nr13", "nr12", "nr11", "nr10", "nr9", "nr8"])
       if (!ok && svH((N / 4096n).toString(), salt, 12) === Number(N % 4096n)) ok = svLoad2(N, salt);
     if (!ok && !RSTG) ok = svLoad1(N);
     if (!ok) {
@@ -9375,24 +10144,71 @@ body.tight #wrap {
   // tlačítko obchodu a sloty gadgetů vedle postavy
   const SHPI =
     '<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" fill="currentColor"/><path d="M5 13v8h14v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="15" width="4" height="6" fill="currentColor"/></svg>';
+  // sloty vedle postavy: jeden gadget a věci na jeden let (náskok, štít). Před 2. kapitolou nejsou vidět.
   const gadSlotsH = () => {
-    let h = '<div class="gsl">';
-    for (let k = 0; k < 2; k++) {
-      const id = gadSel[k],
-        x = id && GAD.find((q) => q.id === id);
+    if (!unl().gad) return '<div class="gsl"></div>';
+    const id = gadSel[0],
+      x = id && GAD.find((q) => q.id === id);
+    let h =
+      '<div class="gsl"><button class="gsb k4g' +
+      (x ? " on" : "") +
+      '" data-gs="1" title="' +
+      (x ? x.n : TXT4.gadNone) +
+      '">' +
+      (x
+        ? '<svg viewBox="0 0 24 24">' + GIC[id] + "</svg>"
+        : '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>') +
+      "</button>";
+    for (const k of ["head", "sh"]) {
+      const i = oneInfo(k);
       h +=
-        '<button class="gsb' +
-        (x ? " on" : "") +
-        '" data-gs="1" title="' +
-        (x ? x.n : "Gadget") +
-        '">' +
-        (x
-          ? '<svg viewBox="0 0 24 24">' + GIC[id] + "</svg>"
-          : '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>') +
+        '<button class="gsb k4s' +
+        (i.n ? " on" : "") +
+        (i.lock && !i.n ? " lk" : "") +
+        '" data-one="' +
+        k +
+        '" title="' +
+        (k === "head" ? TXT4.head : TXT4.shield) +
+        '"><svg viewBox="0 0 24 24">' +
+        SHI[k] +
+        "</svg>" +
+        (i.n ? '<i class="k4n">' + i.n + "</i>" : "") +
+        (!i.lock && i.n < i.max ? '<span class="k4p">' + gi() + " " + i.price + "</span>" : "") +
         "</button>";
     }
     return h + "</div>";
   };
+  // klepnutí na slot věci na let: koupí další kus; když už víc nejde, vrátí všechny (omyl)
+  function k4SlotBind() {
+    ov.querySelectorAll("[data-one]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const k = b.dataset.one,
+          i = oneInfo(k);
+        if (i.n >= i.max || (i.n && i.lock)) while (ONE[k] > 0) oneBack(k);
+        else if (i.lock) {
+          tab = "one";
+          pick = null;
+          return showShop();
+        } else if (!oneBuy(k)) return shShake(b);
+        const sl = ov.querySelector(".gsl"),
+          sn = document.getElementById("sackN");
+        if (sn) sn.textContent = bank;
+        if (sl) {
+          sl.outerHTML = gadSlotsH();
+          ov.querySelectorAll("[data-gs]").forEach((q) =>
+            q.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              tab = "gad";
+              pick = null;
+              showShop();
+            }),
+          );
+          k4SlotBind();
+        }
+      }),
+    );
+  }
   const hbsH = () => '<div class="hbs">' + gadSlotsH() + "</div>";
   // obchod: čtvercové tlačítko vzoru balicího papíru hned vedle pytle
   const shopQ = () =>
@@ -9727,37 +10543,39 @@ body.tight #wrap {
       last = performance.now();
     }
   }
-  // ---------- GADGETY (API sdílené UI a logikou). Kupují se v obchodě, do letu se berou nejvýš 2.
+  // ---------- GADGETY (API sdílené UI a logikou). Kupují se v obchodě (od 2. kapitoly), do letu se bere JEDEN.
   const GAD = [
-    { id: "bag2", n: "Pytel navíc", p: 2500, d: "Při první srážce upustíš pytel a letíš dál, dárky z letu ale ztratíš" },
-    { id: "bomb", n: "Bomba", p: 3000, d: "Jednou za úsek rozstřelí překážku, do které bys narazil" },
-    { id: "glove", n: "Teplé rukavice", p: 1500, d: "Na začátku letu a každého úseku jsi 3 s nezranitelný" },
-    { id: "cap", n: "Magnetická čepice", p: 1800, d: "Na začátku každého úseku máš 8 s magnet" },
-    { id: "bell", n: "Kouzelný zvoneček", p: 2200, d: "Na začátku každého úseku dostaneš náhodný bonus" },
-    { id: "star", n: "Vánoční hvězda", p: 2800, d: "Doručení do komína dává dvojnásobek bodů" },
+    { id: "bag2", p: 1200 },
+    { id: "cap", p: 1500 },
+    { id: "glove", p: 1500 },
+    { id: "star", p: 1800 },
+    { id: "coat", p: 1800 },
+    { id: "bell", p: 2400 },
+    { id: "bomb", p: 3000 },
   ];
+  for (const q of GAD) {
+    q.n = TXT4.gad[q.id][0];
+    q.d = TXT4.gad[q.id][1];
+  }
   let gadOwn = LS.get("xm-santa-gad", []) || [],
-    gadSel = (LS.get("xm-santa-gsel", []) || []).filter((g2) => gadOwn.indexOf(g2) >= 0).slice(0, 2);
-  const gadHas = (id) => gadSel.indexOf(id) >= 0;
+    gadSel = (LS.get("xm-santa-gsel", []) || []).filter((g2) => gadOwn.indexOf(g2) >= 0).slice(0, 1);
+  const gadHas = (id) => gadSel[0] === id;
   function gadBuy(id) {
     const x = GAD.find((q) => q.id === id);
-    if (!x || gadOwn.indexOf(id) >= 0 || bank < x.p) return false;
+    if (!x || !unl().gad || gadOwn.indexOf(id) >= 0 || bank < x.p) return false;
     bank -= x.p;
     gadOwn.push(id);
     LS.set("xm-santa-gad", gadOwn);
     LS.set("xm-santa-bank", bank);
-    if (gadSel.length < 2) gadToggle(id);
+    if (!gadSel.length) gadToggle(id);
     return true;
   }
   function gadToggle(id) {
     if (gadOwn.indexOf(id) < 0) return;
-    const i = gadSel.indexOf(id);
-    if (i >= 0) gadSel.splice(i, 1);
-    else {
-      if (gadSel.length >= 2) gadSel.shift();
-      gadSel.push(id);
-    }
+    gadSel = gadSel[0] === id ? [] : [id];
     LS.set("xm-santa-gsel", gadSel);
+    // kdo má Bombu nebo Pytel navíc, nekoupí si k tomu štít na start: už koupené štíty se vrátí
+    if (shBlock()) while (ONE.sh > 0) oneBack("sh");
   }
   const GIC = {
     bag2: '<path d="M8 8c-5 3-6 8-5 11 1 2 3 3 9 3s8-1 9-3c1-3 0-8-5-11z" fill="#a06f3f"/><path d="M8 8c-1-2-3-3-2-5h12c1 2-1 3-2 5z" fill="#c4915a"/><rect x="7" y="7" width="10" height="2.5" rx="1.2" fill="#fde68a"/><path d="M12 12v6M9 15h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
@@ -9766,6 +10584,7 @@ body.tight #wrap {
       '<path d="M6 21V11c0-3 1-5 3-5V4.5a1.5 1.5 0 0 1 3 0V6h1V4a1.5 1.5 0 0 1 3 0v3h.5a1.5 1.5 0 0 1 1.5 1.5V14l2-2.5a1.6 1.6 0 0 1 2.4 2L18 19v2z" fill="#dc2626"/><rect x="5" y="18" width="14" height="4" rx="2" fill="#f8fafc"/>',
     cap: '<path d="M4 16c0-6 3.5-10 8-10s8 4 8 10z" fill="#16a34a"/><rect x="3" y="15" width="18" height="4" rx="2" fill="#f8fafc"/><circle cx="12" cy="5" r="2.4" fill="#f8fafc"/><path d="M9 9h2v3a1 1 0 0 0 2 0V9h2v3a3 3 0 0 1-6 0z" fill="#ef4444"/><path d="M9 9h2v1.4H9zM13 9h2v1.4h-2z" fill="#e5e7eb"/>',
     bell: '<path d="M12 3a6 6 0 0 1 6 6v4l2 3H4l2-3V9a6 6 0 0 1 6-6z" fill="#fbbf24"/><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h4V9a5 5 0 0 1 4-5z" fill="#f59e0b"/><circle cx="12" cy="18.5" r="2.5" fill="#b45309"/><path d="M9 2l3 2 3-2" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>',
+    coat: '<path d="M8 2h8l5 5-2.500 4-1.500-1v12H7V10l-1.500 1L3 7z" fill="#3D8BFF"/><path d="M7 13h10M7 17h10" stroke="#27439A" stroke-width="1.6"/><path d="M12 2v20" stroke="#FFFFFF" stroke-width="1.4"/><path d="M8 2l4 3 4-3" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>',
     star: '<path d="M12 1.5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L12 18l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#fde047" stroke="#d97706" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6l1.6 3.4 3.7.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>',
   };
 
@@ -9775,7 +10594,6 @@ body.tight #wrap {
     GG = {
       bomb: gadHas("bomb") ? 1 : 0,
       bag2: gadHas("bag2") ? 1 : 0,
-      gl: 0,
       fx: [],
       sack: null,
       goldZ: -1,
@@ -9784,10 +10602,9 @@ body.tight #wrap {
     };
     gadChap();
   }
+  // začátek letu a každého úseku
   function gadChap() {
-    if (gadHas("bomb")) GG.bomb = 1;
-    if (gadHas("glove")) GG.gl = 3;
-    if (gadHas("cap")) magT = Math.max(magT, 8);
+    if (gadHas("cap")) magT = Math.max(magT, GADK.cap, magD());
     if (gadHas("bell")) {
       const k = ["mag", "x2", "shield", "sled"][Math.floor(Math.random() * 4)];
       if (k === "mag") magT = Math.max(magT, magD());
@@ -9803,19 +10620,20 @@ body.tight #wrap {
   // vrací true = srážku zachytil gadget (krok 0 = před štítem, 1 = před Druhou šancí)
   function gadHit(ox, oy, k) {
     if (k === 0) {
-      if (GG.gl > 0) return true;
       if (GG.bomb > 0) {
         GG.bomb = 0;
-        GG.fx.push({ k: "bomb", x: PX + 10, y: y - 10, tx: ox, ty: oy, u: 0 });
-        invT = Math.max(invT, 0.5);
+        // bomba překážku opravdu odstraní (trám, sloup, bránu, řetěz; kouli maže volající)
+        for (const o of obs) if (o.x === ox && o.y === oy) o.gone = 1;
+        for (const c of lcs) if (c.x === ox && c.y === oy) c.gone = 1;
+        k4Boom(ox, oy);
+        invT = Math.max(invT, 0.8);
         return true;
       }
       return false;
     }
     if (GG.bag2 > 0) {
       GG.bag2 = 0;
-      GG.sack = { x: PX - 20, y: y, vy: -160, vx: -60, r: 0, n: Math.min(12, gifts) };
-      gifts = 0;
+      k4SackDrop();
       invT = 1.6;
       juice("hit");
       return true;
@@ -9823,28 +10641,22 @@ body.tight #wrap {
     return false;
   }
   function gadStep(dt, v) {
-    if (GG.gl > 0) GG.gl -= dt;
     for (const f of GG.fx) {
-      f.u += dt * (f.k === "bomb" ? 2.6 : 1.4);
-      if (f.k === "bomb") f.tx -= v * dt;
-      if (f.k === "bomb" && f.u >= 1 && !f.ex) {
-        f.ex = 1;
-        boom(f.tx, f.ty, "#f97316", "#fde047", 16);
-        juice("hit");
-      }
+      f.u += dt * (f.k === "boom" ? 1.9 : 1.4);
+      if (f.k === "boom") f.x -= v * dt;
     }
-    GG.fx = GG.fx.filter((f) => f.u < (f.k === "bomb" ? 1.4 : 1));
+    GG.fx = GG.fx.filter((f) => f.u < 1);
     if (GG.sack) {
       const q = GG.sack;
       q.vy += 900 * dt;
       q.x += (q.vx - v * 0.6) * dt;
       q.y += q.vy * dt;
-      q.r += dt * 4;
+      q.r += dt * 7;
       if (q.y > GROUND - 10) {
         q.y = GROUND - 10;
         q.vy = 0;
         q.vx = 0;
-        q.r = 0;
+        q.r = 1.3;
       }
       if (q.x < -80) GG.sack = null;
     }
@@ -9886,56 +10698,12 @@ body.tight #wrap {
   function gadDraw(layer) {
     if (st === "menu") return;
     if (layer === 0) {
-      if (GG.sack) {
-        const q = GG.sack;
-        g.save();
-        g.translate(q.x, q.y);
-        g.rotate(q.r);
-        g.fillStyle = "#8b5e34";
-        g.beginPath();
-        g.ellipse(0, 0, 15, 18, 0, 0, 7);
-        g.fill();
-        g.fillStyle = "#fde68a";
-        g.fillRect(-10, -16, 20, 4);
-        g.restore();
-        if (q.vy === 0)
-          for (let i = 0; i < q.n; i++) {
-            const c = ["#ef4444", "#3b82f6", "#22c55e"][i % 3];
-            g.fillStyle = c;
-            g.fillRect(q.x + 18 + (i % 4) * 11, q.y + 2 - Math.floor(i / 4) * 9, 9, 8);
-          }
-      }
-      if (GG.gl > 0 && st === "play") {
-        const a = Math.min(1, GG.gl) * (0.35 + 0.15 * Math.sin(flame * 8));
-        g.fillStyle = "rgba(253,186,116," + a.toFixed(3) + ")";
-        g.beginPath();
-        g.arc(PX, y - 4, 42, 0, 7);
-        g.fill();
-      }
+      if (GG.sack) k4SackDraw(GG.sack);
       return;
     }
     for (const f of GG.fx) {
-      if (f.k === "bomb") {
-        if (f.u < 1) {
-          const bx = f.x + (f.tx - f.x) * f.u,
-            by = f.y + (f.ty - f.y) * f.u - Math.sin(f.u * Math.PI) * 50;
-          g.fillStyle = "#111827";
-          g.beginPath();
-          g.arc(bx, by, 7, 0, 7);
-          g.fill();
-          g.fillStyle = Math.floor(flame * 20) % 2 ? "#fde047" : "#f97316";
-          g.fillRect(bx + 3, by - 10, 3, 4);
-        } else {
-          const e = (f.u - 1) / 0.4;
-          g.fillStyle = "rgba(249,115,22," + (0.7 * (1 - e)).toFixed(3) + ")";
-          g.beginPath();
-          g.arc(f.tx, f.ty, 20 + e * 50, 0, 7);
-          g.fill();
-          g.fillStyle = "rgba(253,224,71," + (0.8 * (1 - e)).toFixed(3) + ")";
-          g.beginPath();
-          g.arc(f.tx, f.ty, 10 + e * 26, 0, 7);
-          g.fill();
-        }
+      if (f.k === "boom") {
+        k4BoomDraw(f);
       } else if (f.k === "gold") {
         goldPic(f.x, f.y - f.u * 40, 1 - f.u * 0.6);
       } else if (f.k === "bell") {
@@ -9990,151 +10758,504 @@ body.tight #wrap {
     }
     return bx;
   }
+  // ---------- KROK 4: ekonomika. Vylepšení (EF, UPG) a texty (TXT4) jsou nahoře u vylepšení, gadgety výš (GAD, gad…).
+  // Tady: postupné odemykání unl(), věci na jeden let (ONE, one…), měřič bonusu, cennější dárky, druhá šance,
+  // výbuch bomby a upuštěný pytel. Ze start(), hit(), fin(), step() a HUD sem vedou jen krátká volání.
+  const GADK = {
+    cap: 12, // magnetická čepice: nejméně tolik s magnetu na začátku úseku
+    bag2: 1, // pytel navíc: o tolik víc dárků z letu (1 = dvojnásobek) (i po upuštění – platí pro dárky v novém pytli)
+    coat: 0.8, // péřová bunda: násobek gravitace při puštění
+    star: 5, // vánoční hvězda: násobek dárků za komín
+    glove: 5, // teplé rukavice: násobek dárků za těsný průlet
+  };
+  const k4Fall = () => (gadHas("coat") ? GADK.coat : 1);
+  // --- postupné odemykání. Menu, obchod i sloty se ptají jen tady.
+  // shop = obchod a vylepšení, mise = mise, chars = postavy/pohony/stopy, gad = gadgety, štít na start a náskok
+  let nFl = +LS.get("xm-santa-fl", 0) || 0;
+  function unl() {
+    const fl = nFl > 0 || best > 0 || secU > 0;
+    return { shop: fl, mise: fl, chars: secU >= 2, gad: secU >= 3 };
+  }
+  // --- věci na jeden let: kupují se před startem, platí pro příští let a tím letem se spotřebují
+  const ONEP = { head: 60, sh: [80, 400] };
+  let ONE = Object.assign({ head: 0, sh: 0 }, LS.get("xm-santa-one", null) || {});
+  const shBlock = () => gadHas("bomb") || gadHas("bag2");
+  const oneSave = () => {
+    LS.set("xm-santa-one", ONE);
+    LS.set("xm-santa-bank", bank);
+  };
+  // stav věci: n = koupeno pro příští let, max, price = cena dalšího kusu, lock = text podmínky (prázdný = jde koupit)
+  function oneInfo(k) {
+    const u = unl(),
+      n = ONE[k] || 0,
+      max = k === "head" ? 1 : 2,
+      price = k === "head" ? ONEP.head : ONEP.sh[Math.min(1, n)];
+    let lock = "";
+    if (!u.gad) lock = TXT4.lockCh2;
+    else if (k === "sh" && shBlock()) lock = TXT4.noShield;
+    else if (k === "sh" && n === 1 && secU < 6) lock = TXT4.lockCh3;
+    return { n, max, price, lock, can: !lock && n < max && bank >= price };
+  }
+  function oneBuy(k) {
+    const i = oneInfo(k);
+    if (!i.can) return false;
+    bank -= i.price;
+    ONE[k] = i.n + 1;
+    oneSave();
+    return true;
+  }
+  // vrácení ještě nepoužité věci (omyl v menu): dárky se vrátí celé
+  function oneBack(k) {
+    if (!(ONE[k] > 0)) return false;
+    ONE[k]--;
+    bank += k === "head" ? ONEP.head : ONEP.sh[Math.min(1, ONE[k])];
+    oneSave();
+    return true;
+  }
+  // --- stav kroku 4 v letu
+  let K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: false };
+  function k4Start() {
+    nFl++;
+    LS.set("xm-santa-fl", nFl);
+    K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev };
+    shield = shBlock() ? 0 : Math.min(2, ONE.sh || 0);
+    if (ONE.head && tut >= 3) {
+      // náskok se počítá od záchytného bodu a nikdy nepřeletí hranici úseku (úsek má 40 s)
+      boostTo = t + HEADT;
+      boostK = 6;
+    }
+    if (ONE.head || ONE.sh) {
+      ONE = { head: 0, sh: 0 };
+      LS.set("xm-santa-one", ONE);
+    }
+    // první bonus „na čas“ přiletí později než dřív; hlavním zdrojem bonusů je měřič
+    nextPU = t + R(16, 22);
+  }
+  const HEADT = 10;
+  // řídká pojistka: bonus na čas přiletí, jen když dlouho žádný nepřivolal měřič
+  const k4PuGap = () => R(40, 55);
+  // --- každý sebraný dárek: cennější dárky (víc dárků do pytle) a měřič bonusu
+  function k4Gift() {
+    const e = EF.gval(lv("gval")) - 1;
+    if (e > 0) {
+      K4S.acc += e;
+      const n = Math.floor(K4S.acc + 1e-6);
+      if (n > 0) {
+        K4S.acc -= n;
+        gAdd(n, "val");
+      }
+    }
+    if (++K4S.met >= EF.met(lv("met"))) {
+      K4S.met = 0;
+      K4S.metF = 1;
+      nextPU = Math.min(nextPU, t); // plný měřič přivolá bonus hned (spawnPU ho položí na bezpečnou dráhu)
+      SFX.play("row");
+    }
+  }
+  // dárky z letu do banky; pytel navíc je zdvojnásobí
+  function k4Earn() {
+    GB.bag = 0;
+    if (gadHas("bag2")) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2);
+    return gifts + gbSum();
+  }
+  // ukazatel měřiče bonusu v HUD: volá se jedním řádkem u počtu dárků, (x, y) = levý horní roh, zabere 70×8
+  function k4Hud(x, yy) {
+    const need = EF.met(lv("met")),
+      u = Math.min(1, K4S.met / need),
+      w = 56;
+    if (K4S.metF > 0) K4S.metF = Math.max(0, K4S.metF - 0.03);
+    const fl = K4S.metF > 0 && Math.floor(K4S.metF * 10) % 2 === 0;
+    g.fillStyle = "#27439A";
+    g.beginPath();
+    g.roundRect(x, yy, w, 6, 3);
+    g.fill();
+    g.fillStyle = fl ? "#FFFFFF" : "#FFD21F";
+    if (K4S.metF > 0) {
+      g.beginPath();
+      g.roundRect(x, yy, w, 6, 3);
+      g.fill();
+    } else if (u > 0) {
+      g.beginPath();
+      g.roundRect(x, yy, Math.max(6, w * u), 6, 3);
+      g.fill();
+    }
+    // hvězdička na konci = bonus
+    g.fillStyle = K4S.metF > 0 ? "#FFFFFF" : u > 0.8 ? "#FFD21F" : "#6E8CDB";
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 2.6 : 6,
+        a = (i * Math.PI) / 5 - Math.PI / 2;
+      g.lineTo(x + w + 8 + Math.cos(a) * r, yy + 3 + Math.sin(a) * r);
+    }
+    g.fill();
+  }
+  // --- druhá šance: nabídka ve chvíli nárazu. Hra stojí (st = "rev"), 3 s ubíhá kroužek.
+  const REVC = [120, 300]; // cena prvního a druhého oživení v jednom letu
+  const REVT = 3,
+    REVG = 0.45; // prvních 0,45 s tlačítko nereaguje (hráč právě mačká let)
+  const revCost = () => REVC[Math.min(REVC.length - 1, usedRev)];
+  const HRT = '<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z" fill="#F0303A"/><path d="M12 9v6M9 12h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+  function k4RevOffer() {
+    if (st === "rev") return true;
+    if (st !== "play" || K4S.norev || tJump || tScn || usedRev >= REVC.length || bank < revCost()) return false;
+    st = "rev";
+    hold = false;
+    K4S.rev = { T: REVT, c: revCost() };
+    screen = "rev";
+    ov.className = "revOn";
+    ov.innerHTML =
+      '<div class="rv-box"><button class="rv-go" id="rvGo"><span class="rv-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="rv-tr"/><circle cx="50" cy="50" r="44" class="rv-pr" id="rvPr"/></svg><svg viewBox="0 0 24 24" class="rv-hrt">' +
+      HRT +
+      '</svg></span><span class="rv-tx"><b>' +
+      TXT4.rev +
+      '</b><span class="rv-pc">' +
+      gi() +
+      " " +
+      K4S.rev.c +
+      '</span></span></button><div class="rv-low"><span class="rv-bal">' +
+      TXT4.revHave +
+      " " +
+      gi() +
+      " " +
+      bank +
+      '</span><button class="rv-no" id="rvNo">' +
+      TXT4.revNo +
+      "</button></div></div>";
+    ov.style.display = "flex";
+    document.getElementById("rvGo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (K4S.rev && REVT - K4S.rev.T >= REVG) k4RevEnd(true);
+    });
+    document.getElementById("rvNo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (K4S.rev && REVT - K4S.rev.T >= REVG) k4RevEnd(false);
+    });
+    return true;
+  }
+  function k4RevStep(dt) {
+    const r = K4S.rev;
+    if (!r) return;
+    r.T -= dt;
+    const p = document.getElementById("rvPr");
+    if (p) p.style.strokeDashoffset = (276.5 * (1 - Math.max(0, r.T) / REVT)).toFixed(1);
+    if (r.T <= 0) k4RevEnd(false);
+  }
+  function k4RevEnd(yes) {
+    const r = K4S.rev;
+    if (!r || st !== "rev") return;
+    K4S.rev = null;
+    ov.style.display = "none";
+    ov.className = "";
+    screen = "play";
+    last = performance.now();
+    st = "play";
+    if (!yes || bank < r.c) {
+      die();
+      return;
+    }
+    bank -= r.c;
+    LS.set("xm-santa-bank", bank);
+    usedRev++;
+    k4Clear();
+    invT = 2;
+    vy = Math.min(vy, 0);
+    juice("rev");
+    spk(PX, y, 10, { sp: 170, ml: 0.5, s: 6, c: "#FFFFFF" });
+  }
+  // po oživení zmizí všechno nebezpečné kolem postavy
+  function k4Clear() {
+    for (const o of obs)
+      if (o.x > PX - 260 && o.x < PX + 560) {
+        o.gone = 1;
+        spk(o.x, o.y, 4, { sp: 120, ml: 0.4, s: 5, c: "#FFFFFF" });
+      }
+    for (const c of lcs) if (c.x > PX - 320 && c.x < PX + 620) c.gone = 1;
+    for (const b of balls) b.gone = true;
+    balls = [];
+    LT.cur = null;
+    nextBall = Math.max(nextBall, t + 3);
+    nextObs = Math.max(nextObs, dist + 320);
+  }
+  // --- bomba: výrazný výbuch (hvězdice z plných barev, úlomky, otřes)
+  function k4Boom(x, yy) {
+    GG.fx.push({ k: "boom", x, y: yy, u: 0, r: Math.random() * 6 });
+    boom(x, yy, "#FFD21F", "#F0303A", lowFx ? 8 : 18);
+    boom(x, yy, "#FFFFFF", "#050D2E", lowFx ? 4 : 10);
+    FX.sh = Math.max(FX.sh, 13);
+    FX.fl = 0.3;
+    FX.flc = "255,210,31";
+    ring(x, yy, "#FFD21F", 120);
+    ring(x, yy, "#FFFFFF", 70);
+    SFX.play("crash");
+  }
+  function k4Star(x, yy, r, n, rot, col) {
+    g.fillStyle = col;
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const rr = i % 2 ? r * 0.58 : r,
+        a = rot + (i * Math.PI) / n;
+      g.lineTo(x + Math.cos(a) * rr, yy + Math.sin(a) * rr);
+    }
+    g.fill();
+  }
+  function k4BoomDraw(f) {
+    // 0–0,3 hvězdice vyrazí ven, pak ji vystřídají světlé obláčky kouře, které se zmenšují
+    const u = f.u,
+      e = 1 - Math.pow(1 - Math.min(1, u / 0.3), 3),
+      R0 = 36 + 74 * e;
+    if (u > 0.35) {
+      const k = (u - 0.35) / 0.65;
+      for (let i = 0; i < 7; i++) {
+        const a = f.r + i * 0.9,
+          d = 34 + 60 * k + (i % 2) * 14,
+          rr = Math.max(0, (24 - (i % 3) * 5) * (1 - k));
+        g.fillStyle = i % 2 ? "#D5E2FF" : "#FFFFFF";
+        g.beginPath();
+        g.arc(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d - 24 * k, rr, 0, 7);
+        g.fill();
+      }
+    }
+    if (u < 0.6) {
+      const sh = u < 0.42 ? 1 : 1 - (u - 0.42) / 0.18;
+      k4Star(f.x + 5, f.y + 6, R0 * sh, 9, f.r, "#050D2E");
+      k4Star(f.x, f.y, R0 * sh, 9, f.r, "#F0303A");
+      k4Star(f.x, f.y, R0 * 0.72 * sh, 8, f.r + 0.4, "#FFD21F");
+      if (u < 0.3) k4Star(f.x, f.y, R0 * 0.42, 7, f.r + 0.9, "#FFFFFF");
+    }
+  }
+  // --- pytel navíc: pytel odletí dozadu, dárky se z něj vysypou, počítadlo spadne na nulu
+  function k4SackDrop() {
+    const n = Math.min(lowFx ? 8 : 16, Math.max(4, gifts));
+    GG.sack = { x: PX - 22, y: y + 6, vy: -260, vx: -90, r: 0 };
+    for (let i = 0; i < n; i++)
+      parts.push({
+        x: PX - 22,
+        y: y,
+        vx: R(-260, 60),
+        vy: R(-360, -60),
+        l: R(0.8, 1.4),
+        c: ["#F0303A", "#3D8BFF", "#1FBF74", "#FFD21F"][i % 4],
+        s: 9,
+      });
+    gifts = 0;
+    for (const k in GB) GB[k] = 0;
+    K4S.acc = 0;
+    k5.inc = 0;
+    k5.bump = 1;
+    ring(PX, y, "#FFFFFF", 80);
+  }
+  function k4SackDraw(q) {
+    g.save();
+    g.translate(q.x, q.y);
+    g.rotate(q.r);
+    g.fillStyle = "#050D2E";
+    g.beginPath();
+    g.ellipse(3, 4, 16, 19, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "#C9432B";
+    g.beginPath();
+    g.ellipse(0, 0, 16, 19, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "#9C2A1B";
+    g.beginPath();
+    g.ellipse(-5, 3, 8, 14, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "#FFD21F";
+    g.fillRect(-10, -19, 20, 5);
+    g.fillStyle = "#C9432B";
+    g.beginPath();
+    g.moveTo(-9, -19);
+    g.lineTo(-13, -29);
+    g.lineTo(13, -29);
+    g.lineTo(9, -19);
+    g.fill();
+    g.restore();
+  }
+  // ---------- OBCHOD ve stylu Arkáda (krok 4). Záložky: up = Vylepšení, one = Na let, gad = Gadgety,
+  // char / rocket / trail = Postavy (pod jednou záložkou, s přepínačem Postavy / Pohony / Stopy).
   let tab = "up",
     pick = null,
     pickV = null,
     pvRaf = 0,
     upPick = "mag";
-  const TI = {
-      up: '<path d="M12 3l8 9h-5v9H9v-9H4z" fill="currentColor"/>',
-      char: '<circle cx="12" cy="7" r="4.5" fill="currentColor"/><path d="M3 22c0-6 4-9 9-9s9 3 9 9z" fill="currentColor"/>',
-      rocket:
-        '<path d="M12 2c4 3 6 8 5 13H7C6 10 8 5 12 2z" fill="currentColor"/><path d="M7 13l-4 5h5zM17 13l4 5h-5zM10 17h4l-2 5z" fill="currentColor"/>',
-      trail:
-        '<path d="M12 1l2.4 6.6L21 10l-6.6 2.4L12 19l-2.4-6.6L3 10l6.6-2.4zM19 16l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/>',
-      gad: '<circle cx="10.5" cy="14" r="7.5" fill="currentColor"/><path d="M15 8l2.5-2.5M17.5 5.5c1-1 2-1.4 3-1.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    },
-    TN = { up: "Vylepšení", gad: "Gadgety", char: "Postava", rocket: "Pohon", trail: "Stopa" };
-  const tabsH = () => {
-    let h = '<div class="tabs">';
-    for (const c of ["up", "gad", "char", "rocket", "trail"])
+  // TI = ikona postavy pro mise (používá ji msHtml a mic); ikony obchodu jsou v SHI
+  const TI = { char: '<circle cx="12" cy="7" r="4.5" fill="currentColor"/><path d="M3 22c0-6 4-9 9-9s9 3 9 9z" fill="currentColor"/>' };
+  const SHI = {
+    up: '<path d="M12 3l8 9h-5v9H9v-9H4z" fill="currentColor"/>',
+    one: '<path d="M4 5l7 7-7 7zM12 5l7 7-7 7z" fill="currentColor"/>',
+    gad: '<circle cx="10.5" cy="14" r="7.5" fill="currentColor"/><path d="M15 8l2.500-2.500M17.500 5.500c1-1 2-1.400 3-1.300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    char: '<circle cx="12" cy="7" r="4.500" fill="currentColor"/><path d="M3 22c0-6 4-9 9-9s9 3 9 9z" fill="currentColor"/>',
+    lock: '<path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="5" y="10" width="14" height="10" rx="2.500" fill="currentColor"/>',
+    ok: '<path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>',
+    head: '<path d="M3 5l8 7-8 7z" fill="#F0303A"/><path d="M12 5l8 7-8 7z" fill="#FFD21F"/>',
+    sh: '<path d="M12 2l8 3v7c0 5-3.500 8-8 10-4.500-2-8-5-8-10V5z" fill="#2B5BE0"/><path d="M12 4.500l5.500 2v5.500c0 3.700-2.300 6-5.500 7.600z" fill="#3D8BFF"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>',
+    sh2: '<path d="M9 1.500l7 2.600v6c0 4.300-3 7-7 8.700-4-1.700-7-4.400-7-8.700v-6z" fill="#27439A"/><path d="M14 6l8 3v6.500c0 4-3 6.300-8 8-5-1.700-8-4-8-8V9z" fill="#2B5BE0"/><path d="M14 8.500l5.500 2v5c0 2.800-2 4.500-5.500 5.800z" fill="#3D8BFF"/><path d="M10.500 15l2.500 2.500 4.500-5" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+  const shSvg = (p, c) => '<svg viewBox="0 0 24 24"' + (c ? ' class="' + c + '"' : "") + ">" + p + "</svg>";
+  const shTop = () => (tab === "rocket" || tab === "trail" ? "char" : tab);
+  // zámek záložky: prázdný text = odemčeno
+  const shLock = (tb) => {
+    const u = unl();
+    return !u.shop ? TXT4.lockFly : tb === "char" && !u.chars ? TXT4.lockSec : (tb === "gad" || tb === "one") && !u.gad ? TXT4.lockCh2 : "";
+  };
+  function shHead() {
+    let h = '<div class="sh-top"><div class="sh-tabs">';
+    for (const [c, n] of [
+      ["up", TXT4.tabUp],
+      ["one", TXT4.tabOne],
+      ["gad", TXT4.tabGad],
+      ["char", TXT4.tabChar],
+    ]) {
+      const lk = shLock(c);
       h +=
-        '<button class="tb' +
-        (c === tab ? " on" : "") +
+        '<button class="sh-tab' +
+        (c === shTop() ? " on" : "") +
+        (lk ? " lk" : "") +
         '" data-t="' +
         c +
-        '"><svg viewBox="0 0 24 24">' +
-        TI[c] +
-        "</svg>" +
-        TN[c] +
-        (c === "up" && canUp() ? '<i class="dotn"></i>' : "") +
+        '">' +
+        shSvg(lk ? SHI.lock : SHI[c]) +
+        n +
+        (c === "up" && canUp() && shTop() !== "up" ? '<i class="sh-dot"></i>' : "") +
         "</button>";
-    return h + '</div><span class="bal">' + gi() + " " + bank + '</span><button class="sec" id="backB">Zpět</button>';
-  };
-  function bindTabs(back) {
-    document.getElementById("backB").addEventListener("click", () => {
-      pick = null;
-      ov.className = "";
-      screen = back;
-      back === "end" ? showEnd.again() : showMenu();
-    });
-    ov.querySelectorAll(".tb").forEach((b) =>
-      b.addEventListener("click", () => {
-        tab = b.dataset.t;
-        pick = null;
-        showShop();
-      }),
+    }
+    return h + '</div><span class="sh-bal" id="shBal">' + gi() + "<b>" + bank + '</b></span><button class="sh-back" id="backB">' + TXT4.back + "</button></div>";
+  }
+  // tlačítko karty: cena / chybí / zámek s podmínkou / hotovo
+  function shBtn(o) {
+    // o: {cls, attr, price, lock, done, sub}
+    if (o.lock) return '<button class="sh-buy lk"' + o.attr + ' aria-disabled="true">' + shSvg(SHI.lock) + "<span>" + o.lock + "</span></button>";
+    if (o.done) return '<button class="sh-buy ' + (o.cls || "ok") + '"' + o.attr + ">" + o.done + "</button>";
+    const can = o.price <= bank;
+    return (
+      '<button class="sh-buy' +
+      (can ? "" : " no") +
+      '"' +
+      o.attr +
+      (can ? "" : ' aria-disabled="true"') +
+      "><span>" +
+      gi() +
+      " " +
+      o.price +
+      "</span>" +
+      (can ? "" : "<small>" + TXT4.miss + " " + (o.price - bank) + "</small>") +
+      "</button>"
     );
   }
-  function showUp(back, fx) {
-    let h = '<div class="shop upfull"><div class="sr"><div class="sh">' + tabsH() + '</div><div class="ulist">';
+  const shShake = (b) => {
+    b.classList.remove("sh-shk");
+    void b.offsetWidth;
+    b.classList.add("sh-shk");
+  };
+  function shUp(fx) {
+    let h = '<div class="sh-body"><div class="sh-row">';
+    const lk = shLock("up");
     for (const x of UPG) {
       const l = lv(x.id),
         m = l >= x.max,
-        cc = m ? 0 : ucost(x, l),
-        lk = uLock(x),
-        can = !m && !lk && cc <= bank;
+        cc = m ? 0 : ucost(x, l);
       let cb = "";
-      for (let i = 0; i < x.max; i++) cb += '<i class="' + (i < l ? "on" : "") + '"></i>';
+      for (let i = 0; i < x.max; i++) cb += '<i class="' + (i < l ? "on" : "") + (fx === x.id && i === l - 1 ? " lit" : "") + '"></i>';
       h +=
-        '<div class="urow' +
+        '<div class="sh-card sh-up' +
         (m ? " mx" : "") +
-        (lk ? " lkd" : "") +
-        (can ? " can" : "") +
+        (fx === x.id ? " pop" : "") +
         '" data-u="' +
         x.id +
-        '"><span class="uic"><svg viewBox="0 0 24 24">' +
-        UIC[x.id] +
-        '</svg></span><span class="unm"><b>' +
+        '"><span class="sh-ic">' +
+        shSvg(UIC[x.id]) +
+        '</span><b class="sh-nm">' +
         x.n +
-        "</b><small>" +
-        x.v(l) +
-        (m ? "" : "<i> → " + x.v(l + 1) + "</i>") +
-        '</small></span><span class="ucb' +
-        (x.max === 1 ? " one" : "") +
-        '">' +
+        '</b><span class="sh-ds">' +
+        x.d +
+        '</span><span class="sh-lv">' +
         cb +
+        '</span><span class="sh-val">' +
+        x.v(l) +
+        (m ? "" : "<em> › " + x.v(l + 1) + "</em>") +
+        x.un +
         "</span>" +
-        '<button class="ubuy" data-u="' +
-        x.id +
-        '"' +
-        (can ? "" : ' aria-disabled="true"') +
-        ">" +
-        (m
-          ? "Max"
-          : lk
-            ? '<span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/></svg></span><small>dokonči 1. kapitolu</small>'
-            : "<span>" + gi() + " " + cc + "</span>" + (can ? "" : "<small>chybí " + (cc - bank) + "</small>")) +
-        "</button></div>";
+        shBtn({ attr: ' data-u="' + x.id + '"', price: cc, lock: lk, done: m ? TXT4.max : "", cls: "mx" }) +
+        "</div>";
     }
-    ov.className = "shopOn";
-    ov.innerHTML = h + "</div></div></div>";
-    ov.style.display = "flex";
-    bindTabs(back);
-    if (fx) {
-      const r = ov.querySelector('.urow[data-u="' + fx + '"]');
-      if (r) {
-        const c = r.querySelectorAll(".ucb i.on"),
-          b = r.querySelector(".ubuy");
-        if (c.length) c[c.length - 1].classList.add("lit");
-        if (b) b.classList.add("pulse");
-      }
-    }
-    ov.querySelectorAll(".ubuy").forEach((b) =>
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const u = UPG.find((x) => x.id === b.dataset.u),
-          L = lv(u.id);
-        if (L >= u.max || uLock(u)) return;
-        const c = ucost(u, L);
-        const sy = ov.querySelector(".ulist").scrollTop;
-        if (bank < c) {
-          b.classList.remove("shake");
-          void b.offsetWidth;
-          b.classList.add("shake");
-          return;
-        }
-        bank -= c;
-        upl[u.id] = L + 1;
-        upPick = u.id;
-        LS.set("xm-santa-up", upl);
-        LS.set("xm-santa-bank", bank);
-        showUp(back, u.id);
-        ov.querySelector(".ulist").scrollTop = sy;
-      }),
-    );
+    return h + "</div></div>";
   }
-
-  function card(cat, it) {
+  function shOne(fx) {
+    const ih = oneInfo("head"),
+      is = oneInfo("sh");
+    const C = [
+      // [klíč textu, ikona, druh, připraveno, cena, zámek, jde vrátit]
+      ["head", SHI.head, "head", ih.n >= 1, ONEP.head, ih.lock, ih.n >= 1],
+      ["sh", SHI.sh, "sh", is.n >= 1, ONEP.sh[0], is.n === 0 ? is.lock : shBlock() ? TXT4.noShield : "", is.n === 1],
+      ["sh2", SHI.sh2, "sh", is.n >= 2, ONEP.sh[1], !unl().gad ? TXT4.lockCh2 : shBlock() ? TXT4.noShield : secU < 6 ? TXT4.lockCh3 : "", is.n === 2],
+    ];
+    let h = '<div class="sh-body sh-col"><div class="sh-row sh-row3">';
+    for (const [k, ic, kind, rdy, price, lock, back] of C) {
+      const wait = k === "sh2" && !lock && !rdy && is.n < 1; // druhý štít až po prvním
+      h +=
+        '<div class="sh-card sh-one' +
+        (rdy ? " rdy" : "") +
+        (fx === k ? " pop" : "") +
+        '"><span class="sh-ic big">' +
+        shSvg(ic) +
+        '</span><b class="sh-nm">' +
+        TXT4.one[k][0] +
+        '</b><span class="sh-ds">' +
+        TXT4.one[k][1] +
+        "</span>" +
+        (rdy
+          ? '<span class="sh-rdy">' + shSvg(SHI.ok) + TXT4.ready + "</span>" + (back ? '<button class="sh-ret" data-ob="' + kind + '">' + TXT4.giveBack + "</button>" : '<span class="sh-ret0"></span>')
+          : wait
+            ? '<button class="sh-buy no" aria-disabled="true"><span>' + gi() + " " + price + "</span></button>"
+            : shBtn({ attr: ' data-o="' + kind + '" data-k="' + k + '"', price, lock })) +
+        "</div>";
+    }
+    return h + '</div><p class="sh-note">' + TXT4.oneNote + "</p></div>";
+  }
+  function shGad(fx) {
+    const lk = shLock("gad");
+    let h = '<div class="sh-body"><div class="sh-gg">';
+    for (const x of GAD) {
+      const o = gadOwn.indexOf(x.id) >= 0,
+        on = gadHas(x.id);
+      h +=
+        '<div class="sh-card sh-gad' +
+        (on ? " sel" : "") +
+        (fx === x.id ? " pop" : "") +
+        '"><span class="sh-gh"><span class="sh-ic">' +
+        shSvg(GIC[x.id]) +
+        '</span><b class="sh-nm">' +
+        x.n +
+        '</b></span><span class="sh-ds">' +
+        x.d +
+        "</span>" +
+        shBtn({
+          attr: ' data-g="' + x.id + '"',
+          price: x.p,
+          lock: lk,
+          done: on ? shSvg(SHI.ok) + TXT4.gadOn : o ? TXT4.gadUse : "",
+          cls: on ? "ok" : "use",
+        }) +
+        "</div>";
+    }
+    return h + '<div class="sh-gnote">' + shSvg(SHI.gad) + "<span>" + TXT4.gadOne + "</span></div></div></div>";
+  }
+  function shCard(cat, it) {
     const o = has(cat, it[0]),
       on = sel[cat] === it[0],
       pk = pick && pick[0] === cat && pick[1] === it[0],
-      nv = it[4] ? it[4].length : 0,
-      ab = SKB[cat][it[0]] || {},
-      ak = Object.keys(ab);
+      nv = it[4] ? it[4].length : 0;
     return (
-      '<button class="cd r' +
-      it[2] +
+      '<button class="sh-cd' +
       (on ? " on" : "") +
       (pk ? " pk" : "") +
       (o ? "" : " lock") +
       '" data-i="' +
       it[0] +
-      '"' +
-      (ak.length ? ' title="' + abTxt(cat, it[0]) + '"' : "") +
-      ">" +
-      (nv ? '<em class="nv">' + nv + " barev</em>" : "") +
-      (ak.length ? '<span class="cab">' + ak.map((k) => '<svg viewBox="0 0 24 24">' + abIc(k) + "</svg>").join("") + "</span>" : "") +
+      '" style="--rc:' +
+      RAR[it[2]][1] +
+      '">' +
+      (nv ? '<em class="sh-nv">' + nv + "</em>" : "") +
       '<canvas width="96" height="84" data-c="' +
       cat +
       '" data-i="' +
@@ -10142,7 +11263,7 @@ body.tight #wrap {
       '"></canvas><b>' +
       it[1] +
       "</b><small>" +
-      (on ? "Vybráno" : o ? "Máš" : gi() + " " + it[3]) +
+      (on ? TXT4.sel : o ? TXT4.have : gi() + " " + it[3]) +
       "</small></button>"
     );
   }
@@ -10234,94 +11355,26 @@ body.tight #wrap {
     }
     x.restore();
   }
-  function colH() {
+  function shCol() {
     const [n, m] = COL(),
       nx = Math.min(m, (colC + 1) * 3),
       pv = colC * 3;
     return (
-      '<div class="col"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5" fill="#93c5fd"/><rect x="14" y="4" width="7" height="7" rx="1.5" fill="#93c5fd"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#93c5fd"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#334155"/></svg><b>' +
+      '<div class="sh-coll" title="Sbírka"><b>' +
       n +
       "/" +
       m +
-      '</b><span class="ubar" style="--n:3"><i style="width:' +
+      '</b><span class="sh-cbar"><i style="width:' +
       (n >= m ? 100 : Math.round(((n - pv) / (nx - pv)) * 100)) +
       '%"></i></span>' +
       (n >= m ? "" : "<em>+" + colRw(colC) + " " + gi() + "</em>") +
       "</div>"
     );
   }
-  function showGad(back, fx) {
-    const sy0 = ov.querySelector(".glist") ? ov.querySelector(".glist").scrollTop : 0;
-    let sl = '<div class="gtop"><span class="gtl">Do letu</span>';
-    for (let k = 0; k < 2; k++) {
-      const id = gadSel[k];
-      sl += '<span class="gts' + (id ? " on" : "") + '">' + (id ? '<svg viewBox="0 0 24 24">' + GIC[id] + "</svg>" : "") + "</span>";
-    }
-    sl += "</div>";
-    let h = '<div class="shop upfull"><div class="sr"><div class="sh">' + tabsH() + "</div>" + sl + '<div class="glist">';
-    for (const x of GAD) {
-      const o = gadOwn.indexOf(x.id) >= 0,
-        on = gadSel.indexOf(x.id) >= 0,
-        can = !o && bank >= x.p;
-      h +=
-        '<div class="gcard' +
-        (on ? " on" : o ? " own" : can ? " can" : "") +
-        (fx === x.id ? " pop" : "") +
-        '" data-g="' +
-        x.id +
-        '"><span class="gic"><svg viewBox="0 0 24 24">' +
-        GIC[x.id] +
-        '</svg></span><span class="gnm"><b>' +
-        x.n +
-        "</b><small>" +
-        x.d +
-        '</small></span><button class="gbt" data-g="' +
-        x.id +
-        '"' +
-        (!o && !can ? ' aria-disabled="true"' : "") +
-        ">" +
-        (on
-          ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Zapnuto'
-          : o
-            ? "Zapnout"
-            : "<span>" + gi() + " " + x.p + "</span>" + (can ? "" : "<small>chybí " + (x.p - bank) + "</small>")) +
-        "</button></div>";
-    }
-    ov.className = "shopOn";
-    ov.innerHTML = h + "</div></div></div>";
-    ov.style.display = "flex";
-    bindTabs(back);
-    ov.querySelector(".glist").scrollTop = sy0;
-    ov.querySelectorAll(".gbt").forEach((b) =>
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const id = b.dataset.g;
-        if (gadOwn.indexOf(id) >= 0) {
-          gadToggle(id);
-          showGad(back, id);
-        } else if (gadBuy(id)) showGad(back, id);
-        else {
-          b.classList.remove("shake");
-          void b.offsetWidth;
-          b.classList.add("shake");
-        }
-      }),
-    );
-  }
-  function showShop() {
-    fsShow(false);
-    const back = screen === "shop" ? showShop.back : screen;
-    showShop.back = back;
-    screen = "shop";
-    if (tab === "up") {
-      showUp(back);
-      return;
-    }
-    if (tab === "gad") {
-      showGad(back);
-      return;
-    }
-    if (!pick) {
+  function shSkin() {
+    if (shLock("char"))
+      return '<div class="sh-body sh-col"><div class="sh-lockp">' + shSvg(SHI.lock) + "<b>" + shLock("char") + "</b></div></div>";
+    if (!pick || pick[0] !== tab) {
       pick = [tab, sel[tab]];
       pickV = curV(tab, sel[tab]);
     }
@@ -10337,11 +11390,11 @@ body.tight #wrap {
       miss = price - bank;
     let sw = "";
     if (vs) {
-      sw = '<div class="vs">';
+      sw = '<div class="sh-vs">';
       for (const q of vs) {
         const ow = o && hasV(cat, id, q[0]);
         sw +=
-          '<button class="vb' +
+          '<button class="sh-vb' +
           (q[0] === vv[0] ? " on" : "") +
           (ow ? "" : " lk") +
           '" data-v="' +
@@ -10353,41 +11406,120 @@ body.tight #wrap {
           '"></i></button>';
       }
       sw +=
-        '</div><div class="vn">' +
+        '</div><div class="sh-vn">' +
         vv[1] +
-        (o && !vo ? " · " + gi() + " " + vv[2] : !o && vv[2] > 0 ? " · " + gi() + " " + vv[2] + " po koupi" : "") +
+        (o && !vo ? " · " + gi() + " " + vv[2] : !o && vv[2] > 0 ? " · " + gi() + " " + vv[2] + TXT4.afterBuy : "") +
         "</div>";
     }
     let h =
-      '<div class="shop"><div class="sl"><div class="pod"><canvas id="pv" width="240" height="210"></canvas></div><div class="nm">' +
+      '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="240" height="210"></canvas></div><b class="sh-pn">' +
       it[1] +
-      '</div><div class="rr" style="color:' +
+      '</b><span class="sh-rr" style="color:' +
       RAR[it[2]][1] +
       '">' +
       RAR[it[2]][0] +
-      "</div>" +
-      abil(cat, id, 1) +
+      "</span>" +
       sw +
       (on
-        ? '<button class="act" disabled>Vybráno</button>'
+        ? '<button class="sh-buy ok sh-act" disabled>' + shSvg(SHI.ok) + TXT4.sel + "</button>"
         : price === 0
-          ? '<button class="act go2" id="actB">Použít</button>'
+          ? '<button class="sh-buy sh-act" id="actB">' + TXT4.use + "</button>"
           : miss > 0
-            ? '<button class="act" disabled>Chybí ' + miss + " " + gi() + "</button>"
-            : '<button class="act go2" id="actB">Koupit za ' + price + " " + gi() + "</button>") +
-      "</div>" +
-      '<div class="sr"><div class="sh">' +
-      tabsH() +
-      "</div>" +
-      colH() +
-      '<div class="grid">';
-    for (const x of SHOP[tab][1].slice().sort((p, q) => p[2] - q[2] || p[3] - q[3])) h += card(tab, x);
+            ? '<button class="sh-buy no sh-act" disabled><span>' + gi() + " " + price + "</span><small>" + TXT4.miss + " " + miss + "</small></button>"
+            : '<button class="sh-buy sh-act" id="actB"><span>' + gi() + " " + price + "</span></button>") +
+      '</div><div class="sh-sr"><div class="sh-sub">';
+    for (const [c, n] of [
+      ["char", TXT4.subChar],
+      ["rocket", TXT4.subRocket],
+      ["trail", TXT4.subTrail],
+    ])
+      h += '<button class="sh-sb' + (c === tab ? " on" : "") + '" data-t="' + c + '">' + n + "</button>";
+    h += shCol() + '</div><div class="sh-grid">';
+    for (const x of SHOP[tab][1].slice().sort((p, q) => p[2] - q[2] || p[3] - q[3])) h += shCard(tab, x);
+    return h + "</div></div></div>";
+  }
+  function showShop(fx) {
+    fsShow(false);
+    const back = screen === "shop" ? showShop.back : screen;
+    showShop.back = back;
+    screen = "shop";
+    const top = shTop(),
+      gr0 = ov.querySelector(".sh-grid"),
+      sy = gr0 && showShop.tab === tab ? gr0.scrollTop : 0;
+    showShop.tab = tab;
     ov.className = "shopOn";
-    ov.innerHTML = h + "</div></div></div>";
+    ov.innerHTML = '<div class="sh-root">' + shHead() + (top === "up" ? shUp(fx) : top === "one" ? shOne(fx) : top === "gad" ? shGad(fx) : shSkin()) + "</div>";
     ov.style.display = "flex";
-    ov.querySelectorAll(".cd canvas").forEach((c) => thumb(c, c.dataset.c, c.dataset.i));
-    const pv = document.getElementById("pv");
     clearTimeout(pvRaf);
+    document.getElementById("backB").addEventListener("click", () => {
+      pick = null;
+      ov.className = "";
+      screen = back;
+      back === "end" ? showEnd.again() : showMenu();
+    });
+    ov.querySelectorAll(".sh-tab,.sh-sb").forEach((b) =>
+      b.addEventListener("click", () => {
+        tab = b.dataset.t;
+        pick = null;
+        showShop();
+      }),
+    );
+    // nákup úrovně vylepšení
+    ov.querySelectorAll(".sh-buy[data-u]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const u = UPG.find((x) => x.id === b.dataset.u),
+          L = lv(u.id);
+        if (L >= u.max || uLock(u)) return;
+        const c = ucost(u, L);
+        if (bank < c) return shShake(b);
+        bank -= c;
+        upl[u.id] = L + 1;
+        upPick = u.id;
+        LS.set("xm-santa-up", upl);
+        LS.set("xm-santa-bank", bank);
+        showShop(u.id);
+      }),
+    );
+    // věci na jeden let
+    ov.querySelectorAll(".sh-buy[data-o]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (oneBuy(b.dataset.o)) showShop(b.dataset.k);
+        else shShake(b);
+      }),
+    );
+    ov.querySelectorAll(".sh-ret").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        oneBack(b.dataset.ob);
+        showShop();
+      }),
+    );
+    // gadgety: koupit / vzít do letu / odložit
+    ov.querySelectorAll(".sh-buy[data-g]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = b.dataset.g;
+        if (shLock("gad")) return shShake(b);
+        if (gadOwn.indexOf(id) >= 0) {
+          gadToggle(id);
+          showShop(id);
+        } else if (gadBuy(id)) showShop(id);
+        else shShake(b);
+      }),
+    );
+    if (top !== "char" || shLock("char")) return;
+    // postavy, pohony, stopy (čistě kosmetické)
+    const cat = pick[0],
+      id = pick[1],
+      it = item(cat, id),
+      o = has(cat, id),
+      vs = vars(cat, id),
+      vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null;
+    ov.querySelector(".sh-grid").scrollTop = sy;
+    ov.querySelectorAll(".sh-cd canvas").forEach((c) => thumb(c, c.dataset.c, c.dataset.i));
+    const pv = document.getElementById("pv");
     (function an() {
       if (screen !== "shop" || !pv.isConnected) return;
       if (st !== "play") flame += 0.033;
@@ -10395,60 +11527,50 @@ body.tight #wrap {
       pvRaf = setTimeout(an, 33);
     })();
     const save = () => {
-        LS.set("xm-santa-sel3", sel);
-        LS.set("xm-santa-own3", own);
-        LS.set("xm-santa-bank", bank);
-      },
-      keep = (f) => {
-        const sy = ov.querySelector(".grid").scrollTop;
-        f();
+      LS.set("xm-santa-sel3", sel);
+      LS.set("xm-santa-own3", own);
+      LS.set("xm-santa-bank", bank);
+    };
+    ov.querySelectorAll(".sh-cd").forEach((b) =>
+      b.addEventListener("click", () => {
+        pick = [tab, b.dataset.i];
+        pickV = curV(tab, b.dataset.i);
+        if (has(tab, b.dataset.i)) {
+          sel[tab] = b.dataset.i;
+          save();
+        }
         showShop();
-        ov.querySelector(".grid").scrollTop = sy;
-      };
-    bindTabs(back);
-    ov.querySelectorAll(".cd").forEach((b) =>
-      b.addEventListener("click", () =>
-        keep(() => {
-          pick = [tab, b.dataset.i];
-          pickV = curV(tab, b.dataset.i);
-          if (has(tab, b.dataset.i)) {
-            sel[tab] = b.dataset.i;
-            save();
-          }
-        }),
-      ),
+      }),
     );
-    ov.querySelectorAll(".vb").forEach((b) =>
-      b.addEventListener("click", () =>
-        keep(() => {
-          pickV = b.dataset.v;
-          if (o && hasV(cat, id, pickV)) {
-            sel.v[cat + ":" + id] = pickV;
-            sel[cat] = id;
-            save();
-          }
-        }),
-      ),
+    ov.querySelectorAll(".sh-vb").forEach((b) =>
+      b.addEventListener("click", () => {
+        pickV = b.dataset.v;
+        if (o && hasV(cat, id, pickV)) {
+          sel.v[cat + ":" + id] = pickV;
+          sel[cat] = id;
+          save();
+        }
+        showShop();
+      }),
     );
     const a = document.getElementById("actB");
     if (a)
-      a.addEventListener("click", () =>
-        keep(() => {
-          if (!has(cat, id)) {
-            if (bank < it[3]) return;
-            bank -= it[3];
-            own.push(cat + ":" + id);
-            colCheck();
-          } else if (vs && !hasV(cat, id, vv[0])) {
-            if (bank < vv[2]) return;
-            bank -= vv[2];
-            own.push("v:" + cat + ":" + id + ":" + vv[0]);
-          }
-          sel[cat] = id;
-          if (vs && hasV(cat, id, vv[0])) sel.v[cat + ":" + id] = vv[0];
-          save();
-        }),
-      );
+      a.addEventListener("click", () => {
+        if (!has(cat, id)) {
+          if (bank < it[3]) return;
+          bank -= it[3];
+          own.push(cat + ":" + id);
+          colCheck();
+        } else if (vs && !hasV(cat, id, vv[0])) {
+          if (bank < vv[2]) return;
+          bank -= vv[2];
+          own.push("v:" + cat + ":" + id + ":" + vv[0]);
+        }
+        sel[cat] = id;
+        if (vs && hasV(cat, id, vv[0])) sel.v[cat + ":" + id] = vv[0];
+        save();
+        showShop();
+      });
   }
   function bind() {
     {
@@ -10498,6 +11620,7 @@ body.tight #wrap {
           showShop();
         }),
       );
+      k4SlotBind();
     }
     const l = ov.querySelector(".eL");
     if (l) {
@@ -13522,7 +14645,7 @@ body.tight #wrap {
           if (r) {
             r.got++;
             if (r.got === r.n && !r.dead) {
-              add(Math.round(r.n * gV() * (1 + (SB.row || 0))), "row");
+              add(Math.round(r.n * gV()), "row");
               N.row++;
             }
           }
@@ -19243,8 +20366,9 @@ body.tight #wrap {
     akTxt(rs, rx + 23, 86, nb ? AK.y : AK.wl, AK.sh, 2);
     k5Hud(28 + sw + 14, rx + 23 + rw + 12, 0);
     // aktivní bonusy: bílá pilulka, ikona, ubývající pruh
+    k4Hud(30, 96);
     let bx = 28;
-    const by = 102;
+    const by = 112;
     for (const [k, v, m] of [
       ["mag", magT, magD()],
       ["x2", x2T, x2D()],
@@ -19889,6 +21013,9 @@ body.tight #wrap {
       },
       SV: () => ({ SV, SVC }),
       gb: () => Object.assign({ gEarn: die.gEarn }, GB),
+      // krok 4: stav ekonomiky a přímé volání (jen pro zkoušky)
+      k4: () => ({ K4S, ONE, ONEP, REVC, GADK, nFl, unl: unl(), usedRev, bank, gifts, gb: gbSum(), nextPU, shield, boostTo, magT, x2T, sledT, invT, vy, GG, gadSel, gadOwn, upl, tab, UPG: UPG.map((u) => ({ id: u.id, max: u.max, c: u.c })), GAD: GAD.map((q) => ({ id: q.id, p: q.p })), TXT4, EF: { met: EF.met(lv("met")), gval: EF.gval(lv("gval")), mag: magD(), x2: x2D(), sled: sledD() } }),
+      k4do: { oneBuy, oneBack, oneInfo, gadBuy, gadToggle, revEnd: k4RevEnd, upConv, svCode, svLoad, shop: (tb) => { tab = tb || "up"; pick = null; showShop(); } },
       menu: showMenu,
       map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
@@ -19896,6 +21023,13 @@ body.tight #wrap {
       g: () => ({ obs, prs, pus, balls, y, vy, PX, GROUND, CEIL, sledT, invT, boostTo, st, zone, zi, pas, t, hold, shield, usedRev, thr }),
       set: (k, v) => {
         if (k === "upl") upl = v;
+        if (k === "norev") K4S.norev = !!v;
+        if (k === "one") ONE = Object.assign({ head: 0, sh: 0 }, v);
+        if (k === "nFl") nFl = v;
+        if (k === "gad") {
+          gadOwn = v ? [v] : [];
+          gadSel = v ? [v] : [];
+        }
         if (k === "pas") pasSel = v;
         if (k === "hh") hh = v;
         if (k === "yr") yr = v;

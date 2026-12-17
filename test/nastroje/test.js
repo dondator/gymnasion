@@ -7,6 +7,7 @@ const { open } = require('./h.js');
     const mid = () => { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 300); };
     const { SV, SVC } = T.SV();
     T.set('tut', 3);
+    T.set('norev', 1); // krok 4: bez nabídky druhé šance (jinak by se hra při nárazu zastavila ve stavu "rev"); nabídku zkouší test4.js
     // 1) hranice úseku
     window.__god = true; T.sec(0); T.start();
     let E = T.econ(); ok('start v úseku 0', E.scN === 0 && Math.abs(T.g().t) < 0.01, { scN: E.scN, t: T.g().t });

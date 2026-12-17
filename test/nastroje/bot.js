@@ -25,7 +25,9 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     for (let f = 0; f < cfg.n; f++) {
       if (T.sec) T.sec(cfg.sec, cfg.sel == null ? cfg.sec : cfg.sel);
       else T.set('pas', Math.floor(cfg.sec / 3));
-      T.set('upl', Object.assign({}, cfg.upl)); T.set('tut', 3); if (cfg.hh) T.set('hh', cfg.hh);
+      T.set('upl', Object.assign({}, cfg.upl)); T.set('tut', 3);
+      // krok 4: bez nabídky druhé šance ("rev":n = bot ji n-krát za let koupí), gadget "gad", věci na let "one"
+      T.set('norev', !cfg.rev); T.set('gad', cfg.gad || null); T.set('one', cfg.one || {}); if (cfg.rev) T.bank(1e6); if (cfg.hh) T.set('hh', cfg.hh);
       // pomocná ruka (štít po 5 nárazech v témže úseku): "hh0":1 ji vypne úplně (čistá obtížnost); jinak platí jako ve hře
       // a po doletu se počítadlo vynuluje (na konci kapitoly to hra sama neudělá, bot by pak měl štít napořád)
       if (cfg.hh0 || okPrev) T.set('hh', [0, 0]);
@@ -38,6 +40,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       const tr = [];
       while (true) {
         G = T.g();
+        if (G.st === 'rev') { T.k4do.revEnd(T.k4().usedRev < cfg.rev); continue; }
         if (G.st !== 'play' || steps * dt > cfg.maxT) break;
         if (cfg.stopAtPas && G.pas !== p0) break;
         if (cfg.stopAtSec && Math.floor(G.t / 40) > Math.floor(t0 / 40)) break;
@@ -92,7 +95,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         T.step(dt);
         if (++steps > 60 * 700) break;
       }
-      const E = T.econ(), S = T.state();
+      const E = T.econ(), S = T.state(), GBx = T.gb(), K4 = T.k4();
       // příčina konce letu (pro ladění obtížnosti): co bylo při nárazu nejblíž
       let why = '';
       if (T.g().st === 'dead') {
@@ -102,7 +105,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
       }
       okPrev = T.g().st !== 'dead';
-      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, st: T.g().st, hhOn: E.hhOn });
+      res.push({ t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn });
     }
     return res;
   }, cfg);
@@ -110,6 +113,9 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
   const pct = (p) => fl[Math.min(n - 1, Math.floor(n * p))];
   const summ = { lvl: cfg.lvl, sec: cfg.sec, n, med: pct(0.5), mean: +avg(fl).toFixed(1), p25: pct(0.25), p75: pct(0.75), max: fl[n - 1], pass40: +(out.filter((r) => r.fl >= 39.95).length / n).toFixed(2), pass120: +(out.filter((r) => r.fl >= 119.9).length / n).toFixed(2), alive: out.filter((r) => r.st === 'play' || r.st === 'pdone').length, ptsPerS: +(avg(out.map((r) => r.pts)) / avg(fl)).toFixed(1), giftsMean: +avg(out.map((r) => r.gifts)).toFixed(1), meanPts: Math.round(avg(out.map((r) => r.pts))), maxSecP: Math.max(...out.map((r) => r.secP || 0)), errs: errs.length };
   { const sp = out.map((r) => r.secP || 0).sort((a, b) => a - b); summ.secP50 = sp[Math.floor(n * 0.5)]; summ.secP90 = sp[Math.floor(n * 0.9)]; }
+  // krok 4: dárky z letu (sebrané + navíc) a z čeho jsou
+  summ.earn = +avg(out.map((r) => r.earn)).toFixed(1); summ.earnMed = out.map((r) => r.earn).sort((a, b) => a - b)[Math.floor(n * 0.5)]; summ.giftsAvg = +avg(out.map((r) => r.gifts)).toFixed(1);
+  summ.gbAvg = {}; for (const k of ['x2', 'row', 'del', 'near', 'smash', 'val', 'bag']) summ.gbAvg[k] = +avg(out.map((r) => r.gb[k] || 0)).toFixed(1);
   summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
   if (cfg.dump) console.log(JSON.stringify(out.slice(0, cfg.dump)));

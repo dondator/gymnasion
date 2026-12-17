@@ -45,3 +45,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   cedulka), `chim` (typy komínů); číslo za jménem je kapitola 0–3. `low` = méně efektů.
 - Světelné řetězy teď střídají svítí / zhasnuto / problikává (viz `lcState` ve hře). `c.lit` znamená „u hráče bude svítit“;
   bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).
+## Krok 4 (ekonomika a obchod)
+
+- `node test4.js` – 54 kontrol: vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
+  postupné odemykání `unl()`, obchod a skutečná klepnutí.
+- `node shot4.js složka [část jména]` – obrázky obchodu (4 záložky, zamčené stavy) v 1280×720, 844×390 a 667×375, sloty v menu,
+  nabídka druhé šance, výbuch bomby, upuštěný pytel, měřič v HUD.
+- Bot: `"gad":"bomb"` vezme gadget, `"one":{"sh":1,"head":1}` věci na let, `"rev":2` koupí druhou šanci (jinak je nabídka vypnutá),
+  ve výpisu `earn` = průměr dárků z letu (sebrané + navíc), `gbAvg` = z čeho jsou. test.js a test5.js nabídku druhé šance
+  vypínají (`T.set('norev', 1)`), jinak by se hra při nárazu zastavila ve stavu `rev`.
+- Naměřeno 17. 12. 2026, good, n = 120–150, bez vylepšení, let od záchytného bodu do nárazu: 1.1 152 dárků (80 s), 1.2 80 (43 s),
+  1.3 40 (23 s), 2.1 60–66 (50 s), 3.1 53 (43 s), 4.1 42 (37 s); avg: 1.1 70, 1.2 36, 2.1 16. Plná vylepšení ve 2.1: 168.
+  Gadgety ve 2.1 (bez 66): Bomba 121, Pytel navíc ~124, Čepice 103, Zvoneček 100, Hvězda 73, Rukavice 70, Bunda 50 (bot s ní neumí).
