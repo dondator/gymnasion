@@ -147,8 +147,9 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     ok('posun hodin zpět: dnešek necouvne, nic dvakrát', g('zpět')[1] === '2027-02-08' && g('zpět')[2] === false && g('zpět')[3] === 0, g('zpět'));
     ok('výkony: série 3 a 7 získány, 14 ne', S.ach[0] && S.ach[1] && !S.ach[2] && !S.ach[3], S.ach);
     ok('streakGet() → {n, today, alive, best}', ['n', 'today', 'alive', 'best'].every((k) => k in S.sg) && S.sg.best >= 8, S.sg);
-    const keys = await ev(() => { const s = localStorage; return Object.keys(s).filter((k) => /^xm:T-host:k7/.test(k)).sort(); });
-    ok('data v LS, jeden objekt na oblast', keys.join() === 'xm:T-host:k7ach,xm:T-host:k7day,xm:T-host:k7lv,xm:T-host:k7ms', keys);
+    // K12: výkony (k7ach) jsou součástí medailí (xm-santa-med), starý klíč se smaže
+    const keys = await ev(() => { const s = localStorage; return Object.keys(s).filter((k) => /^xm:T-host:(k7|med$|bdg$)/.test(k)).sort(); });
+    ok('data v LS, jeden objekt na oblast', keys.join() === 'xm:T-host:k7day,xm:T-host:k7lv,xm:T-host:k7ms,xm:T-host:med', keys);
     await browser.close();
   }
   // ---------------- 7) postupné odemykání: před prvním letem nic
