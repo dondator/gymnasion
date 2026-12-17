@@ -33,8 +33,10 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 ## Postavy a cutscény (vzhled Arkáda)
 
 - `node postavy.js složka [přípona]` – velké náhledy všech postav, barevných variant, pohonů a Santy (háček `__gyArt`, adresa `?art=1`).
-- `node sceny.js složka [přípona] ['{"low":1,"vp":"tl","only":"k1"}']` – snímky klíčových okamžiků cutscén (úvod, konce kapitol 1–3,
-  finále doma, nový rok, domov v Dalším roce). Scény spouští `__t.scene(k, p)`, čas vrací `__t.scT()`.
+- `node sceny.js složka [přípona] ['{"low":1,"vp":"tl","only":"k1"}']` – filmový pás cutscén (úvod, konce kapitol 1–3,
+  finále doma, nový rok, domov v Dalším roce), 6–9 snímků z každé. Cutscény běží ve světě hry: let pokračuje, filmové pruhy
+  zajedou a odjedou (`CS.bar`), Krampus na saních trousí dárky (`CS.fall`), na konci kapitoly přijíždí zprava kulisa další
+  kapitoly (`CSB`, kreslí `csBack` z `bgLayers`). Scény spouští `__t.scene(k, p)`, čas vrací `__t.scT()`.
   `window.__frz = true` zastaví běžnou smyčku hry, takže se krokuje jen ručně přes `__t.step`.
 - Naklánění postavy: `__t.tilt(true/false)`, v adrese `?tilt=0` nebo `?tilt=1` (pamatuje se v `xm-santa-tilt`).
 - Přeskakování cutscén: viděné scény jsou v `xm-santa-csseen` (klíče i, e0, e1, e2, h, y, n).
