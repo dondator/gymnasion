@@ -4167,6 +4167,34 @@ body.tight #wrap {
   align-items: center;
   text-align: center;
 }
+.sh-up {
+  padding: 16px 8px 10px;
+  min-height: 286px;
+}
+.sh-up .sh-ic {
+  width: 70px;
+  height: 70px;
+}
+.sh-up .sh-ic svg {
+  width: 44px;
+  height: 44px;
+}
+#ov .sh-up .sh-nm {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.sh-up .sh-ds {
+  margin-top: 5px;
+  font-size: 10.5px;
+}
+.sh-up .sh-val {
+  font-size: 13px;
+}
+.sh-up .sh-buy {
+  margin-top: 11px;
+  min-height: 40px;
+  font-size: 16px;
+}
 .sh-card.pop {
   animation: shpop 0.3s;
 }
@@ -4383,28 +4411,38 @@ body.tight #wrap {
   width: 100%;
 }
 .sh-gad {
-  padding: 8px 8px 8px;
+  padding: 10px 9px 9px;
+  height: 148px;
+}
+.sh-gh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 .sh-gad .sh-ic {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
 }
 .sh-gad .sh-ic svg {
-  width: 29px;
-  height: 29px;
+  width: 30px;
+  height: 30px;
 }
-.sh-gad .sh-nm {
-  font-size: 13px;
+#ov .sh-gad .sh-nm {
+  font-size: 14px;
   min-height: 0;
-  margin-top: 5px;
+  margin-top: 0;
+  text-align: left;
 }
 .sh-gad .sh-ds {
-  font-size: 9.8px;
-  min-height: 36px;
+  font-size: 10.5px;
+  margin-top: 7px;
+  text-align: left;
+  width: 100%;
 }
 .sh-gad .sh-buy {
   margin-top: 5px;
-  min-height: 31px;
+  min-height: 33px;
   font-size: 14px;
 }
 .sh-gad.sel {
@@ -4481,12 +4519,12 @@ body.tight #wrap {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   margin-top: 6px;
 }
 .sh-vb {
-  width: 24px;
-  height: 24px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   background: #0c1b4d;
   padding: 3px;
@@ -4572,7 +4610,7 @@ body.tight #wrap {
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px 7px;
   align-content: start;
   padding: 0 3px 8px 0;
@@ -4581,7 +4619,7 @@ body.tight #wrap {
 .sh-grid::-webkit-scrollbar {
   display: none;
 }
-.sh-cd {
+.sh-root .sh-cd {
   position: relative;
   background: #12276a;
   border-radius: 12px;
@@ -4599,9 +4637,12 @@ body.tight #wrap {
 }
 #ov .sh-cd b {
   color: #fff;
-  font-size: 11.5px;
-  line-height: 1.1;
-  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.05;
+  min-height: 23px;
+  display: flex;
+  align-items: center;
+  text-align: center;
 }
 .sh-cd small {
   font-size: 10.5px;
@@ -4612,10 +4653,10 @@ body.tight #wrap {
 .sh-cd.lock canvas {
   opacity: 0.8;
 }
-.sh-cd.pk {
+.sh-root .sh-cd.pk {
   background: #1f3f9e;
 }
-.sh-cd.on {
+.sh-root .sh-cd.on {
   background: #1f3f9e;
   box-shadow: 0 4px 0 #050d2e, inset 0 0 0 3px #ffd21f;
   border-top-color: #ffd21f;
@@ -6025,7 +6066,7 @@ body.tight #wrap {
       gval: ["Cennější dárky", "Za každý sebraný dárek víc dárků do pytle"],
       met: ["Měřič bonusu", "Sbírané dárky plní měřič, plný přivolá bonus"],
     },
-    sec: " s", perGift: " za dárek", gifts: " dárků",
+    sec: " s", times: "×", gifts: " dárků",
     one: {
       head: ["Náskok", "Prvních 10 s úseku proletíš na saních"],
       sh: ["Štít na start", "Vydrží do prvního nárazu"],
@@ -6056,11 +6097,12 @@ body.tight #wrap {
     met: (L) => [30, 26, 22, 19, 16, 14][L], // kolik sebraných dárků naplní měřič bonusu
   };
   const UPG = [
-    { id: "mag", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.mag(L)) + TXT4.sec },
-    { id: "x2", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.x2(L)) + TXT4.sec },
-    { id: "sled", max: 5, c: [180, 350, 600, 1000, 1500], v: (L) => f1(EF.sled(L)) + TXT4.sec },
-    { id: "gval", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => f1(EF.gval(L)) + TXT4.perGift },
-    { id: "met", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => EF.met(L) + TXT4.gifts },
+    // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
+    { id: "mag", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
+    { id: "x2", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
+    { id: "sled", max: 5, c: [180, 350, 600, 1000, 1500], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
+    { id: "gval", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
+    { id: "met", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => String(EF.met(L)), un: TXT4.gifts },
   ];
   for (const u of UPG) {
     u.n = TXT4.up[u.id][0];
@@ -11187,6 +11229,7 @@ body.tight #wrap {
         '</span><span class="sh-val">' +
         x.v(l) +
         (m ? "" : "<em> › " + x.v(l + 1) + "</em>") +
+        x.un +
         "</span>" +
         shBtn({ attr: ' data-u="' + x.id + '"', price: cc, lock: lk, done: m ? TXT4.max : "", cls: "mx" }) +
         "</div>";
@@ -11235,11 +11278,11 @@ body.tight #wrap {
         '<div class="sh-card sh-gad' +
         (on ? " sel" : "") +
         (fx === x.id ? " pop" : "") +
-        '"><span class="sh-ic">' +
+        '"><span class="sh-gh"><span class="sh-ic">' +
         shSvg(GIC[x.id]) +
         '</span><b class="sh-nm">' +
         x.n +
-        '</b><span class="sh-ds">' +
+        '</b></span><span class="sh-ds">' +
         x.d +
         "</span>" +
         shBtn({
