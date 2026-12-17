@@ -6075,12 +6075,12 @@ body.tight #wrap {
     oneNote: "Platí jen pro příští let.",
     buy: "Koupit", ready: "Připraveno", giveBack: "Vrátit", noShield: "Ne s Bombou a Pytlem navíc",
     gad: {
-      bomb: ["Bomba", "V každém úseku rozstřelí jednu překážku, do které bys narazil"],
-      bag2: ["Pytel navíc", "O čtvrtinu víc dárků z letu. Při prvním nárazu ho upustíš a letíš dál"],
+      bomb: ["Bomba", "Jednou za let rozstřelí překážku, do které bys narazil"],
+      bag2: ["Pytel navíc", "Dvakrát víc dárků z letu. Při prvním nárazu upustíš pytel s dárky a letíš dál"],
       cap: ["Magnetická čepice", "Na začátku každého úseku magnet"],
       bell: ["Kouzelný zvoneček", "Na začátku každého úseku náhodný bonus"],
-      star: ["Vánoční hvězda", "Komíny dávají dvakrát víc dárků"],
-      glove: ["Teplé rukavice", "Těsné průlety dávají dvakrát víc dárků"],
+      star: ["Vánoční hvězda", "Komíny dávají pětkrát víc dárků"],
+      glove: ["Teplé rukavice", "Těsné průlety dávají pětkrát víc dárků"],
       coat: ["Péřová bunda", "Padáš pomaleji, líp se míří"],
     },
     gadOne: "Do letu jde jen jeden gadget.", gadOn: "Vybráno", gadUse: "Vzít", gadNone: "Gadget",
@@ -6098,11 +6098,11 @@ body.tight #wrap {
   };
   const UPG = [
     // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
-    { id: "mag", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
-    { id: "x2", max: 5, c: [150, 300, 550, 900, 1400], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
-    { id: "sled", max: 5, c: [180, 350, 600, 1000, 1500], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
-    { id: "gval", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
-    { id: "met", max: 5, c: [200, 400, 700, 1100, 1700], v: (L) => String(EF.met(L)), un: TXT4.gifts },
+    { id: "mag", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
+    { id: "x2", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
+    { id: "sled", max: 5, c: [180, 320, 560, 950, 1500], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
+    { id: "gval", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
+    { id: "met", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => String(EF.met(L)), un: TXT4.gifts },
   ];
   for (const u of UPG) {
     u.n = TXT4.up[u.id][0];
@@ -7884,7 +7884,7 @@ body.tight #wrap {
       o.done = true;
       if (sledT > 0 || o.on) return;
       add(30, "near");
-      gAdd(GBV.near * (gadHas("glove") ? 2 : 1), "near");
+      gAdd(GBV.near * (gadHas("glove") ? GADK.glove : 1), "near");
       N.near++;
       k5.nrS++;
       const qx = o.x + (o.nox || 0),
@@ -8491,8 +8491,8 @@ body.tight #wrap {
       if (d.u >= 1 && !d.done) {
         d.done = 1;
         const tp = d.o.y - d.o.len / 2 - 8;
-        add(dV() * (gadHas("star") ? 2 : 1) * (d.m || 1), "del");
-        gAdd(GBV.del * (gadHas("star") ? 2 : 1) * (d.m || 1), "del");
+        add(dV() * (d.m || 1), "del");
+        gAdd(GBV.del * (gadHas("star") ? GADK.star : 1) * (d.m || 1), "del");
         N.del++;
         juice("del", d.o.x, tp);
         spkDel(d.o.x, tp);
@@ -10645,7 +10645,6 @@ body.tight #wrap {
   }
   // začátek letu a každého úseku
   function gadChap() {
-    if (gadHas("bomb")) GG.bomb = 1;
     if (gadHas("cap")) magT = Math.max(magT, GADK.cap, magD());
     if (gadHas("bell")) {
       const k = ["mag", "x2", "shield", "sled"][Math.floor(Math.random() * 4)];
@@ -10821,8 +10820,10 @@ body.tight #wrap {
   // výbuch bomby a upuštěný pytel. Ze start(), hit(), fin(), step() a HUD sem vedou jen krátká volání.
   const GADK = {
     cap: 12, // magnetická čepice: nejméně tolik s magnetu na začátku úseku
-    bag2: 0.25, // pytel navíc: o tolik víc dárků z letu, dokud ho hráč neupustí
-    coat: 0.72, // péřová bunda: násobek gravitace při puštění
+    bag2: 1, // pytel navíc: o tolik víc dárků z letu (1 = dvojnásobek) (i po upuštění – platí pro dárky v novém pytli)
+    coat: 0.8, // péřová bunda: násobek gravitace při puštění
+    star: 5, // vánoční hvězda: násobek dárků za komín
+    glove: 5, // teplé rukavice: násobek dárků za těsný průlet
   };
   const k4Fall = () => (gadHas("coat") ? GADK.coat : 1);
   // --- postupné odemykání. Menu, obchod i sloty se ptají jen tady.
@@ -10833,7 +10834,7 @@ body.tight #wrap {
     return { shop: fl, mise: fl, chars: secU >= 2, gad: secU >= 3 };
   }
   // --- věci na jeden let: kupují se před startem, platí pro příští let a tím letem se spotřebují
-  const ONEP = { head: 60, sh: [90, 400] };
+  const ONEP = { head: 60, sh: [80, 400] };
   let ONE = Object.assign({ head: 0, sh: 0 }, LS.get("xm-santa-one", null) || {});
   const shBlock = () => gadHas("bomb") || gadHas("bag2");
   const oneSave = () => {
@@ -10908,10 +10909,10 @@ body.tight #wrap {
       SFX.play("row");
     }
   }
-  // dárky z letu do banky; pytel navíc přidá čtvrtinu, dokud ho hráč neupustil
+  // dárky z letu do banky; pytel navíc je zdvojnásobí
   function k4Earn() {
     GB.bag = 0;
-    if (GG.bag2 > 0) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2);
+    if (gadHas("bag2")) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2);
     return gifts + gbSum();
   }
   // ukazatel měřiče bonusu v HUD: volá se jedním řádkem u počtu dárků, (x, y) = levý horní roh, zabere 70×8
