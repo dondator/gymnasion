@@ -5104,8 +5104,6 @@ body.tight #wrap {
 #ov .ak-row.nx .ak-btn.sec{width:164px;font-size:25px;gap:8px}
 #ov .ak-row.nx .ak-btn.sec .ak-ic{font-size:30px}
 /* po letu */
-.ak-end .ak-back{position:absolute;left:28px;top:28px;height:52px;width:52px;border-radius:15px;z-index:3}
-.ak-end .ak-back .ak-ic{font-size:28px}
 .ak-lc{position:absolute;left:84px;top:34px;width:380px;display:flex;flex-direction:column;align-items:center}
 .ak-rib{filter:drop-shadow(0 7px 0 var(--ak-red-d));transform:rotate(-3deg)}
 .ak-rib span{display:block;height:48px;padding:12px 44px 0;background:var(--ak-red);font-size:26px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%)}
@@ -5233,6 +5231,65 @@ body.tight #wrap {
 .ak-yk{width:64px;height:64px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);font-size:30px;display:flex;align-items:center;justify-content:center;padding-top:4px;box-sizing:border-box}
 .ak-yk.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
 .ak-yk.lk{background:var(--ak-hill2);box-shadow:0 6px 0 var(--ak-hill1);color:var(--ak-dim);cursor:default;font-size:24px;padding-top:0}
+/* ===== K9: společná kostra menu a obrazovky po letu =====
+   Nahoře profil · pohár · denní dárek · medaile, vpravo kolo; dole [Domů][Mapa] · velké tlačítko vždy uprostřed · [Znovu][Obchod se stavem konta].
+   Sloty GADGET / NÁSKOK / ŠTÍT na stejném místě v menu i po letu. */
+.ak-row{display:grid;grid-template-columns:1fr auto 1fr;gap:24px}
+.ak-rl,.ak-rr{display:flex;gap:24px;align-items:flex-start;min-width:0}
+.ak-rl{justify-content:flex-end}
+#ov .ak-btn.sec.sq,#ov .ak-row.nx .ak-btn.sec.sq{width:80px;padding:0;flex:none}
+#ov .ak-btn.sec.sq .ak-ic,#ov .ak-row.nx .ak-btn.sec.sq .ak-ic{font-size:44px;margin-top:-2px}
+#ov .ak-row.nx .ak-btn.main{width:380px;font-size:34px}
+#ov .ak-row.nx .ak-btn.main .ak-ic{font-size:34px}
+.ak-shw{position:relative;display:flex;flex:none}
+#ov .ak-btn.ak-shop,#ov .ak-row.nx .ak-btn.ak-shop{width:auto;min-width:224px;padding:0 22px 0 16px;gap:12px;justify-content:flex-start;text-transform:none;letter-spacing:0}
+#ov .ak-btn.ak-shop>.ak-ic{font-size:52px;margin-top:-2px}
+.ak-shc{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ak-sht{font-size:20px;letter-spacing:.12em;text-transform:uppercase;padding:4px 0 0 2px}
+.ak-shn{display:flex;align-items:center;gap:6px;background:var(--ak-blue-d);border-radius:12px;padding:4px 12px 0 7px;height:36px;box-sizing:border-box;font-size:27px;color:var(--ak-yellow)}
+#ov .ak-shn .ak-ic{font-size:26px;margin-top:-5px}
+#ov .ak-btn.ak-shop.bump{animation:akBump .22s}
+.ak-shw .ak-plus{right:auto;left:-18px;top:-34px;margin:0;z-index:3}
+.ak-end:not(.qk) .ak-shw .ak-plus{animation:akPop .3s .5s cubic-bezier(.2,.9,.3,1.5) both}
+.ak-first .ak-shw{display:none!important}
+.ak-tr{gap:30px}
+/* kontejnery řad klepnutí nechytají (jinak by ubraly plochu sousedním tlačítkům) */
+.ak-row,.ak-rl,.ak-rr,.ak-shw{pointer-events:none}
+.ak-row button{pointer-events:auto}
+#ov .ak-st .tl2{gap:26px}
+/* po letu: výsledek vlevo (stuha, skóre, rekord), uprostřed pruh úseků a rozpis dárků, vpravo mise; vše pod horní řadou */
+.ak-end .ak-lc{left:40px;top:120px;width:400px}
+.ak-end .ak-score{margin-top:12px}
+.ak-end .ak-best{margin-top:12px}
+.ak-slots{top:338px}
+.ak-end .ak-cc{top:122px}
+#ov .ak-end .ak-chap{width:100%;margin-top:4px}
+.ak-end .ak-rows{margin-top:14px}
+.ak-end .ak-rc{top:126px}
+/* po letu: splněná mise se odškrtne, hvězdy z odměny vyletí do pruhu úrovně v profilu, odměna pak zešedne */
+.ak-end:not(.qk) .k7ms .ak-m.done{animation:none}
+.ak-m.k9pre>.ak-ic,.k7dm.k9pre>.ak-ic{transform:scale(0)}
+.ak-m.k9pre .ak-mt{color:#fff}
+.k7dm.k9pre{background:var(--ak-red);box-shadow:0 6px 0 var(--ak-red-d)}
+.ak-m.k9ck>.ak-ic,.k7dm.k9ck>.ak-ic{animation:k9Ck .45s cubic-bezier(.2,.9,.3,1.6) both}
+.ak-m.k9ck,.k7dm.k9ck{animation:k7Pop .45s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes k9Ck{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.ak-m .ak-mr,.k7dm .ak-mr{transition:opacity .4s}
+.k9out .ak-mr{opacity:.35}
+.ak-fly.k9st{width:40px;height:40px;font-size:40px;z-index:26}
+.k7lb.k9up{animation:k7Lb .6s cubic-bezier(.2,.9,.3,1.6)}
+.ak-end .k7pb .ak-bar i{transition:width .35s cubic-bezier(.2,.8,.2,1)}
+/* klepací plocha: aspoň 86 jednotek návrhu (= 44 px na telefonu 667×375), neviditelné rozšíření přes ::after */
+:where(.ak-st) :where(.ak-chip,.ak-plain,.ak-slot,.bdgb,.ak-pn,.ak-ava){position:relative}
+.ak-st .ak-plain::after{content:"";position:absolute;inset:-15px}
+.ak-st .ak-chip::after,.ak-st .bdgb::after,.ak-st .svx::after,.ak-st .ak-swap::after{content:"";position:absolute;inset:-13px}
+.ak-st .ak-slot::after{content:"";position:absolute;inset:-5px}
+#ov .ak-st .ak-btn.sec::after{content:"";position:absolute;inset:-4px}
+.ak-st .ak-start::after{content:"";position:absolute;inset:-32px 0 -6px}
+/* spodních 16 jednotek tlačítka postavy je prázdných: ořez jen kvůli klepnutí na štítek úseku pod ní */
+#ov .ak-menu .ak-hero{clip-path:inset(0 0 16px 0)}
+.ak-st .ak-pn.k7tap::after{content:"";position:absolute;inset:-12px -6px}
+.ak-st .ak-ava.k7tap::after{content:"";position:absolute;inset:-12px}
 /* tlačítko pauzy nad plátnem (za letu) */
 #akPb{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1));width:clamp(40px,calc(44px*var(--z,1)),58px);height:clamp(40px,calc(44px*var(--z,1)),58px);z-index:7;display:none;border:0;border-radius:27%;background:#fff;color:#050D2E;box-shadow:0 4px 0 #A9BEF0;padding:0;cursor:pointer;touch-action:none}
 #akPb svg{display:block;width:56%;height:56%;margin:22%}
@@ -9097,6 +9154,7 @@ body.tight #wrap {
     fsOut: "Odejít z celé obrazovky",
     close: "Zavřít",
     yNext: "Další rok",
+    home: "Domů",
     yStart: "Start od kapitoly",
     hold: "drž",
   };
@@ -9176,8 +9234,8 @@ body.tight #wrap {
         '<path d="M0 560 Q170 500 340 540 T660 528 T980 548 T1280 560 V720 H0Z" fill="#142C74"/><path d="M0 610 Q210 560 430 600 T870 590 T1280 596 V720H0Z" fill="#1B3A96"/>' +
         '<path d="M0 650 Q220 612 470 642 T900 636 T1280 628 V720H0Z" fill="#fff"/>' +
         akTree(-24, 452, 120, 192) +
-        akHouse(1070, 584, 78) +
-        akHouse(1150, 570, 100) +
+        akHouse(1104, 590, 72) +
+        akHouse(1176, 574, 96) +
         '<path d="M0 694 Q300 668 640 690 T1280 676 V720H0Z" fill="#D5E2FF"/><path d="M1010 664 Q1150 632 1280 652 V720 H1010Z" fill="#fff"/>';
     return h + "</svg>";
   }
@@ -9875,11 +9933,11 @@ body.tight #wrap {
   function k7LvBar(L, cls) {
     return '<span class="k7bar' + (cls || "") + '"><span class="ak-bar"><i style="width:' + Math.round((L.stars / L.need) * 100) + '%"></i></span></span>';
   }
-  function k7Menu() {
-    const scr = ov.querySelector(".ak-menu");
+  function k7Menu(L0) {
+    const scr = ov.querySelector(".ak-menu, .ak-end");
     if (!scr || !unl().mise) return;
     achCheck();
-    const L = lvlGet(),
+    const L = L0 || lvlGet(),
       S = streakGet(),
       $ = (id) => document.getElementById(id);
     const lv = $("pfLvl"),
@@ -10030,8 +10088,6 @@ body.tight #wrap {
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       if (b.disabled) return;
-      const sn = document.getElementById("sackN");
-      let shown = bank;
       const amt = k7GiftTake();
       if (!amt) return;
       b.disabled = true;
@@ -10045,12 +10101,9 @@ body.tight #wrap {
       const dot = document.querySelector("#pfDaily .ak-dot");
       if (dot) dot.remove();
       const root = ov.querySelector(".ak-st");
-      flyTo(root, now || b, 0.5, 0.5, 10, amt, 250, (a) => {
-        shown += a;
-        if (sn && sn.isConnected) sn.textContent = akN(shown);
-      });
+      flyTo(root, now || b, 0.5, 0.5, 10, amt, 250, (a) => SK.add(a));
       setTimeout(() => {
-        if (sn && sn.isConnected) sn.textContent = akN(bank);
+        SK.set(bank);
         if (w.isConnected) w.remove();
       }, 2300);
     });
@@ -10059,7 +10112,7 @@ body.tight #wrap {
   function k7EndRows(K, row) {
     if (!K) return "";
     let h = "";
-    if (unl().mise || K.stars)
+    if (K.stars)
       h +=
         '<div class="ak-r k7rs' +
         (K.stars ? "" : " z") +
@@ -10074,53 +10127,6 @@ body.tight #wrap {
     for (const u of K.ups) h += row("star", TXT7.rLvl, null, u.gifts).replace('class="ak-r', 'class="ak-r k7ru');
     return h;
   }
-  function k7EndBar(K) {
-    if (!K || !unl().mise) return "";
-    const L = K.lv0;
-    return '<div class="k7eb" id="k7eb">' + k7Lb(L.lvl) + k7LvBar(L) + "<em>" + (L.lvl + 1) + "</em></div>";
-  }
-  // animace: pruh se doplní; při nové úrovni dojede do konce, vymění číslo a ukáže velkou oslavu
-  function k7EndFx(K, quiet, d0, addN) {
-    const el = document.getElementById("k7eb");
-    if (!el || !K) return d0;
-    const fill = el.querySelector(".ak-bar i"),
-      lb = el.querySelector(".k7lb b"),
-      nx = el.querySelector("em");
-    if (quiet || !K.stars) {
-      fill.style.width = Math.round((K.lv1.stars / K.lv1.need) * 100) + "%";
-      lb.textContent = K.lv1.lvl;
-      nx.textContent = K.lv1.lvl + 1;
-      return d0;
-    }
-    let d = d0;
-    const steps = [];
-    let L = K.lv0.lvl;
-    for (const u of K.ups) {
-      steps.push([100, L]);
-      L = u.lvl;
-      steps.push([0, L, u]);
-    }
-    steps.push([Math.round((K.lv1.stars / K.lv1.need) * 100), K.lv1.lvl]);
-    for (const s of steps) {
-      setTimeout(() => {
-        if (!el.isConnected) return;
-        if (s[2]) {
-          fill.style.transition = "none";
-          fill.style.width = "0%";
-          void fill.offsetWidth;
-          fill.style.transition = "";
-          lb.textContent = s[1];
-          nx.textContent = s[1] + 1;
-          el.classList.remove("up");
-          void el.offsetWidth;
-          el.classList.add("up");
-          k7Burst(s[2], addN);
-        } else fill.style.width = s[0] + "%";
-      }, d);
-      d += s[2] ? 2600 : 750;
-    }
-    return d;
-  }
   // oslava nové úrovně: velký odznak s číslem přes střed obrazovky, dárky letí do pytle
   function k7Burst(u, addN) {
     const root = ov.querySelector(".ak-end");
@@ -10134,6 +10140,72 @@ body.tight #wrap {
     }, 700);
     setTimeout(() => b.classList.add("out"), 2300);
     setTimeout(() => b.remove(), 2700);
+  }
+  // ===================== K9: po letu hvězdy z misí letí do pruhu úrovně v profilu =====================
+  // Splněná mise se odškrtne (třída k9ck), z její odměny vyletí hvězdy (ikona za každou hvězdu) do pruhu .k7pb vlevo nahoře;
+  // každá dolétnutá hvězda pruh posune, plný pruh = nová úroveň (číslo v odznaku, oslava k7Burst, dárky letí do Obchodu).
+  // Bez splněné mise nic neletí a pruh stojí. Vrací čas (ms od zobrazení), kdy animace skončí.
+  function k9StarFx(K, d0, addN) {
+    const root = ov.querySelector(".ak-end"),
+      pb = root && root.querySelector(".k7pb");
+    if (!K || !K.stars || !pb) return d0;
+    const fill = pb.querySelector(".ak-bar i"),
+      lb = root.querySelector("#pfLvl .k7lb"),
+      src = [];
+    const dm = root.querySelector(".ak-rc .k7dm.done");
+    if (K.dm && dm) src.push([dm, K.dm.s]);
+    const dn = root.querySelectorAll(".ak-rc .k7ms .ak-m.done");
+    K.done.forEach((q, i) => dn[i] && src.push([dn[i], q.s]));
+    let lvl = K.lv0.lvl,
+      st = K.lv0.stars,
+      need = K.lv0.need,
+      d = d0;
+    const ups = K.ups.slice(),
+      w = () => Math.round((st / need) * 100) + "%";
+    const land = () => {
+      st++;
+      if (st < need) {
+        fill.style.width = w();
+        return;
+      }
+      // plný pruh: dojede do konce, pak nová úroveň a pruh od nuly
+      fill.style.width = "100%";
+      st -= need;
+      lvl++;
+      need = lvlNeed(lvl);
+      const u = ups.shift() || { lvl, gifts: 0 };
+      setTimeout(() => {
+        if (!fill.isConnected) return;
+        fill.style.transition = "none";
+        fill.style.width = "0%";
+        void fill.offsetWidth;
+        fill.style.transition = "";
+        fill.style.width = w();
+        if (lb) {
+          lb.querySelector("b").textContent = lvl;
+          lb.classList.remove("k9up");
+          void lb.offsetWidth;
+          lb.classList.add("k9up");
+        }
+        k7Burst(u, addN);
+      }, 350);
+    };
+    for (const [el, n] of src) {
+      const t = d;
+      // do odškrtnutí vypadá mise jako nesplněná (bílý text, bez fajfky; mise dne červená)
+      el.classList.add("k9pre");
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        el.classList.remove("k9pre");
+        el.classList.add("k9ck");
+      }, t);
+      // hvězdy vyletí z odměny mise (číslo s hvězdou vpravo), odměna potom zešedne
+      const mr = el.querySelector(".ak-mr") || el;
+      flyIc(root, mr, 0.3, 0.5, pb, n, t + 250, "star", land, "k9st");
+      setTimeout(() => el.isConnected && el.classList.add("k9out"), t + 250 + n * 70);
+      d += 250 + n * 140;
+    }
+    return d + 1200 + (K.ups.length ? 2700 : 0);
   }
   // starý systém úkolů (zrušen): kvůli načítání starých kódů uložení zůstává prázdný objekt
   let MS = { lv: {}, act: [] };
@@ -11415,15 +11487,7 @@ body.tight #wrap {
       '<span id="pfDaily" class="ak-pf" hidden></span>' +
       SVBH() +
       "</div></div>" +
-      '<div class="ak-tr">' +
-      sackBtn(bank) +
-      '<button class="ak-plain" id="akSetB" aria-label="' +
-      TXTU.settings +
-      '">' +
-      ai("gear") +
-      "</button>" +
-      (fsOk ? '<button class="ak-plain" id="akFs" aria-label="' + TXTU.full + '">' + ai("full") + "</button>" : "") +
-      "</div>" +
+      akTR() +
       '<div class="ak-logo"><span class="l1">' +
       TXTU.logo1 +
       '</span><span class="l2">' +
@@ -11442,21 +11506,22 @@ body.tight #wrap {
       msHtml() +
       "</div>" +
       startChip() +
-      '<div class="ak-row"><button class="ak-btn sec" id="mapB">' +
-      ai("map") +
-      TXTU.map +
-      '</button><button class="ak-btn main go" id="go">' +
+      '<div class="ak-row"><div class="ak-rl">' +
+      akSq("mapB", "map", TXTU.map) +
+      '</div><button class="ak-btn main go" id="go">' +
       ai("play") +
       TXTU.play +
-      "</button>" +
+      '</button><div class="ak-rr">' +
       shopQ() +
-      "</div></div>";
+      "</div></div></div>";
     ov.style.display = "block";
+    SK.set(bank);
     akAvaFill();
     bind();
     heroLoop("menu");
     featMenu();
     k7Menu();
+    SK.set(bank);
   }
   const IC = {
     chim: '<rect x="6" y="8" width="12" height="14" fill="currentColor"/><rect x="4" y="5" width="16" height="4" rx="1" fill="currentColor"/><path d="M12 1v3M9 2l1 2M15 2l-1 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
@@ -11467,8 +11532,43 @@ body.tight #wrap {
     pu: '<path d="M12 2l3 6 6.5 1-4.7 4.6 1.1 6.4L12 17l-5.9 3 1.1-6.4L2.5 9 9 8z" fill="currentColor"/>',
     smash: '<path d="M4 20l6-7 3 3-7 6zM13 4l2 4 4-1-2 4 4 2-5 1-1 5-2-4" fill="currentColor"/>',
   };
-  // pytel s dárky (stav konta); klepnutí otevře obchod
-  const sackBtn = (n) => '<button class="ak-chip ak-bag" id="shopB" aria-label="' + TXTU.bag + '">' + ai("bag") + '<span id="sackN">' + akN(n) + "</span></button>";
+  // ---------- K9: společná kostra menu a obrazovky po letu (pravý horní roh, čtvercová tlačítka, obchod se stavem konta)
+  // stav konta na tlačítku Obchod: číslo se mění jen přes SK, aby letící dárky, nákup ve slotu a denní dárek nepřepisovaly jeden druhého
+  const SK = {
+    v: 0,
+    paint() {
+      const e = document.getElementById("sackN");
+      if (e) e.textContent = akN(this.v);
+    },
+    set(v) {
+      this.v = v;
+      this.paint();
+    },
+    // nikdy neukáže víc, než je skutečně na kontě (souběh letících dárků, nákupu a denního dárku)
+    add(a) {
+      this.v = Math.min(bank, this.v + a);
+      this.paint();
+    },
+  };
+  // vpravo nahoře jen ozubené kolo (a celá obrazovka); pytel s počtem dárků je v tlačítku Obchod
+  const akTR = () =>
+    '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' +
+    TXTU.settings +
+    '">' +
+    ai("gear") +
+    "</button>" +
+    (fsOk ? '<button class="ak-plain" id="akFs" aria-label="' + TXTU.full + '">' + ai("full") + "</button>" : "") +
+    "</div>";
+  // malé čtvercové tlačítko v dolní řadě (mapa, domů, znovu): jen obrázek
+  const akSq = (id, ic, lab) => '<button class="ak-btn sec sq" id="' + id + '" aria-label="' + lab + '" title="' + lab + '">' + ai(ic) + "</button>";
+  // po nákupu ve slotu: číslo na Obchodu a tečka „jde koupit vylepšení“
+  function akShopDot() {
+    const b = document.getElementById("shopO");
+    if (!b) return;
+    const d = b.querySelector(".ak-dot");
+    if (canUp() && !d) b.insertAdjacentHTML("beforeend", '<i class="ak-dot"></i>');
+    else if (!canUp() && d) d.remove();
+  }
   // sloty pod logem: jeden gadget a věci na jeden let (náskok, štít). Před 2. kapitolou nejsou vidět.
   const gadSlotsH = () => {
     if (!unl().gad) return "";
@@ -11516,16 +11616,18 @@ body.tight #wrap {
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const k = b.dataset.one,
-          i = oneInfo(k);
+          i = oneInfo(k),
+          bk0 = bank;
         if (i.n >= i.max || (i.n && i.lock)) while (ONE[k] > 0) oneBack(k);
         else if (i.lock) {
           tab = "one";
           pick = null;
           return showShop();
         } else if (!oneBuy(k)) return shShake(b);
-        const sl = ov.querySelector(".ak-slots"),
-          sn = document.getElementById("sackN");
-        if (sn) sn.textContent = akN(bank);
+        const sl = ov.querySelector(".ak-slots");
+        // číslo na Obchodu se posune o útratu (i když do něj zrovna letí dárky po letu)
+        SK.add(bank - bk0);
+        akShopDot();
         if (sl) {
           sl.outerHTML = hbsH();
           ov.querySelectorAll("[data-gs]").forEach((q) =>
@@ -11542,8 +11644,24 @@ body.tight #wrap {
     );
   }
   const hbsH = () => '<div class="ak-slots">' + gadSlotsH() + "</div>";
-  // tlačítko obchodu v dolní řadě (tečka = jde koupit vylepšení)
-  const shopQ = () => '<button class="ak-btn sec" id="shopO">' + ai("shop") + TXTU.shop + (canUp() ? '<i class="ak-dot"></i>' : "") + "</button>";
+  // tlačítko obchodu v dolní řadě = jediný vstup do obchodu a zároveň stav konta (pytel + počet dárků);
+  // tečka = jde koupit vylepšení; plus = kolik dárků přibylo letem (jen po letu)
+  const shopQ = (plus) =>
+    '<div class="ak-shw">' +
+    (plus > 0 ? '<span class="ak-plus">+' + akN(plus) + "</span>" : "") +
+    '<button class="ak-btn sec ak-shop" id="shopO" aria-label="' +
+    TXTU.shop +
+    '">' +
+    ai("shop") +
+    '<span class="ak-shc"><span class="ak-sht">' +
+    TXTU.shop +
+    '</span><span class="ak-shn">' +
+    ai("bag") +
+    '<span id="sackN">' +
+    akN(SK.v) +
+    "</span></span></span>" +
+    (canUp() ? '<i class="ak-dot"></i>' : "") +
+    "</button></div>";
   const TIER = [
     ["#d9a273", "#7a4a28", "#4a2a14"],
     ["#e5e7eb", "#7b8794", "#374151"],
@@ -11627,10 +11745,25 @@ body.tight #wrap {
         '<path d="M20 5l4-12 8 8 8-8 4 12z" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="-7.500" r="2" fill="#fde68a"/><circle cx="40" cy="-7.500" r="2" fill="#fde68a"/><circle cx="32" cy="0" r="2.2" fill="#ef4444"/>';
     return h + "</svg>";
   }
-  // dárky letí do pytle: nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo; všechny ikony hýbe jedna smyčka
+  // dárky letí do tlačítka Obchod (stav konta): nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo
   function flyTo(root, src, fx, fy, n, amount, delay, onAdd) {
-    const sk = root.querySelector("#shopB");
+    const sk = root.querySelector("#shopO");
     if (!sk || !src || amount <= 0) return;
+    const k = Math.max(1, n <= 10 ? Math.round(n) : Math.min(28, Math.round(10 + (n - 10) * 0.3)));
+    let given = 0,
+      arr = 0;
+    flyIc(root, src, fx, fy, sk, k, delay, "gift", () => {
+      arr++;
+      const add = Math.round((amount * arr) / k) - given;
+      given += add;
+      onAdd(add);
+      sk.classList.remove("bump");
+      void sk.offsetWidth;
+      sk.classList.add("bump");
+    });
+  }
+  // k ikon (ai(ic)) přeletí po oblouku ze src do dst; land() se zavolá při každém doletu; všechny ikony hýbe jedna smyčka
+  function flyIc(root, src, fx, fy, dst, k, delay, ic, land, cls) {
     const pos = (el, ax, ay) => {
       let x = el.offsetWidth * ax,
         y = el.offsetHeight * ay;
@@ -11641,29 +11774,17 @@ body.tight #wrap {
       }
       return [x, y];
     };
-    const k = Math.max(1, n <= 10 ? Math.round(n) : Math.min(28, Math.round(10 + (n - 10) * 0.3))),
-      gap = Math.min(70, 1400 / k),
+    const gap = Math.min(70, 1400 / k),
       P = [];
-    let given = 0,
-      arr = 0;
-    const land = () => {
-      arr++;
-      const add = Math.round((amount * arr) / k) - given;
-      given += add;
-      onAdd(add);
-      sk.classList.remove("bump");
-      void sk.offsetWidth;
-      sk.classList.add("bump");
-    };
     setTimeout(() => {
-      if (!root.isConnected) return;
+      if (!root.isConnected || !src.isConnected || !dst.isConnected) return;
       const a = pos(src, fx, fy),
-        b = pos(sk, 0.5, 0.5),
+        b = pos(dst, 0.5, 0.5),
         t0 = performance.now();
       for (let i = 0; i < k; i++) {
         const e = document.createElement("div");
-        e.className = "ak-fly";
-        e.innerHTML = ai("gift");
+        e.className = "ak-fly" + (cls ? " " + cls : "");
+        e.innerHTML = ai(ic);
         e.style.display = "none";
         root.appendChild(e);
         P.push({
@@ -11673,7 +11794,9 @@ body.tight #wrap {
           ox: (Math.random() - 0.5) * 70,
           oy: (Math.random() - 0.5) * 50,
           cx: a[0] + (b[0] - a[0]) * 0.25 + (Math.random() - 0.5) * 260,
-          cy: Math.min(a[1], b[1]) + 30 + Math.random() * 150,
+          // oblouk vede vždy nad vyšším z obou bodů (zdroj i cíl můžou být dole: postava → Obchod); hvězdy do profilu
+          // letí nahoru k okraji, proto nižší oblouk, a nikdy ne nad horní okraj plochy
+          cy: Math.max(20, Math.min(a[1], b[1]) - 40 - Math.random() * (cls ? 60 : 170)),
         });
       }
       (function an() {
@@ -11781,13 +11904,22 @@ body.tight #wrap {
               : ["plain", yMode ? tx("year", { n: yr }) : ZN[Math.min(11, zi)]];
     const scT = akN(sc),
       BT = (cls, id, ic, lab) => '<button class="ak-btn ' + cls + '" id="' + id + '">' + ai(ic) + lab + "</button>";
+    // K9: stejná kostra jako menu – profil a horní řada, sloty na příští let, dole Domů · Mapa · Znovu · Obchod (se stavem konta)
+    SK.v = quiet ? bank : bank - earn;
     ov.innerHTML =
       '<div class="ak-st scr ak-end' +
       (quiet ? " qk" : "") +
       '">' +
       akScene("end") +
-      // šipka zpět po letu vede do menu hry (ne ze hry ven jako v menu)
-      '<button class="ak-chip sq ak-back" id="akEndBk" aria-label="' + TXTU.menu + '">' + ai("back") + "</button>" +
+      '<div class="ak-top">' +
+      akProfile(rec) +
+      '<div class="tl2">' +
+      (GYW ? GYW.posH(rec) : '<span class="ak-old">' + rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "") + "</span>") +
+      '<span id="pfDaily" class="ak-pf" hidden></span>' +
+      SVBH() +
+      "</div></div>" +
+      akTR() +
+      hbsH() +
       '<div class="ak-lc"><div class="ak-rib ' +
       rib[0] +
       (rib[1].length > 14 ? " lg" : "") +
@@ -11797,12 +11929,10 @@ body.tight #wrap {
       scT.length +
       '" id="cnt">0</div>' +
       (rec > 0 && !isBest ? '<div class="ak-best">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
-      strip +
       "</div>" +
-      '<div class="ak-cc"><div class="ak-bagw">' +
-      (earn > 0 ? '<span class="ak-plus">+' + akN(earn) + "</span>" : "") +
-      sackBtn(quiet ? bank : bank - earn) +
-      '</div><div class="ak-rows">' +
+      '<div class="ak-cc">' +
+      strip +
+      '<div class="ak-rows">' +
       row("gift", TXTU.rGift, gifts, GB.x2 + GB.val + GB.bag) +
       row("row", TXTU.rRow, N.row, GB.row) +
       row("chim", TXTU.rChim, N.del, GB.del) +
@@ -11811,12 +11941,8 @@ body.tight #wrap {
       (extra ? row("star", TXTU.rBonus, null, extra) : "") +
       k7EndRows(K7, row) +
       "</div>" +
-      k7EndBar(K7) +
       "</div>" +
       '<div class="ak-rc">' +
-      (GYW
-        ? '<button class="ak-lb" id="gyR"></button>'
-        : '<div class="tl2"><span class="ak-old">' + rankH(R, quiet ? R.pr : up ? 3 : R0.pr, up && !quiet ? " rup" : "") + "</span>" + SVBH() + "</div>") +
       '<div class="ak-msw">' +
       msHtml(K7 ? K7.done : []) +
       "</div></div>" +
@@ -11826,12 +11952,17 @@ body.tight #wrap {
       '"><canvas id="ech" width="360" height="360"></canvas></button>' +
       '<div class="ak-row' +
       (next ? " nx" : "") +
-      '">' +
-      BT("sec", "mapB", "map", TXTU.map) +
-      (next ? BT("sec", "goR", "retry", TXTU.again) + BT("main go", "go", "next", TXTU.next) : BT("main go", "go", "retry", TXTU.again)) +
-      shopQ() +
-      "</div></div>";
+      '"><div class="ak-rl">' +
+      akSq("akHome", "home", TXTU.home) +
+      akSq("mapB", "map", TXTU.map) +
+      "</div>" +
+      (next ? BT("main go", "go", "next", TXTU.next) : BT("main go", "go", "retry", TXTU.again)) +
+      '<div class="ak-rr">' +
+      (next ? akSq("goR", "retry", TXTU.again) : "") +
+      shopQ(earn) +
+      "</div></div></div>";
     ov.style.display = "block";
+    akAvaFill();
     bind();
     if (next) {
       // „Další kapitola“ pokračuje hned za dokončenou, „Znovu“ ji letí od začátku
@@ -11853,24 +11984,19 @@ body.tight #wrap {
     );
     const root = ov.querySelector(".scr"),
       sn = document.getElementById("sackN");
-    let shown = bank - earn;
-    const addN = (a) => {
-      shown += a;
-      sn.textContent = akN(shown);
-    };
+    const addN = (a) => SK.add(a);
+    // profil vlevo nahoře: před animací ukazuje úroveň z doby před letem (po návratu z obchodu rovnou tu novou)
+    k7Menu(K7 && !quiet ? K7.lv0 : null);
     if (!quiet) {
       flyTo(root, document.getElementById("ech"), 0.5, 0.45, gifts, die.gEarn || 0, 650, addN);
-      let d = 650 + (die.gEarn ? 2200 : 0);
-      // pruh úrovně se doplní hvězdami z misí; nová úroveň = oslava a dárky do pytle
-      d = k7EndFx(K7, false, Math.max(1100, d - 1200), addN);
-      // na konci číslo srovnat přesně se stavem pytle (bonus za kapitolu apod. nemá vlastní ikony)
+      // splněné mise se odškrtnou, jejich hvězdy letí do pruhu úrovně v profilu; nová úroveň = oslava a dárky do Obchodu
+      let d = k9StarFx(K7, 900, addN);
+      d = Math.max(d, 650 + (die.gEarn ? 2200 : 0));
+      // na konci číslo srovnat přesně se stavem konta (bonus za kapitolu apod. nemá vlastní ikony)
       setTimeout(() => {
-        if (sn.isConnected) sn.textContent = akN((shown = bank));
+        if (sn.isConnected) SK.set(bank);
       }, d + 1900);
-    } else {
-      root.classList.add("qk");
-      k7EndFx(K7, true, 0);
-    }
+    } else root.classList.add("qk");
     const cn = document.getElementById("cnt"),
       t0 = performance.now();
     (function an() {
@@ -12958,8 +13084,6 @@ body.tight #wrap {
       showShop();
     };
     {
-      const r = document.getElementById("gyR");
-      if (r && GYW && screen === "end") GYW.endPanel(r, endQuiet);
       const ps = document.getElementById("gyPs");
       if (ps && GYW) GYW.fillPos(ps, screen === "end" && !endQuiet);
     }
@@ -12968,7 +13092,6 @@ body.tight #wrap {
     on("mapB", mapOpen);
     on("mapC", mapOpen);
     on("shopO", shop("up"));
-    on("shopB", shop("up"));
     ov.querySelectorAll("[data-gs]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -12983,7 +13106,7 @@ body.tight #wrap {
     );
     on("akSetB", akSettings);
     on("akFs", fsToggle);
-    on("akEndBk", akEndMenu);
+    on("akHome", akEndMenu);
     k4SlotBind();
   }
   function lerpC(a, b, u) {
@@ -16039,21 +16162,7 @@ body.tight #wrap {
     if (!scr) return;
     if (FEAT.badges) {
       bdgCheck(false);
-      const tl = scr.querySelector(".tl2"),
-        o = bdgGet(),
-        n = BDG.filter((b) => o[b.id]).length;
-      if (tl) {
-        tl.insertAdjacentHTML(
-          "beforeend",
-          '<button class="bdgb" id="bdgB" aria-label="Odznaky">' + BDI + "<b>" + n + "/" + BDG.length + "</b></button>",
-        );
-        const b = document.getElementById("bdgB");
-        b.addEventListener("pointerdown", (e) => e.stopPropagation());
-        b.addEventListener("click", (e) => {
-          e.stopPropagation();
-          bdgOpen();
-        });
-      }
+      featBdgB(scr);
       if (bdgNew.length) featToast(scr);
     }
     if (FEAT.daily && dayGet().d !== TD) {
@@ -16087,10 +16196,25 @@ body.tight #wrap {
       });
     }
   }
+  // tlačítko Medaile v horní řadě (menu i po letu)
+  function featBdgB(scr) {
+    const tl = scr.querySelector(".ak-top .tl2"),
+      o = bdgGet(),
+      n = BDG.filter((b) => o[b.id]).length;
+    if (!tl) return;
+    tl.insertAdjacentHTML("beforeend", '<button class="bdgb" id="bdgB" aria-label="Odznaky">' + BDI + "<b>" + n + "/" + BDG.length + "</b></button>");
+    const b = document.getElementById("bdgB");
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      bdgOpen();
+    });
+  }
   function featEnd() {
-    if (!FEAT.badges || !bdgNew.length) return;
     const scr = ov.querySelector(".scr");
-    if (scr) featToast(scr);
+    if (!FEAT.badges || !scr) return;
+    featBdgB(scr);
+    if (bdgNew.length) featToast(scr);
   }
   function featToast(scr) {
     const list = bdgNew.slice(0, 3);
