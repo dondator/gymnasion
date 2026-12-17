@@ -20,7 +20,7 @@ const S = [
     if (O.only && O.only !== name) continue;
     const ok = await page.evaluate(([k, p, low]) => {
       const T = window.__t;
-      window.__god = true; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false);
+      window.__god = true; window.__frz = true; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false);
       window.__fx.setLowFx(!!low);
       T.pause(false); T.scene(k, p);
       const want = k === 'i' ? 'intro' : k === 'e' ? 'pdone' : 'home';
