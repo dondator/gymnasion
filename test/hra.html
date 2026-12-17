@@ -4039,9 +4039,14 @@ body.tight #wrap {
 @keyframes akBump{40%{transform:scale(1.12)}}
 #ov .ak-st .bdgb{height:60px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);border:0;font:inherit;font-size:26px;padding:4px 16px 0 10px;gap:6px;color:#fff;flex:none}
 #ov .ak-st .bdgb svg{width:40px;height:40px;margin-top:-6px}
-#ov .ak-st .bdgt{top:20px;bottom:auto;transform:translate(-50%,-30px);font:inherit;font-size:28px;padding:10px 26px 6px 12px;gap:12px;border-radius:20px;background:var(--ak-red);border:0;box-shadow:0 6px 0 var(--ak-red-d);z-index:40;white-space:nowrap}
+#ov .ak-st .bdgt{top:20px;bottom:auto;transform:translate(-50%,-30px);font:inherit;font-size:28px;padding:10px 26px 6px 12px;gap:12px;border-radius:20px;background:var(--ak-red);border:0;box-shadow:0 6px 0 var(--ak-red-d);z-index:15;white-space:nowrap}
 #ov .ak-st .bdgt svg{width:46px;height:46px;margin-top:-4px}
 #ov .ak-st .bdgt em{color:var(--ak-yellow)}
+#ov .ak-menu .bdgt{left:742px}
+.ak-rc .tl2{flex-wrap:wrap;margin-left:0!important}
+.ak-rc .ak-old{zoom:1.5}
+#ov .ak-end .bdgt{left:274px;top:384px;font-size:24px}
+#ov .ak-pzp .svx{right:-18px;top:-18px}
 #ov .ak-st .bdgt.out{animation:bdgOutT .45s forwards}
 /* logo, sloty, postava */
 .ak-logo{position:absolute;left:44px;top:176px;transform:rotate(-5deg);transform-origin:0 50%;text-transform:uppercase;font-size:68px;line-height:.86;letter-spacing:.01em;pointer-events:none}
@@ -4080,15 +4085,18 @@ body.tight #wrap {
 .ak-dots i.now{width:26px;height:26px;background:var(--ak-red);border:6px solid #fff;box-sizing:border-box}
 .ak-row{position:absolute;left:0;width:1280px;top:564px;display:flex;justify-content:center;align-items:flex-start;gap:24px}
 #ov .ak-row .ak-btn.sec{margin-top:18px}
-#ov .ak-row.nx .ak-btn.main{width:470px;font-size:42px;gap:12px}
+#ov .ak-row.nx{gap:20px}
+#ov .ak-row.nx .ak-btn.main{width:440px;font-size:40px;gap:12px}
 #ov .ak-row.nx .ak-btn.main .ak-ic{font-size:38px}
-#ov .ak-row.nx .ak-btn.sec{width:172px}
+#ov .ak-row.nx .ak-btn.sec{width:164px;font-size:25px;gap:8px}
+#ov .ak-row.nx .ak-btn.sec .ak-ic{font-size:30px}
 /* po letu */
 .ak-end .ak-back{position:absolute;left:28px;top:28px;height:52px;width:52px;border-radius:15px;z-index:3}
 .ak-end .ak-back .ak-ic{font-size:28px}
-.ak-lc{position:absolute;left:70px;top:34px;width:380px;display:flex;flex-direction:column;align-items:center}
+.ak-lc{position:absolute;left:84px;top:34px;width:380px;display:flex;flex-direction:column;align-items:center}
 .ak-rib{filter:drop-shadow(0 7px 0 var(--ak-red-d));transform:rotate(-3deg)}
 .ak-rib span{display:block;height:48px;padding:12px 44px 0;background:var(--ak-red);font-size:26px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%)}
+.ak-rib.lg span{font-size:21px;padding:14px 34px 0}
 .ak-rib.gold{filter:drop-shadow(0 7px 0 var(--ak-yellow-d))}
 .ak-rib.gold span{background:var(--ak-yellow);color:var(--ak-deep)}
 .ak-rib.green{filter:drop-shadow(0 7px 0 var(--ak-green-d))}
@@ -4100,7 +4108,7 @@ body.tight #wrap {
 .ak-end:not(.qk) .ak-rib{animation:akRib .4s cubic-bezier(.2,.9,.3,1.4) both}
 @keyframes akRib{from{transform:rotate(-3deg) scale(.4)}}
 .ak-score{font-size:112px;height:104px;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 8px 0 var(--ak-blue);margin-top:26px;display:flex;align-items:center}
-.ak-score.s7{font-size:98px}.ak-score.s8,.ak-score.s9{font-size:84px}
+.ak-score.s7{font-size:92px}.ak-score.s8,.ak-score.s9{font-size:76px}
 .ak-best{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--ak-ice);white-space:nowrap;margin-top:22px}
 .ak-best .ak-ic{font-size:25px;margin-top:-6px}
 .ak-chap{width:348px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:36px}
@@ -4108,7 +4116,7 @@ body.tight #wrap {
 .ak-chap>div{color:var(--ak-dim)}
 .ak-chap>div.ok{color:var(--ak-yellow)}
 .ak-chap>div.now{color:#fff}
-.ak-cn{display:block;font-size:14px;height:16px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.ak-cn{display:block;font-size:13px;height:16px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .ak-cn svg{width:30px;height:28px;margin-top:-14px}
 .ak-chap .ak-bar{height:18px;border-radius:9px;margin-top:8px;overflow:visible;position:relative}
 .ak-chap .ak-bar i{border-radius:9px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -4137,12 +4145,12 @@ body.tight #wrap {
 .ak-lb0 .ak-ic{font-size:32px;margin-top:-6px}
 .ak-lb .ak-mh em{font-style:normal;margin-left:auto;letter-spacing:.06em}
 .ak-lbup{color:var(--ak-yellow)}
-.ak-lbr{display:grid;grid-template-columns:44px 38px minmax(0,1fr) auto;column-gap:10px;align-items:center;height:50px;font-size:24px;padding:0 14px 0 12px;border-radius:16px;box-sizing:border-box}
-.ak-lbr .rk{color:var(--ak-ice);padding-top:4px}
-.ak-lbr .nm{padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.ak-lbr .sc{padding-top:4px}
+.ak-lbr{display:grid;grid-template-columns:44px 38px minmax(0,1fr) auto;column-gap:10px;align-items:center;height:46px;font-size:24px;padding:0 14px 0 12px;border-radius:16px;box-sizing:border-box}
+.ak-lbr .ak-rk{color:var(--ak-ice);padding-top:4px}
+.ak-lbr .ak-nm{padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.ak-lbr .ak-sc{padding-top:4px}
 .ak-lbr.me{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
-.ak-lbr.me .rk{color:var(--ak-deep)}
+.ak-lbr.me .ak-rk{color:var(--ak-deep)}
 .ak-lbr .gyavw{border-radius:50%;background:var(--ak-blue)!important;box-shadow:none!important;overflow:hidden;color:#fff}
 .ak-lbr.me .gyavw{background:var(--ak-red)!important}
 .ak-lad{display:block;position:relative}
@@ -4192,7 +4200,7 @@ body.tight #wrap {
 .ak-mc.lk .ak-mcn{color:var(--ak-dim)}
 .ak-st .mpb{display:grid;grid-template-columns:36px minmax(0,1fr) 32px;align-items:center;column-gap:10px;width:100%;box-sizing:border-box;height:62px;padding:4px 12px 0;border-radius:var(--ak-r-m);font-size:22px;background:var(--ak-blue);color:#fff;box-shadow:0 7px 0 var(--ak-blue-d);margin-bottom:15px;transition:transform .06s,box-shadow .06s}
 .ak-st .mpb i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:20px;padding-top:3px;margin-top:-4px;box-sizing:border-box}
-.ak-st .mpb span{line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.ak-st .mpb span{line-height:.98;overflow:hidden;padding:2px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ak-st .mpb u{text-decoration:none;display:flex;margin-top:-4px;font-size:32px}
 .ak-st .mpb.nw{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 7px 0 var(--ak-yellow-d)}
 .ak-st .mpb.nw i{background:var(--ak-yellow-m)}
@@ -8253,6 +8261,7 @@ body.tight #wrap {
   const AKP = {
     gift: '<path d="M12 7C10 1 3 2 6 7Z M12 7C14 1 21 2 18 7Z" fill="#FFD21F"/><rect x="3" y="11" width="18" height="11" rx="2" fill="#F0303A"/><rect x="2" y="6.5" width="20" height="5.5" rx="1.6" fill="#C81C28"/><rect x="10.2" y="6.5" width="3.6" height="15.5" fill="#FFD21F"/>',
     star: '<path d="M12 1.6l3.2 6.6 7.2 1-5.2 5 1.3 7.2L12 18l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="#FFD21F"/><path d="M12 1.6l3.2 6.6 7.2 1-5.2 5 1.3 7.2L12 18z" fill="#F2B400"/>',
+    giftw: '<path d="M12 7C10 1 3 2 6 7Z M12 7C14 1 21 2 18 7Z" fill="#FFD21F"/><rect x="3" y="11" width="18" height="11" rx="2" fill="#fff"/><rect x="2" y="6.5" width="20" height="5.5" rx="1.6" fill="#D5E2FF"/><rect x="10.2" y="6.5" width="3.6" height="15.5" fill="#FFD21F"/>',
     trophy:
       '<path d="M6.5 5H3v2.2a4.3 4.3 0 0 0 4.3 4.3M17.5 5H21v2.2a4.3 4.3 0 0 1-4.3 4.3" fill="none" stroke="#F2B400" stroke-width="2.2"/><path d="M6 2.5h12V9a6 6 0 0 1-12 0Z" fill="#FFD21F"/><path d="M12 2.5h6V9a6 6 0 0 1-6 6Z" fill="#F2B400"/><rect x="10.4" y="14" width="3.2" height="4.5" fill="#F2B400"/><rect x="6.5" y="18" width="11" height="3.8" rx="1.4" fill="#FFD21F"/>',
     gear:
@@ -8316,8 +8325,8 @@ body.tight #wrap {
         '<path d="M0 694 Q300 664 640 690 T1280 676 V720H0Z" fill="#D5E2FF"/>';
     else
       h +=
-        akStars([[503, 303, 6], [859, 303, 6], [23, 423, 6], [1258, 112, 5], [452, 60, 6], [842, 470, 5]], "#fff") +
-        akStars([[702, 502, 5], [530, 442, 5], [602, 472, 4], [36, 250, 5], [470, 520, 4]], "#A9BEF0") +
+        akStars([[23, 423, 6], [1258, 112, 5], [452, 300, 6], [842, 250, 5], [848, 500, 5]], "#fff") +
+        akStars([[36, 250, 5], [452, 520, 4], [846, 120, 4], [1262, 420, 5]], "#A9BEF0") +
         '<path d="M0 560 Q170 500 340 540 T660 528 T980 548 T1280 560 V720 H0Z" fill="#142C74"/><path d="M0 610 Q210 560 430 600 T870 590 T1280 596 V720H0Z" fill="#1B3A96"/>' +
         '<path d="M0 650 Q220 612 470 642 T900 636 T1280 628 V720H0Z" fill="#fff"/>' +
         akTree(-24, 452, 120, 192) +
@@ -9073,9 +9082,9 @@ body.tight #wrap {
       figure(ex, loadout(), { sw: 2, flame: false, pv: 1 });
     } else {
       const sh = Math.sin(now / 400);
-      ex.translate(w * 0.47, w * 0.46 + sh * w * 0.014);
+      ex.translate(w * 0.55, w * 0.5 + sh * w * 0.014);
       ex.rotate(0.1);
-      ex.scale(w / 112, w / 112);
+      ex.scale(w / 84, w / 84);
       figure(ex, loadout(), { sw: 2, flame: true, pv: 1 });
     }
     ex.restore();
@@ -9529,8 +9538,10 @@ body.tight #wrap {
     // barva biomu: kapitoly 0–3 podle hry, dokončená hra (roky) zlatofialová
     const tint = (p) => (+p >= 4 ? "rgba(217,119,6,.30)" : PST[Math.max(0, Math.min(3, +p || 0))][1] + "66");
     const yrTag = (p, y) => (+p >= 4 ? '<span class="gyyr">' + YSTAR + Math.max(2, +y || 2) + "</span>" : "");
+    let fakeD = null; // jen pro zkoušení vzhledu (__t.lb)
     function flight(sc, dur) {
       saveLook();
+      if (fakeD) return (last = Promise.resolve(fakeD));
       if (GU.test || !ok()) return (last = Promise.resolve(null));
       const a = { p_game: GAME_ID, p_score: Math.max(0, Math.floor(sc || 0)), p_pas: pasU, p_yr: yr };
       last = sb
@@ -9559,13 +9570,13 @@ body.tight #wrap {
         if (!el.isConnected || !d) return;
         setPos(d.rank);
         const head = (x) => '<span class="ak-mh">' + ai("trophy") + TXTU.board + (x || "") + "</span>";
-        const H = 56, row = (cls, pos, nm, sc, p, y, lk) =>
-          '<span class="ak-lbr ' + cls + '"><span class="rk gyp">' + pos + "</span>" + avH(lk, p, y, 38, cls === "me") +
-          '<span class="nm">' + esc(nm) + yrTag(p, y) + '</span><span class="sc">' + akN(sc) + "</span></span>";
+        const H = 52, row = (cls, pos, nm, sc, p, y, lk) =>
+          '<span class="ak-lbr ' + cls + '"><span class="ak-rk">' + pos + "</span>" + avH(lk, p, y, 38, cls === "me") +
+          '<span class="ak-nm">' + esc(nm) + yrTag(p, y) + '</span><span class="ak-sc">' + akN(sc) + "</span></span>";
         const up = d.new_best && (d.rank_old == null || d.rank < d.rank_old);
         if (up && !quiet) {
           // žebříček jako v Kahootu: pár řádků pod sebou, můj řádek vyjede nahoru přes předběhnuté hráče
-          const ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 2 : 3), m = pas0.length, k = d.passed_n || m;
+          const ab = d.above, pas0 = (d.passed || []).slice(0, ab ? 1 : 2), m = pas0.length, k = d.passed_n || m;
           let h = "";
           if (ab) h += row("ab", d.rank - 1 + ".", ab.name, ab.score, ab.pas, ab.yr, ab.look);
           pas0.forEach((q, i) => (h += row("ps", d.rank + i + ".", q.name, q.score, q.pas, q.yr, q.look)));
@@ -9581,14 +9592,14 @@ body.tight #wrap {
           setTimeout(() => {
             if (!el.isConnected) return;
             me.style.transform = "translateY(" + off * H + "px) scale(1.04)";
-            const g = me.querySelector(".gyp");
+            const g = me.querySelector(".ak-rk");
             if (d.rank_old != null) countTo(g, d.rank_old, d.rank, 1000);
             else setTimeout(() => (g.textContent = d.rank + "."), 500);
             for (let i = m - 1; i >= 0; i--) {
               const r = rows[off + i];
               setTimeout(() => {
                 r.style.transform = "translateY(" + (off + i + 1) * H + "px)";
-                r.querySelector(".gyp").textContent = d.rank + 1 + i + ".";
+                r.querySelector(".ak-rk").textContent = d.rank + 1 + i + ".";
               }, (m - 1 - i) * 160);
             }
             setTimeout(() => {
@@ -9695,7 +9706,7 @@ body.tight #wrap {
       }
     }
     addEventListener("resize", () => requestAnimationFrame(fit));
-    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (last = Promise.resolve(d)) };
+    return { flight, endPanel, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d) };
   })();
   const SVBH = () => (GU.web ? "" : '<button class="ak-chip" id="svB">' + ai("save") + TXTU.save + "</button>");
   function heroLoop(scr) {
@@ -9758,7 +9769,7 @@ body.tight #wrap {
       TXTU.logo2 +
       "</span></div>" +
       hbsH() +
-      '<button class="ak-hero eL" aria-label="' +
+      '<button class="ak-hero" data-look="1" aria-label="' +
       TXTU.look +
       '"><canvas id="ech" width="560" height="560"></canvas></button>' +
       '<button class="ak-chip sq ak-swap" data-look="1" aria-label="' +
@@ -10045,7 +10056,7 @@ body.tight #wrap {
       "<span>" +
       lab +
       '</span><span class="ak-rv">' +
-      (p ? '<span class="ak-rb">+' + akN(p) + ai("gift") + "</span>" : "") +
+      (p ? '<span class="ak-rb">+' + akN(p) + ai("giftw") + "</span>" : "") +
       (v == null ? "" : akN(v)) +
       "</span></div>";
     const rib = won
@@ -10069,12 +10080,13 @@ body.tight #wrap {
       BKH +
       '<div class="ak-lc"><div class="ak-rib ' +
       rib[0] +
+      (rib[1].length > 14 ? " lg" : "") +
       '"><span>' +
       rib[1] +
       '</span></div><div class="ak-score s' +
       scT.length +
       '" id="cnt">0</div>' +
-      (rec > 0 ? '<div class="ak-best">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
+      (rec > 0 && !isBest ? '<div class="ak-best">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
       strip +
       "</div>" +
       '<div class="ak-cc"><div class="ak-bagw">' +
@@ -10097,7 +10109,7 @@ body.tight #wrap {
       msHtml(quiet ? [] : die.ms || []) +
       "</div></div>" +
       '<div class="ak-drift"><svg viewBox="0 0 330 70" preserveAspectRatio="none"><path d="M0 70 Q40 20 110 26 Q170 0 230 28 Q300 26 330 70Z" fill="#fff"/><path d="M170 70 Q200 30 230 28 Q300 26 330 70Z" fill="#D5E2FF"/></svg></div>' +
-      '<button class="ak-hero2 eL" aria-label="' +
+      '<button class="ak-hero2" data-look="1" aria-label="' +
       TXTU.look +
       '"><canvas id="ech" width="360" height="360"></canvas></button>' +
       '<div class="ak-row' +
@@ -10956,7 +10968,7 @@ body.tight #wrap {
         shop("gad")();
       }),
     );
-    ov.querySelectorAll(".eL, [data-look]").forEach((b) =>
+    ov.querySelectorAll("[data-look]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         shop("char")();
