@@ -33,13 +33,25 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 ## Postavy a cutscény (vzhled Arkáda)
 
 - `node postavy.js složka [přípona]` – velké náhledy všech postav, barevných variant, pohonů a Santy (háček `__gyArt`, adresa `?art=1`).
-- `node sceny.js složka [přípona] ['{"low":1,"vp":"tl","only":"k1"}']` – filmový pás cutscén (úvod, konce kapitol 1–3,
-  finále doma, nový rok, domov v Dalším roce), 6–9 snímků z každé. Cutscény běží ve světě hry: let pokračuje, filmové pruhy
-  zajedou a odjedou (`CS.bar`), Krampus na saních trousí dárky (`CS.fall`), na konci kapitoly přijíždí zprava kulisa další
-  kapitoly (`CSB`, kreslí `csBack` z `bgLayers`). Scény spouští `__t.scene(k, p)`, čas vrací `__t.scT()`.
+- `node sceny.js složka [přípona] ['{"low":1,"vp":"tl","only":"k1,k2","sheet":1,"cols":3,"real":1}']` – filmový pás cutscén:
+  `uvod`, `k1`–`k3` (konce kapitol), `finale`, `utek` (útěk Krampuse po finále), krátké verze `k1-kratka`–`k3-kratka`
+  a `finale-kratke`. `sheet` složí snímky scény do `pas-<jméno>.png`, `real` pustí scénu jako u hráče (po úvodu pokračuje hra).
+  Scény spouští `__t.scene(k, p)`, čas a stav vrací `__t.scT()` (st, homeT, it, ynT, short, Y, end, hEnd, yEnd, bar, btn, yr);
+  `__t.csForce(1)` vynutí plnou verzi, `csForce(2)` krátkou, `csForce(0)` nechá rozhodnout evidenci.
   `window.__frz = true` zastaví běžnou smyčku hry, takže se krokuje jen ručně přes `__t.step`.
+- `node testcs.js` – 35 kontrol pravidel cutscén: úvod jen při prvním letu, plná verze konce kapitoly jen poprvé v roce 1,
+  potom krátká (2,1 s), rok 2 a dál krátké finále, útěk po finále jednou, přeskakování (tlačítko po 2 s × klepnutí),
+  evidence `rok:scéna`, převod starého zápisu, úsporný režim.
+- Jak scény fungují (blok `// >>> CS` … `// <<< CS` ve hře, část „CS3“): stav je v `C3`. Souprava saní (`csRig`: sob, sáně,
+  pytel, Krampus `csRider`) se hýbe po klíčích (`csHerm`), náklon dopočítává `csRigGo` z rychlosti s pružinou; jiskry a kouř
+  jsou předem připravené částice (`csFxStep`/`csFxDraw`, při „méně efektů“ vypnuté); dárky z pytle padají s fyzikou
+  (`csSpill`, `csDrop`, `csFallStep`); pózu Santy drží `C3.S` (`csSantaXf`), Krampuse pěšky `C3.K`. Úvod: `storyStep` +
+  `csIntroDraw` (časy v komentáři a `CI`), konce kapitol: `csE0`/`csE1`/`csE2`, krátké `csEs`, finále `homeFull` +
+  `csHomeDraw`, útěk `yScene` (časy `CVF` plná, `CVS` krátká). Kamera: `csZoom` (přiblížení), `csCam` (jízda vzhůru na konci města).
 - Naklánění postavy: `__t.tilt(true/false)`, v adrese `?tilt=0` nebo `?tilt=1` (pamatuje se v `xm-santa-tilt`).
-- Přeskakování cutscén: viděné scény jsou v `xm-santa-csseen` (klíče i, e0, e1, e2, h, y, n).
+- Evidence cutscén: `xm-santa-csseen` = `{ "rok:scéna": 1 }`, scény `i` (úvod), `e0`–`e2` (konec kapitoly), `h` (finále), `n` (útěk);
+  rok je 1 mimo Další rok, jinak `yr`. Starý tvar bez roku se při načtení převede na rok 1. Poprvé v roce 1 jde scéna přeskočit
+  jen tlačítkem `#csSkip` po 2 s; krátké verze a vše od roku 2 klepnutím nebo mezerníkem (po 0,35 s).
 ## Vzhled Arkáda (herní vrstva)
 
 - `node sceny.js složka [šířka výška] [low|x] [výběr]` – postaví pevné scény a uloží obrázky: `obs` (překážky, dárky, střela, varování),

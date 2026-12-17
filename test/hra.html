@@ -15325,7 +15325,7 @@ body.tight #wrap {
     if (T < V.touch) {
       const u = csLin(T, V.in0, V.touch),
         X0 = homeXAt(V.touch) + CH.rig - 45;
-      csRigGo(dt, X0 + 46 * (1 - u) * (1 - u), -110 + (gy + 110) * (0.35 * u + 0.65 * u * u), CH.s, 1000, 0.1 + Math.sin(T * 8) * 0.1);
+      csRigGo(dt, X0 + 46 * (1 - u) * (1 - u), -110 + (gy + 110) * (0.35 * u + 0.65 * u * u), CH.s, 1000 + 5000 * u * u, (0.1 + Math.sin(T * 8) * 0.1) * (1 - u * u));
       C3.gal = 1;
       C3.bob = 0;
       C3.scare = 1;
@@ -15664,10 +15664,12 @@ body.tight #wrap {
   // ---------- CUTSCÉNY VE SVĚTĚ HRY „ARKÁDA“ (samostatný blok)
   // Scény se odehrávají přímo ve světě hry a plynule navazují na let: svět jede dál, postava letí sama,
   // shora a zdola zajedou černé filmové pruhy (0,4 s) a po scéně zase odjedou. Žádné titulky ani prolnutí do tmy.
-  // Úvod (st intro): Krampus na saních přiletí a sebere Santovi pytel. Konec kapitoly 1–3 (st pdone): zprava za
-  // kopci přijíždí kulisa další kapitoly, Krampus vpředu odlétá k ní a trousí dárky, Santa zpomalí, dívá se
-  // a pak se pustí za ním; potom obrazovka po letu. Domov, Další rok a nový rok řídí homeFull / krFull / yScene.
-  // Přeskakování: při prvním zhlédnutí jen tlačítkem po 2 s, příště klepnutím nebo mezerníkem (xm-santa-csseen).
+  // Děj: úvod (st intro) Krampus ukradne Santovi saně se sobem a pytlem; konec kapitoly 1–3 (st pdone) Krampus na saních
+  // mizí k další kapitole (město, nad mraky, zasažen bleskem k pólu); finále (st home) nouzové přistání u Santova domu,
+  // skřítci Krampuse chytí; útěk (st ynew) Krampus znovu uletí = úvod dalšího roku. Podrobné časy jsou u každé scény.
+  // Opakování: úvod jen při úplně prvním letu; plná verze konce kapitoly a finále jen poprvé v roce 1, jinak krátká
+  // verze; útěk se hraje jednou, hned po finále. Evidence je v xm-santa-csseen podle roku a scény.
+  // Přeskakování: při prvním zhlédnutí v roce 1 jen tlačítkem po 2 s, jinak klepnutím nebo mezerníkem.
   // Evidence zhlédnutí: xm-santa-csseen = { "rok:scéna": 1 }, scény i (úvod), e0–e2 (konec kapitoly), h (finále), n (útěk po finále).
   // Starý tvar bez roku (i, e0, e1, e2, h) se převede na rok 1.
   function csSeenLoad() {
@@ -16428,9 +16430,10 @@ body.tight #wrap {
     C3.ev |= m;
     return true;
   };
-  function csReset() {
+  function csReset(keep) {
     const S = C3.S,
       K = C3.K;
+    C3.tail = false;
     C3.ev = 0;
     C3.cy = 0;
     C3.on = C3.hide = C3.smoke = C3.lit = false;
@@ -16448,10 +16451,21 @@ body.tight #wrap {
     K.on = K.back = K.flip = K.snow = false;
     K.rot = K.tied = 0;
     K.pose = "stand";
-    CS.fall.length = 0;
+    if (!keep) CS.fall.length = 0;
+  }
+  // po úvodu zůstane chalupa s popadanými dárky ve světě, dokud neodjede z obrazu
+  function csTail(dt) {
+    if (st !== "play" || C3.d0 - dist < -780) {
+      C3.tail = false;
+      CS.fall.length = 0;
+      return;
+    }
+    if (!paused) csFallStep(dt, speed());
   }
   // přiblížení kamery ve scéně: [zoom, střed x]; země zůstává na místě (úvod začíná přiblížený, při startu oddálí)
+  // Při méně efektů se nepřibližuje: změna měřítka nutí překreslit všechny předkreslené obrázky.
   function csZoom() {
+    if (lowFx) return null;
     if (st === "home" || st === "ynew") return homeZoom();
     if (st !== "intro") return null;
     const u = 1 - ease((FX.it - 4.15) / 0.9);
@@ -16676,6 +16690,7 @@ body.tight #wrap {
   // každý snímek z step(): evidence zhlédnutí a pruhy (CS.bar 0..1 jede k cíli rychlostí 1/0,4 s)
   function csStep(dt) {
     const k = csKey();
+    if (C3.tail) csTail(dt);
     if (CS.key !== k) {
       CS.key = k;
       CS.done = false;
@@ -16815,7 +16830,7 @@ body.tight #wrap {
       S = C3.S,
       K = C3.K,
       RY = CI.RY,
-      v = 230 * ease((T - 5.3) / 1.3);
+      v = baseV(t) * ease((T - 5.3) / 1.3);
     C3.v = v;
     dist += v * dt;
     for (const p of prs) p.x -= v * dt;
@@ -16913,7 +16928,8 @@ body.tight #wrap {
   function storyEnd() {
     if (st !== "intro") return;
     const cut = FX.it < CI.end;
-    csReset();
+    csReset(!cut && !tScn);
+    C3.tail = !cut && !tScn;
     // ukázka úvodu z učitelské lišty: po scéně zpět do menu
     if (tScn) {
       st = "menu";
@@ -17141,7 +17157,7 @@ body.tight #wrap {
     if (!C3.kP) C3.kP = [];
     const K = C3.kP;
     if (!K.length || K[8][1] !== tx)
-      K.splice(0, 99, [0.15, VW + 190, 150, 0.44], [1.3, 680, 216, 0.44], [hit, 690, 214, 0.44], [2.55, 694, 256, 0.44], [3.1, 712, 246, 0.43], [3.8, 756, 272, 0.36], [4.6, 790, 276, 0.2], [5.2, tx - 20, ty - 20, 0.1], [5.7, tx, ty + 26, 0.06]);
+      K.splice(0, 99, [0.15, VW + 190, 150, 0.44], [1.3, 680, 238, 0.44], [hit, 690, 236, 0.44], [2.55, 694, 276, 0.44], [3.1, 712, 266, 0.43], [3.8, 756, 282, 0.36], [4.6, 790, 280, 0.2], [5.2, tx - 20, ty - 20, 0.1], [5.7, tx, ty + 26, 0.06]);
     const P = csHerm(K, T),
       z = T > hit ? 1 : 0;
     if (z && csEv(0)) {
@@ -17166,7 +17182,7 @@ body.tight #wrap {
     C3.stx = 560 + 480 * (1 - ease((T - 0.4) / 1.5)) - 150 * ease((T - 2.9) / 3);
     // Santa
     const c = csLin(T, 4.3, 6.7);
-    y = csSantaIn(T, 270) - 20 * csBump(T, hit + 0.05, hit + 0.4) - 14 * csBump(T, 3.8, 4.5) + c * c * 420;
+    y = csSantaIn(T, 280) - 20 * csBump(T, hit + 0.05, hit + 0.4) - 14 * csBump(T, 3.8, 4.5) + c * c * 420;
     dx = -18 * csBump(T, 3.8, 4.5) + c * c * 660;
     S.sy = 1 - 0.07 * csBump(T, 3.8, 4.4);
     if (T > 3.8) S.rot = -0.25 * csBump(T, 3.8, 4.5) + 0.8 * ease(csLin(T, 4.3, 5.0));
@@ -17402,7 +17418,7 @@ body.tight #wrap {
   const csCam = () => (C3.cy && (st === "pdone" || (st === "dead" && passDone)) && !menuBg() ? C3.cy : 0);
   // děj scény ve světě (kreslí draw() těsně před Santou)
   function csWorld() {
-    if (st === "intro") return csIntroDraw();
+    if (st === "intro" || C3.tail) return csIntroDraw();
     if (st === "home" || st === "ynew") return csHomeDraw();
     if (st !== "pdone") return;
     const T = homeT,
@@ -17420,8 +17436,8 @@ body.tight #wrap {
       bang = 1.5;
     } else if (full && pas === 2) {
       const lit = !lowFx && ((T > 2.12 && T < 2.2) || (T > 2.4 && T < 2.62));
-      spr(lit ? "cs3stL" : "cs3st", C3.stx, 0, 364, 150, 0, 0, () => csStormArt(g, lit));
-      if ((T > 2.4 && T < 2.5) || (T > 2.54 && T < 2.63)) csBolt(C3.stx + 190, 128, C3.x - 8, C3.y - 36);
+      spr(lit ? "cs3stL" : "cs3st", C3.stx, 26, 364, 150, 0, 0, () => csStormArt(g, lit));
+      if ((T > 2.4 && T < 2.5) || (T > 2.54 && T < 2.63)) csBolt(C3.stx + 190, 154, C3.x - 8, C3.y - 36);
       if (!lowFx) csBurst(g, C3.x, C3.y - 20, (T - 2.4) / 0.45, 9, 70);
       bang = 2.48;
     }
@@ -20457,7 +20473,7 @@ body.tight #wrap {
     gadDraw(0);
     k6Draw();
     yDraw();
-    if (csOn()) csWorld();
+    if (csOn() || C3.tail) csWorld();
     santa();
     spkDraw();
     k5Draw();
