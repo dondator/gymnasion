@@ -14576,7 +14576,12 @@ body.tight #wrap {
       yy = GROUND - 175 - Math.sin(u * Math.PI) * 40;
     // v Dalším roce je Krampus kamarád: šála, čepice, radost, žádný ukradený pytel
     if (yMode) krampus({ x, y: yy, s: 0.42, flip: true, pose: "happy", flap: flame * 14, a: 0.6, hat: true, scarf: true });
-    else csKr(g, x, yy, 0.34, 0.1, { flip: true, sack: pas < 3, jet: flame * 6 });
+    else {
+      // malá silueta saní v dálce (kulisa, ne překážka)
+      g.globalAlpha = 0.6;
+      csKr(g, x, yy - 40, 0.2, 0.1, { flip: true, sack: pas < 3, jet: flame * 6 });
+      g.globalAlpha = 1;
+    }
   }
   // domov: Krampus čeká u dílny s ukradeným dárkem, Santa mu dá dárek, Krampus roztaje a jdou dovnitř
   function krHome(x, yb) {
@@ -19209,6 +19214,7 @@ body.tight #wrap {
         if (k === "yr") yr = v;
         if (k === "tut") tut = v;
         if (k === "yPick") yPick = v;
+        if (k === "tScn") tScn = v;
         if (k === "DF") for (const q in v) DF[q] = v[q];
       },
       tilt: (v) => (v == null ? isTilt() : setTilt(v)),
@@ -19218,8 +19224,8 @@ body.tight #wrap {
           yr = Math.max(2, yr);
           yPick = true;
           start();
-          t = 115;
           tut = 3;
+          goHome();
         } else startAt(k === "h" ? 3 : k === "i" ? 0 : p, k === "i" ? 0 : 115);
         tScn = k !== "y";
         tJump = true;
