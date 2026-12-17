@@ -1,0 +1,229 @@
+// Krok 7: mise za hvězdy, úroveň hráče, denní dárek, série dní, karta hráče, výkony. node test7.js
+// Datum se podstrkuje háčkem __t.k7day("YYYY-MM-DD") (null = skutečný dnešek).
+const { open } = require('./h.js');
+const OUT = process.env.OUT || require('os').tmpdir();
+const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000 };
+let nOk = 0, nBad = 0;
+const ok = (t, c, x) => { if (c) nOk++; else nBad++; console.log((c ? 'OK ' : 'FAIL ') + t + (c ? '' : ' ' + JSON.stringify(x))); };
+// let s pevnými misemi: f(M) upraví mise před letem, do = co se stane za letu (v kontextu stránky)
+const fly = (page, sec, js) => page.evaluate(([sec, js]) => {
+  __t.set('norev', true); window.__god = true; __t.start();
+  for (let i = 0; i < 60 * sec; i++) __t.step(1 / 60);
+  if (js) new Function(js)();
+  for (let i = 0; i < 6; i++) __t.step(1 / 60);
+}, [sec, js || '']);
+const crash = async (page) => { await page.evaluate(() => { __t.set('norev', true); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); }); };
+(async () => {
+  const errsAll = [];
+  // ---------------- 1) mise
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0 });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    await ev(() => __t.k7day('2026-12-20'));
+    let K = await ev(() => { __t.menu(); return __t.k7(); });
+    ok('3 mise s obtížností 1, 2, 3', K.M.m.length === 3 && K.M.m.map((m) => m.d).join() === '1,2,3', K.M.m);
+    const fam = (k) => (k === 't' || k === 'cl' ? 't' : k === 'del' || k === 'chs' ? 'del' : k === 'z' || k === 'sec' ? 'z' : k);
+    ok('mise jsou různého druhu', new Set(K.M.m.map((m) => fam(m.k))).size === 3, K.M.m);
+    ok('menu ukazuje misi dne a 3 mise s hvězdami', await ev(() => !!document.querySelector('.ak-menu .k7dm') && document.querySelectorAll('.ak-menu .k7ms .ak-m').length === 3 && /5/.test(document.querySelector('.k7dm .ak-mr').textContent)));
+    // texty: jeden let vs souhrnně
+    const tx = await ev(() => {
+      const o = [];
+      for (let d = 1; d <= 3; d++) for (let i = 0; i < 30; i++) { const m = __t.k7do.k7Gen(d, []); __t.k7().M.m[0] = m; o.push([m.k, m.s, __t.k7().txt[0]]); }
+      __t.k7().M.m[0] = null; __t.k7do.k7Fix();
+      return o;
+    });
+    const T1 = ['t', 'cl', 'chs', 'z', 'sec'];
+    ok('text odliší jeden let a souhrnně', tx.every(([k, s, t]) => (T1.includes(k) ? true : s ? /v jednom letu/.test(t) : /celkem/.test(t)) && !(s && /celkem/.test(t))), tx.filter(([k, s, t]) => !(T1.includes(k) ? true : s ? /v jednom letu/.test(t) : /celkem/.test(t))));
+    ok('žádná emoji v textech', tx.every((x) => !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(x[2])));
+    // mise dne: stejná pro všechny (podle data), jiná další den, 5 hvězd
+    const dmA = await ev(() => __t.k7().dm.t);
+    const dmB = await ev(() => { __t.k7day('2026-12-21'); return __t.k7().dm.t; });
+    ok('mise dne se o půlnoci změní', dmA !== dmB, [dmA, dmB]);
+    await ev(() => __t.k7day('2026-12-20'));
+    ok('posun hodin zpět nevrátí včerejšek', (await ev(() => __t.k7().today)) === '2026-12-21');
+    const { browser: b2, page: p2 } = await open({ width: 800, height: 600 }, { ls: { 'xm:T-host:intro': 1 } });
+    const dmC = await p2.evaluate(() => { __t.k7day('2026-12-21'); return __t.k7().dm.t; });
+    await b2.close();
+    ok('mise dne je stejná i pro jiného hráče', dmB === dmC, [dmB, dmC]);
+    // splnění za letu: lehká mise 5 dárků v jednom letu, hláška nahoře, jedna naráz
+    await ev(() => { const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 0, n: 1000, d: 2, p: 990 }; M[2] = { k: 'near', s: 1, n: 50, d: 3, p: 0 }; });
+    const L0 = await ev(() => __t.lvl || __t.k7().lvl);
+    await fly(page, 3, '__t.k5set({ gifts: 12 });');
+    K = await ev(() => __t.k7());
+    ok('za letu se mise splní hned (příznak a hláška)', K.M.m[0].fd === 1 && K.M.m[1].fd === 1 && K.q.length === 2, [K.M.m, K.q]);
+    const q1 = await ev(() => { for (let i = 0; i < 60 * 2.5; i++) __t.step(1 / 60); return __t.k7().q.length; });
+    ok('hlášky se ukazují po jedné (první zmizí po 2,4 s)', q1 === 1, q1);
+    const ms0 = await ev(() => JSON.stringify(__t.k7().M.m[2]));
+    await crash(page);
+    K = await ev(() => __t.k7());
+    ok('po letu: hvězdy za splněné mise (1 + 2)', K.last && K.last.stars === 3 && K.L.tot === L0.tot + 3, K.last);
+    ok('splněné mise vyměněny za nové', K.M.m[0].k !== 'g' || K.M.m[0].n !== 5, K.M.m);
+    ok('nesplněná zůstala (jeden let: postup se nepřenáší)', JSON.stringify(Object.assign({}, K.M.m[2], { fd: undefined })) === JSON.stringify(Object.assign(JSON.parse(ms0), { fd: undefined })) && K.M.m[2].p === 0, [K.M.m[2], ms0]);
+    ok('nové mise mají správnou obtížnost', K.M.m.map((m) => m.d).join() === '1,2,3');
+    // souhrnná mise přenáší postup
+    await ev(() => { const M = __t.k7().M.m; M[1] = { k: 'g', s: 0, n: 500, d: 2, p: 0 }; });
+    await fly(page, 2, '__t.k5set({ gifts: 40 });'); await crash(page);
+    const p1 = await ev(() => __t.k7().M.m[1].p);
+    await fly(page, 2, '__t.k5set({ gifts: 30 });'); await crash(page);
+    const p2v = await ev(() => __t.k7().M.m[1].p);
+    ok('souhrnná mise sčítá postup přes lety', p1 >= 40 && p2v >= p1 + 30, [p1, p2v]);
+    // milníky skóre zrušeny: za letu nepřibývají dárky za body
+    const bk = await ev(() => { window.__god = true; __t.start(); const b = __t.econ().bank; for (let i = 0; i < 60 * 30; i++) __t.step(1 / 60); return [b, __t.econ().bank, __t.state().score]; });
+    ok('za skóre se už nic nepřipisuje (žádné milníky)', bk[0] === bk[1] && bk[2] > 0, bk);
+    ok('ve hře nezůstala hláška „bodů +“', await ev(() => !__t.k7().q.some((q) => /bodů/.test(q.txt))));
+    await crash(page);
+    // let do úseku X: mise „z“
+    const z = await ev(() => { __t.sec(1); __t.k7do.k7Fix(); const M = __t.k7().M.m; M[2] = { k: 'z', s: 1, n: 2, d: 3, p: 0 }; return __t.k7().txt[2]; });
+    ok('mise „Doleť do úseku“ jmenuje úsek', /Doleť do úseku \S/.test(z), z);
+    await page.screenshot({ path: OUT + '/k7-t-end.png' });
+    await browser.close();
+  }
+  // ---------------- 2) úroveň, 3) denní dárek a série, 6) rozhraní
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0 });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    const A = await ev(() => {
+      const D = __t.k7do, o = {};
+      o.lg = D.lvlGet();
+      o.need = [1, 2, 3, 5, 10, 30].map(D.lvlNeed);
+      o.gift = [2, 3, 5, 10, 30].map(D.lvlGift);
+      const b0 = __t.econ().bank;
+      o.ups = D.k7Stars(o.need[0] + 2);
+      o.lg2 = D.lvlGet();
+      o.bank = __t.econ().bank - b0;
+      return o;
+    });
+    ok('lvlGet() → {lvl, stars, need}', A.lg.lvl === 1 && A.lg.stars === 0 && A.lg.need === A.need[0], A.lg);
+    ok('potřeba hvězd roste pozvolna', A.need.every((n, i) => i === 0 || n >= A.need[i - 1]) && A.need[1] - A.need[0] <= 10, A.need);
+    ok('odměna za úroveň roste', A.gift.every((n, i) => i === 0 || n >= A.gift[i - 1]) && A.gift[0] > 0, A.gift);
+    ok('hvězdy přes hranici = nová úroveň a zbytek', A.ups.length === 1 && A.ups[0].lvl === 2 && A.lg2.lvl === 2 && A.lg2.stars === 2, A);
+    // denní dárek a série
+    const S = await ev(() => {
+      const D = __t.k7do, o = [], R = { L: o };
+      const play = () => { __t.set('norev', true); window.__god = false; __t.start(); for (let i = 0; i < 60 * 30 && __t.g().st === 'play'; i++) __t.step(1 / 60); };
+      __t.k7day('2027-01-04');
+      o.push(['den1 připraven', __t.k7().ready, __t.k7().gday]);
+      const b0 = __t.econ().bank, a1 = D.k7GiftTake(), a2 = D.k7GiftTake();
+      o.push(['take', a1, a2, __t.econ().bank - b0]);
+      play();
+      o.push(['série po letu', D.streakGet().n]);
+      play();
+      o.push(['druhý let týž den', D.streakGet().n]);
+      __t.k7day('2027-01-05');
+      o.push(['den2', __t.k7().ready, __t.k7().gday, D.streakGet().n]);
+      play();
+      o.push(['série den2', D.streakGet().n]);
+      __t.k7day('2027-01-07'); // 6. vynechán
+      o.push(['po 1 vynechaném dni', D.streakGet().n, __t.k7().gday]);
+      play();
+      o.push(['série den4', D.streakGet().n]);
+      __t.k7day('2027-01-10'); // 8. a 9. vynechány
+      o.push(['po 2 vynechaných', D.streakGet().n, __t.k7().gday]);
+      play();
+      o.push(['nová série', D.streakGet().n]);
+      // 7denní cyklus: odměny podle dne
+      const g = [];
+      for (let i = 0; i < 8; i++) { __t.k7day('2027-02-' + String(1 + i).padStart(2, '0')); g.push(D.k7GiftTake()); play(); }
+      o.push(['cyklus', g]);
+      // posun hodin zpět: nic znovu
+      __t.k7day('2027-02-03');
+      o.push(['zpět', __t.k7().today, __t.k7().ready, D.k7GiftTake(), D.streakGet().n]);
+      R.ach = [D.achHas('st7'), D.achHas('st3'), D.achHas('st14'), D.achHas('nic')];
+      R.sg = D.streakGet();
+      return R;
+    });
+    const g = (k) => S.L.find((x) => x[0] === k);
+    ok('denní dárek je připraven', g('den1 připraven')[1] === true && g('den1 připraven')[2] === 1, g('den1 připraven'));
+    ok('dárek jde vzít jen jednou za den', g('take')[1] > 0 && g('take')[2] === 0 && g('take')[3] === g('take')[1], g('take'));
+    ok('série začíná prvním letem dne', g('série po letu')[1] === 1 && g('druhý let týž den')[1] === 1, S);
+    ok('další den: dárek znovu, den 2 cyklu', g('den2')[1] === true && g('den2')[2] === 2 && g('den2')[3] === 1, g('den2'));
+    ok('série roste den po dni', g('série den2')[1] === 2, S);
+    ok('série přežije jeden vynechaný den', g('po 1 vynechaném dni')[1] === 2 && g('série den4')[1] === 3, S);
+    ok('po delší pauze série od 1', g('po 2 vynechaných')[1] === 0 && g('po 2 vynechaných')[2] === 1 && g('nová série')[1] === 1, S);
+    const cy = g('cyklus')[1];
+    ok('odměna roste se sérií, 7. den velká, pak znovu od 1. dne', cy.slice(0, 7).every((v, i) => i === 0 || v > cy[i - 1]) && cy[6] >= 2 * cy[5] && cy[7] === cy[0], cy);
+    ok('posun hodin zpět: dnešek necouvne, nic dvakrát', g('zpět')[1] === '2027-02-08' && g('zpět')[2] === false && g('zpět')[3] === 0, g('zpět'));
+    ok('výkony: série 3 a 7 získány, 14 ne', S.ach[0] && S.ach[1] && !S.ach[2] && !S.ach[3], S.ach);
+    ok('streakGet() → {n, today, alive, best}', ['n', 'today', 'alive', 'best'].every((k) => k in S.sg) && S.sg.best >= 8, S.sg);
+    const keys = await ev(() => { const s = localStorage; return Object.keys(s).filter((k) => /^xm:T-host:k7/.test(k)).sort(); });
+    ok('data v LS, jeden objekt na oblast', keys.join() === 'xm:T-host:k7ach,xm:T-host:k7day,xm:T-host:k7lv,xm:T-host:k7ms', keys);
+    await browser.close();
+  }
+  // ---------------- 7) postupné odemykání: před prvním letem nic
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { first: true, ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 } });
+    errsAll.push(errs);
+    const r = await page.evaluate(() => ({ u: __t.k7().unl.mise, ms: !!document.querySelector('.ak-ms') && getComputedStyle(document.querySelector('.ak-ms')).display, d: document.getElementById('pfDaily').hidden, l: document.getElementById('pfLvl').hidden, ready: __t.k7().ready }));
+    ok('před prvním letem mise, úroveň ani denní dárek nejsou vidět', !r.u && r.ms === 'none' && r.d && r.l && !r.ready, r);
+    await browser.close();
+  }
+  // ---------------- 4) obrazovka po letu: rozpis sedí, nová úroveň; 5) karta hráče; 8) rozložení ve 4 velikostech
+  for (const [n, vp, touch] of [['pc', { width: 1280, height: 720 }], ['tl', { width: 844, height: 390 }, 1], ['sm', { width: 667, height: 375 }, 1], ['tp', { width: 390, height: 844 }, 1]]) {
+    const { browser, page, errs } = await open(vp, { touch, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3 }) });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    const inside = (sel) => ev((sel) => { const r = document.querySelector('.ak-st').getBoundingClientRect(); const bad = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).filter((e) => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1; }); return bad.map((e) => e.className); }, sel);
+    await ev(() => { __t.k7day('2026-12-20'); __t.k7do.set({ L: { lvl: 2, st: 20 }, Y: { last: '2026-12-19', st: 4, best: 4 } }); __t.menu(); });
+    ok(n + ': menu – úroveň, ohýnek, pruh, denní dárek s tečkou', await ev(() => !document.getElementById('pfLvl').hidden && /2/.test(document.getElementById('pfLvl').textContent) && /4/.test(document.getElementById('pfStreak').textContent) && !!document.querySelector('.k7pb') && !!document.querySelector('#pfDaily .ak-dot')));
+    ok(n + ': menu se vejde', (await inside('.ak-st button, .ak-st .ak-m, .ak-st .k7dm, .ak-st .ak-chip, .k7pb')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .ak-st .k7dm, .ak-st .ak-chip, .k7pb'));
+    await page.screenshot({ path: OUT + `/k7-menu-${n}.png` });
+    // karta hráče klepnutím na profil
+    const pn = await (await page.$('.ak-pn')).boundingBox();
+    if (touch) await page.touchscreen.tap(pn.x + pn.width / 2, pn.y + pn.height / 2); else await page.mouse.click(pn.x + pn.width / 2, pn.y + pn.height / 2);
+    await page.waitForTimeout(250);
+    const card = await ev(() => { const c = document.querySelector('.k7card'); return c && { t: c.textContent, s: c.querySelectorAll('.k7s').length, sl: c.querySelectorAll('.k7slot').length, cv: !!c.querySelector('canvas') }; });
+    ok(n + ': klepnutí na profil otevře kartu hráče', card && card.s === 5 && card.sl === 2 && /Host/.test(card.t) && /Úroveň 2/i.test(card.t) && /Rekord/i.test(card.t) && /Letů/i.test(card.t) && /Santa/.test(card.t), card);
+    ok(n + ': karta se vejde', (await inside('.k7p, .k7s, .k7slot, .k7p .svx')).length === 0, await inside('.k7p, .k7s, .k7slot'));
+    await page.screenshot({ path: OUT + `/k7-card-${n}.png` });
+    await ev(() => document.querySelector('.k7w .svx').click());
+    ok(n + ': křížek kartu zavře', await ev(() => !document.querySelector('.k7w')));
+    // denní dárek
+    await ev(() => document.getElementById('pfDaily').click());
+    await page.waitForTimeout(200);
+    ok(n + ': okno denního dárku se 7 dny', await ev(() => document.querySelectorAll('.k7day').length === 7 && !!document.querySelector('.k7day.now') && !!document.querySelector('.k7day.big')));
+    ok(n + ': okno dárku se vejde', (await inside('.k7p, .k7day, .k7take')).length === 0, await inside('.k7p, .k7day, .k7take'));
+    await page.screenshot({ path: OUT + `/k7-daily-${n}.png` });
+    const b0 = await ev(() => __t.econ().bank);
+    await ev(() => document.querySelector('.k7take').click());
+    await page.waitForTimeout(2600);
+    const b1 = await ev(() => [__t.econ().bank, document.getElementById('sackN').textContent.replace(/\D/g, ''), !!document.querySelector('#pfDaily .ak-dot'), __t.k7().ready]);
+    ok(n + ': vyzvednutí připíše dárky (den 5 cyklu), tečka zmizí', b1[0] - b0 === 150 && +b1[1] === b1[0] && !b1[2] && !b1[3], [b0, b1]);
+    // let s novou úrovní
+    await ev(() => { __t.k7do.set({ L: { lvl: 2, st: 24 } }); __t.set('norev', true); window.__god = true; __t.start(); });
+    await ev(() => { const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; for (let i = 0; i < 60 * 10; i++) __t.step(1 / 60); __t.k5set({ gifts: 40 }); window.__god = false; });
+    const bank0 = await ev(() => __t.econ().bank);
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
+    const E0 = await ev(() => ({ k: __t.k7().last, bank: __t.econ().bank }));
+    ok(n + ': nová úroveň po letu (3 hvězdy přes hranici)', E0.k && E0.k.ups.length === 1 && E0.k.lv1.lvl === 3, E0.k);
+    await page.waitForTimeout(touch ? 3600 : 3600);
+    ok(n + ': oslava nové úrovně na obrazovce', await ev(() => !!document.querySelector('.k7up') && /3/.test(document.querySelector('.k7up .k7ub').textContent)));
+    await page.screenshot({ path: OUT + `/k7-endup-${n}.png` });
+    await page.waitForTimeout(6000);
+    const R = await ev(() => {
+      const num = (s) => +String(s).replace(/\D/g, '');
+      const plus = num(document.querySelector('.ak-plus') ? document.querySelector('.ak-plus').textContent : 0);
+      const pills = [...document.querySelectorAll('.ak-rows .ak-rb')].reduce((a, e) => a + num(e.textContent), 0);
+      const gr = document.querySelector('.ak-rows .ak-r .ak-rv');
+      const gifts = num(gr.lastChild.textContent);
+      return { plus, pills, gifts, lvRow: !!document.querySelector('.k7ru'), msRow: document.querySelector('.k7rs') && document.querySelector('.k7rs').textContent, eb: document.querySelector('#k7eb .k7lb').textContent, sack: num(document.getElementById('sackN').textContent), bank: __t.econ().bank };
+    });
+    ok(n + ': rozpis sedí: dárky + řádky = celkem', R.plus === R.gifts + R.pills && R.plus === R.bank - bank0, R);
+    ok(n + ': řádek Mise s hvězdami a řádek Nová úroveň', /\+3/.test(R.msRow) && R.lvRow, R);
+    ok(n + ': pruh úrovně ukazuje novou úroveň, pytel = konto', R.eb === '3' && R.sack === R.bank, R);
+    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .ak-st .ak-m, .ak-st .ak-r, .k7eb, .k7dm')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .ak-st .ak-r, .k7eb, .k7dm'));
+    await page.screenshot({ path: OUT + `/k7-end-${n}.png` });
+    // let bez nové úrovně
+    await ev(() => { window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; for (let i = 0; i < 60 * 5; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; });
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
+    await page.waitForTimeout(5000);
+    const R2 = await ev(() => ({ up: !!document.querySelector('.k7up'), ru: !!document.querySelector('.k7ru'), w: document.querySelector('#k7eb .ak-bar i').style.width, k: __t.k7().last }));
+    ok(n + ': bez nové úrovně jen doplněný pruh', !R2.up && !R2.ru && R2.k.ups.length === 0 && parseFloat(R2.w) > 0, R2);
+    await page.screenshot({ path: OUT + `/k7-end0-${n}.png` });
+    await browser.close();
+  }
+  const pe = errsAll.flat();
+  console.log(nOk + ' OK, ' + nBad + ' FAIL; chyby na stránce: ' + JSON.stringify(pe));
+  process.exit(nBad || pe.length ? 1 : 0);
+})();

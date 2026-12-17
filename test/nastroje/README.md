@@ -79,3 +79,16 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   dárků (nejvýš 28), pytel po animaci = konto, výběr záchytného bodu roku. Obrázky pauzy a konce letu uloží do `$OUT`.
 - Háčky navíc: `__t.end(true)` znovu ukáže obrazovku po letu, `__t.lb({...})` podstrčí odpověď žebříčku (vzhled posunu
   v žebříčku), `__t.TXTU` je tabulka textů obrazovek.
+
+## Krok 7: mise za hvězdy, úroveň hráče, denní dárek, série dní
+
+- `node test7.js` – 95 kontrol: 3 mise (obtížnost 1–3, různé druhy, text „v jednom letu“ / „celkem“), mise dne podle data
+  (stejná pro všechny, jiná další den), splnění za letu a hlášky po jedné, výměna splněných, souhrnný postup, zrušené milníky
+  skóre, úrovně (potřeba a odměna rostou), denní dárek jednou za den, 7denní cyklus, série dní (přežije jeden vynechaný den),
+  posun hodin zpět, výkony, uložení v LS, postupné odemykání, karta hráče, okno denního dárku, rozpis po letu (součet řádků
+  = +dárky = přírůstek konta), nová úroveň a let bez ní, rozložení v 1280×720, 844×390, 667×375 a 390×844. Obrázky do `$OUT`.
+- Háčky: `__t.k7()` stav (mise `M`, úroveň `L`, dny `Y`, výkony `A`, poslední let `last`), `__t.k7day("YYYY-MM-DD")`
+  podstrčí dnešek (null = skutečný), `__t.k7do` přímá volání (k7Gen, k7Stars, k7GiftTake, card, daily, set…).
+- Vyvážení: `node bot.js '{"n":70,"lvl":"good","sec":3,"k7":1}'` vypíše podíl letů se splněnou lehkou/střední/těžkou misí
+  (d1/d2/d3), hvězdy za let a minuty do každé další úrovně (let + 10 s mezi lety). Ladí se v `K7D` (násobky průměru hráče),
+  `lvlNeed`, `lvlGift` v bloku „KROK 7“ ve hře.
