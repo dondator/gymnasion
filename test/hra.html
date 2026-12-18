@@ -5589,13 +5589,13 @@ body.tight #wrap {
 #akPb svg{display:block;width:56%;height:56%;margin:22%}
 #nvSk{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1) + clamp(40px,calc(44px*var(--z,1)),58px) + 10px);z-index:7;display:none;border:0;border-radius:999px;background:#12276A;color:#A9BEF0;box-shadow:0 2px 0 #050D2E;font:800 clamp(12.5px,calc(13px*var(--z,1)),16px)/1 var(--ak-font,Arial);padding:.45em .9em;cursor:pointer;touch-action:none}
 #nvSk.on{display:block}
-.ak-st .k19rc{position:absolute;left:28px;top:300px;width:396px;box-sizing:border-box;padding:14px 16px 16px;background:#fff;border-radius:28px;box-shadow:0 7px 0 #A9BEF0;z-index:20;color:#050D2E}
+.ak-st .k19rc{position:absolute;left:28px;top:298px;width:404px;box-sizing:border-box;padding:12px 16px 14px;background:#fff;border-radius:28px;box-shadow:0 7px 0 #A9BEF0;z-index:20;color:#050D2E}
 .ak-st .k19rh{display:flex;gap:16px;align-items:center}
-.ak-st .k19rh i{flex:none;width:78px;height:78px;border-radius:24px;background:#FFD21F;box-shadow:0 5px 0 #C28400;color:#050D2E;padding:12px;box-sizing:border-box;display:block}
-.ak-st .k19rh .k19rt{font-size:30px;line-height:1.05;color:#050D2E}
+.ak-st .k19rh i{flex:none;width:72px;height:72px;border-radius:24px;background:#FFD21F;box-shadow:0 5px 0 #C28400;color:#050D2E;padding:12px;box-sizing:border-box;display:block}
+.ak-st .k19rh .k19rt{font-size:27px;line-height:1.05;color:#050D2E;white-space:nowrap}
 .ak-st .k19rh span{display:block;font-size:24px;line-height:1.15;color:#27439A;margin-top:6px;font-weight:700}
-.ak-st .k19rb{display:flex;gap:14px;align-items:center;margin-top:14px;white-space:nowrap}
-.ak-st .k19ro{height:56px;padding:4px 28px 0;font:800 26px var(--ak-font);border:0;border-radius:18px;background:#2B5BE0;color:#fff;box-shadow:0 5px 0 #27439A;cursor:pointer;position:relative}
+.ak-st .k19rb{display:flex;gap:14px;align-items:center;margin-top:10px;white-space:nowrap}
+.ak-st .k19ro{height:50px;padding:4px 28px 0;font:800 26px var(--ak-font);border:0;border-radius:18px;background:#2B5BE0;color:#fff;box-shadow:0 5px 0 #27439A;cursor:pointer;position:relative}
 .ak-st .k19ro:active{transform:translateY(3px);box-shadow:0 2px 0 #27439A}
 .ak-st .k19rn{font:700 24px var(--ak-font);color:#27439A;background:none;border:0;padding:12px 6px;cursor:pointer}
 .ak-st .k19ri{color:#6E8CDB;width:44px;padding:8px;box-sizing:border-box}
@@ -6996,6 +6996,7 @@ body.tight #wrap {
       NV.ck = 2;
       NV.ct = NV.ft;
     }
+    if (NV.ck === 2 && toasts.length) NV.ct += dt; // hláška pod pruhem: štítek počká
     if (NV.ck === 2 && NV.ft - NV.ct > 4) {
       NV.ck = 0;
       nvDone("ck");
@@ -7182,7 +7183,7 @@ body.tight #wrap {
       if (dir === "r" || dir === "l") yy = Math.max(6, Math.min(530 - L.h, yy));
       const r = [x, yy - 2, L.w, L.h + 7];
       if (x < 4 || x + L.w > 956 || yy < 4 || yy + L.h > 536) continue;
-      if (nvHit(r, S) || (P && nvHit(r, P))) continue;
+      if (nvHit(r, S) || (P && P.some((q2) => nvHit(r, q2)))) continue;
       return { x, y: yy, ax, ay: dir === "r" || dir === "l" ? Math.max(yy + 10 * s, Math.min(yy + L.h - 10 * s, ay)) : ay, dir, r };
     }
     return null;
@@ -7208,7 +7209,7 @@ body.tight #wrap {
         mid = (x0 + Math.min(x1, x0 + 4 * 38)) / 2,
         up = { ax: mid, ay: by - 22, dir: "d" },
         dn = { ax: mid, ay: by + 22, dir: "u" },
-        P = [PX + 40, Math.min(y, by) - 26, Math.max(0, x1 + 20 - PX - 40), Math.abs(y - by) + 52];
+        P = [[PX + 40, Math.min(y, by) - 26, Math.max(0, x1 + 20 - PX - 40), Math.abs(y - by) + 52]];
       return { k, c: y < by - 10 ? [dn, up] : [up, dn], P };
     }
     if (!D.obs) {
@@ -7216,18 +7217,22 @@ body.tight #wrap {
       if (o) {
         const B = o.y + o.len / 2,
           my = Math.max(CEIL + 24, Math.min(B - 24, (CEIL + B) / 2));
-        return { k: "obs", c: [{ ax: o.x + 18, ay: my, dir: "l" }, { ax: o.x - 18, ay: my, dir: "r" }], P: [o.x - 40, B, 80, GROUND - B] };
+        // dráha: mezera pod rampouchem a cesta od Santy k ní
+        const gy = Math.max(y, B + 40);
+        return { k: "obs", c: [{ ax: o.x + 18, ay: my, dir: "l" }, { ax: o.x - 18, ay: my, dir: "r" }], P: [[o.x - 40, B, 80, GROUND - B], [PX + 40, Math.min(y, gy) - 30, Math.max(0, o.x - PX - 40), Math.abs(gy - y) + 60]] };
       }
     }
     if (!D.chim) {
       const o = obs.find((q) => q.nv === "c" && !q.nvp && q.x > PX + 20 && q.x < 930);
       if (o) {
         const T = o.y - o.len / 2;
-        return { k: "chim", c: [{ ax: o.x + 33, ay: T + 30, dir: "l" }, { ax: o.x - 33, ay: T + 30, dir: "r" }, { ax: o.x + 33, ay: T + 30, dir: "l", two: 1 }], P: [o.x - 40, T - 80, 80, 80], two: true, chev: [o.x, T - 12] };
+        // dráha: nad vrškem komínu a cesta od Santy k němu
+        const gy = T - 36;
+        return { k: "chim", c: [{ ax: o.x + 33, ay: T + 30, dir: "l" }, { ax: o.x + 33, ay: T + 30, dir: "l", two: 1 }, { ax: o.x - 33, ay: T + 30, dir: "r" }], P: [[o.x - 40, T - 80, 80, 80], [PX + 40, Math.min(y, gy) - 34, Math.max(0, o.x - 40 - PX - 40), Math.abs(gy - y) + 68]], two: true, chev: [o.x, T - 12] };
       }
     }
-    if (!D.met && NV.mt >= 0) return { k: "met", c: [{ ax: 58, ay: 106, dir: "u", fx: 8 }, { ax: 58, ay: 106, dir: "u", fx: 8, two: 1 }, { ax: 104, ay: 99, dir: "l" }], P: null, two: true };
-    if (NV.ck === 2) {
+    if (!D.met && NV.mt >= 0) return { k: "met", c: [{ ax: 58, ay: 106, dir: "u", fx: 8, two: 1 }, { ax: 104, ay: 99, dir: "l" }], P: null, two: true };
+    if (NV.ck === 2 && !toasts.length) {
       const kk = Math.max(1, zi % 3);
       return { k: "ck", c: [{ ax: W / 2 - 132 + kk * 90 - 3, ay: 36, dir: "u" }], P: null };
     }
@@ -7245,10 +7250,11 @@ body.tight #wrap {
   function nvDraw() {
     NV.lr = NV.sr = NV.pr = null;
     if (!nvAct() || paused || csOn()) return;
-    const D = NV.d,
+    let D = NV.d,
       sc = (cv.clientWidth || 960) / 960,
       s = Math.max(1, Math.min(1.4, 14.5 / sc / 17)),
-      S = [PX - 52, y - 50, 100, 100];
+      sMin = Math.max(0.75, 12.5 / sc / 17),
+      S = [PX - 48, y - 54, 86, 94]; // obrys Santy s pohonem a okrajem
     // trajektorie u kroku 1: tenká čárkovaná čára, kam Santa poletí (drž = nahoru, pusť = dolů)
     if (!D.hold || !D.rel) {
       const dr = D.hold ? 1 : -1,
@@ -7284,14 +7290,19 @@ body.tight #wrap {
       L2 = q.two ? nvLab(q.k, nvSplit(NVT[q.k]), s) : null;
     let pl = null,
       L = L1;
-    for (const c of q.c) {
-      L = c.two ? L2 : L1;
-      pl = nvPlace(L, [c], S, q.P, s);
-      if (!pl && q.two && !c.two && q.k !== "chim" && q.k !== "met") {
-        L = L2;
-        pl = nvPlace(L, [c], S, q.P, s);
+    const sm = s > sMin + 0.01 ? [nvLab(q.k, NVT[q.k], sMin), q.two ? nvLab(q.k, nvSplit(NVT[q.k]), sMin) : null] : null;
+    // nejdřív všechna místa v běžné velikosti, teprve pak nejmenší čitelné písmo
+    for (const [A, B, ss] of sm ? [[L1, L2, s], [sm[0], sm[1], sMin]] : [[L1, L2, s]]) {
+      for (const c of q.c) {
+        L = c.two ? B : A;
+        pl = nvPlace(L, [c], S, q.P, ss);
+        if (!pl && q.two && !c.two && q.k !== "chim" && q.k !== "met") pl = nvPlace((L = B), [c], S, q.P, ss);
+        if (pl) break;
       }
-      if (pl) break;
+      if (pl) {
+        s = ss;
+        break;
+      }
     }
     if (!pl) return;
     NV.lr = pl.r;

@@ -321,3 +321,22 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   sloty a texty jsou na jeden řádek; žebříček vlevo na středu; číslo úrovně bílé s obrysem; kontrola spodní řady počítá s posunem
   žebříčku `translateY`). `test16.js` 67 kontrol (8o–8o4 rok 5: jedna dlaždice, výplň = nejdál a končí u stožáru, menší vlaječka,
   ztlumené kapitoly; 8p záložky jen čísla vystředěná; 8q–8r rok 2 dlaždice bez vysvětlení, název nezasahuje do stavu; 8s rok 3).
+## K19: návod v prvním letu, zámek otáčení
+
+- Návod (blok „K19“ ve hře, `NV`, `nvStep`, `nvSpawn`, `nvDraw`): jednou za hru, jen v 1. kapitole roku 1. Kroky `hold` (Drž = nahoru),
+  `rel` (Pusť = dolů), `gift` (Sbírej dárky), `row` (Celá řada = bonus, u 2. připravené řady), `obs` (Vyhni se, první rampouch sám),
+  `chim` (Leť nízko nad komínem, nízký komín; nedoručí-li, štítek dostanou ještě další komíny, nejvýš 3), `met` (Plný pruh = bonus,
+  od 75 % měřiče do sebraného bonusu, nejvýš 10 s), `ck` (Příště začneš tady, po 1. úseku, až zmizí hlášky). Hotové kroky jsou
+  v `xm-santa-nav`, celý hotový / přeskočený návod = `xm-santa-tut` (staří hráči ho neuvidí). Před prvním stiskem Santa visí
+  a svět jede 0,35× (jediné zpomalení); u Drž/Pusť tenká čárkovaná trajektorie. Štítek se umisťuje tak, aby nezakryl Santu ani
+  dráhu (`nvPlace`, kandidáti v `nvWhat`, jinak menší písmo, jinak se nekreslí). „Přeskočit návod“ = `#nvSk` pod pauzou.
+- Starý návod (velké Drž/Pusť, tři karty, `tut` 0→3) je pryč; `tut` je vždy 3. `T.set('tut', 3)` vypne nový návod pro tento běh,
+  `T.set('tut', 0)` ho pustí od začátku. Háčky `__t.nv()` (d, lk, lr/sr/pr = obdélník štítku / Santy / dráhy, sp, act, skip),
+  `__t.nvdo` (done, off, fresh).
+- Zámek otáčení (`rotMenu`, `rotCard`): když je hra otočená přes CSS (`wrap.rot`), karta „Vypni zámek otáčení“ při každém otevření
+  hry, dokud hráč nedá „Už neukazovat“ (`xm-santa-rotno`); „Rozumím“ zavře jen pro toto otevření. Ikona zámku u ozubeného kola
+  (`#rotB`) zůstává, dokud je hra otočená, a kartu znovu otevře.
+- `node test19.js` – 58 kontrol: 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
+  v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
+  otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
+- `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
