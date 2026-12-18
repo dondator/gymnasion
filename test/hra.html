@@ -13167,7 +13167,7 @@ body.tight #wrap {
         '<div class="n8ov"><div class="n8pn n8rp"><button class="n8x">' + ai("x") + '</button><div class="n8hh">' + ai("trophy") + "<span>" + (o.druh === "w" ? T.res : TXT8.day) + '</span><em class="n8dt">' + fmtD(o.obdobi) + (o.druh === "w" ? "–" + fmtD(addD(o.obdobi, 6)) : "") + "</em></div>" +
           '<div class="n8pod">' + pc(byM(2), 2) + pc(byM(1), 1) + pc(byM(3), 3) + "</div>" +
           '<div class="n8me"><div class="n8pl' + (top ? " n8m" + m : "") + '">' + (m ? m + "." : "–") + '</div><div class="n8tx"><span class="n8lbl">' + T.place + '</span><span class="n8v2">' + tt(T.of, { n: o.hracu || "–" }) + "</span>" +
-          (o.posun ? '<span class="n8s">' + mer()[0] + " <b>+" + akN(o.posun) + "</b></span>" : "") + (o.chybi ? '<span class="n8s">' + tt(T.miss, { n: "<b>" + akN(o.chybi) + "</b>" }) + "</span>" : "") + '</div><div class="n8its">' + its + "</div></div>" +
+          (o.posun ? '<span class="n8s">' + mer()[0] + " <b>" + (isForma() ? akN(o.posun) + " %" : "+" + akN(o.posun)) + "</b></span>" : "") + (o.chybi ? '<span class="n8s">' + tt(T.miss, { n: "<b>" + akN(o.chybi) + "</b>" }) + "</span>" : "") + '</div><div class="n8its">' + its + "</div></div>" +
           '<button class="n8btn n8take">' + ai("gift") + T.take + "</button></div></div>",
       );
       const w = host.lastElementChild;
