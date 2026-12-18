@@ -5031,7 +5031,7 @@ body.tight .sh-root .sh-grid.k17g {
 /* horní řada: zpět, profil, žebříček */
 .ak-top{position:absolute;left:40px;top:32px;height:76px;display:flex;align-items:center;gap:18px}
 .ak-ava{position:relative;width:76px;height:76px;border-radius:20px;background:var(--ak-red);border:6px solid #fff;box-shadow:0 6px 0 var(--ak-ice);flex:none;box-sizing:border-box}
-.ak-ava canvas{display:block;width:64px;height:64px;border-radius:14px}
+.ak-ava canvas,.ak-ava img{display:block;width:64px;height:64px;border-radius:14px}
 .ak-pn{display:flex;flex-direction:column;gap:9px;margin-left:2px}
 .ak-name{font-size:34px;display:flex;align-items:center;gap:16px}
 .ak-name>span:first-child{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:5px;margin-bottom:-3px}
@@ -5139,7 +5139,7 @@ body.tight .sh-root .sh-grid.k17g {
 .k7p{min-width:0;width:760px;box-sizing:border-box;gap:24px;padding:36px 44px 40px}
 .k7c{display:flex;align-items:center;gap:26px;width:100%}
 .k7ca{width:132px;height:132px;border-radius:28px;background:var(--ak-red);border:8px solid #fff;box-shadow:0 8px 0 var(--ak-ice);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.k7ca canvas{width:116px;height:116px;display:block}
+.k7ca canvas,.k7ca img{width:116px;height:116px;display:block}
 .k7ci{display:flex;flex-direction:column;gap:14px;min-width:0;flex:1}
 .k7cn{font-size:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:6px}
 .k7cl{display:flex;align-items:center;gap:14px}
@@ -6793,7 +6793,7 @@ body.tight .sh-root .sh-grid.k17g {
         ["snow", "Sněhulák", 1, 8000, null, { lim: 1, tone: "ice", pal: ["#3D8BFF", "#F0303A"] }],
         ["mumie", "Mumie", 1, 10000, null, { tone: "gold", pal: ["#E8DFC4", "#9CC08A"] }],
         ["ghost", "Přízrak", 2, 15000, null, { tone: "ice", pal: ["#B4A8E6", "#D4FF5A"] }],
-        ["zomb", "Zombík", 3, 0, null, { ach: "zombie", tone: "gold", pal: ["#8BD13B", "#B05CFF"] }],
+        ["zomb", "Zombík", 3, 0, null, { ach: "zombie", tone: "gold", pal: ["#7FA262", "#C9B98A"] }],
         ["santaZ", "Santa zlatý", 3, 0, null, { f: "santa", cv: "gold", ach: "goldSanta", tone: "gold", pal: ["#FFD21F", "#F0303A"] }],
         ["skel", "Kostlivec", 3, 4500, null, { old: 1, tone: "ice", pal: ["#FFFFFF", "#6FCBF5"] }],
         ["alien", "Mimozemšťan", 3, 5250, null, { old: 1, tone: "gold", pal: ["#8BD13B", "#6FCBF5"] }],
@@ -10434,11 +10434,13 @@ body.tight .sh-root .sh-grid.k17g {
   // ---------- obrázek postavy do profilu: celá postava vměstnaná do čtverečku
   // K17: obrázek hráče do profilu a karty = hlava postavy zepředu (k17Ava)
   function akAvatar(sz) {
-    try {
-      return k17Ava(sel.char, curV("char", sel.char), sz);
-    } catch (e) {
-      return null;
-    }
+    const u = avaH(null, sz);
+    if (!u) return null;
+    const im = new Image();
+    im.src = u;
+    im.alt = "";
+    im.style.width = im.style.height = sz + "px";
+    return im;
   }
   // postup úkolů z posledního letu (jen těch, které během něj byly aktivní)
   let akMsSnap = null,
@@ -12662,9 +12664,13 @@ body.tight .sh-root .sh-grid.k17g {
       try {
         const o = typeof look === "string" ? JSON.parse(look) : look;
         if (!o || item("char", o.c)[0] !== o.c) return null;
-        const c = k17Ava(o.c, okV("char", o.c, o.cv), sz);
-        c.classList.add("gyav");
-        return c;
+        const u = avaH(typeof look === "string" ? look : JSON.stringify(look), sz);
+        if (!u) return null;
+        const im = new Image();
+        im.src = u;
+        im.className = "gyav";
+        im.style.width = im.style.height = sz + "px";
+        return im;
       } catch (e) {
         return null;
       }
@@ -13201,40 +13207,19 @@ body.tight .sh-root .sh-grid.k17g {
   if (!AKP.crown)
     AKP.crown = '<path d="M2.5 7.5 7.5 12 12 4l4.5 8 5-4.5-2 12h-15Z" fill="#FFD21F"/><path d="M12 4l4.5 8 5-4.5-2 12H12Z" fill="#F2B400"/><rect x="4.5" y="17.5" width="15" height="3" rx="1" fill="#C28400"/>';
   const avaHC = new Map();
-  // hlava postavy z uloženého vzhledu (JSON {c, cv, p, pv}; null = vlastní) jako dataURL; výřez kolem hlavy figure()
+  // hlava postavy z uloženého vzhledu (JSON {c, cv, p, pv}; null = vlastní) jako dataURL ve 2×.
+  // K17: hlava zepředu ve stylu S1 (k17Ava – dlaždice v barvě postavy s tmavším spodním pruhem)
   function avaH(look, sz) {
     const key = (look || "me") + "|" + sz;
     if (avaHC.has(key)) return avaHC.get(key);
-    let L = null;
-    try {
-      const o = look ? JSON.parse(look) : null;
-      L = o && o.c ? { char: o.c, cv: o.cv, pack: o.p || "rk", pv: o.pv } : loadout();
-    } catch (e) {
-      L = loadout();
-    }
     let url = "";
     try {
-      // postava bez pohonu, najít hlavu: horní část postavy, vodorovně podle těžiště horních řádků
-      const k = 4, W = 90 * k, c = document.createElement("canvas");
-      c.width = c.height = W;
-      const x = c.getContext("2d", { willReadFrequently: true });
-      x.translate(W / 2, W / 2);
-      x.scale(k, k);
-      figure(x, L, { sw: 0, flame: false, pv: 1, noRocket: true });
-      const px = x.getImageData(0, 0, W, W).data;
-      let y0 = W, y1 = -1;
-      for (let yy = 0; yy < W; yy += 2) for (let xx = 0; xx < W; xx += 2) if (px[(yy * W + xx) * 4 + 3] > 20) { if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-      if (y1 < 0) throw 0;
-      const side = Math.round((y1 - y0) * 0.54), band = y0 + side * 0.7;
-      let sx = 0, n = 0;
-      for (let yy = y0; yy < band; yy += 2) for (let xx = 0; xx < W; xx += 2) if (px[(yy * W + xx) * 4 + 3] > 20) { sx += xx; n++; }
-      const cx = n ? sx / n : W / 2, pad = side * 0.08;
-      const o = document.createElement("canvas");
-      o.width = o.height = sz * 2;
-      o.getContext("2d").drawImage(c, cx - side / 2 - pad, y0 - pad, side + 2 * pad, side + 2 * pad, 0, 0, sz * 2, sz * 2);
-      url = o.toDataURL();
+      const o = look ? JSON.parse(look) : null,
+        id = o && o.c && item("char", o.c)[0] === o.c ? o.c : sel.char,
+        v = o && o.c ? o.cv : curV("char", sel.char);
+      url = k17Ava(id, v, sz, { px: 2 }).toDataURL();
     } catch (e) {}
-    avaHC.set(key, url);
+    if (look) avaHC.set(key, url);
     return url;
   }
   const avaImg = (look, sz) => {
@@ -16793,13 +16778,14 @@ body.tight .sh-root .sh-grid.k17g {
       c.fill(ART.rk.nose2);
       c.fillStyle = str;
       c.fillRect(30, 108, 54, 7);
-      c.fillStyle = "#2B5BE0";
+      // K17: spodní pruh a rámeček okýnka v paletě postavy (sklo zůstává světlé)
+      c.fillStyle = def ? shd(kp[0], 0.66) : "#2B5BE0";
       c.fillRect(30, 172, 54, 7);
-      c.fillStyle = "#050D2E";
+      c.fillStyle = def ? shd(kp[0], 0.45) : "#050D2E";
       c.beginPath();
       c.arc(55, 140, 14, 0, 7);
       c.fill();
-      c.fillStyle = "#39B8F2";
+      c.fillStyle = def ? k17Tint(kp[1] === "#FFFFFF" ? kp[0] : kp[1], 0.55) : "#39B8F2";
       c.beginPath();
       c.arc(55, 140, 9, 0, 7);
       c.fill();
@@ -17035,7 +17021,7 @@ body.tight .sh-root .sh-grid.k17g {
         Lb(sc, 6.2, S0, E0);
         if (zv === "Z3") {
           Lb(hc, 5, E0, H0);
-          for (let i = 0; i < 2; i++) Lb(shd(hc, 0.85), 0.8, [E0[0] + (H0[0] - E0[0]) * (0.3 + i * 0.35), E0[1] + (H0[1] - E0[1]) * (0.3 + i * 0.35) - 2.5], [E0[0] + (H0[0] - E0[0]) * (0.3 + i * 0.35) + 1, E0[1] + (H0[1] - E0[1]) * (0.3 + i * 0.35) + 2.5]);
+          for (let i = 0; i < 2; i++) Lb(shd(hc, 0.85), 0.8, [E0[0] + (H0[0] - E0[0]) * (0.3 + i * 0.35), E0[1] + (H0[1] - E0[1]) * (0.3 + i * 0.35) - 1.8], [E0[0] + (H0[0] - E0[0]) * (0.3 + i * 0.35) + 0.8, E0[1] + (H0[1] - E0[1]) * (0.3 + i * 0.35) + 1.8]);
         } else {
           // potrhaný rukáv končí u lokte, dál holá šedozelená paže
           P(sc, [E0[0] - 3, E0[1] - 3.5, E0[0] + 3, E0[1] - 3.5, E0[0] + 2, E0[1] + 3, E0[0], E0[1] + 1.4, E0[0] - 2.5, E0[1] + 3]);
@@ -17080,7 +17066,13 @@ body.tight .sh-root .sh-grid.k17g {
         Lb("#6E64A8", 1.6, [-14, 5], [14, 3]);
       } else if (zv === "Z3") {
         body(CL, -14, -8, 28, 22, 8);
+        // obvazy jen uvnitř obrysu těla
+        c.save();
+        c.beginPath();
+        c.roundRect(-14, -8, 28, 22, 8);
+        c.clip();
         for (let i = 0; i < 6; i++) Lb(shd(CL, 0.84), 1, [-14, -6 + i * 3.6], [14, -4.2 + i * 3.6 - (i % 2) * 1.6]);
+        c.restore();
         P(SK2, [-6, 2, 1, 1, 0, 5, -5, 6]);
         C(SK3, -3, 3.6, 0.9);
       } else if (zv === "Z4") {
@@ -17373,12 +17365,6 @@ body.tight .sh-root .sh-grid.k17g {
         c.moveTo(12.8, -23);
         c.arc(10.5, -23, 2.3, 0, 7);
         c.stroke();
-        c.beginPath();
-        c.moveTo(4, -19);
-        c.lineTo(6, -20.2);
-        c.lineTo(8, -19);
-        c.lineTo(10, -20.2);
-        c.stroke();
       }
       R(DK, 3, -14, 9, 2, 1);
       C(DK, -11, -21, 3);
@@ -17557,16 +17543,35 @@ body.tight .sh-root .sh-grid.k17g {
         c.fillRect(x + r * 0.35, y - r, r, r * 2);
         c.restore();
       };
+    // čepice jako jeden souvislý tvar: lem (x0..x1, y), kopule do výšky top, cíp se ohne doprava dolů ke špičce tip
+    const hat = (col, x0, x1, y, top, tip, ball, bcol) => {
+      const pth = () => {
+        c.beginPath();
+        c.moveTo(x0, y);
+        c.bezierCurveTo(x0, top, (x0 + x1) / 2 + 2, top - 2, tip[0] - 4, tip[1] - 8);
+        c.quadraticCurveTo(tip[0] + 1, tip[1] - 4, tip[0], tip[1]);
+        c.quadraticCurveTo(tip[0] - 4, tip[1] - 4, x1 - 2, y - (y - top) * 0.45);
+        c.lineTo(x1, y);
+        c.closePath();
+      };
+      pth();
+      c.fillStyle = col;
+      c.fill();
+      c.save();
+      pth();
+      c.clip();
+      c.fillStyle = shd(col, 0.82);
+      c.fillRect((x0 + x1) / 2 + (x1 - x0) * 0.18, top - 10, 40, 60);
+      c.restore();
+      if (ball) k17C(c, bcol || "#FFFFFF", tip[0], tip[1], ball);
+    };
     const f = k17Fig(id, null);
     if (f.char === "santa") {
       const M = vCol("char", "santa", cv || f.cv || "red")[0] || "#F0303A",
         M2 = shd(M, 0.82);
-      // čepice: kopule, cíp přes pravou stranu s bambulí, bílý lem
-      P(M2, [6, -17, 19, -12, 21, -1, 14, -9]);
-      E(M, 0, -13, 14, 10);
-      half(0, -13, 14, M2);
-      C("#FFFFFF", 20, 0, 4);
-      C("#D5E2FF", 21, 1, 2.3);
+      // čepice: jeden tvar (kopule plynule do cípu s bambulí), bílý lem
+      hat(M, -14, 14, -7, -25, [20, -1], 4.2);
+      C("#D5E2FF", 21, 0, 2.2);
       // obličej
       C("#FFCDA6", 0, 2, 12.5);
       C("#FF9F8E", -8, 5, 2.6);
@@ -17619,9 +17624,8 @@ body.tight .sh-root .sh-grid.k17g {
       eyes(3, 2.2, 4.8);
       P("#FF8A1F", [-3.5, 8, 3.5, 8, 0, 13]);
       P("#E07015", [0, 8, 3.5, 8, 0, 13]);
-      // čepice
-      P("#F0303A", [-12, -9, 12, -9, 4, -19, 17, -20, 14, -15]);
-      C("#FFFFFF", 18, -20, 3.2);
+      // čepice: jeden tvar s bambulí
+      hat("#F0303A", -12, 12, -9, -25, [18, -8], 3.4);
       R("#FFFFFF", -14, -11, 28, 5, 2.5);
       return;
     }
@@ -17663,10 +17667,8 @@ body.tight .sh-root .sh-grid.k17g {
       C("#F9A8B4", -7, 9, 1.8);
       C("#F9A8B4", 7, 9, 1.8);
       k17Limb(c, "#7C2D12", 1.3, -3, 10.5, 3, 10.5);
-      // čepice s rolničkou, cíp přes pravou stranu
-      P("#16A34A", [-12, -4, 12, -4, 6, -15, 0, -22, 14, -26, 18, -22]);
-      P(shd("#16A34A", 0.84), [6, -15, 14, -26, 18, -22, 12, -4]);
-      C("#FFD21F", 18, -24, 3);
+      // čepice s rolničkou: jeden tvar, cíp přes pravou stranu
+      hat("#16A34A", -12, 12, -4, -26, [19, -18], 3, "#FFD21F");
       R("#DC2626", -13, -7, 26, 5, 2.5);
       return;
     }
@@ -17746,7 +17748,7 @@ body.tight .sh-root .sh-grid.k17g {
   // avatar: dlaždice S1. Vrací plátno (sz × sz CSS px, ostré na displeji s vyšší hustotou)
   function k17Ava(id, v, sz, opt) {
     opt = opt || {};
-    const d = Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * (opt.d || 1),
+    const d = opt.px || Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * (opt.d || 1),
       cv = document.createElement("canvas");
     cv.width = cv.height = Math.round(sz * d);
     cv.style.width = cv.style.height = sz + "px";
