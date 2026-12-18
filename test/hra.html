@@ -15548,6 +15548,7 @@ body.tight #wrap {
   // K17.oldArt = true nakreslí původní postavy (jen pro obrázek před/po).
   const K17N = { ninja: 1, zomb: 1, peng: 1, robot: 1, astro: 1, elf: 1, snow: 1, skel: 1, pern: 1 };
   K17.pose = "A";
+  K17.zv = "A";
   // ovladač pohonu: malá rukojeť s tlačítkem, kabel vede za tělo k pohonu
   function k17Grip(c, x, y) {
     c.strokeStyle = "#8FA3DE";
@@ -15888,20 +15889,42 @@ body.tight #wrap {
         Lb(col2 || col, w, [4, 12], kB, B);
         if (boot) R(boot, B[0] - 4, B[1] - 2, 10, 5.5, 2.7);
       },
-      // viditelná ruka vychází z ramene u zad (u pohonu), pokrčená v lokti, předloktí přes trup – ruka u břicha uvnitř obrysu;
-      // při pádu zvednutá nahoru a dozadu
-      arm = (col, hand, w, hr) => {
-        const S = [-5, -3],
-          E = [l(-12, -5), l(-6, 7)],
-          H = [l(-15, 6), l(-14, 5)];
-        Lb(col, w || 6, S, E, H);
-        if (hand) C(hand, H[0], H[1], hr || 3.3);
-        return H;
+      // K17 kolo 4: přední ruka – ze zadního ramene (u pohonu), pokrčená, předloktí přes trup; ruka trčí jen pár jednotek
+      // před tělo a lehce se pohupuje s letem (bob). Rukáv tmavší než trup + stín pod paží + světlá manžeta + dlaň.
+      // Při pádu se zvedne nahoru do strany. Zadní ruka: s pohonem naznačená za trupem, při pádu rozhozená za tělem.
+      bob = Math.sin(flame * 7) * 2.2 * u,
+      sleeve = (col, w, P3, sh) => {
+        const d = shd(col, sh || 0.74);
+        Lb(shd(col, 0.55), w + 1.6, [P3[0][0], P3[0][1] + 1.4], [P3[1][0], P3[1][1] + 1.4], [P3[2][0], P3[2][1] + 1.4]);
+        Lb(d, w, P3[0], P3[1], P3[2]);
       },
-      backArm = (col, hand, w) => {
-        const H = [l(-11, -5), l(-12, 8)];
-        Lb(shd(col, 0.8), w || 5.5, [-3, -3], [l(-8, -6), l(-6, 4)], H);
-        if (hand) C(shd(hand, 0.85), H[0], H[1], 3);
+      cuffHand = (P3, w, hand, cuff, hr) => {
+        const a = Math.atan2(P3[2][1] - P3[1][1], P3[2][0] - P3[1][0]),
+          cx = P3[2][0] - Math.cos(a) * 1.2,
+          cy = P3[2][1] - Math.sin(a) * 1.2;
+        if (cuff) Lb(cuff, w + 0.8, [cx - Math.cos(a) * 1.4, cy - Math.sin(a) * 1.4], [cx + Math.cos(a) * 0.4, cy + Math.sin(a) * 0.4]);
+        if (hand) C(hand, P3[2][0] + Math.cos(a) * 1.2, P3[2][1] + Math.sin(a) * 1.2, hr || 3.2);
+      },
+      arm = (col, hand, w, hr, cuff, sh) => {
+        w = w || 6;
+        const P3 = [
+          [l(3, -4), l(-4, -3)],
+          [l(12, -3), l(-2, 8)],
+          [l(13.5, 12 + bob), l(-10, 3 - bob * 0.3)],
+        ];
+        sleeve(col, w, P3, sh);
+        cuffHand(P3, w, hand, cuff === undefined ? "#FFFFFF" : cuff, hr);
+        return [P3[2][0] + 1.2, P3[2][1]];
+      },
+      backArm = (col, hand, w, cuff) => {
+        w = w || 5.5;
+        const P3 = [
+          [-5, -3],
+          [l(-11, -9), l(-8, 4)],
+          [l(-15, -12), l(-15, 9)],
+        ];
+        Lb(shd(col, 0.62), w, P3[0], P3[1], P3[2]);
+        cuffHand(P3, w, hand && shd(hand, 0.85), cuff === undefined ? "#D5E2FF" : cuff, 3);
       },
       eyeOn = (x, y, r, lid) => {
         C("#FFFFFF", x, y, r);
@@ -15915,65 +15938,106 @@ body.tight #wrap {
       },
       eye = (x, y, r, lid) => (u > 0.5 ? eyeOn(x, y, r, lid) : eyeOff(x, y, r));
     if (id === "zomb") {
-      // Zombík: shrbený, hlava nakloněná, jedno velké a jedno přivřené oko, zašitá pusa, ošuntělé roztrhané oblečení
-      const SK = "#A6E05A",
-        SK2 = "#86C23E",
-        SH = "#B3BDD6",
-        HA = "#4E8A1C";
-      // zadní ruka – po zombím napřažená (kratší)
-      Lb(shd(SH, 0.8), 6, [-2, -2], [l(-6, 5), l(-9, 0)], [l(-5, 12), l(-16, -2)]);
-      C(SK2, l(-5, 12), l(-16, -2), 3.4);
+      // Zombík (kolo 4, překreslen podle obecných žánrových rysů): šedozelená pleť, propadlé oči s tmavými kruhy a různě
+      // velkými zornicemi, povislá čelist s pár zuby, šev přes hlavu, řídké rozcuchané vlasy, shrbený, paže krátce napřažené.
+      // Varianta K17.zv: "A" = potrhané sako s kravatou nakřivo, "B" = roztrhaná košile s vyčnívajícím žebrem a záplatou.
+      const vB = K17.zv === "B",
+        SK = "#A8C98C",
+        SK2 = "#89AE6E",
+        SK3 = "#6F8F58",
+        CL = vB ? "#D8CFA8" : "#9488C2",
+        PN = vB ? "#7D89B3" : "#5F6C9E",
+        drop = l(5.5, 3.2),
+        sx = 1;
+      // zadní ruka: napřažená výš, za tělem
+      {
+        const S0 = [-3, -3],
+          E0 = [l(4, 4), l(-5, -2)],
+          H0 = [l(12, 13), l(-10, -3)];
+        Lb(shd(CL, 0.6), 6, S0, E0, H0);
+        Lb(SK3, 4.5, E0, H0);
+        C(SK3, H0[0], H0[1], 3);
+      }
+      // nohy (jedna nohavice kratší)
       if (!o.noLegs) {
-        // jedna nohavice kratší (vidět zelený kotník)
         const k = walk ? sw * 0.9 : 0,
           A = [l(-4 - k, -10) + f, l(25, 22)],
-          B = [l(5 + k, -2) - f, l(25, 23.5)];
-        Lb(shd("#8E9AC2", 0.8), 7, [-5, 12], [l(-5, -6), l(19, 18)], A);
-        R("#5A67A0", A[0] - 4, A[1] - 2, 10, 5.5, 2.7);
-        Lb(SK, 5.5, [l(5, 1), l(19, 19)], B);
-        Lb("#8E9AC2", 7, [5, 12], [l(5, 1), l(19, 19)]);
-        R("#5A67A0", B[0] - 4, B[1] - 2, 10, 5.5, 2.7);
+          B = [l(5 + k, -2) - f, l(25, 23.5)],
+          kB = [l(5, 1), l(19, 19)];
+        Lb(shd(PN, 0.8), 7, [-5, 12], [l(-5, -6), l(19, 18)], A);
+        R("#4A4E66", A[0] - 4, A[1] - 2, 10, 5.5, 2.7);
+        Lb(SK2, 5, kB, B);
+        Lb(PN, 7, [5, 12], kB);
+        P(PN, [kB[0] - 3.5, kB[1], kB[0] + 3.5, kB[1], kB[0] + 2, kB[1] + 2.5, kB[0], kB[1] + 1, kB[0] - 2, kB[1] + 2.5]);
+        R("#4A4E66", B[0] - 4, B[1] - 2, 10, 5.5, 2.7);
       }
-      body(SH, -15, -7, 30, 21, 9);
-      P(SH, [-15, 10, -12, 17, -9, 12, -5, 18, -2, 12, 2, 17, 6, 12, 9, 16, 12, 11, 15, 9, 15, 8, -15, 8]);
-      // záplata a díra s kůží
-      R("#C9A86A", -11, -2, 7, 7, 1.5);
-      for (const yy of [-1, 1.5, 4]) Lb("#7A4A2A", 0.8, [-11.5, yy], [-3.5, yy + 0.5]);
-      P(SK, [3, -3, 9, -5, 10, 2, 5, 4]);
-      Lb("#7F1D1D", 0.9, [4, -1], [8.5, -1.5]);
-      // hlava nakloněná dopředu
+      // trup – shrbený (nakloněný dopředu), potrhaný lem
+      c.save();
+      c.translate(0, 6);
+      c.rotate(0.12);
+      c.translate(0, -6);
+      body(CL, -14, -7, 28, 21, 7);
+      P(CL, [-14, 10, -11, 17, -8, 12, -5, 18, -1, 12, 3, 17, 7, 12, 10, 16, 13, 11, 14, 9, -14, 9]);
+      if (!vB) {
+        // sako: bílá košile ve výstřihu, červená kravata nakřivo, díra se záplatou
+        P("#EEF1F7", [0, -7, 12, -7, 6, 4]);
+        P("#F0303A", [5, -6, 8, -6, 9, 4, 6, 7, 4.5, 3]);
+        P(shd("#F0303A", 0.75), [5.5, -7.5, 8.5, -7.5, 7.8, -5, 6, -5]);
+        R("#C9A86A", -11, 2, 7, 6, 1.5);
+        for (const yy of [3, 5.3]) Lb("#6B4A2A", 0.8, [-11.5, yy], [-3.5, yy + 0.4]);
+      } else {
+        // košile: díra s vyčnívajícím žebrem, záplata, utržený knoflík
+        P(SK2, [0, -4, 9, -6, 11, 2, 4, 5, -1, 1]);
+        for (const yy of [-2.5, 0.5]) R("#F4F1E4", 1, yy, 8.5, 1.6, 0.8);
+        R("#8E9AC2", -12, 0, 7, 7, 1.5);
+        for (const xx of [-11, -8.5, -6]) Lb("#4A4E66", 0.8, [xx, -0.5], [xx + 0.6, 7.5]);
+        C("#4A4E66", -2, -4, 1);
+      }
+      c.restore();
+      // hlava: shrbená dopředu, šedozelená, povislá čelist
       c.save();
       c.translate(2, -7);
-      c.rotate(0.24);
+      c.rotate(0.2);
       c.translate(-2, 7);
-      C(SK, 2, -18, 13);
-      clipC(2, -18, 13, SK2, 9);
-      P(HA, [-11, -21, -9, -30, -4, -28, -2, -33, 3, -29, 7, -32, 10, -27, 14, -26, 8, -24, -2, -25]);
-      C(SK2, -9, -17, 3.3);
-      Lb("#4E6A1C", 1.1, [-3, -27], [5, -24]);
-      for (const xx of [-1, 1.5, 4]) Lb("#4E6A1C", 0.9, [xx - 0.6, -27.3 + (xx + 3) * 0.37], [xx + 0.6, -24.3 + (xx + 3) * 0.37]);
-      C("#C9B8F0", 6.5, -16.5, 5.4);
-      C("#FFFFFF", 6.5, -18, l(5, 4.4));
-      C("#050D2E", 7.5 + u, -18, l(1.7, 1.5));
-      C("#F0303A", 7.5 + u, -18, 0.6);
-      c.beginPath();
-      c.arc(12.6, -17.5, 2.6, 0, Math.PI);
-      c.closePath();
-      c.fillStyle = "#FFFFFF";
-      c.fill();
-      C("#050D2E", 12.9, -16.6, 1.1);
-      R("#3E6A12", 9.8, -18.4, 5.6, 1.6, 0.8);
-      if (u < 0.5) R("#3B1220", 5.5, -10.5, 8, 4, 2);
-      Lb("#3B1220", 1.2, [5, -9], [13.5, -10]);
-      for (const xx of [6.5, 9.2, 12]) Lb("#3B1220", 0.9, [xx, -11.4], [xx, -7.8]);
+      // čelist (pod lebkou), visí – mezi ní tmavá pusa se zuby
+      R("#3B1A24", 2, -14 + drop * 0.2, 12.5, 4 + drop, 2);
+      R(SK2, 1, -10.5 + drop, 13, 5, [1, 1, 4, 4]);
+      R("#F4F1E4", 6, -11 + drop, 2, 2.2, 0.5);
+      R("#F4F1E4", 10.5, -11 + drop, 2, 1.8, 0.5);
+      // lebka
+      C(SK, sx, -20, 12.5);
+      clipC(sx, -20, 12.5, SK2, 8);
+      R(SK, 0, -17, 14, 6, 3);
+      // ucho vzadu
+      C(SK2, -10, -18, 3);
+      // propadlé oči: tmavé kruhy, velké a malé oko, různé zornice
+      C(SK3, 6.5, -20.5, 5);
+      C(SK3, 12.5, -20.5, 3.6);
+      C("#F7F4D8", 6.5, -20.5, l(4.2, 3.8));
+      C("#F7F4D8", 12.5, -20.5, l(3, 2.4));
+      C("#1A1420", 7.2 + u * 0.6, -20, l(1.2, 1.6));
+      C("#1A1420", 12.8 + u * 0.4, -20.5, l(1.5, 0.9));
+      // zamračené obočí (s pohonem), při pádu zvednuté
+      Lb("#3E4A2E", 1.3, [2.5, l(-27, -25.5)], [9.5, l(-26.5, -24.5)]);
+      Lb("#3E4A2E", 1.1, [10.5, l(-25.8, -25)], [15, l(-25, -23.8)]);
+      // šev přes hlavu
+      Lb("#4A5A3A", 1, [-6, -28], [3, -25.5]);
+      for (const xx of [-4.5, -2, 0.5]) Lb("#4A5A3A", 0.8, [xx - 0.5, -28.6 + (xx + 6) * 0.27], [xx + 0.5, -25.6 + (xx + 6) * 0.27]);
+      // nos – dvě dírky
+      C(SK3, 15.5, -16, 0.7);
+      // řídké rozcuchané vlasy
+      if (!ms) for (const [x0, y0, x1, y1] of [[-3, -31, -7, -36], [0, -32, 1, -37.5], [3, -32, 6, -36.5], [-6, -29, -11, -32]]) Lb("#3E4A2E", 1.2, [x0, y0], [x1, y1]);
       c.restore();
-      // přední ruka po zombím napřažená, ale kratší (nepřečnívá obrys); roztržený rukáv, drápy
-      const E = [l(9, 9), l(-4, 2)],
-        H = [l(15, 16), l(-6, -1)];
-      Lb(SH, 6.5, [4, -2], E);
-      Lb(SK, 5, E, H);
-      C(SK, H[0], H[1], 3.3);
-      for (let i = 0; i < 3; i++) Lb(SK2, 1.3, [H[0] + 2, H[1] - 1.5 + i * 1.5], [H[0] + 4, H[1] - 2 + i * 2]);
+      // přední ruka: krátce napřažená po zombím (roztržený rukáv, dlaň se třemi prsty)
+      const E = [l(8, 7), l(-1, 3)],
+        H = [l(15, 15 + bob * 0.5), l(-5, 1)];
+      Lb(shd(CL, 0.55), 7.4, [3, -1.5], [E[0], E[1] + 1.4]);
+      Lb(shd(CL, 0.75), 6, [3, -3], E);
+      P(shd(CL, 0.75), [E[0] - 3, E[1] - 3, E[0] + 3.5, E[1] - 3.5, E[0] + 2, E[1] + 3, E[0] - 1, E[1] + 1.5, E[0] - 3, E[1] + 3]);
+      Lb(SK, 4.6, E, H);
+      C(SK, H[0], H[1], 3);
+      const ha = Math.atan2(H[1] - E[1], H[0] - E[0]);
+      for (let i = -1; i <= 1; i++) Lb(SK2, 1.3, [H[0] + Math.cos(ha) * 2, H[1] + Math.sin(ha) * 2 + i * 1.6], [H[0] + Math.cos(ha) * 4.5, H[1] + Math.sin(ha) * 4.5 + i * 2]);
     } else if (id === "ninja") {
       // Nindža: meč přes rameno, vlající čelenka, šerpa, přimhouřené oči v masce
       const M = "#93A3D8",
@@ -15984,21 +16048,27 @@ body.tight #wrap {
         P(RD, [-10, -24, -20 - 3 * u, -27 + w * 2, -19 - 3 * u, -23 + w * 2, -10, -21]);
         P(shd(RD, 0.8), [-10, -22, -18 - 2 * u, -18 + w * 2.5, -15.5 - 2 * u, -16.5 + w * 2.5, -10, -20]);
       }
-      backArm(M, "#C9D4EE", 6);
+      backArm(M, "#F5C9A6", 6, "#F0303A");
       legs(M, "#5A67A0", 6.5);
       body(M, -14, -7, 28, 21, 9);
       R("#C9D4EE", -14, 6, 28, 2, 0);
       R(RD, -14, 2, 28, 5, 0);
       P(RD, [-12, 4, -17, 10, -14, 11, -10, 6]);
-      // meč: pochva šikmo přes záda, rukojeť s chráničem trčí nad pravým (zadním) ramenem – přes trup vede řemen
-      Lb("#2A3550", 2.2, [-11, 6], [9, -6]);
-      const fh = arm(M, "#C9D4EE", 6.5, 3.4);
-      C(M, 2, -18, 13);
-      clipC(2, -18, 13, M2, 9);
-      Lb("#5A67A0", 3.6, [-6, -8], [-11, -30]);
-      R("#FFD21F", -11, -23, 7, 2.8, 1.2);
-      Lb("#2A3550", 3.4, [-10, -24], [-12.5, -31.5]);
-      C("#FFD21F", -12.8, -32, 1.6);
+      // nunčaky zastrčené za šerpou (dvě krátké tyčky spojené řetízkem)
+      Lb("#7A4A2A", 3, [-6, 0], [-3, 12]);
+      Lb("#9C6B43", 3, [1, 1], [3, 12]);
+      R("#FFD21F", -6.5, 0, 3.5, 1.6, 0.6);
+      R("#FFD21F", 0, 0.5, 3.5, 1.6, 0.6);
+      c.strokeStyle = "#C9D4EE";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(-5.5, -0.5);
+      c.quadraticCurveTo(-2, -4, 1.5, 0);
+      c.stroke();
+      R(RD, -14, 2, 28, 5, 0);
+      const fh = arm(M, "#F5C9A6", 6.5, 3.2, "#F0303A");
+      C(M, 2, -18.5, 13.4);
+      clipC(2, -18.5, 13.4, M2, 9);
       R("#F5C9A6", 3, -22, 13, 8, 4);
       R(RD, -10, -28, 26, 4.5, 2);
       if (u > 0.5) {
@@ -16018,11 +16088,11 @@ body.tight #wrap {
         OR = "#FF8A1F",
         w = Math.sin(flame * 28);
       c.save();
-      c.translate(-4, -4);
-      c.rotate(l(0.5, -0.3));
-      c.fillStyle = B2;
+      c.translate(-6, -4);
+      c.rotate(l(0.9, -0.3));
+      c.fillStyle = shd(B, 0.55);
       c.beginPath();
-      c.ellipse(-6, 0, 7, 3.4, 0, 0, 7);
+      c.ellipse(-5, 0, 7, 3.4, 0, 0, 7);
       c.fill();
       c.restore();
       if (!o.noLegs) {
@@ -16048,11 +16118,15 @@ body.tight #wrap {
       c.fill();
       // přední ploutev: krátká, u těla (se zapnutým pohonem lehce dopředu, při pádu odtažená nahoru)
       c.save();
-      c.translate(2, -2);
-      c.rotate(l(-0.9, 0.9));
-      c.fillStyle = B2;
+      c.translate(-1 + l(0, bob * 0.6), -2);
+      c.rotate(l(-1.0, 0.7));
+      c.fillStyle = shd(B, 0.62);
       c.beginPath();
-      c.ellipse(6, 0, 7.5, 3.4, 0, 0, 7);
+      c.ellipse(5.5, 1, 6.5, 3.2, 0, 0, 7);
+      c.fill();
+      c.fillStyle = shd(B, 0.8);
+      c.beginPath();
+      c.ellipse(5.5, 0, 6.5, 3, 0, 0, 7);
       c.fill();
       c.restore();
       R("#F0303A", -13, -8, 27, 5, 2.5);
@@ -16071,7 +16145,7 @@ body.tight #wrap {
       // Robot: hranatý trup s panelem, hlava s hledím (oči podle pózy), anténa, kloubová ruka s klepetem
       const M = "#C3CCE6",
         DK = "#7D89B3";
-      backArm(DK, "#E4EAF7", 4.5);
+      backArm(DK, "#E4EAF7", 4.5, "#22D3EE");
       legs(DK, "#3D4A75", 5.5);
       body(M, -15, -8, 31, 22, 5);
       R(DK, -15, 9, 31, 3, 0);
@@ -16079,24 +16153,36 @@ body.tight #wrap {
       C("#1FBF74", -4, 1.5, 1.7);
       C(u > 0.5 ? "#F0303A" : "#FFD21F", 1, 1.5, 1.7);
       for (const xx of [-9, -5]) R(DK, xx, 10, 2, 3, 0);
-      const H = arm(DK, null, 4.5);
+      const H = arm(DK, null, 4.5, 0, "#22D3EE", 0.8);
       // klepeto
       C("#E4EAF7", H[0], H[1], 3);
-      P("#E4EAF7", [H[0] + 1, H[1] - 3, H[0] + 6, H[1] - 2.5, H[0] + 2, H[1] - 0.5]);
-      P("#E4EAF7", [H[0] + 1, H[1] + 3, H[0] + 6, H[1] + 2.5, H[0] + 2, H[1] + 0.5]);
+      P("#E4EAF7", [H[0] + 0.5, H[1] - 3, H[0] + 3.5, H[1] - 2.5, H[0] + 1.5, H[1] - 0.5]);
+      P("#E4EAF7", [H[0] + 0.5, H[1] + 3, H[0] + 3.5, H[1] + 2.5, H[0] + 1.5, H[1] + 0.5]);
       R(DK, -2, -11, 8, 4, 1);
-      Lb(DK, 2, [2, -30], [2, -32]);
-      C("#F0303A", 2, -32.5, 2.2);
+      // anténka: s pohonem svítí zeleně a stojí, při pádu bliká červeně a je ohnutá
+      Lb(DK, 2, [2, -30], [l(5, 2), l(-31.5, -32)]);
+      C(u > 0.5 ? "#1FBF74" : Math.sin(flame * 40) > 0 ? "#F0303A" : "#FFD21F", l(5.5, 2), l(-32, -32.5), 2.2);
       body(M, -11, -31, 27, 21, 5, 0.28);
       R("#050D2E", -2, -27, 17, 10, 4);
       if (u > 0.5) {
-        R("#22D3EE", 1, -24, 5, 2.4, 1);
-        R("#22D3EE", 8, -24, 5, 2.4, 1);
+        // soustředěný: šikmé proužky
+        P("#22D3EE", [1, -23, 6, -24.5, 6, -22, 1, -21.5]);
+        P("#22D3EE", [8, -24.5, 13, -23, 13, -21.5, 8, -22]);
       } else {
-        C("#22D3EE", 3.5, -22.5, 2.6);
-        C("#22D3EE", 10.5, -22.5, 2.6);
-        C("#050D2E", 3.9, -22.3, 1);
-        C("#050D2E", 10.9, -22.3, 1);
+        // poplach: kroužky a „vlnka“ pusy na displeji
+        c.strokeStyle = "#FFD21F";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.arc(3.5, -23, 2.3, 0, 7);
+        c.moveTo(12.8, -23);
+        c.arc(10.5, -23, 2.3, 0, 7);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(4, -19);
+        c.lineTo(6, -20.2);
+        c.lineTo(8, -19);
+        c.lineTo(10, -20.2);
+        c.stroke();
       }
       R(DK, 3, -14, 9, 2, 1);
       C(DK, -11, -21, 3);
@@ -16104,32 +16190,31 @@ body.tight #wrap {
       // Astronaut: robustnější skafandr (ne koule), velká přilba s hledím a obličejem uvnitř, panel na hrudi
       const M = "#F1F5F9",
         G = "#CBD5E1";
-      backArm(M, "#94A3B8", 7);
+      backArm(M, "#94A3B8", 7, "#FF8A1F");
       legs("#E2E8F0", "#8E9AC2", 7.5);
       body(M, -16, -7, 32, 22, 9);
       R("#FF8A1F", -16, 9, 32, 3, 0);
       R("#E2E8F0", -6, -3, 13, 8, 2);
       C("#3D8BFF", -2, 1, 1.5);
       C("#F0303A", 3, 1, 1.5);
-      const H = arm(M, "#94A3B8", 7.5, 3.8);
+      const H = arm(M, "#94A3B8", 7.5, 3.8, "#FF8A1F", 0.8);
       void H;
       C(M, 2, -18, 14);
       clipC(2, -18, 14, G, 10);
       R("#FF8A1F", -13, -21, 4, 7, 1);
+      // zrcadlové hledí bez obličeje; odlesk se s pózou lehce posune
       R("#1E4B8F", 0, -26, 16, 14, 7);
-      C("#F5C9A6", 9, -19, 5.2);
-      eye(7.5, -20, 1.5, "#F5C9A6");
-      eye(11.5, -20, 1.4, "#F5C9A6");
-      if (u < 0.5) C("#7C2D12", 10, -16, 1.2);
-      R("#3D8BFF", 2, -25, 5, 2.4, 1.2);
-      C("#FFFFFF", 14, -22, 1.2);
+      R("#2B6FD6", 0, -26, 16, 6, [7, 7, 0, 0]);
+      P("#FFD21F", [0.5, -16, 15.5, -16, 15.5, -14, 0.5, -14]);
+      R("#9FD4FF", l(3, 6), -24.5, 5, 2.2, 1.1);
+      C("#FFFFFF", l(12, 13.5), l(-20, -22), 1.3);
     } else if (id === "elf") {
       // Elf: drobný proporcemi (útlé končetiny, užší trup), velká čepice s rolničkou, špičaté ucho, pruhované punčochy
       const M = "#16A34A",
         RD = "#DC2626",
         SK = "#F5C9A6",
         w = Math.sin(flame * 24);
-      backArm(M, SK, 4.5);
+      backArm(M, SK, 4.5, "#DC2626");
       if (!o.noLegs) {
         const k = walk ? sw * 0.9 : 0,
           A = [l(-3 - k, -10) + f, l(25, 22)],
@@ -16137,8 +16222,10 @@ body.tight #wrap {
         Lb("#E5E7EB", 4.5, [-3, 12], [l(-4, -6), l(19, 18)], A);
         Lb("#FFFFFF", 4.5, [4, 12], [l(4, 1), l(19, 19)], B);
         for (const [q, z] of [[A, 0.8], [B, 1]]) {
-          C(shd(RD, z), q[0] + 0.5, q[1] - 4, 2.4);
           P(shd("#7C2D12", z), [q[0] - 3, q[1] - 1.5, q[0] + 5, q[1] - 2, q[0] + 9, q[1] - 6, q[0] + 6, q[1] + 2.5, q[0] - 3, q[1] + 2.5]);
+          // rolnička na zahnuté špičce boty
+          C(shd("#FFD21F", z), q[0] + 9.3, q[1] - 6.6, 1.9);
+          C(shd("#C28400", z), q[0] + 9.3, q[1] - 6, 0.6);
         }
       }
       body(M, -12, -6, 24, 20, 8);
@@ -16146,9 +16233,9 @@ body.tight #wrap {
       R("#2A1810", -12, 4, 24, 3.5, 0);
       R("#FFD21F", -1, 3.5, 5, 4.5, 1);
       P(RD, [-12, -6, -9, -1, -5, -6, -1, -1, 3, -6, 7, -1, 11, -6]);
-      arm(M, SK, 4.5, 2.8);
-      P(SK, [-6, -22, -17, -31, -6, -14]);
-      P("#EBA98C", [-7, -20.5, -13.5, -26, -7, -16]);
+      arm(M, SK, 4.5, 2.8, "#DC2626");
+      P(SK, [-6, -22, -15, -31, -6, -14]);
+      P("#EBA98C", [-7, -20.5, -12, -26, -7, -16]);
       C(SK, 2, -17, 12);
       clipC(2, -17, 12, "#EBA98C", 10);
       P("#B45309", [-9, -22, 14, -22, 13, -18.5, -8, -17.5]);
@@ -16158,10 +16245,10 @@ body.tight #wrap {
       if (u < 0.5) C("#7C2D12", 11.5, -10.5, 1.3);
       else Lb("#7C2D12", 1.2, [9.5, -10.5], [13, -11]);
       // velká čepice (zahnutá dozadu, při letu vlaje)
-      P(M, [-11, -24, 15, -24, 6, -33, l(-10, -14), l(-35.5, -37 + w), l(-14, -20), l(-32, -33 + w)]);
-      P(shd(M, 0.84), [6, -33, l(-10, -14), l(-36, -37 + w), l(-6, -10), l(-33, -30 + w)]);
+      P(M, [-11, -24, 15, -24, 6, -33, l(-10, -12.5), l(-35.5, -34 + w), l(-14, -17), l(-32, -30 + w)]);
+      P(shd(M, 0.84), [6, -33, l(-10, -12.5), l(-36, -34 + w), l(-6, -9), l(-33, -27 + w)]);
       R(RD, -12, -27, 28, 5, 2.5);
-      if (!ms) C("#FFD21F", l(-10.5, -14.5), l(-37, -37.5 + w), 2.8);
+      if (!ms) C("#FFD21F", l(-10.5, -14.5), l(-37, -34.5 + w), 2.8);
     } else if (id === "snow") {
       // Sněhulák: tři koule, natočený doprava (obličej, knoflíky, ruka), větvičky; při pádu větvičky nahoru, pusa „o“
       const ball = (x, y, r) => {
@@ -16199,9 +16286,18 @@ body.tight #wrap {
   K17.pu = 0;
   const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);
   // ruka Santy v souřadnicích návrhu (ART): rameno, loket, palčák (palec nahoru, bílý lem), natočený podle předloktí
-  function k17Mit(c, sleeve, coat, sx, sy, ex, ey, hx, hy, w) {
+  function k17Mit(c, sleeve, coat, sx, sy, ex, ey, hx, hy, w, mk, shadow) {
     c.lineCap = "round";
     c.lineJoin = "round";
+    if (shadow) {
+      c.strokeStyle = shd(coat, 0.5);
+      c.lineWidth = w + 4;
+      c.beginPath();
+      c.moveTo(sx, sy + 6);
+      c.lineTo(ex, ey + 6);
+      c.lineTo(hx, hy + 6);
+      c.stroke();
+    }
     c.strokeStyle = sleeve;
     c.lineWidth = w;
     c.beginPath();
@@ -16210,7 +16306,7 @@ body.tight #wrap {
     c.lineTo(hx, hy);
     c.stroke();
     const a = Math.atan2(hy - ey, hx - ex),
-      mc = shd(coat, 0.9);
+      mc = shd(coat, mk || 0.9);
     c.save();
     c.translate(hx, hy);
     c.rotate(a);
@@ -16372,6 +16468,8 @@ body.tight #wrap {
       if (!K17.oldArt && !K17.r1) {
         const u2 = k17U(o);
         if (K17.r2) k17Mit(c, S2, M, 112, 120, 96 + 10 * u2, 100 + 40 * u2, 84 + 30 * u2, 76 + 76 * u2, 26);
+        // kolo 4: zadní ruka – s pohonem naznačená za kabátem, při pádu rozhozená za tělem nahoru
+        else k17Mit(c, shd(M, 0.62), M, 108, 122, 94 - 6 * u2, 106 + 42 * u2, 92 - 10 * u2, 86 + 74 * u2, 22, 0.62);
 
       }
       // kabát
@@ -16390,7 +16488,11 @@ body.tight #wrap {
       // K17 kolo 3: přední ruka u těla, ohnutá v lokti, předloktí jen lehce před tělem; kreslí se POD vousy
       if (!K17.oldArt && !K17.r1 && !K17.r2) {
         const u2 = k17U(o);
-        k17Mit(c, S2, M, 106, 124, 88 + 20 * u2, 108 + 54 * u2, 80 + 70 * u2, 80 + 74 * u2, 22);
+        // kolo 4: přední ruka ze zadního ramene, palčák nad páskem s bílým lemem, pár jednotek před tělem, pohupuje se;
+        // při pádu zvednutá nahoru do strany. Pod paží tmavší stín, rukáv tmavší než kabát.
+        const bb = Math.sin(flame * 7) * 6 * u2;
+        // při pádu zvednutá vedle vousů (předloktí svisle), rameno pod vousy
+        k17Mit(c, shd(M, 0.72), M, 150 - 38 * u2, 124, 182 - 64 * u2, 124 + 28 * u2, 184 - 22 * u2 + bb, 96 + 40 * u2, 22, 0.74, 1);
       }
       // hlava
       C("#FFCDA6", 134, 78, 36);
