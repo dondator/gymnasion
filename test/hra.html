@@ -7237,7 +7237,7 @@ body.tight .sh-root .sh-grid.k17g {
     ck: "Příště začneš tady",
     skip: "Přeskočit návod",
   };
-  const NV = { off: LS.get("xm-santa-tut", 0) ? 1 : 0, d: Object.assign({}, LS.get("xm-santa-nav", null) || {}), hv: false, ha: 0, ra: 0, ft: 0, sp: {}, g0: 0, del0: 0, cp: 0, mt: -1, nb0: 0, ck: 0, ct: 0, la: 0, l0: 0, lk: "", lr: null, sr: null, pr: null, cache: new Map() };
+  const NV = { off: LS.get("xm-santa-tut", 0) ? 1 : 0, d: Object.assign({}, LS.get("xm-santa-nav", null) || {}), hv: false, ha: 0, ra: 0, ft: 0, sp: {}, g0: 0, del0: 0, cp: 0, mt: -1, nb0: 0, ck: 0, ct: 0, la: 0, l0: 0, lk: "", anc: {}, last: null, gh: null, lr: null, sr: null, pr: null, cache: new Map() };
   const nvAct = () => !NV.off && !yMode && pas === 0 && !tScn;
   function nvDone(k) {
     if (NV.d[k]) return;
@@ -7261,6 +7261,8 @@ body.tight .sh-root .sh-grid.k17g {
     NV.mt = -1;
     NV.lk = NV.fk = "";
     NV.lr = NV.sr = NV.pr = null;
+    NV.anc = {};
+    NV.last = NV.gh = null;
   }
   function nvStep(dt) {
     if (!nvAct()) {
@@ -7522,14 +7524,16 @@ body.tight .sh-root .sh-grid.k17g {
       const x0 = ps[0].x,
         x1 = ps[ps.length - 1].x,
         by = ps[0].y;
-      return { k, c: { ax: (x0 + Math.min(x1, x0 + 4 * 38)) / 2, ay: by - 22, dir: "d" }, P: [[PX + 40, by - 24, Math.max(0, x1 + 20 - PX - 40), 48]] };
+      // K21: místo štítku nad řadou se určí jednou (ve světě) – dřív se počítalo ze zbylých dárků a skákalo po 19 px
+      const A = NV.anc[key + k] != null ? NV.anc[key + k] : (NV.anc[key + k] = (x0 + Math.min(x1, x0 + 4 * 38)) / 2 + dist);
+      return { k, o: key, c: { ax: A - dist, ay: by - 22, dir: "d" }, P: [[PX + 40, by - 24, Math.max(0, x1 + 20 - PX - 40), 48]] };
     }
     // rampouch: vždy vpravo vedle jeho těla (nad špičkou, kam se nedá letět)
     if (!D.obs) {
       const o = obs.find((q) => q.nv === "o" && !q.nvp && q.x > PX + 40);
       if (o) {
         const B = o.y + o.len / 2;
-        return { k: "obs", c: { ax: o.x + 18, ay: Math.max(CEIL + 24, Math.min(B - 24, (CEIL + B) / 2)), dir: "l" }, P: [[o.x - 40, B, 80, GROUND - B]] };
+        return { k: "obs", o, c: { ax: o.x + 18, ay: Math.max(CEIL + 24, Math.min(B - 24, (CEIL + B) / 2)), dir: "l" }, P: [[o.x - 40, B, 80, GROUND - B]] };
       }
     }
     // komín: vždy vpravo vedle komínu pod vrškem, dva řádky; šipky na vršek
@@ -7537,7 +7541,7 @@ body.tight .sh-root .sh-grid.k17g {
       const o = obs.find((q) => q.nv === "c" && !q.nvp && q.x > PX + 20);
       if (o) {
         const T = o.y - o.len / 2;
-        return { k: "chim", c: { ax: o.x + 33, ay: T + 32, dir: "l" }, P: [[o.x - 40, T - 80, 80, 80]], two: true, chev: [o.x, T - 12] };
+        return { k: "chim", o, c: { ax: o.x + 33, ay: T + 32, dir: "l" }, P: [[o.x - 40, T - 80, 80, 80]], two: true, chev: [o.x, T - 12] };
       }
     }
     // měřič: vždy pod ním, dva řádky (vejde se vlevo od Santy)
@@ -7558,11 +7562,17 @@ body.tight .sh-root .sh-grid.k17g {
   function nvDraw() {
     NV.lr = NV.sr = NV.pr = null;
     NV.lo = false;
-    if (!nvAct() || paused || csOn()) return;
+    if (paused || csOn()) return;
     let D = NV.d,
       sc = (cv.clientWidth || 960) / 960,
       s = Math.max(1, Math.min(1.4, 14.5 / sc / 17)),
       S = [PX - 48, y - 54, 86, 94]; // obrys Santy s pohonem a okrajem
+    // K21 (oprava trhání): štítek, jehož krok skončil, nezmizí naráz – dobledne na svém místě (nvGhost)
+    if (!nvAct()) {
+      nvLeave(null);
+      nvGhost(S);
+      return;
+    }
     // trajektorie u kroku 1: tenká čárkovaná čára, kam Santa poletí (drž = nahoru, pusť = dolů)
     if (!D.hold || !D.rel) {
       const dr = D.hold ? 1 : -1,
@@ -7591,6 +7601,8 @@ body.tight .sh-root .sh-grid.k17g {
       g.restore();
     }
     const q = nvWhat();
+    nvLeave(q);
+    nvGhost(S);
     if (!q) return;
     if (q.k !== NV.lk) nvLk();
     // velikost se určí jednou při objevení štítku
@@ -7600,7 +7612,7 @@ body.tight .sh-root .sh-grid.k17g {
       NV.fs = q.k === "hold" || q.k === "rel" ? Math.min(s, 1.08) : s;
     }
     s = NV.fs;
-    NV.la = Math.min(1, (NV.ft - NV.l0) * 6);
+    NV.la = Math.min(1, (NV.ft - NV.l0) * NVG.inK);
     const L = nvLab(q.k, q.two ? nvSplit(NVT[q.k]) : NVT[q.k], s),
       pl = nvPlace(L, q.c, s);
     if (!pl) return;
@@ -7610,13 +7622,46 @@ body.tight .sh-root .sh-grid.k17g {
     // zakryl by Santu: jen průhledný, nepřesouvá se
     NV.lo = nvHit(pl.r, S);
     if (NV.lo) NV.la = Math.min(NV.la, 0.35);
-    const bob = isLowFx() ? 0 : Math.sin(flame * 4) * 1.5,
+    NV.last = { k: q.k, o: q.o || q.k, L, pl, chev: q.chev, a: NV.la, d0: dist, y0: y, mv: q.k === "hold" || q.k === "rel" ? "s" : q.k === "met" || q.k === "ck" ? "" : "w", s };
+    nvPaint(L, pl, q.chev, NV.la, s);
+  }
+  // K21 (oprava trhání návodu): štítek drží místo u své věci (pozice ve světě, ne podle zbylých dárků) a po splnění kroku
+  // plynule zmizí (NVG.out s) – pořád u své věci: s krajinou ujíždí doleva, u Drž/Pusť se drží Santy.
+  const NVG = { out: 0.45, inK: 4 };
+  function nvLeave(q) {
+    const P = NV.last;
+    if (P && (!q || q.k !== P.k || (q.o || q.k) !== P.o)) {
+      NV.gh = Object.assign({}, P, { t0: flame });
+      NV.last = null;
+    }
+  }
+  function nvGhost(S) {
+    const G = NV.gh;
+    if (!G) return;
+    const u = (flame - G.t0) / NVG.out;
+    if (u >= 1 || u < 0) {
+      NV.gh = null;
+      return;
+    }
+    const dx = G.mv === "w" ? G.d0 - dist : 0,
+      dy = G.mv === "s" ? y - G.y0 : 0,
+      pl = Object.assign({}, G.pl, { x: G.pl.x + dx, ax: G.pl.ax + dx, y: G.pl.y + dy, ay: G.pl.ay + dy });
+    pl.r = [pl.x, pl.y - 2, G.L.w, G.L.h + 7];
+    if (pl.x + G.L.w < 0) return;
+    let a = G.a * (1 - u) * (1 - u);
+    if (nvHit(pl.r, S)) a = Math.min(a, 0.35 * (1 - u));
+    NV.ga = a;
+    nvPaint(G.L, pl, G.chev && [G.chev[0] + dx, G.chev[1] + dy], a, G.s);
+  }
+  function nvPaint(L, pl, chev, la, s) {
+    const q = { chev },
+      bob = isLowFx() ? 0 : Math.sin(flame * 4) * 1.5,
       { x, dir, ax, ay } = pl,
       yy = pl.y + bob,
       tl = 9 * s,
       t8 = 8 * s;
     g.save();
-    g.globalAlpha = NV.la;
+    g.globalAlpha = la;
     const tail = (col, d) => {
       g.fillStyle = col;
       g.beginPath();
@@ -9984,7 +10029,8 @@ body.tight .sh-root .sh-grid.k17g {
       y = CEIL + 16;
       vy = 0;
     }
-    K17.pu += ((hold ? 1 : 0) - K17.pu) * Math.min(1, dt / 0.12);
+    // K21: na zemi (běží po sněhu) klidná letová póza, ne vyděšená padací; padá jen ve vzduchu bez tahu
+    K17.pu += ((hold || y >= GROUND - 19 ? 1 : 0) - K17.pu) * Math.min(1, dt / 0.12);
     nvHover(dt);
     if (hold && rnd() < 0.6) trail();
     if (hold && sledT <= 0) {
