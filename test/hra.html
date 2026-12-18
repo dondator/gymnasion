@@ -5587,6 +5587,21 @@ body.tight #wrap {
 /* tlačítko pauzy nad plátnem (za letu) */
 #akPb{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1));width:clamp(40px,calc(44px*var(--z,1)),58px);height:clamp(40px,calc(44px*var(--z,1)),58px);z-index:7;display:none;border:0;border-radius:27%;background:#fff;color:#050D2E;box-shadow:0 4px 0 #A9BEF0;padding:0;cursor:pointer;touch-action:none}
 #akPb svg{display:block;width:56%;height:56%;margin:22%}
+#nvSk{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1) + clamp(40px,calc(44px*var(--z,1)),58px) + 10px);z-index:7;display:none;border:0;border-radius:999px;background:#12276A;color:#A9BEF0;box-shadow:0 2px 0 #050D2E;font:800 clamp(12.5px,calc(13px*var(--z,1)),16px)/1 var(--ak-font,Arial);padding:.45em .9em;cursor:pointer;touch-action:none}
+#nvSk.on{display:block}
+.ak-st .k19rc{position:absolute;left:28px;top:300px;width:396px;box-sizing:border-box;padding:14px 16px 16px;background:#fff;border-radius:28px;box-shadow:0 7px 0 #A9BEF0;z-index:20;color:#050D2E}
+.ak-st .k19rh{display:flex;gap:16px;align-items:center}
+.ak-st .k19rh i{flex:none;width:78px;height:78px;border-radius:24px;background:#FFD21F;box-shadow:0 5px 0 #C28400;color:#050D2E;padding:12px;box-sizing:border-box;display:block}
+.ak-st .k19rh .k19rt{font-size:30px;line-height:1.05;color:#050D2E}
+.ak-st .k19rh span{display:block;font-size:24px;line-height:1.15;color:#27439A;margin-top:6px;font-weight:700}
+.ak-st .k19rb{display:flex;gap:14px;align-items:center;margin-top:14px;white-space:nowrap}
+.ak-st .k19ro{height:56px;padding:4px 28px 0;font:800 26px var(--ak-font);border:0;border-radius:18px;background:#2B5BE0;color:#fff;box-shadow:0 5px 0 #27439A;cursor:pointer;position:relative}
+.ak-st .k19ro:active{transform:translateY(3px);box-shadow:0 2px 0 #27439A}
+.ak-st .k19rn{font:700 24px var(--ak-font);color:#27439A;background:none;border:0;padding:12px 6px;cursor:pointer}
+.ak-st .k19ri{color:#6E8CDB;width:44px;padding:8px;box-sizing:border-box}
+.ak-st .k19ri,.ak-st .k19rn{position:relative}
+.ak-st .k19ri::after,.ak-st .k19rn::after{content:"";position:absolute;inset:-22px -12px}
+#nvSk::after{content:"";position:absolute;inset:-10px -4px}
 #akPb.on{display:block}
 #akPb:active{transform:translateY(2px);box-shadow:0 2px 0 #A9BEF0}
 /* místo pro palce: nápověda v prázdných pruzích vedle hry (dotyková zařízení) */
@@ -5823,6 +5838,7 @@ body.tight #wrap {
     document.body.classList.toggle("tight", tight);
     wrap.style.setProperty("--gw", Math.floor(gw) + "px");
     fit();
+    if (screen === "menu" && typeof rotMenu === "function") rotMenu();
     // (17. 12.: nápověda „drž“ po stranách zrušena, majitel ji nechce)
   }
   const layS = () => { lay(); setTimeout(lay, 120); setTimeout(lay, 450); };
@@ -6880,8 +6896,458 @@ body.tight #wrap {
     dV = () => 20;
   let toasts = [],
     drops = [],
-    tut = LS.get("xm-santa-tut", 0) ? 3 : 0,
+    // K19: starý návod (velké Drž/Pusť a tři karty) nahradil návod v prvním letu (blok „K19“); tut zůstává 3
+    tut = 3,
     tutA = 0;
+  // >>> K19 návod prvního letu (blok „K19“). Jednou za hru, jen v 1. kapitole roku 1; kroky se ukládají
+  // do xm-santa-nav a pokračují v dalším letu. Hotový nebo přeskočený návod = xm-santa-tut (staří hráči ho neuvidí).
+  // Kroky: hold (drž), rel (pusť), gift (první dárek), row (celá řada = bonus), obs (první rampouch), chim (doručení),
+  // met (měřič bonusu), ck (záchytný bod). Situace pro gift/row/obs/chim staví nvSpawn místo běžného spawn().
+  const NVK = ["hold", "rel", "gift", "row", "obs", "chim", "met", "ck"];
+  const NVT = {
+    hold: "Drž = nahoru",
+    rel: "Pusť = dolů",
+    gift: "Sbírej dárky",
+    row: "Celá řada = bonus",
+    obs: "Vyhni se",
+    chim: "Leť nízko nad komínem",
+    met: "Plný pruh = bonus",
+    ck: "Příště začneš tady",
+    skip: "Přeskočit návod",
+  };
+  const NV = { off: LS.get("xm-santa-tut", 0) ? 1 : 0, d: Object.assign({}, LS.get("xm-santa-nav", null) || {}), hv: false, ha: 0, ra: 0, ft: 0, sp: {}, g0: 0, del0: 0, cp: 0, mt: -1, nb0: 0, ck: 0, ct: 0, la: 0, l0: 0, lk: "", lr: null, sr: null, pr: null, cache: new Map() };
+  const nvAct = () => !NV.off && !yMode && pas === 0 && !tScn;
+  function nvDone(k) {
+    if (NV.d[k]) return;
+    NV.d[k] = 1;
+    LS.set("xm-santa-nav", NV.d);
+    if (NVK.every((q) => NV.d[q])) nvOff();
+  }
+  function nvOff() {
+    NV.off = 1;
+    NV.hv = false;
+    LS.set("xm-santa-tut", 1);
+  }
+  // nový let (reset): co ještě zbývá, se zase připraví
+  function nvReset() {
+    if (LS.get("xm-santa-tut", 0)) NV.off = 1;
+    NV.hv = !NV.off && !NV.d.hold;
+    NV.ha = NV.ra = NV.ft = NV.cp = NV.ck = NV.la = NV.l0 = 0;
+    NV.sp = {};
+    NV.g0 = 0;
+    NV.del0 = 0;
+    NV.mt = -1;
+    NV.lk = "";
+    NV.lr = NV.sr = NV.pr = null;
+  }
+  function nvStep(dt) {
+    if (!nvAct()) {
+      NV.hv = false;
+      return dt;
+    }
+    const D = NV.d;
+    NV.ft += dt;
+    if (!D.hold || !D.rel) {
+      nextObs = Math.max(nextObs, dist + 430);
+      nextPU = Math.max(nextPU, t + 3);
+    }
+    nvLk();
+    if (!D.hold) {
+      if (hold) {
+        NV.hv = false;
+        NV.ha += dt;
+        if (NV.ha > 0.6) nvDone("hold");
+      }
+      // jediné zpomalení: před prvním stiskem Santa visí a svět jede pomalu
+      return NV.hv ? dt * 0.35 : dt;
+    }
+    NV.hv = false;
+    if (!D.rel) {
+      // puštění se sčítá (kdo ťuká, pustí taky): celkem 0,5 s
+      if (!hold) {
+        NV.ra += dt;
+        if (NV.ra > 0.5) nvDone("rel");
+      }
+      return dt;
+    }
+    if (!D.gift && gifts > NV.g0) nvDone("gift");
+    if (!D.chim && N.del > NV.del0) nvDone("chim");
+    for (const o of obs) {
+      if (o.nv === "o" && !o.nvp && o.x < PX - 40) {
+        o.nvp = 1;
+        nvDone("obs");
+      }
+      if (o.nv === "c" && !o.nvp && o.x < PX - 50) {
+        o.nvp = 1;
+        if (++NV.cp >= 3) nvDone("chim");
+      }
+    }
+    // druhá řada: když proletí (sebraná nebo ne) a hráč už umí sbírat, „Celá řada = bonus“ je odbytá
+    if (NV.sp.r2 && !D.row && D.gift && !prs.some((p) => p.r === NV.sp.r2 && p.x > PX - 20)) nvDone("row");
+    if (!D.met) {
+      const u = K4S.met / EF.met(lv("met"));
+      if (NV.mt < 0 && u >= 0.75 && D.rel) {
+        NV.mt = NV.ft;
+        NV.nb0 = K4S.nb || 0;
+      }
+      if (NV.mt >= 0 && ((K4S.nb || 0) > NV.nb0 || NV.ft - NV.mt > 10)) nvDone("met");
+    }
+    if (NV.ck === 1 && !toasts.length) {
+      NV.ck = 2;
+      NV.ct = NV.ft;
+    }
+    if (NV.ck === 2 && NV.ft - NV.ct > 4) {
+      NV.ck = 0;
+      nvDone("ck");
+    }
+    nvLk();
+    return dt;
+  }
+  // Santa visí, dokud hráč poprvé nestiskne (volá se po fyzice letu)
+  function nvHover(dt) {
+    if (!NV.hv || st !== "play") return;
+    vy = 0;
+    y += (300 + Math.sin(flame * 3) * 6 - y) * Math.min(1, dt * 4);
+  }
+  // záchytný bod: po prvním dokončeném úseku 1.1 (štítek až po zmizení hlášky „Úsek dokončen“)
+  function nvCk(k) {
+    if (nvAct() && !NV.d.ck && k === 1) NV.ck = 1;
+  }
+  // připravené situace v úseku 1.1: místo běžné překážky (true = spawn() nic dalšího nedělá)
+  function nvSpawn(x) {
+    if (!nvAct() || zi !== 0 || !NV.d.rel) return false;
+    const D = NV.d,
+      v = baseV(t),
+      row = (key, n, yy, x1) => {
+        const id = ++rowId;
+        rows[id] = { n, got: 0, dead: false };
+        for (let i = 0; i < n; i++) prs.push({ x: x1 + i * 38, y: yy, c: i % 3, r: id, z: zi, nv: key });
+        NV.sp[key] = id;
+      };
+    if (!D.gift && !NV.sp.r1) {
+      row("r1", 5, Math.max(150, Math.min(400, y)), x);
+      nextObs = dist + v * 1.7;
+      return true;
+    }
+    if (!D.row && !NV.sp.r2) {
+      row("r2", 6, Math.max(170, Math.min(380, y)), x);
+      nextObs = dist + v * 1.9;
+      return true;
+    }
+    if (!D.obs && !NV.sp.o) {
+      const h = 125;
+      obs.push({ k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999, nv: "o" });
+      NV.sp.o = 1;
+      nextObs = dist + v * 1.9;
+      return true;
+    }
+    if (!D.chim && !NV.sp.c) {
+      const h = 100;
+      obs.push({ k: "ch", x, y: GROUND - h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999, nv: "c" });
+      NV.sp.c = 1;
+      nextObs = dist + v * 2.1;
+      return true;
+    }
+    return false;
+  }
+  // běžný komín, dokud hráč nedoručil: dostane štítek (nejvýš 3 komíny celkem, pak krok odpadá)
+  function nvTag(o) {
+    if (o.k === "ch" && nvAct() && NV.d.rel && !NV.d.chim) o.nv = "c";
+  }
+  // štítek: bílá pilulka s ikonou ve žlutém kolečku, předkreslená do pomocného plátna (s = měřítko, txt může mít \n)
+  function nvIcon(c, k) {
+    const P = (pts, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+      c.closePath();
+      c.fill();
+    };
+    const R2 = (x, yy, w, h, r, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.roundRect(x, yy, w, h, r);
+      c.fill();
+    };
+    c.fillStyle = "#FFD21F";
+    c.beginPath();
+    c.arc(0, 0, 13, 0, 7);
+    c.fill();
+    if (k === "hold" || k === "rel") {
+      const on = k === "hold",
+        dy = on ? 2 : -2;
+      c.fillStyle = "#050D2E";
+      c.beginPath();
+      c.ellipse(0, 6, 9, 3.2, 0, 0, 7);
+      c.fill();
+      c.fillStyle = "#FFFFFF";
+      c.strokeStyle = "#050D2E";
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.roundRect(-3, -11 + dy, 6, 14, 3);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.roundRect(-3, -1 + dy, 11, 9, 3.5);
+      c.fill();
+      c.stroke();
+      c.fillRect(-1.2, dy, 4, 3);
+    } else if (k === "gift" || k === "row") {
+      R2(-8, -5, 16, 13, 2, "#F0303A");
+      R2(-9, -7, 18, 5, 2, "#A3121E");
+      c.fillStyle = "#050D2E";
+      c.fillRect(-1.6, -7, 3.2, 15);
+      if (k === "row") {
+        c.fillRect(-12, 9, 24, 2.4);
+      }
+    } else if (k === "obs") {
+      P([0, -10, 10, 8, -10, 8], "#050D2E");
+      c.fillStyle = "#FFD21F";
+      c.fillRect(-1.6, -4, 3.2, 7);
+      c.fillRect(-1.6, 4.5, 3.2, 2.5);
+    } else if (k === "chim") {
+      R2(-6, -1, 12, 11, 1, "#C9432B");
+      c.fillStyle = "#9C2A1B";
+      c.fillRect(-6, 4, 12, 1.5);
+      R2(-8, -4, 16, 4.5, 2.2, "#FFFFFF");
+      P([0, -6, 4.5, -10.5, 1.6, -10.5, 1.6, -13, -1.6, -13, -1.6, -10.5, -4.5, -10.5], "#050D2E");
+    } else if (k === "met") {
+      P([1.8, -8.5, -5, 1.5, -0.6, 1.5, -2.2, 8.5, 4.7, -1.5, 0.2, -1.5], "#050D2E");
+    } else if (k === "ck") {
+      c.fillStyle = "#050D2E";
+      c.fillRect(-6, -9, 2.6, 18);
+      P([-3.4, -9, 8, -4, -3.4, 1], "#F0303A");
+    }
+  }
+  function nvLab(k, txt, s) {
+    const key = k + "|" + txt + "|" + s.toFixed(2);
+    let L = NV.cache.get(key);
+    if (L) return L;
+    const ln = txt.split("\n"),
+      F = "800 " + (17 * s).toFixed(1) + "px 'Baloo 2',Arial",
+      m = document.createElement("canvas").getContext("2d");
+    m.font = F;
+    const tw = Math.max(...ln.map((q) => m.measureText(q).width)),
+      h = Math.round((ln.length > 1 ? 52 : 34) * s),
+      w = Math.ceil(tw + 52 * s),
+      Q = 2,
+      cv2 = document.createElement("canvas");
+    cv2.width = w * Q;
+    cv2.height = (h + 3) * Q;
+    const c = cv2.getContext("2d");
+    c.scale(Q, Q);
+    c.fillStyle = "#A9BEF0";
+    c.beginPath();
+    c.roundRect(0, 3, w, h, Math.min(h / 2, 17 * s));
+    c.fill();
+    c.fillStyle = "#FFFFFF";
+    c.beginPath();
+    c.roundRect(0, 0, w, h, Math.min(h / 2, 17 * s));
+    c.fill();
+    c.save();
+    c.translate(19 * s, h / 2);
+    c.scale(s, s);
+    nvIcon(c, k);
+    c.restore();
+    c.font = F;
+    c.fillStyle = "#050D2E";
+    c.textBaseline = "middle";
+    ln.forEach((q, i) => c.fillText(q, 38 * s, h / 2 + 1 + (i - (ln.length - 1) / 2) * 18 * s));
+    L = { c: cv2, w, h };
+    if (NV.cache.size > 40) NV.cache.clear();
+    NV.cache.set(key, L);
+    return L;
+  }
+  // rozdělení na dva řádky: „Drž = nahoru“ → „Drž“ / „= nahoru“, jinak u mezery nejblíž středu
+  function nvSplit(txt) {
+    const e = txt.indexOf(" = ");
+    if (e > 0) return txt.slice(0, e) + "\n" + txt.slice(e + 1);
+    let b = -1;
+    for (let i = 0; i < txt.length; i++) if (txt[i] === " " && (b < 0 || Math.abs(i - txt.length / 2) < Math.abs(b - txt.length / 2))) b = i;
+    return b > 0 ? txt.slice(0, b) + "\n" + txt.slice(b + 1) : txt;
+  }
+  const nvHit = (a, b) => a && b && a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+  // umístění: první kandidát (bod zobáčku + směr), který je celý v obraze a nezakryje Santu ani dráhu P
+  function nvPlace(L, cands, S, P, s) {
+    const tl = 9 * s;
+    for (const q of cands) {
+      const { ax, ay, dir } = q;
+      let x, yy;
+      if (dir === "r") (x = ax - tl - L.w), (yy = ay - L.h / 2);
+      else if (dir === "l") (x = ax + tl), (yy = ay - L.h / 2);
+      else if (dir === "d") (x = ax - L.w / 2 + (q.sh || 0)), (yy = ay - tl - L.h);
+      else (x = ax - L.w / 2 + (q.sh || 0)), (yy = ay + tl);
+      if (q.fx != null) x = q.fx;
+      if (dir === "r" || dir === "l") yy = Math.max(6, Math.min(530 - L.h, yy));
+      const r = [x, yy - 2, L.w, L.h + 7];
+      if (x < 4 || x + L.w > 956 || yy < 4 || yy + L.h > 536) continue;
+      if (nvHit(r, S) || (P && nvHit(r, P))) continue;
+      return { x, y: yy, ax, ay: dir === "r" || dir === "l" ? Math.max(yy + 10 * s, Math.min(yy + L.h - 10 * s, ay)) : ay, dir, r };
+    }
+    return null;
+  }
+  // co se má právě ukázat: [klíč, text, kandidáti, dráha P, značka]
+  function nvWhat() {
+    const D = NV.d;
+    if (!D.hold || !D.rel) {
+      const k = D.hold ? "rel" : "hold";
+      return { k, c: [{ ax: PX - 56, ay: y, dir: "r" }], P: null, two: true };
+    }
+    // řady (první ještě nic nesebral → „Sbírej dárky“, druhá → „Celá řada = bonus“)
+    for (const key of ["r1", "r2"]) {
+      const id = NV.sp[key];
+      if (!id) continue;
+      const k = !D.gift ? "gift" : key === "r2" && !D.row ? "row" : null;
+      if (!k) continue;
+      const ps = prs.filter((p) => p.r === id && !p.got && p.x > PX + 30);
+      if (!ps.length || ps[0].x > 930) continue;
+      const x0 = ps[0].x,
+        x1 = ps[ps.length - 1].x,
+        by = ps[0].y,
+        mid = (x0 + Math.min(x1, x0 + 4 * 38)) / 2,
+        up = { ax: mid, ay: by - 22, dir: "d" },
+        dn = { ax: mid, ay: by + 22, dir: "u" },
+        P = [PX + 40, Math.min(y, by) - 26, Math.max(0, x1 + 20 - PX - 40), Math.abs(y - by) + 52];
+      return { k, c: y < by - 10 ? [dn, up] : [up, dn], P };
+    }
+    if (!D.obs) {
+      const o = obs.find((q) => q.nv === "o" && !q.nvp && q.x > PX + 40 && q.x < 930);
+      if (o) {
+        const B = o.y + o.len / 2,
+          my = Math.max(CEIL + 24, Math.min(B - 24, (CEIL + B) / 2));
+        return { k: "obs", c: [{ ax: o.x + 18, ay: my, dir: "l" }, { ax: o.x - 18, ay: my, dir: "r" }], P: [o.x - 40, B, 80, GROUND - B] };
+      }
+    }
+    if (!D.chim) {
+      const o = obs.find((q) => q.nv === "c" && !q.nvp && q.x > PX + 20 && q.x < 930);
+      if (o) {
+        const T = o.y - o.len / 2;
+        return { k: "chim", c: [{ ax: o.x + 33, ay: T + 30, dir: "l" }, { ax: o.x - 33, ay: T + 30, dir: "r" }, { ax: o.x + 33, ay: T + 30, dir: "l", two: 1 }], P: [o.x - 40, T - 80, 80, 80], two: true, chev: [o.x, T - 12] };
+      }
+    }
+    if (!D.met && NV.mt >= 0) return { k: "met", c: [{ ax: 58, ay: 106, dir: "u", fx: 8 }, { ax: 58, ay: 106, dir: "u", fx: 8, two: 1 }, { ax: 104, ay: 99, dir: "l" }], P: null, two: true };
+    if (NV.ck === 2) {
+      const kk = Math.max(1, zi % 3);
+      return { k: "ck", c: [{ ax: W / 2 - 132 + kk * 90 - 3, ay: 36, dir: "u" }], P: null };
+    }
+    return null;
+  }
+  // který štítek je na řadě (počítá se v kroku hry, aby náběh štítku běžel podle času letu)
+  function nvLk() {
+    const q = nvWhat(),
+      k = q ? q.k : "";
+    if (k !== NV.lk) {
+      NV.lk = k;
+      NV.l0 = NV.ft;
+    }
+  }
+  function nvDraw() {
+    NV.lr = NV.sr = NV.pr = null;
+    if (!nvAct() || paused || csOn()) return;
+    const D = NV.d,
+      sc = (cv.clientWidth || 960) / 960,
+      s = Math.max(1, Math.min(1.4, 14.5 / sc / 17)),
+      S = [PX - 52, y - 50, 100, 100];
+    // trajektorie u kroku 1: tenká čárkovaná čára, kam Santa poletí (drž = nahoru, pusť = dolů)
+    if (!D.hold || !D.rel) {
+      const dr = D.hold ? 1 : -1,
+        ex = PX + 230,
+        ey = Math.max(CEIL + 40, Math.min(GROUND - 40, y + dr * 110));
+      g.save();
+      g.setLineDash([2, 12]);
+      g.lineDashOffset = isLowFx() ? 0 : -flame * 60;
+      g.strokeStyle = "#FFD21F";
+      g.lineWidth = 3;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(PX + 40, y);
+      g.quadraticCurveTo(PX + 140, y, ex, ey);
+      g.stroke();
+      g.restore();
+      g.save();
+      g.translate(ex, ey);
+      g.rotate(Math.atan2(ey - y, ex - PX - 140));
+      g.fillStyle = "#FFD21F";
+      g.beginPath();
+      g.moveTo(9, 0);
+      g.lineTo(-6, -7);
+      g.lineTo(-6, 7);
+      g.fill();
+      g.restore();
+    }
+    const q = nvWhat();
+    if (!q) return;
+    if (q.k !== NV.lk) nvLk();
+    NV.la = Math.min(1, (NV.ft - NV.l0) * 6);
+    const L1 = nvLab(q.k, NVT[q.k], s),
+      L2 = q.two ? nvLab(q.k, nvSplit(NVT[q.k]), s) : null;
+    let pl = null,
+      L = L1;
+    for (const c of q.c) {
+      L = c.two ? L2 : L1;
+      pl = nvPlace(L, [c], S, q.P, s);
+      if (!pl && q.two && !c.two && q.k !== "chim" && q.k !== "met") {
+        L = L2;
+        pl = nvPlace(L, [c], S, q.P, s);
+      }
+      if (pl) break;
+    }
+    if (!pl) return;
+    NV.lr = pl.r;
+    NV.sr = S;
+    NV.pr = q.P;
+    const bob = isLowFx() ? 0 : Math.sin(flame * 4) * 1.5,
+      { x, dir, ax, ay } = pl,
+      yy = pl.y + bob,
+      tl = 9 * s,
+      t8 = 8 * s;
+    g.save();
+    g.globalAlpha = NV.la;
+    const tail = (col, d) => {
+      g.fillStyle = col;
+      g.beginPath();
+      if (dir === "r") g.moveTo(x + L.w - 2, ay - t8 + bob + d), g.lineTo(ax, ay + bob + d), g.lineTo(x + L.w - 2, ay + t8 + bob + d);
+      else if (dir === "l") g.moveTo(x + 2, ay - t8 + bob + d), g.lineTo(ax, ay + bob + d), g.lineTo(x + 2, ay + t8 + bob + d);
+      else if (dir === "d") g.moveTo(ax - t8, yy + L.h - 2 + d), g.lineTo(ax, yy + L.h + tl + d), g.lineTo(ax + t8, yy + L.h - 2 + d);
+      else g.moveTo(ax - t8, yy + 2 + d), g.lineTo(ax, yy - tl + d), g.lineTo(ax + t8, yy + 2 + d);
+      g.fill();
+    };
+    tail("#A9BEF0", 3);
+    tail("#FFFFFF", 0);
+    g.drawImage(L.c, x, yy, L.w, L.h + 3);
+    if (q.chev) {
+      const [cx, cy] = q.chev,
+        b2 = isLowFx() ? 0 : Math.abs(Math.sin(flame * 4)) * 3;
+      for (let i = 0; i < 2; i++) {
+        const y2 = cy - 20 + i * 9 + b2;
+        g.fillStyle = i ? "#FFD21F" : "#C28400";
+        g.beginPath();
+        g.moveTo(cx - 9, y2);
+        g.lineTo(cx, y2 + 8);
+        g.lineTo(cx + 9, y2);
+        g.lineTo(cx + 9, y2 + 4);
+        g.lineTo(cx, y2 + 12);
+        g.lineTo(cx - 9, y2 + 4);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  // tlačítko „Přeskočit návod“ pod pauzou (klepnutí na něj nepropadne do hry)
+  const nvSk = document.createElement("button");
+  nvSk.id = "nvSk";
+  nvSk.textContent = NVT.skip;
+  wrap.appendChild(nvSk);
+  nvSk.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    nvOff();
+    nvSk.classList.remove("on");
+  });
+  ["touchstart", "click"].forEach((n) => nvSk.addEventListener(n, (e) => e.stopPropagation()));
+  setInterval(() => nvSk.classList.toggle("on", st === "play" && !paused && ov.style.display === "none" && nvAct() && !csOn()), 200);
+  // <<< K19
   let dx = 0,
     dvx = 0,
     dvy = 0,
@@ -7294,6 +7760,7 @@ body.tight #wrap {
   function secCross(k) {
     SFX.play("sec");
     secUnlock(k);
+    nvCk(k);
     scN = k;
     secP0 = pts;
     hhSet(k, 0);
@@ -7369,6 +7836,7 @@ body.tight #wrap {
     toasts = [];
     drops = [];
     tutA = 0;
+    nvReset();
     dx = 0;
     rot = 0;
     N = { row: 0, near: 0, pu: 0, smash: 0, del: 0 };
@@ -7529,6 +7997,7 @@ body.tight #wrap {
         [0.24, 0.46],
         [0.3, 0.52],
       ][zone];
+    if (nvSpawn(x)) return;
     if (k6Spawn(x)) return;
     // k6f = nová mechanika úseku vynucená samostatně (po chvíli klidu), viz k6Spawn
     const k6f = K6.force,
@@ -7556,6 +8025,7 @@ body.tight #wrap {
     }
     o.min = 999;
     obs.push(o);
+    nvTag(o);
     giftFix(o);
     let gated = false;
     if (o.k === "ch" && rnd() < dfv("gate")) {
@@ -9105,29 +9575,7 @@ body.tight #wrap {
     }
     if (st !== "play" || paused) return;
     msCheck(dt);
-    if (tut < 3) {
-      nextObs = Math.max(nextObs, dist + 430);
-      nextPU = Math.max(nextPU, t + 3);
-      if (tut === 0) {
-        if (hold) tutA += dt;
-        if (tutA > 0.7) {
-          tut = 1;
-          tutA = 0;
-        }
-      } else if (tut === 1) {
-        if (!hold) tutA += dt;
-        if (tutA > 0.5) {
-          tut = 2;
-          tutA = 0;
-        }
-      } else {
-        tutA += dt;
-        if (tutA > 2.4) {
-          tut = 3;
-          LS.set("xm-santa-tut", 1);
-        }
-      }
-    }
+    dt = nvStep(dt);
     const bk = boostTo > 0 ? boostK : 1;
     if (boostTo > 0) {
       nextObs = dist + 700;
@@ -9197,6 +9645,7 @@ body.tight #wrap {
       y = CEIL + 16;
       vy = 0;
     }
+    nvHover(dt);
     if (hold && rnd() < 0.6) trail();
     if (hold && sledT <= 0) {
       const pk = sel.rocket,
@@ -12292,7 +12741,67 @@ body.tight #wrap {
     featMenu();
     k7Menu();
     SK.set(bank);
+    rotMenu();
   }
+  // >>> K19 zámek otáčení: telefon na výšku se zamčeným otáčením = hra otočená přes CSS (wrap.rot) a ne přes celou obrazovku.
+  // Karta v menu při každém otevření hry (Rozumím = jen teď, Už neukazovat = nikdy); dokud je hra otočená, zůstane
+  // u ozubeného kola nenápadná ikona zámku, která kartu znovu otevře. Na šířku (nativně) ikona ani karta nejsou.
+  const ROT = { seen: false };
+  const ROTI = (x) =>
+    '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M24 6a18 18 0 1 1-17.3 13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M2.5 13.5l4.4 7.4 7-4.8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="22" width="18" height="14" rx="3" fill="currentColor"/><path d="M18.5 22v-4a5.5 5.5 0 0 1 11 0v4" fill="none" stroke="currentColor" stroke-width="3.6"/>' +
+    (x ? '<circle cx="24" cy="29" r="2.4" fill="#FFD21F"/><path d="M40 8L8 40" stroke="#F0303A" stroke-width="4.5" stroke-linecap="round"/>' : "") +
+    "</svg>";
+  const rotOn = () => wrap.classList.contains("rot");
+  function rotCard(show) {
+    const st2 = ov.querySelector(".ak-st.ak-menu"),
+      old = document.getElementById("rotC");
+    if (!show || !st2) return void (old && old.remove());
+    if (old) return;
+    st2.insertAdjacentHTML(
+      "beforeend",
+      '<div class="k19rc" id="rotC" role="dialog"><div class="k19rh"><i>' +
+        ROTI(1) +
+        "</i><div><div class=\"k19rt\">" +
+        TXT19.rotT +
+        "</div><span>" +
+        TXT19.rotS +
+        '</span></div></div><div class="k19rb"><button class="k19ro" id="rotOk">' +
+        TXT19.ok +
+        '</button><button class="k19rn" id="rotNo">' +
+        TXT19.no +
+        "</button></div></div>",
+    );
+    const c = document.getElementById("rotC");
+    c.addEventListener("pointerdown", (e) => e.stopPropagation());
+    document.getElementById("rotOk").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ROT.seen = true;
+      rotCard(false);
+    });
+    document.getElementById("rotNo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ROT.seen = true;
+      LS.set("xm-santa-rotno", 1);
+      rotCard(false);
+    });
+  }
+  // volá se po vykreslení menu a při změně rozložení (otočení telefonu)
+  function rotMenu() {
+    const tr = ov.querySelector(".ak-menu .ak-tr");
+    if (!tr) return;
+    let b = document.getElementById("rotB");
+    if (rotOn() && !b) {
+      tr.insertAdjacentHTML("afterbegin", '<button class="ak-plain k19ri" id="rotB" aria-label="' + TXT19.rotT + '">' + ROTI(0) + "</button>");
+      b = document.getElementById("rotB");
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        rotCard(!document.getElementById("rotC"));
+      });
+    } else if (!rotOn() && b) b.remove();
+    rotCard(rotOn() && !ROT.seen && !LS.get("xm-santa-rotno", 0));
+  }
+  const TXT19 = { rotT: "Vypni zámek otáčení", rotS: "Hra bude přes celou obrazovku", ok: "Rozumím", no: "Už neukazovat" };
+  // <<< K19 zámek otáčení
   const IC = {
     chim: '<rect x="6" y="8" width="12" height="14" fill="currentColor"/><rect x="4" y="5" width="16" height="4" rx="1" fill="currentColor"/><path d="M12 1v3M9 2l1 2M15 2l-1 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
     time: '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5l3 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -22991,125 +23500,10 @@ body.tight #wrap {
     camOff();
     g.textAlign = "left";
     g.globalAlpha = 1;
-    if (st === "play" && tut < 3) {
-      g.save();
-      const pl = 0.5 + 0.5 * Math.sin(flame * 6),
-        on = tut === 0;
-      if (tut < 2) {
-        const dr = on ? -1 : 1,
-          sxp = wsx(PX),
-          syp = wsy(y),
-          ex = sxp + 230,
-          ey = Math.max(wsy(CEIL + 40), Math.min(wsy(GROUND - 40), syp + dr * 110));
-        g.setLineDash([2, 14]);
-        g.lineDashOffset = -flame * 70;
-        g.strokeStyle = "rgba(253,230,138,.9)";
-        g.lineWidth = 6;
-        g.lineCap = "round";
-        g.beginPath();
-        g.moveTo(sxp + 36, syp);
-        g.quadraticCurveTo(sxp + 140, syp, ex, ey);
-        g.stroke();
-        g.setLineDash([]);
-        g.fillStyle = "#fde68a";
-        g.save();
-        g.translate(ex, ey);
-        g.rotate(Math.atan2(ey - syp, ex - sxp - 140));
-        g.beginPath();
-        g.moveTo(14, 0);
-        g.lineTo(-8, -11);
-        g.lineTo(-8, 11);
-        g.fill();
-        g.restore();
-        const cx = W / 2 + 150,
-          cy = 175;
-        const gr = g.createRadialGradient(cx, cy, 10, cx, cy, 190);
-        gr.addColorStop(0, "rgba(8,14,30,.6)");
-        gr.addColorStop(1, "rgba(8,14,30,0)");
-        g.fillStyle = gr;
-        g.fillRect(cx - 200, cy - 120, 400, 240);
-        const ix = cx - 110,
-          iy = cy - 8;
-        for (let k = 0; k < 2; k++) {
-          const p = (flame * 1.3 + k / 2) % 1;
-          if (on) {
-            g.strokeStyle = "rgba(253,230,138," + (1 - p) * 0.8 + ")";
-            g.lineWidth = 3;
-            g.beginPath();
-            g.arc(ix, iy, 22 + p * 30, 0, 7);
-            g.stroke();
-          }
-        }
-        g.fillStyle = on ? "#fde68a" : "rgba(226,232,240,.35)";
-        g.beginPath();
-        g.arc(ix, iy, on ? 20 - pl * 3 : 20, 0, 7);
-        g.fill();
-        g.strokeStyle = "#fff";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.arc(ix, iy, 20, 0, 7);
-        g.stroke();
-        g.textAlign = "left";
-        g.font = "800 72px 'Baloo 2',Arial";
-        g.lineWidth = 8;
-        g.strokeStyle = "rgba(8,14,30,.55)";
-        g.strokeText(on ? "Drž" : "Pusť", cx - 62, cy + 14);
-        g.fillStyle = on ? "#fde68a" : "#fff";
-        g.fillText(on ? "Drž" : "Pusť", cx - 62, cy + 14);
-        g.font = "700 15px 'Baloo 2',Arial";
-        g.fillStyle = "rgba(226,232,240,.85)";
-        g.fillText("mezerník · myš · prst", cx - 60, cy + 44);
-      } else {
-        const a = Math.max(0, Math.min(1, (2.4 - tutA) * 1.6, tutA * 3));
-        g.globalAlpha = a;
-        const y0 = 170;
-        [
-          ["g", "Sbírej"],
-          ["c", "Vyhni se"],
-          ["h", "Leť nad komínem"],
-        ].forEach((it, i) => {
-          const x = W / 2 - 190 + i * 190;
-          g.fillStyle = "rgba(8,14,30,.62)";
-          g.beginPath();
-          g.roundRect(x - 82, y0 - 70, 164, 140, 26);
-          g.fill();
-          g.strokeStyle = "rgba(148,163,184,.25)";
-          g.lineWidth = 2;
-          g.stroke();
-          g.save();
-          g.translate(x, y0 - 12 + Math.sin(flame * 3 + i) * 3);
-          if (it[0] === "g") {
-            g.scale(1.7, 1.7);
-            present({ x: 0, y: 0, c: i, z: zi });
-          } else if (it[0] === "c") {
-            g.scale(0.55, 0.55);
-            garland({ k: "cc", x: 0, y: 0, len: 120, a: -0.7, spin: 0 });
-          } else {
-            g.fillStyle = "#8a3b2a";
-            g.fillRect(-16, -6, 32, 40);
-            g.fillStyle = "#f4f7fb";
-            g.beginPath();
-            g.roundRect(-21, -12, 42, 10, 5);
-            g.fill();
-            const u = (flame * 0.8) % 1;
-            g.globalAlpha = a * (1 - u * 0.3);
-            present({ x: 0, y: -46 + u * 34, c: 0, z: zi });
-            g.globalAlpha = a;
-          }
-          g.restore();
-          g.textAlign = "center";
-          g.font = "800 19px 'Baloo 2',Arial";
-          g.fillStyle = "#fff";
-          g.fillText(it[1], x, y0 + 52);
-        });
-        g.globalAlpha = 1;
-      }
-      g.restore();
-      g.textAlign = "left";
-    }
     if (st !== "menu" && !won && st !== "home" && st !== "pdone" && st !== "intro" && !(st === "dead" && ov.style.display !== "none")) {
       akHud();
     }
+    if (st === "play") nvDraw();
   }
   let last = 0;
   // měření plynulosti: klávesa F9 zapne/vypne malý panel vlevo dole (pro hráče nic nemění)
@@ -23335,7 +23729,11 @@ body.tight #wrap {
         if (k === "yr") yr = v;
         if (k === "yOld") yOld = v;
         if (k === "ycU") ycU = ySel = v;
-        if (k === "tut") tut = v;
+        if (k === "tut") {
+          // K19: tut 3 = návod hotový (jen pro tento běh stránky), méně = nový návod od začátku
+          NV.off = v >= 3 ? 1 : 0;
+          if (v < 3) NV.d = {};
+        }
         if (k === "yPick") yPick = v;
         if (k === "ybest") ybest = v;
         if (k === "tScn") tScn = v;
@@ -23428,6 +23826,9 @@ body.tight #wrap {
       setT: (v) => {
         t = v;
       },
+      // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
+      nv: () => ({ off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
+      nvdo: { done: nvDone, off: nvOff, fresh: () => { NV.off = 0; NV.d = {}; LS.set("xm-santa-nav", {}); } },
       toast: (txt, z) => {
         toasts.push({ l: 2.4, txt, z });
       },
