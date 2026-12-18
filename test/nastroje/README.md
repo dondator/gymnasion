@@ -284,3 +284,35 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   | prvních 40 s roku 2 (les) | 33 % (1.3: 28 %) | | 76 % (1.3: 74 %) | |
 
   avg dolétá jen 1.1 (58 %); v roce 2 medián letu 4–8 s. Bot je proti skutečným hráčům slabý (hráč prošel rok 1 snadno).
+## K17: kosmetika (méně kusů, 4 stupně vzácnosti, vánoční a výkonové kusy, ladění podle postavy)
+
+- Data v `SHOP` (blok „K17“ u obchodu): položka `[id, název, vzácnost 0–3, cena, varianty, údaje]`. Údaje: `f`/`cv` (Santa
+  modrý / zelený / zlatý se kreslí jako figura `santa` s barvou – starší verze hry je tak umí nakreslit v žebříčku), `tone`
+  (ladění doplňků `warm` / `ice` / `gold`), `pal` (hlavní a doplňková barva pro základní raketu a jiskry), `lim` (vánoční, prodej
+  do `K17.END` = 2027-01-06), `ach` (jen za výkon: `zombie`, `goldSanta`, `legRocket` přes `medFlag`, `wk1` = 1. místo v týdnu přes
+  příznak `xm-santa-k17f`, nastaví ho server: `k17SetFlag('wk1', 1)`), `old` (starší kus – neprodává se, vlastník ho má dál a vidí ho
+  v obchodě pod nadpisem „Starší kusy“). Barevné varianty se neprodávají; přepínač barev jen u dřív koupených.
+- Ladění: `k17Look(L)` → postava, `tone`, `pal`; `TONE` = barvy ladění (`b`, `b2`, `t`, `l`, plamen `fl`, částice `p`) + `leg`
+  (legendární kometa a korunky mají jednu vlastní podobu). Základní raketa a plamen se přebarví podle postavy (červený Santa = původní
+  vzhled), jiskry berou `K17.fp` / `K17.pa`.
+- Kresba: `k17Pack` (pohony `jet`, `prop`, `twin`, `wing`, `star`, `comet`), `k17Flame`, `k17Trail` + `k17Shp` (stopy `snow` vločka `x`,
+  `conf` `r`, `stars` `*`, `gifts` `g`, `aur` pruh `a`, `crown` `k`), `k17Fx` (jiskry hvězdného motoru a komety, vzduch od vrtule).
+  Stopy i efekty pohonů berou vlastní náhodu `K17.cs`; náhoda hry se spotřebuje vždy stejně jako u jisker, takže kosmetika nemění
+  překážky (test17 8a).
+- Obchod: `k17List` (pořadí běžné → vánoční → za výkon → starší), `shCard` (štítek vzácnosti `.k17r`, „Vánoce 2026“ `.k17x`, stav
+  `.k17s`: cena / Vybrat / Vybráno / zámek s podmínkou), `k17Combo` = velký náhled celé kombinace v pohybu (obrys změří `k17Box`,
+  stopa se kreslí jen uvnitř plátna), `k17HeroFit` = postava v menu a po letu se zmenší, když se široký pohon nevejde.
+- Převod (`k17Conv`, při načtení i po načtení kódu): koupená modrá / zelená / zlatá barva Santy = postava Santa modrý / zelený / zlatý,
+  dřív vybraná zůstane vybraná; nic se nemaže. Kód uložení: nové kusy přidané na konec `SVK2`.
+- Postavy bez obrysu; tmavé postavy zesvětlené (Nindža `#93A3D8`, Tučňák `#6F82C2`, Robot, Zombík – světlejší ocel / košile / kalhoty,
+  Santa modrý `#3D8BFF`). Zelený Santa má červenou rukavici, zlatý Santa dvě blikající jiskry.
+- `node test17.js` – 44 kontrol (nabídka a ceny, vzácnost a štítky, nákup, výkonové kusy přes medaile / příznak, vánoční kusy před a po
+  6. 1. 2027, ladění barev, kód uložení, náhoda hry, scéna, převod starých dat, statistika a karta hráče, rozložení obchodu ve třech
+  velikostech). `test7.js` K8: velký náhled se kontroluje i u stop.
+- `node kosmetika.js složka ['{"only":"prehled,pozadi,pohony,kombinace,obchod","chars":[...]}']` – obrázky ke schválení:
+  `postavy-prehled.png`, `postavy-pozadi.png` (postava v letu na 4 pozadích kapitol 1:1 a 2×, s naměřeným kontrastem),
+  `kontrast.json`, `pohony-stopy.png` (3 ladění), `kombinace.png` (skutečný let), `obchod-postavy|pohony|stopy-1280|844|390.png`.
+  Kontrast: hra se vykreslí bez postavy a s postavou bez pohonu (`__t.k17do.hide(true | "pk")`), okraj = pixely postavy do 2 px od
+  kraje, každý se porovná s pozadím přesně za ním (WCAG poměr); výpis = podíl okraje ≥ 3 : 1 a medián.
+- Háčky: `__t.k17()` (stav, seznam s `has` / `sale` / `st`, viditelné kusy `vis`, ladění), `__t.k17do` (`sel`, `own`, `conv`, `flag`,
+  `trail`, `fig`, `pos`, `hide`).
