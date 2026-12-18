@@ -340,3 +340,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
   otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
 - `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
+
+## Server krok 8 (K20)
+
+- SQL a návod pro Dominika: `test/server/` (`nr8_server.sql`, `nr8_spusteni.sql`, `NAVOD.md`).
+- Místní zkouška celého serveru (PostgreSQL 16 na /tmp/pg8, port 5455): `PGHOST=/tmp/pg8 PGPORT=5455 sh test/server/test/spust.sh`.
+  Ověří, že SQL nemění ostrou databázi, projde scénář logiky, spuštění, shodu skóre hra × server (`skore.test.js`,
+  jde pustit i bez databáze) a průchod hrou proti databázi (`n8e2e.js`: rpc z hry jdou přes psql).
+- Ve hře blok `// >>> K20` (modul `N8`, přepínač `SRV8`). Háčky `__t.n8()` (stav), `__t.n8do` (funkce), `__t.n8die()`.

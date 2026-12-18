@@ -7841,6 +7841,7 @@ body.tight #wrap {
       scN = zi;
       secFrom = zi;
     }
+    N8.start(yMode ? yFl : 1, yMode ? ySel * PEND : zi * CHT);
     zoneT = 0;
     passDone = false;
     lastK = "";
@@ -9374,7 +9375,8 @@ body.tight #wrap {
         ]);
         LS.set("xm-santa-tlog", L.slice(-300));
       } catch (e) {}
-    if (GYW) GYW.flight(sc, (yMode ? pas * PEND : 0) + (passDone || won ? PEND : t));
+    // K20: GYW.flight se volá až na konci fin() (souhrn letu die.k7 a dárky die.gEarn už jsou spočítané)
+    const n8pos = (yMode ? pas * PEND : 0) + (passDone || won ? PEND : t);
     maxTg();
     fin.pm = maxT;
     if (!yMode && t > maxT) {
@@ -9406,6 +9408,7 @@ body.tight #wrap {
     tot += lastAdd;
     LS.set("xm-santa-tot", tot);
     featFin();
+    if (GYW) GYW.flight(sc, n8pos);
   }
   function unlock(n) {
     if (n > pasU) {
@@ -12430,6 +12433,7 @@ body.tight #wrap {
     function flight(sc, dur) {
       saveLook();
       if (fakeD) return (last = Promise.resolve(fakeD));
+      if (N8.on() || N8.can()) return (last = N8.end(dur, die.k7 && die.k7.F));
       if (GU.test || !ok()) return (last = Promise.resolve(null));
       const a = { p_game: GAME_ID, p_score: Math.max(0, Math.floor(sc || 0)), p_pas: pasU, p_yr: yr };
       last = sb
@@ -12465,7 +12469,7 @@ body.tight #wrap {
       const msg = (t) => (el.innerHTML = head() + '<span class="k11be">' + ai("trophy") + "<span>" + t + "</span></span>");
       msg(TXT8.load);
       const pD = last || Promise.resolve(null);
-      const pB = fakeB ? Promise.resolve(fakeB.all || []) : ok() && !GU.test ? sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 50 }).then((r) => (r.error ? null : r.data)).catch(() => null) : Promise.resolve(null);
+      const pB = fakeB ? Promise.resolve(fakeB.all || []) : N8.on() ? pD.then((d) => (d && d._rows) || null) : ok() && !GU.test ? sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 50 }).then((r) => (r.error ? null : r.data)).catch(() => null) : Promise.resolve(null);
       Promise.all([pD, pB]).then(([d, B]) => {
         if (!el.isConnected) return;
         if (d) setPos(d.rank);
@@ -12481,7 +12485,7 @@ body.tight #wrap {
         }
         if (mi < 0) {
           lbA.st = "empty";
-          return msg(B && !B.length ? TXT8.empty : TXT8.none);
+          return msg(N8.offTxt() || (B && !B.length ? TXT8.empty : TXT8.none));
         }
         const over = !quiet && lbOver(d),
           k = over ? Math.max(1, d.passed_n || (d.passed || []).length || (d.rank_old != null ? d.rank_old - d.rank : 1)) : 0;
@@ -12556,7 +12560,7 @@ body.tight #wrap {
       L.innerHTML = k8Msg(TXT8.load);
       k8More();
       if (!fakeB && !ok()) { L.innerHTML = k8Msg(TXT8.none); return; }
-      const { data, error } = fakeB ? { data: fakeB[scope] || [], error: null } : await sb.rpc("lb", { p_game: GAME_ID, p_scope: scope, p_limit: 50 });
+      const { data, error } = fakeB ? { data: fakeB[scope] || [], error: null } : N8.on() ? await N8.board(scope) : await sb.rpc("lb", { p_game: GAME_ID, p_scope: scope, p_limit: 50 });
       if (!boardEl) return;
       if (error) { L.innerHTML = k8Msg(TXT8.err); return; }
       if (!data || !data.length) { L.innerHTML = k8Msg(scope === "day" ? TXT8.emptyDay : TXT8.empty); return; }
@@ -12565,7 +12569,7 @@ body.tight #wrap {
         if (prev && r.pos > prev + 1) h += '<div class="k8gap"><i></i><i></i><i></i></div>';
         prev = r.pos;
         h +=
-          '<div class="k8r' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '">' +
+          '<div class="k8r' + (r.is_me ? " me" : "") + (r.pos <= 3 ? " p" + r.pos : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
           '<span class="k8rk">' + r.pos + "</span>" + avH(r.look, r.pas, r.yr, 52, r.is_me) +
           '<span class="k8nm"><b>' + esc(r.display_name) + "</b>" + yrTag(r.pas, r.yr) + "</span>" +
           k8Lv(r) + '<span class="k8sc">' + akN(r.score) + "</span></div>";
@@ -12584,13 +12588,15 @@ body.tight #wrap {
       boardEl.innerHTML =
         '<div class="k8p"><button class="gyx svx" aria-label="' + TXT7.close + '">' + ai("x") + "</button>" +
         '<div class="k8h">' + ai("trophy") + "<span>" + TXT8.lb + "</span>" +
-        '<div class="k8tb"><button class="gytb" data-s="all">' + TXT8.all + '</button><button class="gytb" data-s="day">' + TXT8.day + "</button></div></div>" +
+        '<div class="k8tb">' + (N8.on() ? '<button class="gytb" data-s="week">' + N8.TX.week + "</button>" : "") + '<button class="gytb" data-s="day">' + TXT8.day + '</button><button class="gytb" data-s="all">' + TXT8.all + "</button></div></div>" +
         '<div class="gyl k8l"></div><div class="k8dn">' + ai("back") + "</div></div>";
       ["pointerdown", "touchstart", "click"].forEach((ev) => boardEl.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
       boardEl.addEventListener("click", (e) => {
         if (e.target === boardEl || e.target.closest(".gyx")) return closeBoard();
         const t = e.target.closest(".gytb");
         if (t && t.dataset.s !== scope) { scope = t.dataset.s; fill(); }
+        const rw = e.target.closest(".k8r");
+        if (rw && !rw.classList.contains("me") && N8.on()) N8.card(rw.dataset.nm);
       });
       boardEl.querySelector(".gyl").addEventListener("scroll", k8More, { passive: true });
       // do plochy Arkáda 1280×720 (zmenšuje se s ní); mimo ni (nemělo by nastat) přes celé okno
@@ -12630,6 +12636,11 @@ body.tight #wrap {
           } else if (el.isConnected && d.new_best && d.rank_old == null) mk();
         });
       if (!ok()) return;
+      if (N8.on())
+        return N8.board("all").then((r) => {
+          const me = !r.error && (r.data || []).find((x) => x.is_me);
+          if (me) setPos(me.pos);
+        });
       sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 1 }).then((r) => {
         const me = !r.error && (r.data || []).find((x) => x.is_me);
         if (me) setPos(me.pos);
@@ -12658,6 +12669,278 @@ body.tight #wrap {
     addEventListener("resize", () => requestAnimationFrame(fit));
     return { flight, endBoard, lbSt: () => lbA, K11L, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d) };
   })();
+  // >>> K20 – SERVER KROK 8 (N8): lety ověřené serverem, žebříček Dnes / Týden / Celkem, odměny, karta hráče,
+  // „nej“ ve statistikách, záloha postupu, offline. Vše za přepínačem SRV8 a jen když server nr8 opravdu existuje
+  // (nr_info odpoví). Bez něj zkušební verze běží jako dřív (nic se neposílá). SQL: test/server/nr8_server.sql.
+  // Vzhled nových oken je zatím prostý; podoba podle schválených maket přijde zvlášť.
+  const SRV8 = true,
+    N8V = 3; // verze uloženého postupu (server ji po spuštění vyžaduje)
+  const N8 = (() => {
+    const TX = {
+      week: "Týden",
+      off: "Bez připojení – let se nepočítá do žebříčku.",
+      rej: "Tento let se nepočítá do žebříčku: ",
+      kar: "Let čeká na kontrolu učitelem a do žebříčku se zatím nepočítá.",
+      res: "Výsledky týdne",
+      resD: "Výsledky dne",
+      place: "{n}. místo z {m}",
+      take: "Vyzvednout",
+      gifts: "dárků",
+      card: "Hráč",
+      lvl: "Úroveň",
+      streak: "Série dní",
+      rec: "Rekord",
+      far: "Nejdál",
+      ach: "Úspěchy mezi hráči",
+      wW: "× vítěz týdne",
+      wD: "× vítěz dne",
+      w3: "× na stupních týdne",
+      best: ". nejlépe v Celkem",
+    };
+    const S = { avail: null, nej: {}, kosm: null, info: null, off: "", run: null, odmT: 0, synced: false };
+    const can = () => SRV8 && GU.web && typeof sb !== "undefined" && !!GU.sid && GU.sid !== "T-host";
+    const on = () => can() && S.avail === true;
+    const rpc = (f, a) => sb.rpc(f, a || {}).then((r) => (r.error ? Promise.reject(r.error) : r.data));
+    // je server nr8 nainstalovaný? (chybějící funkce = ne, chyba sítě = zkusit později)
+    function probe() {
+      if (!can()) return Promise.resolve(false);
+      return rpc("nr_info")
+        .then((d) => {
+          S.avail = true;
+          S.info = d;
+          S.kosm = d && d.kosm;
+          S.nej = (d && d.nej) || {};
+          return true;
+        })
+        .catch((e) => {
+          S.avail = /function|does not exist|schema cache|PGRST202/i.test(String((e && (e.message || e.code)) || e)) ? false : S.avail;
+          return false;
+        });
+    }
+    // --- mačkání během letu: počet stisků, rozptyl délek (ms), nejkratší mezera mezi stisky (ms)
+    let P = null, ph = false, pt = 0;
+    function pressTick() {
+      if (P && st === "play") {
+        const n = performance.now();
+        if (hold && !ph) {
+          if (pt) P.mz = Math.min(P.mz, n - pt);
+          P.t0 = n;
+          P.st++;
+        } else if (!hold && ph && P.t0) {
+          const d = n - P.t0;
+          P.n++;
+          P.s += d;
+          P.s2 += d * d;
+          pt = n;
+        }
+        ph = hold;
+      }
+      requestAnimationFrame(pressTick);
+    }
+    if (can()) requestAnimationFrame(pressTick);
+    const pressSum = () => {
+      if (!P) return {};
+      const m = P.n ? P.s / P.n : 0,
+        sd = P.n > 1 ? Math.sqrt(Math.max(0, P.s2 / P.n - m * m)) : 0;
+      return { st: P.st, sd: Math.round(sd), mz: P.mz < 1e9 ? Math.round(P.mz) : 0 };
+    };
+    // --- start letu (volá start()): rok (1 = příběh) a pozice startu v sekundách od začátku roku
+    function start(yr1, pos) {
+      P = { st: 0, n: 0, s: 0, s2: 0, mz: 1e9, t0: 0 };
+      ph = hold;
+      pt = 0;
+      S.off = "";
+      if (!on()) {
+        S.run = null;
+        if (can() && (S.avail === null || !navigator.onLine)) S.off = TX.off;
+        return;
+      }
+      S.run = rpc("nr_let_start", { p_yr: yr1, p_pos: Math.round(pos) })
+        .then((d) => {
+          if (d && d.ok) return d.id;
+          S.off = TX.rej + ((d && d.duvod) || "");
+          return null;
+        })
+        .catch(() => {
+          S.off = TX.off;
+          return null;
+        });
+    }
+    // řádek žebříčku ve tvaru, se kterým počítá GYW (pos, display_name, score, is_me, lvl, look)
+    const row = (r) => ({ pos: r.misto, display_name: r.jmeno, score: r.skore != null ? r.skore : r.hodnota, is_me: !!r.ja, lvl: r.lvl, look: r.look, frame: r.ramecek, crown: r.korunka, title: r.titul, pas: 0, yr: 0 });
+    // --- konec letu: pozice, souhrn letu → odpověď převedená na tvar submit_flight (pro okno po letu)
+    function end(pos, F) {
+      const run = S.run;
+      S.run = null;
+      if (!run) return Promise.resolve(null);
+      const sum = Object.assign(
+        { g: (die.gEarn || 0) | 0, del: (F && F.del) || 0, near: (F && F.near) || 0, row: (F && F.row) || 0, gold: Math.round((GG.goldG || 0) / 50), pu: (F && F.pu) || 0 },
+        pressSum(),
+      );
+      return run
+        .then((id) => (id ? rpc("nr_let_konec", { p_id: id, p_pos: Math.round(pos * 10) / 10, p_sum: sum }) : null))
+        .then((d) => {
+          if (!d) return null;
+          if (!d.ok) {
+            S.off = TX.rej + (d.duvod || "");
+            return null;
+          }
+          if (d.stav === "k") S.off = TX.kar;
+          setTimeout(prof, 400);
+          setTimeout(save, 900);
+          const rows = (d.okoli || []).map(row),
+            mi = rows.findIndex((r) => r.is_me);
+          return {
+            score: d.skore,
+            best: d.rekord,
+            old_best: d.rekord_pred || 0,
+            new_best: !!d.novy_rekord,
+            rank: d.misto,
+            rank_old: d.misto_pred,
+            total: d.hracu,
+            day_rank: d.den_misto,
+            week_rank: d.tyden_misto,
+            above: mi > 0 ? { name: rows[mi - 1].display_name, score: rows[mi - 1].score, lvl: rows[mi - 1].lvl, look: rows[mi - 1].look } : null,
+            passed: (d.preskoceni || []).slice(0, 3).map((q) => ({ name: q.jmeno, score: q.skore, lvl: q.lvl, look: q.look })),
+            passed_n: d.preskoceni_n || 0,
+            _rows: rows,
+          };
+        })
+        .catch(() => {
+          S.off = TX.off;
+          return null;
+        });
+    }
+    // --- žebříček: scope all | day | week → { data, error } ve tvaru rpc("lb")
+    const SC = { all: "celkem", day: "den", week: "tyden" };
+    function board(scope) {
+      return rpc("nr_zebricek", { p_rozsah: SC[scope] || "celkem" })
+        .then((d) => ({ data: (d || []).map(row), error: null }))
+        .catch((e) => ({ data: null, error: e }));
+    }
+    // --- profil pro ostatní (vzhled, úroveň, medaile); rámeček a titul zatím beze změny (null)
+    function prof() {
+      if (!on()) return;
+      let look = null;
+      try { look = localStorage.getItem("xm:" + SID + ":look"); } catch (e) {}
+      rpc("nr_profil_uloz", { p_look: look, p_ramecek: null, p_titul: null, p_lvl: lvlGet().lvl, p_med: medCnt() })
+        .then((d) => { if (d && d.kosm) S.kosm = d.kosm; })
+        .catch(() => {});
+      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; }).catch(() => {});
+    }
+    // --- záloha celého postupu (vyhrává verze s víc lety)
+    const pre = () => "xm:" + SID + ":";
+    function snap() {
+      const o = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(pre())) o[k.slice(pre().length)] = localStorage.getItem(k);
+      }
+      return o;
+    }
+    let saving = false;
+    function save() {
+      if (!on() || saving) return;
+      saving = true;
+      rpc("nr_postup_uloz", { p_data: snap(), p_v: N8V, p_tot: S12.fl || 0 })
+        .then((d) => { if (d && d.novejsi) S.synced = false; })
+        .catch(() => {})
+        .then(() => (saving = false));
+    }
+    // jednou za spuštění: když má server novější postup (víc letů), převezme se a hra se načte znovu
+    function pull() {
+      if (!on() || S.synced) return;
+      S.synced = true;
+      rpc("nr_postup_nacti")
+        .then((d) => {
+          if (!d || !d.data || !(+d.tot > (S12.fl || 0))) return save();
+          const p = pre(), del = [];
+          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(p)) del.push(k); }
+          del.forEach((k) => localStorage.removeItem(k));
+          for (const k in d.data) localStorage.setItem(p + k, d.data[k]);
+          location.reload();
+        })
+        .catch(() => {});
+    }
+    addEventListener("pagehide", () => save());
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+    // --- odměny po uzávěrce (menu): okno s výsledkem a vyzvednutím
+    function menu() {
+      if (!on()) return;
+      pull();
+      if (performance.now() - S.odmT < 60000 && S.odmT) return;
+      S.odmT = performance.now();
+      rpc("nr_odmeny").then((L) => { if (L && L.length) resWin(L[0]); }).catch(() => {});
+    }
+    function resWin(o) {
+      const w = k7Win(
+        '<div class="n8h">' + ai("trophy") + "<b>" + (o.druh === "w" ? TX.res : TX.resD) + "</b><span>" + esc(o.obdobi || "") + "</span></div>" +
+          '<div class="n8pod">' + (o.podium || []).map((q) => '<span class="n8p n8p' + q.misto + '"><i>' + q.misto + "</i>" + esc(q.jmeno) + "</span>").join("") + "</div>" +
+          (o.misto ? '<div class="n8me">' + tx2(TX.place, { n: o.misto, m: o.hracu || "?" }) + "</div>" : "") +
+          '<div class="n8g">' + ai("gift") + "<b>" + akN(o.darky) + "</b><span>" + esc(o.popis || TX.gifts) + "</span></div>" +
+          '<button class="ak-btn n8take">' + ai("gift") + TX.take + "</button>",
+        "n8w",
+      );
+      if (!w) return;
+      w.querySelector(".n8take").addEventListener("click", (e) => {
+        e.stopPropagation();
+        rpc("nr_vyzvednout", { p_id: o.id })
+          .then((d) => {
+            if (d && d.ok) {
+              bank += d.darky || 0;
+              LS.set("xm-santa-bank", bank);
+              if (d.veci && d.veci.stopa === "korunky") LS.set("xm-santa-n8k", 1);
+              const sn = document.getElementById("sackN");
+              if (sn) sn.textContent = bank;
+              save();
+            }
+            w.remove();
+            S.odmT = 0;
+            menu();
+          })
+          .catch(() => w.remove());
+      });
+    }
+    // --- karta jiného hráče (jen základ)
+    function card(name) {
+      if (!on() || !name) return;
+      rpc("nr_karta", { p_jmeno: name })
+        .then((c) => {
+          if (!c) return;
+          const U = c.uspechy || {},
+            t = (ic, l, v) => '<div class="k7s">' + ai(ic) + "<span>" + l + "</span><b>" + v + "</b></div>";
+          k7Win(
+            '<div class="n8h">' + ai("trophy") + "<b>" + esc(c.jmeno) + "</b>" + (c.titul ? "<span>" + esc(c.titul) + "</span>" : "") + "</div>" +
+              '<div class="k7sg n8sg">' + t("star", TX.lvl, c.lvl || 1) + t("flame", TX.streak, c.serie || 0) + t("trophy", TX.rec, akN(c.rekord || 0)) + t("pin", TX.far, esc(c.nejdal || "–")) + "</div>" +
+              '<div class="n8ach"><b>' + TX.ach + "</b><span>" + (U.vyhry_tyden || 0) + TX.wW + "</span><span>" + (U.vyhry_den || 0) + TX.wD + "</span><span>" + (U.top3_tyden || 0) + TX.w3 + "</span>" +
+              (U.nej_celkem && U.nej_celkem < 99999 ? "<span>" + U.nej_celkem + TX.best + "</span>" : "") + "</div>",
+            "n8w",
+          );
+        })
+        .catch(() => {});
+    }
+    // --- kolečko 1/2/3 u hodnoty ve statistikách (label → klíč souhrnu na serveru)
+    const SK = { "Počet letů": ["fl"], "Celkem ve vzduchu": ["air"], "Nejdelší let": ["lng"], Rekord: ["best"], Dárky: ["g", "gMx"], Komíny: ["del", "delMx"], "Těsné průlety": ["near", "nearMx"], "Celé řady": ["row", "rowMx"], "Zlaté dárky": ["gold", "goldMx"], "Sebrané bonusy": ["pu", "puMx"] };
+    function mk(label, i) {
+      if (!on()) return "";
+      const k = (SK[label] || [])[i],
+        m = k && S.nej[k];
+      return m >= 1 && m <= 3 ? '<i class="n8m n8m' + m + '">' + m + "</i>" : "";
+    }
+    const korunky = () => !!LS.get("xm-santa-n8k", 0) || !!(S.kosm && S.kosm.korunky);
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      "<style>.n8m{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:17px;color:var(--ak-deep);margin-right:8px;vertical-align:middle;padding-top:3px;box-sizing:border-box}" +
+        ".n8m1{background:#FFD21F;box-shadow:0 3px 0 #C28400}.n8m2{background:#fff;box-shadow:0 3px 0 #A9BEF0}.n8m3{background:#FFAE2B;box-shadow:0 3px 0 #C28400}" +
+        ".n8w{gap:16px}.n8h{display:flex;align-items:center;gap:14px;font-size:40px}.n8h .ak-ic{font-size:48px}.n8h span{font-size:24px;color:var(--ak-ice)}" +
+        ".n8pod{display:flex;gap:12px}.n8p{display:flex;align-items:center;gap:8px;font-size:26px;background:var(--ak-bg);border-radius:16px;padding:8px 16px 4px}.n8p i{font-style:normal;color:var(--ak-yellow)}" +
+        ".n8me{font-size:30px}.n8g{display:flex;align-items:center;gap:10px;font-size:34px}.n8g .ak-ic{font-size:44px}.n8g span{font-size:22px;color:var(--ak-ice)}" +
+        ".n8sg{grid-template-columns:repeat(4,1fr)!important}.n8ach{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:22px}.n8ach span{background:var(--ak-bg);border-radius:14px;padding:6px 12px 2px}</style>",
+    );
+    probe();
+    return { on, can, probe, start, end, board, card, menu, mk, prof, save, korunky, offTxt: () => S.off, st: () => S, TX };
+  })();
+  // <<< K20
   const SVBH = () => (GU.web ? "" : '<button class="ak-chip" id="svB">' + ai("save") + TXTU.save + "</button>");
   function heroLoop(scr) {
     const ec = document.getElementById("ech"),
@@ -17781,7 +18064,8 @@ body.tight #wrap {
     medSave();
   }
   const achHas = (id) => medGot(ACHMAP[id] || id);
-  const medFlag = (f) => !!MEDF[f] && medGot(MEDF[f]);
+  // K20: korunky = legendární stopa za 1. místo v týdnu (příznak ze serveru, N8)
+  const medFlag = (f) => (f === "korunky" ? N8.korunky() : !!MEDF[f] && medGot(MEDF[f]));
   // --- za letu: když živý postup překročí stupeň, malá hláška v letu (stejná jako u splněné mise, s dárkem); připíše se po letu
   let medT = 0;
   function medFly(dt) {
@@ -18076,7 +18360,7 @@ body.tight #wrap {
   function statPages() {
     const S = S12,
       L = lvlGet(),
-      row = (a, b, c) => '<div class="k12sr"><span>' + a + "</span><b>" + b + "</b>" + (c != null ? "<b>" + c + "</b>" : "") + "</div>",
+      row = (a, b, c) => '<div class="k12sr"><span>' + a + "</span><b>" + N8.mk(a, 0) + b + "</b>" + (c != null ? "<b>" + N8.mk(a, 1) + c + "</b>" : "") + "</div>",
       grp = (t, body, cls) => '<div class="k12gr ' + (cls || "") + '"><div class="k12gt">' + t + "</div>" + body + "</div>";
     const ch = statTop(S.chr),
       chN = ch ? (item("char", ch[0]) || [0, ch[0]])[1] : "–",
@@ -18139,6 +18423,7 @@ body.tight #wrap {
   function featMenu() {
     const scr = ov.querySelector(".scr");
     if (!scr) return;
+    N8.menu();
     if (FEAT.badges) {
       medCheck(null, false);
       featBdgB(scr);
@@ -23722,6 +24007,10 @@ body.tight #wrap {
       // K11: stav žebříčku po letu (st: load/ok/empty, rows = jména v okně, me = můj řádek, from = odkud vyjel, anim, done)
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),
+      // K20: server krok 8 (stav a přímá volání)
+      n8: () => N8.st(),
+      n8do: N8,
+      n8die: () => { if (st === "play") die(); },
       TXTU,
       map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
