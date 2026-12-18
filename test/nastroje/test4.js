@@ -148,6 +148,9 @@ const fs = require('fs');
     run(60); const bC = Object.assign({}, Q().ban);
     ok('9h značka nové mechaniky počká, až zmizí uvedení kapitoly i hláška úseku, pak se ukáže', !bA.on && bA.l === 2.5 && !bB.on && bC.on && bC.l < 2.5, { bA, bB, bC });
     run(170); ok('9i značka zmizí do ~2,5 s', Q().ban === null, Q().ban);
+    // K19: krok snímku nikdy záporný (po pauze / druhé šanci bývá časová značka snímku starší než performance.now();
+    // záporné dt vracelo čas kroužků efektů a arc dostal záporný poloměr) – občasná chyba v test4 od 17. 12.
+    ok('9j krok snímku: záporný rozdíl časů = 0, jinak nejvýš 0,033 s', T.loopDt(-53) === 0 && T.loopDt(-0.5) === 0 && Math.abs(T.loopDt(16) - 0.016) < 1e-9 && T.loopDt(400) === 0.033 && T.loopDt(NaN) === 0, [T.loopDt(-53), T.loopDt(16), T.loopDt(400)]);
 
     // ---- 5) postavy jsou jen kosmetické
     const src = document.documentElement.innerHTML;

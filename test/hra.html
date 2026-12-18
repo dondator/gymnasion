@@ -23784,6 +23784,10 @@ body.tight #wrap {
     if (st === "play") nvDraw();
   }
   let last = 0;
+  // krok snímku v s: nejvýš 0,033 a NIKDY záporný. Po pauze a druhé šanci se „last“ nastaví na performance.now(),
+  // ale časová značka dalšího snímku (requestAnimationFrame) bývá starší → raw < 0 → čas by běžel pozpátku
+  // (kroužky efektů pak měly záporný poloměr: „IndexSizeError … arc … radius is negative“, K19).
+  const loopDt = (raw) => Math.max(0, Math.min(0.033, raw / 1000 || 0));
   // měření plynulosti: klávesa F9 zapne/vypne malý panel vlevo dole (pro hráče nic nemění)
   let FPSD = null;
   const fpsBuf = [];
@@ -23808,7 +23812,7 @@ body.tight #wrap {
   function loop(ts) {
     if (window.__frz) return void requestAnimationFrame(loop); // zkoušky: krokuje se jen ručně
     const raw = ts - last,
-      dt = Math.min(0.033, raw / 1000 || 0);
+      dt = loopDt(raw);
     last = ts;
     perfTick(raw);
     if (FPSD) fpsTick(raw);
@@ -24108,6 +24112,7 @@ body.tight #wrap {
       setT: (v) => {
         t = v;
       },
+      loopDt: (raw) => loopDt(raw),
       // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
       nv: () => ({ off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lo: NV.lo, la: NV.la, fs: NV.fs, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
       nvdo: { done: nvDone, off: nvOff, fresh: () => { NV.off = 0; NV.d = {}; LS.set("xm-santa-nav", {}); } },

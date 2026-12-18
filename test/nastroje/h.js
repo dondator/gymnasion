@@ -14,6 +14,13 @@ async function open(vp, opts = {}) {
       apply: () => mk(),
     });
     window.supabase = { createClient: () => mk() };
+    // kontrola: záporný poloměr v arc/ellipse = chyba na stránce i se zásobníkem (kde vznikl)
+    for (const P of [CanvasRenderingContext2D.prototype, typeof OffscreenCanvasRenderingContext2D !== 'undefined' ? OffscreenCanvasRenderingContext2D.prototype : null]) {
+      if (!P) continue;
+      const a0 = P.arc, e0 = P.ellipse;
+      P.arc = function (x, y, r, ...q) { if (r < 0) console.error('arc: záporný poloměr ' + r + ' ' + (new Error().stack || '').split('\n').slice(2, 6).join(' | ')); return a0.call(this, x, y, r, ...q); };
+      P.ellipse = function (x, y, rx, ry, ...q) { if (rx < 0 || ry < 0) console.error('ellipse: záporný poloměr ' + rx + ',' + ry + ' ' + (new Error().stack || '').split('\n').slice(2, 6).join(' | ')); return e0.call(this, x, y, rx, ry, ...q); };
+    }
   }, opts);
   const page = await ctx.newPage();
   const errs = [];

@@ -62,7 +62,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).
 ## Krok 4 (ekonomika a obchod)
 
-- `node test4.js` – 54 kontrol (K15: 65): vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
+- `node test4.js` – 54 kontrol (K15: 65, K19: 66): vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
   postupné odemykání `unl()`, obchod a skutečná klepnutí.
 - `node shot4.js složka [část jména]` – obrázky obchodu (4 záložky, zamčené stavy) v 1280×720, 844×390 a 667×375, sloty v menu,
   nabídka druhé šance, výbuch bomby, upuštěný pytel, měřič v HUD.
@@ -336,7 +336,14 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Zámek otáčení (`rotMenu`, `rotCard`): když je hra otočená přes CSS (`wrap.rot`), karta „Vypni zámek otáčení“ při každém otevření
   hry, dokud hráč nedá „Už neukazovat“ (`xm-santa-rotno`); „Rozumím“ zavře jen pro toto otevření. Ikona zámku u ozubeného kola
   (`#rotB`) zůstává, dokud je hra otočená, a kartu znovu otevře.
-- `node test19.js` – 59 kontrol: 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
+- K19 (2): štítek má jedno pevné místo vůči své věci a jeden tvar (velikost se určí při objevení): Drž/Pusť vlevo za Santou,
+  řada nad řadou, rampouch vpravo vedle těla, komín vpravo vedle komínu (dva řádky), měřič pod ním, záchytný bod pod pruhem.
+  Kdyby zakryl Santu, jen se zprůhlední (0,35). `__t.nv()` navíc `lo` (překrývá Santu), `la`, `fs`.
+- Občasná chyba „arc … radius is negative“ (test4 od 17. 12.): po pauze a druhé šanci se `last` nastavil na performance.now()
+  a časová značka dalšího snímku bývá starší → záporné dt → kroužky efektů (`akRings`) běžely pozpátku. Opraveno v `loopDt`
+  (krok snímku nikdy záporný), kontrola 9j v test4.js (66). `h.js` teď ve všech testech hlásí záporný poloměr v arc/ellipse
+  jako chybu na stránce i se zásobníkem (kde vznikl).
+- `node test19.js` – 68 kontrol (navíc pevné místo a tvar štítku, průhlednost přes Santu): 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
   v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
   otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
 - `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
