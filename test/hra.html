@@ -7138,8 +7138,8 @@ body.tight #wrap {
   const score = () =>
     yMode
       ? won
-        ? yBase(yP() + 1)
-        : yScAt(yP(), pas, t)
+        ? yBase(yFl + 1)
+        : yScAt(yFl, pas, t)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
   let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
@@ -7224,6 +7224,8 @@ body.tight #wrap {
     carry = 0;
     yArch = null;
     yVc = 0;
+    // K16: rok tohoto letu (po dokončení roku se yr zvýší, skóre a obrazovka po letu počítají s hraným rokem)
+    yFl = yP();
     if (yMode) yStartSet(ySel);
     yFromP = ySel;
     pas = yMode ? ySel : pasSel;
@@ -10767,6 +10769,7 @@ body.tight #wrap {
   // odemkne se doletem na něj (jako úseky v roce 1); let pokračuje dál bez zastavení až domů = dokončený rok.
   // yOld = hraný starší rok (2 ≤ yOld < yr) z přepínače roků v mapě; 0 = aktuální (nejvyšší odemčený) rok.
   let yOld = 0,
+    yFl = 2,
     yVc = 0,
     yFromP = 0;
   const yOldOn = () => yOld >= 2 && yOld < yr;
@@ -12377,10 +12380,10 @@ body.tight #wrap {
   // pruh úseků kapitoly se značkou pádu a vlaječkou nejdelšího letu; v roce (K16) pruh bloků roku: rok 2 čtyři dílky,
   // rok 3 dva, rok 4+ jeden s jemnými značkami kapitol; tt = čas od začátku roku
   function akStrip(tt, crash, bt) {
-    const YB = yMode ? yBl(yP()) : null,
+    const YB = yMode ? yBl(yFl) : null,
       n = yMode ? YB.length : 3,
       a0 = (k) => (yMode ? YB[k] * PEND : k * CHT),
-      len = (k) => (yMode ? (yBlEnd(k, yP()) - YB[k]) * PEND : CHT);
+      len = (k) => (yMode ? (yBlEnd(k, yFl) - YB[k]) * PEND : CHT);
     let h = '<div class="ak-chap' + (yMode ? " y4 yb" + n : "") + '">';
     for (let k = 0; k < n; k++) {
       const L = len(k),
@@ -12388,7 +12391,7 @@ body.tight #wrap {
         here = crash && tt >= a0(k) && tt < a0(k) + L,
         fl = !yMode && bt > tt + 0.5 && bt < PEND && bt >= a0(k) && bt < a0(k) + L;
       let ic = "";
-      if (yMode) for (let q = YB[k]; q < yBlEnd(k, yP()); q++) ic += '<svg viewBox="0 0 64 60">' + PIC[q] + "</svg>";
+      if (yMode) for (let q = YB[k]; q < yBlEnd(k, yFl); q++) ic += '<svg viewBox="0 0 64 60">' + PIC[q] + "</svg>";
       let tk = "";
       if (yMode) for (let q = 1; q < L / PEND; q++) tk += '<b class="ak-tk" style="left:' + Math.round((q * PEND * 100) / L) + '%"></b>';
       h +=
@@ -12440,7 +12443,7 @@ body.tight #wrap {
       ? ["green", yMode && !yOldOn() ? tx("ribYear", { n: yr }) : TXTU.ribHome]
       : passDone
         ? ["green", TXTU.ribChap]
-        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yP() }) + " · " + yBlName(yBlOf(pas, yP()), yP()) : ZN[Math.min(11, zi)]];
+        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yFl }) + " · " + PAS[pas].n : ZN[Math.min(11, zi)]];
     const xl = (ic, lab, v) =>
       v > 0 ? '<span class="k11xr">' + ai(ic) + "<span>" + lab + '</span><b>+' + akN(v) + "</b>" + ai("gift") + "</span>" : "";
     const scT = akN(sc),
@@ -22250,9 +22253,20 @@ body.tight #wrap {
       }
     }
     if (yMode) {
-      g.font = AKF.t;
-      g.textAlign = "right";
-      akTxt(tx("year", { n: yP() }), x0 - 12, yy + 6, AK.y, AK.sh, 2);
+      // rok jako hvězda s číslem (stejně jako v žebříčku) na začátku pruhu
+      const scx = x0 - 17,
+        sp = [];
+      for (let i = 0; i < 10; i++) {
+        const an = -Math.PI / 2 + (i * Math.PI) / 5,
+          rr = i % 2 ? 6.5 : 14;
+        sp.push(scx + Math.cos(an) * rr, yy + 1 + Math.sin(an) * rr);
+      }
+      akPoly(AK.sh, sp.map((v, i) => (i % 2 ? v + 2 : v)));
+      akPoly(AK.y, sp);
+      g.font = "800 13px 'Baloo 2',Arial";
+      g.textAlign = "center";
+      g.fillStyle = AK.sh;
+      g.fillText(String(yP()), scx, yy + 6);
       g.textAlign = "left";
     }
     const fx2 = x0 + 3 * 84 + 12 + 14,
