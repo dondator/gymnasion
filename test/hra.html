@@ -4651,6 +4651,9 @@ body.tight #wrap {
   width: 80px;
   height: 66px;
 }
+.sh-cd.k17c.lock canvas {
+  opacity: 1;
+}
 #ov .sh-cd.k17c b {
   min-height: 0;
   height: 23px;
@@ -4670,8 +4673,10 @@ body.tight #wrap {
 }
 .k17x {
   position: absolute;
-  left: 4px;
-  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -6px;
+  white-space: nowrap;
   font-style: normal;
   font-size: 9px;
   font-weight: 800;
@@ -4690,6 +4695,7 @@ body.tight #wrap {
 }
 .k17x.in {
   position: static;
+  transform: none;
 }
 .k17tg {
   display: flex;
@@ -6602,7 +6608,7 @@ body.tight #wrap {
             ["green", "Zelený", 200, "#1FBF74", 0, 1],
             ["purple", "Fialový", 300, "#7c3aed"],
             ["black", "Černý", 450, "#2A3550"],
-            ["gold", "Zlatý", 750, "#F2B400", 0, 1],
+            ["gold", "Zlatý", 750, "#FFC21A", 0, 1],
           ],
           { tone: "warm", pal: ["#F0303A", "#FFD21F"] },
         ],
@@ -14038,29 +14044,29 @@ body.tight #wrap {
     x.clip();
     x.translate(cx, cy);
     x.scale(k, k);
+    // bez průhlednosti (Arkáda): dohasínající částice se jen zmenšují
     for (const p of K17PV.parts) {
-      x.globalAlpha = Math.max(0, Math.min(1, p.l * 2));
+      const s2 = p.s * Math.max(0.2, Math.min(1, p.l * 2.5));
       x.fillStyle = p.c;
-      if (shp(x, p, p.s)) {
+      if (shp(x, p, s2)) {
       } else if (p.sh === "o") {
         x.beginPath();
-        x.arc(p.x, p.y, p.s / 2, 0, 7);
+        x.arc(p.x, p.y, s2 / 2, 0, 7);
         x.fill();
       } else if (p.sh === "b") {
         x.strokeStyle = p.c;
         x.lineWidth = 1.5;
         x.beginPath();
-        x.arc(p.x, p.y, p.s / 2, 0, 7);
+        x.arc(p.x, p.y, s2 / 2, 0, 7);
         x.stroke();
       } else if (p.sh === "f") {
         x.beginPath();
-        x.ellipse(p.x, p.y, p.s / 2, p.s / 5, p.l * 4, 0, 7);
+        x.ellipse(p.x, p.y, s2 / 2, s2 / 5, p.l * 4, 0, 7);
         x.fill();
       } else if (p.sh === "*") {
-        k17Star(x, p.c, p.x, p.y, p.s, p.s * 0.4, 5, 0);
-      } else x.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+        k17Star(x, p.c, p.x, p.y, s2, s2 * 0.4, 5, 0);
+      } else x.fillRect(p.x - s2 / 2, p.y - s2 / 2, s2, s2);
     }
-    x.globalAlpha = 1;
     x.restore();
     x.save();
     x.translate(cx, cy);
@@ -14108,13 +14114,16 @@ body.tight #wrap {
       seed = id.length * 977 + id.charCodeAt(0);
       K17.fp = k17Tone(L).fl;
       K17.pa = k17Look(L).pal;
-      for (let i = 0; i < 11; i++) {
-        const px = w * 0.86 - i * (w * 0.075),
-          py = h * 0.3 + i * (h * 0.045) + Math.sin(i * 2.1) * 5,
+      const f0 = flame,
+        n = id === "aur" ? 26 : 11;
+      for (let i = 0; i < n; i++) {
+        if (id === "aur") flame = f0 + i * 0.04;
+        const px = w * 0.86 - i * ((w * 0.8) / n),
+          py = id === "aur" ? h * 0.52 + Math.sin(i * 0.3) * 4 : h * 0.3 + i * ((h * 0.5) / n) + Math.sin(i * 2.1) * 5,
           p = id === "fire" ? mkTrail("fire", px, py) : k17Trail(id, px, py, L);
-        x.globalAlpha = 1 - i / 16;
+        flame = f0;
         x.fillStyle = p.c;
-        const s2 = p.s * (p.sh === "a" ? 1 : 1.3);
+        const s2 = p.s * (p.sh === "a" ? 1 : 1.3) * (1 - i / (n * 2.4));
         if (shp(x, p, s2)) {
         } else if (p.sh === "o") {
           x.beginPath();
@@ -14667,18 +14676,21 @@ body.tight #wrap {
       b.c2 = T.t === "#FFFFFF" ? (tn === "gold" ? "#F0303A" : "#FFFFFF") : T.t;
       if (b.c2 === b.c) b.c2 = "#FFFFFF";
       b.s = R(9, 13);
-      b.l = R(0.6, 1);
+      b.l = R(0.45, 0.75);
       b.g = R(320, 440);
       b.vx = R(-170, -70);
       b.vy = R(-90, 40);
     } else if (k === "aur") {
       const A = tn === "ice" ? ["#1FBF74", "#6FCBF5", "#3D8BFF", "#7CFFC4"] : tn === "gold" ? ["#FFD21F", "#FFF1C2", "#F2B400", "#FFE680"] : ["#FF8A1F", "#F0303A", "#FFD21F", "#FF5FA2"];
+      // závěs polární záře: svislé pruhy (nahoře světlejší), barva se mění pomalu, výška se vlní
+      const j = Math.floor(flame * 3) % 4;
       b.sh = "a";
-      b.c = A[Math.floor(flame * 9) % 4];
-      b.s = R(14, 22);
-      b.l = R(0.55, 0.85);
-      b.vx = R(-140, -110);
-      b.vy = Math.sin(flame * 13) * 50;
+      b.c = A[j];
+      b.c2 = shd(A[j], 0.72);
+      b.s = 15 + Math.sin(flame * 11) * 6 + R(0, 3);
+      b.l = R(0.5, 0.75);
+      b.vx = R(-135, -120);
+      b.vy = Math.sin(flame * 13) * 40;
       b.g = 0;
     } else if (k === "crown") {
       if (rnd() < 0.35) {
@@ -14690,7 +14702,7 @@ body.tight #wrap {
       } else {
         b.sh = "k";
         b.c = "#FFD21F";
-        b.s = R(10, 14);
+        b.s = R(13, 17);
         b.l = R(0.55, 0.95);
         b.g = R(260, 380);
         b.vy = R(-120, 20);
@@ -14718,7 +14730,8 @@ body.tight #wrap {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.r || 0);
-      c.fillRect(-s2 / 2, (-s2 * 0.24) * Math.abs(sq) - 0.5, s2, s2 * 0.48 * Math.abs(sq) + 1);
+      const hh = s2 * (0.16 + 0.3 * Math.abs(sq));
+      c.fillRect(-s2 / 2, -hh / 2, s2, hh);
       c.restore();
       return 1;
     }
@@ -14741,7 +14754,13 @@ body.tight #wrap {
       return 1;
     }
     if (sh === "a") {
-      c.fillRect(p.x - s2 * 0.14, p.y - s2 * 0.6, s2 * 0.28, s2 * 1.2);
+      // pruh závěsu: nahoře světlý lem, dole tmavší; husté pruhy vedle sebe dají vlnící se pás
+      const w = s2 * 0.34;
+      c.fillRect(p.x - w / 2, p.y - s2 * 0.45, w, s2 * 0.6);
+      c.fillStyle = p.c2 || p.c;
+      c.fillRect(p.x - w / 2, p.y + s2 * 0.15, w, s2 * 0.4);
+      c.fillStyle = "#FFFFFF";
+      c.fillRect(p.x - w / 2, p.y - s2 * 0.6, w, s2 * 0.15);
       return 1;
     }
     if (sh === "k") {
@@ -15688,6 +15707,13 @@ body.tight #wrap {
       c.moveTo(186, 144);
       c.lineTo(192, 146);
       c.stroke();
+      // K17: zlatý Santa (legendární) má kolem sebe dvě blikající jiskry
+      if (L.cv === "gold")
+        for (let i = 0; i < 2; i++) {
+          const u = (flame * 1.7 + i * 0.5) % 1,
+            r = 9 + 7 * Math.sin(u * Math.PI);
+          k17Star(c, "#FFFFFF", i ? 206 : 66, i ? 70 : 120, r, r * 0.3, 4, 0);
+        }
       // K17: zelený Santa má červenou rukavici (zelená by s kabátem splynula)
       const gv = L.cv === "green" ? ["#F0303A", "#C81C28"] : ["#19A866", "#0E7F4C"];
       C(gv[0], 209, 150, 15);

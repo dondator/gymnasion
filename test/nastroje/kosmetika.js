@@ -60,8 +60,8 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
         // řádky = kusy, sloupce = ladění teplé / ledové / zlaté (Santa červený, modrý, zelený); legendární jen vlastní podoba
         const tones = [['santa', 'Teplé (Santa červený)'], ['santaB', 'Ledové (Santa modrý)'], ['santaG', 'Zlaté (Santa zelený)']];
         const rks = G.SHOP.rocket[1].filter((q) => !(q[5] || {}).old), trs = G.SHOP.trail[1].filter((q) => !(q[5] || {}).old);
-        const cw = 330, rh = 150, lw = 260, c = document.createElement('canvas');
-        c.width = lw + cw * 3 * 2 + 30; c.height = 110 + Math.max(rks.length, trs.length) * rh;
+        const cw = 330, rh = 180, lw = 260, c = document.createElement('canvas');
+        c.width = (lw + cw * 3) * 2 + 30; c.height = 110 + Math.max(rks.length, trs.length) * rh;
         const x = c.getContext('2d');
         x.fillStyle = '#0C1B4D'; x.fillRect(0, 0, c.width, c.height);
         x.fillStyle = '#fff'; x.font = '800 30px Arial'; x.textAlign = 'left'; x.textBaseline = 'middle';
@@ -92,11 +92,12 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
           (m.leg ? [tones[0]] : tones).forEach((t, j) => {
             const L = Lc(t[0]), sd = G.seed(); G.seed(11 + i * 7);
             G.K17.fp = G.TONE[G.look(L).tone].fl; G.K17.pa = G.look(L).pal;
-            for (let q = 0; q < 16; q++) {
-              const px = X0 + lw + j * cw + cw * 0.86 - q * cw * 0.05, py = y - 34 + q * 4 + Math.sin(q * 1.7) * 8;
+            const nq = I[0] === 'aur' ? 34 : 16;
+            for (let q = 0; q < nq; q++) {
+              const px = X0 + lw + j * cw + cw * 0.86 - q * cw * (0.8 / nq), py = I[0] === 'aur' ? y + 10 + Math.sin(q * 0.25) * 6 : y - 34 + q * 4 + Math.sin(q * 1.7) * 8;
               const p = I[0] === 'fire' ? G.mkTrail('fire', px, py) : G.k17Trail(I[0], px, py, L);
-              G.flame(q * 0.13);
-              x.fillStyle = p.c; const s2 = p.s * 1.9;
+              G.flame(q * (I[0] === 'aur' ? 0.04 : 0.13));
+              x.fillStyle = p.c; const s2 = p.s * (I[0] === 'aur' ? 2.6 : 1.9);
               if (G.shp(x, p, s2)) {} else if (p.sh === 'o') { x.beginPath(); x.arc(p.x, p.y, s2 / 2, 0, 7); x.fill(); } else if (p.sh === '*') G.star(x, p.c, p.x, p.y, s2, s2 * 0.4, 5, 0); else x.fillRect(p.x - s2 / 2, p.y - s2 / 2, s2, s2);
             }
             G.seed(sd);
@@ -117,7 +118,7 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
           x.fillStyle = '#12276A'; x.beginPath(); x.roundRect(cx + 10, cy + 6, cw - 20, ch - 14, 16); x.fill();
           x.drawImage(pc, cx + 10, cy + 6);
           const nm = (cat, id) => it(cat, id)[1];
-          x.fillStyle = '#fff'; x.font = '800 19px Arial'; x.textAlign = 'center';
+          x.fillStyle = '#fff'; x.font = '800 17px Arial'; x.textAlign = 'center';
           x.fillText(nm('char', k[0]) + ' + ' + nm('rocket', k[1]) + ' + ' + nm('trail', k[2]), cx + cw / 2, cy + ch - 46);
           x.fillStyle = '#A9BEF0'; x.font = '700 15px Arial'; x.fillText('ladění: ' + ({ warm: 'teplé', ice: 'ledové', gold: 'zlaté' }[G.look(L).tone]) + (k[1] === 'comet' ? ' (kometa a korunky legendární)' : ''), cx + cw / 2, cy + ch - 22);
         });
