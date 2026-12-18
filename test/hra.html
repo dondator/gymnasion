@@ -6176,7 +6176,7 @@ body.tight #wrap {
     const sw = o.sw === 2 ? 2 : Math.round((o.sw || 0) / 3.5) * 3.5,
       bl = Math.floor(flame * 2) % 2,
       ph = o.flame ? Math.floor(flame * 16) % 4 : bl,
-      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "");
+      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "") + (o.pu != null ? "p" + Math.round(o.pu * 4) : "");
     let sp = FIGC.get(key);
     if (!sp) {
       if (FIGC.size > 60) FIGC.clear();
@@ -9333,6 +9333,7 @@ body.tight #wrap {
       y = CEIL + 16;
       vy = 0;
     }
+    K17.pu += ((hold ? 1 : 0) - K17.pu) * Math.min(1, dt / 0.12);
     if (hold && rnd() < 0.6) trail();
     if (hold && sledT <= 0) {
       const pk = sel.rocket,
@@ -15841,7 +15842,251 @@ body.tight #wrap {
       arm("#C9752B", "#C9752B", 3, -4, 6);
     }
   }
+  // ---------- K17 KOLO 2: „chibi“ postavy – velká výrazná hlava, kompaktní trup, krátké nohy. Všechny mají stejný obrys
+  // (výška ~ −33…26, šířka trupu −14…13) a trup kolem středu zásahu [0,0], r ≈ 15. Póza u: 0 = padá, 1 = pohon zapnutý.
+  const K17C2 = { santa: 1, zomb: 1, ninja: 1, peng: 1 };
+  function k17Chibi(c, L, o, id) {
+    // stejná velikost obrysu jako Santa: kresba o 15 % větší kolem středu zásahu
+    c.save();
+    c.translate(0, 2);
+    c.scale(1.15, 1.15);
+    c.translate(0, -2);
+    k17ChibiIn(c, L, o, id);
+    c.restore();
+  }
+  function k17ChibiIn(c, L, o, id) {
+    const u = k17U(o),
+      l = (a, b) => a + (b - a) * u,
+      sw = o.sw || 0,
+      walk = !o.flame && o.pu == null && sw > 3,
+      f = Math.sin(flame * 26) * 1.6 * u,
+      R = (col, x, y, w, h, r) => k17R(c, col, x, y, w, h, r),
+      C = (col, x, y, r) => k17C(c, col, x, y, r),
+      P = (col, pts) => k17Poly(c, col, pts),
+      Lb = (col, w, a, b, d) => k17Limb(c, col, w, a[0], a[1], b[0], b[1], d && d[0], d && d[1]),
+      body = (col, x, y, w, h, r, k) => k17Body(c, col, shd(col, 0.84), x, y, w, h, r, k || 0.3),
+      clipC = (x, y, r, col, x0) => {
+        c.save();
+        c.beginPath();
+        c.arc(x, y, r, 0, 7);
+        c.clip();
+        c.fillStyle = col;
+        c.fillRect(x0, y - r, 40, r * 2);
+        c.restore();
+      },
+      // nohy: s pohonem vlají dozadu, při pádu visí pod tělem, při chůzi (scéna) kráčí
+      legs = (col, boot, w) => {
+        if (o.noLegs) return;
+        const k = walk ? sw * 0.9 : 0,
+          A = [l(-4 - k, -10) + f, l(25, 22)],
+          B = [l(5 + k, -2) - f, l(25, 23.5)],
+          kA = [l(-5, -6), l(19, 18)],
+          kB = [l(5, 1), l(19, 19)];
+        Lb(shd(col, 0.8), w, [-4, 12], kA, A);
+        R(shd(boot, 0.8), A[0] - 4, A[1] - 2, 10, 5.5, 2.7);
+        Lb(col, w, [4, 12], kB, B);
+        R(boot, B[0] - 4, B[1] - 2, 10, 5.5, 2.7);
+      },
+      eyeOn = (x, y, r, lid) => {
+        // soustředěné oko: horní víčko přes třetinu
+        C("#FFFFFF", x, y, r);
+        C("#050D2E", x + r * 0.3, y + r * 0.1, r * 0.55);
+        R(lid, x - r - 0.5, y - r - 0.5, r * 2 + 1, r * 0.95, 0);
+      },
+      eyeOff = (x, y, r) => {
+        C("#FFFFFF", x, y, r * 1.12);
+        C("#050D2E", x + r * 0.15, y, r * 0.42);
+        C("#FFFFFF", x + r * 0.32, y - r * 0.2, r * 0.16);
+      },
+      eye = (x, y, r, lid) => (u > 0.5 ? eyeOn(x, y, r, lid) : eyeOff(x, y, r));
+    if (id === "zomb") {
+      // Zombík: shrbený, hlava nakloněná, jedno velké a jedno přivřené oko, zašitá pusa, roztrhaná košile, ruce napřažené
+      const SK = "#A6E05A",
+        SK2 = "#86C23E",
+        SH = "#B3BDD6",
+        HA = "#4E8A1C";
+      // zadní ruka (za tělem)
+      Lb(shd(SH, 0.8), 6, [-2, -2], [l(-6, 6), l(-9, 0)], [l(-6, 14), l(-17, -2)]);
+      C(SK2, l(-6, 14), l(-17, -2), 3.4);
+      legs("#8E9AC2", "#5A67A0", 6);
+      body(SH, -13, -7, 26, 21, 9);
+      // roztrhaný lem a díra s kůží
+      P(SH, [-13, 10, -10, 17, -7, 12, -4, 18, -1, 12, 2, 17, 6, 12, 9, 16, 12, 11, 13, 8, -13, 8]);
+      P(SK, [3, -2, 8, -4, 9, 2, 5, 4]);
+      Lb("#7F1D1D", 0.9, [4, -1], [8, -1]);
+      R("#7D89B3", -9, 1, 5, 6, 1);
+      // hlava nakloněná dopředu
+      c.save();
+      c.translate(2, -7);
+      c.rotate(0.24);
+      c.translate(-2, 7);
+      C(SK, 2, -18, 13);
+      clipC(2, -18, 13, SK2, 9);
+      P(HA, [-11, -21, -9, -30, -4, -28, -2, -33, 3, -29, 7, -32, 10, -27, 14, -26, 8, -24, -2, -25]);
+      C(SK2, -9, -17, 3.3);
+      // jizva se stehy
+      Lb("#4E6A1C", 1.1, [-3, -27], [5, -24]);
+      for (const xx of [-1, 1.5, 4]) Lb("#4E6A1C", 0.9, [xx - 0.6, -27.3 + (xx + 3) * 0.37], [xx + 0.6, -24.3 + (xx + 3) * 0.37]);
+      // velké oko s kruhem pod ním, přivřené druhé
+      C("#C9B8F0", 6.5, -16.5, 5.4);
+      C("#FFFFFF", 6.5, -18, l(5, 4.4));
+      C("#050D2E", 7.5 + u, -18, l(1.7, 1.5));
+      C("#F0303A", 7.5 + u, -18, 0.6);
+      c.save();
+      c.beginPath();
+      c.arc(12.6, -17.5, 2.6, 0, Math.PI);
+      c.closePath();
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.restore();
+      C("#050D2E", 12.9, -16.6, 1.1);
+      R("#3E6A12", 9.8, -18.4, 5.6, 1.6, 0.8);
+      // pusa: zašitá, při pádu pootevřená
+      if (u < 0.5) R("#3B1220", 5.5, -10.5, 8, 4, 2);
+      Lb("#3B1220", 1.2, [5, -9], [13.5, -10]);
+      for (const xx of [6.5, 9.2, 12]) Lb("#3B1220", 0.9, [xx, -11.4], [xx, -7.8]);
+      c.restore();
+      // přední ruka: napřažená po zombím, ohnutá; roztržený rukáv, prsty jako drápy
+      const E = [l(10, 10), l(-4, 2)],
+        H = [l(18, 19), l(-5, -1)];
+      Lb(SH, 6.5, [4, -2], E);
+      Lb(SK, 5, E, H);
+      C(SK, H[0], H[1], 3.3);
+      for (let i = 0; i < 3; i++) Lb(SK2, 1.3, [H[0] + 2, H[1] - 1.5 + i * 1.5], [H[0] + 4.5, H[1] - 2 + i * 2]);
+    } else if (id === "ninja") {
+      // Nindža: meč na zádech, vlající čelenka, šerpa, přimhouřené oči v masce
+      const M = "#93A3D8",
+        M2 = shd(M, 0.84),
+        RD = "#F0303A",
+        w = Math.sin(flame * 30);
+      // meč za zády (jílec nad levým ramenem)
+      Lb("#5A67A0", 3.2, [2, 6], [-12, -22]);
+      R("#FFD21F", -12, -20, 6, 2.6, 1);
+      Lb("#2A3550", 3, [-12, -21], [-16, -28]);
+      // cípy čelenky vlají dozadu
+      P(RD, [-10, -24, -20 - 3 * u, -27 + w * 2, -19 - 3 * u, -23 + w * 2, -10, -21]);
+      P(shd(RD, 0.8), [-10, -22, -18 - 2 * u, -18 + w * 2.5, -15.5 - 2 * u, -16.5 + w * 2.5, -10, -20]);
+      // zadní ruka
+      Lb(M2, 6, [-2, -2], [l(-8, -6), l(-9, 3)], [l(-11, -1), l(-17, 9)]);
+      C(M2, l(-11, -1), l(-17, 9), 3.2);
+      legs(M, "#5A67A0", 6.5);
+      body(M, -13, -7, 26, 21, 9);
+      R("#C9D4EE", -13, 6, 26, 2, 0);
+      R(RD, -13, 2, 26, 5, 0);
+      P(RD, [-11, 4, -16, 10, -13, 11, -9, 6]);
+      // hlava v kápi
+      C(M, 2, -18, 13);
+      clipC(2, -18, 13, M2, 9);
+      R("#F5C9A6", 3, -22, 13, 8, 4);
+      R(RD, -10, -28, 26, 4.5, 2);
+      if (u > 0.5) {
+        // přimhouřené, soustředěné
+        P("#050D2E", [5, -19.6, 10, -18.6, 10, -17, 5, -17.6]);
+        P("#050D2E", [11.6, -18.6, 15.5, -19.4, 15.5, -17.4, 11.6, -17]);
+        P(M, [4, -22.5, 11, -22.5, 11, -19.6, 4, -21.5]);
+        P(M, [11, -22.5, 16.5, -22.5, 16.5, -20.8, 11, -19.2]);
+      } else {
+        eyeOff(7.5, -18, 2.1);
+        eyeOff(13, -18, 2);
+      }
+      // přední ruka: ohnutá, pěst před tělem, při pádu nahoru
+      const E = [l(11, 10), l(-5, 3)],
+        H = [l(19, 17), l(-6, -2)];
+      Lb(M, 6.5, [4, -2], E, H);
+      C("#C9D4EE", H[0], H[1], 3.4);
+    } else if (id === "peng") {
+      // Tučňák: vejčitý (ne koule), čepice, šála s vlajícím cípem, ploutve; hlava a tělo jedno
+      const B = "#6F82C2",
+        B2 = shd(B, 0.84),
+        OR = "#FF8A1F",
+        w = Math.sin(flame * 28);
+      // zadní ploutev
+      P(B2, [-6, -6, l(-18, -16), l(-16, 6), l(-15, -13), l(-10, 9), -5, 2]);
+      // nožky
+      if (!o.noLegs) {
+        const k = walk ? sw * 0.8 : 0;
+        R(shd(OR, 0.85), l(-6 - k, -15) + f, l(18, 13), 10, 5, 2.5);
+        R(OR, l(3 + k, -8) - f, l(18, 15), 10, 5, 2.5);
+      }
+      c.fillStyle = B;
+      c.beginPath();
+      c.ellipse(0, -6, 15, 22, 0, 0, 7);
+      c.fill();
+      c.save();
+      c.clip();
+      c.fillStyle = B2;
+      c.fillRect(-15, -30, 6, 50);
+      c.restore();
+      c.fillStyle = "#FFFFFF";
+      c.beginPath();
+      c.ellipse(6, 1, 8.5, 14, 0, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(7, -15, 7.5, 7, 0, 0, 7);
+      c.fill();
+      // oči a zobák
+      eye(6.5, -16.5, 2.3, "#FFFFFF");
+      eye(11.5, -16.5, 2.1, "#FFFFFF");
+      P(OR, [12, -13.5, 20, -12, 12, l(-9, -10.5)]);
+      if (u < 0.5) P(shd(OR, 0.8), [12.5, -10, 18, -9, 12.5, -8]);
+      C("#FF9F8E", 6, -11.5, 1.5);
+      // šála
+      R("#F0303A", -12, -9, 25, 5, 2.5);
+      R("#FFFFFF", -2, -9, 3, 5, 0);
+      R("#FFFFFF", 6, -9, 3, 5, 0);
+      P("#F0303A", [-10, -8, l(-12, -22), l(4, -7 + w * 2), l(-9, -20), l(8, -4 + w * 2), -7, -5]);
+      // čepice
+      P("#F0303A", [-9, -24, l(-6, -12), l(-36, -32 + w), l(-2, -8), l(-35, -29 + w), 12, -25]);
+      C("#FFFFFF", l(-6, -12), l(-37, -32 + w), 3);
+      R("#FFFFFF", -10, -27, 23, 5, 2.5);
+      // přední ploutev: s pohonem dopředu (rovnováha), při pádu nahoru
+      c.save();
+      c.translate(4, -3);
+      c.rotate(l(-0.35, 0.75));
+      c.fillStyle = B2;
+      c.beginPath();
+      c.ellipse(8, 0, 10, 3.6, 0, 0, 7);
+      c.fill();
+      c.restore();
+    }
+  }
+  // K17 kolo 2: póza 0 = pohon vypnutý (padá), 1 = zapnutý; ve hře plynule za ~0,12 s (K17.pu), jinak podle plamene
+  K17.pu = 0;
+  const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);
+  // ruka Santy v souřadnicích návrhu (ART): rameno, loket, palčák (palec nahoru, bílý lem), natočený podle předloktí
+  function k17Mit(c, sleeve, coat, sx, sy, ex, ey, hx, hy, w) {
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.strokeStyle = sleeve;
+    c.lineWidth = w;
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(ex, ey);
+    c.lineTo(hx, hy);
+    c.stroke();
+    const a = Math.atan2(hy - ey, hx - ex),
+      mc = shd(coat, 0.9);
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(a);
+    k17R(c, "#FFFFFF", -8, -14, 13, 28, 6);
+    k17R(c, mc, 3, -12, 22, 24, 11);
+    k17R(c, shd(mc, 0.82), 3, 2, 22, 10, [0, 0, 10, 10]);
+    k17R(c, mc, 6, -20, 10, 14, 5);
+    c.restore();
+  }
   function figure(c, L, o) {
+    // K17 kolo 2: s pohonem se postava lehce zakloní (zapře), při pádu se lehce předkloní; celé i s pohonem
+    if (K17C2[L.char] && !o._ln && !K17.oldArt && !K17.r1) {
+      const u = k17U(o);
+      c.save();
+      c.translate(0, 5);
+      c.rotate(0.05 - 0.15 * u);
+      c.translate(0, -5);
+      figure(c, L, Object.assign({}, o, { _ln: 1 }));
+      c.restore();
+      return;
+    }
     if (K17.hide === true) return;
     const id = L.char,
       vc = vCol("char", id, L.cv),
@@ -15926,6 +16171,7 @@ body.tight #wrap {
         c.fillRect(-2, 1, 5, 4);
       };
     if (!o.noRocket && K17.hide !== "pk") pack(c, L, o);
+    if (K17C2[L.char] && L.char !== "santa" && !K17.oldArt && !K17.r1) return k17Chibi(c, L, o, L.char);
     if (K17N[L.char] && !K17.oldArt) return k17Char(c, L, o, L.char);
     const it = item("char", id),
       legs = (a, b) => {
@@ -15958,17 +16204,29 @@ body.tight #wrap {
         c.lineWidth = 24;
         c.lineCap = "butt";
         c.beginPath();
+        // K17 kolo 2: s pohonem zapnutým nohy vlají dozadu (zadní víc, lehce kmitají), při pádu jsou pod tělem
+        const u2 = K17.oldArt || K17.r1 ? 0 : k17U(o),
+          fl2 = Math.sin(flame * 26) * 4 * u2,
+          bA = -26 * u2 + fl2,
+          bB = -16 * u2 - fl2,
+          yA = -10 * u2,
+          yB = -6 * u2;
         c.moveTo(108, 188);
-        c.lineTo(108 - d, 218);
+        c.lineTo(108 - d + bA, 218 + yA);
         c.moveTo(146, 188);
-        c.lineTo(146 + d, 218);
+        c.lineTo(146 + d + bB, 218 + yB);
         c.stroke();
-        R4("#5A3826", 90 - d, 212, 38, 24, 10);
-        R4("#5A3826", 130 + d, 212, 42, 24, 10);
-        R4("#2A1810", 90 - d, 228, 38, 8, 4);
-        R4("#2A1810", 130 + d, 228, 42, 8, 4);
-        R4("#fff", 92 - d, 204, 32, 11, 5.5);
-        R4("#fff", 131 + d, 204, 32, 11, 5.5);
+        R4("#5A3826", 90 - d + bA, 212 + yA, 38, 24, 10);
+        R4("#5A3826", 130 + d + bB, 212 + yB, 42, 24, 10);
+        R4("#2A1810", 90 - d + bA, 228 + yA, 38, 8, 4);
+        R4("#2A1810", 130 + d + bB, 228 + yB, 42, 8, 4);
+        R4("#fff", 92 - d + bA, 204 + yA, 32, 11, 5.5);
+        R4("#fff", 131 + d + bB, 204 + yB, 32, 11, 5.5);
+      }
+      // K17 kolo 2: zadní ruka (za kabátem; při pádu zvednutá dozadu nahoru)
+      if (!K17.oldArt && !K17.r1) {
+        const u2 = k17U(o);
+        k17Mit(c, S2, M, 112, 120, 96 + 10 * u2, 100 + 40 * u2, 84 + 30 * u2, 76 + 76 * u2, 26);
       }
       // kabát
       R4(M, 80, 100, 98, 106, 44);
@@ -15979,6 +16237,29 @@ body.tight #wrap {
       c.restore();
       R4("#fff", 78, 188, 102, 20, 10);
       R4("#D5E2FF", 146, 188, 34, 20, 10);
+      // K17 kolo 2: volitelný kožený popruh pohonu přes hrudník (K17.strap)
+      if (K17.strap && !K17.oldArt && !K17.r1) {
+        c.save();
+        c.beginPath();
+        c.roundRect(80, 100, 98, 106, 44);
+        c.clip();
+        c.strokeStyle = "#7A4A2A";
+        c.lineWidth = 15;
+        c.lineCap = "butt";
+        c.beginPath();
+        c.moveTo(84, 104);
+        c.lineTo(176, 196);
+        c.stroke();
+        c.strokeStyle = "#5A3420";
+        c.lineWidth = 15;
+        c.beginPath();
+        c.moveTo(150, 170);
+        c.lineTo(176, 196);
+        c.stroke();
+        c.restore();
+        R4("#FFD21F", 112, 124, 18, 18, 4);
+        R4("#7A4A2A", 117, 129, 8, 8, 2);
+      }
       c.fillStyle = "#2A1810";
       c.fillRect(80, 152, 98, 18);
       R4("#FFD21F", 130, 147, 28, 28, 6);
@@ -16045,42 +16326,47 @@ body.tight #wrap {
         c.arc(209, 150, 15, -Math.PI / 2, Math.PI / 2);
         c.fill();
       } else {
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        if (K17.pose !== "B") {
-          // ovladač: rukojeť s tlačítkem, kabel kolem pasu dozadu k pohonu; palčák ji drží (palec nahoře)
-          c.strokeStyle = "#27439A";
-          c.lineWidth = 6;
-          c.beginPath();
-          c.moveTo(178, 186);
-          c.quadraticCurveTo(160, 196, 140, 192);
-          c.stroke();
-          R4("#27439A", 172, 160, 22, 28, 7);
-          R4("#6F83BD", 179, 146, 8, 16, 3);
-          C("#F0303A", 183, 145, 5.5);
-          c.strokeStyle = S2b;
-          c.lineWidth = 24;
-          c.beginPath();
-          c.moveTo(146, 124);
-          c.lineTo(166, 150);
-          c.stroke();
-          R4("#fff", 156, 146, 24, 16, 8);
-          R4(gv[0], 170, 150, 26, 22, 9);
-          c.fillStyle = gv[1];
-          c.fillRect(186, 152, 8, 18);
-          R4(gv[0], 186, 140, 10, 16, 5);
+        if (K17.r1) {
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          if (K17.pose !== "B") {
+            c.strokeStyle = "#27439A";
+            c.lineWidth = 6;
+            c.beginPath();
+            c.moveTo(178, 186);
+            c.quadraticCurveTo(160, 196, 140, 192);
+            c.stroke();
+            R4("#27439A", 172, 160, 22, 28, 7);
+            R4("#6F83BD", 179, 146, 8, 16, 3);
+            C("#F0303A", 183, 145, 5.5);
+            c.strokeStyle = S2b;
+            c.lineWidth = 24;
+            c.beginPath();
+            c.moveTo(146, 124);
+            c.lineTo(166, 150);
+            c.stroke();
+            R4("#fff", 156, 146, 24, 16, 8);
+            R4(gv[0], 170, 150, 26, 22, 9);
+            c.fillStyle = gv[1];
+            c.fillRect(186, 152, 8, 18);
+            R4(gv[0], 186, 140, 10, 16, 5);
+          } else {
+            c.strokeStyle = S2b;
+            c.lineWidth = 24;
+            c.beginPath();
+            c.moveTo(150, 118);
+            c.lineTo(160, 156);
+            c.stroke();
+            R4("#fff", 146, 154, 28, 14, 7);
+            R4(gv[0], 148, 164, 24, 22, 9);
+            c.fillStyle = gv[1];
+            c.fillRect(164, 166, 7, 18);
+            R4(gv[0], 166, 160, 9, 15, 4.5);
+          }
         } else {
-          c.strokeStyle = S2b;
-          c.lineWidth = 24;
-          c.beginPath();
-          c.moveTo(150, 118);
-          c.lineTo(160, 156);
-          c.stroke();
-          R4("#fff", 146, 154, 28, 14, 7);
-          R4(gv[0], 148, 164, 24, 22, 9);
-          c.fillStyle = gv[1];
-          c.fillRect(164, 166, 7, 18);
-          R4(gv[0], 166, 160, 9, 15, 4.5);
+          // kolo 2: přední ruka ohnutá v lokti, s pohonem dopředu (rovnováha), při pádu zvednutá; palčák v barvě kabátu s bílým lemem
+          const u2 = k17U(o);
+          k17Mit(c, S2b, M, 148, 124, 180 - 10 * u2, 118 + 34 * u2, 210 - 10 * u2, 104 + 26 * u2, 26);
         }
       }
       c.restore();
@@ -17814,6 +18100,7 @@ body.tight #wrap {
       flame: (hold && st === "play") || (cs && C3.S.flame),
       noRocket: sled || (cs && !C3.S.rocket),
       noLegs: sled,
+      pu: st === "play" ? K17.pu : undefined,
     });
     if (sled) {
       g.fillStyle = "#b91c1c";
