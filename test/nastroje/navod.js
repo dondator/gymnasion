@@ -30,7 +30,7 @@ const VPS = { pc: [1280, 720], tl: [844, 390, 1], tp: [390, 844, 1], sm: [667, 3
       });
       if (r.lk && !got[r.lk]) {
         got[r.lk] = 1;
-        const info = await page.evaluate(() => { const T = __t; for (let i = 0; i < 21; i++) T.step(1 / 60); T.draw(); return T.nv(); });
+        const info = await page.evaluate(() => { const T = __t; let n = 0; for (let i = 0; i < 150 && n < 15; i++) { T.step(1 / 60); T.draw(); if (T.nv().lr) n++; } return T.nv(); });
         if (!info.lr) { console.log(n, r.lk, 'štítek se nevešel'); }
         await page.screenshot({ path: `${OUT}/n-${n}${O.ty ? "-y" + O.ty : ""}-${r.lk}.png` });
         console.log(n, r.lk, 't=' + r.t.toFixed(1), 'štítek', JSON.stringify(info.lr && info.lr.map(Math.round)));
