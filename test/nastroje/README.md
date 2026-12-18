@@ -284,3 +284,40 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   | prvních 40 s roku 2 (les) | 33 % (1.3: 28 %) | | 76 % (1.3: 74 %) | |
 
   avg dolétá jen 1.1 (58 %); v roce 2 medián letu 4–8 s. Bot je proti skutečným hráčům slabý (hráč prošel rok 1 snadno).
+
+## K18: obrazovka po letu (žebříček vlevo, všechny mise vpravo, tabulka 2 × 4), mapa roků jako dlaždice, nové ikony kapitol
+
+- Po letu: žebříček (`#k11B`) vlevo pod profilem, svisle na středu mezi profilem a Domů (`top:350px; translateY(-50%)`, takže
+  sedí i pro 3 řádky na telefonu a prázdný stav). Vpravo všechny mise jako v menu (`k18MsH`): mise dne (jen nesplněná, nebo
+  splněná právě tímto letem) + 3 mise v pořadí slotů; úzké, text na jeden řádek (`k18Fit` zmenší písmo až na 13 px, pak tři
+  tečky), tenké pruhy; končí nad sloty GADGET / NÁSKOK / ŠTÍT, které stojí u pravého kraje (`.ak-end .ak-slots` right 40, top 446).
+  Na malé ploše (`k14s`) mají mise větší písmo (20 px), místa nad sloty je dost. Santa v kulise po letu ustoupí vždy, když je žebříček.
+- Splněná mise: odškrtne se, hvězdy letí do profilu (`k9StarFx`), pak `k18Swap` – stará se vytratí doprava (`.k18go`), na její
+  místo přijede nová (`.k18in`, už vygenerovaná v `k7End`). Splněná mise dne zmizí bez náhrady (`k9out`). Kdyby nová mise
+  nebyla, řádek se složí jako dřív. Po návratu z obchodu (`quiet`) rovnou aktuální stav.
+- Výsledky letu `k18Tab` (nahrazuje `k14Tiles`): stálá tabulka 2 × 4 (`#k14r.k18r`, dva řádky `.k14l`, vždy 8 políček `.k14t`,
+  nulová `.z` ztlumená): Dárky · Celé řady · Komíny · Těsně / Rozbito · Bonusy (`k7F.pu`) · Zlaté dárky (počet = goldG / 50,
+  „+N“ = dárky za zlaté) · Mise (hvězdy za let). Pod ní jeden tichý řádek štítků `.k18x` (Kapitola / Domov / Rok, Nová úroveň,
+  Medaile), jen když nastanou. `data-g` všech políček a štítků = přírůstek konta = štítek „+N“ u Obchodu (K14 beze změny).
+- Pruh úseků / bloků se plní díl za dílem stejnou rychlostí (`k18Fill`, `K18S.full` = 0,6 s na plný díl, start 450 ms);
+  značka pádu `.ak-fall` dostane `.in` až po konci výplně.
+- Číslo úrovně ve hvězdě (`.k7lb b`, `.k7ub b`, všude) bílé s obrysem #a85d00 (pozor: `#ov b` má vlastní barvu, pravidlo je
+  proto i s `#ov`).
+- Mapa roku 2+ (`k18MapY`, blok „K18“ u `mapOpen`): dlaždice kapitol jsou samy tlačítka `.mpk` (`data-k` = začátek bloku,
+  stav `dn` / `nw` / `lk` jako dřív, logika `yBl` / `ycU` / `yPickYear` beze změny). Rok 2: 4 dlaždice – číslo vlevo nahoře,
+  stav vpravo nahoře (fajfka / vlaječka / zámek), ikona a název pod ní. Rok 3: 2 dlaždice, v obou dvě kapitoly vedle sebe s „+“.
+  Rok 4+: jedna dlaždice `.k18w` přes celou šířku, nad každým dílem ikona a název, pruh `.k18b` vyplněný do „nejdál“
+  (`k18Far` = (ybest − yBase) / yRate / 480 s; starší rok celý), vlaječka `em` přesně na konci výplně (výplň má rovný konec,
+  stožár je na jejím okraji), nedoletěné kapitoly ztlumené. Řádek vysvětlení, druhá řada tlačítek a štítek „Cíl“ jsou pryč.
+  Přepínač roků: na záložkách jen číslo (vystředěné, 56 px), „Rok N“ v `aria-label`. Háček `__t.set('ybest', v)`.
+- Ikony kapitol `PIC[]` jsou malé ploché scény se svou oblohou (64 × 60, zaoblení 12): les (smrky se sněhem, měsíc, závěje),
+  velkoměsto (panorama s okny, anténa, jeřáb), nad mraky (vrstvy mraků, srpek, bouřkový mrak s bleskem), severní pól (Santův dům
+  se sněhem a světlem v okně, cukrová hůl, polární záře). Kladou se bez barevného podkladu (`.ak-mci`, `.k18i`, pruh po letu,
+  odznak `.gyb`). Porovnání starých a nových: `/home/claude/out/navrh18/ikony-kapitol.png`.
+- `k11shot.js`: `endm-a/-b/-c` (odškrtnutá, výměna, druhá vyměněná), `enddm` (mise dne zmizí), `long` (nejdelší texty misí).
+  `k16shot.js`: `"only":"map,menu,fly,end"`, mapa roku 4 s pruhem (170 s), `end2-a` = pruh bloků se plní.
+- `test7.js` 186 kontrol (K18 na pc/tl/sm/tp: pruh se plní díl po dílu a značka pádu čeká; splněné mise nahradily nové = aktuální
+  mise; bez splněné mise vpravo 3 aktuální mise; tabulka = 2 řádky × 4 + štítky = štítek u Obchodu = přírůstek; mise končí nad
+  sloty a texty jsou na jeden řádek; žebříček vlevo na středu; číslo úrovně bílé s obrysem; kontrola spodní řady počítá s posunem
+  žebříčku `translateY`). `test16.js` 67 kontrol (8o–8o4 rok 5: jedna dlaždice, výplň = nejdál a končí u stožáru, menší vlaječka,
+  ztlumené kapitoly; 8p záložky jen čísla vystředěná; 8q–8r rok 2 dlaždice bez vysvětlení, název nezasahuje do stavu; 8s rok 3).

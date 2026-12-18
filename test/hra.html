@@ -5510,6 +5510,7 @@ body.tight #wrap {
 .ak-end .k11rc .ak-mr .ak-ic{font-size:21px}
 .ak-end.k14s .k11rc .ak-mt{font-size:20px}
 .ak-end.k14s .k11rc .ak-m{min-height:50px}
+.ak-end.k14s .k11rc .k7dm .ak-mt{font-size:19px;line-height:1.05;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ak-end.k14s .k11rc .ak-mr{font-size:24px}
 .ak-end.k14s .k11rc .ak-mh{font-size:18px;height:20px}
 .ak-end .k11rc .ak-m.k18go{animation:k18Go .32s ease-in forwards}
@@ -5539,6 +5540,9 @@ body.tight #wrap {
 /* K18: pruh úseků se plní postupně (k18Fill), značka pádu naskočí až na konci výplně */
 .ak-end:not(.qk) .ak-chap .ak-fall{animation:none;transform:scale(0)}
 .ak-end .ak-chap .ak-fall.in{animation:akPop .3s cubic-bezier(.2,.9,.3,1.5) both;transform:none}
+/* K18: odznak kapitoly v žebříčku – nová ikona je sama scénou, vyplní celý odznak */
+.gyb:not(.gyy){overflow:hidden}
+.gyb:not(.gyy) svg{width:100%;height:100%;transform:scale(1.08)}
 /* K18: číslo úrovně ve hvězdě světlé s tmavě oranžovým obrysem (na žluté hvězdě bylo tmavé / bílé nečitelné) */
 .k7lb b,.k7ub b,#ov .k7lb b,#ov .k7ub b{color:#fff;text-shadow:-.1em 0 #a85d00,.1em 0 #a85d00,0 -.1em #a85d00,0 .1em #a85d00,-.075em -.075em #a85d00,.075em .075em #a85d00,-.075em .075em #a85d00,.075em -.075em #a85d00}
 /* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: 4, rok 3: 2 po dvou kapitolách, rok 4+: jedna s pruhem) */
@@ -12590,9 +12594,8 @@ body.tight #wrap {
     }, delay);
   }
   // ===================== K14: výsledky letu jako malé dlaždice, dárky do Obchodu se štítkem „+N“ na rohu =====================
-  // Řádek 1 = co hráč za letu udělal (ikona, počet, tiché „+N“ dárků), řádek 2 = co přišlo navíc (zlatý dárek, kapitola,
-  // nová úroveň, medaile: ikona, „+N“, krátký popisek). Jen nenulové. Součet data-g všech dlaždic = přírůstek konta.
-  // Na malé ploše (k14s) jen ikona + „+N“. Dlaždice vyskočí po skóre (K14T.t0, po K14T.dt), pak dárky letí do Obchodu.
+  // Dlaždice (od K18 stálá tabulka k18Tab) vyskočí po skóre (K14T.t0, po K14T.dt), pak dárky letí do Obchodu.
+  // Součet data-g všech dlaždic = přírůstek konta.
   const K14T = { t0: 1100, dt: 120, fly: 250 };
   AKP.k14gold =
     '<path d="M12 7C10 1 3 2 6 7Z M12 7C14 1 21 2 18 7Z" fill="#FFFFFF"/><rect x="3" y="11" width="18" height="11" rx="2" fill="#FFD21F"/><rect x="2" y="6.5" width="20" height="5.5" rx="1.6" fill="#F2B400"/><rect x="10.2" y="6.5" width="3.6" height="15.5" fill="#F0303A"/>';
@@ -12705,11 +12708,15 @@ body.tight #wrap {
   const k18MsRow = (o, i) =>
     '<div class="ak-m k7l' + o.d + '" data-i="' + i + '">' + ai(K7T[o.k].ic) + '<span class="ak-mt">' + k7Txt(o) + '</span><span class="ak-mr">' + ai("star") + o.d + '</span><span class="ak-bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, k7Prog(o, null) / o.n)) * 100) + '%"></i></span></div>';
   // dlouhý text mise: zmenšit písmo, aby se vešel na jeden řádek (nejmíň 13 px na ploše 1280), teprve potom tři tečky
+  // na malé ploše (k14s) nejmíň 15 px a mise dne smí na dva řádky (je na to místo, jinak by písmo bylo nečitelné)
   function k18Fit(root) {
+    const sm = !!root.closest(".k14s") || root.classList.contains("k14s"),
+      mn = sm ? 15 : 13;
     root.querySelectorAll(".k11rc .ak-mt").forEach((e) => {
+      if (sm && e.closest(".k7dm")) return;
       e.style.fontSize = "";
       let f = parseFloat(getComputedStyle(e).fontSize);
-      while (e.scrollWidth > e.clientWidth + 0.5 && f > 13) e.style.fontSize = (f -= 0.5) + "px";
+      while (e.scrollWidth > e.clientWidth + 0.5 && f > mn) e.style.fontSize = (f -= 0.5) + "px";
     });
   }
   // výměna splněné mise: stará se vytratí doprava, nová (už vygenerovaná v k7End) přijede zprava na totéž místo
