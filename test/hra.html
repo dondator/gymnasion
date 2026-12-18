@@ -5199,6 +5199,10 @@ body.tight #wrap {
 .ak-best .ak-ic{font-size:25px;margin-top:-6px}
 .ak-chap{width:348px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:36px}
 .ak-chap.y4{grid-template-columns:repeat(4,1fr)}
+.ak-chap.yb2{grid-template-columns:repeat(2,1fr)}
+.ak-chap.yb1{grid-template-columns:1fr}
+.ak-chap.yb1 .ak-cn,.ak-chap.yb2 .ak-cn{display:flex;justify-content:space-around}
+.ak-chap .ak-tk{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;background:var(--ak-deep);border-radius:2px;z-index:1}
 .ak-chap>div{color:var(--ak-dim)}
 .ak-chap>div.ok{color:var(--ak-yellow)}
 .ak-chap>div.now{color:#fff}
@@ -5294,18 +5298,45 @@ body.tight #wrap {
 .ak-st .mpb.lk i{background:var(--ak-hill1)}
 .ak-st .mpb.lk u{font-size:26px;justify-content:center}
 .ak-st .mpb:not(.lk):active{transform:translateY(5px);box-shadow:0 2px 0 var(--ak-blue-d)}
-.ak-st .mpb.shk,.ak-st .ak-yk.shk{animation:shk .35s}
-.ak-yrow{display:flex;align-items:center;gap:26px;margin-top:18px}
-.ak-st .mpy{display:flex;align-items:center;justify-content:center;gap:12px;height:72px;padding:4px 30px 0;border-radius:20px;background:var(--ak-red);color:#fff;box-shadow:0 8px 0 var(--ak-red-d);font-size:28px;text-transform:uppercase;letter-spacing:.05em;flex:1;white-space:nowrap}
-.ak-st .mpy>.ak-ic{font-size:34px;margin-top:-6px}
-.ak-st .mpy em{font-style:normal;display:flex;align-items:center;gap:6px;color:var(--ak-yellow);margin-left:14px}
-.ak-st .mpy em .ak-ic{font-size:28px;margin-top:-6px}
-.ak-st .mpy:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ak-red-d)}
-.ak-yks{display:flex;align-items:center;gap:12px}
-.ak-ykl{font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:var(--ak-ice);width:130px;line-height:1.08;text-align:right;margin-right:4px}
-.ak-yk{width:64px;height:64px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);font-size:30px;display:flex;align-items:center;justify-content:center;padding-top:4px;box-sizing:border-box}
-.ak-yk.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
-.ak-yk.lk{background:var(--ak-hill2);box-shadow:0 6px 0 var(--ak-hill1);color:var(--ak-dim);cursor:default;font-size:24px;padding-top:0}
+.ak-st .mpb.shk{animation:shk .35s}
+/* K16: mapa roku – přepínač roků, bloky se záchytnými body */
+.ak-maph>span{flex:none}
+.ak-ysw{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:86px;letter-spacing:.04em}
+.ak-st .ak-ya{width:56px;height:56px;border-radius:var(--ak-r-m);background:var(--ak-blue);color:#fff;box-shadow:0 6px 0 var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:30px;padding:0;margin-top:-6px}
+.ak-st .ak-ya.nx svg{transform:scaleX(-1)}
+.ak-st .ak-ya:disabled{background:var(--ak-hill2);box-shadow:0 6px 0 var(--ak-hill1);color:var(--ak-dim);cursor:default}
+.ak-st .ak-ya:not(:disabled):active,.ak-st .ak-yt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-blue-d)}
+.ak-st .ak-yt{height:56px;padding:4px 18px 0;border-radius:var(--ak-r-m);background:var(--ak-bg);color:var(--ak-ice);box-shadow:0 6px 0 var(--ak-deep);font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;margin-top:-6px}
+.ak-st .ak-yt.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
+.ak-mapg.ym{row-gap:20px}
+.ak-mapg.ym .ak-mc{padding:14px}
+.ak-mapg.ym .ak-mch{margin-bottom:0}
+.ak-st .mpk{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto 40px;align-items:center;column-gap:14px;height:132px;padding:6px 20px 0;box-sizing:border-box;border-radius:var(--ak-r-l);background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:left;transition:transform .06s,box-shadow .06s}
+.ak-st .mpk i{font-style:normal;width:52px;height:52px;border-radius:50%;background:var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:28px;padding-top:4px;box-sizing:border-box;margin-top:-4px}
+.ak-st .mpk span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ak-st .mpk b{font-size:30px;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap;color:inherit}
+#ov .ak-st .mpk b{color:inherit}
+.ak-st .mpk>i{grid-column:1}.ak-st .mpk>span{grid-column:2}.ak-st .mpk>s{grid-column:3}.ak-st .mpk>u{grid-column:4}
+.ak-st .mpk.n1{grid-template-rows:56px auto;align-content:center;row-gap:6px;padding-top:4px}
+.ak-st .mpk.n1>i,.ak-st .mpk.n1>s,.ak-st .mpk.n1>u{grid-row:1}
+.ak-st .mpk.n1>span{grid-row:2;grid-column:1 / -1;gap:3px}
+.ak-st .mpk.n1 b{font-size:24px}
+.ak-st .mpk.n1 small{font-size:19px}
+.ak-st .mpk small{font-size:20px;line-height:1.1;color:var(--ak-ice)}
+.ak-st .mpk u{text-decoration:none;display:flex;font-size:40px;margin-top:-4px}
+.ak-st .mpk.nw{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 8px 0 var(--ak-yellow-d)}
+.ak-st .mpk.nw i{background:var(--ak-yellow-m)}
+.ak-st .mpk.nw small{color:var(--ak-deep)}
+.ak-st .mpk.lk{background:var(--ak-hill2);color:var(--ak-dim);box-shadow:0 8px 0 var(--ak-hill1);cursor:default}
+.ak-st .mpk.lk i{background:var(--ak-hill1)}
+.ak-st .mpk.lk small{color:var(--ak-dim)}
+.ak-st .mpk.lk u{font-size:32px}
+.ak-st .mpk:not(.lk):active{transform:translateY(6px);box-shadow:0 2px 0 var(--ak-blue-d)}
+.ak-st .mpk.shk{animation:shk .35s}
+.ak-st .mpk-f{display:flex;align-items:center;gap:6px;height:40px;padding:3px 14px 0 10px;border-radius:20px;background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d);color:#fff;text-decoration:none;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+.ak-st .mpk-f .ak-ic{font-size:24px;margin-top:-4px}
+.ak-st .mpk-f em{font-style:normal}
+.ak-mhint{margin-top:22px;font-size:21px;color:var(--ak-ice);text-align:center;letter-spacing:.02em}
 /* ===== K9: společná kostra menu a obrazovky po letu =====
    Nahoře profil · pohár · denní dárek · medaile, vpravo kolo; dole [Domů][Mapa] · velké tlačítko vždy uprostřed · [Znovu][Obchod se stavem konta].
    Sloty GADGET / NÁSKOK / ŠTÍT na stejném místě v menu i po letu. */
@@ -5695,7 +5726,7 @@ body.tight #wrap {
   const STANDALONE = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
   document.addEventListener("click", (e) => {
     if (!TOUCH || STANDALONE || !fsOk || fsNow()) return;
-    const b = e.target.closest && e.target.closest("button.go, button.mpb, button.mpy");
+    const b = e.target.closest && e.target.closest("button.go, button.mpb, button.mpk");
     if (b) fsToggle();
   }, true);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -6920,8 +6951,7 @@ body.tight #wrap {
     bl: [1, 0.85, 0.75, 0.65],
     turn: 0.22,
   };
-  // „Další rok“ používá původní (rychlé) hodnoty, příběh nové pomalejší.
-  const DFY = JSON.parse(JSON.stringify(DF));
+  // Příběh má pomalejší hodnoty; Další rok se od nich odvozuje (K16: yV, ydv), původní rychlé hodnoty DFY zrušeny.
   DF.v[0] = [300, 460];
   DF.v[1] = [440, 560];
   DF.v[2] = [540, 640];
@@ -7086,7 +7116,7 @@ body.tight #wrap {
   ];
   const hx = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
   const baseV = (tt) => {
-    if (yMode) return Math.min(YVMAX, yLerp(DFY.v, tt) * (1 + 0.04 * Math.min(yK(), YKCAP)));
+    if (yMode) return yV(tt);
     const a = DF.v[pas],
       u = Math.max(0, Math.min(1, tt / PEND));
     return a[0] + (a[1] - a[0]) * u;
@@ -7104,9 +7134,12 @@ body.tight #wrap {
   // Skóre C (rozhodnuto 16. 12.): skóre je jen postup. V úseku roste plynule s časem a na jeho konci
   // má každý přesně pevnou hranici SVC, takže žádný skok. Dárky, komíny, řady a těsné průlety dávají
   // jen dárky do pytle (GB), na skóre vliv nemají. Rok má zatím skóre po staru (carry + pts).
+  // K16: v roce také jen postup (yScAt), navazuje na konec předchozího roku.
   const score = () =>
     yMode
-      ? Math.floor(carry + pts)
+      ? won
+        ? yBase(yP() + 1)
+        : yScAt(yP(), pas, t)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
   let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
@@ -7190,6 +7223,9 @@ body.tight #wrap {
     yMode = yPick && yr >= 2;
     carry = 0;
     yArch = null;
+    yVc = 0;
+    if (yMode) yStartSet(ySel);
+    yFromP = ySel;
     pas = yMode ? ySel : pasSel;
     {
       // start od záchytného bodu: úsek s0 vybrané pasáže
@@ -7198,7 +7234,7 @@ body.tight #wrap {
       dist = distAt(t);
       nextObs = dist + 700;
       nextPU = t + 12;
-      nextBall = !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : yMode ? Math.max(30, t + 6) : t + 6;
+      nextBall = !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : t + 6;
       zi = pas * 3 + s0;
       zone = PAS[pas].look[s0];
       scN = zi;
@@ -7238,7 +7274,7 @@ body.tight #wrap {
     FX.streak = 0;
     FX.rings = [];
     FX.sparks = [];
-    if (!yMode && hh[0] === zi && hh[1] >= HHN) {
+    if (hh[0] === (yMode ? yHK(pas) : zi) && hh[1] >= HHN) {
       // pomocná ruka: štít zdarma, vydrží do nárazu
       shield += 1;
       hhOn = true;
@@ -7402,7 +7438,7 @@ body.tight #wrap {
     let gated = false;
     if (o.k === "ch" && rnd() < dfv("gate")) {
       gated = true;
-      const gh = !yMode && FS[ch].gh ? dfv("gh") : (yMode ? DFY : DF).gh[ch],
+      const gh = FS[ch].gh ? dfv("gh") : DF.gh[ch],
         h = GROUND - (o.y - o.len / 2) - CEIL + 10 - gh;
       if (h > 60) {
         const o2 = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 };
@@ -7505,8 +7541,6 @@ body.tight #wrap {
     LT.cur = null;
     LT.dark = 0;
     LT.next = 0;
-    // rok od záchytného bodu: přeskočené kapitoly se započítají pevnou hodnotou (součet hodnot jejich úseků)
-    if (yMode && pas > 0) carry = SVC[pas * 3];
     k6Sec();
   }
   // začátek úseku (start letu nebo hranice za letu): cedulka nové mechaniky, první vlna blesků až po chvíli
@@ -8594,7 +8628,11 @@ body.tight #wrap {
     return true;
   }
   function die() {
-    if (!yMode && !tJump) hhSet(zi, hh[0] === zi ? hh[1] + 1 : 1);
+    if (!tJump) {
+      // pomocná ruka: v roce se nárazy počítají v bloku (K16 yHK), v roce 1 v úseku
+      const hk = yMode ? yHK(pas) : zi;
+      hhSet(hk, hh[0] === hk ? hh[1] + 1 : 1);
+    }
     st = "dead";
     deadT = 0;
     SFX.play("crash");
@@ -8835,8 +8873,7 @@ body.tight #wrap {
       }
       if (homeT > (HF ? HT.end : 4.4) && !won) {
         won = true;
-        if (yMode) pts += 5000 * CM[3];
-        else {
+        if (!yMode) {
           scN = 12;
           secP0 = pts;
           hhSet(11, 0);
@@ -8909,8 +8946,8 @@ body.tight #wrap {
       zi = pas * 3 + ci;
       zone = PAS[pas].look[ci];
       zoneT = 3;
+      // K16: v roce 2+ úseky nejsou (žádná hláška); záchytné body bloků řeší yCkpt
       if (!yMode) secCross(zi);
-      else if (!boostTo) toasts.push({ l: 2.4, txt: ZN[zi], z: 1 });
       gadChap();
       k6Sec();
     }
@@ -9106,9 +9143,10 @@ body.tight #wrap {
     }
     pus = pus.filter((u) => u.x > -50 && !u.got);
     if (t > nextBall && !storyCalm() && k6BallOk()) {
-      const f0 = !yMode && pas === 0;
+      const f0 = pas === 0;
       balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
-      nextBall = t + (yMode || pas === 0 ? Math.max(3.2, R(6, 10) - (t + pas * 60) * 0.03) * (yMode ? DFY : DF).bl[pas] * (f0 ? 1.35 : 1) : dfv("bl") * R(0.8, 1.25));
+      // K16: v roce les jako 3. úsek roku 1 (čas yTe), koule hustší podle roku (yDnK)
+      nextBall = t + (pas === 0 ? (Math.max(3.2, R(6, 10) - (yMode ? yTe(t) : t) * 0.03) * DF.bl[0] * 1.35) / (yMode ? yDnK() : 1) : (dfv("bl") * R(0.8, 1.25)) / (yMode ? yDnK() : 1));
     }
     for (const b of balls) {
       if (!b.fired) {
@@ -9332,7 +9370,6 @@ body.tight #wrap {
     mile: "Skóre {n}",
     rec: "Rekord {n}",
     year: "Rok {n}",
-    yearFrom: "od kapitoly {n}",
     ribHome: "Santa je doma",
     ribYear: "Nový rok {n}",
     ribChap: "Kapitola dokončena",
@@ -9363,7 +9400,19 @@ body.tight #wrap {
     close: "Zavřít",
     yNext: "Další rok",
     home: "Domů",
-    yStart: "Start od kapitoly",
+    // K16: roky (mapa, štítek, hlášky)
+    yCk: "Záchytný bod",
+    yGo: "Start",
+    yEnd: "Cíl",
+    yAll: "Celá cesta",
+    yPrev: "Předchozí rok",
+    yNextY: "Další rok",
+    yLen: ["Celá kapitola naráz", "Dvě kapitoly naráz", "Celá cesta naráz"],
+    yHint: [
+      "Každou kapitolu proleť celou naráz. Záchytný bod je na začátku kapitoly.",
+      "Dvě kapitoly naráz. Záchytný bod je na začátku lesa a nad mraky.",
+      "Celá cesta naráz, bez záchytných bodů. Každý další rok je o kousek rychlejší.",
+    ],
     hold: "drž",
     // K11: obrazovka po letu a okno žebříčku
     k11g: ["dárek", "dárky", "dárků"],
@@ -9565,6 +9614,7 @@ body.tight #wrap {
   // odkud letět po „Znovu“ / návratu do menu: nejdál = pokračuj tam; starší úsek z mapy = odtud, kde jsi startoval
   function akSelBack() {
     if (!yMode) selSec(zi >= secU ? Math.min(zi, 11) : secFrom);
+    else ySelBack();
   }
   function akRestart() {
     paused = false;
@@ -9840,7 +9890,8 @@ body.tight #wrap {
     if (d > 1) {
       if (!(skip.indexOf("t") >= 0)) add("cl", 1, Math.max(20, P.cl * K7D.tm[d]), 0.5);
       add("chs", 1, Math.max(2, Math.round(P.chs * (d === 2 ? 1.2 : 1.9) + 0.4)), 0.7);
-      if (P.sec * (d === 2 ? 1 : 0.4) < 0.75) add("sec", 1, d === 2 ? 1 : 2, 0.8);
+      // K16: v roce 2+ nejsou úseky – mise „proleť N úseků“ se tam nenabízí
+      if (!k16NoSec() && P.sec * (d === 2 ? 1 : 0.4) < 0.75) add("sec", 1, d === 2 ? 1 : 2, 0.8);
     }
     let tw = 0;
     for (const c of C) tw += c.w;
@@ -9852,13 +9903,15 @@ body.tight #wrap {
     const c = C[C.length - 1];
     return { k: c.k, s: c.s, n: c.n, d, p: 0 };
   }
+  // K16: hráč hraje Další rok (bez úseků)
+  const k16NoSec = () => yPick && yr >= 2;
   // typy, které se navzájem vylučují (dva podobné úkoly vedle sebe nejsou hezké)
   const k7Fam = (k) => (k === "t" || k === "cl" ? ["t", "cl"] : k === "del" || k === "chs" ? ["del", "chs"] : k === "z" || k === "sec" ? ["z", "sec"] : [k]);
   function k7Fix() {
     let ch = false;
     for (let d = 1; d <= 3; d++) {
       const m = K7M.m[d - 1];
-      if (m && K7T[m.k] && m.d === d && !(m.k === "z" && (m.n <= secU || m.n > 11))) continue;
+      if (m && K7T[m.k] && m.d === d && !(m.k === "z" && (m.n <= secU || m.n > 11)) && !(m.k === "sec" && k16NoSec())) continue;
       const skip = [];
       for (const q of K7M.m) if (q && q !== m) skip.push(...k7Fam(q.k));
       K7M.m[d - 1] = k7Gen(d, skip);
@@ -10515,17 +10568,26 @@ body.tight #wrap {
     '<path d="M10 34L32 16l22 18v22H10z" fill="#e6fffa"/><path d="M6 36L32 13l26 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="40" width="10" height="16" fill="#0f766e"/><rect x="15" y="38" width="8" height="8" fill="#fbbf24"/><rect x="41" y="38" width="8" height="8" fill="#fbbf24"/><rect x="42" y="18" width="6" height="10" fill="#e6fffa"/>',
   ];
   // ---------- MAPA: 4 kapitoly po 3 úsecích, odemčený úsek jde vybrat a letí se rovnou z něj
-  // štítek v menu: odkud startuje tlačítko Hrát (klepnutí otevře mapu)
+  // štítek v menu: odkud startuje tlačítko Hrát (klepnutí otevře mapu); v roce 2+ „Rok 2 · Velkoměsto“ (K16)
   function startChip() {
-    if (yPick && yr >= 2)
+    if (yPick && yr >= 2) {
+      const N = yP(),
+        B = yBl(N),
+        i = yBlOf(ySel, N);
       return (
         '<button class="ak-start yr" id="mapC">' +
         ai("star") +
         "<span>" +
-        tx("year", { n: yr }) +
-        (yStartGet() > 0 ? " · <em>" + tx("yearFrom", { n: yStartGet() + 1 }) + "</em>" : "") +
-        "</span></button>"
+        tx("year", { n: N }) +
+        " · <em>" +
+        yBlName(i, N) +
+        "</em></span>" +
+        (B.length > 1
+          ? '<span class="ak-dots">' + B.map((q, k) => '<i class="' + (k === i ? "now" : q < yStartMax() ? "ok" : "") + '"></i>').join("") + "</span>"
+          : "") +
+        "</button>"
       );
+    }
     const p = Math.floor(secSel / 3);
     return (
       '<button class="ak-start" id="mapC">' +
@@ -10539,18 +10601,22 @@ body.tight #wrap {
       "</span></button>"
     );
   }
-  function mapPage() {
-    let h =
-      '<div class="mapw"><div class="ak-map"><button class="svx" aria-label="' +
-      TXTU.close +
-      '">' +
-      ai("x") +
-      '</button><div class="ak-maph">' +
-      ai("map") +
-      TXTU.map +
-      '</div><div class="ak-mapg">';
+  // K16: mapa ukazuje jeden rok (mapYr). Rok 1 = 4 kapitoly × 3 úseky; rok 2 = 4 kapitoly, každá jedním záchytným bodem;
+  // rok 3 = dva bloky po dvou kapitolách; rok 4+ = jedna cesta se startem a cílem. Přepínač roků (šipky + záložky) v hlavičce,
+  // výchozí je nejvyšší odemčený rok.
+  let mapYr = 1;
+  function mapYrSw(N) {
+    if (yr < 2) return "";
+    const a = Math.max(1, Math.min(N - 1, yr - 2)),
+      z = Math.min(yr, a + 2);
+    let h = '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + "</button>";
+    for (let k = a; k <= z; k++) h += '<button class="ak-yt' + (k === N ? " on" : "") + '" data-yv="' + k + '">' + tx("year", { n: k }) + "</button>";
+    return h + '<button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+  }
+  function mapCards(N) {
+    let h = "";
     for (let p = 0; p < 4; p++) {
-      const open = p * 3 <= secU;
+      const open = N >= 2 || p * 3 <= secU;
       h +=
         '<div class="ak-mc' +
         (open ? "" : " lk") +
@@ -10561,58 +10627,87 @@ body.tight #wrap {
         '</svg></span><span class="ak-mcn">' +
         PAS[p].n +
         "</span></div>";
-      for (let k = 0; k < 3; k++) {
-        const i = p * 3 + k,
-          dn = i < secU,
-          op = i <= secU && i < 12;
+      if (N < 2)
+        for (let k = 0; k < 3; k++) {
+          const i = p * 3 + k,
+            dn = i < secU,
+            op = i <= secU && i < 12;
+          h +=
+            '<button class="mpb' +
+            (dn ? " dn" : op ? " nw" : " lk") +
+            '" data-s="' +
+            i +
+            '"><i>' +
+            (k + 1) +
+            "</i><span>" +
+            ZN[i] +
+            "</span><u>" +
+            ai(dn ? "check" : op ? "flag" : "lock") +
+            "</u></button>";
+        }
+      h += "</div>";
+    }
+    return h;
+  }
+  function mapPage() {
+    const N = Math.max(1, Math.min(yr >= 2 ? yr : 1, mapYr));
+    let h =
+      '<div class="mapw"><div class="ak-map' +
+      (N >= 2 ? " ym" : "") +
+      '"><button class="svx" aria-label="' +
+      TXTU.close +
+      '">' +
+      ai("x") +
+      '</button><div class="ak-maph">' +
+      ai("map") +
+      "<span>" +
+      (yr >= 2 ? tx("year", { n: N }) : TXTU.map) +
+      "</span>" +
+      mapYrSw(N) +
+      '</div><div class="ak-mapg' +
+      (N >= 2 ? " ym" : "") +
+      '">' +
+      mapCards(N);
+    if (N >= 2) {
+      // bloky roku pod kapitolami: tlačítko záchytného bodu přes tolik kapitol, kolik jich blok má
+      const B = yBl(N),
+        mx = N < yr ? B[B.length - 1] : ycU;
+      for (let i = 0; i < B.length; i++) {
+        const q = B[i],
+          L = yBlEnd(i, N) - q,
+          dn = q < mx || N < yr,
+          op = q <= mx;
         h +=
-          '<button class="mpb' +
+          '<button class="mpk' +
+          (L === 1 ? " n1" : "") +
           (dn ? " dn" : op ? " nw" : " lk") +
-          '" data-s="' +
-          i +
+          '" data-k="' +
+          q +
+          '" style="grid-column:' +
+          (q + 1) +
+          " / span " +
+          L +
           '"><i>' +
-          (k + 1) +
-          "</i><span>" +
-          ZN[i] +
-          "</span><u>" +
+          (i + 1) +
+          "</i><span><b>" +
+          (i ? TXTU.yCk : TXTU.yGo) +
+          "</b><small>" +
+          TXTU.yLen[L >= 4 ? 2 : L - 1] +
+          "</small></span>" +
+          (i === B.length - 1 ? '<s class="mpk-f">' + ai("home") + "<em>" + TXTU.yEnd + "</em></s>" : "") +
+          "<u>" +
           ai(dn ? "check" : op ? "flag" : "lock") +
           "</u></button>";
       }
-      h += "</div>";
     }
     h += "</div>";
-    if (yr >= 2) {
-      // Další rok: tlačítko startu a výběr záchytného bodu (začátek kapitoly 1–4, odemčené podle yStartMax)
-      h +=
-        '<div class="ak-yrow"><button class="mpy" data-s="Y">' +
-        ai("star") +
-        "<span>" +
-        TXTU.yNext +
-        " · " +
-        tx("year", { n: yr }) +
-        "</span>" +
-        (ybest ? "<em>" + ai("trophy") + akN(ybest) + "</em>" : "") +
-        '</button><div class="ak-yks"><span class="ak-ykl">' +
-        TXTU.yStart +
-        "</span>";
-      for (let p = 0; p < 4; p++)
-        h +=
-          '<button class="ak-yk' +
-          (p > yStartMax() ? " lk" : p === yStartGet() ? " on" : "") +
-          '" data-y="' +
-          p +
-          '" aria-label="' +
-          PAS[p].n +
-          '">' +
-          (p > yStartMax() ? ai("lock") : p + 1) +
-          "</button>";
-      h += "</div></div>";
-    }
+    if (N >= 2) h += '<div class="ak-mhint">' + TXTU.yHint[Math.min(2, N - 2)] + "</div>";
     return h + "</div></div>";
   }
-  function mapOpen() {
+  function mapOpen(N) {
     const old = ov.querySelector(".mapw");
     if (old) old.remove();
+    mapYr = typeof N === "number" ? N : Math.max(1, yr);
     // mapa se staví do plochy obrazovky (1280×720); kdyby žádná nebyla, vytvoří si prázdnou
     let host = ov.querySelector(".ak-st");
     if (!host) {
@@ -10634,91 +10729,181 @@ body.tight #wrap {
       e.stopPropagation();
       ww.remove();
     });
-    ww.querySelectorAll("[data-y]").forEach((b) =>
+    ww.querySelectorAll("[data-yv]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
-        const p = +b.dataset.y;
-        if (p > yStartMax()) return shake(b);
-        yStartSet(p);
-        ww.querySelectorAll("[data-y]").forEach((x) => x.classList.toggle("on", +x.dataset.y === yStartGet()));
+        const v = +b.dataset.yv;
+        if (v < 1 || v > Math.max(1, yr)) return;
+        mapOpen(v);
       }),
     );
+    // rok 1: úsek
     ww.querySelectorAll("[data-s]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (b.dataset.s === "Y") {
-          yPick = true;
-          start();
-          return;
-        }
         const i = +b.dataset.s;
         if (i > secU || i > 11) return shake(b);
-        yPick = false;
+        yPickYear(1);
         selSec(i);
+        start();
+      }),
+    );
+    // rok 2+: záchytný bod bloku (jen odemčený)
+    ww.querySelectorAll("[data-k]").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (b.classList.contains("lk")) return shake(b);
+        yPickYear(mapYr);
+        yStartSet(+b.dataset.k);
         start();
       }),
     );
   }
   // ---------- REŽIM „DALŠÍ ROK“: funkce
-  const yK = () => Math.max(0, yr - 2);
-  // hodnota obtížnosti v roce: pasáž p jede od konce normální pasáže p do konce pasáže p+1 (plynule, bez skoků)
-  function yLerp(A, tt) {
-    const u = Math.max(0, Math.min(1, tt / PEND)),
-      a = A[pas][1],
-      b = pas < 3 ? A[pas + 1][1] : A[3][1] + (A[3][1] - A[2][1]) * 0.5;
-    return a + (b - a) * u;
+  // >>> K16 – STRUKTURA ROKŮ (rozhodnuto 18. 12. 2026)
+  // Rok 1 = příběh: 4 kapitoly × 3 úseky, 12 záchytných bodů. Rok 2 a dál („Další rok“, yMode): obtížnost dělá hlavně
+  // délka bez záchytného bodu. Bloky = začátky v kapitolách (yBl): rok 2 [0,1,2,3] (každá kapitola celá naráz),
+  // rok 3 [0,2] (Les+Velkoměsto, Nad mraky+Severní pól), rok 4 a dál [0] (celá cesta). Záchytný bod = začátek bloku,
+  // odemkne se doletem na něj (jako úseky v roce 1); let pokračuje dál bez zastavení až domů = dokončený rok.
+  // yOld = hraný starší rok (2 ≤ yOld < yr) z přepínače roků v mapě; 0 = aktuální (nejvyšší odemčený) rok.
+  let yOld = 0,
+    yVc = 0,
+    yFromP = 0;
+  const yOldOn = () => yOld >= 2 && yOld < yr;
+  const yP = () => (yOldOn() ? yOld : yr);
+  const yK = () => Math.max(0, yP() - 2);
+  const yBl = (N) => (N <= 2 ? [0, 1, 2, 3] : N === 3 ? [0, 2] : [0]);
+  function yBlOf(p, N) {
+    const B = yBl(N);
+    let i = 0;
+    while (i + 1 < B.length && B[i + 1] <= p) i++;
+    return i;
   }
-  // Krok 6: každý další rok +4 % rychlosti do stropu YVMAX; strop platí zhruba od roku 5 (YKCAP = 3 roky navíc),
-  // potom se už nezrychluje a místo toho se zkracují rozestupy překážek o 3 % za rok, nejvýš o 15 %.
-  const YVMAX = 880,
-    YKCAP = 3,
-    yShrink = () => Math.min(0.15, 0.03 * Math.max(0, yK() - YKCAP + 1));
-  function ydv(k) {
-    if (!DFY[k]) {
-      // nové mechaniky kapitol (řetězy, blesky, brány) se v roce objevují také: hodnoty konce 3. úseku kapitoly
-      const a = FS[pas][k];
-      return a ? a[2][1] : 0;
+  const yBlStart = (p, N) => yBl(N)[yBlOf(p, N)];
+  // konec bloku i (kapitola, kde začíná další blok; 4 = domov)
+  const yBlEnd = (i, N) => (i + 1 < yBl(N).length ? yBl(N)[i + 1] : 4);
+  // klíč pomocné ruky v roce: rok a blok (čísla nad 100, úseky roku 1 mají 0–11)
+  const yHK = (p) => 100 * yP() + yBlStart(p, yP());
+  // Obtížnost roku N (k = N − 2). Rok 2 v kapitole p = 3. úsek kapitoly p v roce 1 roztažený přes celou kapitolu
+  // (hustota a nové mechaniky plynule od začátku do konce 3. úseku, žádné tři schody). Rychlost: konec kapitoly p
+  // v roce 1 (DF.v[p][1]) × 0,97 → × 1,03 přes kapitolu. Každý další rok rychlost +3,5 % (strop × 1,2, absolutně 880)
+  // a hustota +4 % (rozestupy překážek a koulí kratší, strop × 1,3); podíl zvláštních překážek (točení, houpání,
+  // brány, řetězy, pohyblivé brány) +1,5 bodu za rok, nejvýš +9. Blesky podle roku řeší blok K13 (yK).
+  const Y16 = { v0: 0.97, v1: 1.03, vK: 0.035, vCap: 1.2, VMAX: 880, dK: 0.04, dCap: 1.3, pK: 0.015, pCap: 0.09, carry: 4, r0: 1100, rK: 0.05 };
+  const YVMAX = Y16.VMAX;
+  const ySpK = () => Math.min(Y16.vCap, 1 + Y16.vK * yK()),
+    yDnK = () => Math.min(Y16.dCap, 1 + Y16.dK * yK()),
+    yTe = (tt) => 2 * CHT + Math.max(0, Math.min(PEND, tt)) / 3;
+  // hodnota roku 1 v kapitole p v čase tt (stejně jako dfv mimo rok)
+  function y1v(k, p, tt) {
+    const F = FS[p];
+    if (F[k]) {
+      const ci = zoneAt(tt),
+        u = Math.max(0, Math.min(1, (tt - ci * CHT) / CHT)),
+        a = F[k][ci];
+      return a[0] + (a[1] - a[0]) * u;
     }
-    let v = yLerp(DFY[k], t);
-    if (k === "gT") v = Math.max(0.42, v) * (1 - yShrink());
-    else if (k === "sp" || k === "bb" || k === "gate") v = Math.min(0.65, v + 0.02 * yK());
+    if (!Array.isArray(DF[k])) return 0;
+    const a = DF[k][p],
+      u = Math.max(0, Math.min(1, tt / PEND));
+    return a[0] + (a[1] - a[0]) * u;
+  }
+  function yV(tt) {
+    const E = DF.v[pas][1];
+    let v = Math.min(Y16.VMAX, E * (Y16.v0 + (Y16.v1 - Y16.v0) * Math.max(0, Math.min(1, tt / PEND))) * ySpK());
+    // let přes hranici kapitol: rychlost se srovná plynule během prvních Y16.carry s (žádné cuknutí)
+    if (yVc && tt < Y16.carry) v = yVc + ((v - yVc) * Math.max(0, tt)) / Y16.carry;
     return v;
   }
-  // Záchytné body roku: jen 3, na začátku 2., 3. a 4. kapitoly (kapitolu je nutné proletět celou naráz).
-  // ycU = nejdál odemčená kapitola v tomto roce (0–3), ySel = kapitola, ze které startuje další let roku.
-  // Menu později zavolá yStartSet(p) a pro kreslení si vezme yStartMax() / yStartGet(). Nový rok začíná zase od lesa.
+  function ydv(k) {
+    let v = y1v(k, pas, yTe(t));
+    if (k === "gT") v /= yDnK();
+    else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, v + Math.min(Y16.pCap, Y16.pK * yK()));
+    return v;
+  }
+  // Skóre roku (skóre C): jen postup, plynule. Rok N začíná přesně na konci roku N − 1 (rok 2 na součtu SV = dohraný
+  // rok 1) a za sekundu letu dává yRate(N) bodů (rok 2 1 100/s, každý další rok o 5 % víc). Dokončený rok = yBase(N + 1).
+  const yRate = (N) => Y16.r0 * (1 + Y16.rK * Math.max(0, N - 2));
+  function yBase(N) {
+    let b = SVC[12];
+    for (let j = 2; j < N; j++) b += 4 * PEND * yRate(j);
+    return b;
+  }
+  const yScAt = (N, p, tt) => Math.floor(yBase(N) + yRate(N) * (p * PEND + Math.max(0, Math.min(PEND, tt))));
+  // Záchytné body roku: ycU = nejdál odemčený začátek bloku v aktuálním roce (kapitola 0–3), ySel = odkud startuje další
+  // let roku. Ve starším roce (yOld) je odemčené všechno.
   let ycU = 0,
     ySel = 0;
   {
+    // převod uložených dat: dřívější záchytný bod (začátek kapitoly) se zaokrouhlí dolů na začátek bloku tohoto roku
     const a = LS.get("xm-santa-yck", [0, 0]) || [0, 0];
-    if (a[0] === yr) ycU = ySel = Math.max(0, Math.min(3, +a[1] || 0));
+    if (a[0] === yr && yr >= 2) ycU = ySel = yBlStart(Math.max(0, Math.min(3, +a[1] || 0)), yr);
+    // rekord roku se dřív počítal po staru (body + pevné odměny): jednou přepočítat na skóre C podle postupu
+    if (!LS.get("xm-santa-y16", 0)) {
+      if (yr >= 2) {
+        ybest = yScAt(yr, ycU, 0);
+        LS.set("xm-santa-ybest", ybest);
+      }
+      LS.set("xm-santa-y16", 1);
+    }
   }
+  // výchozí je vždy nejvyšší odemčený rok
+  if (yr >= 2) yPick = true;
   function yStartMax() {
-    return ycU;
+    return yOldOn() ? yBl(yP())[yBl(yP()).length - 1] : ycU;
   }
   function yStartGet() {
     return ySel;
   }
   function yStartSet(p) {
-    ySel = Math.max(0, Math.min(ycU, p | 0));
+    ySel = yBlStart(Math.max(0, Math.min(yStartMax(), p | 0)), yP());
     return ySel;
   }
+  // výběr roku z mapy: N = 1 příběh, 2 … yr Další rok (starší rok má odemčené všechny body)
+  function yPickYear(N) {
+    if (N < 2 || yr < 2) {
+      yPick = false;
+      yOld = 0;
+      return;
+    }
+    yPick = true;
+    yOld = N < yr ? N : 0;
+  }
+  // za letu na začátku kapitoly p: je-li to začátek bloku, odemkne se záchytný bod
   function yCkpt(p) {
-    if (p > ycU) {
+    const B = yBl(yP());
+    if (B.indexOf(p) < 0) return;
+    if (!yOldOn() && p > ycU) {
       ycU = Math.min(3, p);
       LS.set("xm-santa-yck", [yr, ycU]);
     }
-    ySel = ycU;
+    hhSet(yHK(p), 0);
+    SFX.play("sec");
+    toasts.push({ l: 2.4, txt: TXTU.yCk, z: 1, ck: 1 });
+    FX.rings.push({ x: PX, y, r: 46, l: 0, c: "#fde68a" });
+    nextObs = Math.max(nextObs, dist + baseV(t) * 2.4);
+    nextBall = Math.max(nextBall, t + 4);
   }
   function yCkReset() {
     ycU = ySel = 0;
     LS.set("xm-santa-yck", [yr, 0]);
   }
+  // po letu: kdo spadl v nejdál odemčeném bloku, letí znovu odtud; ze staršího bodu znovu odtamtud, kde startoval
+  function ySelBack() {
+    const mx = yStartMax();
+    ySel = yBlStart(pas, yP()) >= mx ? mx : yFromP;
+  }
+  // texty pro mapu, menu a banner
+  const yBlName = (i, N) => {
+    const a = yBl(N)[i],
+      b = yBlEnd(i, N);
+    return b - a >= 4 ? TXTU.yAll : b - a === 1 ? PAS[a].n : PAS[a].n + " + " + PAS[b - 1].n;
+  };
   // přechod do další pasáže bez zastavení
   function yNextPas() {
     msCheck();
+    yVc = baseV(t);
     pas++;
-    yCkpt(pas);
     t -= PEND;
     nextBall -= PEND;
     nextPU -= PEND;
@@ -10729,9 +10914,11 @@ body.tight #wrap {
     lastLen = 0;
     FX.ban = 2.6;
     FX.banP = pas;
+    yCkpt(pas);
     gadChap();
     k6Sec();
   }
+  // <<< K16
   // svítící brána na hranici pasáží: Santa jí proletí přesně ve chvíli přechodu
   function yStep(dt, v) {
     if (yMode && pas < 3 && !yArch && t > PEND - 1.5) yArch = { x: PX + v * (PEND - t), p: pas + 1, hit: false };
@@ -10804,15 +10991,19 @@ body.tight #wrap {
   // konec domova: v roce nový rok, při prvním dohrání odemčení roku; v obou případech scénka
   function yHomeEnd() {
     let scene = false;
-    if (yMode) {
+    if (yMode && !yOldOn()) {
+      // K16: dokončen aktuální rok → další rok od začátku (starší rok z přepínače mapy rok nemění)
       yFrom = yr;
-      pts += 10000 * (1 + 0.25 * yK());
       yr = Math.min(31, yr + 1);
       yCkReset();
       scene = true;
-    } else if (yr < 2 || tYS) {
+    } else if (!yMode && (yr < 2 || tYS)) {
       yFrom = yr < 2 ? 1 : yr - 1;
       yr = Math.max(2, yr);
+      // K16: po dohrání příběhu se tlačítko Hrát a mapa přepnou na rok 2
+      yPick = true;
+      yOld = 0;
+      yCkReset();
       scene = true;
     }
     tYS = false;
@@ -11299,6 +11490,8 @@ body.tight #wrap {
       ybest = Math.max(ybest, v[p++] * 10);
     }
     if (pasU >= 4 && yr < 2) yr = 2;
+    // K16: rekord roku je skóre C; kdo je v roce N, má nejmíň hodnotu začátku roku N
+    if (yr >= 2) ybest = Math.max(ybest, yBase(yr));
     LS.set("xm-santa-yr", yr);
     LS.set("xm-santa-ybest", ybest);
     own = [];
@@ -12181,24 +12374,33 @@ body.tight #wrap {
     showEnd(true);
   };
   let endQuiet = false;
-  // pruh úseků kapitoly (v roce pruh 4 kapitol) se značkou pádu a vlaječkou nejdelšího letu
+  // pruh úseků kapitoly se značkou pádu a vlaječkou nejdelšího letu; v roce (K16) pruh bloků roku: rok 2 čtyři dílky,
+  // rok 3 dva, rok 4+ jeden s jemnými značkami kapitol; tt = čas od začátku roku
   function akStrip(tt, crash, bt) {
-    const n = yMode ? 4 : 3,
-      len = yMode ? PEND : CHT;
-    let h = '<div class="ak-chap' + (yMode ? " y4" : "") + '">';
+    const YB = yMode ? yBl(yP()) : null,
+      n = yMode ? YB.length : 3,
+      a0 = (k) => (yMode ? YB[k] * PEND : k * CHT),
+      len = (k) => (yMode ? (yBlEnd(k, yP()) - YB[k]) * PEND : CHT);
+    let h = '<div class="ak-chap' + (yMode ? " y4 yb" + n : "") + '">';
     for (let k = 0; k < n; k++) {
-      const u = Math.max(0, Math.min(1, (tt - k * len) / len)),
-        here = crash && tt >= k * len && tt < (k + 1) * len,
-        fl = !yMode && bt > tt + 0.5 && bt < PEND && bt >= k * len && bt < (k + 1) * len;
+      const L = len(k),
+        u = Math.max(0, Math.min(1, (tt - a0(k)) / L)),
+        here = crash && tt >= a0(k) && tt < a0(k) + L,
+        fl = !yMode && bt > tt + 0.5 && bt < PEND && bt >= a0(k) && bt < a0(k) + L;
+      let ic = "";
+      if (yMode) for (let q = YB[k]; q < yBlEnd(k, yP()); q++) ic += '<svg viewBox="0 0 64 60">' + PIC[q] + "</svg>";
+      let tk = "";
+      if (yMode) for (let q = 1; q < L / PEND; q++) tk += '<b class="ak-tk" style="left:' + Math.round((q * PEND * 100) / L) + '%"></b>';
       h +=
         '<div class="' +
         (u >= 1 ? "ok" : here ? "now" : "") +
         '"><span class="ak-cn">' +
-        (yMode ? '<svg viewBox="0 0 64 60">' + PIC[k] + "</svg>" : ZN[pas * 3 + k]) +
+        (yMode ? ic : ZN[pas * 3 + k]) +
         '</span><span class="ak-bar"><i data-w="' +
         Math.round(u * 100) +
         '"></i>' +
-        (fl ? '<svg class="ak-bflag" style="left:' + Math.round(((bt - k * len) / len) * 100) + '%" viewBox="0 0 24 24">' + AKP.flag + "</svg>" : "") +
+        tk +
+        (fl ? '<svg class="ak-bflag" style="left:' + Math.round(((bt - a0(k)) / L) * 100) + '%" viewBox="0 0 24 24">' + AKP.flag + "</svg>" : "") +
         (here ? '<svg class="ak-fall" style="left:' + Math.round(u * 100) + '%" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
         "</span></div>";
     }
@@ -12235,10 +12437,10 @@ body.tight #wrap {
       MV = (unl().mise && die.k11) || { m: [], dm: null },
       hasMs = !!(MV.dm || MV.m.length);
     const rib = won
-      ? ["green", yMode ? tx("ribYear", { n: yr }) : TXTU.ribHome]
+      ? ["green", yMode && !yOldOn() ? tx("ribYear", { n: yr }) : TXTU.ribHome]
       : passDone
         ? ["green", TXTU.ribChap]
-        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yr }) : ZN[Math.min(11, zi)]];
+        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yP() }) + " · " + yBlName(yBlOf(pas, yP()), yP()) : ZN[Math.min(11, zi)]];
     const xl = (ic, lab, v) =>
       v > 0 ? '<span class="k11xr">' + ai(ic) + "<span>" + lab + '</span><b>+' + akN(v) + "</b>" + ai("gift") + "</span>" : "";
     const scT = akN(sc),
@@ -17408,7 +17610,10 @@ body.tight #wrap {
       const T = 2.6 - FX.ban,
         a = Math.min(1, T * 4, FX.ban * 2.5),
         cy = 150 - (1 - Math.min(1, T * 3)) * 30,
-        name = PAS[FX.banP].n,
+        // K16: v roce 2+ „Rok 2 · Velkoměsto“ a tečky bloků roku místo úseků
+        name = yMode ? tx("year", { n: yP() }) + " · " + PAS[FX.banP].n : PAS[FX.banP].n,
+        nd = yMode ? yBl(yP()).length : 3,
+        di = yMode ? yBlOf(FX.banP, yP()) : zi % 3,
         w = 120 + name.length * 17;
       banPanel(W / 2, cy, w, 58, a);
       passBadge(W / 2 - w / 2 + 34, cy, FX.banP + 1, a);
@@ -17416,10 +17621,10 @@ body.tight #wrap {
       g.font = "800 28px 'Baloo 2',Arial";
       g.textAlign = "left";
       g.fillText(name, W / 2 - w / 2 + 64, cy + 10);
-      for (let i = 0; i < 3; i++) {
-        g.fillStyle = i === (yMode ? 0 : zi % 3) ? "#fde68a" : "rgba(226,232,240,.35)";
+      for (let i = 0; nd > 1 && i < nd; i++) {
+        g.fillStyle = i === di ? "#fde68a" : "rgba(226,232,240,.35)";
         g.beginPath();
-        g.arc(W / 2 - 14 + i * 14, cy + 40, 4, 0, 7);
+        g.arc(W / 2 - (nd - 1) * 7 + i * 14, cy + 40, 4, 0, 7);
         g.fill();
       }
       g.globalAlpha = 1;
@@ -22023,21 +22228,36 @@ body.tight #wrap {
     }
     // mise letu (vlevo od tlačítka pauzy): krok 7
     k7Hud();
-    // ukazatel kapitoly: 3 úseky, vlaječka (na pólu domek), značka nejlepšího pokusu
-    const sg = 84,
+    // ukazatel kapitoly: 3 úseky, vlaječka (na pólu domek), značka nejlepšího pokusu.
+    // K16: v roce 2+ celý rok: tolik dílků, kolik má rok bloků (4 / 2 / 1 se značkami kapitol), na konci domek, vlevo „Rok N“
+    const YB = yMode ? yBl(yP()) : null,
+      nS = yMode ? YB.length : 3,
+      sg = (3 * 84 + 12 - 6 * (nS - 1)) / nS,
       x0 = W / 2 - 132,
       yy = 26,
-      tt = st === "pdone" || st === "home" ? PEND : t;
-    for (let k = 0; k < 3; k++) {
+      tt = yMode ? (st === "home" ? 4 * PEND : pas * PEND + t) : st === "pdone" || st === "home" ? PEND : t,
+      sA = (k) => (yMode ? YB[k] * PEND : k * CHT),
+      sL = (k) => (yMode ? (yBlEnd(k, yP()) - YB[k]) * PEND : CHT);
+    for (let k = 0; k < nS; k++) {
       const sx = x0 + k * (sg + 6),
-        u = Math.max(0, Math.min(1, (tt - k * CHT) / CHT));
+        u = Math.max(0, Math.min(1, (tt - sA(k)) / sL(k)));
       akRR(AK.sh, sx, yy - 3, sg, 10, 5);
       akRR(AK.nv2, sx, yy - 5, sg, 10, 5);
       if (u > 0) akRR(AK.y, sx, yy - 5, Math.max(10, sg * u), 10, 5);
+      if (yMode) for (let q = 1; q < sL(k) / PEND; q++) {
+        g.fillStyle = AK.sh;
+        g.fillRect(sx + (sg * q * PEND) / sL(k) - 1, yy - 5, 2, 10);
+      }
     }
-    const fx2 = x0 + 3 * sg + 12 + 14,
-      fc = tt >= PEND ? AK.y : AK.r;
-    if (pas === 3) {
+    if (yMode) {
+      g.font = AKF.t;
+      g.textAlign = "right";
+      akTxt(tx("year", { n: yP() }), x0 - 12, yy + 6, AK.y, AK.sh, 2);
+      g.textAlign = "left";
+    }
+    const fx2 = x0 + 3 * 84 + 12 + 14,
+      fc = tt >= (yMode ? 4 * PEND : PEND) ? AK.y : AK.r;
+    if (pas === 3 || yMode) {
       akPoly(AK.w, [fx2 - 7, yy + 8, fx2 - 7, yy - 1, fx2 + 7, yy - 1, fx2 + 7, yy + 8]);
       akPoly(fc, [fx2 - 10, yy, fx2, yy - 10, fx2 + 10, yy]);
     } else {
@@ -22045,15 +22265,16 @@ body.tight #wrap {
       g.fillRect(fx2 - 6, yy - 12, 3, 23);
       akPoly(fc, [fx2 - 3, yy - 12, fx2 + 12, yy - 6.5, fx2 - 3, yy - 1]);
     }
-    const bt = hudBT[pas] || 0;
+    const bt = yMode ? 0 : hudBT[pas] || 0;
     if (bt > tt + 0.3 && bt < PEND) {
       const k = Math.min(2, Math.floor(bt / CHT)),
         x = x0 + k * (sg + 6) + sg * ((bt - k * CHT) / CHT);
       akPoly(AK.w, [x - 5, yy - 15, x + 5, yy - 15, x, yy - 7]);
     }
     {
-      const k = Math.min(2, Math.floor(tt / CHT)),
-        px = x0 + k * (sg + 6) + sg * Math.min(1, (tt - k * CHT) / CHT);
+      let k = 0;
+      while (k + 1 < nS && tt >= sA(k + 1)) k++;
+      const px = x0 + k * (sg + 6) + sg * Math.min(1, (tt - sA(k)) / sL(k));
       akDot(AK.sh, px + 1, yy + 2, 9);
       akDot(AK.w, px, yy, 9);
       akDot(AK.r, px, yy, 5);
@@ -22063,7 +22284,7 @@ body.tight #wrap {
     g.font = AKF.t;
     for (const q of toasts) {
       if (q.tt == null) q.tt = q.txt.trim();
-      const done = q.tt === "Úsek dokončen",
+      const done = q.tt === "Úsek dokončen" || !!q.ck,
         w = akTW(AKF.t, q.tt) + (q.z ? 30 : 66),
         x = W / 2 - w / 2;
       g.globalAlpha = Math.max(0, Math.min(1, q.l * 2.5));
@@ -22603,6 +22824,9 @@ body.tight #wrap {
         selSec(sel == null ? u : sel);
       },
       SV: () => ({ SV, SVC }),
+      // K16: roky (stav a přímá volání)
+      y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(pas) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
+      y16do: { yBl, yBlOf, yBlStart, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, yStartMax, yHK, y1v, ySelBack, yV: (tt) => baseV(tt) },
       gb: () => Object.assign({ gEarn: die.gEarn }, GB),
       // krok 4: stav ekonomiky a přímé volání (jen pro zkoušky)
       k4: () => ({ K4S, ONE, ONEP, REVC, GADK, nFl, unl: unl(), usedRev, bank, gifts, gb: gbSum(), nextPU, shield, boostTo, magT, x2T, sledT, invT, vy, GG, gadSel, gadOwn, upl, tab, UPG: UPG.map((u) => ({ id: u.id, max: u.max, c: u.c })), GAD: GAD.map((q) => ({ id: q.id, p: q.p })), TXT4, EF: { met: EF.met(lv("met")), gval: EF.gval(lv("gval")), mag: magD(), x2: x2D(), sled: sledD() } }),
@@ -22631,6 +22855,8 @@ body.tight #wrap {
         if (k === "pas") pasSel = v;
         if (k === "hh") hh = v;
         if (k === "yr") yr = v;
+        if (k === "yOld") yOld = v;
+        if (k === "ycU") ycU = ySel = v;
         if (k === "tut") tut = v;
         if (k === "yPick") yPick = v;
         if (k === "tScn") tScn = v;
