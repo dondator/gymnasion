@@ -26,7 +26,7 @@ insert into public.nr_cfg(k, v) values
   -- verze uloženého postupu, kterou server přijme (spouštěcí SQL ji zvedne)
   ('postup_v', '2'),
   -- měřítko Týdne a Dne: 'posun' (o kolik se nejlepší skóre zvedlo), 'soucet' (součet bodů ze všech letů),
-  -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
+  -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne), 'forma' (denně nejlepší let v % osobního maxima, strop 150 %, týden = součet). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
   ('meritko', '"posun"')
 on conflict (k) do nothing;
 
@@ -220,6 +220,23 @@ language plpgsql stable security definer set search_path = public as $$
 declare m text := coalesce(nr_c('meritko') #>> '{}', 'posun'); n int := case when p_den then 3 else 10 end;
 begin
   if m = 'posun' then return query select * from nr_posun(a, b); return; end if;
+  if m = 'forma' then
+    -- forma: každý den nejlepší let dne v % osobního maxima bodů z jednoho letu platného na začátku dne
+    -- (nový hráč první den 100 %), strop 150 % za den; týden = součet dnů, den = dnešní procento
+    return query
+    with l as (
+      select l.user_id, (l.t1 at time zone 'Europe/Prague')::date as d, greatest(0, l.sc1 - l.sc0) as pts, l.t1
+      from nr_let l join profiles p on p.id = l.user_id
+      where l.stav = 'ok' and not p.blocked and l.t1 < b),
+    dd as (select l.user_id, l.d, max(l.pts) as best, min(l.t1) as kdy from l where l.t1 >= a group by l.user_id, l.d),
+    pc as (select dd.user_id, dd.kdy,
+             case when pm.mx is null or pm.mx = 0 then case when dd.best > 0 then 100 else 0 end
+                  else least(150, round(100.0 * dd.best / pm.mx)) end as pct
+           from dd left join lateral (select max(q.pts) as mx from l q where q.user_id = dd.user_id and q.d < dd.d) pm on true),
+    k as (select pc.user_id, sum(pc.pct)::int as posun, max(pc.kdy) as kdy from pc group by pc.user_id)
+    select k.user_id, k.posun, k.kdy, (rank() over (order by k.posun desc, k.kdy asc))::int from k where k.posun > 0;
+    return;
+  end if;
   return query
   with l as (
     select l.user_id, greatest(0, l.sc1 - l.sc0) as b, l.t1,

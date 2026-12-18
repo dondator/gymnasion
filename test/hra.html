@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Noční rozvážka – zkušební</title>
+<title>Vánoční rozvážka – zkušební</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1326">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Rozvážka">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Noční rozvážka, vánoční hra na jedno tlačítko. Hráč drží mezerník nebo myš, Santa s raketou letí nahoru, po puštění klesá, vyhýbá se cukrovým holím, komínům, rampouchům a sněhovým koulím, sbírá dárky a bonusy (magnet, dvojnásobné body, sáně, štít) a za dárky si kupuje vzhledy. Noční zasněžená krajina, nekonečný let o rekord, podobné hrám typu endless runner.">
+<meta name="claude:search" content="Vánoční rozvážka, vánoční hra na jedno tlačítko. Hráč drží mezerník nebo myš, Santa s raketou letí nahoru, po puštění klesá, vyhýbá se cukrovým holím, komínům, rampouchům a sněhovým koulím, sbírá dárky a bonusy (magnet, dvojnásobné body, sáně, štít) a za dárky si kupuje vzhledy. Noční zasněžená krajina, nekonečný let o rekord, podobné hrám typu endless runner.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>:root {
@@ -10035,7 +10035,7 @@ body.tight #wrap {
   // Obrazovky se staví do plochy .ak-st o velikosti 1280×720 (stejně jako návrh), která se celá zmenší
   // do překryvu #ov. Všechny texty obrazovek jsou v tabulce TXTU, barvy a zaoblení v CSS proměnných --ak-*.
   const TXTU = {
-    logo1: "Noční",
+    logo1: "Vánoční",
     logo2: "Rozvážka",
     play: "Hrát",
     map: "Mapa",
@@ -12997,7 +12997,9 @@ body.tight #wrap {
       posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
       soucet: ["Uletěno tento týden", "součet bodů ze všech letů", "Uletěno dnes"],
       top10: ["10 nejlepších letů", "součet bodů 10 nejlepších letů týdne", "3 nejlepší lety dnes"],
+      forma: ["Forma týdne", "nejlepší let dne v % tvého rekordního letu", "Forma dnes"],
     };
+    const isForma = () => ((N8.st().info || {}).meritko || "posun") === "forma";
     const T = {
       lb: "Žebříček", week: "Týden", day: "Dnes", all: "Celkem", end: "Uzávěrka za", prizes: "Odměny týdne", prizesD: "Odměny dne", d3: "3 dny",
       prev: "Minulý týden", back: "Tento týden", player: "Hráč", rec: "Rekord", need: "Do 10. místa ti chybí {n} bodů", empty: "Zatím nikdo. Buď první.",
@@ -13088,7 +13090,7 @@ body.tight #wrap {
           '<span class="n8nm"><b>' + esc(r.display_name || "") + "</b>" + (r.crown ? ai("crown") : "") + (r.is_me && r.title && TI[r.title] ? '<span class="n8ttl">' + TI[r.title] + "</span>" : "") + "</span>" +
           (prize ? '<span class="n8chip">' + ai("gift") + akN(prize) + "</span>" : "") +
           (r.lvl ? k7Lb(r.lvl) : '<span class="n8nl"></span>') +
-          '<span class="n8sc">' + (sc === "all" ? "" : "+") + akN(r.score) + "</span></div>";
+          '<span class="n8sc">' + (sc === "all" ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
       });
       return h;
     }

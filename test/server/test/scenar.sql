@@ -164,3 +164,29 @@ begin
   perform pg_temp.ok((nr_minuly_tyden()->'odmena'->>'darky')::int = 4000, 'minulý týden: moje odměna');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;
+
+-- měřítko forma
+do $$
+declare a uuid := '00000000-0000-0000-0000-00000000000a'; b uuid := '00000000-0000-0000-0000-00000000000b';
+  w timestamptz := nr_ts(nr_tyden(nr_dnes())); e timestamptz := nr_ts(nr_tyden(nr_dnes()) + 7); v int;
+begin
+  delete from nr_let; delete from nr_uzaverka; delete from nr_vysledek; delete from nr_odmena;
+  update profiles set blocked = false;
+  insert into nr_let(user_id, yr, p0, sc0, p1, sc1, stav, t0, t1) values
+    (a, 1, 0, 0, 1, 10000, 'ok', w - interval '3 days', w - interval '3 days'),                 -- osobní maximum 10 000
+    (a, 1, 0, 0, 1, 5000, 'ok', w + interval '10 hours', w + interval '10 hours'),              -- po: 50 %
+    (a, 1, 0, 0, 1, 20000, 'ok', w + interval '34 hours', w + interval '34 hours'),             -- út: 200 % → 150 %
+    (a, 1, 0, 0, 1, 3000, 'ok', w + interval '35 hours', w + interval '35 hours'),              -- út: horší let nevadí
+    (a, 1, 0, 0, 1, 12000, 'ok', w + interval '58 hours', w + interval '58 hours'),             -- st: 12 000 / 20 000 = 60 %
+    (a, 1, 0, 0, 1, 90000, 'k', w + interval '59 hours', w + interval '59 hours'),              -- karanténa se nepočítá
+    (b, 1, 0, 0, 1, 8000, 'ok', w + interval '10 hours', w + interval '10 hours'),              -- nový hráč: 100 %
+    (b, 1, 0, 0, 1, 4000, 'ok', w + interval '34 hours', w + interval '34 hours');              -- 50 %
+  update nr_cfg set v = '"forma"' where k = 'meritko';
+  select posun into v from nr_poradi(w, e, false) where user_id = a;
+  perform pg_temp.ok(v = 260, 'měřítko forma: Bára týden 50 + 150 + 60 = ' || v);
+  select posun into v from nr_poradi(w, e, false) where user_id = b;
+  perform pg_temp.ok(v = 150, 'měřítko forma: nový hráč 100 + 50 = ' || v);
+  select posun into v from nr_poradi(w + interval '1 day', w + interval '2 days', true) where user_id = a;
+  perform pg_temp.ok(v = 150, 'měřítko forma: den se stropem 150 % = ' || v);
+  update nr_cfg set v = '"posun"' where k = 'meritko';
+end $$;
