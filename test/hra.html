@@ -5823,11 +5823,11 @@ body.tight .sh-root .sh-grid.k17g {
 .k21r .ak-ic{width:22px;height:22px;margin-top:-4px;flex:none}
 .k21r b{color:#fff;font-weight:800}.k21pr .k21r b{color:#FFD21F}
 .k21em{font-size:19px;line-height:1.25;color:#A9BEF0;padding:10px 4px 14px;white-space:normal}
-.k21rt{position:absolute;left:404px;top:196px;width:472px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
+.k21rt{position:absolute;left:404px;top:190px;width:472px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
 .k21rt b{padding:9px 11px 5px;border-radius:12px;font-weight:800}
 .k21rt b.k21lp{background:#12276A;color:#FFD21F}
 .k21rt i{font-style:normal;color:#6E8CDB;font-size:22px}
-#ov .ak-st .k21hero{transform:translateY(18px) scale(.575);transform-origin:50% 50%;clip-path:none}
+#ov .ak-st .k21hero{transform:translateY(24px) scale(.56);transform-origin:50% 50%;clip-path:none}
 .k21ru{position:absolute;left:440px;top:428px;width:400px;display:flex;gap:10px}
 .k21rl{flex:1;background:#12276A;border-radius:18px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:17px;text-align:center;line-height:1.05;padding:4px 6px 0}
 .k21rl u{text-decoration:none;font-size:28px;line-height:1;color:#FFD21F;height:28px;display:flex;align-items:center}
@@ -5845,10 +5845,10 @@ body.tight .sh-root .sh-grid.k17g {
 .k21s>div.ok{color:#B79BFF}
 .k21wl{position:absolute;display:flex;justify-content:center;align-items:center;gap:8px;font-size:19px;color:#A9BEF0;white-space:nowrap}
 .k21wl .ak-ic{width:22px;height:22px;margin-top:-4px}
-.k21if{position:absolute;left:886px;top:286px;width:340px;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,#8E52FF,#6A2FE0);box-shadow:0 6px 0 #45199C;padding:28px 16px 12px;pointer-events:none}
+.k21if{position:absolute;left:898px;top:286px;width:330px;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,#8E52FF,#6A2FE0);box-shadow:0 6px 0 #45199C;padding:28px 16px 12px;pointer-events:none}
 .k21if[hidden]{display:none}
 .k21if .k7dt{white-space:nowrap}
-.k21if.nr{width:262px;padding:26px 14px 10px}
+.k21if.nr{width:254px;padding:26px 14px 10px}
 .k21if.nr .k7dt{font-size:14px;letter-spacing:.05em;left:10px}
 .k21if.nr p{white-space:normal;line-height:1.15}
 .k21if .k7dt{left:14px}
@@ -12347,11 +12347,22 @@ body.tight .sh-root .sh-grid.k17g {
     setTimeout(() => root.isConnected && k21IfPos(root), 3200);
   }
   // umístění v ploše 1280×720 podle skutečných rozměrů (mise mají různou délku, žebříček 3 nebo 5 řádků)
+  // (souřadnice v ploše z rozložení, ne z obrazovky – platí i pro hru otočenou na výšku; vlastní posun prvku se přičte)
   function k21Box(root, el) {
-    const r = root.getBoundingClientRect(),
-      q = el.getBoundingClientRect(),
-      k = r.width / 1280 || 1;
-    return { l: (q.left - r.left) / k, t: (q.top - r.top) / k, r: (q.right - r.left) / k, b: (q.bottom - r.top) / k };
+    let l = 0,
+      tp = 0,
+      e = el;
+    while (e && e !== root) {
+      l += e.offsetLeft;
+      tp += e.offsetTop;
+      e = e.offsetParent;
+    }
+    try {
+      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      l += m.m41;
+      tp += m.m42;
+    } catch (er) {}
+    return { l, t: tp, r: l + el.offsetWidth, b: tp + el.offsetHeight };
   }
   function k21WlPos(root) {
     const b = root.querySelector("#k11B"),
