@@ -16,7 +16,7 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
 (async () => {
   let bad = 0;
   // ---------- 1, 3, 4: velké náhledy přes ?art=1
-  if (ONLY.some((k) => ['prehled', 'pohony', 'kombinace'].includes(k))) {
+  if (ONLY.some((k) => ['prehled', 'pohony'].includes(k))) {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0, wait: 300 });
     await page.goto(page.url().split('?')[0] + '?art=1');
     await page.waitForTimeout(700);
@@ -106,27 +106,9 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
         });
         out.pohony = c.toDataURL('image/png');
       }
-      if (ONLY.includes('kombinace')) {
-        const K = [['santa', 'jet', 'stars'], ['santaB', 'wing', 'snow'], ['peng', 'twin', 'aur'], ['ninja', 'star', 'conf'], ['santaG', 'prop', 'gifts'], ['santaZ', 'comet', 'crown']];
-        const cw = 420, ch = 330, c = document.createElement('canvas'); c.width = cw * 3; c.height = ch * 2 + 60;
-        const x = c.getContext('2d'); x.fillStyle = '#0C1B4D'; x.fillRect(0, 0, c.width, c.height);
-        x.fillStyle = '#fff'; x.font = '800 28px Arial'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('Kombinace: barvy pohonu a stopy se řídí postavou', 20, 32);
-        K.forEach((k, i) => {
-          const L = Object.assign(Lc(k[0]), { pack: k[1], pv: 'grey' }), cx = (i % 3) * cw, cy = 60 + Math.floor(i / 3) * ch;
-          const pc = document.createElement('canvas'); pc.width = cw - 20; pc.height = ch - 70;
-          for (let f = 0; f < 50; f++) { G.flame(f * 0.033); G.combo(pc, L, k[2], { k: 2.6, fw: 0.55, dx: 20 }); }
-          x.fillStyle = '#12276A'; x.beginPath(); x.roundRect(cx + 10, cy + 6, cw - 20, ch - 14, 16); x.fill();
-          x.drawImage(pc, cx + 10, cy + 6);
-          const nm = (cat, id) => it(cat, id)[1];
-          x.fillStyle = '#fff'; x.font = '800 17px Arial'; x.textAlign = 'center';
-          x.fillText(nm('char', k[0]) + ' + ' + nm('rocket', k[1]) + ' + ' + nm('trail', k[2]), cx + cw / 2, cy + ch - 46);
-          x.fillStyle = '#A9BEF0'; x.font = '700 15px Arial'; x.fillText('ladění: ' + ({ warm: 'teplé', ice: 'ledové', gold: 'zlaté' }[G.look(L).tone]) + (k[1] === 'comet' ? ' (kometa a korunky legendární)' : ''), cx + cw / 2, cy + ch - 22);
-        });
-        out.kombinace = c.toDataURL('image/png');
-      }
       return out;
     }, [ONLY, CHARS]);
-    for (const k in r) save({ prehled: 'postavy-prehled.png', pohony: 'pohony-stopy.png', kombinace: 'kombinace.png' }[k], r[k]);
+    for (const k in r) save({ prehled: 'postavy-prehled.png', pohony: 'pohony-stopy.png' }[k], r[k]);
     if (errs.length) { bad = 1; console.log('CHYBY:', errs.slice(0, 4)); }
     await browser.close();
   }
@@ -197,6 +179,42 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
     fs.writeFileSync(`${OUT}/kontrast.json`, JSON.stringify(res.st, null, 1));
     console.log('kontrast (okraj ≥3:1 % / medián) les, město, mraky, pól, měsíc:');
     for (const id in res.st) console.log(id.padEnd(7), SECS.map((s) => res.st[id][s[0]].p3 + '%/' + res.st[id][s[0]].med).join('  '), ' měsíc', res.st[id].moon.p3 + '%/' + res.st[id].moon.med);
+    if (errs.length) { bad = 1; console.log('CHYBY:', errs.slice(0, 4)); }
+    await browser.close();
+  }
+  // ---------- 4: kombinace v letu (skutečné vykreslení hry: postava + pohon + stopa, kapitoly různě)
+  if (ONLY.includes('kombinace')) {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0, wait: 600 });
+    const img = await page.evaluate(() => {
+      const T = window.__t, D = T.k17do, cvs = document.getElementById('c');
+      const K = [['santa', 'jet', 'stars', 1], ['santaB', 'wing', 'snow', 10], ['peng', 'twin', 'aur', 7], ['ninja', 'star', 'conf', 4], ['santaG', 'prop', 'gifts', 1], ['santaZ', 'comet', 'crown', 10]];
+      const cw = 420, ch = 340, sheet = document.createElement('canvas'); sheet.width = cw * 3; sheet.height = ch * 2 + 60;
+      const S = sheet.getContext('2d'); S.fillStyle = '#0C1B4D'; S.fillRect(0, 0, sheet.width, sheet.height);
+      S.fillStyle = '#fff'; S.font = '800 28px Arial'; S.textBaseline = 'middle'; S.fillText('Kombinace v letu: barvy pohonu a stopy se řídí postavou', 20, 32);
+      const nm = (c, id) => T.k17().list[c].find((q) => q.id === id).n;
+      K.forEach((k, i) => {
+        D.sel({ char: k[0], rocket: k[1], trail: k[2] });
+        let sd = 7 + i; Math.random = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+        window.__god = true; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false); T.sec(k[3]); T.pause(false); T.start(); T.step(1 / 60); T.draw();
+        for (let f = 0; f < 150; f++) { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 420); T.step(1 / 60); }
+        T.k5set({ obs: [], prs: [], nextObs: 1e9, nextBall: 1e9, nextPU: 1e9 });
+        // držení výšky pulzy (stopa vzniká jen při držení)
+        for (let f = 0; f < 70; f++) { const G = T.g(); T.hold(G.y + G.vy * 0.1 > 420); T.step(1 / 60); }
+        T.hold(true); for (let f = 0; f < 3; f++) T.step(1 / 60);
+        T.draw();
+        const P = D.pos(), z = cvs.width / cvs.getBoundingClientRect().width, X = (i % 3) * cw, Y = 60 + Math.floor(i / 3) * ch;
+        const sw = 250 * z, sh = 158 * z;
+        S.drawImage(cvs, P.x - sw * 0.74, P.y - sh * 0.5, sw, sh, X + 10, Y + 4, cw - 20, (cw - 20) * (158 / 250));
+        S.fillStyle = '#fff'; S.font = '800 17px Arial'; S.textAlign = 'center';
+        S.fillText(nm('char', k[0]) + ' + ' + nm('rocket', k[1]) + ' + ' + nm('trail', k[2]), X + cw / 2, Y + ch - 40);
+        S.fillStyle = '#A9BEF0'; S.font = '700 15px Arial';
+        S.fillText('ladění: ' + ({ warm: 'teplé', ice: 'ledové', gold: 'zlaté' }[T.k17().look.tone]) + (k[1] === 'comet' ? ' (kometa a korunky legendární)' : ''), X + cw / 2, Y + ch - 18);
+        S.textAlign = 'left';
+      });
+      D.sel({ char: 'santa', rocket: 'rk', trail: 'fire' });
+      return sheet.toDataURL('image/png');
+    });
+    save('kombinace.png', img);
     if (errs.length) { bad = 1; console.log('CHYBY:', errs.slice(0, 4)); }
     await browser.close();
   }

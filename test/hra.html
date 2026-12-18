@@ -11640,22 +11640,49 @@ body.tight #wrap {
     } catch (e) {}
     return K11H.dx;
   }
+  function k17HeroFit(c, L, end) {
+    const w = c.width,
+      h = c.height,
+      s0 = end ? w / 104 : w / 84,
+      x0 = end ? w * 0.5 : w * 0.55 + k11HeroDx(c),
+      y0 = end ? w * 0.52 : w * 0.5 + (h - w) / 3,
+      b = k17Box(L, { sw: 2, flame: !end, pv: 1 }),
+      ca = Math.cos(end ? -0.17 : 0.1),
+      sa = Math.sin(end ? -0.17 : 0.1),
+      P = [
+        [b.x0, b.y0],
+        [b.x1, b.y0],
+        [b.x0, b.y1],
+        [b.x1, b.y1],
+      ].map((q) => [q[0] * ca - q[1] * sa, q[0] * sa + q[1] * ca]),
+      bx0 = Math.min(...P.map((q) => q[0])),
+      bx1 = Math.max(...P.map((q) => q[0])),
+      by0 = Math.min(...P.map((q) => q[1])),
+      by1 = Math.max(...P.map((q) => q[1])),
+      m = 4 + w * 0.016;
+    if (x0 + bx0 * s0 > m && x0 + bx1 * s0 < w - m && y0 + by0 * s0 > m && y0 + by1 * s0 < h - m) return { x: x0, y: y0, s: s0 };
+    const s = Math.min(s0, (w - 2 * m) / (bx1 - bx0), (h - 2 * m) / (by1 - by0));
+    return { x: w / 2 - ((bx0 + bx1) / 2) * s, y: h / 2 - ((by0 + by1) / 2) * s, s };
+  }
   function hero(ex, now) {
     const c = ex.canvas,
       w = c.width;
     ex.clearRect(0, 0, w, c.height);
     ex.save();
     if (screen === "end") {
-      ex.translate(w * 0.5, w * 0.52);
+      const f = k17HeroFit(c, loadout(), 1);
+      ex.translate(f.x, f.y);
       ex.rotate(-0.17);
-      ex.scale(w / 104, w / 104);
+      ex.scale(f.s, f.s);
       figure(ex, loadout(), { sw: 2, flame: false, pv: 1 });
     } else {
       const sh = Math.sin(now / 400);
       // plátno v menu je vyšší než tlačítko (K8): plamen rakety i vysoké čepice mají místo, nic se neuřízne
-      ex.translate(w * 0.55 + k11HeroDx(c), w * 0.5 + (c.height - w) / 3 + sh * w * 0.014);
+      // K17: širší / vyšší pohony (křídla, vrtule, kometa) – když se kombinace nevejde, zmenší se a vycentruje podle obrysu
+      const f = k17HeroFit(c, loadout());
+      ex.translate(f.x, f.y + sh * w * 0.014);
       ex.rotate(0.1);
-      ex.scale(w / 84, w / 84);
+      ex.scale(f.s, f.s);
       figure(ex, loadout(), { sw: 2, flame: true, pv: 1 });
     }
     ex.restore();
@@ -14675,10 +14702,10 @@ body.tight #wrap {
       b.sh = "a";
       b.c = A[j];
       b.c2 = shd(A[j], 0.72);
-      b.s = 15 + Math.sin(flame * 11) * 6 + R(0, 3);
-      b.l = R(0.5, 0.75);
-      b.vx = R(-135, -120);
-      b.vy = Math.sin(flame * 13) * 40;
+      b.s = 21 + Math.sin(flame * 11) * 7 + R(0, 3);
+      b.l = R(0.8, 1.05);
+      b.vx = R(-150, -142);
+      b.vy = Math.sin(flame * 8) * 30;
       b.g = 0;
     } else if (k === "crown") {
       if (rnd() < 0.35) {
@@ -14743,7 +14770,7 @@ body.tight #wrap {
     }
     if (sh === "a") {
       // pruh závěsu: nahoře světlý lem, dole tmavší; husté pruhy vedle sebe dají vlnící se pás
-      const w = s2 * 0.34;
+      const w = s2 * 0.42;
       c.fillRect(p.x - w / 2, p.y - s2 * 0.45, w, s2 * 0.6);
       c.fillStyle = p.c2 || p.c;
       c.fillRect(p.x - w / 2, p.y + s2 * 0.15, w, s2 * 0.4);
@@ -16307,7 +16334,7 @@ body.tight #wrap {
         };
       rimL();
       rimB();
-      legs("#7D89B3", "#3D4A75");
+      legs("#9AA6CF", "#5A67A0");
       B("#B3BDD6");
       shine();
       c.fillStyle = "#8E9AC2";
@@ -16363,7 +16390,7 @@ body.tight #wrap {
       E(28, -5.5, 1.6, "rgba(255,255,255,.25)");
       rimH();
       H("#84cc16");
-      c.fillStyle = "#365314";
+      c.fillStyle = "#5E8F1A";
       c.beginPath();
       c.arc(4, -25, 10, Math.PI * 1.05, Math.PI * 1.9);
       c.lineTo(9, -27);

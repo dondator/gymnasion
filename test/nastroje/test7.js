@@ -396,7 +396,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     ok('menu: postava s plamenem se celá vejde do plátna', (await edge('ech')) === 0);
     const bad = [];
     let nPv = 0;
-    for (const tb of ['char', 'rocket']) {
+    // K17: velký náhled je celá kombinace (postava + pohon + stopa), proto se projdou i stopy (11 + 7 + 7 kusů)
+    for (const tb of ['char', 'rocket', 'trail']) {
       await ev((tb) => { __t.k4do.shop('char'); const b = document.querySelector('.sh-sb[data-t="' + tb + '"]'); if (b) b.click(); }, tb);
       const n = await ev(() => (document.getElementById('pv') ? document.querySelectorAll('.sh-grid .sh-cd').length : 0));
       nPv += n;
@@ -406,7 +407,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
         if (e) bad.push([tb, await ev((i) => document.querySelectorAll('.sh-grid .sh-cd')[i].dataset.i, i), e]);
       }
     }
-    ok('obchod: velký náhled (postavy i pohony) bez uříznutého plamene a čepice', nPv >= 20 && bad.length === 0, [nPv, bad]);
+    ok('obchod: velký náhled (postavy, pohony i stopy) bez uříznutého plamene a čepice', nPv >= 20 && bad.length === 0, [nPv, bad]);
     await browser.close();
   }
   const pe = errsAll.flat();
