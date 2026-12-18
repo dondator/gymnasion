@@ -62,7 +62,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).
 ## Krok 4 (ekonomika a obchod)
 
-- `node test4.js` – 54 kontrol: vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
+- `node test4.js` – 54 kontrol (K15: 65): vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
   postupné odemykání `unl()`, obchod a skutečná klepnutí.
 - `node shot4.js složka [část jména]` – obrázky obchodu (4 záložky, zamčené stavy) v 1280×720, 844×390 a 667×375, sloty v menu,
   nabídka druhé šance, výbuch bomby, upuštěný pytel, měřič v HUD.
@@ -188,3 +188,23 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   letu mezi bonusy (min / p10 / medián), `bsWin` = začátky bonusů za minutu v oknech letu 0–40, 40–80, 80–120 s, konce `lt1`–`lt3`
   = blesk s 1–3 čarami. Zkušební hodnoty: `"k13":{"CD":6,"GAP":10}`, `"k13L":{"d0":220,"d1":260}`, `"k6":{"LT":{"wx":0.3}}`.
   U blesků bot drží jednou zvolenou mezeru (dřív mezi stejně vzdálenými mezerami přeskakoval).
+## K15: druhá šance jen na kousek, blesky se stupňují postupem
+
+- Druhá šance (`k15RevGo`, `k15RevStep`, `k15Ghost`, blok „K15“ u `k4RevEnd`): dřív oživení smazalo překážky v pásu 820 px, řetězy,
+  koule i rozběhnutý blesk, odsunulo další překážku a dalo 2 s nesmrtelnosti (překážky, kterými prolétl, zmizely). Štít nedávalo nikdy
+  (nabídka přijde až po spotřebování štítů). Teď nic nezmizí: `K15.RI` = 2,5 s nezranitelnosti (bliká, překážkami prolétá, zůstávají).
+  Skončí-li uvnitř překážky / svítícího řetězu / úderu, prodlouží se po snímcích jen do vylétnutí, nejvýš `K15.RX` = 1 s, potom se
+  odklidí jen to, v čem uvízl (`K15.clr`). Bot: `"rev":1` vypíše `rev` = prodloužení letu od oživení (med, p25, p75, mean v s;
+  `pctMed` medián v % délky letu před oživením, `pctMean` = průměr prodloužení / průměr délky před ním, `u35` = podíl smrtí do 1 s
+  po konci nezranitelnosti, `clr` = kolikrát se muselo odklízet). Měřit s `"hh0":1`.
+- Blesky (`k15LtN`, `k15Lay`, `k15Free`, `LTK`): počet čar určuje počítadlo bleskových událostí v kapitole tohoto letu. Prvních `ltF`
+  (3. kapitola 3, pól 2) vždy 1 čára, pak 2 a každých `ltK` (3 / 2) událostí o stupeň víc až po strop `ltM` (3.2: 2, 3.3: 3, od půlky 4,
+  4.2: 3, 4.3: 4). 25 % událostí o stupeň méně (`LTK_D`), nikdy +2 naráz. Start ze záchytného bodu uprostřed kapitoly (strop ≥ 3) začíná
+  o stupeň pod stropem, první blesk nejvýš 2 čáry. Další rok beze změny podle `lt2`/`lt3`.
+- Rozložení: čáry ve shlucích po `K15L.sp0–sp1` = 32–38 px (pruhy se slijí), volno pro střed postavy mezi pásy zásahu i u stropu/země
+  buď žádné, nebo aspoň `K15L.free` = 104 px = 2 × 52 px (postava se k blesku chová jako tělo vysoké 2 × `LT.thr`). Když se plná vlna
+  do úseku nevejde, přijde kratší (aspoň 2 blesky) – jinak by v 4.3 před bouří žádná nebyla.
+- `test4.js` má 65 kontrol (3d–3d3 druhá šance, 9f stupňování, 9g mezera na 2500 vzorcích pro 1–4 čáry). `__t.k15()`, `__t.k15do`
+  (`lay(n, py)`, `n()`, `start()`, `free(ys)`, `ok(ys)`, `bad()`, `inv(s)`).
+- Naměřeno 18. 12. 2026 (good, n = 150, mer.js) před → po: 3.2 27 → 24 %, 3.3 16 → 14 %, 4.2 13 → 9 %, 4.3 6 → 6 %;
+  podíl smrtí na blesk 0 → 15 %, 20 → 32 %, 4 → 20 %, 3 → 33 %.

@@ -7739,12 +7739,13 @@ body.tight #wrap {
   // do stropu úseku ltM (3.2: 2, 3.3: 3 a od půlky 4, 4.2: 3, 4.3: 4). Rozptyl: s pravděpodobností LTK_D o stupeň méně;
   // počet nikdy nevyskočí o víc než 1 proti minulé události. Start ze záchytného bodu uprostřed kapitoly začíná
   // o stupeň níž než strop, první blesk po startu má ale nejvýš dvě čáry. Další rok: počet jako dřív podle lt2/lt3.
-  // Rozložení čar (k15Lay): čáry tvoří shluky (sousední čáry K15L.sp0–sp1 px od sebe, pásy zásahu se slijí v jeden),
+  // Rozložení čar (k15Lay): čáry tvoří shluky (sousední čáry K15L.sp0–sp1 px od sebe: varovné pruhy i pásy zásahu se slijí v jeden),
   // mezi shluky a mezi shlukem a stropem/zemí je volno pro střed postavy buď žádné, nebo aspoň K15L.free px.
   // K15L.free = 2 × výška postavy: postava se blesku dotkne, když je její střed blíž než LT.thr = 26 px od čáry,
-  // tedy se k blesku chová jako tělo vysoké 2 × 26 = 52 px (kreslený Santa bez plamene ~50 px) → 104 px.
+  // tedy se k blesku chová jako tělo vysoké 2 × 26 = 52 px → 104 px (kreslený Santa s raketou je ~70 px, s plamenem ~90 px;
+  // skutečná průletná výška mezi čarami je tedy aspoň 104 + 52 = 156 px).
   const LTK_D = 0.25;
-  const K15L = { free: 104, sp0: 40, sp1: 48, Y0: CEIL + 16, Y1: GROUND - 18 };
+  const K15L = { free: 104, sp0: 32, sp1: 38, Y0: CEIL + 16, Y1: GROUND - 18 };
   let LTK = { pas: -1, s0: 0, p0: -1, n: 0, p: 0, prev: 0, log: [] };
   function k15LtStart() {
     LTK = { pas: -1, s0: zoneAt(t), p0: pas, n: 0, p: 0, prev: 0, log: [] };
