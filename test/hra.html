@@ -5750,7 +5750,8 @@ body.tight #wrap {
   const TOUCH = matchMedia("(pointer: coarse)").matches;
   function lay() {
     const w = window.innerWidth, h = window.innerHeight;
-    const rot = h > w && w <= 1100;
+    // na výšku se hra otáčí jen na dotykových zařízeních; na počítači zůstává v úzkém okně na šířku a jen se zmenší
+    const rot = (TOUCH || navigator.maxTouchPoints > 0) && h > w && w <= 1100;
     const tight = rot || h <= 520 || !!fsNow();
     const pad = tight ? 0 : 16;
     const gw = rot ? Math.min(h, (w * 16) / 9) : Math.min(w - pad, ((h - pad) * 16) / 9);
@@ -8390,7 +8391,8 @@ body.tight #wrap {
   // cedulka nové mechaniky (obrazovkové souřadnice, volá storyPost)
   function k6Hud() {
     const b = K6.ban;
-    if (!b || !b.on || st !== "play" || paused) return;
+    // 18. 12.: cedulka nové mechaniky se nekreslí (uživatel: zbytečné; varování mají jen koule, holub apod.)
+    if (true || !b || !b.on || st !== "play" || paused) return;
     const T = K6.banT - b.l,
       a = Math.max(0, Math.min(1, T * 4, b.l * 2.5)),
       t1 = TXT13[b.k] || TXT6[b.k][0],
