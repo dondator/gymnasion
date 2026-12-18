@@ -29,6 +29,14 @@ insert into public.nr_cfg(k, v) values
   -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne), 'forma' (denně nejlepší let v % osobního maxima, strop 150 %, týden = součet). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
   ('meritko', '"posun"')
 on conflict (k) do nothing;
+-- K21 Rudý měsíc: měřítko Týdne a Dne = nejlepší let Rudého měsíce ('rm'). Přepne se jen při prvním spuštění tohoto
+-- souboru (značka rm_zavedeno); zpět na zálohu jedním řádkem: update public.nr_cfg set v = '"posun"' where k = 'meritko';
+do $$ begin
+  if not exists (select 1 from public.nr_cfg where k = 'rm_zavedeno') then
+    update public.nr_cfg set v = '"rm"' where k = 'meritko';
+    insert into public.nr_cfg(k, v) values ('rm_zavedeno', 'true');
+  end if;
+end $$;
 
 create or replace function public.nr_c(p_k text) returns jsonb
 language sql stable security definer set search_path = public as $$ select v from nr_cfg where k = p_k $$;
@@ -63,7 +71,14 @@ create table if not exists public.nr_let (
   duvod   text,
   rozhodl timestamptz
 );
+-- K21: druh letu – 'k' klasická hra (postup, Celkem), 'rm' Rudý měsíc (týdenní soutěž; p0/p1 = sekundy od startu přes všechna kola)
+alter table public.nr_let add column if not exists rezim text not null default 'k';
+do $$ begin
+  alter table public.nr_let add constraint nr_let_rezim check (rezim in ('k', 'rm'));
+exception when duplicate_object then null;
+end $$;
 create index if not exists nr_let_user_t on public.nr_let(user_id, t1);
+create index if not exists nr_let_rezim_t on public.nr_let(rezim, t1);
 create index if not exists nr_let_stav_t on public.nr_let(stav, t1);
 create table if not exists public.nr_stat (user_id uuid primary key references public.profiles(id) on delete cascade, s jsonb not null default '{}');
 create table if not exists public.nr_uzaverka (druh text not null check (druh in ('d', 'w')), obdobi date not null, at timestamptz not null default now(), primary key (druh, obdobi));
@@ -119,6 +134,12 @@ begin
   return floor(base + r0 * (1 + rk * (p_yr - 2)) * p);
 end $$;
 
+-- K21: skóre Rudého měsíce (stejné jako k21Sc ve hře): kolo N = floor(p / 480) + 1 má skóre roku N, kolo 1 jako rok 1
+create or replace function public.nr_skore_rm(p_pos numeric) returns int
+language sql stable security definer set search_path = public as $$
+  select nr_skore((floor(greatest(0, coalesce(p_pos, 0)) / 480) + 1)::int,
+                  greatest(0, coalesce(p_pos, 0)) - floor(greatest(0, coalesce(p_pos, 0)) / 480) * 480) $$;
+
 -- název místa pro „Nejdál“
 create or replace function public.nr_nejdal_txt(p_yr int, p_pos numeric) returns text
 language sql immutable as $$
@@ -153,7 +174,7 @@ create or replace function public.nr_max(p_uid uuid, p_jen_ok boolean default fa
 returns table(yr int, pos numeric)
 language sql stable security definer set search_path = public as $$
   select l.yr, l.p1 from nr_let l
-  where l.user_id = p_uid and l.stav in ('ok', 'k') and (not p_jen_ok or l.stav = 'ok') and l.p1 is not null
+  where l.user_id = p_uid and l.rezim = 'k' and l.stav in ('ok', 'k') and (not p_jen_ok or l.stav = 'ok') and l.p1 is not null
   order by l.yr desc, l.p1 desc limit 1 $$;
 
 -- záchytné body roku N (sekundy od začátku roku): rok 2 = každá kapitola, rok 3 = [0, 240], rok 4+ = [0]
@@ -196,7 +217,7 @@ language sql stable security definer set search_path = public as $$
   with b as (
     select distinct on (l.user_id) l.user_id, l.sc1, l.yr, l.p1, l.t1
     from nr_let l join profiles p on p.id = l.user_id
-    where l.stav = 'ok' and not p.blocked and l.sc1 > 0
+    where l.stav = 'ok' and l.rezim = 'k' and not p.blocked and l.sc1 > 0
     order by l.user_id, l.sc1 desc, l.t1 asc)
   select user_id, sc1, yr, p1, t1, (rank() over (order by sc1 desc))::int from b $$;
 
@@ -206,10 +227,10 @@ returns table(user_id uuid, posun int, kdy timestamptz, misto int)
 language sql stable security definer set search_path = public as $$
   with v as (
     select l.user_id, max(l.sc1) as mx from nr_let l join profiles p on p.id = l.user_id
-    where l.stav = 'ok' and not p.blocked and l.t1 >= a and l.t1 < b group by l.user_id),
-  pr as (select l.user_id, max(l.sc1) as mx from nr_let l where l.stav = 'ok' and l.t1 < a group by l.user_id),
+    where l.stav = 'ok' and l.rezim = 'k' and not p.blocked and l.t1 >= a and l.t1 < b group by l.user_id),
+  pr as (select l.user_id, max(l.sc1) as mx from nr_let l where l.stav = 'ok' and l.rezim = 'k' and l.t1 < a group by l.user_id),
   k as (select v.user_id, v.mx - coalesce(pr.mx, 0) as posun,
-               (select min(t1) from nr_let q where q.user_id = v.user_id and q.stav = 'ok' and q.t1 >= a and q.t1 < b and q.sc1 = v.mx) as kdy
+               (select min(t1) from nr_let q where q.user_id = v.user_id and q.stav = 'ok' and q.rezim = 'k' and q.t1 >= a and q.t1 < b and q.sc1 = v.mx) as kdy
         from v left join pr on pr.user_id = v.user_id)
   select user_id, posun, kdy, (rank() over (order by posun desc, kdy asc))::int from k where posun > 0 $$;
 
@@ -220,6 +241,16 @@ language plpgsql stable security definer set search_path = public as $$
 declare m text := coalesce(nr_c('meritko') #>> '{}', 'posun'); n int := case when p_den then 3 else 10 end;
 begin
   if m = 'posun' then return query select * from nr_posun(a, b); return; end if;
+  if m = 'rm' then
+    -- K21 Rudý měsíc: nejlepší let Rudého měsíce v období; při shodě dřív dosažený
+    return query
+    with l as (
+      select l.user_id, l.sc1, l.t1, row_number() over (partition by l.user_id order by l.sc1 desc, l.t1) as rn
+      from nr_let l join profiles p on p.id = l.user_id
+      where l.stav = 'ok' and l.rezim = 'rm' and not p.blocked and l.t1 >= a and l.t1 < b and l.sc1 > 0)
+    select l.user_id, l.sc1, l.t1, (rank() over (order by l.sc1 desc, l.t1 asc))::int from l where l.rn = 1;
+    return;
+  end if;
   if m = 'forma' then
     -- forma: každý den nejlepší let dne v % osobního maxima bodů z jednoho letu platného na začátku dne
     -- (nový hráč první den 100 %), strop 150 % za den; týden = součet dnů, den = dnešní procento
@@ -227,7 +258,7 @@ begin
     with l as (
       select l.user_id, (l.t1 at time zone 'Europe/Prague')::date as d, greatest(0, l.sc1 - l.sc0) as pts, l.t1
       from nr_let l join profiles p on p.id = l.user_id
-      where l.stav = 'ok' and not p.blocked and l.t1 < b),
+      where l.stav = 'ok' and l.rezim = 'k' and not p.blocked and l.t1 < b),
     dd as (select l.user_id, l.d, max(l.pts) as best, min(l.t1) as kdy from l where l.t1 >= a group by l.user_id, l.d),
     pc as (select dd.user_id, dd.kdy,
              case when pm.mx is null or pm.mx = 0 then case when dd.best > 0 then 100 else 0 end
@@ -242,7 +273,7 @@ begin
     select l.user_id, greatest(0, l.sc1 - l.sc0) as b, l.t1,
            row_number() over (partition by l.user_id order by l.sc1 - l.sc0 desc, l.t1) as rn
     from nr_let l join profiles p on p.id = l.user_id
-    where l.stav = 'ok' and not p.blocked and l.t1 >= a and l.t1 < b),
+    where l.stav = 'ok' and l.rezim = 'k' and not p.blocked and l.t1 >= a and l.t1 < b),
   k as (select l.user_id, sum(l.b)::int as posun, max(l.t1) as kdy from l where m = 'soucet' or l.rn <= n group by l.user_id)
   select k.user_id, k.posun, k.kdy, (rank() over (order by k.posun desc, k.kdy asc))::int from k where k.posun > 0;
 end $$;
@@ -334,6 +365,23 @@ begin
   return jsonb_build_object('ok', true, 'id', i);
 end $$;
 
+-- ---------- LET RUDÉHO MĚSÍCE: START (K21) – vždy od lesa (p0 = 0), bez záchytných bodů a bez kontroly postupu ----------
+create or replace function public.nr_rm_start() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); i bigint;
+begin
+  if not exists (select 1 from nr_uzaverka where druh = 'd' and obdobi = nr_dnes() - 1)
+     and exists (select 1 from nr_let where t0 < nr_ts(nr_dnes())) then
+    perform nr_uzaverka();
+  end if;
+  if exists (select 1 from nr_let where user_id = u and t0 > now() - interval '2 seconds') then
+    return jsonb_build_object('ok', false, 'duvod', 'Příliš rychle za sebou.');
+  end if;
+  update nr_let set stav = 'opusten' where user_id = u and stav = 'run';
+  insert into nr_let(user_id, yr, p0, sc0, rezim) values (u, 1, 0, 0, 'rm') returning id into i;
+  return jsonb_build_object('ok', true, 'id', i);
+end $$;
+
 -- ---------- LET: KONEC ----------
 -- p_pos = kam hráč doletěl (sekundy od začátku roku, 480 = konec roku), p_sum = souhrn letu:
 -- {g, del, near, row, gold, pu, st (počet stisků), sd (rozptyl délek stisků v ms), mz (nejkratší mezera mezi stisky v ms)}
@@ -349,8 +397,8 @@ begin
   if l.stav <> 'run' then return jsonb_build_object('ok', false, 'duvod', 'Let už je uzavřený.'); end if;
   el := extract(epoch from now() - l.t0);
   p_sum := coalesce(p_sum, '{}'::jsonb);
-  if p_pos is null or p_pos < l.p0 or p_pos > 480
-     or (l.yr = 1 and p_pos > (floor(l.p0 / 120) + 1) * 120) then
+  if p_pos is null or p_pos < l.p0 or (l.rezim = 'k' and p_pos > 480) or p_pos > 480 * 99
+     or (l.rezim = 'k' and l.yr = 1 and p_pos > (floor(l.p0 / 120) + 1) * 120) then
     v_stav := 'x'; v_duvod := 'Neplatný cíl letu';
   end if;
   -- postup musí odpovídat času, který uplynul na serveru
@@ -370,8 +418,8 @@ begin
       v_stav := 'k'; v_duvod := 'Nelidsky rychlé mačkání';
     elsif (select count(*) from nr_let where user_id = u and t0 > now() - interval '1 hour') > (nr_c('k_letu_hod'))::int then
       v_stav := 'k'; v_duvod := 'Moc letů za hodinu';
-    elsif l.sc0 > coalesce((select max(sc1) from nr_let where user_id = u and stav = 'ok'), 0)
-          and l.p0 > 0 and not exists (select 1 from nr_let where user_id = u and stav = 'ok' and yr = l.yr and p1 >= l.p0) and l.yr = coalesce((select max(yr) from nr_let where user_id = u and stav in ('ok','k')), 1) then
+    elsif l.rezim = 'k' and l.sc0 > coalesce((select max(sc1) from nr_let where user_id = u and stav = 'ok' and rezim = 'k'), 0)
+          and l.p0 > 0 and not exists (select 1 from nr_let where user_id = u and stav = 'ok' and rezim = 'k' and yr = l.yr and p1 >= l.p0) and l.yr = coalesce((select max(yr) from nr_let where user_id = u and stav in ('ok','k') and rezim = 'k'), 1) then
       v_stav := 'k'; v_duvod := 'Navazuje na let v karanténě';
     else
       foreach k in array array['g','del','near','row','gold','pu'] loop
@@ -381,7 +429,13 @@ begin
       end loop;
     end if;
   end if;
-  sc := case when v_stav = 'x' then null else nr_skore(l.yr, p_pos) end;
+  sc := case when v_stav = 'x' then null when l.rezim = 'rm' then nr_skore_rm(p_pos) else nr_skore(l.yr, p_pos) end;
+  -- K21: Rudý měsíc – rekord a pořadí týdne před letem (pořadí podle měřítka Týdne, výchozí 'rm')
+  if l.rezim = 'rm' then
+    select max(q.sc1) into mx_ok from nr_let q where q.user_id = u and q.rezim = 'rm' and q.stav = 'ok' and q.t1 >= nr_ts(nr_tyden(nr_dnes()));
+    select * into pw from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) where user_id = u;
+    c_ok := pw.misto;
+  end if;
 
   select * into c_old from nr_celkem() where user_id = u;
   update nr_let set t1 = now(), p1 = case when v_stav = 'x' then null else p_pos end, sc1 = sc, dur = round(el, 1),
@@ -389,6 +443,16 @@ begin
    where id = p_id;
   if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); end if;
   if v_stav = 'x' then return jsonb_build_object('ok', false, 'stav', 'x', 'duvod', v_duvod); end if;
+  if l.rezim = 'rm' then
+    -- odpověď letu Rudého měsíce: skóre, rekord týdne před a po, pořadí v Týdnu (před a po) a v Dni, počet hráčů týdne
+    select * into pd from nr_poradi(nr_ts(nr_dnes()), now() + interval '1 second', true) where user_id = u;
+    select * into pw from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) where user_id = u;
+    select count(*) into n_tot from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false);
+    return jsonb_build_object('ok', true, 'stav', v_stav, 'duvod', v_duvod, 'rezim', 'rm', 'skore', sc,
+      'rekord', greatest(coalesce(mx_ok, 0), case when v_stav = 'ok' then sc else 0 end), 'rekord_pred', mx_ok,
+      'novy_rekord', v_stav = 'ok' and sc > coalesce(mx_ok, 0),
+      'tyden_misto', pw.misto, 'tyden_misto_pred', c_ok, 'tyden_posun', pw.posun, 'den_misto', pd.misto, 'den_posun', pd.posun, 'hracu', n_tot);
+  end if;
 
   -- pořadí po letu (celkem) a okolí
   select * into c_new from nr_celkem() where user_id = u;
@@ -447,7 +511,8 @@ begin
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
     'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
-    'celkem', (select misto from nr_celkem() where user_id = u));
+    'celkem', (select misto from nr_celkem() where user_id = u),
+    'rm_tyden', (select max(sc1) from nr_let where user_id = u and rezim = 'rm' and stav = 'ok' and t1 >= nr_ts(nr_tyden(nr_dnes()))));
 end $$;
 
 -- poslední uzavřený týden: konečné pořadí (10 nejlepších + hráč) a moje odměna
@@ -688,7 +753,7 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   perform nr_u();
   return query select g.u, count(l.id) from generate_series(0, 11) g(u)
-    left join nr_let l on l.yr = 1 and l.stav in ('ok', 'k') and l.p1 < 480 and floor(l.p1 / 40) = g.u and l.t1 > now() - make_interval(days => p_dni)
+    left join nr_let l on l.yr = 1 and l.rezim = 'k' and l.stav in ('ok', 'k') and l.p1 < 480 and floor(l.p1 / 40) = g.u and l.t1 > now() - make_interval(days => p_dni)
     group by g.u order by g.u;
 end $$;
 
@@ -725,7 +790,10 @@ returns table(kdy timestamptz, stav text, duvod text, start text, konec text, sk
 language plpgsql stable security definer set search_path = public as $$
 begin
   perform nr_u();
-  return query select l.t0, l.stav, l.duvod, nr_nejdal_txt(l.yr, l.p0), nr_nejdal_txt(l.yr, l.p1), l.sc1, l.dur, l.sum
+  return query select l.t0, l.stav, l.duvod,
+    case when l.rezim = 'rm' then 'Rudý měsíc' else nr_nejdal_txt(l.yr, l.p0) end,
+    case when l.rezim = 'rm' then 'Rudý měsíc · kolo ' || (floor(coalesce(l.p1, 0) / 480) + 1) else nr_nejdal_txt(l.yr, l.p1) end,
+    l.sc1, l.dur, l.sum
   from nr_let l join profiles p on p.id = l.user_id where p.display_name = p_jmeno or p.login_slug = lower(p_jmeno)
   order by l.t0 desc limit 30;
 end $$;
@@ -790,7 +858,7 @@ do $$ declare f text; begin
     execute 'revoke all on function ' || f || ' from public, anon, authenticated';
   end loop;
 end $$;
-grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb),
+grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb), public.nr_rm_start(),
   public.nr_zebricek(text), public.nr_info(), public.nr_profil_uloz(text, text, text, int, int), public.nr_karta(text),
   public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
   public.nr_ucitel(),

@@ -39,5 +39,14 @@ if (process.env.PGHOST) {
   const out = execSync(`psql -U postgres -d ${process.env.PGDATABASE || 'nr8_test'} -At -F, -c "${q}"`).toString().trim().split('\n');
   for (const l of out) { const [y, p, s] = l.split(',').map(Number); const g = y === 1 ? game1(p) : gameY(y, p); t(Math.abs(s - g) <= 1, `SQL rok ${y} pozice ${p}: hra ${g}, SQL ${s}`); }
 }
+// K21 Rudý měsíc: pozice přes všechna kola, kolo N = rok N (hra k21Sc, server nr_skore_rm)
+const gameRm = (pos) => { const k = Math.floor(pos / 480) + 1, q = pos - (k - 1) * 480; return k === 1 ? game1(q) : gameY(k, q); };
+t(/function k21Sc\(k, p, tt\) \{\s*if \(k >= 2\) return yScAt\(k, p, tt\);/.test(hra), 'hra: k21Sc = skóre roku N od kola 2');
+if (process.env.PGHOST) {
+  const { execSync } = require('child_process');
+  const G = []; for (let p = 0; p <= 2400; p += 12.5) G.push(p);
+  const out = execSync(`psql -U postgres -d ${process.env.PGDATABASE || 'nr8_test'} -At -F, -c "${G.map((p) => `select ${p}, nr_skore_rm(${p})`).join(' union all ')}"`).toString().trim().split('\n');
+  for (const l of out) { const [p, s] = l.split(',').map(Number); t(Math.abs(s - gameRm(p)) <= 1, `SQL Rudý měsíc pozice ${p}: hra ${gameRm(p)}, SQL ${s}`); }
+}
 console.log(bad ? `SELHALO ${bad}, OK ${ok}` : `OK ${ok} kontrol shody skóre`);
 process.exit(bad ? 1 : 0);

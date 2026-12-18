@@ -13322,7 +13322,7 @@ body.tight .sh-root .sh-grid.k17g {
       const pD = last || Promise.resolve(null);
       let rmMsg = "";
       const pB = rm
-        ? k21Board("week").then((r) => { rmMsg = r.msg || ""; if (onRows) onRows(r.rows); return r.rows; })
+        ? pD.catch(() => null).then(() => k21Board("week")).then((r) => { rmMsg = r.msg || ""; if (onRows) onRows(r.rows); return r.rows; })
         : fakeB ? Promise.resolve(fakeB.all || []) : N8.on() ? pD.then((d) => (d && d._rows) || null) : ok() && !GU.test ? sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 50 }).then((r) => (r.error ? null : r.data)).catch(() => null) : Promise.resolve(null);
       Promise.all([pD, pB]).then(([d, B]) => {
         if (!el.isConnected) return;
@@ -13367,7 +13367,7 @@ body.tight .sh-root .sh-grid.k17g {
           me.querySelector(".k11rk").textContent = d.rank_old == null ? "–" : d.rank_old + ".";
           for (let i = wi + 1; i <= wi + kk; i++) R[i].querySelector(".k11rk").textContent = W[i].pos - 1 + ".";
         }
-        lbA = { st: "ok", rows: W.map((r) => r.nm), me: wi, from, anim: over, d0: d };
+        lbA = { st: "ok", rows: W.map((r) => r.nm), me: wi, from, anim: over, d0: d, rm: !!rm };
         if (!over) return;
         void el.offsetWidth;
         el.classList.add("k11ba");

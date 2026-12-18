@@ -26,6 +26,9 @@ do $$
 declare r jsonb; i bigint; a text := '00000000-0000-0000-0000-00000000000a'; b text := '00000000-0000-0000-0000-00000000000b';
   c text := '00000000-0000-0000-0000-00000000000c'; t text := '00000000-0000-0000-0000-0000000000ff'; n int;
 begin
+  -- K21: po instalaci je měřítkem Týdne a Dne Rudý měsíc; klasické scénáře níž počítají se zálohou 'posun'
+  perform pg_temp.ok(nr_c('meritko') #>> '{}' = 'rm' and nr_c('rm_zavedeno') is not null, 'výchozí měřítko je Rudý měsíc');
+  update nr_cfg set v = '"posun"' where k = 'meritko';
   -- skóre
   perform pg_temp.ok(nr_skore(1, 0) = 0, 'skóre na startu 0');
   perform pg_temp.ok(nr_skore(1, 20) = 5000, 'půl úseku 1.1 = 5 000');
@@ -188,5 +191,54 @@ begin
   perform pg_temp.ok(v = 150, 'měřítko forma: nový hráč 100 + 50 = ' || v);
   select posun into v from nr_poradi(w + interval '1 day', w + interval '2 days', true) where user_id = a;
   perform pg_temp.ok(v = 150, 'měřítko forma: den se stropem 150 % = ' || v);
+  update nr_cfg set v = '"posun"' where k = 'meritko';
+end $$;
+
+-- K21 Rudý měsíc: let druhu 'rm' (skóre kol, žádný vliv na Celkem a odemykání, měřítko Týdne a Dne 'rm')
+do $$
+declare a text := '00000000-0000-0000-0000-00000000000a'; b text := '00000000-0000-0000-0000-00000000000b'; r jsonb; i bigint; n int; c0 int; m0 numeric;
+begin
+  delete from nr_let; delete from nr_uzaverka; delete from nr_vysledek; delete from nr_odmena; delete from nr_stat;
+  update nr_cfg set v = '"rm"' where k = 'meritko';
+  perform pg_temp.ok(nr_skore_rm(0) = 0 and nr_skore_rm(95) = nr_skore(1, 95) and nr_skore_rm(480) = 285000, 'rm: kolo 1 = skóre roku 1');
+  perform pg_temp.ok(nr_skore_rm(480 + 30) = nr_skore(2, 30) and nr_skore_rm(960) = nr_skore(3, 0), 'rm: kolo 2 a 3 = skóre roku 2 a 3');
+  -- Bára: klasický let 0 → 95 (Celkem), pak Rudý měsíc
+  perform pg_temp.jako(a);
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 100);
+  r := nr_let_konec(i, 95, '{"st":40,"sd":90}');
+  select skore into c0 from nr_celkem() where user_id = a::uuid;
+  select pos into m0 from nr_max(a::uuid);
+  perform pg_temp.posun(i, 10);
+  r := nr_rm_start(); i := (r->>'id')::bigint; perform pg_temp.ok(i is not null and (select rezim from nr_let where id = i) = 'rm', 'rm: start vždy od lesa');
+  r := nr_let_konec(i, 300, '{"st":40,"sd":90}'); perform pg_temp.ok(r->>'stav' = 'x', 'rm: rychlejší než čas odmítnut');
+  r := nr_rm_start(); perform pg_temp.ok((r->>'ok')::boolean = false, 'rm: příliš rychle za sebou');
+  update nr_let set t0 = t0 - interval '5 seconds' where user_id = a::uuid;
+  r := nr_rm_start(); i := (r->>'id')::bigint; perform pg_temp.posun(i, 620);
+  r := nr_let_konec(i, 610, '{"st":300,"sd":90}');
+  perform pg_temp.ok(r->>'stav' = 'ok' and r->>'rezim' = 'rm' and (r->>'skore')::int = nr_skore(2, 130), 'rm: let přes pól do kola 2, skóre ' || (r->>'skore'));
+  perform pg_temp.ok((r->>'novy_rekord')::boolean and (r->>'tyden_misto')::int = 1 and (r->>'tyden_misto_pred') is null, 'rm: nový rekord týdne, 1. místo');
+  perform pg_temp.ok((select skore from nr_celkem() where user_id = a::uuid) = c0, 'rm: Celkem beze změny');
+  perform pg_temp.ok((select pos from nr_max(a::uuid)) = m0 and nr_start_ok(a::uuid, 1, 120) is not null, 'rm: odemčení klasiky beze změny');
+  perform pg_temp.ok((select hodnota from nr_zebricek('tyden') where ja) = nr_skore(2, 130), 'rm: Týden = nejlepší let Rudého měsíce');
+  perform pg_temp.ok((select hodnota from nr_zebricek('den') where ja) = nr_skore(2, 130), 'rm: Dnes = nejlepší let Rudého měsíce');
+  perform pg_temp.ok((select hodnota from nr_zebricek('celkem') where ja) = c0, 'rm: Celkem = klasický postup');
+  perform pg_temp.ok((nr_info()->>'rm_tyden')::int = nr_skore(2, 130) and nr_info()->>'meritko' = 'rm', 'rm: nr_info má rekord týdne a měřítko');
+  perform pg_temp.ok((select (s->>'fl')::int from nr_stat where user_id = a::uuid) = 2, 'rm: let se počítá do statistik');
+  -- horší let rekord nezmění
+  update nr_let set t0 = t0 - interval '5 seconds' where user_id = a::uuid;
+  r := nr_rm_start(); i := (r->>'id')::bigint; perform pg_temp.posun(i, 50);
+  r := nr_let_konec(i, 40, '{"st":30,"sd":90}');
+  perform pg_temp.ok(not (r->>'novy_rekord')::boolean and (r->>'rekord')::int = nr_skore(2, 130), 'rm: horší let rekord nemění');
+  -- Kuba lepší: Bára 2.
+  perform pg_temp.jako(b);
+  r := nr_rm_start(); i := (r->>'id')::bigint; perform pg_temp.posun(i, 800);
+  r := nr_let_konec(i, 790, '{"st":300,"sd":90}');
+  perform pg_temp.ok((r->>'tyden_misto')::int = 1 and (r->>'hracu')::int = 2, 'rm: Kuba 1. ze 2');
+  perform pg_temp.jako(a);
+  perform pg_temp.ok((select misto from nr_zebricek('tyden') where ja) = 2, 'rm: Bára 2. v týdnu');
+  -- uzávěrka týdne podle Rudého měsíce: Kuba 4 000, Bára 2 500
+  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  perform nr_uzaverka();
+  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 4000 and (select darky from nr_odmena where user_id = a::uuid and druh = 'w') = 2500, 'rm: odměny týdne z Rudého měsíce');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;

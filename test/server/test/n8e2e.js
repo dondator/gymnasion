@@ -71,6 +71,26 @@ function rpc(fn, args) {
   await page.waitForTimeout(1500);
   t(psql(`select count(*) from nr_profil where look is not null`) === '1', 'vzhled uložený do profilu');
   t(psql(`select count(*) from nr_postup`) === '1', 'postup zálohovaný');
+  // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
+  psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
+  await page.evaluate(() => __t.n8do.probe());
+  await page.waitForTimeout(800);
+  t(await page.evaluate(() => __t.n8do.rmOn()), 'hra pozná server s Rudým měsícem');
+  const cel0 = psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`);
+  await page.evaluate(() => { __t.k21do.go(); });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { for (let i = 0; i < 300; i++) __t.step(1 / 60); });
+  await page.evaluate(() => __t.n8die());
+  await page.waitForTimeout(3000);
+  const R = psql(`select rezim || ':' || stav || ':' || coalesce(sc1, -1) from nr_let order by id desc limit 1`);
+  t(/^rm:(ok|k):\d+/.test(R), 'let Rudého měsíce zapsaný na serveru: ' + R);
+  t(psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`) === cel0, 'Celkem beze změny');
+  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.k21if'); }, null, { timeout: 20000 }).catch(() => {});
+  t(await page.evaluate(() => { const s = __t.k11().lb; return !!(s && s.rm && s.st === 'ok'); }), 'po letu žebříček Týden z Rudého měsíce: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
+  t(await page.evaluate(() => !!document.querySelector('.k21if') && !!document.querySelector('.k21wl')), 'karta „Kdyby týden skončil teď“ a konec týdne');
+  psql(`update nr_cfg set v = '"posun"' where k = 'meritko'`);
+  await page.evaluate(() => { __t.menu(); __t.n8do.probe(); });
+  await page.waitForTimeout(800);
   // bez připojení: let se odehraje, na server nic nejde, hráč vidí značku
   const n0 = psql('select count(*) from nr_let');
   await page.evaluate(() => { window.__rpcOk = window.__rpc; window.__rpc = () => Promise.reject(new Error('Failed to fetch')); __t.start(); });
