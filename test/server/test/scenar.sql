@@ -129,3 +129,38 @@ begin
   perform pg_temp.ok((select count(*) from nr_uzaverka where druh = 'd') >= 1, 'dny uzavřeny');
   perform pg_temp.ok(nr_uzaverka() like 'Uzavřeno období: 0%', 'druhá uzávěrka nic nezdvojí');
 end $$;
+
+-- měřítko Týdne: posun / soucet / top10 (lety Báry: 0→95 a 0→40, 40→80; Kuby 0→120)
+do $$
+declare a uuid := '00000000-0000-0000-0000-00000000000a'; b uuid := '00000000-0000-0000-0000-00000000000b'; i bigint; v int; tb timestamptz := now() - interval '3 hours';
+begin
+  delete from nr_let;
+  insert into nr_let(user_id, yr, p0, sc0, p1, sc1, stav, t0, t1) values
+    (a, 1, 0, 0, 95, nr_skore(1, 95), 'ok', tb, tb + interval '1 min'),
+    (a, 1, 0, 0, 40, nr_skore(1, 40), 'ok', tb, tb + interval '2 min'),
+    (a, 1, 40, nr_skore(1, 40), 80, nr_skore(1, 80), 'ok', tb, tb + interval '3 min'),
+    (b, 1, 0, 0, 120, nr_skore(1, 120), 'ok', tb, tb + interval '4 min');
+  for i in 1..12 loop
+    insert into nr_let(user_id, yr, p0, sc0, p1, sc1, stav, t0, t1) values (a, 1, 0, 0, 4, nr_skore(1, 4), 'ok', tb, tb + make_interval(mins => 5 + i::int));
+  end loop;
+  update nr_cfg set v = '"posun"' where k = 'meritko';
+  select posun into v from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), false) where user_id = a;
+  perform pg_temp.ok(v = nr_skore(1, 95), 'měřítko posun: Bára ' || v);
+  update nr_cfg set v = '"soucet"' where k = 'meritko';
+  select posun into v from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), false) where user_id = a;
+  perform pg_temp.ok(v = nr_skore(1, 95) + 10000 + 11000 + 12 * 1000, 'měřítko součet: Bára ' || v);
+  update nr_cfg set v = '"top10"' where k = 'meritko';
+  select posun into v from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), false) where user_id = a;
+  perform pg_temp.ok(v = nr_skore(1, 95) + 10000 + 11000 + 7 * 1000, 'měřítko top 10: Bára ' || v);
+  select posun into v from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), true) where user_id = a;
+  perform pg_temp.ok(v = nr_skore(1, 95) + 10000 + 11000, 'měřítko top 3 za den: Bára ' || v);
+  perform pg_temp.ok((select misto from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), false) where user_id = a) = 1, 'top 10: Bára před Kubou');
+  -- minulý týden
+  perform pg_temp.jako(a::text);
+  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  delete from nr_uzaverka; delete from nr_vysledek; delete from nr_odmena;
+  perform nr_uzaverka();
+  perform pg_temp.ok((nr_minuly_tyden()->'ja'->>'misto')::int = 1 and jsonb_array_length(nr_minuly_tyden()->'radky') = 2, 'minulý týden: pořadí a řádky');
+  perform pg_temp.ok((nr_minuly_tyden()->'odmena'->>'darky')::int = 4000, 'minulý týden: moje odměna');
+  update nr_cfg set v = '"posun"' where k = 'meritko';
+end $$;

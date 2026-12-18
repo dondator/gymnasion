@@ -24,7 +24,10 @@ insert into public.nr_cfg(k, v) values
   -- stropy statistik na sekundu letu (víc = karanténa)
   ('strop', '{"g":15,"del":1,"near":2,"row":0.6,"gold":0.6,"pu":0.4}'),
   -- verze uloženého postupu, kterou server přijme (spouštěcí SQL ji zvedne)
-  ('postup_v', '2')
+  ('postup_v', '2'),
+  -- měřítko Týdne a Dne: 'posun' (o kolik se nejlepší skóre zvedlo), 'soucet' (součet bodů ze všech letů),
+  -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
+  ('meritko', '"posun"')
 on conflict (k) do nothing;
 
 create or replace function public.nr_c(p_k text) returns jsonb
@@ -210,6 +213,23 @@ language sql stable security definer set search_path = public as $$
         from v left join pr on pr.user_id = v.user_id)
   select user_id, posun, kdy, (rank() over (order by posun desc, kdy asc))::int from k where posun > 0 $$;
 
+-- pořadí období podle zvoleného měřítka (nr_cfg 'meritko'); body letu = skóre na konci − skóre na startu
+create or replace function public.nr_poradi(a timestamptz, b timestamptz, p_den boolean default false)
+returns table(user_id uuid, posun int, kdy timestamptz, misto int)
+language plpgsql stable security definer set search_path = public as $$
+declare m text := coalesce(nr_c('meritko') #>> '{}', 'posun'); n int := case when p_den then 3 else 10 end;
+begin
+  if m = 'posun' then return query select * from nr_posun(a, b); return; end if;
+  return query
+  with l as (
+    select l.user_id, greatest(0, l.sc1 - l.sc0) as b, l.t1,
+           row_number() over (partition by l.user_id order by l.sc1 - l.sc0 desc, l.t1) as rn
+    from nr_let l join profiles p on p.id = l.user_id
+    where l.stav = 'ok' and not p.blocked and l.t1 >= a and l.t1 < b),
+  k as (select l.user_id, sum(l.b)::int as posun, max(l.t1) as kdy from l where m = 'soucet' or l.rn <= n group by l.user_id)
+  select k.user_id, k.posun, k.kdy, (rank() over (order by k.posun desc, k.kdy asc))::int from k where k.posun > 0;
+end $$;
+
 -- ---------- KOSMETIKA ZA VÝKON (rámečky, tituly, stopa Korunky, korunka vítěze dne) ----------
 create or replace function public.nr_kosm(p_uid uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -367,8 +387,8 @@ begin
       from nr_celkem() c join profiles p on p.id = c.user_id left join nr_profil pr on pr.user_id = c.user_id
      where c.user_id <> u and c.skore <= c_new.skore and (c_old.skore is null or c.skore > c_old.skore);
   end if;
-  select * into pd from nr_posun(nr_ts(nr_dnes()), now() + interval '1 second') where user_id = u;
-  select * into pw from nr_posun(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second') where user_id = u;
+  select * into pd from nr_poradi(nr_ts(nr_dnes()), now() + interval '1 second', true) where user_id = u;
+  select * into pw from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) where user_id = u;
   return jsonb_build_object('ok', true, 'stav', v_stav, 'duvod', v_duvod, 'skore', sc,
     'rekord', c_new.skore, 'rekord_pred', c_old.skore, 'novy_rekord', v_stav = 'ok' and sc > coalesce(c_old.skore, 0),
     'misto', c_new.misto, 'misto_pred', c_old.misto, 'hracu', n_tot, 'okoli', okoli,
@@ -387,7 +407,7 @@ begin
   with s as (
     select c.user_id, c.skore as h, c.misto, c.kdy, c.yr, c.pos from nr_celkem() c where p_rozsah not in ('den', 'tyden')
     union all
-    select q.user_id, q.posun, q.misto, q.kdy, null::int, null::numeric from nr_posun(a, now() + interval '1 second') q where p_rozsah in ('den', 'tyden')),
+    select q.user_id, q.posun, q.misto, q.kdy, null::int, null::numeric from nr_poradi(a, now() + interval '1 second', p_rozsah = 'den') q where p_rozsah in ('den', 'tyden')),
   r as (select s.*, (row_number() over (order by s.h desc, s.kdy))::int as rn from s),
   me as (select r.rn from r where r.user_id = u)
   select r.misto, p.display_name, r.h, pr.lvl, left(pr.look, 300),
@@ -408,7 +428,27 @@ begin
   return jsonb_build_object('ted', now(), 'konec_dne', nr_ts(nr_dnes() + 1), 'konec_tydne', nr_ts(nr_tyden(nr_dnes()) + 7),
     'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
-    'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'));
+    'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
+    'celkem', (select misto from nr_celkem() where user_id = u));
+end $$;
+
+-- poslední uzavřený týden: konečné pořadí (10 nejlepších + hráč) a moje odměna
+create or replace function public.nr_minuly_tyden() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := nr_hrac(); w date := (select max(obdobi) from nr_uzaverka where druh = 'w'); j jsonb; mm int;
+begin
+  if w is null then return null; end if;
+  select misto into mm from nr_vysledek where druh = 'w' and obdobi = w and user_id = u;
+  select jsonb_build_object('obdobi', w, 'do', w + 6, 'meritko', nr_c('meritko'),
+    'hracu', (select count(*) from nr_vysledek where druh = 'w' and obdobi = w),
+    'radky', (select coalesce(jsonb_agg(jsonb_build_object('misto', v.misto, 'jmeno', p.display_name, 'hodnota', v.posun, 'lvl', pr.lvl,
+                'look', left(pr.look, 300), 'ja', v.user_id = u) order by v.misto), '[]')
+              from nr_vysledek v join profiles p on p.id = v.user_id left join nr_profil pr on pr.user_id = v.user_id
+              where v.druh = 'w' and v.obdobi = w and (v.misto <= 10 or abs(v.misto - coalesce(mm, -99)) <= 2)),
+    'ja', (select jsonb_build_object('misto', misto, 'hodnota', posun) from nr_vysledek where druh = 'w' and obdobi = w and user_id = u),
+    'odmena', (select jsonb_build_object('darky', darky, 'veci', veci, 'popis', popis, 'vyzvednuto', vyzvednuto is not null)
+               from nr_odmena where user_id = u and druh = 'w' and obdobi = w)) into j;
+  return j;
 end $$;
 
 -- ---------- PROFIL HRÁČE ----------
@@ -509,7 +549,7 @@ begin
   -- dny
   d := greatest(od, coalesce((select max(obdobi) + 1 from nr_uzaverka where druh = 'd'), od));
   while d < nr_dnes() loop
-    for r in select * from nr_posun(nr_ts(d), nr_ts(d + 1)) loop
+    for r in select * from nr_poradi(nr_ts(d), nr_ts(d + 1), true) loop
       insert into nr_vysledek values ('d', d, r.user_id, r.misto, r.posun) on conflict do nothing;
       if r.misto <= jsonb_array_length(oc) then
         insert into nr_odmena(user_id, druh, obdobi, darky, veci, popis)
@@ -528,7 +568,7 @@ begin
   w := greatest(nr_tyden(od), coalesce((select max(obdobi) + 7 from nr_uzaverka where druh = 'w'), nr_tyden(od)));
   while w + 7 <= nr_dnes() loop
     for r in
-      with p as (select * from nr_posun(nr_ts(w), nr_ts(w + 7))),
+      with p as (select * from nr_poradi(nr_ts(w), nr_ts(w + 7), false)),
       dn as (select l.user_id, count(distinct (l.t0 at time zone 'Europe/Prague')::date) as dni from nr_let l join profiles pf on pf.id = l.user_id
              where l.stav in ('ok', 'k') and not pf.blocked and l.t0 >= nr_ts(w) and l.t0 < nr_ts(w + 7) group by l.user_id)
       select coalesce(p.user_id, dn.user_id) as user_id, p.misto, p.posun, coalesce(dn.dni, 0) as dni
@@ -731,7 +771,7 @@ do $$ declare f text; begin
     execute 'revoke all on function ' || f || ' from public, anon, authenticated';
   end loop;
 end $$;
-grant execute on function public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb),
+grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb),
   public.nr_zebricek(text), public.nr_info(), public.nr_profil_uloz(text, text, text, int, int), public.nr_karta(text),
   public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
   public.nr_ucitel(),
