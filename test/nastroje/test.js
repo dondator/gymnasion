@@ -50,11 +50,12 @@ const { open } = require('./h.js');
     E = T.econ(); ok('hra dokončena', E.pasU === 4 && E.secU === 12 && T.state().score === SVC[12], { pasU: E.pasU, secU: E.secU, sc: T.state().score, st: T.g().st });
     // 7) další rok
     run(3); T.menu(); T.map();
-    ok('mapa nabízí Další rok', !!document.querySelector('.mpy'), T.econ().yr);
-    document.querySelector('.mpy').click(); E = T.econ(); ok('rok se spustil', E.yMode && T.g().st !== 'menu', { y: E.yMode, st: T.g().st });
+    // K16: po dohrání se mapa i Hrát přepnou na rok 2 (dřív tlačítko „Další rok“ v mapě)
+    ok('mapa po dohrání ukazuje rok 2', /Rok 2/i.test(document.querySelector('.ak-maph').textContent) && T.econ().yPick && document.querySelectorAll('.mpk').length === 4, T.econ().yr);
+    document.querySelector('.mpk[data-k="0"]').click(); E = T.econ(); ok('rok se spustil', E.yMode && T.g().st !== 'menu', { y: E.yMode, st: T.g().st });
     run(8, mid); ok('rok běží', T.state().score > 0, T.state().score);
     // 8) mapa: zamčený úsek nejde, odemčený spustí let
-    window.__god = false; T.set('yPick', false); T.sec(4); T.menu(); T.map();
+    window.__god = false; T.set('yPick', false); T.sec(4); T.menu(); T.map(1); // K16: mapa otevřená na roku 1 (výchozí je nejvyšší rok)
     document.querySelector('.mpb[data-s="6"]').click(); ok('zamčený úsek nespustí let', !!document.querySelector('.mapw'));
     document.querySelector('.mpb[data-s="2"]').click(); ok('odemčený úsek spustí let odtud', T.g().zi === 2 && Math.abs(T.g().t - 80) < 0.01 && T.g().st !== 'dead', { zi: T.g().zi, t: T.g().t, st: T.g().st });
     // ===== krok 6: rychlosti, nové hrozby kapitol 2–4, Další rok =====
@@ -109,12 +110,13 @@ const { open } = require('./h.js');
     // Další rok: záchytné body na začátku 2.–4. kapitoly, rychlost do stropu 880
     { window.__god = true; T.sec(12); T.set('yr', 2); T.set('yPick', true); K6.set('yck', 0); T.start();
       ok('rok: start od lesa', T.econ().yMode && T.g().pas === 0 && K6.yStartMax() === 0, { p: T.g().pas });
-      T.setT(118.5); run(3, mid); ok('rok: po kapitole se letí rovnou dál a odemkne se záchytný bod', T.g().st === 'play' && T.g().pas === 1 && K6.yStartMax() === 1 && K6.yStartGet() === 1, { st: T.g().st, pas: T.g().pas, u: K6.yStartMax() });
-      T.start(); ok('rok: další let startuje na začátku 2. kapitoly', T.g().pas === 1 && T.g().t < 0.01 && T.state().score === SVC[3], { pas: T.g().pas, t: T.g().t, sc: T.state().score });
-      K6.yStartSet(0); T.start(); ok('rok: jde vybrat i start od lesa', T.g().pas === 0 && T.state().score === 0, T.g().pas);
+      // K16: výběr startu se po letu nastaví stejně jako v roce 1 (ySelBack z obrazovky po letu)
+      T.setT(118.5); run(3, mid); T.y16do.ySelBack(); ok('rok: po kapitole se letí rovnou dál a odemkne se záchytný bod', T.g().st === 'play' && T.g().pas === 1 && K6.yStartMax() === 1 && K6.yStartGet() === 1, { st: T.g().st, pas: T.g().pas, u: K6.yStartMax() });
+      T.start(); ok('rok: další let startuje na začátku 2. kapitoly', T.g().pas === 1 && T.g().t < 0.01 && T.state().score === T.y16do.yScAt(2, 1, 0), { pas: T.g().pas, t: T.g().t, sc: T.state().score });
+      K6.yStartSet(0); T.start(); ok('rok: jde vybrat i start od lesa', T.g().pas === 0 && T.state().score === SVC[12], T.g().pas);
       ok('rok: zamčený záchytný bod nejde vybrat', K6.yStartSet(3) === 1, K6.yStartGet());
       T.set('yr', 2); K6.yStartSet(0); T.start(); const v2 = T.vel(); T.set('yr', 3); T.start(); const v3 = T.vel(); T.set('yr', 12); T.start(); T.setT(119); const v12 = T.vel();
-      ok('rok: každý další rok +4 % rychlosti, strop 880', Math.abs(v3 / v2 - 1.04) < 0.005 && v12 <= 880.01, { v2, v3, v12 });
+      ok('rok: každý další rok +3,5 % rychlosti, strop 880', Math.abs(v3 / v2 - 1.035) < 0.005 && v12 <= 880.01, { v2, v3, v12 });
       let lc = 0; K6.set('yck', 1); T.set('yr', 2); T.start(); for (let i = 0; i < 60 * 30; i++) { mid(); T.step(1 / 60); if (kg().lcs.length) lc++; } ok('rok: nové mechaniky kapitol se objevují také', lc > 0, lc);
       K6.set('yck', 0); T.set('yPick', false); T.set('yr', 2); window.__god = false; }
     return L;

@@ -1,6 +1,9 @@
 // Bot: odehraje hodně letů a měří, kde končí. node bot.js '<json nastavení>'
 // Krok 6: umí i nové hrozby (světelné řetězy, blesky, pohyblivé ledové brány; holubi jsou koule 2. kapitoly).
 // Rok: {"yr":2,"ysel":0} = Další rok od záchytného bodu ysel (0–3); "stopAtPas":true zastaví na konci kapitoly.
+// K16: "stopAtBlk":true zastaví na konci bloku roku (rok 2 kapitola, rok 3 dvě kapitoly, rok 4+ celá cesta = domov);
+// ve výpisu passBlk = podíl letů, které doletěly na konec bloku. "hhOn":1 = let s pomocnou rukou (štít zdarma
+// jako po 5 nárazech v témže bloku / úseku). "t0":s = start roku posunutý o s (jen měření, třeba okno 0–40 s).
 const { open } = require('./h.js');
 const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT: 400, stopAtSec: false }, JSON.parse(process.argv[2] || '{}'));
 (async () => {
@@ -34,8 +37,12 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       // a po doletu se počítadlo vynuluje (na konci kapitoly to hra sama neudělá, bot by pak měl štít napořád)
       if (cfg.hh0 || okPrev) T.set('hh', [0, 0]);
       window.__god = !!cfg.god;
-      if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
+      if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yOld', 0); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
+      if (cfg.hhOn) T.set('hh', [cfg.yr ? 100 * cfg.yr + (cfg.ysel || 0) : cfg.sel == null ? cfg.sec : cfg.sel, 5]);
       T.start();
+      if (cfg.t0) T.setT(T.g().t + cfg.t0);
+      const B16 = cfg.yr && T.y16 ? T.y16().B : null;
+      let fin16 = false;
       let G = T.g();
       const t0 = G.t, p0 = G.pas, dt = 1 / 60, q = [];
       let tgt = G.y, nz = 0, nzT = 0, lapse = 0, cmd = false, steps = 0;
@@ -48,6 +55,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         if (G.st === 'rev') { if (T.k4().usedRev < cfg.rev) rvAt.push(steps * dt); T.k4do.revEnd(T.k4().usedRev < cfg.rev); continue; }
         if (G.st !== 'play' || steps * dt > cfg.maxT) break;
         if (cfg.stopAtPas && G.pas !== p0) break;
+        if (cfg.stopAtBlk && B16 && G.pas !== p0 && B16.indexOf(G.pas) >= 0) { fin16 = true; break; }
         if (cfg.stopAtSec && Math.floor(G.t / 40) > Math.floor(t0 / 40)) break;
         const PX = G.PX, lo = G.CEIL + 30, hi = G.GROUND - 30;
         // rozhodnutí: nejbližší volná výška vůči překážkám v dohledu
@@ -118,13 +126,15 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         else { let bd = 1e9; for (const o of G2.obs) { const d = segD(G2.PX, G2.y, o); if (d < bd) { bd = d; why = o.mg ? 'mg' : o.spin ? 'spin' : o.bob ? 'bob' : o.k; } } }
       }
       okPrev = T.g().st !== 'dead';
-      res.push({ clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
+      if (cfg.stopAtBlk && T.g().st !== 'dead' && T.g().st !== 'play') fin16 = true; // domov = konec posledního bloku
+      res.push({ blk: fin16 ? 1 : 0, clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
     }
     return res;
   }, cfg);
   const fl = out.map((r) => r.fl).sort((a, b) => a - b), n = fl.length, avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const pct = (p) => fl[Math.min(n - 1, Math.floor(n * p))];
   const summ = { lvl: cfg.lvl, sec: cfg.sec, n, med: pct(0.5), mean: +avg(fl).toFixed(1), p25: pct(0.25), p75: pct(0.75), max: fl[n - 1], pass40: +(out.filter((r) => r.fl >= 39.95).length / n).toFixed(2), pass120: +(out.filter((r) => r.fl >= 119.9).length / n).toFixed(2), alive: out.filter((r) => r.st === 'play' || r.st === 'pdone').length, ptsPerS: +(avg(out.map((r) => r.pts)) / avg(fl)).toFixed(1), giftsMean: +avg(out.map((r) => r.gifts)).toFixed(1), meanPts: Math.round(avg(out.map((r) => r.pts))), maxSecP: Math.max(...out.map((r) => r.secP || 0)), errs: errs.length };
+  summ.passBlk = +(out.filter((r) => r.blk).length / n).toFixed(3);
   { const sp = out.map((r) => r.secP || 0).sort((a, b) => a - b); summ.secP50 = sp[Math.floor(n * 0.5)]; summ.secP90 = sp[Math.floor(n * 0.9)]; }
   // krok 4: dárky z letu (sebrané + navíc) a z čeho jsou
   summ.earn = +avg(out.map((r) => r.earn)).toFixed(1); summ.earnMed = out.map((r) => r.earn).sort((a, b) => a - b)[Math.floor(n * 0.5)]; summ.giftsAvg = +avg(out.map((r) => r.gifts)).toFixed(1);

@@ -226,3 +226,61 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (`lay(n, py)`, `n()`, `start()`, `free(ys)`, `ok(ys)`, `bad()`, `inv(s)`).
 - Naměřeno 18. 12. 2026 (good, n = 150, mer.js) před → po: 3.2 27 → 24 %, 3.3 16 → 14 %, 4.2 13 → 9 %, 4.3 6 → 6 %;
   podíl smrtí na blesk 0 → 15 %, 20 → 32 %, 4 → 20 %, 3 → 33 %.
+## K16: struktura roků (rok 2+ bez úseků, bloky, mapa s přepínačem roků)
+
+- Rok 1 = příběh (4 kapitoly × 3 úseky, 12 záchytných bodů). Rok 2 a dál (`yMode`): bloky `yBl(N)` = začátky v kapitolách:
+  rok 2 `[0,1,2,3]` (každá kapitola 120 s naráz), rok 3 `[0,2]` (Les+Velkoměsto, Nad mraky+Severní pól, 2 × 240 s),
+  rok 4+ `[0]` (celá cesta 480 s). Let přes hranici kapitoly pokračuje bez zastavení (`yNextPas`); začátek bloku
+  odemkne záchytný bod (`yCkpt`, hláška „Záchytný bod“, pár vteřin klidu, vynuluje pomocnou ruku). Domov = dokončený rok
+  (`yHomeEnd`: yr + 1, body od začátku, scéna útěku). Blok „K16“ ve hře (`// >>> K16`).
+- Obtížnost roku N (k = N − 2), tabulka `Y16`: rok 2 v kapitole p = 3. úsek kapitoly p z roku 1 roztažený přes celou kapitolu
+  (`ydv` → `y1v(k, p, yTe(t))`, `yTe(t) = 80 + t/3`; hustota, nové mechaniky i koule plynule od začátku do konce 3. úseku).
+  Rychlost `yV`: konec kapitoly v roce 1 × 0,97 → × 1,03 přes kapitolu; za rok +3,5 % (strop × 1,2, absolutně 880).
+  Hustota: rozestupy překážek a koulí ÷ (1 + 0,04 k), strop × 1,3; podíl točení/houpání/bran/řetězů/pohyblivých bran
+  +1,5 bodu za rok (nejvýš +9, jen kde v kapitole už jsou). Přes hranici kapitol v jednom letu se rychlost srovná za 4 s
+  (`yVc`). Blesky podle roku řeší K13/K15 (`yK()`). Dřívější `DFY`, `yLerp`, `YKCAP`, `yShrink` jsou zrušené.
+- Skóre roku (skóre C): `yScAt(N, p, t) = yBase(N) + yRate(N) × (p × 120 + t)`; `yBase(2)` = součet SV (dohraný rok 1),
+  `yRate(2)` = 1 100 b/s, každý další rok +5 %; dokončený rok = `yBase(N + 1)`. Start ze záchytného bodu = hodnota bodu.
+  Pevné bonusy roku (`pts += 5000…`, `10000…`) a `carry` zrušeny. Rok letu je `yFl` (po dokončení se yr zvýší dřív, než
+  se spočítá konečné skóre).
+- Pomocná ruka v roce: klíč `yHK(p) = 100 × rok + začátek bloku` (v roce 1 číslo úseku), HHN = 5 jako dřív.
+  Restart po letu `ySelBack` = stejné pravidlo jako `selSec(…secFrom)` v roce 1 (nejdál odemčený blok → odtud, jinak odkud
+  hráč startoval, `yFromP`).
+- Mapa `mapOpen(N)`: ukazuje jeden rok (`mapYr`), výchozí nejvyšší odemčený; v hlavičce „Rok N“ a přepínač (šipky + až 3
+  záložky, `.ak-ya`, `.ak-yt`). Rok 1 = 12 úseků (`.mpb`), rok 2+ = tlačítka bloků `.mpk` přes tolik kapitol, kolik blok má
+  (`dn` hotový, `nw` nejdál odemčený, `lk` zamčený; poslední má štítek „Cíl“) a řádek vysvětlení. Starší rok (2 ≤ `yOld` < yr)
+  má odemčené všechno a jeho dokončení rok nemění (`yPickYear`). „Start od kapitoly“ (`TXTU.yStart`, `yearFrom`, `.ak-yk`,
+  tlačítko „Další rok“ `.mpy`) je pryč; štítek nad Hrát „Rok 2 · Velkoměsto“ s tečkami bloků (`startChip`).
+  Po dohrání příběhu se Hrát i mapa přepnou na rok 2 (`yPick = true`); po načtení hry je výchozí vždy nejvyšší rok.
+- Za letu: banner „Rok 2 · Velkoměsto“ s tečkami bloků, HUD pruh přes celý rok (dílků = bloků, v jednom bloku tenké značky
+  kapitol), na začátku hvězda s číslem roku, na konci domek. Po letu stuha „Rok 2 · kapitola“ a pruh bloků (`akStrip`).
+  Mise „proleť N úseků“ se v roce 2+ nenabízí (`k16NoSec` v `k7Gen`/`k7Fix`).
+- Převod uložených dat (jednou, značka `xm-santa-y16`): záchytný bod `xm-santa-yck` se zaokrouhlí dolů na začátek bloku
+  aktuálního roku; rekord roku `ybest` (po staru body + odměny) se přepočte na hodnotu odemčeného bodu. Načtení kódu uložení
+  dá rekordu nejmíň `yBase(yr)` (kód má strop 1 310 710 bodů, rok 4+ je nad ním).
+- Háčky: `__t.y16()` (stav), `__t.y16do` (yBl, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, ySelBack, yHK, y1v…),
+  `__t.set('yOld', N)`, `__t.set('ycU', p)`, `__t.map(N)` otevře mapu na roku N.
+- `node test16.js` – 60 kontrol (bloky, odemykání, výběr startu, mapa a přepínač, starší rok, převod starých dat, skóre plynulé
+  a navazující, dokončení roku, medaile „Další roky“ a statistika „Nejvyšší rok“, pomocná ruka a restart v roce 2,
+  žádný „Start od kapitoly“, obtížnost bez skoku). `test.js` (3 kontroly roku přepsány: mapa místo tlačítka Další rok,
+  výběr startu po letu přes `ySelBack`, skóre roku = skóre C, +3,5 % místo +4 %), `ui.js` (výběr bodu roku na `.mpk`).
+- `node k16shot.js složka` – mapa roků 1–4 a přepínač, menu se štítkem, banner a HUD v roce 2–4, po letu v roce 2 a 3
+  (1280×720, 844×390, 390×844).
+- Bot: `"stopAtBlk":true` (konec bloku roku, výpis `passBlk`), `"hhOn":1` (let se štítem pomocné ruky), `"t0"`.
+  `node mer16.js '{"lvls":["good","avg","pro"],"n":150}'` – tabulka roků 1–3 s pomocnou rukou i bez a odhad pokusů.
+- Naměřeno 18. 12. 2026, n = 150, bez vylepšení. p = dolet bloku bez pomocné ruky / se štítem pomocné ruky, E = odhad pokusů
+  (5 bez štítu, pak se štítem):
+
+  | | good p | good E | pro p | pro E |
+  |---|---|---|---|---|
+  | rok 1 celý (12 úseků) | 1.3 28/69 %, 4.3 2/8 % | 58 | 1.3 74/94 %, 4.3 38/76 % | 18 |
+  | rok 2 Les | 3/13 % | 12 | 34/76 % | 2,7 |
+  | rok 2 Velkoměsto | 0/1 % | 148 | 34/71 % | 2,7 |
+  | rok 2 Nad mraky | 0/0 % | ∞ | 18/36 % | 4,5 |
+  | rok 2 Severní pól | 0/0 % | ∞ | 6/24 % | 7,5 |
+  | rok 2 celý | | ∞ | | 18 |
+  | rok 3 Les+Velkoměsto | 0/0 % | ∞ | 11/24 % | 6,4 |
+  | rok 3 Nad mraky+Pól | 0/0 % | ∞ | 1/3 % | 41 |
+  | prvních 40 s roku 2 (les) | 33 % (1.3: 28 %) | | 76 % (1.3: 74 %) | |
+
+  avg dolétá jen 1.1 (58 %); v roce 2 medián letu 4–8 s. Bot je proti skutečným hráčům slabý (hráč prošel rok 1 snadno).
