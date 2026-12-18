@@ -5324,34 +5324,6 @@ body.tight #wrap {
 .ak-st .ak-yt{height:56px;padding:4px 18px 0;border-radius:var(--ak-r-m);background:var(--ak-bg);color:var(--ak-ice);box-shadow:0 6px 0 var(--ak-deep);font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;margin-top:-6px}
 .ak-st .ak-yt.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
 .ak-mapg.ym{row-gap:20px}
-.ak-mapg.ym .ak-mc{padding:14px}
-.ak-mapg.ym .ak-mch{margin-bottom:0}
-.ak-st .mpk{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto 40px;align-items:center;column-gap:14px;height:132px;padding:6px 20px 0;box-sizing:border-box;border-radius:var(--ak-r-l);background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:left;transition:transform .06s,box-shadow .06s}
-.ak-st .mpk i{font-style:normal;width:52px;height:52px;border-radius:50%;background:var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:28px;padding-top:4px;box-sizing:border-box;margin-top:-4px}
-.ak-st .mpk span{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ak-st .mpk b{font-size:30px;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap;color:inherit}
-#ov .ak-st .mpk b{color:inherit}
-.ak-st .mpk>i{grid-column:1}.ak-st .mpk>span{grid-column:2}.ak-st .mpk>s{grid-column:3}.ak-st .mpk>u{grid-column:4}
-.ak-st .mpk.n1{grid-template-rows:56px auto;align-content:center;row-gap:6px;padding-top:4px}
-.ak-st .mpk.n1>i,.ak-st .mpk.n1>s,.ak-st .mpk.n1>u{grid-row:1}
-.ak-st .mpk.n1>span{grid-row:2;grid-column:1 / -1;gap:3px}
-.ak-st .mpk.n1 b{font-size:24px}
-.ak-st .mpk.n1 small{font-size:19px}
-.ak-st .mpk small{font-size:20px;line-height:1.1;color:var(--ak-ice)}
-.ak-st .mpk u{text-decoration:none;display:flex;font-size:40px;margin-top:-4px}
-.ak-st .mpk.nw{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 8px 0 var(--ak-yellow-d)}
-.ak-st .mpk.nw i{background:var(--ak-yellow-m)}
-.ak-st .mpk.nw small{color:var(--ak-deep)}
-.ak-st .mpk.lk{background:var(--ak-hill2);color:var(--ak-dim);box-shadow:0 8px 0 var(--ak-hill1);cursor:default}
-.ak-st .mpk.lk i{background:var(--ak-hill1)}
-.ak-st .mpk.lk small{color:var(--ak-dim)}
-.ak-st .mpk.lk u{font-size:32px}
-.ak-st .mpk:not(.lk):active{transform:translateY(6px);box-shadow:0 2px 0 var(--ak-blue-d)}
-.ak-st .mpk.shk{animation:shk .35s}
-.ak-st .mpk-f{display:flex;align-items:center;gap:6px;height:40px;padding:3px 14px 0 10px;border-radius:20px;background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d);color:#fff;text-decoration:none;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
-.ak-st .mpk-f .ak-ic{font-size:24px;margin-top:-4px}
-.ak-st .mpk-f em{font-style:normal}
-.ak-mhint{margin-top:22px;font-size:21px;color:var(--ak-ice);text-align:center;letter-spacing:.02em}
 /* ===== K9: společná kostra menu a obrazovky po letu =====
    Nahoře profil · pohár · denní dárek · medaile, vpravo kolo; dole [Domů][Mapa] · velké tlačítko vždy uprostřed · [Znovu][Obchod se stavem konta].
    Sloty GADGET / NÁSKOK / ŠTÍT na stejném místě v menu i po letu. */
@@ -5521,6 +5493,44 @@ body.tight #wrap {
 /* mise vlevo pod profilem; při 3 a více misích Santa v kulise ustoupí */
 .ak-end .k11rc{left:40px;top:128px;width:330px}
 .k11hm .ak-hero2,.k11hm .ak-drift{display:none}
+/* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: 4, rok 3: 2 po dvou kapitolách, rok 4+: jedna s pruhem) */
+.ak-st .ak-yt{display:flex;align-items:center;justify-content:center;width:56px;padding:4px 0 0;text-align:center;letter-spacing:0}
+.ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}
+.ak-st .mpk>i{position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;padding-top:3px;box-sizing:border-box}
+.ak-st .mpk>u{position:absolute;right:14px;top:11px;display:flex;font-size:32px;text-decoration:none}
+.ak-st .k18c{display:flex;align-items:flex-start;justify-content:center;gap:24px}
+.ak-st .k18n{display:flex;flex-direction:column;align-items:center;gap:13px;min-width:0}
+.ak-st .k18i{display:block;width:84px;height:79px;border-radius:17px;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+.ak-st .k18i svg{display:block;width:100%;height:100%;border-radius:17px}
+#ov .ak-st .k18n b{font-size:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;line-height:1;padding-top:4px;color:inherit}
+.ak-st .k18pl{font-size:36px;opacity:.55;align-self:center;margin-top:-30px}
+.ak-st .mpk.nw{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 8px 0 var(--ak-yellow-d)}
+.ak-st .mpk.nw>i{background:rgba(5,13,46,.13)}
+.ak-st .mpk.nw .k18i{box-shadow:0 0 0 4px rgba(255,255,255,.55)}
+.ak-st .mpk.lk{background:var(--ak-bg);color:var(--ak-dim);box-shadow:0 8px 0 var(--ak-deep);cursor:default}
+.ak-st .mpk.lk>i{background:rgba(255,255,255,.07)}
+.ak-st .mpk.lk>u{font-size:28px;opacity:.8}
+.ak-st .mpk.lk .k18i{opacity:.5;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+.ak-st .mpk:not(.lk):active{transform:translateY(6px);box-shadow:0 2px 0 var(--ak-blue-d)}
+.ak-st .mpk.nw:active{box-shadow:0 2px 0 var(--ak-yellow-d)}
+.ak-st .mpk.shk{animation:shk .35s}
+.ak-st .mpk.k18w{grid-column:1 / span 4;padding:22px 28px 34px;background:var(--ak-bg);color:#fff;box-shadow:0 8px 0 var(--ak-deep);align-items:stretch}
+.ak-st .mpk.k18w:active{box-shadow:0 2px 0 var(--ak-deep)}
+.ak-st .k18w .k18c{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:46px}
+.ak-st .k18w .k18i{width:68px;height:64px;border-radius:14px}
+.ak-st .k18w .k18i svg{border-radius:14px}
+#ov .ak-st .k18w .k18n b{font-size:19px}
+.ak-st .k18w .k18n.fd{opacity:.45}
+.ak-st .ak-mci{width:68px;height:64px;background:none;border-radius:15px;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.ak-st .ak-mci svg{width:100%;height:100%;border-radius:15px}
+.ak-st .ak-mc.lk .ak-mci{background:none}
+.ak-st .ak-mc.lk .ak-mci svg{opacity:.5}
+.ak-chap .ak-cn svg{width:38px;height:36px;margin-top:-20px;border-radius:8px}
+.ak-st .k18b{position:relative;display:block;height:18px;border-radius:9px;background:var(--ak-track)}
+.ak-st .k18b>i{position:absolute;left:0;top:0;bottom:0;border-radius:9px 0 0 9px;background:var(--ak-yellow)}
+.ak-st .k18b>s{position:absolute;top:-5px;width:4px;height:28px;margin-left:-2px;border-radius:2px;background:var(--ak-deep)}
+.ak-st .k18b>em{position:absolute;bottom:0;width:4px;height:44px;margin-left:-2px;border-radius:2px;background:#fff;z-index:1}
+.ak-st .k18b>em svg{position:absolute;left:4px;top:0;width:18px;height:14px}
 /* tlačítko pauzy nad plátnem (za letu) */
 #akPb{position:absolute;right:calc(10px*var(--z,1));top:calc(10px*var(--z,1));width:clamp(40px,calc(44px*var(--z,1)),58px);height:clamp(40px,calc(44px*var(--z,1)),58px);z-index:7;display:none;border:0;border-radius:27%;background:#fff;color:#050D2E;box-shadow:0 4px 0 #A9BEF0;padding:0;cursor:pointer;touch-action:none}
 #akPb svg{display:block;width:56%;height:56%;margin:22%}
@@ -10721,11 +10731,13 @@ body.tight #wrap {
     ["#10215a", "#5571c4", "#dbe4ff"],
     ["#04262b", "#0f7a6e", "#8ff5d9"],
   ];
+  // K18: ikony kapitol jako malé ploché scény se svou oblohou (les, velkoměsto, nad mraky, severní pól), čitelné i ve 44 px;
+  // obdélník 64×60 se zaoblením 12, takže se dají položit na jakoukoli dlaždici
   const PIC = [
-    '<path d="M32 6l13 18h-7l10 14H36v8h-8v-8H16l10-14h-7z" fill="#eaf6ff"/><path d="M14 30l7 10h-4l6 8h-6v4h-6v-4H5l6-8H7z" fill="#cfe3f5"/><path d="M50 28l6 9h-3l5 8h-5v4h-6v-4h-5l5-8h-3z" fill="#cfe3f5"/>',
-    '<path d="M8 56V30h12v26zM22 56V14h16v42zM40 56V24h14v32z" fill="#e9dcff"/><path d="M26 20h3v4h-3zM32 20h3v4h-3zM26 28h3v4h-3zM32 34h3v4h-3zM12 36h3v3h-3zM44 30h3v4h-3zM48 40h3v4h-3z" fill="#fbbf24"/>',
-    '<path d="M16 44a9 9 0 0 1 2-18 13 13 0 0 1 25-3 10 10 0 0 1 6 21z" fill="#eef2ff"/><path d="M40 14l3-8 3 8 8 3-8 3-3 8-3-8-8-3z" fill="#fde68a"/>',
-    '<path d="M10 34L32 16l22 18v22H10z" fill="#e6fffa"/><path d="M6 36L32 13l26 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="40" width="10" height="16" fill="#0f766e"/><rect x="15" y="38" width="8" height="8" fill="#fbbf24"/><rect x="41" y="38" width="8" height="8" fill="#fbbf24"/><rect x="42" y="18" width="6" height="10" fill="#e6fffa"/>',
+    '<rect width="64" height="60" rx="12" fill="#0A3550"/><path d="M0 30Q18 22 34 28T64 24V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#0E4A63"/><circle cx="48" cy="14" r="7.5" fill="#FFF1C2"/><path d="M43 19a7.5 7.5 0 0 0 12.4-7.6A7.5 7.5 0 0 1 43 19Z" fill="#F3E0A4"/><circle cx="46" cy="12" r="1.4" fill="#E6CF8C"/><circle cx="50.5" cy="16.5" r="1" fill="#E6CF8C"/><path d="M13 7.8L13.9 10.1L16.2 11L13.9 11.9L13 14.2L12.1 11.9L9.8 11L12.1 10.1Z" fill="#FFFFFF"/><path d="M27 4L27.6 5.4L29 6L27.6 6.6L27 8L26.4 6.6L25 6L26.4 5.4Z" fill="#A9BEF0"/><circle cx="34" cy="15" r="0.9" fill="#FFFFFF"/><circle cx="6" cy="21" r="0.8" fill="#A9BEF0"/><circle cx="59" cy="27" r="0.9" fill="#A9BEF0"/><rect x="53.1" y="43.5" width="1.8" height="2.4" fill="#10556C"/><path d="M54 27L50.5 34.1L54 34.1L54 27Z" fill="#13617A"/><path d="M54 27L57.5 34.1L54 34.1L54 27Z" fill="#10556C"/><path d="M52.3 31.4L48.7 38.9L54 38.9L54 31.4Z" fill="#13617A"/><path d="M55.7 31.4L59.3 38.9L54 38.9L54 31.4Z" fill="#10556C"/><path d="M51.8 35.8L47 44L54 44L54 35.8Z" fill="#13617A"/><path d="M56.2 35.8L61 44L54 44L54 35.8Z" fill="#10556C"/><path d="M49.9 34.5Q52.1 32.2 53.3 33.7Q54.5 32 55.8 33.5Q56.8 32.7 58.1 34.5Q54 35.6 49.9 34.5Z" fill="#3E7F98"/><path d="M48.1 39.3Q51.1 37 52.9 38.4Q54.8 36.8 56.7 38.3Q58.3 37.5 59.9 39.3Q54 40.3 48.1 39.3Z" fill="#3E7F98"/><path d="M46.4 44.4Q50.2 42.1 52.6 43.5Q55.1 41.9 57.5 43.4Q59.6 42.6 61.6 44.4Q54 45.4 46.4 44.4Z" fill="#3E7F98"/><path d="M54 26.5L55.3 29.7Q54 28.9 52.7 29.7Z" fill="#3E7F98"/><rect x="7.2" y="43.5" width="1.6" height="2.1" fill="#10556C"/><path d="M8 29L5 35.3L8 35.3L8 29Z" fill="#13617A"/><path d="M8 29L11 35.3L8 35.3L8 29Z" fill="#10556C"/><path d="M6.5 32.9L3.4 39.5L8 39.5L8 32.9Z" fill="#13617A"/><path d="M9.5 32.9L12.6 39.5L8 39.5L8 32.9Z" fill="#10556C"/><path d="M6.1 36.8L2 44L8 44L8 36.8Z" fill="#13617A"/><path d="M9.9 36.8L14 44L8 44L8 36.8Z" fill="#10556C"/><path d="M4.4 35.7Q6.4 33.6 7.4 34.9Q8.5 33.4 9.5 34.8Q10.4 34 11.6 35.7Q8 36.6 4.4 35.7Z" fill="#3E7F98"/><path d="M2.8 39.9Q5.5 37.8 7.1 39.1Q8.7 37.6 10.3 39Q11.6 38.2 13.2 39.9Q8 40.8 2.8 39.9Z" fill="#3E7F98"/><path d="M1.4 44.4Q4.7 42.3 6.8 43.6Q8.9 42.1 11 43.5Q12.8 42.7 14.6 44.4Q8 45.3 1.4 44.4Z" fill="#3E7F98"/><path d="M8 28.5L9.1 31.4Q8 30.7 6.9 31.4Z" fill="#3E7F98"/><rect x="39.7" y="47.5" width="2.6" height="3.1" fill="#5B3A29"/><path d="M41 26L36 35.2L41 35.2L41 26Z" fill="#1F9375"/><path d="M41 26L46 35.2L41 35.2L41 26Z" fill="#11665B"/><path d="M38.6 31.7L33.4 41.4L41 41.4L41 31.7Z" fill="#1F9375"/><path d="M43.4 31.7L48.6 41.4L41 41.4L41 31.7Z" fill="#11665B"/><path d="M37.8 37.4L31 48L41 48L41 37.4Z" fill="#1F9375"/><path d="M44.2 37.4L51 48L41 48L41 37.4Z" fill="#11665B"/><path d="M35.4 35.6Q38.3 32.8 40 34.6Q41.8 32.5 43.5 34.5Q45 33.4 46.6 35.6Q41 37.1 35.4 35.6Z" fill="#FFFFFF"/><path d="M32.8 41.8Q36.8 38.9 39.5 40.8Q42.1 38.6 44.8 40.6Q47.1 39.6 49.2 41.8Q41 43.2 32.8 41.8Z" fill="#FFFFFF"/><path d="M30.4 48.4Q35.5 45.5 39 47.4Q42.5 45.2 46 47.2Q49 46.2 51.6 48.4Q41 49.8 30.4 48.4Z" fill="#FFFFFF"/><path d="M41 25.5L42.9 29.5Q41 28.5 39.1 29.5Z" fill="#FFFFFF"/><rect x="21.1" y="46.5" width="3.9" height="5" fill="#5B3A29"/><path d="M23 11L15.5 26.1L23 26.1L23 11Z" fill="#22A37E"/><path d="M23 11L30.5 26.1L23 26.1L23 11Z" fill="#137062"/><path d="M19.4 20.4L11.6 36.2L23 36.2L23 20.4Z" fill="#22A37E"/><path d="M26.6 20.4L34.4 36.2L23 36.2L23 20.4Z" fill="#137062"/><path d="M18.2 29.7L8 47L23 47L23 29.7Z" fill="#22A37E"/><path d="M27.8 29.7L38 47L23 47L23 29.7Z" fill="#137062"/><path d="M14.9 26.5Q18.9 22.1 21.5 25.1Q24.1 21.6 26.8 24.9Q29 23.1 31.1 26.5Q23 29.1 14.9 26.5Z" fill="#FFFFFF"/><path d="M11 36.6Q16.7 32.2 20.7 35.2Q24.7 31.7 28.7 34.9Q32.1 33.2 35 36.6Q23 39.2 11 36.6Z" fill="#FFFFFF"/><path d="M7.4 47.4Q14.8 43 20 46Q25.3 42.5 30.5 45.7Q35 44 38.6 47.4Q23 50 7.4 47.4Z" fill="#FFFFFF"/><path d="M23 10.5L25.9 16.8Q23 15 20.2 16.8Z" fill="#FFFFFF"/><rect x="8.2" y="48.5" width="1.7" height="2" fill="#5B3A29"/><path d="M9 35L5.8 40.9L9 40.9L9 35Z" fill="#1F9375"/><path d="M9 35L12.3 40.9L9 40.9L9 35Z" fill="#11665B"/><path d="M7.4 38.6L4.1 44.8L9 44.8L9 38.6Z" fill="#1F9375"/><path d="M10.6 38.6L13.9 44.8L9 44.8L9 38.6Z" fill="#11665B"/><path d="M6.9 42.3L2.5 49L9 49L9 42.3Z" fill="#1F9375"/><path d="M11.1 42.3L15.5 49L9 49L9 42.3Z" fill="#11665B"/><path d="M5.2 41.3Q7.2 39.3 8.4 40.5Q9.5 39.1 10.6 40.4Q11.6 39.7 12.9 41.3Q9 42.1 5.2 41.3Z" fill="#FFFFFF"/><path d="M3.5 45.2Q6.3 43.2 8 44.4Q9.7 43 11.5 44.3Q13 43.6 14.5 45.2Q9 46 3.5 45.2Z" fill="#FFFFFF"/><path d="M1.9 49.4Q5.4 47.4 7.7 48.6Q10 47.2 12.3 48.5Q14.2 47.8 16.1 49.4Q9 50.2 1.9 49.4Z" fill="#FFFFFF"/><path d="M9 34.5L10.2 37.2Q9 36.6 7.8 37.2Z" fill="#FFFFFF"/><path d="M0 47Q10 42 22 46Q34 50 46 45Q56 42 64 46V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#D5E2FF"/><path d="M0 50Q14 46 28 50Q42 53 52 49Q59 47 64 49V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#FFFFFF"/><path d="M49 51Q53 49 57 51" stroke="#D5E2FF" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
+    '<rect width="64" height="60" rx="12" fill="#173A9C"/><path d="M9 6.4L9.7 8.3L11.6 9L9.7 9.7L9 11.6L8.3 9.7L6.4 9L8.3 8.3Z" fill="#FFFFFF"/><circle cx="20" cy="5.5" r="0.9" fill="#FFFFFF"/><circle cx="52" cy="8" r="0.9" fill="#A9BEF0"/><path d="M57 15L57.6 16.4L59 17L57.6 17.6L57 19L56.4 17.6L55 17L56.4 16.4Z" fill="#A9BEF0"/><path d="M2 50V30h6v-4h5v8h4V24h6v26ZM40 50V28h5v-5h4v5h4v-9h7v31Z" fill="#2B5BE0"/><path d="M52 50V15h2.4v35Z" fill="#0B1B55"/><path d="M38 16.5h25v2H38Z" fill="#0B1B55"/><path d="M53.2 11L58 16.5h-9.6Z" fill="#0B1B55"/><path d="M41 18.5v8" stroke="#0B1B55" stroke-width="1"/><rect x="39.4" y="26.4" width="3.2" height="2.6" fill="#FFAE2B"/><circle cx="53.2" cy="10.6" r="1.3" fill="#F0303A"/><rect x="57.5" y="18.5" width="4.5" height="3.2" fill="#0B1B55"/><rect x="4" y="33" width="11" height="19" fill="#112766"/><rect x="12.8" y="33" width="2.2" height="19" fill="#050F36" opacity=".55"/><rect x="3.4" y="31.6" width="12.2" height="2" rx="1" fill="#FFFFFF"/><rect x="6" y="36.5" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="9.9" y="36.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="6" y="41.1" width="2.4" height="2.6" fill="#27439A"/><rect x="9.9" y="41.1" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="6" y="45.7" width="2.4" height="2.6" fill="#FFD21F"/><rect x="14" y="20" width="13" height="32" fill="#0B1B55"/><rect x="24.8" y="20" width="2.2" height="32" fill="#050F36" opacity=".55"/><rect x="13.4" y="18.6" width="14.2" height="2" rx="1" fill="#FFFFFF"/><rect x="16" y="23.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="16" y="28.1" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="19.9" y="28.1" width="2.4" height="2.6" fill="#FFD21F"/><rect x="19.9" y="32.7" width="2.4" height="2.6" fill="#FFD21F"/><rect x="16" y="37.3" width="2.4" height="2.6" fill="#FFD21F"/><rect x="16" y="41.9" width="2.4" height="2.6" fill="#FFD21F"/><rect x="19.9" y="41.9" width="2.4" height="2.6" fill="#27439A"/><rect x="16" y="46.5" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="19.9" y="46.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="27" y="10" width="11" height="42" fill="#112766"/><rect x="35.8" y="10" width="2.2" height="42" fill="#050F36" opacity=".55"/><rect x="26.4" y="8.6" width="12.2" height="2" rx="1" fill="#FFFFFF"/><rect x="29" y="13.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="32.9" y="13.5" width="2.4" height="2.6" fill="#27439A"/><rect x="32.9" y="18.1" width="2.4" height="2.6" fill="#FFD21F"/><rect x="29" y="22.7" width="2.4" height="2.6" fill="#27439A"/><rect x="32.9" y="22.7" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="29" y="27.3" width="2.4" height="2.6" fill="#FFD21F"/><rect x="32.9" y="27.3" width="2.4" height="2.6" fill="#27439A"/><rect x="29" y="31.9" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="32.9" y="31.9" width="2.4" height="2.6" fill="#FFD21F"/><rect x="32.9" y="36.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="29" y="41.1" width="2.4" height="2.6" fill="#FFD21F"/><rect x="29" y="45.7" width="2.4" height="2.6" fill="#FFD21F"/><rect x="32.9" y="45.7" width="2.4" height="2.6" fill="#27439A"/><rect x="38" y="26" width="12" height="26" fill="#0B1B55"/><rect x="47.8" y="26" width="2.2" height="26" fill="#050F36" opacity=".55"/><rect x="37.4" y="24.6" width="13.2" height="2" rx="1" fill="#FFFFFF"/><rect x="40" y="29.5" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="43.9" y="29.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="40" y="34.1" width="2.4" height="2.6" fill="#27439A"/><rect x="43.9" y="34.1" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="40" y="38.7" width="2.4" height="2.6" fill="#FFD21F"/><rect x="40" y="43.3" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="43.9" y="43.3" width="2.4" height="2.6" fill="#FFD21F"/><rect x="49" y="34" width="13" height="18" fill="#112766"/><rect x="59.8" y="34" width="2.2" height="18" fill="#050F36" opacity=".55"/><rect x="48.4" y="32.6" width="14.2" height="2" rx="1" fill="#FFFFFF"/><rect x="51" y="37.5" width="2.4" height="2.6" fill="#FFD21F"/><rect x="54.9" y="37.5" width="2.4" height="2.6" fill="#27439A"/><rect x="54.9" y="42.1" width="2.4" height="2.6" fill="#FFD21F"/><rect x="51" y="46.7" width="2.4" height="2.6" fill="#27439A"/><rect x="54.9" y="46.7" width="2.4" height="2.6" fill="#FFAE2B"/><rect x="32" y="1.5" width="1.4" height="8" fill="#0B1B55"/><circle cx="32.7" cy="2.6" r="1.6" fill="#F0303A"/><rect x="29.5" y="5.5" width="7" height="1.2" fill="#0B1B55"/><path d="M0 50Q16 47 32 49Q48 51 64 48V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#D5E2FF"/><path d="M0 53Q20 50 38 53Q52 55 64 52V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#FFFFFF"/>',
+    '<rect width="64" height="60" rx="12" fill="#3F5BC0"/><path d="M0 22Q32 16 64 22V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#5874D0"/><path d="M10 7L10.8 9.2L13 10L10.8 10.8L10 13L9.2 10.8L7 10L9.2 9.2Z" fill="#FFFFFF"/><path d="M38 4L38.6 5.4L40 6L38.6 6.6L38 8L37.4 6.6L36 6L37.4 5.4Z" fill="#A9BEF0"/><circle cx="24" cy="14" r="0.9" fill="#FFFFFF"/><circle cx="58" cy="30" r="0.8" fill="#A9BEF0"/><circle cx="5" cy="27" r="0.8" fill="#A9BEF0"/><path d="M30 22.4L30.4 23.6L31.6 24L30.4 24.4L30 25.6L29.6 24.4L28.4 24L29.6 23.6Z" fill="#FFFFFF"/><circle cx="50" cy="14" r="9" fill="#FFF1C2"/><circle cx="54.5" cy="10.5" r="7.6" fill="#3F5BC0"/><circle cx="45.5" cy="17" r="1.1" fill="#E6CF8C"/><path d="M0 40Q6 34 13 38Q18 31 27 36Q33 30 41 35Q49 29 56 35Q61 33 64 36V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#A9BEF0"/><path d="M0 45Q8 39 16 43Q22 36 31 42Q39 37 46 42Q54 38 64 42V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#D5E2FF"/><path d="M0 50Q7 44 15 48Q22 42 31 47Q38 42 46 47Q55 43 64 47V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#FFFFFF"/><path d="M6 54Q14 52 22 54M36 55Q44 53 52 55" stroke="#D5E2FF" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M4 34a5.5 5.5 0 0 1 4.5-9 8 8 0 0 1 15-1.5 6 6 0 0 1 3.5 10.5Z" fill="#27439A"/><path d="M8 34a4.5 4.5 0 0 1 3.5-7" stroke="#5874D0" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17.5 31.5l-5.5 10h5l-3.2 9.5 10-12.5h-5.5l3.4-7Z" fill="#FFD21F" stroke="#C28400" stroke-width="1.1" stroke-linejoin="round"/>',
+    '<rect width="64" height="60" rx="12" fill="#071238"/><path d="M2 22Q12 8 24 15Q34 21 44 9Q52 2 62 8V15Q52 10 45 17Q34 28 23 21Q12 15 2 28Z" fill="#1FBF74"/><path d="M6 14Q16 4 26 10Q35 15 44 5Q48 2 54 3Q47 5 44 9Q34 21 24 15Q15 10 6 18Z" fill="#8FF5D9"/><circle cx="10" cy="34" r="0.9" fill="#FFFFFF"/><path d="M57 21.6L57.7 23.3L59.4 24L57.7 24.7L57 26.4L56.3 24.7L54.6 24L56.3 23.3Z" fill="#FFFFFF"/><circle cx="36" cy="30" r="0.8" fill="#A9BEF0"/><circle cx="4" cy="6" r="0.8" fill="#A9BEF0"/><rect x="16" y="35" width="28" height="16" fill="#C9432B"/><rect x="36" y="35" width="8" height="16" fill="#9C2A1B"/><path d="M17 39h26M17 43h26M17 47h26" stroke="#9C2A1B" stroke-width=".9"/><rect x="35" y="21" width="5" height="10" fill="#9C2A1B"/><rect x="34" y="19.5" width="7" height="3" rx="1.5" fill="#FFFFFF"/><path d="M11 37.5L30 21.5L49 37.5Z" fill="#7C1F14"/><path d="M14 36L30 22.5L46 36Z" fill="#9C2A1B"/><path d="M30 19.6L41.5 29.3Q39 31.5 37 29.6Q35 32.5 32.5 30Q30 33 27.5 30.2Q25 32.2 23 29.8Q20.5 31.5 18.5 29.3Z" fill="#FFFFFF"/><path d="M30 19.6L41.5 29.3Q39 31.5 37 29.6Q35 32.5 32.5 30Z" fill="#D5E2FF"/><path d="M10 37.3Q30 35.6 50 37.3Q50 39.6 47.5 39Q46 41 44 39.3Q30 40 16 39.3Q14 41 12.5 39.1Q10 39.6 10 37.3Z" fill="#FFFFFF"/><rect x="19" y="40" width="8" height="7" rx="1" fill="#FFD21F"/><path d="M23 40v7M19 43.5h8" stroke="#C9432B" stroke-width="1"/><rect x="18.5" y="47" width="9" height="1.4" rx=".7" fill="#FFFFFF"/><path d="M31 51V43.5a3 3 0 0 1 6 0V51Z" fill="#5B2A12"/><circle cx="35.6" cy="47.5" r=".7" fill="#FFD21F"/><rect x="52" y="30" width="3" height="21" fill="#FFFFFF"/><path d="M52 32.5l3-2.5v3l-3 2.5ZM52 38.5l3-2.5v3l-3 2.5ZM52 44.5l3-2.5v3l-3 2.5Z" fill="#F0303A"/><circle cx="53.5" cy="29" r="2.6" fill="#FFD21F"/><circle cx="52.7" cy="28.2" r=".8" fill="#FFFFFF"/><path d="M0 50Q12 47 24 50Q40 53 52 50Q58 48 64 50V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#D5E2FF"/><path d="M0 52Q14 49 28 52Q44 55 64 51V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#FFFFFF"/><path d="M8 50Q12 48 16 50" stroke="#D5E2FF" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
   ];
   // ---------- MAPA: 4 kapitoly po 3 úsecích, odemčený úsek jde vybrat a letí se rovnou z něj
   // štítek v menu: odkud startuje tlačítko Hrát (klepnutí otevře mapu); v roce 2+ „Rok 2 · Velkoměsto“ (K16)
@@ -10770,7 +10782,8 @@ body.tight #wrap {
     const a = Math.max(1, Math.min(N - 1, yr - 2)),
       z = Math.min(yr, a + 2);
     let h = '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + "</button>";
-    for (let k = a; k <= z; k++) h += '<button class="ak-yt' + (k === N ? " on" : "") + '" data-yv="' + k + '">' + tx("year", { n: k }) + "</button>";
+    // K18: na záložce jen číslo roku (při 10 letech by „Rok 10“ nevyšlo), celý název nese aria-label
+    for (let k = a; k <= z; k++) h += '<button class="ak-yt' + (k === N ? " on" : "") + '" data-yv="' + k + '" aria-label="' + tx("year", { n: k }) + '">' + k + "</button>";
     return h + '<button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
   }
   function mapCards(N) {
@@ -10827,43 +10840,66 @@ body.tight #wrap {
       '</div><div class="ak-mapg' +
       (N >= 2 ? " ym" : "") +
       '">' +
-      mapCards(N);
-    if (N >= 2) {
-      // bloky roku pod kapitolami: tlačítko záchytného bodu přes tolik kapitol, kolik jich blok má
-      const B = yBl(N),
-        mx = N < yr ? B[B.length - 1] : ycU;
-      for (let i = 0; i < B.length; i++) {
-        const q = B[i],
-          L = yBlEnd(i, N) - q,
-          dn = q < mx || N < yr,
-          op = q <= mx;
-        h +=
-          '<button class="mpk' +
-          (L === 1 ? " n1" : "") +
-          (dn ? " dn" : op ? " nw" : " lk") +
-          '" data-k="' +
-          q +
-          '" style="grid-column:' +
-          (q + 1) +
-          " / span " +
-          L +
-          '"><i>' +
-          (i + 1) +
-          "</i><span><b>" +
-          (i ? TXTU.yCk : TXTU.yGo) +
-          "</b><small>" +
-          TXTU.yLen[L >= 4 ? 2 : L - 1] +
-          "</small></span>" +
-          (i === B.length - 1 ? '<s class="mpk-f">' + ai("home") + "<em>" + TXTU.yEnd + "</em></s>" : "") +
-          "<u>" +
-          ai(dn ? "check" : op ? "flag" : "lock") +
-          "</u></button>";
-      }
-    }
+      (N >= 2 ? k18MapY(N) : mapCards(N));
     h += "</div>";
-    if (N >= 2) h += '<div class="ak-mhint">' + TXTU.yHint[Math.min(2, N - 2)] + "</div>";
     return h + "</div></div>";
   }
+  // ===================== K18: mapa roku 2+ – velké dlaždice kapitol jsou samy tlačítka =====================
+  // Rok 2: 4 dlaždice (číslo vlevo nahoře, stav vpravo nahoře, ikona a název pod ní). Rok 3: 2 dlaždice, v každé dvě
+  // kapitoly vedle sebe s „+“. Rok 4+: jedna dlaždice přes celou šířku, nad každým dílem pruhu ikona a název, pruh vyplněný
+  // tam, kam hráč v roce nejdál doletěl (ybest → čas roku), vlaječka přesně na konci výplně. Logika bloků (yBl, ycU) beze změny.
+  const k18Pic = (p) => '<span class="k18i"><svg viewBox="0 0 64 60">' + PIC[p] + "</svg></span>";
+  function k18Far(N) {
+    if (N < yr) return 1;
+    return Math.max(0, Math.min(1, (ybest - yBase(N)) / yRate(N) / (4 * PEND)));
+  }
+  function k18MapY(N) {
+    const B = yBl(N),
+      mx = N < yr ? B[B.length - 1] : ycU;
+    let h = "";
+    if (B.length === 1) {
+      const f = k18Far(N),
+        pc = Math.round(f * 1000) / 10;
+      h += '<button class="mpk k18w ' + (N < yr ? "dn" : "nw") + '" data-k="' + B[0] + '" aria-label="' + tx("year", { n: N }) + '"><span class="k18c">';
+      for (let p = 0; p < 4; p++) h += '<span class="k18n' + (p === 0 || p * 25 < pc ? "" : " fd") + '">' + k18Pic(p) + "<b>" + PAS[p].n + "</b></span>";
+      h +=
+        '</span><span class="k18b"><i style="width:' +
+        pc +
+        '%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s><em style="left:' +
+        pc +
+        '%">' +
+        '<svg viewBox="0 0 20 16"><path d="M0 0H20L14 8L20 16H0Z" fill="#F0303A"/><path d="M0 11H17L20 16H0Z" fill="#C81C28"/></svg></em></span></button>';
+      return h;
+    }
+    for (let i = 0; i < B.length; i++) {
+      const q = B[i],
+        L = yBlEnd(i, N) - q,
+        dn = q < mx || N < yr,
+        op = q <= mx,
+        c = dn ? "dn" : op ? "nw" : "lk";
+      let in2 = "";
+      for (let p = q; p < q + L; p++) in2 += (p > q ? '<span class="k18pl">+</span>' : "") + '<span class="k18n">' + k18Pic(p) + "<b>" + PAS[p].n + "</b></span>";
+      h +=
+        '<button class="mpk k18t ' +
+        c +
+        (L > 1 ? " k18d" : "") +
+        '" data-k="' +
+        q +
+        '" style="grid-column:' +
+        (q + 1) +
+        " / span " +
+        L +
+        '"><i>' +
+        (i + 1) +
+        "</i><u>" +
+        ai(dn ? "check" : op ? "flag" : "lock") +
+        '</u><span class="k18c">' +
+        in2 +
+        "</span></button>";
+    }
+    return h;
+  }
+  // ===================== konec bloku K18 (mapa) =====================
   function mapOpen(N) {
     const old = ov.querySelector(".mapw");
     if (old) old.remove();
@@ -23198,6 +23234,7 @@ body.tight #wrap {
         if (k === "ycU") ycU = ySel = v;
         if (k === "tut") tut = v;
         if (k === "yPick") yPick = v;
+        if (k === "ybest") ybest = v;
         if (k === "tScn") tScn = v;
         if (k === "DF") for (const q in v) DF[q] = v[q];
       },
