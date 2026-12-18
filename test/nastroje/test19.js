@@ -1,6 +1,6 @@
 // K19: návod v prvním letu a nápověda k zámku otáčení. node test19.js
 // Kroky se ukážou jednou a zmizí po splnění, pokračují v dalším letu, jdou přeskočit, štítek nikdy nezakryje Santu ani dráhu
-// (kontrola obdélníků v každém 2. snímku, 1280×720, 844×390 a otočeně 390×844, pilot nízko, uprostřed i vysoko),
+// (pevné místo a tvar, přes Santu jen průhledně; kontrola obdélníků v každém 2. snímku, 1280×720, 844×390 a otočeně 390×844, pilot nízko, uprostřed i vysoko),
 // starý návod a staří hráči, karta zámku otáčení a ikona v menu.
 const { open } = require('./h.js');
 const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
@@ -13,7 +13,8 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     const T = window.__t;
     window.__frz = true; window.__god = !!god;
     const hit = (a, b) => a && b && a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-    const seen = [], bad = [], shown = {};
+    const seen = [], bad = [], shown = {}, fix = {}, moved = [];
+    let over = 0;
     let last = '', fr = 0, hov = null;
     for (let i = 0; i < maxS * 60; i++) {
       const G = T.g(), nv = T.nv();
@@ -30,8 +31,12 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
         const n2 = T.nv();
         if (n2.lr) {
           shown[n2.lk] = (shown[n2.lk] || 0) + 1;
-          const r = n2.lr;
-          if (hit(r, n2.sr)) bad.push(['santa', n2.lk, r.map(Math.round), n2.sr.map(Math.round)]);
+          const r = n2.lr, f = fix[n2.lk];
+          // pevné místo a tvar: šířka, výška a (u Drž/Pusť) x, jinak y se během zobrazení nemění
+          const sig = [Math.round(r[2]), Math.round(r[3]), Math.round(n2.lk === 'hold' || n2.lk === 'rel' ? r[0] : r[1])].join(',');
+          if (!f) fix[n2.lk] = sig; else if (f !== sig) moved.push([n2.lk, f, sig]);
+          if (hit(r, n2.sr) && !(n2.lo && n2.la <= 0.36)) bad.push(['santa', n2.lk, r.map(Math.round), n2.sr.map(Math.round)]);
+          if (n2.lo) over++;
           if (n2.pr) for (const q of n2.pr) if (hit(r, q)) bad.push(['draha', n2.lk, r.map(Math.round), q.map(Math.round)]);
           if (r[0] < 0 || r[1] < 0 || r[0] + r[2] > 960 || r[1] + r[3] > 545) bad.push(['mimo', n2.lk, r.map(Math.round)]);
         }
@@ -43,7 +48,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
       if (n3.off) break;
     }
     const nv = T.nv();
-    return { seen, bad: bad.slice(0, 6), nbad: bad.length, shown, d: nv.d, off: nv.off, t: T.g().t, st: T.g().st, hov, ls: localStorage.getItem('xm:T-host:tut') };
+    return { seen, bad: bad.slice(0, 6), nbad: bad.length, moved: moved.slice(0, 4), nmoved: moved.length, over, shown, d: nv.d, off: nv.off, t: T.g().t, st: T.g().st, hov, ls: localStorage.getItem('xm:T-host:tut') };
   };
   // ---------- A) celý návod ve třech oknech a třech výškách letu
   for (const [n, vp, touch] of [['pc', { width: 1280, height: 720 }], ['tl', { width: 844, height: 390 }, 1], ['tp', { width: 390, height: 844 }, 1]]) {
@@ -55,7 +60,8 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
       const tag = n + ' y' + ty;
       ok(`A1 ${tag}: všech 8 kroků po řadě, každý právě jednou`, JSON.stringify(r.seen) === JSON.stringify(KEYS), r.seen);
       ok(`A2 ${tag}: každý štítek se opravdu nakreslil`, KEYS.every((k) => r.shown[k] > 0), r.shown);
-      ok(`A3 ${tag}: štítek nikdy nezakryl Santu ani dráhu, vždy v obraze`, r.nbad === 0, r.bad);
+      ok(`A3 ${tag}: štítek nikdy nezakryl dráhu, vždy v obraze; přes Santu jen průhledný (≤ 0,35)`, r.nbad === 0, r.bad);
+      ok(`A3b ${tag}: štítek se nepřesouvá a nemění tvar (pevné místo vůči věci)`, r.nmoved === 0, r.moved);
       ok(`A4 ${tag}: po návodu hotovo a uloženo (xm-santa-tut)`, r.off === 1 && !!r.ls, { off: r.off, ls: r.ls, t: r.t });
       if (n === 'pc' && ty === 300) {
         ok('A5 jediné zpomalení: před stiskem svět jede 0,35× a Santa drží výšku', r.hov && r.hov.hv && r.hov.t < 0.5 + 0.35 && Math.abs(r.hov.y - 300) < 30, r.hov);
