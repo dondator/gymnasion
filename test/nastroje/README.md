@@ -404,3 +404,37 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (vzácnost → cena, kusy za výkon na konci vzácnosti, starší kusy dole), šipka `#k17more` + posuvník; náhled na pozadí kapitoly
   (`.sh-pod`). Nejmenší písmo 12 px CSS (plocha obchodu 693 × 390 = na telefonu 1 : 1). Korunky = `medFlag("korunky")` (K20).
 - `test17.js` 46 kontrol (13 postav, ceny a řazení, pózy, avatary). Návrhové skripty kolo2–kolo5 zůstávají jen pro historii.
+## K21: Rudý měsíc (týdenní soutěž), návod bez trhání, póza na zemi
+
+- Blok „K21“ ve hře (`// >>> K21`, za blokem K16): samostatný režim. Stav `K21` (deklarace u `yMode`): `on` = obrazovky a lety
+  režimu (před startem, let, po letu), `fly` = právě hraný / poslední let je Rudý měsíc (do návratu do menu – `showMenu` obojí
+  vypne), `k` = kolo, `kT` = stuha „Kolo N“, `S` = uložený týden (`xm-santa-k21`: `w` pondělí týdne, `wb` rekord týdne, `wk` kolo
+  rekordu, `d`/`db` den a rekord dne, `n` pokusů, `days`), `wb0` = rekord týdne před letem, `res` = výsledek letu.
+- Pravidla: start vždy v lese (`reset`: `pas = 0`, `yMode`), jeden blok bez záchytných bodů (`yBl` → `[0]`, `yCkpt` jen chvíle klidu),
+  po pólu `k21Round` (kolo + 1, zase les, `yVc` srovná rychlost). Kolo N má obtížnost roku N: `yP()` vrací kolo, kolo 1 = rok 1
+  v jednom letu (`yTe` = čas kapitoly, `yV` rychlosti `DF.v`), od kola 2 beze změny K16 (`ySpK`, `yDnK`, `yK`). Skóre `k21Sc`
+  (kolo 1 jako rok 1, kolo N = `yScAt(N, …)`), pozice `k21Pos` = s od startu přes všechna kola (server `nr_skore_rm`).
+  Bez druhé šance (`k4RevOffer`), pomocné ruky (`start`, `die`), Náskoku a Štítu (`k4Start`: nic nespotřebuje), vylepšení za letu
+  přes `lvF` (v režimu 0: `magD`, `x2D`, `sledD`, měřič, cennější dárky). Gadget, postava, pohon, stopa, dárky a mise jako v klasice.
+  `fin` → `k21Fin`: mění jen `xm-santa-k21` (ne `best`, `ybest`, `maxt`, `bdp`, `tot`, záchytné body, `hh`).
+- Vzhled: karta v menu `k21CardH` (vlevo od mapy, od dokončení návodu `k21Show`: `NV.off` a aspoň jeden let), obrazovka před
+  startem `k21Pre` (`screen = "rm"`, scéna `akScene("rm")`, žebříček `k21PreLb` Týden / Dnes, odměny ze serveru nebo výchozí),
+  za letu `k21HudBar` (4 krajiny fialově, „KOLO N“), u poháru rekord týdne s popiskem TÝDEN, `k21Rib` (stuha po pólu), rudý měsíc
+  v `moonSpr` (jen `K21.fly`). Po letu `showEnd` s `R21`: stuha, „Nový rekord týdne · kolo N“, `k21Strip`, `GYW.endBoard(…, rm)`
+  (žebříček Týden), `k21EndRows` („Týden končí za“, karta „Kdyby týden skončil teď“ `k21Place` jen s řádky ze serveru; když se nevejde
+  nad slot gadgetu, zúží se vedle něj `.nr`), jen slot Gadget (`gadSlotsH(true)`), fialové Znovu = rovnou další pokus. Mapa z obrazovky
+  po letu vede přes menu (klasika). Klasika po letu: žebříček se jmenuje Celkem (`TXTU.k11lb`).
+- Server: `N8.rmOn()` (= `nr_info.meritko === "rm"`), `N8.rmStart()` (`nr_rm_start`), `N8.end(pos, F, true)`; `k21Board(scope)` =
+  řádky Týden / Dnes (nebo podstrčené `__t.lbBoard({ week, day })`), bez serveru `{ rows: null, msg }` (hra jde hrát, žebříček chybí).
+  SQL: `nr_let.rezim` ('k' / 'rm'), `nr_skore_rm`, měřítko `'rm'` v `nr_poradi` (nejlepší let RM v období), klasické funkce filtrují
+  `rezim = 'k'` (Celkem, odemykání, posun, součet, top10, forma, karanténa, učitel – konce úseků). Místní zkouška: `spust.sh`
+  (scénář `rm:` 18 kontrol, `skore.test.js` i `nr_skore_rm`, `n8e2e.js` let RM proti databázi).
+- Háčky: `__t.k21()` (stav, `lvF`, `magD`…, rychlost `v`), `__t.k21do` (`pre`, `go`, `sc`, `round`, `place`, `mon`, `left`, `wb`, `set`).
+- `node test21.js` – 83 kontrol: pravidla (start v lese, jeden blok, vylepšení / Náskok / Štít / pomocná ruka bez účinku, Bomba platí,
+  náraz = konec bez druhé šance, kolo 2 po pólu a rychlejší, kolo 3 ještě rychlejší, skóre = vzorec serveru, klasický postup a rekordy
+  beze změny, rekord týdne a dne uložen, nový týden od nuly, rudý měsíc jen v režimu), obrazovky skutečnými klepnutími ve 4 velikostech
+  (karta, před startem, Letět, po letu, Znovu, Domů, klasika po letu Celkem; vnitřek plochy, překryvy, přetečení textu), nový hráč.
+- `node k21shot.js složka` – obrázky menu, před startem, let, kolo 2, po letu (Rudý měsíc i klasika) v 1280×720 a 844×390.
+- Návod (K19) bez trhání: štítek nad řadou má místo ve světě určené jednou (`NV.anc`; dřív se počítal ze zbylých dárků a po každém
+  sebraném poskočil o 19 px), štítek hotového kroku nezmizí naráz, ale `NVG.out` = 0,45 s dobledne u své věci (`nvLeave`, `nvGhost`,
+  kreslí `nvPaint`; přes Santu nejvýš 0,35). Postava na zemi má letovou (klidnou) pózu (`K17.pu` → 1 i na zemi).

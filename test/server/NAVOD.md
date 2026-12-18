@@ -32,6 +32,11 @@ Všechno spouštíš ty v Supabase. Nikdy nepotřebuju heslo k databázi ani taj
 
 I bez plánovače se uzávěrka udělá sama při prvním letu po půlnoci.
 
+**Rudý měsíc (týdenní soutěž):** stejný soubor přidá lety Rudého měsíce a při prvním spuštění přepne měřítko Týdne a Dne
+na „nejlepší let Rudého měsíce“ (odměny týdne a dne se pak počítají z něj; Celkem zůstává podle klasické hry).
+Kdybys někdy chtěl zpátky dřívější měřítko, stačí jeden řádek: `update public.nr_cfg set v = '"posun"' where k = 'meritko';`
+(další zálohy: `"soucet"`, `"top10"`, `"forma"`; zpět na Rudý měsíc `'"rm"'`).
+
 ## 2. Zkoušení (zkušební verze)
 
 Zkušební verze začne nový server používat sama, jakmile ho najde. Než spustíš krok 1, hraje se jako dnes, jen v zařízení. Lety ze zkoušení se při spuštění smažou.
