@@ -13011,7 +13011,7 @@ body.tight #wrap {
     k11Bolt(x + w + 9, yy + 3, 7.5, K4S.metF > 0 ? "#FFFFFF" : u > 0.8 ? "#FFD21F" : "#6E8CDB");
   }
   // --- druhá šance: nabídka ve chvíli nárazu. Hra stojí (st = "rev"), 3 s ubíhá kroužek.
-  const REVC = [120, 300]; // cena prvního a druhého oživení v jednom letu
+  const REVC = [120, 360, 1080]; // cena oživení v jednom letu: každé další je trojnásobné, nejvýš tři
   const REVT = 3,
     REVG = 0.45; // prvních 0,45 s tlačítko nereaguje (hráč právě mačká let)
   const revCost = () => REVC[Math.min(REVC.length - 1, usedRev)];
