@@ -3,74 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Noční rozvážka – zkušební verze</title>
+<title>Vánoční rozvážka – zkušební verze</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1326">
+<meta name="theme-color" content="#0C1B4D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rozvážka">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;min-height:100%;background:#0b1326;color:#f1f3f7;font-family:Arial,sans-serif}
-body{display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;min-height:100dvh}
-.card{width:min(420px,100%);background:#16203a;border:1px solid #24304a;border-radius:18px;padding:22px;text-align:center}
-img{width:96px;height:96px;border-radius:22px}
-h1{font-size:22px;margin:12px 0 2px}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#1a1400;background:#fbbf24;border-radius:999px;padding:3px 10px}
-p{color:#a3a9b6;font-size:14px;line-height:1.45;margin:12px 0}
-button,a.b{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
-#play{background:#fbbf24;color:#1a1400}
-#inst,a.b{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:15px}
-#ios{display:none;text-align:left;background:#0f172a;border-radius:12px;padding:10px 14px;font-size:14px;color:#cbd5e1}
-#who{color:#fde68a;font-weight:700}
+/* K20: přihlášení ve stylu Arkáda (varianta B). Plocha 1280×720 naležato / 600×1300 na výšku, zmenšuje se s oknem. */
+:root{--ak-bg:#0C1B4D;--ak-deep:#050D2E;--ak-panel:#12276A;--ak-blue:#2B5BE0;--ak-dim:#6E8CDB;--ak-ice:#A9BEF0;--ak-snow-d:#D5E2FF;--ak-red:#F0303A;--ak-red-d:#A3121E;--ak-yellow:#FFD21F;--ak-yellow-d:#C28400;--ak-green:#1FBF74;
+  --ak-font:"Baloo 2","Arial Rounded MT Bold","Segoe UI Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03081C;color:#fff;font-family:var(--ak-font);font-weight:800;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
+#wrap{position:fixed;inset:0;overflow:hidden}
+.st{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#0C1B4D url(prihlaseni-bg.jpg) 0 0/1280px 718px no-repeat}
+.st.port{width:600px;height:1300px;background-position:-560px 0;background-size:2318px 1300px}
+.logo{position:absolute;left:400px;top:40px;transform:rotate(-5deg);transform-origin:0 50%;text-transform:uppercase;font-size:104px;line-height:.86;letter-spacing:.01em;pointer-events:none;white-space:nowrap}
+.logo span{display:block;text-shadow:0 9px 0 var(--ak-red)}
+.logo .l1{font-size:76px;margin-left:6px}
+.logo .l2{color:var(--ak-yellow);text-shadow:0 9px 0 var(--ak-red-d)}
+.port .logo{left:44px;top:80px;font-size:84px}.port .logo .l1{font-size:62px}.port .btn{font-size:40px}
+.santa{position:absolute;left:40px;top:330px;width:230px;transform:rotate(-8deg);pointer-events:none}
+.port .santa{left:380px;top:1040px;width:170px}
+.card{position:absolute;left:300px;top:220px;width:680px;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:30px 34px 34px;display:flex;flex-direction:column;gap:12px}
+.st.new .card{top:190px}
+.port .card{left:36px;top:300px;width:528px}
+.row2{display:flex;gap:14px}.row2>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.port .row2{flex-direction:column;gap:12px}
+label{font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice);padding-left:6px}
+label small{text-transform:none;letter-spacing:0;font-size:19px}
+.in{position:relative;height:72px;border-radius:20px;background:#fff;box-shadow:inset 0 6px 0 var(--ak-snow-d);display:flex;align-items:center}
+.in.err{box-shadow:inset 0 6px 0 #FFD0D3,0 0 0 5px var(--ak-red)}
+.in input{all:unset;flex:1;min-width:0;height:100%;padding:8px 22px 0;color:var(--ak-deep);font:800 34px var(--ak-font)}
+.in .cnt{font-size:20px;color:var(--ak-dim);padding:6px 18px 0 0}
+.eye{all:unset;cursor:pointer;width:44px;height:44px;margin-right:14px;border-radius:12px;background:var(--ak-snow-d);display:flex;align-items:center;justify-content:center;flex:none}
+.eye.on{background:var(--ak-yellow)}
+.msg{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1.1;padding:10px 14px 7px;border-radius:14px}
+.msg:empty{display:none}
+.msg.e{background:var(--ak-red);color:#fff}.msg.n{background:var(--ak-yellow);color:var(--ak-deep)}
+.btn{all:unset;cursor:pointer;display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:14px;height:92px;margin-top:10px;border-radius:26px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 10px 0 var(--ak-yellow-d);font-size:48px;letter-spacing:.04em;text-transform:uppercase;padding-top:8px;white-space:nowrap}
+.btn svg{width:40px;height:40px;margin-top:-8px}
+.btn:disabled,.btn[disabled]{opacity:.6}
+.hint{font-size:20px;color:var(--ak-ice);line-height:1.2;text-align:center}
+.hint a{color:var(--ak-ice)}
+.me{display:flex;align-items:center;gap:18px;background:var(--ak-bg);border-radius:24px;padding:16px 20px}
+.me .av{width:96px;height:96px;border-radius:18px;background:var(--ak-panel);display:flex;align-items:center;justify-content:center;flex:none}
+.me .av img{width:84%}
+.me .w{display:flex;flex-direction:column}.me .w span{font-size:20px;color:var(--ak-ice);letter-spacing:.1em;text-transform:uppercase}.me .w b{font-size:44px;line-height:1;padding-top:6px}
+.chg{all:unset;cursor:pointer;align-self:center;display:inline-flex;align-items:center;gap:8px;height:54px;padding:6px 22px 0;border-radius:16px;background:#fff;color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-ice);font-size:24px}
+.load{display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 0}
+.load .bar{width:320px;height:18px;border-radius:9px;background:var(--ak-deep);overflow:hidden}.load .bar i{display:block;width:40%;height:100%;background:var(--ak-yellow);border-radius:9px;animation:ld 1.2s ease-in-out infinite alternate}
+@keyframes ld{to{transform:translateX(150%)}}
+.load b{font-size:30px;color:var(--ak-ice)}
+.top{position:absolute;right:24px;top:20px;display:flex;gap:12px}
+.port .top{right:36px;top:auto;bottom:40px;left:36px;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:54px;padding:6px 18px 0;border-radius:16px;background:#fff;color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-ice);font-size:22px;white-space:nowrap}
+.chip.dk{background:var(--ak-deep);color:#fff;box-shadow:0 5px 0 #000;cursor:default}
+#ios{font-size:20px;line-height:1.2;color:var(--ak-ice);background:var(--ak-bg);border-radius:16px;padding:12px 16px 8px}
+.tag{position:absolute;right:10px;bottom:6px;font-size:13px;background:#1a2550;color:#FFD21F;padding:3px 8px 1px;border-radius:6px;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../js/sb.js"></script>
 </head>
 <body>
-<div class="card">
-  <img src="icon-192.png" alt="">
-  <h1>Noční rozvážka</h1>
+<div id="wrap"><div class="st" id="st">
+  <div class="logo"><span class="l1">Vánoční</span><span class="l2">Rozvážka</span></div>
+  <img class="santa" src="prihlaseni-santa.png" alt="">
+  <div class="card">
+    <section id="load" class="load"><div class="bar"><i></i></div><b>Načítám…</b></section>
+    <form id="f" autocomplete="off" hidden>
+      <div class="row2">
+        <div><label for="nick">Přezdívka</label><div class="in" id="nickW"><input id="nick" maxlength="16" autocapitalize="words" spellcheck="false"><span class="cnt" id="cnt">0 / 16</span></div></div>
+        <div><label for="pin">Heslo</label><div class="in"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div></div>
+      </div>
+      <div id="again" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <label for="pin2">Zopakuj heslo <small>(aspoň 6 znaků)</small></label>
+        <div class="in"><input id="pin2" maxlength="30" type="password"><button type="button" class="eye" data-for="pin2" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div>
+      </div>
+      <div class="msg" id="msg" style="margin-top:12px"></div>
+      <button class="btn" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg><span id="goT">Hrát</span></button>
+      <p class="hint" id="hint" style="margin:14px 0 0">Poprvé? Vymysli si přezdívku a heslo.<br>Zapomenuté heslo obnoví pan učitel. <a href="#" id="host">Hrát jako host</a></p>
+    </form>
+    <section id="in" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="me"><span class="av"><img src="prihlaseni-santa.png" alt=""></span><div class="w"><span>Hraješ jako</span><b id="who"></b></div></div>
+      <div class="msg" id="msg2"></div>
+      <button class="btn" id="play"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg>Pokračovat</button>
+      <button class="chg" id="out"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="#6E8CDB"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="#6E8CDB"/></svg>Jiný hráč</button>
+      <div id="ios" hidden><b>iPhone:</b> dole klepni na Sdílet a vyber „Přidat na plochu“. Hra se pak spouští přes celou obrazovku.</div>
+    </section>
+  </div>
+  <div class="top"><button class="chip" id="inst" hidden>Nainstalovat</button><span class="chip dk" id="rot" hidden><svg width="26" height="26" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="2.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 21a9 9 0 0 0 15 0" fill="none" stroke="#FFD21F" stroke-width="2.2" stroke-linecap="round"/></svg>Otoč telefon naležato</span></div>
   <span class="tag">ZKUŠEBNÍ VERZE</span>
-  <p id="info">Načítám…</p>
-  <button id="play" hidden>Hrát</button>
-  <button id="inst" hidden>Nainstalovat jako aplikaci</button>
-  <div id="ios"><b>iPhone:</b> dole klepni na Sdílet a vyber „Přidat na plochu“. Hra se pak spouští přes celou obrazovku.</div>
-  <a class="b" id="login" href="../" hidden>Přihlásit se v ostré hře</a>
-</div>
+</div></div>
 <script>
 const $ = (i) => document.getElementById(i);
-let me = null;
-(async () => {
-  try {
-    const { data } = await sb.auth.getSession();
-    const u = data && data.session && data.session.user;
-    if (!u) throw 0;
-    const r = await sb.from("profiles").select("display_name").eq("id", u.id).maybeSingle();
-    me = { id: u.id, name: (r.data && r.data.display_name) || "Hráč" };
-    $("info").innerHTML = 'Přihlášen: <span id="who"></span><br>Postup se tady ukládá zvlášť jen do tohoto zařízení a do žebříčku se nic neposílá.';
-    $("who").textContent = me.name;
-    $("play").hidden = false;
-  } catch (e) {
-    me = { id: "host", name: "Host" };
-    $("info").textContent = "Hraješ jako host. Postup se ukládá jen do tohoto zařízení a do žebříčku se nic neposílá.";
-    $("play").hidden = false;
+let me = null, pending = null;
+// --- rozložení: plocha naležato 1280×720, na výšku 600×1300 (cedulka „Otoč telefon“)
+function fit() {
+  const st = $("st"), W = $("wrap").clientWidth || innerWidth, H = $("wrap").clientHeight || innerHeight, port = H > W * 1.1, bw = port ? 600 : 1280, bh = port ? 1300 : 720, k = Math.min(W / bw, H / bh);
+  st.classList.toggle("port", port);
+  $("rot").hidden = !port;
+  st.style.transform = "translate(" + (W - bw * k) / 2 + "px," + (H - bh * k) / 2 + "px) scale(" + k + ")";
+}
+addEventListener("resize", fit);
+fit();
+function show(id) {
+  ["load", "f", "in"].forEach((x) => ($(x).hidden = x !== id));
+  $("st").classList.toggle("new", id === "f" && !$("again").hidden);
+}
+// --- stejná logika přihlášení jako v ostré hře (index.html): přezdívka + heslo, nový hráč zopakuje heslo
+async function loadProfile(nickTyped) {
+  const { data: s } = await sb.auth.getSession();
+  const user = s && s.session && s.session.user;
+  if (!user) return null;
+  let { data: p, error } = await sb.from("profiles").select("id,display_name,blocked").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  if (!p && nickTyped) {
+    const r = await sb.rpc("register_player", { p_name: nickTyped.trim() });
+    if (r.error) throw r.error;
+    p = r.data;
   }
-})();
-$("play").addEventListener("click", () => {
-  // oddělený postup: jiný klíč uživatele i jiná předpona uložených dat než v ostré hře
-  sessionStorage.setItem("gy-user-test", JSON.stringify({ sid: "T-" + me.id, name: me.name, cls: "Web", teach: false, web: true, test: true, t: new Date().toISOString() }));
+  if (!p) { await sb.auth.signOut(); return null; }
+  if (p.blocked) { await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }
+  return p;
+}
+function setMsg(t, kind) {
+  const m = $("msg");
+  m.className = "msg " + (kind || "e");
+  m.textContent = t || "";
+  $("nickW").classList.toggle("err", !!t && kind !== "n" && /Přezdívk/.test(t));
+}
+function openIn() {
+  $("who").textContent = me.display_name || me.name;
+  show("in");
+}
+$("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nick = $("nick").value.trim(), pin = $("pin").value;
+  setMsg("");
+  const np = nickProblem(nick);
+  if (np) return setMsg(np);
+  if (pin.length < 4) return setMsg("Heslo má mít aspoň 4 znaky.");
+  $("goBtn").disabled = true;
+  try {
+    const email = nickEmail(nick), password = pinPass(nick, pin);
+    if (pending && pending.nick === nick && pending.pin === pin) {
+      if ($("pin2").value !== pin) throw new Error("Heslo se neshoduje. Zkus to znovu.");
+      if (pin.length < 6) throw new Error("Heslo pro nového hráče má mít aspoň 6 znaků.");
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        if (/invalid login credentials/i.test(error.message)) {
+          pending = { nick, pin };
+          $("again").hidden = false; $("pin2").value = ""; $("pin2").focus();
+          $("goT").textContent = "Založit a hrát";
+          $("hint").hidden = true;
+          $("st").classList.add("new");
+          setMsg("Tuhle přezdívku ještě neznám. Jsi tu nový? Zopakuj heslo.", "n");
+          return;
+        }
+        throw error;
+      }
+    }
+    me = await loadProfile(nick);
+    if (!me) throw new Error("Účet se nepodařilo dokončit.");
+    openIn();
+  } catch (e) {
+    setMsg(/Heslo |Účet/.test(e.message || "") ? e.message : errCz(e));
+  } finally { $("goBtn").disabled = false; }
+});
+["nick", "pin"].forEach((id) => $(id).addEventListener("input", () => {
+  $("cnt").textContent = $("nick").value.length + " / 16";
+  if (pending) { pending = null; $("again").hidden = true; $("goT").textContent = "Hrát"; $("hint").hidden = false; $("st").classList.remove("new"); setMsg(""); }
+}));
+document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () => {
+  const i = $(b.dataset.for), sh = i.type === "password";
+  i.type = sh ? "text" : "password";
+  b.classList.toggle("on", sh);
+  i.focus();
+}));
+// zkušební verze: oddělený postup (klíč gy-user-test, předpona T-)
+function go(id, name) {
+  sessionStorage.setItem("gy-user-test", JSON.stringify({ sid: "T-" + id, name, cls: "Web", teach: false, web: true, test: true, t: new Date().toISOString() }));
   location.href = "hra.html";
+}
+$("play").addEventListener("click", () => go(me.id, me.display_name));
+$("host").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
+$("out").addEventListener("click", async () => {
+  try { await sb.auth.signOut(); } catch (e) {}
+  me = null; show("f");
 });
 let dp = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; $("inst").hidden = false; });
 $("inst").addEventListener("click", async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $("inst").hidden = true; });
 const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
-if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $("ios").style.display = "block";
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $("ios").hidden = false;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+(async () => {
+  try {
+    if (typeof sb === "undefined") throw new Error("Nejde se spojit se serverem. Zkontroluj internet.");
+    me = await loadProfile();
+  } catch (e) { setMsg(errCz(e)); }
+  me ? openIn() : show("f");
+})();
 </script>
 </body>
 </html>

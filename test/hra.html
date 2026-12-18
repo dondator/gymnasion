@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Noční rozvážka – zkušební</title>
+<title>Vánoční rozvážka – zkušební</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1326">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Rozvážka">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Noční rozvážka, vánoční hra na jedno tlačítko. Hráč drží mezerník nebo myš, Santa s raketou letí nahoru, po puštění klesá, vyhýbá se cukrovým holím, komínům, rampouchům a sněhovým koulím, sbírá dárky a bonusy (magnet, dvojnásobné body, sáně, štít) a za dárky si kupuje vzhledy. Noční zasněžená krajina, nekonečný let o rekord, podobné hrám typu endless runner.">
+<meta name="claude:search" content="Vánoční rozvážka, vánoční hra na jedno tlačítko. Hráč drží mezerník nebo myš, Santa s raketou letí nahoru, po puštění klesá, vyhýbá se cukrovým holím, komínům, rampouchům a sněhovým koulím, sbírá dárky a bonusy (magnet, dvojnásobné body, sáně, štít) a za dárky si kupuje vzhledy. Noční zasněžená krajina, nekonečný let o rekord, podobné hrám typu endless runner.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>:root {
@@ -10015,7 +10015,7 @@ body.tight #wrap {
   // Obrazovky se staví do plochy .ak-st o velikosti 1280×720 (stejně jako návrh), která se celá zmenší
   // do překryvu #ov. Všechny texty obrazovek jsou v tabulce TXTU, barvy a zaoblení v CSS proměnných --ak-*.
   const TXTU = {
-    logo1: "Noční",
+    logo1: "Vánoční",
     logo2: "Rozvážka",
     play: "Hrát",
     map: "Mapa",
@@ -10963,6 +10963,7 @@ body.tight #wrap {
     });
     k8FitTiles(w);
     if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => w.isConnected && k8FitTiles(w));
+    if (N8.on()) N8.slots(w); // K20: výběr rámečku a titulu
     const a = document.getElementById("k7Ava"),
       c = akAvatar(120);
     if (a && c) a.appendChild(c);
@@ -12562,6 +12563,7 @@ body.tight #wrap {
     }
     function closeBoard() { if (boardEl) { boardEl.remove(); boardEl = null; } }
     function openBoard() {
+      if (N8.on()) return N8U.openBoard(); // K20: nový vzhled žebříčku
       closeBoard();
       boardEl = document.createElement("div");
       boardEl.className = "gybd k8b";
@@ -12853,17 +12855,7 @@ body.tight #wrap {
       rpc("nr_odmeny").then((L) => { if (L && L.length) resWin(L[0]); }).catch(() => {});
     }
     function resWin(o) {
-      const w = k7Win(
-        '<div class="n8h">' + ai("trophy") + "<b>" + (o.druh === "w" ? TX.res : TX.resD) + "</b><span>" + esc(o.obdobi || "") + "</span></div>" +
-          '<div class="n8pod">' + (o.podium || []).map((q) => '<span class="n8p n8p' + q.misto + '"><i>' + q.misto + "</i>" + esc(q.jmeno) + "</span>").join("") + "</div>" +
-          (o.misto ? '<div class="n8me">' + tx2(TX.place, { n: o.misto, m: o.hracu || "?" }) + "</div>" : "") +
-          '<div class="n8g">' + ai("gift") + "<b>" + akN(o.darky) + "</b><span>" + esc(o.popis || TX.gifts) + "</span></div>" +
-          '<button class="ak-btn n8take">' + ai("gift") + TX.take + "</button>",
-        "n8w",
-      );
-      if (!w) return;
-      w.querySelector(".n8take").addEventListener("click", (e) => {
-        e.stopPropagation();
+      N8U.results(o, (w) => {
         rpc("nr_vyzvednout", { p_id: o.id })
           .then((d) => {
             if (d && d.ok) {
@@ -12884,20 +12876,7 @@ body.tight #wrap {
     // --- karta jiného hráče (jen základ)
     function card(name) {
       if (!on() || !name) return;
-      rpc("nr_karta", { p_jmeno: name })
-        .then((c) => {
-          if (!c) return;
-          const U = c.uspechy || {},
-            t = (ic, l, v) => '<div class="k7s">' + ai(ic) + "<span>" + l + "</span><b>" + v + "</b></div>";
-          k7Win(
-            '<div class="n8h">' + ai("trophy") + "<b>" + esc(c.jmeno) + "</b>" + (c.titul ? "<span>" + esc(c.titul) + "</span>" : "") + "</div>" +
-              '<div class="k7sg n8sg">' + t("star", TX.lvl, c.lvl || 1) + t("flame", TX.streak, c.serie || 0) + t("trophy", TX.rec, akN(c.rekord || 0)) + t("pin", TX.far, esc(c.nejdal || "–")) + "</div>" +
-              '<div class="n8ach"><b>' + TX.ach + "</b><span>" + (U.vyhry_tyden || 0) + TX.wW + "</span><span>" + (U.vyhry_den || 0) + TX.wD + "</span><span>" + (U.top3_tyden || 0) + TX.w3 + "</span>" +
-              (U.nej_celkem && U.nej_celkem < 99999 ? "<span>" + U.nej_celkem + TX.best + "</span>" : "") + "</div>",
-            "n8w",
-          );
-        })
-        .catch(() => {});
+      rpc("nr_karta", { p_jmeno: name }).then((c) => c && N8U.card(c)).catch(() => {});
     }
     // --- kolečko 1/2/3 u hodnoty ve statistikách (label → klíč souhrnu na serveru)
     const SK = { "Počet letů": ["fl"], "Celkem ve vzduchu": ["air"], "Nejdelší let": ["lng"], Rekord: ["best"], Dárky: ["g", "gMx"], Komíny: ["del", "delMx"], "Těsné průlety": ["near", "nearMx"], "Celé řady": ["row", "rowMx"], "Zlaté dárky": ["gold", "goldMx"], "Sebrané bonusy": ["pu", "puMx"] };
@@ -12908,6 +12887,29 @@ body.tight #wrap {
       return m >= 1 && m <= 3 ? '<i class="n8m n8m' + m + '">' + m + "</i>" : "";
     }
     const korunky = () => !!LS.get("xm-santa-n8k", 0) || !!(S.kosm && S.kosm.korunky);
+    // vlastní karta: sloty Rámeček a Titul ukazují výběr a otevřou nabídku odemčených
+    function slots(w) {
+      const I = S.info || {};
+      w.querySelectorAll(".k7slot").forEach((el) => {
+        const fr = el.dataset.k === "frame", cur = fr ? I.ramecek : I.titul, nm = cur && (fr ? N8U.FR : N8U.TI)[cur];
+        el.classList.add("n8on");
+        if (nm) el.querySelector("span").textContent = nm;
+        if (fr && cur) el.querySelector("i").className = "n8sq n8f-" + cur;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          N8U.pick(el.dataset.k, cur, (v) => {
+            rpc("nr_profil_uloz", { p_look: null, p_ramecek: fr ? v : null, p_titul: fr ? null : v, p_lvl: lvlGet().lvl, p_med: medCnt() })
+              .then(() => rpc("nr_info"))
+              .then((d) => {
+                S.info = d;
+                S.kosm = d && d.kosm;
+                if (w.isConnected) { w.remove(); k7CardOpen(); }
+              })
+              .catch(() => {});
+          });
+        });
+      });
+    }
     document.head.insertAdjacentHTML(
       "beforeend",
       "<style>.n8m{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:17px;color:var(--ak-deep);margin-right:8px;vertical-align:middle;padding-top:3px;box-sizing:border-box}" +
@@ -12918,9 +12920,406 @@ body.tight #wrap {
         ".n8sg{grid-template-columns:repeat(4,1fr)!important}.n8ach{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:22px}.n8ach span{background:var(--ak-bg);border-radius:14px;padding:6px 12px 2px}</style>",
     );
     probe();
-    return { on, can, probe, start, end, board, card, menu, mk, prof, save, korunky, offTxt: () => S.off, st: () => S, TX };
+    return { on, can, probe, start, end, board, card, menu, mk, prof, save, korunky, rpc, slots, offTxt: () => S.off, st: () => S, TX };
   })();
   // <<< K20
+  // >>> K20 – VZHLED OKEN SERVERU (Arkáda, plocha 1280×720): velký žebříček Týden / Dnes / Celkem, minulý týden,
+  // výsledky týdne, karta jiného hráče, výběr rámečku a titulu. Hlava hráče jen přes avaH() – nový styl hlav (k17)
+  // se vymění na jednom místě.
+  if (!AKP.crown)
+    AKP.crown = '<path d="M2.5 7.5 7.5 12 12 4l4.5 8 5-4.5-2 12h-15Z" fill="#FFD21F"/><path d="M12 4l4.5 8 5-4.5-2 12H12Z" fill="#F2B400"/><rect x="4.5" y="17.5" width="15" height="3" rx="1" fill="#C28400"/>';
+  const avaHC = new Map();
+  // hlava postavy z uloženého vzhledu (JSON {c, cv, p, pv}; null = vlastní) jako dataURL; výřez kolem hlavy figure()
+  function avaH(look, sz) {
+    const key = (look || "me") + "|" + sz;
+    if (avaHC.has(key)) return avaHC.get(key);
+    let L = null;
+    try {
+      const o = look ? JSON.parse(look) : null;
+      L = o && o.c ? { char: o.c, cv: o.cv, pack: o.p || "rk", pv: o.pv } : loadout();
+    } catch (e) {
+      L = loadout();
+    }
+    let url = "";
+    try {
+      // postava bez pohonu, najít hlavu: horní část postavy, vodorovně podle těžiště horních řádků
+      const k = 4, W = 90 * k, c = document.createElement("canvas");
+      c.width = c.height = W;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.translate(W / 2, W / 2);
+      x.scale(k, k);
+      figure(x, L, { sw: 0, flame: false, pv: 1, noRocket: true });
+      const px = x.getImageData(0, 0, W, W).data;
+      let y0 = W, y1 = -1;
+      for (let yy = 0; yy < W; yy += 2) for (let xx = 0; xx < W; xx += 2) if (px[(yy * W + xx) * 4 + 3] > 20) { if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      if (y1 < 0) throw 0;
+      const side = Math.round((y1 - y0) * 0.54), band = y0 + side * 0.7;
+      let sx = 0, n = 0;
+      for (let yy = y0; yy < band; yy += 2) for (let xx = 0; xx < W; xx += 2) if (px[(yy * W + xx) * 4 + 3] > 20) { sx += xx; n++; }
+      const cx = n ? sx / n : W / 2, pad = side * 0.08;
+      const o = document.createElement("canvas");
+      o.width = o.height = sz * 2;
+      o.getContext("2d").drawImage(c, cx - side / 2 - pad, y0 - pad, side + 2 * pad, side + 2 * pad, 0, 0, sz * 2, sz * 2);
+      url = o.toDataURL();
+    } catch (e) {}
+    avaHC.set(key, url);
+    return url;
+  }
+  const avaImg = (look, sz) => {
+    const u = avaH(look, sz);
+    return u ? '<img src="' + u + '" alt="">' : "";
+  };
+  const N8U = (() => {
+    const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář" };
+    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda" };
+    const SN = { best: "Rekord", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
+    const MER = {
+      posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
+      soucet: ["Uletěno tento týden", "součet bodů ze všech letů", "Uletěno dnes"],
+      top10: ["10 nejlepších letů", "součet bodů 10 nejlepších letů týdne", "3 nejlepší lety dnes"],
+      forma: ["Forma týdne", "nejlepší let dne v % tvého rekordního letu", "Forma dnes"],
+    };
+    const isForma = () => ((N8.st().info || {}).meritko || "posun") === "forma";
+    const T = {
+      lb: "Žebříček", week: "Týden", day: "Dnes", all: "Celkem", end: "Uzávěrka za", prizes: "Odměny týdne", prizesD: "Odměny dne", d3: "3 dny",
+      prev: "Minulý týden", back: "Tento týden", player: "Hráč", rec: "Rekord", need: "Do 10. místa ti chybí {n} bodů", empty: "Zatím nikdo. Buď první.",
+      note: "Za 3 dny hraní v týdnu dostane odměnu každý. Nejvyšší skóre najdeš v záložce Celkem.", noteD: "Vítěz dne nosí celý další den korunku u jména.",
+      noteA: "Celkem = nejvyšší skóre všech dob. Kdo je první, nosí rámeček Polárka.",
+      prevT: "Konečné pořadí", prevNone: "Zatím žádný uzavřený týden.", got: "Tvoje odměna", taken: "vyzvednuto", wait: "čeká v menu",
+      res: "Výsledky týdne", place: "Tvoje místo", of: "z {n} hráčů", miss: "Do 10. místa chybělo {n} bodů", take: "Vyzvednout",
+      gifts: "dárků", frameW: "rámeček na týden", podium: "na stupních celkem", d3l: "za 3 dny hraní", t10: "pro 4.–10. místo",
+      ach: "Úspěchy mezi hráči", inAll: "v Celkem", wW: "vítěz týdne", wD: "vítěz dne", w3: "na stupních týdne", top: "Teď mezi nejlepšími ve statistikách",
+      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
+    };
+    const tt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
+    const md = (n, c) => '<span class="n8md n8md' + n + (c ? " " + c : "") + '">' + n + "</span>";
+    const head = (look, sz, fr, cls) => '<span class="n8hd ' + (fr ? "n8f-" + fr : "") + " " + (cls || "") + '" style="width:' + sz + "px;height:" + sz + 'px">' + avaImg(look, sz) + "</span>";
+    const mer = () => {
+      const i = N8.st().info;
+      return MER[(i && i.meritko) || "posun"] || MER.posun;
+    };
+    function left(ms) {
+      ms = Math.max(0, ms);
+      const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.floor((ms % 36e5) / 6e4);
+      return d ? d + "<i>d</i>" + h + "<i>h</i>" : h + "<i>h</i>" + m + "<i>min</i>";
+    }
+    let W = null, scope = "week", prev = false;
+    function close() {
+      if (W) W.remove();
+      W = null;
+    }
+    // --- velký žebříček
+    function openBoard(sc) {
+      close();
+      scope = sc || scope;
+      prev = false;
+      const host = ov.querySelector(".ak-st") || document.getElementById("wrap") || document.body;
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov"><div class="n8pn n8bp"></div></div>');
+      W = host.lastElementChild;
+      ["pointerdown", "touchstart"].forEach((ev) => W.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+      W.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === W || e.target.closest(".n8x")) return close();
+        const t = e.target.closest("[data-s]");
+        if (t) return openBoard(t.dataset.s);
+        if (e.target.closest(".n8prev")) return showPrev();
+        if (e.target.closest(".n8cur")) return openBoard("week");
+        const r = e.target.closest(".n8r[data-nm]");
+        if (r && !r.classList.contains("me")) N8.card(r.dataset.nm);
+      });
+      draw(null);
+      N8.board(scope).then((r) => W && W.isConnected && draw(r));
+    }
+    function shell(lf, rt) {
+      const tab = (s, l) => '<button class="n8tab' + (s === scope && !prev ? " on" : "") + '" data-s="' + s + '">' + l + "</button>";
+      return '<button class="n8x">' + ai("x") + '</button><div class="n8hh">' + ai("trophy") + "<span>" + T.lb + '</span><div class="n8tabs">' + tab("week", T.week) + tab("day", T.day) + tab("all", T.all) + "</div></div>" +
+        '<div class="n8bd"><div class="n8lf">' + lf + '</div><div class="n8rt">' + rt + "</div></div>";
+    }
+    function leftCol() {
+      const I = N8.st().info || {}, now = Date.now();
+      if (scope === "all")
+        return '<div class="n8tile n8note">' + ai("trophy") + "<span>" + T.noteA + "</span></div>";
+      const end = new Date(scope === "week" ? I.konec_tydne : I.konec_dne).getTime() || now,
+        len = scope === "week" ? 7 * 864e5 : 864e5,
+        pr = Math.max(0, Math.min(1, 1 - (end - now) / len));
+      const P = scope === "week" ? I.odmeny_tyden || [4000, 2500, 1500, 600] : I.odm_den || [300, 200, 100];
+      let h = '<div class="n8tile n8cd"><div class="n8lbl">' + ai("time") + T.end + '</div><div class="n8v">' + left(end - now) + '</div><div class="n8bar"><i style="width:' + Math.round(pr * 100) + '%"></i></div></div>';
+      h += '<div class="n8tile n8pz"><div class="n8lbl">' + ai("gift") + (scope === "week" ? T.prizes : T.prizesD) + "</div>";
+      const FRC = ["venec_zlaty", "venec_stribrny", "venec_bronzovy"];
+      for (let i = 0; i < 3; i++)
+        h += '<div class="n8pr"><span class="n8k">' + md(i + 1) + '</span><span class="n8g">' + ai("gift") + akN(P[i] || 0) + "</span>" +
+          (scope === "week" ? '<span class="n8ex">' + (i === 0 ? "<span>" + ai("crown") + "</span>" : "") + '<span><i class="n8sq n8f-' + FRC[i] + '"></i></span></span>' : "") + "</div>";
+      if (scope === "week") {
+        h += '<div class="n8pr"><span class="n8k">4.–10.</span><span class="n8g">' + ai("gift") + akN(P[3] || 600) + "</span></div>";
+        h += '<div class="n8pr"><span class="n8k">' + T.d3 + '</span><span class="n8g">' + ai("gift") + akN(I.odm_ucast || 200) + "</span></div>";
+        h += '<button class="n8prev">' + ai("back") + T.prev + "</button>";
+      }
+      h += scope === "week" ? "</div>" : '<div class="n8nt">' + T.noteD + "</div></div>";
+      return h;
+    }
+    function rowsH(rows, sc, opt) {
+      let h = "", prevPos = 0;
+      const P = scope === "week" ? (N8.st().info || {}).odmeny_tyden || [] : (N8.st().info || {}).odm_den || [];
+      rows.forEach((r) => {
+        if (prevPos && r.pos > prevPos + 1) h += '<div class="n8gap"><i></i><i></i><i></i></div>';
+        prevPos = r.pos;
+        const top = r.pos <= 3,
+          prize = !opt.noPrize && sc !== "all" && top && P[r.pos - 1];
+        h += '<div class="n8r' + (top ? " p" : "") + (r.is_me ? " me" : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
+          (top ? md(r.pos) : '<span class="n8rk">' + r.pos + "</span>") + head(r.look, 40, r.frame) +
+          '<span class="n8nm"><b>' + esc(r.display_name || "") + "</b>" + (r.crown ? ai("crown") : "") + (r.is_me && r.title && TI[r.title] ? '<span class="n8ttl">' + TI[r.title] + "</span>" : "") + "</span>" +
+          (prize ? '<span class="n8chip">' + ai("gift") + akN(prize) + "</span>" : "") +
+          (r.lvl ? k7Lb(r.lvl) : '<span class="n8nl"></span>') +
+          '<span class="n8sc">' + (sc === "all" ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
+      });
+      return h;
+    }
+    function draw(r) {
+      if (!W) return;
+      const P = W.querySelector(".n8pn");
+      const M = mer();
+      const sub = scope === "all" ? [T.rec, ""] : scope === "week" ? [M[0], M[1]] : [M[2], M[1]];
+      let rt = '<div class="n8sub"><span>' + T.player + '</span><span class="n8c">' + sub[0] + (sub[1] ? "<small>" + sub[1] + "</small>" : "") + "</span></div>";
+      if (!r) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.load + "</span></div>";
+      else if (r.error) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.err + "</span></div>";
+      else if (!r.data.length) rt += '<div class="n8em">' + ai("trophy") + "<span>" + T.empty + "</span></div>";
+      else {
+        const me = r.data.find((q) => q.is_me), t10 = r.data.find((q) => q.pos === 10);
+        // jako v maketě: když je hráč daleko, první tři, mezera a okolí hráče (2 nad, 2 pod); jinak prvních 10
+        let L = r.data;
+        if (me && L.indexOf(me) > 7) { const mi = L.indexOf(me); L = L.slice(0, 3).concat(L.slice(Math.max(3, mi - 2), mi + 3)); }
+        else L = L.slice(0, 10);
+        rt += '<div class="n8rows">' + rowsH(L, scope, {}) + "</div>";
+        if (scope !== "all" && me && me.pos > 10 && t10) rt += '<div class="n8need">' + tt(T.need, { n: "<b>" + akN(t10.score - me.score + 1) + "</b>" }) + "</div>";
+      }
+      P.innerHTML = shell(leftCol(), rt);
+    }
+    // --- minulý týden: konečné pořadí a moje odměna
+    function showPrev() {
+      if (!W) return;
+      prev = true;
+      const P = W.querySelector(".n8pn");
+      N8.rpc("nr_minuly_tyden")
+        .then((d) => {
+          if (!W) return;
+          const M = MER[(d && d.meritko) || "posun"] || MER.posun;
+          let lf = "", rt = "";
+          if (!d) rt = '<div class="n8em">' + ai("trophy") + "<span>" + T.prevNone + "</span></div>";
+          else {
+            const o = d.odmena, ja = d.ja;
+            lf = '<div class="n8tile n8cd"><div class="n8lbl">' + ai("trophy") + T.prevT + '</div><div class="n8v n8sm">' + fmtD(d.obdobi) + "–" + fmtD(d.do) + "</div></div>" +
+              '<div class="n8tile n8pz"><div class="n8lbl">' + ai("gift") + T.got + "</div>" +
+              (ja ? '<div class="n8big">' + ja.misto + ". <i>" + tt(T.of, { n: d.hracu }) + "</i></div>" : "") +
+              (o ? '<div class="n8pr"><span class="n8g">' + ai("gift") + akN(o.darky) + '</span><span class="n8st">' + (o.vyzvednuto ? T.taken : T.wait) + "</span></div><div class=\"n8nt\">" + esc(o.popis || "") + "</div>" : '<div class="n8nt">–</div>') +
+              '<button class="n8prev n8cur">' + ai("back") + T.back + "</button></div>";
+            rt = '<div class="n8sub"><span>' + T.player + '</span><span class="n8c">' + M[0] + "<small>" + M[1] + "</small></span></div>" +
+              '<div class="n8rows">' + rowsH((d.radky || []).map((q) => ({ pos: q.misto, display_name: q.jmeno, score: q.hodnota, lvl: q.lvl, look: q.look, is_me: q.ja })), "week", { noPrize: false }) + "</div>";
+          }
+          P.innerHTML = shell(lf, rt);
+          const pb = P.querySelector(".n8tab.on");
+          if (pb) pb.classList.remove("on");
+        })
+        .catch(() => {});
+    }
+    const fmtD = (s) => {
+      const p = String(s || "").split("-");
+      return p.length === 3 ? +p[2] + ". " + +p[1] + "." : "";
+    };
+    // --- výsledky týdne (okno po uzávěrce)
+    function results(o, onTake) {
+      const host = ov.querySelector(".ak-st");
+      if (!host) return;
+      const old = host.querySelector(".n8ov");
+      if (old) old.remove();
+      const K = N8.st().kosm || {},
+        pod = o.podium || [],
+        pc = (q, b) => q ? '<div class="n8pc' + (q.ja ? " me" : "") + '">' + head(q.look, b === 1 ? 104 : 88, ["venec_zlaty", "venec_stribrny", "venec_bronzovy"][b - 1], "n8bg") + '<div class="n8pn2">' + esc(q.jmeno) + (b === 1 ? ai("crown") : "") + '</div><div class="n8bl n8b' + b + '">' + b + "</div></div>" : '<div class="n8pc"></div>',
+        m = o.misto,
+        top = m && m <= 3,
+        P = (N8.st().info || {}).odmeny_tyden || [4000, 2500, 1500, 600],
+        uc = (N8.st().info || {}).odm_ucast || 200;
+      const byM = (k) => pod.find((q) => q.misto === k);
+      let its = '<div class="n8it">' + ai("gift") + "<b>" + akN(o.darky) + "</b><span>" + esc(o.popis || T.gifts) + "</span></div>";
+      if (top) its += '<div class="n8it"><i class="n8sq n8big2 n8f-' + ["venec_zlaty", "venec_stribrny", "venec_bronzovy"][m - 1] + '"></i><span>' + T.frameW + "</span></div>" + '<div class="n8it">' + ai("trophy") + "<b>" + (K.top3_tyden || 1) + "×</b><span>" + T.podium + "</span></div>";
+      else if (!m || m > 10) its += '<div class="n8it off">' + ai("gift") + "<b>" + akN(P[3] || 600) + "</b><span>" + T.t10 + "</span></div>";
+      host.insertAdjacentHTML(
+        "beforeend",
+        '<div class="n8ov"><div class="n8pn n8rp"><button class="n8x">' + ai("x") + '</button><div class="n8hh">' + ai("trophy") + "<span>" + (o.druh === "w" ? T.res : TXT8.day) + '</span><em class="n8dt">' + fmtD(o.obdobi) + (o.druh === "w" ? "–" + fmtD(addD(o.obdobi, 6)) : "") + "</em></div>" +
+          '<div class="n8pod">' + pc(byM(2), 2) + pc(byM(1), 1) + pc(byM(3), 3) + "</div>" +
+          '<div class="n8me"><div class="n8pl' + (top ? " n8m" + m : "") + '">' + (m ? m + "." : "–") + '</div><div class="n8tx"><span class="n8lbl">' + T.place + '</span><span class="n8v2">' + tt(T.of, { n: o.hracu || "–" }) + "</span>" +
+          (o.posun ? '<span class="n8s">' + mer()[0] + " <b>" + (isForma() ? akN(o.posun) + " %" : "+" + akN(o.posun)) + "</b></span>" : "") + (o.chybi ? '<span class="n8s">' + tt(T.miss, { n: "<b>" + akN(o.chybi) + "</b>" }) + "</span>" : "") + '</div><div class="n8its">' + its + "</div></div>" +
+          '<button class="n8btn n8take">' + ai("gift") + T.take + "</button></div></div>",
+      );
+      const w = host.lastElementChild;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === w || e.target.closest(".n8x")) return w.remove();
+        if (e.target.closest(".n8take")) onTake(w);
+      });
+    }
+    const addD = (s, n) => {
+      const d = new Date(s + "T12:00:00");
+      d.setDate(d.getDate() + n);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    };
+    // --- karta jiného hráče
+    function card(c) {
+      const host = ov.querySelector(".ak-st");
+      if (!host || !c) return;
+      const U = c.uspechy || {},
+        glow = c.misto >= 1 && c.misto <= 3 ? " n8glow" + c.misto : "",
+        nej = Object.entries(c.nej || {}).filter(([k, m]) => SN[k] && m >= 1 && m <= 3).sort((a, b) => a[1] - b[1] || (a[0] === "best" ? -1 : 0)),
+        chips = nej.map(([k, m], i) => '<span class="n8tp' + (i >= 6 ? " n8hid" : "") + '">' + md(m) + SN[k] + "</span>").join("") + (nej.length > 6 ? '<button class="n8more">' + tt(T.more, { n: nej.length - 6 }) + "</button>" : "");
+      const tile = (ic, l, v) => '<div class="k7s">' + ai(ic) + "<span>" + l + "</span><b>" + v + "</b></div>",
+        ach = (ic, v, l) => '<div class="n8ac">' + ic + "<div><b>" + v + "</b><span>" + l + "</span></div></div>";
+      host.insertAdjacentHTML(
+        "beforeend",
+        '<div class="n8ov"><div class="n8pn n8cp"><button class="n8x">' + ai("x") + "</button>" +
+          '<div class="n8cl"><div class="n8card' + glow + (c.ramecek ? " n8f-" + c.ramecek : "") + '"><span class="n8moon">' + avaImg(c.look, 220) + '</span><span class="n8clv">' + k7Lb(c.lvl || 1) + "</span></div></div>" +
+          '<div class="n8cr"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") +
+          '<div class="k7sg n8sg">' + tile("flame", T.streak, c.serie || 0) + tile("trophy", T.rec, akN(c.rekord || 0)) + tile("pin", T.far, esc(c.nejdal || "–")) + "</div>" +
+          '<div class="n8tile n8achs"><div class="n8lbl">' + ai("trophy") + T.ach + '</div><div class="n8acg">' +
+          ach(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
+          ach(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + ach(ai("crown"), (U.vyhry_den || 0) + "×", T.wD) + ach(ai("trophy"), (U.top3_tyden || 0) + "×", T.w3) +
+          "</div>" + (nej.length ? '<div class="n8lbl n8lb2">' + T.top + '</div><div class="n8tops">' + chips + "</div>" : "") + "</div></div></div></div>",
+      );
+      const w = host.lastElementChild;
+      k8FitTiles(w);
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === w || e.target.closest(".n8x")) return w.remove();
+        const mb = e.target.closest(".n8more");
+        if (mb) {
+          const op = w.querySelector(".n8tops").classList.toggle("open");
+          mb.textContent = op ? T.less : tt(T.more, { n: nej.length - 6 });
+        }
+      });
+    }
+    // --- výběr rámečku a titulu (vlastní karta; jen odemčené)
+    function pick(kind, cur, onSave) {
+      const K = N8.st().kosm || {},
+        list = kind === "frame" ? K.ramecky || [] : K.tituly || [],
+        names = kind === "frame" ? FR : TI;
+      const host = ov.querySelector(".ak-st");
+      if (!host) return;
+      host.insertAdjacentHTML(
+        "beforeend",
+        '<div class="n8ov n8ov2"><div class="n8pn n8kp"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + (kind === "frame" ? T.frame : T.title) + '</span></div><div class="n8kl">' +
+          '<button class="n8ko' + (!cur ? " on" : "") + '" data-v="">' + T.none + "</button>" +
+          list.filter((v) => names[v]).map((v) => '<button class="n8ko' + (v === cur ? " on" : "") + '" data-v="' + v + '">' + (kind === "frame" ? '<i class="n8sq n8f-' + v + '"></i>' : "") + names[v] + "</button>").join("") +
+          "</div></div></div>",
+      );
+      const w = host.lastElementChild;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === w || e.target.closest(".n8x")) return w.remove();
+        const b = e.target.closest(".n8ko");
+        if (b) {
+          onSave(b.dataset.v);
+          w.remove();
+        }
+      });
+    }
+    return { openBoard, close, results, card, pick, FR, TI, isOpen: () => !!(W && W.isConnected) };
+  })();
+  document.head.insertAdjacentHTML(
+    "beforeend",
+    "<style>" +
+      "#ov .ak-st .n8ov{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(5,13,46,.84);touch-action:none}" +
+      ".n8ov.n8ov2{z-index:32}" +
+      ".n8pn{position:relative;box-sizing:border-box;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);color:#fff;display:flex;flex-direction:column}" +
+      ".n8x{all:unset;cursor:pointer;position:absolute;right:26px;top:24px;width:60px;height:60px;border-radius:var(--ak-r-m);background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice);display:flex;align-items:center;justify-content:center;font-size:30px;z-index:2}" +
+      ".n8hh{display:flex;align-items:center;gap:16px;height:64px;flex:none;padding-right:84px}.n8hh>.ak-ic{font-size:54px;margin-top:-6px}.n8hh>span{font-size:42px;letter-spacing:.1em;text-transform:uppercase;padding-top:8px}" +
+      ".n8dt{font-style:normal;margin-left:auto;font-size:26px;color:var(--ak-ice);padding-top:8px}" +
+      ".n8tabs{display:flex;gap:6px;background:var(--ak-deep);border-radius:var(--ak-r-m);padding:6px;margin-left:auto}" +
+      ".n8tab{all:unset;cursor:pointer;height:48px;padding:7px 24px 0;box-sizing:border-box;display:flex;align-items:center;border-radius:13px;font-size:23px;letter-spacing:.08em;text-transform:uppercase;color:var(--ak-ice)}" +
+      ".n8tab.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
+      ".n8bp{width:1192px;height:648px;padding:24px 30px 26px;gap:14px}" +
+      ".n8bd{flex:1;display:flex;gap:22px;min-height:0}.n8lf{width:300px;flex:none;display:flex;flex-direction:column;gap:12px}.n8lf:empty{display:none}" +
+      ".n8tile{background:var(--ak-bg);border-radius:var(--ak-r-l);box-shadow:0 6px 0 #081236;padding:14px 18px;box-sizing:border-box}" +
+      ".n8lbl{font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice);display:flex;align-items:center;gap:8px}.n8lbl .ak-ic{font-size:26px;margin-top:-5px}" +
+      ".n8cd .n8v{display:flex;align-items:baseline;gap:4px;font-size:50px;color:var(--ak-yellow);line-height:1;padding-top:8px}.n8cd .n8v i{font-style:normal;font-size:24px;color:var(--ak-ice);margin-right:12px}.n8cd .n8v.n8sm{font-size:34px}" +
+      ".n8bar{height:12px;border-radius:6px;background:var(--ak-deep);margin-top:10px;overflow:hidden}.n8bar i{display:block;height:100%;background:var(--ak-yellow);border-radius:6px}" +
+      ".n8pz{flex:1;display:flex;flex-direction:column;gap:7px;min-height:0}" +
+      ".n8pr{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 6px;border-radius:14px;background:var(--ak-panel);flex:none}" +
+      ".n8k{width:64px;display:flex;justify-content:center;font-size:18px;color:var(--ak-ice);white-space:nowrap;padding-top:3px}.n8k .n8md{width:34px;height:34px;font-size:18px}" +
+      ".n8g{display:flex;align-items:center;gap:7px;font-size:25px;padding-top:4px;white-space:nowrap}.n8g .ak-ic{font-size:26px;margin-top:-6px}" +
+      ".n8ex{margin-left:auto;display:flex;gap:5px}.n8ex>span{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ak-bg)}.n8ex .ak-ic{font-size:22px}" +
+      ".n8sq{display:inline-block;width:20px;height:20px;border-radius:6px;background:var(--ak-bg)}.n8sq.n8big2{width:44px;height:44px;border-radius:12px}" +
+      ".n8nt{margin-top:auto;font-size:19px;line-height:1.15;color:var(--ak-ice)}" +
+      ".n8st{margin-left:auto;font-size:18px;color:var(--ak-ice)}.n8big{font-size:44px;color:var(--ak-yellow)}.n8big i{font-style:normal;font-size:22px;color:var(--ak-ice)}" +
+      ".n8prev{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:#fff;color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-ice);font-size:21px;letter-spacing:.06em;text-transform:uppercase;padding-top:4px;margin-top:4px}.n8prev .ak-ic{font-size:22px;margin-top:-4px}" +
+      ".n8rt{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}" +
+      ".n8sub{display:flex;align-items:flex-end;justify-content:space-between;color:var(--ak-ice);padding:0 22px 0 70px;height:40px;flex:none;font-size:19px;letter-spacing:.12em;text-transform:uppercase}" +
+      ".n8c{text-align:right;line-height:1.05}.n8c small{display:block;font-size:16px;letter-spacing:.02em;text-transform:none;color:var(--ak-dim)}" +
+      ".n8rows{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}" +
+      ".n8r{flex:none;display:flex;align-items:center;gap:14px;height:46px;padding:0 20px 0 8px;border-radius:var(--ak-r-m);background:var(--ak-bg);cursor:pointer}" +
+      ".n8r.p{background:var(--ak-hill2);box-shadow:0 4px 0 #0C1B4D}" +
+      ".n8rk{width:44px;text-align:center;font-size:25px;color:var(--ak-ice);padding-top:4px;flex:none}" +
+      ".n8md{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;font-size:22px;padding-top:4px;box-sizing:border-box;color:var(--ak-deep);flex:none}" +
+      ".n8md1{background:#FFD21F;box-shadow:0 4px 0 #C28400}.n8md2{background:#fff;box-shadow:0 4px 0 #A9BEF0}.n8md3{background:#FFAE2B;box-shadow:0 4px 0 #C28400}.n8md.n8mx{background:var(--ak-panel);color:#fff;box-shadow:0 4px 0 #081236}" +
+      ".n8hd{position:relative;flex:none;border-radius:14px;background:var(--ak-panel);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.n8hd img{width:100%;height:100%}" +
+      ".n8hd.n8bg{background:var(--ak-bg);border-radius:20px}" +
+      ".n8f-venec_zlaty{box-shadow:0 0 0 4px #FFD21F,0 0 0 7px #C28400}.n8f-venec_stribrny{box-shadow:0 0 0 4px #fff,0 0 0 7px #A9BEF0}.n8f-venec_bronzovy{box-shadow:0 0 0 4px #FFAE2B,0 0 0 7px #C28400}" +
+      ".n8f-pruekopnik{box-shadow:0 0 0 4px #1FBF74,0 0 0 7px #12834E}.n8f-jiskra{box-shadow:0 0 0 4px #FFAE2B,0 0 0 7px #F0303A}.n8f-plamen{box-shadow:0 0 0 4px #F0303A,0 0 0 7px #FFD21F}.n8f-ohen{box-shadow:0 0 0 4px #F0303A,0 0 0 7px #A3121E,0 0 0 10px #FFD21F}" +
+      ".n8f-polarka{box-shadow:0 0 0 4px #D4F5FF,0 0 0 7px #2B86CC}.n8f-doma{box-shadow:0 0 0 4px #F0303A,0 0 0 7px #fff}.n8f-hvezdar{box-shadow:0 0 0 4px #3D8BFF,0 0 0 7px #FFD21F}" +
+      ".n8r.me{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d)}.n8r.me .n8rk,.n8r.me .n8sc{color:var(--ak-deep)}.n8r.me .n8hd{background:var(--ak-yellow-m)}" +
+      ".n8r.me .k7lb{background:var(--ak-deep);border-radius:50%}.n8r.me .k7lb .ak-ic{inset:5px;width:auto;height:auto}" +
+      ".n8nm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:28px;padding-top:5px;white-space:nowrap}.n8nm b{overflow:hidden;text-overflow:ellipsis}.n8nm .ak-ic{font-size:28px;margin-top:-8px}" +
+      ".n8ttl{display:inline-flex;align-items:center;height:30px;padding:5px 12px 0;box-sizing:border-box;border-radius:10px;background:var(--ak-deep);color:var(--ak-yellow);font-size:16px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}" +
+      ".n8chip{display:flex;align-items:center;gap:6px;height:36px;padding:4px 12px 0;box-sizing:border-box;border-radius:11px;background:#fff;color:var(--ak-deep);font-size:21px;box-shadow:0 3px 0 var(--ak-ice);flex:none}.n8chip .ak-ic{font-size:22px;margin-top:-5px}" +
+      ".n8r .k7lb{width:46px;height:46px}.n8nl{width:46px;flex:none}" +
+      ".n8sc{width:150px;flex:none;text-align:right;font-size:30px;padding-top:5px;color:var(--ak-yellow)}" +
+      ".n8gap{flex:none;display:flex;justify-content:center;gap:10px;height:10px;align-items:center}.n8gap i{width:10px;height:10px;border-radius:50%;background:var(--ak-track)}" +
+      ".n8need{flex:none;font-size:19px;color:var(--ak-ice);text-align:right;padding-right:22px}.n8need b{color:var(--ak-yellow)}" +
+      ".n8em{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--ak-ice);font-size:28px;text-align:center}.n8em .ak-ic{font-size:90px;opacity:.35}" +
+      ".n8note{display:flex;gap:12px;align-items:flex-start;font-size:21px;line-height:1.2;color:var(--ak-ice)}.n8note .ak-ic{font-size:40px}" +
+      /* výsledky týdne */
+      ".n8rp{width:1040px;height:600px;padding:24px 40px 0;align-items:center}.n8rp .n8hh{align-self:stretch}" +
+      ".n8pod{display:flex;align-items:flex-end;gap:16px;margin-top:34px}" +
+      ".n8pc{display:flex;flex-direction:column;align-items:center;width:196px}.n8pn2{font-size:28px;margin:14px 0 6px;display:flex;align-items:center;gap:8px;padding-top:4px}.n8pn2 .ak-ic{font-size:28px;margin-top:-8px}" +
+      ".n8pc.me .n8pn2{color:var(--ak-yellow)}" +
+      ".n8bl{width:100%;border-radius:18px 18px 0 0;display:flex;justify-content:center;padding-top:12px;font-size:40px;color:var(--ak-deep);line-height:1;box-sizing:border-box}" +
+      ".n8b1{height:88px;background:var(--ak-yellow);box-shadow:inset 0 -10px 0 var(--ak-yellow-d)}.n8b2{height:70px;background:#fff;box-shadow:inset 0 -10px 0 var(--ak-ice)}.n8b3{height:58px;background:var(--ak-bronze,#FFAE2B);box-shadow:inset 0 -10px 0 var(--ak-yellow-d)}" +
+      ".n8me{width:100%;box-sizing:border-box;margin-top:16px;background:var(--ak-bg);border-radius:var(--ak-r-l);box-shadow:0 6px 0 #081236;padding:16px 22px;display:flex;align-items:center;gap:20px}" +
+      ".n8pl{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:46px;padding-top:6px;box-sizing:border-box;flex:none;background:var(--ak-panel);box-shadow:0 6px 0 #081236}" +
+      ".n8pl.n8m1{background:#FFD21F;color:var(--ak-deep);box-shadow:0 6px 0 #C28400}.n8pl.n8m2{background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 #A9BEF0}.n8pl.n8m3{background:#FFAE2B;color:var(--ak-deep);box-shadow:0 6px 0 #C28400}" +
+      ".n8tx{display:flex;flex-direction:column;gap:2px;min-width:0}.n8v2{font-size:40px}.n8s{font-size:22px;color:var(--ak-ice);white-space:nowrap}.n8s b{color:var(--ak-yellow)}" +
+      ".n8its{margin-left:auto;display:flex;gap:12px}.n8it{width:140px;height:124px;border-radius:var(--ak-r-m);background:var(--ak-panel);box-shadow:0 5px 0 #081236;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}" +
+      ".n8it .ak-ic{font-size:50px}.n8it b{font-size:30px;line-height:1;padding-top:4px}.n8it span{font-size:17px;color:var(--ak-ice);line-height:1.05;padding:0 6px}.n8it.off{opacity:.4}" +
+      ".n8btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px;height:88px;padding:8px 52px 0;box-sizing:border-box;border-radius:26px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 10px 0 var(--ak-yellow-d);font-size:46px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.n8btn .ak-ic{font-size:40px;margin-top:-8px}.n8rp .n8take{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%)}" +
+      /* karta hráče */
+      ".n8cp{width:1140px;height:640px;padding:34px 36px;flex-direction:row;gap:34px}" +
+      ".n8cl{width:300px;flex:none;display:flex;flex-direction:column;align-items:center}" +
+      ".n8card{position:relative;width:296px;height:372px;border-radius:30px;background:var(--ak-bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px var(--ak-track),0 20px 0 #081236}" +
+      ".n8moon{position:relative;width:244px;height:244px;border-radius:50%;background:#FFF1C2;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.n8moon img{width:200px;height:200px;margin-bottom:14px}" +
+      ".n8card[class*=n8f-]{box-shadow:none}.n8card.n8f-venec_zlaty,.n8card.n8f-polarka{}" +
+      ".n8glow1{box-shadow:0 0 0 8px #FFD21F,0 0 0 14px #C28400,0 0 34px 16px rgba(255,210,31,.55),0 20px 0 #081236!important}" +
+      ".n8glow2{box-shadow:0 0 0 8px #fff,0 0 0 14px #A9BEF0,0 0 34px 16px rgba(255,255,255,.45),0 20px 0 #081236!important}" +
+      ".n8glow3{box-shadow:0 0 0 8px #FFAE2B,0 0 0 14px #C28400,0 0 34px 16px rgba(255,174,43,.5),0 20px 0 #081236!important}" +
+      ".n8clv{position:absolute;right:-18px;bottom:-18px}.n8clv .k7lb{width:84px;height:84px}.n8clv .k7lb b{font-size:32px}" +
+      ".n8cr{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}.n8cn{font-size:64px;line-height:.95;padding-top:8px;padding-right:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".n8ttlb{align-self:flex-start;height:40px;font-size:22px;padding:6px 16px 0;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
+      ".n8sg{grid-template-columns:.8fr 1.2fr 1.2fr!important}" +
+      ".n8achs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}.n8acg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}" +
+      ".n8ac{background:var(--ak-panel);border-radius:16px;padding:10px 12px 8px;display:flex;align-items:center;gap:10px}.n8ac>.ak-ic{font-size:34px}.n8ac .n8md{width:38px;height:38px;font-size:19px;color:var(--ak-deep)!important;line-height:1}.n8ac .n8md.n8mx{color:#fff!important}" +
+      ".n8ac div{display:flex;flex-direction:column;min-width:0}.n8ac b{font-size:30px;line-height:1;padding-top:4px}.n8ac span{font-size:16px;color:var(--ak-ice);line-height:1.05}" +
+      ".n8lb2{font-size:18px;margin-top:2px}.n8tops{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}.n8tops.open{max-height:150px;overflow-y:auto}" +
+      ".n8tp .n8md{color:var(--ak-deep)}.n8tp{display:flex;align-items:center;gap:8px;height:42px;padding:2px 14px 0 5px;box-sizing:border-box;border-radius:21px;background:var(--ak-panel);font-size:20px;white-space:nowrap}.n8tp .n8md{width:32px;height:32px;font-size:17px;padding-top:3px}" +
+      ".n8tops:not(.open) .n8hid{display:none}.n8more{all:unset;cursor:pointer;height:42px;padding:3px 16px 0;box-sizing:border-box;border-radius:21px;background:#fff;color:var(--ak-deep);font-size:20px;box-shadow:0 3px 0 var(--ak-ice);display:flex;align-items:center}" +
+      /* výběr rámečku a titulu */
+      ".n8kp{width:820px;max-height:600px;padding:24px 30px 30px;gap:16px}.n8kl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow-y:auto}" +
+      ".n8ko{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:64px;padding:5px 16px 0;box-sizing:border-box;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:22px;color:#fff;box-shadow:0 5px 0 #081236}" +
+      ".n8ko.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d)}.n8ko .n8sq{width:30px;height:30px;border-radius:9px;flex:none}" +
+      ".k7slot.n8on{border-style:solid;border-color:var(--ak-blue);color:#fff;cursor:pointer}" +
+      /* statistiky: oba sloupce stejné pozadí a větší mezera */
+      ".k12w2 .k12sr b+b{background:none!important;box-shadow:none!important;margin-left:18px!important;border-radius:0!important}" +
+      "</style>",
+  );
+  // <<< K20 – vzhled
   const SVBH = () => (GU.web ? "" : '<button class="ak-chip" id="svB">' + ai("save") + TXTU.save + "</button>");
   function heroLoop(scr) {
     const ec = document.getElementById("ech"),
@@ -23994,6 +24393,7 @@ body.tight #wrap {
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
       n8do: N8,
+      n8u: N8U,
       n8die: () => { if (st === "play") die(); },
       TXTU,
       map: mapOpen,
