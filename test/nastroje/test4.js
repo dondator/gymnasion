@@ -59,11 +59,20 @@ const fs = require('fs');
     ok('3c během nabídky hra stojí', G().t === tS && G().st === 'rev', G().t - tS);
     T.k5set({ obs: [{ k: 'cc', x: G().PX + 200, y: 300, len: 160, a: 1.3, spin: 0 }, { k: 'cc', x: G().PX + 2000, y: 300, len: 160, a: 1.3, spin: 0 }] });
     D.revEnd(true); T.step(1 / 60);
-    ok('3d oživení: platí se dárky, 2 s nesmrtelnost, překážky kolem zmizí', G().st === 'play' && K().bank === 1000 - c1 && K().invT > 1.9 && G().obs.length === 1 && G().obs[0].x > 1500, { bank: K().bank, inv: K().invT, obs: G().obs.length });
-    T.k5set(FAR); run(130); wall();
+    // K15: oživení nic neodklízí a nedává štít, jen 2,5 s nezranitelnosti (dřív 2 s a zmizely překážky v pásu 820 px)
+    ok('3d oživení: platí se dárky, 2,5 s nezranitelnosti, žádný štít, překážky zůstanou', G().st === 'play' && K().bank === 1000 - c1 && Math.abs(K().invT - 2.5) < 0.05 && G().shield === 0 && G().obs.filter((o) => !o.gone).length === 2 && T.k15().ghost, { bank: K().bank, inv: K().invT, sh: G().shield, obs: G().obs.length });
+    { const o = G().obs[0]; o.x = G().PX + 30; o.y = G().y; let mx = 0; for (let i = 0; i < 40; i++) { T.hold(false); T.k5set({ y: o.y, vy: 0 }); T.step(1 / 60); }
+      ok('3d2 během nezranitelnosti postava překážkou proletí, překážka zůstane (nic se neničí)', G().st === 'play' && !o.gone && G().obs.includes(o), { st: G().st, gone: o.gone }); }
+    { // konec nezranitelnosti uvnitř překážky: prodlouží se jen do vylétnutí (krátký trám), dlouhý trám se po K15.RX odklidí
+      const Q15 = () => T.k15(), stuck = (len, a) => { const g = G(), o = { k: 'cc', x: g.PX + (a ? 0 : len / 2 - 40), y: g.y, len, a, spin: 0, min: 999 }; T.k5set({ obs: [o], nextObs: 1e9, nextBall: 1e9 }); Q15().K15.rv = 1; Q15().K15.ext = 0; Q15().K15.clr = 0; T.k15do.inv(0.02);
+        let n = 0; for (; n < 150 && G().st === 'play' && (Q15().K15.rv || G().invT > 0); n++) { T.hold(false); T.k5set({ y: o.y, vy: 0 }); T.step(1 / 60); }
+        return { st: G().st, t: +(n / 60).toFixed(2), clr: Q15().K15.clr, gone: !!o.gone, bad: T.k15do.bad() }; };
+      const sA = stuck(160, 1.57), sB = stuck(1400, 0);
+      ok('3d3 po konci nezranitelnosti hned neumře: z krátké překážky vyletí bez odklízení, dlouhou odklidí až po K15.RX', sA.st === 'play' && sA.clr === 0 && !sA.gone && sA.t < 0.6 && !sA.bad && sB.st === 'play' && sB.clr === 1 && sB.gone && sB.t <= Q15().K15.RX + 0.1, { sA, sB }); }
+    T.k5set(FAR); run(165); wall();
     const c2 = K().K4S.rev && K().K4S.rev.c;
     ok('3e druhá nabídka v témže letu je dražší', G().st === 'rev' && c2 > c1, { c1, c2 });
-    D.revEnd(true); T.k5set(FAR); run(130); wall();
+    D.revEnd(true); T.k5set(FAR); run(165); wall();
     ok('3f nejvýš dvakrát za let', G().st === 'dead' && K().usedRev === 2, { st: G().st, n: K().usedRev });
     fresh({ rev: 1, bank: 1000 }); wall(); for (let i = 0; i < 185 && G().st === 'rev'; i++) T.step(1 / 60);
     ok('3g po 3 s bez odpovědi let končí a nic se neplatí', G().st === 'dead' && K().bank >= 1000, { st: G().st, bank: K().bank });
@@ -110,14 +119,30 @@ const fs = require('fs');
     ok('9d po bonusu nepřiletí další (ani z pojistky) dřív než za K13.GAP s', Q().K13.GAP >= 10 && noPU && Q().pus.length === 1, { noPU, n: Q().pus.length, gap: Q().K13.GAP });
     { let same = 0; const seen = {}; T.setT(30); for (let i = 0; i < 400; i++) { const lk = Q().K4S.lk, k = Z.kind(); if (k === lk) same++; seen[k] = 1; Q().K4S.lk = k; }
       ok('9e stejný bonus nikdy dvakrát po sobě', same === 0 && Object.keys(seen).length >= 3, { same, seen }); }
-    { const lim = Z.lim(), res = {}; let bad = null;
-      for (const sec of [7, 8, 10, 11]) { fresh({ sec }); T.setT((sec % 3) * 40 + 20); const c = {};
-        for (let i = 0; i < 400; i++) { const ys = Z.ys(lim.lo + Math.random() * (lim.hi - lim.lo)).slice().sort((a, b) => a - b); c[ys.length] = (c[ys.length] || 0) + 1;
-          if (ys[0] < lim.lo - 0.5 || ys[ys.length - 1] > lim.hi + 0.5) bad = { sec, ys };
-          for (let j = 1; j < ys.length; j++) if (ys[j] - ys[j - 1] - 2 * lim.thr < Q().K13L.free) bad = { sec, ys }; }
-        res[sec] = c; }
-      ok('9f blesky podle úseku: 3.2 jedna čára, 3.3 dvě i tři, 4.2 dvě, 4.3 dvě i tři', !res[7][2] && !res[7][3] && res[8][2] > 90 && res[8][3] > 15 && res[10][2] > 100 && !res[10][3] && res[11][3] > 20, res);
-      ok('9g mezi čarami blesku vždy průletná mezera (aspoň K13L.free px mimo pásy zásahu), čáry v hracím poli', !bad, bad || lim); }
+    { // K15: počet čar podle postupu v kapitole (počítadlo bleskových událostí LTK), strop podle úseku, mezera ≥ 2 výšky postavy
+      const Q15 = () => T.k15(), Y = T.k15do, seqs = {}, caps = {}, up2 = [], first = {}, late = { n: 0, lo: 0 };
+      for (const [sec, s0] of [[7, 7], [6, 7], [8, 8], [10, 10], [9, 10], [11, 11]]) {
+        seqs[sec] = []; caps[sec] = {};
+        for (let rep = 0; rep < 40; rep++) {
+          fresh({ sec }); T.setT(s0 % 3 * 40 + 1); Y.start();
+          if (sec !== s0) Q15().LTK.s0 = 0; // let ze začátku kapitoly: záchytný bod na začátku, blesky až v dalším úseku
+          const sq = [];
+          for (let i = 0; i < 16; i++) { T.setT((s0 % 3) * 40 + 1 + i * 2.4); const n = Y.n(), cap = Q15().cap; sq.push(n); caps[sec][cap] = Math.max(caps[sec][cap] || 0, n); if (n > cap) up2.push({ sec, sq, cap }); }
+          for (let i = 1; i < sq.length; i++) if (sq[i] > sq[i - 1] + 1) up2.push({ sec, sq });
+          for (let i = 8; i < sq.length; i++) { late.n++; if (sq[i] < Math.max(...sq.slice(0, i))) late.lo++; }
+          first[sec] = Math.max(first[sec] || 0, sec === s0 ? sq[0] : Math.max(...sq.slice(0, sec < 9 ? 3 : 2)));
+          if (rep < 2) seqs[sec].push(sq.join(''));
+        } }
+      ok('9f blesky: na začátku kapitoly první 3 (na pólu 2) události jedna čára, po startu uprostřed kapitoly první nejvýš dvě; strop 3.2 = 2, 3.3 = 3–4, 4.2 = 3, 4.3 = 4 a dosáhne se ho; nikdy skok o 2; i pozdě občas méně čar',
+        first[6] === 1 && first[9] === 1 && first[8] <= 2 && first[10] <= 2 && first[11] <= 2 && !up2.length && caps[7][2] === 2 && !caps[7][3] && caps[8][3] === 3 && caps[8][4] === 4 && caps[10][3] === 3 && !caps[10][4] && caps[11][4] === 4 && late.lo / late.n > 0.1,
+        { first, caps, up2: up2.slice(0, 2), late, seqs }); }
+    { const L = T.k15().lim, F = T.k15().K15L, res = {}; let bad = null, mn = 1e9;
+      for (const n of [1, 2, 3, 4]) { let cnt = 0;
+        for (let i = 0; i < 2500; i++) { const py = F.Y0 + Math.random() * (F.Y1 - F.Y0), ys = (n === 1 ? [L.lo + Math.random() * (L.hi - L.lo)] : T.k15do.lay(n, py)).slice().sort((a, b) => a - b), fr = T.k15do.free(ys);
+          if (ys.length !== n || ys[0] < L.lo - 0.5 || ys[n - 1] > L.hi + 0.5 || !fr.some((r) => r[1] - r[0] >= F.free - 0.01) || (n > 1 && fr.some((r) => r[1] - r[0] < F.free - 0.01))) bad = { n, ys, fr };
+          for (const r of fr) mn = Math.min(mn, r[1] - r[0]); cnt++; }
+        res[n] = cnt; }
+      ok('9g mezi pásy zásahu blesku (i u stropu a země) buď nic, nebo aspoň 2 výšky postavy (K15L.free = 104 px) pro 1–4 čáry, vždy aspoň jedna taková mezera, čáry v hracím poli', !bad && F.free >= 4 * L.thr && res[4] === 2500, bad || { mn: Math.round(mn), free: F.free, res }); }
     fresh({ sec: 6 }); Z.set({ ban: { k: 'lt', l: 2.5, on: false, wt: 0 }, fxBan: 2, toasts: [] }); run(30); const bA = Object.assign({}, Q().ban);
     Z.set({ fxBan: 0, toasts: [{ l: 1, txt: 'Úsek dokončen', z: 1 }] }); run(20); const bB = Object.assign({}, Q().ban);
     run(60); const bC = Object.assign({}, Q().ban);

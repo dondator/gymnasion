@@ -7001,6 +7001,11 @@ body.tight #wrap {
       ltW: [[0, 0], [1.3, 1.2], [1.15, 1.05]],
       lt2: [[0, 0], [0, 0], [0.35, 0.4]],
       lt3: [[0, 0], [0, 0], [0.08, 0.12]],
+      // K15: počet čar se stupňuje postupem v kapitole (k15LtN); ltM = strop čar v úseku (3.2 dvě, 3.3 tři, od půlky čtyři),
+      // ltK = po kolika bleskových událostech přibude stupeň (lt2/lt3 výš platí už jen v Dalším roce)
+      ltM: [[0, 0], [2, 2], [3, 4]],
+      ltK: [[3, 3], [3, 3], [3, 3]],
+      ltF: [[3, 3], [3, 3], [3, 3]],
     },
     {
       // 4. Severní pól: 4.1 pohyblivé brány samostatně, 4.2 mix všeho, 4.3 finále (bouře a Krampus beze změny)
@@ -7026,6 +7031,10 @@ body.tight #wrap {
       // K13: 4.2 často dvě čáry, 4.3 dvě i tři
       lt2: [[0, 0], [0.4, 0.45], [0.35, 0.4]],
       lt3: [[0, 0], [0, 0], [0.1, 0.14]],
+      // K15: 4.2 nejvýš tři čáry, 4.3 čtyři; na pólu je blesků méně (delší pauzy mezi vlnami), proto stupeň po dvou
+      ltM: [[0, 0], [3, 3], [4, 4]],
+      ltK: [[2, 2], [2, 2], [2, 2]],
+      ltF: [[2, 2], [2, 2], [2, 2]],
     },
   ];
   // nová mechanika úseku (zi), která se v něm ukazuje poprvé: cedulka + v prvním úseku kapitoly samostatně
@@ -7232,6 +7241,7 @@ body.tight #wrap {
     st = "play";
     ov.style.display = "none";
     usedRev = 0;
+    K15.rv = K15.clr = 0;
     k7Start();
     // věci na jeden let (štít na start, náskok) se spotřebují tímto letem
     k4Start();
@@ -7505,6 +7515,7 @@ body.tight #wrap {
     LT.cur = null;
     LT.dark = 0;
     LT.next = 0;
+    k15LtStart();
     // rok od záchytného bodu: přeskočené kapitoly se započítají pevnou hodnotou (součet hodnot jejich úseků)
     if (yMode && pas > 0) carry = SVC[pas * 3];
     k6Sec();
@@ -7713,46 +7724,135 @@ body.tight #wrap {
   // 3.2 jen jedna čára, 3.3 a 4.2 často dvě současně, poslední úseky kapitol (3.3, 4.3) i tři. V dalších letech trojitých
   // jemně přibývá (yK). Mezi čarami vždy zůstane průletná mezera: tři čáry rozložené přes celou
   // výšku (mezi pásy zásahu zbude aspoň K13L.free px pro střed postavy), dvě čáry K13L.d0–d1 px od sebe. Varování ukazuje všechny čáry najednou.
+  // K15: počet čar a jejich rozložení teď určují k15LtN a k15Lay níže; K13L zůstává jen kvůli starým nástrojům.
   // free = nejmenší volné místo pro střed postavy mezi pásy zásahu; d0–d1 = vzdálenost čar dvojitého blesku
   // (dřív 185–225: mezera uprostřed byla na trysku příliš těsná, bot good v ní umíral)
   const K13L = { free: 100, d0: 220, d1: 260 };
   function k13LtYs(y1, lo, hi, snap) {
-    const p3 = Math.min(0.45, dfv("lt3") + (yMode ? 0.03 * Math.min(5, yK()) : 0)),
-      p2 = dfv("lt2"),
-      r = rnd();
-    if (r < p3) {
-      // tři čáry: u stropu, uprostřed a u země (posunuté), dvě mezery stejně široké
-      const a = lo + R(0, 10),
-        c = hi - R(0, 10),
-        m = (a + c) / 2 + R(-8, 8);
-      return [a, m, c];
-    }
-    const ys = [y1];
-    if (r < p3 + p2) {
-      // dvojitý blesk: druhá čára o kus výš nebo níž, mezi nimi a vedle nich zůstává místo
-      const d = R(K13L.d0, K13L.d1),
-        up = y1 - d >= lo,
-        dn = y1 + d <= hi,
-        y2 = up || dn ? snap(up && dn ? (rnd() < 0.5 ? y1 - d : y1 + d) : up ? y1 - d : y1 + d) : y1;
-      if (Math.abs(y2 - y1) >= 180) ys.push(y2);
-    }
-    return ys;
+    const n = k15LtN();
+    return n > 1 ? k15Lay(n, lo, hi, y) : [y1];
   }
-  // dárky u trojitého blesku: doprostřed mezery bližší středu obrazovky
-  function k13LtMid(ys) {
-    const q = ys.slice().sort((a, b) => a - b);
-    let best = null;
-    for (let i = 0; i < q.length - 1; i++) {
-      const c = (q[i] + q[i + 1]) / 2;
-      if (best == null || Math.abs(c - 256) < Math.abs(best - 256)) best = c;
+  // =====================================================================================================
+  // ---------- K15: BLESKY SE STUPŇUJÍ POSTUPEM (ne náhodou podle úseku)
+  // LTK = počítadlo bleskových událostí (jeden blesk = jedna událost, i když má víc čar) v této kapitole tohoto letu.
+  // Prvních ltF událostí kapitoly (3. kapitola 3, pól 2) vždy jedna čára, pak dvě a každých ltK dalších přibude stupeň, nejvýš
+  // do stropu úseku ltM (3.2: 2, 3.3: 3 a od půlky 4, 4.2: 3, 4.3: 4). Rozptyl: s pravděpodobností LTK_D o stupeň méně;
+  // počet nikdy nevyskočí o víc než 1 proti minulé události. Start ze záchytného bodu uprostřed kapitoly začíná
+  // o stupeň níž než strop, první blesk po startu má ale nejvýš dvě čáry. Další rok: počet jako dřív podle lt2/lt3.
+  // Rozložení čar (k15Lay): čáry tvoří shluky (sousední čáry K15L.sp0–sp1 px od sebe, pásy zásahu se slijí v jeden),
+  // mezi shluky a mezi shlukem a stropem/zemí je volno pro střed postavy buď žádné, nebo aspoň K15L.free px.
+  // K15L.free = 2 × výška postavy: postava se blesku dotkne, když je její střed blíž než LT.thr = 26 px od čáry,
+  // tedy se k blesku chová jako tělo vysoké 2 × 26 = 52 px (kreslený Santa bez plamene ~50 px) → 104 px.
+  const LTK_D = 0.25;
+  const K15L = { free: 104, sp0: 40, sp1: 48, Y0: CEIL + 16, Y1: GROUND - 18 };
+  let LTK = { pas: -1, s0: 0, p0: -1, n: 0, p: 0, prev: 0, log: [] };
+  function k15LtStart() {
+    LTK = { pas: -1, s0: zoneAt(t), p0: pas, n: 0, p: 0, prev: 0, log: [] };
+  }
+  const k15Cap = () => Math.max(1, Math.round(dfv("ltM") || 1));
+  function k15LtN() {
+    if (yMode) {
+      const p3 = Math.min(0.45, dfv("lt3") + 0.03 * Math.min(5, yK())),
+        r = rnd();
+      return r < p3 ? 3 : r < p3 + dfv("lt2") ? 2 : 1;
     }
+    const cap = k15Cap(),
+      F = Math.round(dfv("ltF") || 3);
+    if (LTK.pas !== pas) {
+      // start ze záchytného bodu uprostřed kapitoly (a stropem aspoň 3): hned stupeň pod stropem
+      const mid = LTK.p0 === pas && LTK.s0 > 0 && LTK.pas === -1 && cap >= 3;
+      LTK.pas = pas;
+      LTK.n = mid ? F : 0;
+      LTK.p = mid ? cap - 3 : 0;
+      LTK.prev = mid ? 1 : 0;
+    }
+    LTK.n++;
+    if (LTK.n > F + 1) LTK.p += 1 / Math.max(1, dfv("ltK") || 3);
+    let L = Math.min(cap, LTK.n <= F ? 1 : 2 + Math.floor(LTK.p + 1e-6));
+    if (L > 1 && rnd() < LTK_D) L--;
+    const n = Math.max(1, Math.min(L, LTK.prev + 1));
+    LTK.prev = n;
+    if (LTK.log.length < 200) LTK.log.push([+t.toFixed(1), n, cap]);
+    return n;
+  }
+  // volná místa pro střed postavy mezi pásy zásahu (a stropem / zemí): [[od, do], ...]
+  function k15Free(ys) {
+    const q = ys.slice().sort((a, b) => a - b),
+      out = [];
+    let a = K15L.Y0;
+    for (const by of q) {
+      if (by - LT.thr > a) out.push([a, by - LT.thr]);
+      a = Math.max(a, by + LT.thr);
+    }
+    if (K15L.Y1 > a) out.push([a, K15L.Y1]);
+    return out;
+  }
+  const k15Ok = (ys, lo, hi) => {
+    const f = k15Free(ys);
+    return ys.every((q) => q >= lo - 0.01 && q <= hi + 0.01) && f.some((r) => r[1] - r[0] >= K15L.free - 0.01) && f.every((r) => r[1] - r[0] >= K15L.free - 0.01);
+  };
+  // n čar ve shlucích; py = výška postavy (rozložení, které ji nutí uhnout, má přednost)
+  function k15Lay(n, lo, hi, py) {
+    const H = LT.thr,
+      FR = K15L.free;
+    let alt = null;
+    for (let tr = 0; tr < 60; tr++) {
+      const k = 1 + Math.floor(rnd() * Math.min(n, 3)),
+        sz = Array(k).fill(1);
+      for (let i = k; i < n; i++) sz[Math.floor(rnd() * k)]++;
+      const sp = sz.map(() => R(K15L.sp0, K15L.sp1)),
+        tO = rnd() < 0.5,
+        bO = rnd() < 0.5,
+        G = k - 1 + (tO ? 1 : 0) + (bO ? 1 : 0);
+      if (!G) continue;
+      // nejmenší rozložení: shluky natěsno, mezery přesně FR; zbytek (slack) se rozdělí náhodně do mezer
+      let len = 0;
+      for (let i = 0; i < k; i++) len += (sz[i] - 1) * sp[i] + (i ? 2 * H + FR : 0);
+      const a0 = tO ? K15L.Y0 + FR + H : lo,
+        end = bO ? K15L.Y1 - FR - H : hi,
+        slack = end - a0 - len;
+      if (slack < 0) continue;
+      const w = Array.from({ length: G }, () => 0.2 + rnd()),
+        ws = w.reduce((x, z) => x + z, 0),
+        add = w.map((x) => (slack * x) / ws);
+      // pořadí mezer: [horní (je-li otevřená)], mezi shluky…, [dolní] – dolní si vezme jen svůj díl, zbytek je volno pod ní
+      let gi = 0,
+        cur = a0 + (tO ? add[gi++] : 0);
+      const ys = [];
+      for (let i = 0; i < k; i++) {
+        if (i) cur += 2 * H + FR + add[gi++];
+        for (let j = 0; j < sz[i]; j++) ys.push(cur + j * sp[i]);
+        cur += (sz[i] - 1) * sp[i];
+      }
+      if (!bO) {
+        // dolní kraj zavřený: poslední čára přesně u země (dorovná se posunem všech mezer, které jsou otevřené)
+        const d = hi - ys[ys.length - 1];
+        if (Math.abs(d) > 0.5) continue;
+      }
+      if (!k15Ok(ys, lo, hi)) continue;
+      const hitP = ys.some((q) => Math.abs(q - py) < H + 10);
+      if (hitP || tr >= 12) return ys;
+      if (!alt) alt = ys;
+    }
+    if (alt) return alt;
+    // pojistka: všechny čáry ve shluku u stropu, volno dole
+    return Array.from({ length: n }, (_, j) => lo + j * K15L.sp1);
+  }
+  // dárky u vícečarového blesku: doprostřed volného místa nejblíž středu obrazovky
+  function k13LtMid(ys) {
+    let best = null;
+    for (const r of k15Free(ys))
+      if (r[1] - r[0] >= K15L.free - 0.01) {
+        const c = Math.max(r[0] + 40, Math.min(r[1] - 40, (r[0] + r[1]) / 2));
+        if (best == null || Math.abs(c - 256) < Math.abs(best - 256)) best = c;
+      }
     return best;
   }
   // ---- BLESKY: vlna přichází sama. 2 s předem přestanou přilétat překážky a obloha potemní, pak jdou 2–4 blesky
   // po sobě: tenká varovná čára (aspoň 1 s), úder přes celou obrazovku. Během vlny jen dárky v bezpečné výšce.
-  function ltWaveOk() {
+  function ltWaveOk(nw) {
     if (boostTo > 0 || storyCalm() || sledT > 0) return false;
-    const n = Math.round(dfv("ltN")) || 3,
+    const n = nw || Math.round(dfv("ltN")) || 3,
       dur = LT.prep + n * ((dfv("ltW") || 1.1) + 2 * LT.wx + LT.strike + LT.gap) + 1.5,
       // vlna se vejde do úseku a nepřekrývá klid před koncem kapitoly ani závěrečnou bouři na pólu
       end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6, !yMode && pas === 3 ? PEND - 22.5 : 1e9);
@@ -7769,7 +7869,7 @@ body.tight #wrap {
     // dárky v bezpečné výšce: doletí k hráči právě při úderu
     let gy = null,
       bd = 1e9;
-    for (const by of ys.length > 2 ? [] : ys)
+    for (const by of ys.length > 1 ? [] : ys)
       for (const s of [-1, 1]) {
         const c = by + s * 105;
         if (c < lo - 10 || c > hi + 10 || ys.some((q) => Math.abs(q - c) < 80)) continue;
@@ -7779,7 +7879,7 @@ body.tight #wrap {
           gy = c;
         }
       }
-    if (ys.length > 2) gy = k13LtMid(ys);
+    if (ys.length > 1) gy = k13LtMid(ys);
     if (gy != null) {
       const id = ++rowId,
         v = baseV(t);
@@ -7803,18 +7903,24 @@ body.tight #wrap {
         K6.dead = "lc";
         if (hit(c.x, c.y)) return true;
         K6.dead = "";
-        // štít, sáně a podobně: řetěz se přepálí a zhasne
-        c.gone = true;
-        c.st = 0;
+        // štít, sáně a podobně: řetěz se přepálí a zhasne (K15: během oživení se nic neničí)
+        if (!k15Ghost()) {
+          c.gone = true;
+          c.st = 0;
+        }
       }
     }
     lcs = lcs.filter((c) => c.x > -220);
     // blesky
     const lw = dfv("lw");
-    if (!LT.ph && lw > 0 && t > LT.next && ltWaveOk()) {
+    // K15: když se plná vlna do úseku nevejde, přijde kratší (aspoň 2 blesky) – jinak by v 4.3 před bouří žádná nebyla
+    if (!LT.ph && lw > 0 && t > LT.next && ltWaveOk(2)) {
+      const n0 = Math.max(2, Math.round(dfv("ltN")) - (rnd() < 0.5 ? 1 : 0));
+      let n1 = n0;
+      while (n1 > 2 && !ltWaveOk(n1)) n1--;
       LT.ph = 1;
       LT.q = LT.prep;
-      LT.n = Math.max(2, Math.round(dfv("ltN")) - (rnd() < 0.5 ? 1 : 0));
+      LT.n = n1;
       LT.cur = null;
       toasts.push({ l: 2.2, txt: TXT6.wave, z: 1 });
     }
@@ -8895,6 +9001,7 @@ body.tight #wrap {
     magT = Math.max(0, magT - dt);
     x2T = Math.max(0, x2T - dt);
     invT = Math.max(0, invT - dt);
+    k15RevStep(dt);
     k5Step(dt);
     k13Step(dt);
     if (sledT > 0) {
@@ -9033,7 +9140,7 @@ body.tight #wrap {
         npy = segDist.y;
         k12K = o;
         if (hit(o.x, o.y)) return;
-        o.gone = true;
+        if (!k15Ghost()) o.gone = true;
         continue;
       }
       k5Near(o, d);
@@ -12858,13 +12965,55 @@ body.tight #wrap {
     bank -= r.c;
     LS.set("xm-santa-bank", bank);
     usedRev++;
-    k4Clear();
-    invT = 2;
+    k15RevGo();
     vy = Math.min(vy, 0);
     juice("rev");
     spk(PX, y, 10, { sp: 170, ml: 0.5, s: 6, c: "#FFFFFF" });
   }
-  // po oživení zmizí všechno nebezpečné kolem postavy
+  // =====================================================================================================
+  // ---------- K15: DRUHÁ ŠANCE JEN „DOJET JEŠTĚ KOUSEK“
+  // Dřív: oživení smazalo všechny překážky v pásu 820 px kolem postavy, řetězy, koule i rozběhnutý blesk, odsunulo
+  // další překážku a kouli a dalo 2 s nesmrtelnosti (překážky, kterými prolétl, zmizely). Štít oživení nikdy nedávalo
+  // (nabídka přijde až po spotřebování všech štítů). Teď: nic se neodklízí, jen K15.RI = 2,5 s nezranitelnosti
+  // (Santa bliká a překážkami prolétá, ty ale zůstávají). Když nezranitelnost skončí ve chvíli, kdy je postava právě
+  // uvnitř překážky, svítícího řetězu nebo úderu blesku, prodlouží se po krocích jen do vylétnutí (nejvýš K15.RX s);
+  // teprve potom by se překážka, ve které uvízl, odklidila. Volání: k15RevGo (k4RevEnd), k15RevStep (krok hry),
+  // k15Ghost (smyčka překážek a řetězů: během oživení se nic neničí).
+  const K15 = { RI: 2.5, RX: 1, rv: 0, ext: 0, clr: 0 };
+  function k15RevGo() {
+    invT = K15.RI;
+    K15.rv = 1;
+    K15.ext = 0;
+    K15.clr = 0;
+  }
+  const k15Ghost = () => K15.rv > 0 && st === "play";
+  // co by postavu zasáhlo právě teď (null = nic)
+  function k15Bad() {
+    for (const o of obs) if (!o.gone && !k5Top(o) && segDist(PX, y, o) < thr(o) + 6) return o;
+    for (const c of lcs) if (!c.gone && c.st === 2 && c.x > PX - c.len / 2 - 60 && segDistAt(PX, y, c, c.y) < LC.thr + 6) return c;
+    const b = LT.cur;
+    if (b && b.w <= 0 && !b.hit && b.ys.some((by) => Math.abs(y - by) < LT.thr + 4)) return b;
+    return null;
+  }
+  function k15RevStep(dt) {
+    if (!K15.rv || invT > 0) return;
+    const o = k15Bad();
+    if (!o) {
+      K15.rv = 0;
+      return;
+    }
+    if (K15.ext < K15.RX) {
+      K15.ext += dt;
+      invT = dt * 0.999; // vydrží přesně tento snímek
+      return;
+    }
+    // uvízl i po prodloužení: odklidí se jen to, v čem je
+    if (o === LT.cur) o.hit = true;
+    else o.gone = true;
+    K15.clr++;
+    K15.rv = 0;
+  }
+  // po oživení zmizí všechno nebezpečné kolem postavy (do K15; teď se nevolá)
   function k4Clear() {
     for (const o of obs)
       if (o.x > PX - 260 && o.x < PX + 560) {
@@ -22680,6 +22829,8 @@ body.tight #wrap {
       },
       k5: () => ({ k5, K5, TXT5, N, S, pts, shPerm: shPerm(), rows, FX }),
       // K13: stav bonusů (K4S.ft čas letu, te konec bonusu, gaps mezery, bs začátky, nb sebrané, lk poslední druh)
+      k15: () => ({ K15, K15L, invT, ghost: k15Ghost(), LTK, LT, cap: k15Cap(), lim: { lo: CEIL + 40, hi: GROUND - 40, thr: LT.thr } }),
+      k15do: { lay: (n, py) => k15Lay(n, CEIL + 40, GROUND - 40, py), n: k15LtN, start: k15LtStart, free: k15Free, ok: (ys) => k15Ok(ys, CEIL + 40, GROUND - 40), bad: () => !!k15Bad(), inv: (v) => { invT = v; } },
       k13: () => ({ K13, K4S, K13L, act: k13Act(), need: EF.met(lv("met")), hold: k13Hold(), nextPU, t, pus, LT, ban: K6.ban, fxBan: FX.ban, toasts: toasts.length }),
       k13do: {
         kind: k13Kind,
