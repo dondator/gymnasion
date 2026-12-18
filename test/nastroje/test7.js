@@ -367,7 +367,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
   // ---------------- K9) klepací plocha každého tlačítka v menu a po letu aspoň 44 px na telefonu (měří se skutečný zásah
   // elementFromPoint od středu tlačítka do stran, takže se počítá i neviditelné rozšíření ::after a překrytí sousedem)
   for (const [n, vp] of [['tl', { width: 844, height: 390 }], ['sm', { width: 667, height: 375 }], ['tp', { width: 390, height: 844 }]]) {
-    const { browser, page, errs } = await open(vp, { touch: true, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3 }) });
+    // K19: karta zámku otáčení (jen 390×844 otočeně) je okno přes menu; tady vypnutá, její tlačítka měří test19.js (ikona zůstává)
+    const { browser, page, errs } = await open(vp, { touch: true, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3, 'xm:T-host:rotno': 1 }) });
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     const hit = () => ev(() => {

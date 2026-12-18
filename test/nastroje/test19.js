@@ -121,6 +121,14 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     if (!rot) { ok(`D1 ${n}: na šířku nativně ani karta, ani ikona`, !s.c && !s.b, s); allErrs.push(...errs); await browser.close(); continue; }
     ok('D2 390×844 otočeně: karta i ikona zámku v menu', s.c && s.b, s);
     ok('D3 karta nezakrývá Hrát ani místo startu, písmo aspoň 12,5 px', !hit(s.c, s.go) && !hit(s.c, s.map) && s.fs >= 12.5, s);
+    // klepací plocha tlačítek karty a ikony aspoň 44 px (skutečný zásah od středu do stran, jako v test7.js)
+    const tp44 = await page.evaluate(() => ['rotOk', 'rotNo', 'rotB'].map((id) => {
+      const e = document.getElementById(id), b = e.getBoundingClientRect(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+      const inE = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); };
+      const ext = (dx, dy) => { let k = 0; while (k < 120 && inE(cx + dx * (k + 0.5), cy + dy * (k + 0.5))) k += 0.5; return k; };
+      return [id, Math.round(ext(1, 0) + ext(-1, 0)), Math.round(ext(0, 1) + ext(0, -1))];
+    }));
+    ok('D3b Rozumím, Už neukazovat a ikona: klepací plocha aspoň 44 px', tp44.every((q) => Math.min(q[1], q[2]) >= 43.5), tp44);
     const tap = async (id) => { const b = await (await page.$('#' + id)).boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250); };
     await tap('rotOk');
     s = await card(page);

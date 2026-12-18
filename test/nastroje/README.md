@@ -336,7 +336,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Zámek otáčení (`rotMenu`, `rotCard`): když je hra otočená přes CSS (`wrap.rot`), karta „Vypni zámek otáčení“ při každém otevření
   hry, dokud hráč nedá „Už neukazovat“ (`xm-santa-rotno`); „Rozumím“ zavře jen pro toto otevření. Ikona zámku u ozubeného kola
   (`#rotB`) zůstává, dokud je hra otočená, a kartu znovu otevře.
-- `node test19.js` – 58 kontrol: 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
+- `node test19.js` – 59 kontrol: 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
   v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
   otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
 - `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
