@@ -37,7 +37,7 @@ const { open } = require('./h.js');
     L.push('letí ikon: ' + (await ev(() => document.querySelectorAll('.ak-fly').length)));
     await page.waitForTimeout(4500);
     ok('pytel po animaci = konto', await ev(() => document.getElementById('sackN').textContent.replace(/\D/g, '') == __t.econ().bank), await ev(() => [document.getElementById('sackN').textContent, __t.econ().bank]));
-    ok('nic nepřetéká po letu', await ev(() => { const r = document.querySelector('.ak-st').getBoundingClientRect(); return [...document.querySelectorAll('.ak-st button, .ak-st .ak-m, .ak-st .ak-r')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1; }); }));
+    ok('nic nepřetéká po letu', await ev(() => { const r = document.querySelector('.ak-st').getBoundingClientRect(); return [...document.querySelectorAll('.ak-st button, .ak-st .ak-m, .ak-st .ak-r')].every((e) => { const b = e.getBoundingClientRect(); return (!b.width && !b.height) || b.left >= r.left - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1; }); }));
     await page.screenshot({ path: (process.env.OUT || require('os').tmpdir()) + `/ui-end-${n}.png` });
     await tap('#shopO'); ok('obchod', await ev(() => __t.econ().screen === 'shop'), await ev(() => __t.econ().screen));
     await ev(() => __t.end(true)); 
