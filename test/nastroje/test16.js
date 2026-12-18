@@ -85,7 +85,26 @@ const { open } = require('./h.js');
       T.setT(118.5); run(3, mid); ok('8m starší rok neodemyká body aktuálního roku', T.y16().ycU === 0);
       T.set('yOld', 0); T.map(); ok('8n výchozí v mapě je zase nejvyšší rok', /Rok 3/.test(document.querySelector('.ak-maph').textContent));
       document.querySelector('.mapw') && document.querySelector('.mapw').remove();
-      yr(5, 0); T.menu(); T.map(); ok('8o rok 5: jedna cesta (start a cíl)', document.querySelectorAll('.mpk').length === 1 && !!document.querySelector('.mpk-f'));
+      // K18: rok 4+ = jedna dlaždice přes celou šířku s ikonami kapitol a pruhem „nejdál“ (dřív štítek „Cíl“ .mpk-f)
+      yr(5, 0); T.set('ybest', Y.yBase(5) + Y.yRate(5) * 170); T.menu(); T.map();
+      { const w = document.querySelector('.mpk.k18w'), fi = w && w.querySelector('.k18b>i'), fl = w && w.querySelector('.k18b>em'), R = (e) => e.getBoundingClientRect();
+        ok('8o rok 5: jedna dlaždice, 4 kapitoly s ikonou nad pruhem, bez „Nejdál“', document.querySelectorAll('.mpk').length === 1 && !!w && w.querySelectorAll('.k18n .k18i').length === 4 && !/nejdál/i.test(w.textContent));
+        const pc = parseFloat(fi.style.width), ex = 170 / 480 * 100, fr = R(fi).right, pl = R(fl);
+        ok('8o2 výplň = nejdál (170 s z 480) a končí přesně u stožáru vlaječky', Math.abs(pc - ex) < 0.2 && fr >= pl.left - 0.6 && fr <= pl.right + 0.6, { pc, ex, fr, pl: [pl.left, pl.right] });
+        ok('8o3 vlaječka menší (≤ 18 px na ploše 1280)', fl.querySelector('svg').getBoundingClientRect().width <= 18 * R(document.querySelector('.ak-st')).width / 1280 + 0.5);
+        ok('8o4 nedoletěné kapitoly ztlumené (Nad mraky, Severní pól)', [...w.querySelectorAll('.k18n')].map((e) => e.classList.contains('fd')).join() === 'false,false,true,true'); }
+      document.querySelector('.mapw').remove();
+      // K18: záložky roků jen čísla, vystředěná a stejně široká; rok 2 = 4 velké dlaždice-tlačítka bez řádku vysvětlení
+      yr(3, 0); T.menu(); T.map(2);
+      { const tb = [...document.querySelectorAll('.ak-yt')], R = (e) => e.getBoundingClientRect();
+        ok('8p záložky roků jen číslo, stejně široké, text vystředěný', tb.length >= 2 && tb.every((b) => /^\d+$/.test(b.textContent.trim()) && /Rok \d/.test(b.getAttribute('aria-label')) && getComputedStyle(b).justifyContent === 'center' && Math.abs(R(b).width - R(tb[0]).width) < 0.5));
+        const ks = [...document.querySelectorAll('.mpk')];
+        ok('8q rok 2: 4 dlaždice s ikonou a názvem, žádný řádek vysvětlení ani druhá řada tlačítek', ks.length === 4 && ks.every((k) => k.querySelectorAll('.k18i').length === 1 && k.querySelector('.k18n b')) && !document.querySelector('.ak-mhint') && !document.querySelector('.mpb'));
+        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        ok('8r název nikdy nezasahuje do stavu ani čísla', ks.every((k) => !hit(R(k.querySelector('.k18n b')), R(k.querySelector(':scope>u'))) && !hit(R(k.querySelector('.k18n b')), R(k.querySelector(':scope>i'))))); }
+      document.querySelector('.mapw').remove(); T.map(3);
+      { const ks = [...document.querySelectorAll('.mpk')], R = (e) => e.getBoundingClientRect(), tops = ks.flatMap((k) => [...k.querySelectorAll('.k18i')].map((e) => Math.round(R(e).top)));
+        ok('8s rok 3: obě dlaždice stejně – dvě ikony vedle sebe s „+“', ks.length === 2 && ks.every((k) => k.querySelectorAll('.k18i').length === 2 && k.querySelector('.k18pl')) && tops.every((v) => Math.abs(v - tops[0]) <= 1), tops); }
       document.querySelector('.mapw').remove();
       // 9) mise „proleť úsek“ se v roce 2+ nenabízí
       yr(2); let secM = 0; for (let i = 0; i < 300; i++) if (T.k7do.k7Gen(2 + (i % 2), []).k === 'sec') secM++;
