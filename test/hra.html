@@ -4870,7 +4870,14 @@ body.tight #wrap {
 #ov .ak-menu .bdgt{left:742px}
 .ak-rc .tl2{flex-wrap:wrap;margin-left:0!important}
 .ak-rc .ak-old{zoom:1.5}
-#ov .ak-end .bdgt{left:274px;top:384px;font-size:24px}
+/* K14: hláška o splněném (nová medaile) nahoře uprostřed nad výsledkem letu (nad stuhou), ne přes mise vlevo */
+#ov .ak-end .bdgt{left:660px;top:10px;font-size:25px;line-height:1.05;padding:8px 24px 4px 12px;pointer-events:none}
+#ov .ak-st .bdgt .bdgn{font-style:normal}
+#ov .ak-st .bdgt .bdgn s{text-decoration:none}
+#ov .ak-st .bdgt .bdgn{display:block;font-size:21px;letter-spacing:.06em;text-transform:uppercase;color:var(--ak-yellow)}
+#ov .ak-st .bdgt .bdgn s{display:none}
+/* v menu pod horní řadou tlačítek, nad měsícem (horní řada zůstane vidět) */
+#ov .ak-menu .bdgt{left:640px;top:116px;font-size:25px;line-height:1.05;padding:8px 24px 4px 12px;pointer-events:none}
 #ov .ak-pzp .svx{right:-18px;top:-18px}
 #ov .ak-st .bdgt.out{animation:bdgOutT .45s forwards}
 /* logo, sloty, postava */
@@ -5431,7 +5438,7 @@ body.tight #wrap {
 .k14s .k14t em .ak-ic{display:none}
 .k14s .k14t b{font-size:25px}
 .k14s .k14a>.ak-ic{font-size:27px}
-.k14p{position:absolute;left:-24px;bottom:-27px;z-index:4;height:34px;padding:5px 11px 0;box-sizing:border-box;border-radius:11px;background:var(--ak-green);box-shadow:0 4px 0 var(--ak-green-d);color:#fff;font-size:22px;line-height:1;white-space:nowrap;transform:rotate(-7deg);pointer-events:none}
+.k14p{position:absolute;left:-8px;bottom:-28px;z-index:4;height:34px;padding:5px 11px 0;box-sizing:border-box;border-radius:11px;background:var(--ak-green);box-shadow:0 4px 0 var(--ak-green-d);color:#fff;font-size:22px;line-height:1;white-space:nowrap;transform:rotate(-7deg);pointer-events:none}
 .k14p.in{animation:k14In .3s cubic-bezier(.2,.9,.3,1.5) both}
 @keyframes k14In{from{transform:rotate(-7deg) scale(0)}}
 /* K14: počitadlo konta v hlavičce okna medailí, dárky a jiskry nad oknem */
@@ -17182,7 +17189,7 @@ body.tight #wrap {
           if (!scr.isConnected) return;
           const el = document.createElement("div");
           el.className = "bdgt";
-          el.innerHTML = '<span class="bdgi">' + K12MED(b.tier || 3) + "</span><b>" + TXT12.nw + ": " + b.n + (b.tier ? " – " + MEDT[b.tier] : "") + "</b>";
+          el.innerHTML = '<span class="bdgi">' + K12MED(b.tier || 3) + '</span><b><i class="bdgn">' + TXT12.nw + "<s>:</s></i> " + b.n + (b.tier ? " – " + MEDT[b.tier] : "") + "</b>";
           scr.appendChild(el);
           setTimeout(() => el.classList.add("out"), 2600);
           setTimeout(() => el.remove(), 3100);

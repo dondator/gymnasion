@@ -69,6 +69,11 @@ const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above
       await endWait(); await page.waitForTimeout(1500); await shot(page, 'full-a'); await page.waitForTimeout(1300); await shot(page, 'full-b');
       await page.waitForTimeout(6500); await shot(page, 'full');
     }
+    // K14: hláška „Nová medaile“ v menu (mtoast); po letu ji ukazuje full-a
+    if (want('mtoast')) {
+      await ev(() => { __t.k12do.set({ S: { g: 3200 }, got: {}, clm: {} }); __t.menu(); });
+      await page.waitForTimeout(1300); await shot(page, 'mtoast');
+    }
     console.log(n, 'errors:', errs);
     await browser.close();
   }

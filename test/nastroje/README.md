@@ -188,3 +188,21 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   letu mezi bonusy (min / p10 / medián), `bsWin` = začátky bonusů za minutu v oknech letu 0–40, 40–80, 80–120 s, konce `lt1`–`lt3`
   = blesk s 1–3 čarami. Zkušební hodnoty: `"k13":{"CD":6,"GAP":10}`, `"k13L":{"d0":220,"d1":260}`, `"k6":{"LT":{"wx":0.3}}`.
   U blesků bot drží jednou zvolenou mezeru (dřív mezi stejně vzdálenými mezerami přeskakoval).
+## K14: výsledky letu jako dlaždice, štítek „+N“ u Obchodu, animace medaile, statistiky ve sloupcích
+
+- Po letu je blok výsledku výš (`.k11c` top 92). Pod pruhem úseků místo řádku „+N dárků“ malé dlaždice `k14Tiles` (`#k14r`,
+  `.k14t`, `data-g` = dárky za dlaždici): řádek 1 = Dárky, Celé řady, Komíny, Těsně, Rozbito (ikona, počet, tiché „+N“),
+  řádek 2 = Zlatý dárek, Kapitola / Domov / Rok, Úroveň, Medaile (ikona, „+N“, popisek). Jen nenulové. Na malé ploše
+  (`k14s`, měřítko < 0,7) jen ikona + „+N“. Vyskakují po skóre (`K14T.t0` = 1,1 s, po 120 ms), pak dárky (vše kromě nové úrovně,
+  ta letí z oslavy) letí do Obchodu (`k14Go`). Štítek `#k14p` (zelený, nakřivo, levý dolní roh Obchodu) se objeví s prvním
+  doletěným dárkem a počítá s kontem (`k14Lab`), na konci = součet dlaždic = přírůstek konta; zůstane do odchodu.
+- Medaile: „Vyzvednout +N“ → jiskry v barvě stupně kolem medaile (`.k14sp`) a dárky letí nad oknem (`.ak-fly.k14mf`, z-index 40)
+  do počitadla konta v hlavičce okna (`#k14bk`, pytel + číslo). Dřív `flyTo` letěl do Obchodu pod oknem (z-index 25 < okno 30).
+- Statistiky: Zlaté dárky a Sebrané bonusy mají i „nejvíc v letu“ (`S12.goldMx`, `S12.puMx`); sloupce CELKEM | NEJVÍC V LETU
+  se záhlavím, druhý sloupec na vlastním podkladu. Série dní 3 / 7 / 14 (legendární pohon za 14 dní).
+- Hláška „Nová medaile“ (`featToast`, `.bdgt`) po letu nahoře uprostřed nad stuhou, v menu pod horní řadou nad měsícem;
+  dvouřádková (NOVÁ MEDAILE / název), hlášky jdou po sobě, `pointer-events:none`.
+- `k11shot.js`: `full` = nejdelší obsah (všechny řádky + kapitola + zlatý + nová úroveň; `"big":1` = 1 234 dárků; -a/-b
+  animace), `mtoast` = hláška v menu. `__t.k5set({ gb: {...} })` nastaví dárky navíc (GB).
+- `test7.js` 170 kontrol (dlaždice = štítek = přírůstek, nejvýš 2 řádky; štítek nic nezakrývá, dlaždice nezasahují do sloupců
+  a tlačítek). `test12.js` 112 kontrol (let se zlatým dárkem a bonusem → oba sloupce, Série dní 14, animace vyzvednutí).
