@@ -387,3 +387,20 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   kraje, každý se porovná s pozadím přesně za ním (WCAG poměr); výpis = podíl okraje ≥ 3 : 1 a medián.
 - Háčky: `__t.k17()` (stav, seznam s `has` / `sale` / `st`, viditelné kusy `vis`, ladění), `__t.k17do` (`sel`, `own`, `conv`, `flag`,
   `trail`, `fig`, `pos`, `hide`).
+## K17 (kola 2–6): nové postavy, pózy, ruce, avatary, obchod A
+
+- Postavy (13): Santa červený / modrý / zelený / zlatý (figura `santa`, ART souřadnice), ostatní „chibi“ v `k17ChibiIn`
+  (Tučňák, Robot, Astronaut, Nindža, Elf, Sněhulák, Mumie, Přízrak, Zombík). Kresba kola 1 a původní kresby těchto postav jsou
+  pryč; starší kusy mimo seznam (Kostlivec, Perníček, Alien, Sob, Shiba, Kapybara) mají dál starou kresbu jen pro vlastníky.
+  Barevné varianty Robota, Astronauta, Nindži a Elfa zrušené (zápisy `v:char:…` ve sbírce zůstávají, kreslí se výchozí).
+- Pózy: `o.pu` 0 = pohon vypnutý (padá), 1 = zapnutý; za letu plynule `K17.pu` (0,12 s), jinde podle plamene (`k17U`).
+- Ruce (V1): jedna geometrie `k17ArmG` pro obě, zadní je posunutá kopie přední, kreslí se až po hlavě (fronta `K17.q`),
+  zakrytá jen trupem (ořez evenodd). Santa: zadní a přední rukáv po obličeji, vousy nad rukávem, palčák při pádu přes vousy.
+  Měření obrysů: `node kolo6.js složka '{"only":"mer"}'` (výška 68–74, šířka 36–43, kruh zásahu r = 15 kryt ≥ 85 %).
+- Raketa (základní) bere ze palety postavy i spodní pruh, rámeček a sklo okýnka.
+- Avatary: `avaH(look, sz)` (K20) kreslí hlavu zepředu `k17Head` v dlaždici `k17Ava` (S1, pozadí `K17AB`); používá ji
+  žebříček, výsledky týdne, profil v menu (`akAvatar`) i karta hráče. `node avatary.js složka` → avatary-vsechny.png.
+- Obchod A: `.sh-grid.k17g` (4 sloupce, na telefonu `body.tight` 3), pruh vzácnosti na dlaždici, řazení `k17List`
+  (vzácnost → cena, kusy za výkon na konci vzácnosti, starší kusy dole), šipka `#k17more` + posuvník; náhled na pozadí kapitoly
+  (`.sh-pod`). Nejmenší písmo 12 px CSS (plocha obchodu 693 × 390 = na telefonu 1 : 1). Korunky = `medFlag("korunky")` (K20).
+- `test17.js` 46 kontrol (13 postav, ceny a řazení, pózy, avatary). Návrhové skripty kolo2–kolo5 zůstávají jen pro historii.
