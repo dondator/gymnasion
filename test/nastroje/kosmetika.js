@@ -8,7 +8,7 @@ const { open } = require('./h.js');
 const fs = require('fs');
 const OUT = process.argv[2] || require('os').tmpdir();
 const A = JSON.parse(process.argv[3] || '{}');
-const ONLY = (A.only || 'prehled,pozadi,pohony,kombinace,obchod').split(',');
+const ONLY = (A.only || 'predpo,drzeni,hitbox,prehled,pozadi,pohony,kombinace,obchod').split(',');
 const CHARS = A.chars || ['santa', 'santaB', 'santaG', 'peng', 'robot', 'astro', 'ninja', 'elf', 'snow', 'zomb', 'santaZ'];
 const SECS = [[1, 'Zasněžený les'], [4, 'Velkoměsto'], [7, 'Nad mraky'], [10, 'Severní pól']];
 const save = (name, url) => fs.writeFileSync(`${OUT}/${name}`, Buffer.from(url.split(',')[1], 'base64'));
@@ -16,7 +16,7 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
 (async () => {
   let bad = 0;
   // ---------- 1, 3, 4: velké náhledy přes ?art=1
-  if (ONLY.some((k) => ['prehled', 'pohony'].includes(k))) {
+  if (ONLY.some((k) => ['prehled', 'pohony', 'predpo', 'drzeni', 'hitbox'].includes(k))) {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0, wait: 300 });
     await page.goto(page.url().split('?')[0] + '?art=1');
     await page.waitForTimeout(700);
@@ -37,6 +37,54 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
         for (let y = 0; y < W; y++) for (let xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 8) { x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
         return { x0: x0 - W / 2, x1: x1 - W / 2, y0: y0 - W / 2, y1: y1 - W / 2 };
       };
+      // návrh K17: postava dnes vs nově (stejné měřítko), dvě varianty rukou, obrys zásahu přes postavy
+      const drawAt = (x, L, o, cx, cy, k) => { x.save(); x.translate(cx, cy); x.scale(k, k); G.figure(x, L, o); x.restore(); };
+      const title = (x, t) => { x.fillStyle = '#fff'; x.font = '800 30px Arial'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(t, 24, 36); };
+      const PCH = ['santa', 'ninja', 'zomb', 'peng', 'robot', 'astro', 'elf', 'snow', 'skel', 'pern'];
+      if (ONLY.includes('predpo')) {
+        const cw = 440, ch = 340, cols = 4, c = document.createElement('canvas'); c.width = cw * cols; c.height = 70 + ch * 3;
+        const x = c.getContext('2d'); x.fillStyle = '#0C1B4D'; x.fillRect(0, 0, c.width, c.height);
+        title(x, 'Postavy: dnes (vlevo) a nově (vpravo) – štíhlejší, natočené doprava, ruka na ovladači pohonu');
+        PCH.forEach((id, i) => {
+          const cx = (i % cols) * cw, cy = 70 + Math.floor(i / cols) * ch, L = Object.assign({ pack: 'rk', pv: 'grey' }, G.fig(id));
+          x.fillStyle = '#12276A'; x.beginPath(); x.roundRect(cx + 8, cy + 6, cw - 16, ch - 14, 16); x.fill();
+          G.flame(0.3);
+          G.K17.oldArt = true; drawAt(x, L, { sw: 2, flame: true, pv: 1 }, cx + 135, cy + 130, 2.6); G.K17.oldArt = false;
+          drawAt(x, L, { sw: 2, flame: true, pv: 1 }, cx + 330, cy + 130, 2.6);
+          x.fillStyle = '#A9BEF0'; x.font = '700 15px Arial'; x.textAlign = 'center'; x.fillText('dnes', cx + 120, cy + 312); x.fillText('nově', cx + 315, cy + 312);
+          x.fillStyle = '#fff'; x.font = '800 20px Arial'; x.fillText(it('char', id)[1] + (((it('char', id)[5] || {}).old) ? ' (starší kus)' : ''), cx + cw / 2, cy + 288);
+        });
+        out.predpo = c.toDataURL('image/png');
+      }
+      if (ONLY.includes('drzeni')) {
+        const ids = ['santa', 'ninja', 'snow'], cw = 300, c = document.createElement('canvas'); c.width = 260 + cw * 3; c.height = 70 + 2 * 290;
+        const x = c.getContext('2d'); x.fillStyle = '#0C1B4D'; x.fillRect(0, 0, c.width, c.height);
+        title(x, 'Držení rukou: A = ruka na ovladači pohonu, B = ruce u těla');
+        ['A', 'B'].forEach((p, r) => {
+          const y0 = 70 + r * 290;
+          x.fillStyle = r ? '#0E1F57' : '#12276A'; x.fillRect(0, y0, c.width, 280);
+          x.fillStyle = '#fff'; x.font = '800 24px Arial'; x.textAlign = 'left'; x.fillText(p === 'A' ? 'A: na ovladači' : 'B: u těla', 20, y0 + 140);
+          G.K17.pose = p;
+          ids.forEach((id, j) => { G.flame(0.3); drawAt(x, Object.assign({ pack: 'rk', pv: 'grey' }, G.fig(id)), { sw: 2, flame: true, pv: 1 }, 260 + j * cw + cw / 2 + 10, y0 + 130, 3.2); });
+        });
+        G.K17.pose = 'A';
+        out.drzeni = c.toDataURL('image/png');
+      }
+      if (ONLY.includes('hitbox')) {
+        // zásah: hra počítá vzdálenost středu postavy od osy překážky; trám má poloviční tloušťku 9, práh 24 → kruh r = 15
+        // (rampouchy 26 − ~9, střela: střed do 30 → r ≈ 16). Kreslí se kruh r = 15 a čárkovaně r = 16.
+        const cw = 300, cols = 5, c = document.createElement('canvas'); c.width = cw * cols; c.height = 70 + 2 * 300;
+        const x = c.getContext('2d'); x.fillStyle = '#0C1B4D'; x.fillRect(0, 0, c.width, c.height);
+        title(x, 'Obrys zásahu (žlutě, pro všechny postavy stejný) přes novou kresbu');
+        PCH.forEach((id, i) => {
+          const cx = (i % cols) * cw + cw / 2 + 20, cy = 70 + Math.floor(i / cols) * 300 + 140, k = 3.4;
+          G.flame(0.3); drawAt(x, Object.assign({ pack: 'rk', pv: 'grey' }, G.fig(id)), { sw: 2, flame: true, pv: 1 }, cx, cy, k);
+          x.strokeStyle = '#FFD21F'; x.lineWidth = 3; x.setLineDash([]); x.beginPath(); x.arc(cx, cy, 15 * k, 0, 7); x.stroke();
+          x.setLineDash([6, 6]); x.beginPath(); x.arc(cx, cy, 16 * k, 0, 7); x.stroke(); x.setLineDash([]);
+          x.fillStyle = '#fff'; x.font = '800 18px Arial'; x.textAlign = 'center'; x.fillText(it('char', id)[1], cx - 20, cy + 130);
+        });
+        out.hitbox = c.toDataURL('image/png');
+      }
       if (ONLY.includes('prehled')) {
         const cw = 300, ch = 360, cols = 6, n = CHARS.length, c = document.createElement('canvas');
         c.width = cw * cols; c.height = ch * Math.ceil(n / cols) + 70;
@@ -108,7 +156,7 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 };
       }
       return out;
     }, [ONLY, CHARS]);
-    for (const k in r) save({ prehled: 'postavy-prehled.png', pohony: 'pohony-stopy.png' }[k], r[k]);
+    for (const k in r) save({ prehled: 'postavy-prehled.png', pohony: 'pohony-stopy.png', predpo: 'postavy-pred-po.png', drzeni: 'drzeni-AB.png', hitbox: 'hitbox.png' }[k], r[k]);
     if (errs.length) { bad = 1; console.log('CHYBY:', errs.slice(0, 4)); }
     await browser.close();
   }

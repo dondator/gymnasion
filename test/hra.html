@@ -15542,6 +15542,305 @@ body.tight #wrap {
     const m = /[?&]tilt=([01])/.exec(location.search);
     if (m) setTilt(m[1] === "1");
   }
+  // ---------- K17 POSTAVY: štíhlejší kresba (Arkáda, bez obrysu), stejné natočení doprava, jedna ruka na ovladači pohonu.
+  // Zásah se nemění (kruh kolem [0,0], viz thr/segDist) – mění se jen kresba. K17.pose: "A" = ruka na ovladači, "B" = ruce u těla.
+  // K17.oldArt = true nakreslí původní postavy (jen pro obrázek před/po).
+  const K17N = { ninja: 1, zomb: 1, peng: 1, robot: 1, astro: 1, elf: 1, snow: 1, skel: 1, pern: 1 };
+  K17.pose = "A";
+  // ovladač pohonu: malá rukojeť s tlačítkem, kabel vede za tělo k pohonu
+  function k17Grip(c, x, y) {
+    c.strokeStyle = "#8FA3DE";
+    c.lineWidth = 1.8;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(x - 2, y + 6);
+    c.quadraticCurveTo(x - 6, y + 10, x - 13, y + 9);
+    c.stroke();
+    k17R(c, "#6F83BD", x - 3.5, y - 1, 7, 8, 2.5);
+    k17R(c, "#D5E2FF", x - 1.2, y - 5, 2.4, 5, 1);
+    k17C(c, "#F0303A", x, y - 5.5, 1.8);
+  }
+  // končetina jako tlustá zaoblená čára
+  function k17Limb(c, col, w, x1, y1, x2, y2, x3, y3) {
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    if (x3 != null) c.lineTo(x3, y3);
+    c.stroke();
+  }
+  function k17Char(c, L, o, id) {
+    const sw = o.sw || 0,
+      pA = K17.pose !== "B",
+      vc = vCol("char", id, L.cv),
+      M = vc[0],
+      M2 = vc[1],
+      R = (col, x, y, w, h, r) => k17R(c, col, x, y, w, h, r),
+      C = (col, x, y, r) => k17C(c, col, x, y, r),
+      P = (col, pts) => k17Poly(c, col, pts),
+      body = (col, x, y, w, h, r, k) => k17Body(c, col, shd(col, 0.84), x, y, w, h, r, k || 0.3),
+      legs = (col, boot, x0, x1, top, len, w) => {
+        if (o.noLegs) return;
+        const d = sw * 0.9;
+        k17Limb(c, shd(col, 0.84), w || 6, x1, top, x1 + d, top + len);
+        k17Limb(c, col, w || 6, x0, top, x0 - d, top + len);
+        if (boot) {
+          R(shd(boot, 0.8), x1 + d - 3, top + len - 1, 9, 5, 2.5);
+          R(boot, x0 - d - 3, top + len - 1, 9, 5, 2.5);
+        }
+      },
+      // ruka: A = na ovladači před tělem, B = podél těla; hand = barva ruky / rukavice
+      arm = (col, hand, sx, sy, w) => {
+        sx = sx == null ? 4 : sx;
+        sy = sy == null ? -4 : sy;
+        if (pA) {
+          k17Grip(c, 15, 7);
+          k17Limb(c, col, w || 6, sx, sy, sx + 6, sy + 7, 13.5, 6.5);
+          C(hand, 14.5, 6.5, 3.6);
+        } else {
+          k17Limb(c, col, w || 6, sx, sy, sx + 3, sy + 8, sx + 3, sy + 14);
+          C(hand, sx + 3, sy + 15, 3.4);
+        }
+      },
+      eye = (x, y, r) => {
+        C("#050D2E", x, y, r || 1.7);
+        C("#FFFFFF", x + 0.5, y - 0.6, (r || 1.7) * 0.4);
+      },
+      strap = () => {
+        R("#6F83BD", -19, -5, 11, 4, 2);
+        R("#6F83BD", -19, 5, 11, 4, 2);
+      };
+    // štíhlá postava je o 12 % větší, aby vedle pohonu nepůsobila drobně (zásah se nemění)
+    c.save();
+    c.translate(0, 3);
+    c.scale(1.12, 1.12);
+    c.translate(0, -3);
+    strap();
+    k17CharIn(c, o, id, pA, M, M2, sw, R, C, P, body, legs, arm, eye);
+    c.restore();
+  }
+  function k17CharIn(c, o, id, pA, M, M2, sw, R, C, P, body, legs, arm, eye) {
+    if (id === "ninja") {
+      // nindža: štíhlý, kápě s průzorem, rudá čelenka s cípy, šerpa, meč za zády
+      k17Limb(c, "#6F83BD", 3, -10, -2, 2, -24);
+      R("#FFD21F", -1, -27, 4, 4, 1);
+      legs(M, shd(M, 0.7), -3, 4, 13, 12, 6);
+      body(M, -10, -9, 21, 24, 8);
+      R(M2 || "#F0303A", -10, 4, 21, 4, 0);
+      P(M2 || "#F0303A", [4, 6, 8, 15, 5, 15, 2, 8]);
+      C(M, 3, -19, 10.5);
+      c.save();
+      c.beginPath();
+      c.arc(3, -19, 10.5, 0, 7);
+      c.clip();
+      c.fillStyle = shd(M, 0.84);
+      c.fillRect(9, -32, 8, 26);
+      c.restore();
+      R("#F5C9A6", 1, -22, 13, 6, 3);
+      eye(6.5, -19.3, 1.6);
+      eye(11, -19.3, 1.6);
+      R(M2 || "#F0303A", -7, -28, 20, 3.6, 1.5);
+      P(M2 || "#F0303A", [-6, -27, -16, -31, -15, -27.5, -6, -25]);
+      P(shd(M2 || "#F0303A", 0.8), [-6, -26, -14, -22, -12.5, -20, -6, -24.5]);
+      arm(M, "#F5C9A6", 3, -4);
+    } else if (id === "zomb") {
+      // zombík: hubený, roztrhaná košile, zelená kůže, kulhá
+      legs("#9AA6CF", "#5A67A0", -3, 4, 12, 13, 6);
+      body("#B3BDD6", -10, -9, 20, 23, 6);
+      P(shd("#B3BDD6", 0.84), [-10, 12, -7, 16, -4, 12, -1, 16, 2, 12, 5, 16, 8, 12, 10, 14, 10, 10, -10, 10]);
+      R("#A16207", -7, -2, 5, 5, 1);
+      C("#84CC16", 3, -19, 10);
+      c.save();
+      c.beginPath();
+      c.arc(3, -19, 10, 0, 7);
+      c.clip();
+      c.fillStyle = "#6EAD12";
+      c.fillRect(8.5, -31, 8, 24);
+      c.restore();
+      P("#5E8F1A", [-7, -23, -6, -30, 0, -31, 7, -30, 12, -26, 4, -26, -2, -24]);
+      C("#FEF9C3", 8, -20, 3.3);
+      C("#050D2E", 9, -20, 1.5);
+      C("#050D2E", 3.5, -19.5, 1.4);
+      k17Limb(c, "#7F1D1D", 1.4, 4, -13, 11, -14);
+      for (const xx of [6, 8.5]) k17Limb(c, "#1A2E05", 1, xx, -15.5, xx, -12.5);
+      arm("#B3BDD6", "#84CC16", 2, -4);
+    } else if (id === "peng") {
+      // tučňák: méně kulatý (vejčitý), bílé bříško vpravo, ploutev na ovladači, oranžové nožky
+      if (!o.noLegs) {
+        const d = sw * 0.6;
+        R("#E07015", -5 + d, 15, 9, 6, 3);
+        R("#FF8A1F", -7 - d, 16, 9, 6, 3);
+      }
+      c.fillStyle = "#6F82C2";
+      c.beginPath();
+      c.ellipse(0, -2, 12, 18, 0, 0, 7);
+      c.fill();
+      c.fillStyle = shd("#6F82C2", 0.84);
+      c.beginPath();
+      c.ellipse(0, -2, 12, 18, 0, -0.9, 0.9);
+      c.fill();
+      c.fillStyle = "#FFFFFF";
+      c.beginPath();
+      c.ellipse(5, 2, 6.5, 12.5, 0, 0, 7);
+      c.fill();
+      C("#FFFFFF", 7, -12, 4.6);
+      eye(8.5, -13, 1.6);
+      P("#FF8A1F", [11, -12, 18, -10, 11, -8]);
+      C("#FF9F8E", 7.5, -8.5, 1.2);
+      // čepice
+      P("#F0303A", [-4, -18, 1, -27, 7, -26, 10, -17]);
+      R("#FFFFFF", -5, -19, 16, 4, 2);
+      C("#FFFFFF", 0, -27.5, 2.4);
+      // ploutev
+      if (pA) {
+        k17Grip(c, 15, 7);
+        P(shd("#6F82C2", 0.84), [1, -3, 14, 4, 15, 8, 2, 4]);
+      } else P(shd("#6F82C2", 0.84), [-1, -4, 4, 10, 1, 11, -3, 0]);
+    } else if (id === "robot") {
+      // robot: hranatý, ale ne koule – trup jako bedna, hlava s hledím, anténa
+      legs("#7D89B3", "#3D4A75", -4, 4, 12, 13, 5.5);
+      body(M, -11, -9, 22, 22, 4, 0.32);
+      R("#7D89B3", -7, -4, 12, 9, 2);
+      C("#1FBF74", -3.5, 0.5, 1.6);
+      C("#F0303A", 1.5, 0.5, 1.6);
+      R(shd(M, 0.84), -11, 10, 22, 3, 0);
+      k17Limb(c, "#8E9AC2", 2, 2, -29, 2, -36);
+      C("#F0303A", 2, -37, 2.3);
+      body(M, -6, -30, 18, 16, 4, 0.3);
+      R("#050D2E", 0, -26, 12, 6, 3);
+      R("#22D3EE", 1.5, -24.8, 9, 3.6, 1.8);
+      R("#7D89B3", -1, -12, 8, 3, 1);
+      arm("#8E9AC2", "#E4EAF7", 4, -4, 5);
+    } else if (id === "astro") {
+      // astronaut: robustnější skafandr (ne koule), velká přilba s hledím, kontrolní panel na hrudi
+      legs("#E2E8F0", "#8E9AC2", -4, 4, 12, 13, 7);
+      body(M, -11, -9, 23, 23, 8);
+      R("#FF8A1F", -11, 8, 23, 3, 0);
+      R("#E2E8F0", -4, -4, 11, 8, 2);
+      C("#3D8BFF", -1, 0, 1.4);
+      C("#F0303A", 3, 0, 1.4);
+      C("#F8FAFC", 3, -19, 11.5);
+      c.save();
+      c.beginPath();
+      c.arc(3, -19, 11.5, 0, 7);
+      c.clip();
+      c.fillStyle = "#CBD5E1";
+      c.fillRect(10, -32, 8, 26);
+      c.restore();
+      R("#1E4B8F", 1, -25, 13, 11, 5.5);
+      R("#3D8BFF", 2.5, -24, 6, 3, 1.5);
+      C("#FFFFFF", 10.5, -22, 1.3);
+      arm(M, "#94A3B8", 4, -4, 7);
+    } else if (id === "elf") {
+      // elf: menší a drobnější (kreslí se zmenšený), tunika se zubatým límcem, špičaté ucho, čepice s rolničkou
+      c.save();
+      c.translate(0, 6);
+      c.scale(0.86, 0.86);
+      if (!o.noLegs) {
+        const d = sw * 0.9;
+        k17Limb(c, "#F0303A", 5, 4, 12, 4 + d, 24);
+        k17Limb(c, "#FFFFFF", 5, -3, 12, -3 - d, 24);
+        R("#7C2D12", 3 + d - 2, 23, 9, 4, 2);
+        R("#7C2D12", -4 - d - 2, 23, 9, 4, 2);
+        C("#FFD21F", 10 + d, 22.5, 1.6);
+      }
+      body(M, -9, -8, 19, 21, 7);
+      R("#2A1810", -9, 6, 19, 3.5, 0);
+      R("#FFD21F", -1, 5.5, 5, 4.5, 1);
+      P(M2 || "#DC2626", [-9, -8, -6, -3, -3, -8, 0, -3, 3, -8, 6, -3, 10, -8]);
+      P("#F5C9A6", [-3, -22, -13, -29, -2, -15]);
+      C("#F5C9A6", 3, -19, 9.5);
+      C("#EBA98C", 12, -15.5, 1.6);
+      P("#B45309", [-5, -25, 12, -25, 11, -22, -4, -21]);
+      eye(8.5, -19.5, 1.7);
+      k17Limb(c, "#7C2D12", 1.2, 7, -14.5, 10, -14.5);
+      P(M, [-6, -24, 13, -24, 0, -34, -12, -40]);
+      R(M2 || "#DC2626", -7, -26, 21, 4, 2);
+      C("#FFD21F", -12.5, -40.5, 2.6);
+      arm(M, "#F5C9A6", 3, -3, 5.5);
+      c.restore();
+    } else if (id === "snow") {
+      // sněhulák: tři koule, natočený doprava jako ostatní (obličej, knoflíky i ruka vpravo), větvičková ruka
+      const ball = (x, y, r) => {
+        C("#FFFFFF", x, y, r);
+        c.save();
+        c.beginPath();
+        c.arc(x, y, r, 0, 7);
+        c.clip();
+        c.fillStyle = "#D5E2FF";
+        c.fillRect(x + r * 0.4, y - r, r, r * 2);
+        c.restore();
+      };
+      ball(0, 13, 12.5);
+      ball(1, -3, 10);
+      for (const yy of [-3, 3, 10]) C("#2A3550", 7.5, yy, 1.4);
+      ball(3, -19, 8.5);
+      R("#F0303A", -6, -12.5, 17, 4, 2);
+      P("#F0303A", [-5, -11, -10, -2, -7, -1, -2, -10]);
+      eye(5.5, -21, 1.4);
+      eye(9.5, -21, 1.4);
+      P("#FF8A1F", [9.5, -18.5, 18, -17, 9.5, -16]);
+      for (const xx of [4.5, 7, 9.5]) C("#2A3550", xx, -14.8 + (xx === 7 ? 0.6 : 0), 0.8);
+      R("#2A3550", -5, -29, 15, 3, 1);
+      R("#2A3550", -2, -40, 10, 12, 2);
+      R("#F0303A", -2, -32, 10, 2.5, 0);
+      if (pA) {
+        k17Grip(c, 15, 7);
+        k17Limb(c, "#7C4A26", 2.2, 5, -4, 11, 2, 14.5, 6.5);
+        k17Limb(c, "#7C4A26", 1.6, 11, 2, 13.5, -0.5);
+      } else {
+        k17Limb(c, "#7C4A26", 2.2, 6, -3, 11, 6);
+        k17Limb(c, "#7C4A26", 1.6, 9, 3.5, 12, 3);
+      }
+    } else if (id === "skel") {
+      // kostlivec (starší kus): štíhlá žebra, lebka, kostěné nohy
+      if (!o.noLegs) {
+        const d = sw * 0.9;
+        k17Limb(c, "#C9D4EE", 3.2, 4, 12, 4 + d, 25);
+        k17Limb(c, "#E4ECFF", 3.2, -3, 12, -3 - d, 25);
+        R("#E4ECFF", -3 - d - 3, 24, 8, 3.5, 1.7);
+        R("#C9D4EE", 4 + d - 3, 24, 8, 3.5, 1.7);
+      }
+      R("#5A67A0", -8, -9, 17, 21, 6);
+      for (let i = 0; i < 4; i++) R("#E4ECFF", -7, -7 + i * 4.6, 15, 2.6, 1.3);
+      R("#E4ECFF", -1, -9, 3, 22, 1.5);
+      R("#E4ECFF", -7, 10, 15, 4, 2);
+      C("#FFFFFF", 3, -19, 9.5);
+      R("#FFFFFF", 3, -16, 9, 7, 2);
+      C("#2A3550", 6, -20, 2.6);
+      C("#2A3550", 11, -20, 2.2);
+      P("#2A3550", [8, -16, 9.5, -13.5, 6.5, -13.5]);
+      for (const xx of [5, 7.5, 10]) R("#2A3550", xx, -11, 1, 2.5, 0);
+      arm("#E4ECFF", "#FFFFFF", 3, -4, 3.2);
+    } else if (id === "pern") {
+      // perníček (starší kus): štíhlejší, poleva jako cikcak, knoflíky
+      legs("#C9752B", null, -3, 4, 11, 13, 6.5);
+      body("#C9752B", -9, -9, 19, 22, 8);
+      for (const yy of [-3, 4]) C(yy < 0 ? "#F0303A" : "#1FBF74", 4, yy, 1.8);
+      c.strokeStyle = "#FFFFFF";
+      c.lineWidth = 1.4;
+      c.beginPath();
+      for (let i = 0; i <= 6; i++) c.lineTo(-8 + i * 3, 11 + (i % 2 ? 2 : 0));
+      c.stroke();
+      C("#C9752B", 3, -19, 10);
+      c.save();
+      c.beginPath();
+      c.arc(3, -19, 10, 0, 7);
+      c.clip();
+      c.fillStyle = shd("#C9752B", 0.84);
+      c.fillRect(9, -31, 8, 24);
+      c.restore();
+      eye(5.5, -21, 1.7);
+      eye(10, -21, 1.7);
+      c.beginPath();
+      c.arc(8, -16.5, 3.2, 0.2, 2.9);
+      c.stroke();
+      arm("#C9752B", "#C9752B", 3, -4, 6);
+    }
+  }
   function figure(c, L, o) {
     if (K17.hide === true) return;
     const id = L.char,
@@ -15627,6 +15926,7 @@ body.tight #wrap {
         c.fillRect(-2, 1, 5, 4);
       };
     if (!o.noRocket && K17.hide !== "pk") pack(c, L, o);
+    if (K17N[L.char] && !K17.oldArt) return k17Char(c, L, o, L.char);
     const it = item("char", id),
       legs = (a, b) => {
         if (!o.noLegs) Lg(a, b);
@@ -15711,20 +16011,23 @@ body.tight #wrap {
       C("#D5E2FF", 82, 44, 8);
       R4("#fff", 94, 50, 84, 20, 10);
       R4("#D5E2FF", 150, 50, 28, 20, 10);
-      // ruka s rukavicí
-      c.lineCap = "round";
-      c.strokeStyle = S2;
-      c.lineWidth = 26;
-      c.beginPath();
-      c.moveTo(140, 128);
-      c.lineTo(186, 144);
-      c.stroke();
-      c.strokeStyle = "#fff";
-      c.lineWidth = 28;
-      c.beginPath();
-      c.moveTo(186, 144);
-      c.lineTo(192, 146);
-      c.stroke();
+      // ruka s rukavicí (K17: krátce před tělem na ovladači pohonu, nebo u těla; K17.oldArt = původní natažená)
+      const S2b = S2;
+      if (K17.oldArt) {
+        c.lineCap = "round";
+        c.strokeStyle = S2b;
+        c.lineWidth = 26;
+        c.beginPath();
+        c.moveTo(140, 128);
+        c.lineTo(186, 144);
+        c.stroke();
+        c.strokeStyle = "#fff";
+        c.lineWidth = 28;
+        c.beginPath();
+        c.moveTo(186, 144);
+        c.lineTo(192, 146);
+        c.stroke();
+      }
       // K17: zlatý Santa (legendární) má kolem sebe dvě blikající jiskry
       if (L.cv === "gold")
         for (let i = 0; i < 2; i++) {
@@ -15734,12 +16037,52 @@ body.tight #wrap {
         }
       // K17: zelený Santa má červenou rukavici (zelená by s kabátem splynula)
       const gv = L.cv === "green" ? ["#F0303A", "#C81C28"] : ["#19A866", "#0E7F4C"];
-      C(gv[0], 209, 150, 15);
-      C(gv[0], 204, 136, 7);
-      c.fillStyle = gv[1];
-      c.beginPath();
-      c.arc(209, 150, 15, -Math.PI / 2, Math.PI / 2);
-      c.fill();
+      if (K17.oldArt) {
+        C(gv[0], 209, 150, 15);
+        C(gv[0], 204, 136, 7);
+        c.fillStyle = gv[1];
+        c.beginPath();
+        c.arc(209, 150, 15, -Math.PI / 2, Math.PI / 2);
+        c.fill();
+      } else {
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        if (K17.pose !== "B") {
+          // ovladač: rukojeť s tlačítkem, kabel kolem pasu dozadu k pohonu; palčák ji drží (palec nahoře)
+          c.strokeStyle = "#27439A";
+          c.lineWidth = 6;
+          c.beginPath();
+          c.moveTo(178, 186);
+          c.quadraticCurveTo(160, 196, 140, 192);
+          c.stroke();
+          R4("#27439A", 172, 160, 22, 28, 7);
+          R4("#6F83BD", 179, 146, 8, 16, 3);
+          C("#F0303A", 183, 145, 5.5);
+          c.strokeStyle = S2b;
+          c.lineWidth = 24;
+          c.beginPath();
+          c.moveTo(146, 124);
+          c.lineTo(166, 150);
+          c.stroke();
+          R4("#fff", 156, 146, 24, 16, 8);
+          R4(gv[0], 170, 150, 26, 22, 9);
+          c.fillStyle = gv[1];
+          c.fillRect(186, 152, 8, 18);
+          R4(gv[0], 186, 140, 10, 16, 5);
+        } else {
+          c.strokeStyle = S2b;
+          c.lineWidth = 24;
+          c.beginPath();
+          c.moveTo(150, 118);
+          c.lineTo(160, 156);
+          c.stroke();
+          R4("#fff", 146, 154, 28, 14, 7);
+          R4(gv[0], 148, 164, 24, 22, 9);
+          c.fillStyle = gv[1];
+          c.fillRect(164, 166, 7, 18);
+          R4(gv[0], 166, 160, 9, 15, 4.5);
+        }
+      }
       c.restore();
     } else if (id === "elf") {
       const OL = "rgba(0,0,0,0)",
