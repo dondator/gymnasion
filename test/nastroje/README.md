@@ -321,3 +321,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   sloty a texty jsou na jeden řádek; žebříček vlevo na středu; číslo úrovně bílé s obrysem; kontrola spodní řady počítá s posunem
   žebříčku `translateY`). `test16.js` 67 kontrol (8o–8o4 rok 5: jedna dlaždice, výplň = nejdál a končí u stožáru, menší vlaječka,
   ztlumené kapitoly; 8p záložky jen čísla vystředěná; 8q–8r rok 2 dlaždice bez vysvětlení, název nezasahuje do stavu; 8s rok 3).
+
+## Server krok 8 (K20)
+
+- SQL a návod pro Dominika: `test/server/` (`nr8_server.sql`, `nr8_spusteni.sql`, `NAVOD.md`).
+- Místní zkouška celého serveru (PostgreSQL 16 na /tmp/pg8, port 5455): `PGHOST=/tmp/pg8 PGPORT=5455 sh test/server/test/spust.sh`.
+  Ověří, že SQL nemění ostrou databázi, projde scénář logiky, spuštění, shodu skóre hra × server (`skore.test.js`,
+  jde pustit i bez databáze) a průchod hrou proti databázi (`n8e2e.js`: rpc z hry jdou přes psql).
+- Ve hře blok `// >>> K20` (modul `N8`, přepínač `SRV8`). Háčky `__t.n8()` (stav), `__t.n8do` (funkce), `__t.n8die()`.

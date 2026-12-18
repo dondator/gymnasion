@@ -412,7 +412,7 @@ begin
 end $$;
 
 -- ---------- PROFIL HRÁČE ----------
--- uloží vzhled, vybraný rámeček a titul (jen odemčené), úroveň (nejvýš +5 za den) a počet medailí
+-- uloží vzhled, vybraný rámeček a titul (jen odemčené; null = nechat, '' = žádný), úroveň (nejvýš +5 za den) a počet medailí
 create or replace function public.nr_profil_uloz(p_look text, p_ramecek text, p_titul text, p_lvl int, p_med int) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); pr nr_profil; ks jsonb; lv int; dn numeric;
@@ -424,8 +424,8 @@ begin
   lv := greatest(pr.lvl, least(coalesce(p_lvl, pr.lvl), pr.lvl + 5 + floor(5 * dn)::int, 999));
   update nr_profil set
     look = coalesce(left(p_look, 300), look),
-    ramecek = case when p_ramecek is null or p_ramecek = '' then null when ks->'ramecky' ? p_ramecek then p_ramecek else ramecek end,
-    titul   = case when p_titul is null or p_titul = '' then null when ks->'tituly' ? p_titul then p_titul else titul end,
+    ramecek = case when p_ramecek is null then ramecek when p_ramecek = '' then null when ks->'ramecky' ? p_ramecek then p_ramecek else ramecek end,
+    titul   = case when p_titul is null then titul when p_titul = '' then null when ks->'tituly' ? p_titul then p_titul else titul end,
     lvl = lv, lvl_at = case when lv > pr.lvl then now() else coalesce(lvl_at, now()) end,
     med = greatest(0, least(coalesce(p_med, med), 34)), updated_at = now()
   where user_id = u;

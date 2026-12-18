@@ -23,3 +23,4 @@ if diff -q /tmp/nr8_pred.txt /tmp/nr8_po.txt >/dev/null; then echo "OK  ostrá d
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' 
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' || true
 PGDATABASE=nr8_test node "$D/skore.test.js"
+PGDATABASE=nr8_test node "$D/n8e2e.js"
