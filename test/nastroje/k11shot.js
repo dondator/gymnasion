@@ -59,6 +59,16 @@ const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above
       await ev(() => { for (let i = 0; i < 60 * 40 && __t.econ().screen !== 'end'; i++) __t.step(1 / 60); window.__god = false; });
       await endWait(); await page.waitForTimeout(5000); await shot(page, 'chap');
     }
+    // K14: nejdelší obsah výsledků – všechny druhy řádků nenulové + dokončená kapitola + zlatý dárek + nová úroveň
+    // (full-a = dlaždice vyskakují, full-b = dárky letí do Obchodu, full = konec se štítkem „+N“ na rohu Obchodu)
+    if (want('full')) {
+      await ev(([d, b]) => { __t.lb(d); __t.lbBoard(b); __t.k7do.set({ L: { lvl: 2, st: 24 } }); }, [LB, BOARD]);
+      await ev(() => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); __t.sec(3); __t.set('norev', true); window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; __t.setT(117); });
+      await ev((big) => { __t.k5set({ gifts: big ? 1234 : 236, gb: { x2: 20, row: 24, del: 9, near: 7, smash: 3, val: 15 } }); const N = __t.k5().N; N.row = 12; N.del = 9; N.near = 7; N.smash = 3; __t.gg().GG.goldG = 50;
+        for (let i = 0; i < 60 * 40 && __t.econ().screen !== 'end'; i++) __t.step(1 / 60); window.__god = false; }, !!O.big);
+      await endWait(); await page.waitForTimeout(1500); await shot(page, 'full-a'); await page.waitForTimeout(1300); await shot(page, 'full-b');
+      await page.waitForTimeout(6500); await shot(page, 'full');
+    }
     console.log(n, 'errors:', errs);
     await browser.close();
   }

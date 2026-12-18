@@ -1,4 +1,4 @@
-// K12: medaile (34 stupňů v jednom seznamu) a moje statistiky. node test12.js
+// K12: medaile (34 stupňů v jednom seznamu) a moje statistiky. node test12.js (K14: 112 kontrol)
 // Počítadla za let (i pád na konkrétní překážku), medaile právě jednou se správnou odměnou, navazující stupně, jednorázový
 // převod starých odznaků a výkonů, achHas a příznaky, statistiky ukazují správná čísla, okna se vejdou a nic nepřetéká
 // (1280×720, 844×390, 667×375, otočeně 390×844; písmo aspoň ~12,5 px na obrazovce). Obrázky oken do $OUT (k12-*.png).
@@ -69,6 +69,14 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     await flyCrash(page, 3, 'ch');
     const B = await ev(() => ({ S: __t.k12().S, top: __t.k12do.statTop(__t.k12().S.dth, __t.k12().dthN) }));
     ok('pád na sněhovou kouli a komín, nejčastější = Komín (2×)', B.S.dth.ball0 === 1 && B.S.dth.ch === 2 && B.top[0] === 'Komín' && B.top[1] === 2 && B.S.fl === s0.fl + 4, B.S.dth);
+    // K14: let se zlatým dárkem a sebraným bonusem – Celkem i Nejvíc v letu se zapíšou a okno je ukáže ve správných sloupcích
+    const g0 = await ev(() => JSON.parse(JSON.stringify(__t.k12().S)));
+    await flyCrash(page, 3, 'ic', "const G = __t.g(); __t.k5set({ prs: [{ x: G.PX + 16, y: G.y, c: 1, r: 99, z: G.zi, gold: 1 }], rows: { 99: { n: 1, got: 0, dead: false } } }); G.pus.push({ x: G.PX + 16, y: G.y, k: 'mag' }); for (let i = 0; i < 40; i++) __t.step(1 / 60);");
+    const g1 = await ev(() => JSON.parse(JSON.stringify(__t.k12().S)));
+    ok('let se zlatým dárkem a bonusem: zlaté +1 a bonusy +1 celkem, nejvíc v letu aspoň 1', g1.gold === g0.gold + 1 && g1.goldMx >= 1 && g1.pu === g0.pu + 1 && g1.puMx >= 1, { g0, g1 });
+    const gT = await ev(async () => { __t.menu(); __t.k7do.card(); document.querySelector('.k12sb').click(); await new Promise((r) => setTimeout(r, 150)); const rw = [...document.querySelectorAll('.k12w2 .k12sr')].map((r) => [...r.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim())); document.querySelector('.k7w').remove(); return rw; });
+    const rowOf = (n) => gT.find((r) => r[0] === n) || [];
+    ok('statistiky: každý řádek sbírání má Celkem i Nejvíc v letu (zlaté dárky a bonusy už nespadnou do druhého sloupce)', gT.length === 7 && /celkem/i.test(gT[0][1]) && /nejvíc/i.test(gT[0][2]) && gT.slice(1).every((r) => r.length === 3) && rowOf('Zlaté dárky')[1] === String(g1.gold) && rowOf('Zlaté dárky')[2] === String(g1.goldMx) && rowOf('Sebrané bonusy')[1] === String(g1.pu) && rowOf('Sebrané bonusy')[2] === String(g1.puMx), gT);
     // medaile za letu: dárky celkem 3 990 + let s 40 dárky → bronz Dárky celkem; hláška v letu s dárkem, odměna až po letu
     await ev(() => __t.k12do.set({ S: { g: 3990 } }));
     const C = await page.evaluate(() => {
@@ -101,6 +109,9 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     // útrata v obchodě (vrácení věci odečte)
     const I = await ev(() => { __t.bank(5000); const s0 = __t.k12().S.spent; __t.k4do.oneBuy('head'); const s1 = __t.k12().S.spent; __t.k4do.oneBack('head'); return [s0, s1, __t.k12().S.spent]; });
     ok('utracené dárky: nákup přičte, vrácení odečte', I[1] - I[0] === 60 && I[2] === I[0], I);
+    // K14: Série dní 3 / 7 / 14 dní, legendární pohon (zlato) za 14 dní
+    const Q = await ev(() => { const m = __t.k12().meds.find((x) => x.id === 'st'); __t.k7do.set({ Y: { best: 13 } }); __t.k12do.medCheck(null, false); const f13 = __t.k12().flags.includes('legRocket'); __t.k7do.set({ Y: { best: 14 } }); __t.k12do.medCheck(null, false); return { t: m.t, f13, f14: __t.k12().flags.includes('legRocket') }; });
+    ok('Série dní: stupně 3 / 7 / 14, legendární pohon až za 14 dní', Q.t.join() === '3,7,14' && !Q.f13 && Q.f14, Q);
     const P = await ev(() => __t.k12().pub);
     ok('statPublic: jen základ (jméno, úroveň, série, rekord, nejdál, postava)', Object.keys(P).sort().join() === 'best,char,far,lvl,name,streak' && P.lvl === 10, P);
     await browser.close();
@@ -108,7 +119,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
   // ---------------- 3) okna: čísla ve statistikách, tlačítko x/34 s tečkou, rozložení ve 4 velikostech
   const VP = { pc: [1280, 720], tl: [844, 390], sm: [667, 375], tp: [390, 844] };
   const SET = {
-    S: { fl: 1234, air: 4 * 3600 + 5 * 60, lng: 187, g: 54321, gMx: 312, del: 1500, delMx: 31, near: 820, nearMx: 19, row: 410, rowMx: 15, gold: 12, pu: 345, ms: [101, 52, 17], spent: 98765, rev: 9, chr: { santa: 3, elf: 40 }, dth: { ic0: 30, ic3: 15, ch: 40, lt: 2 }, win: 3 },
+    S: { fl: 1234, air: 4 * 3600 + 5 * 60, lng: 187, g: 54321, gMx: 312, del: 1500, delMx: 31, near: 820, nearMx: 19, row: 410, rowMx: 15, gold: 12, goldMx: 2, pu: 345, puMx: 6, ms: [101, 52, 17], spent: 98765, rev: 9, chr: { santa: 3, elf: 40 }, dth: { ic0: 30, ic3: 15, ch: 40, lt: 2 }, win: 3 },
   };
   for (const n of Object.keys(VP)) {
     const [w, h] = VP[n], touch = n !== 'pc';
@@ -168,14 +179,20 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
         const V = await ev(async () => {
           const b0 = __t.econ().bank, c = document.querySelector('.k12c.cl[data-m=p2]'), b = c.querySelector('.k12take');
           b.click(); b.click();
-          await new Promise((r) => setTimeout(r, 900));
+          // K14: dárky vyletí z karty nad oknem (z-index nad oknem) a letí do počitadla konta v hlavičce okna, kolem medaile jiskry
+          await new Promise((r) => setTimeout(r, 450));
+          const fl = [...document.querySelectorAll('.ak-fly.k14mf')].filter((e) => e.style.display !== 'none'), sp = document.querySelectorAll('.k14sp').length, zw = +getComputedStyle(document.querySelector('.k7w')).zIndex, zf = fl.length ? +getComputedStyle(fl[0]).zIndex : 0, bk = !!document.querySelector('.k12h #k14bk');
+          await new Promise((r) => setTimeout(r, 450));
           const on = document.querySelector('.k12c[data-m=p2]').className, d1 = __t.econ().bank - b0, dot1 = !!document.querySelector('#bdgB .ak-dot');
           document.querySelector('.k12c.cl[data-m=st] .k12take').click();
           await new Promise((r) => setTimeout(r, 900));
-          return { d1, on, dot1, d2: __t.econ().bank - b0, dot2: !!document.querySelector('#bdgB .ak-dot'), hk: document.querySelector('.k12hk').textContent, btn: document.getElementById('bdgB').textContent, sack: document.getElementById('sackN') && document.getElementById('sackN').textContent.replace(/\D/g, ''), bank: __t.econ().bank };
+          await new Promise((r) => setTimeout(r, 1600));
+          const bkN = +document.querySelector('#k14bk b').textContent.replace(/\D/g, '');
+          return { fl: fl.length, sp, zw, zf, bk, bkN, d1, on, dot1, d2: __t.econ().bank - b0, dot2: !!document.querySelector('#bdgB .ak-dot'), hk: document.querySelector('.k12hk').textContent, btn: document.getElementById('bdgB').textContent, sack: document.getElementById('sackN') && document.getElementById('sackN').textContent.replace(/\D/g, ''), bank: __t.econ().bank };
         });
         ok(n + ': Vyzvednout +400 dvakrát klepnuto = +400 jednou, karta získaná', V.d1 === 400 && /\bon\b/.test(V.on) && !/\bcl\b/.test(V.on) && V.dot1, V);
         ok(n + ': po posledním vyzvednutí tečka zmizí, počet 5/34 v okně i na tlačítku, Obchod ukazuje konto', V.d2 === 600 && !V.dot2 && V.hk === '5/34' && V.btn === '5/34' && (V.sack == null || +V.sack === V.bank), V);
+        ok(n + ': vyzvednutí má animaci: jiskry, dárky letí nad oknem do počitadla konta v hlavičce, číslo dojede na konto', V.fl > 0 && V.sp > 0 && V.zf > V.zw && V.bk && V.bkN === V.bank, V);
         await page.screenshot({ path: `${OUT}/k12-med-vyzvednuto-${n}.png` });
       }
       await ev(() => document.querySelector('.k7w').remove());
@@ -201,7 +218,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
       const all = T.flat().join(' | ');
       const has = (s) => all.includes(s);
       ok('statistiky: lety (počet, čas, nejdelší, průměr)', has('Počet letů 1 234') && has('Celkem ve vzduchu 4 h 5 min') && has('Nejdelší let 3 min 7 s') && has('Průměrný let 12 s'), all);
-      ok('statistiky: sbírání celkem a nejvíc v letu', has('Dárky 54 321 312') && has('Komíny 1 500 31') && has('Těsné průlety 820 19') && has('Celé řady 410 15') && has('Zlaté dárky 12') && has('Sebrané bonusy 345'), all);
+      ok('statistiky: sbírání celkem a nejvíc v letu', has('Dárky 54 321 312') && has('Komíny 1 500 31') && has('Těsné průlety 820 19') && has('Celé řady 410 15') && has('Zlaté dárky 12 2') && has('Sebrané bonusy 345 6'), all);
       ok('statistiky: mise podle obtížnosti, obchod, druhé šance, postava', has('Lehké mise 101') && has('Střední mise 52') && has('Těžké mise 17') && has('Utracené dárky 98 765') && has('Druhé šance 9') && has('Dohraná hra 3×'), all);
       ok('statistiky: nejčastější překážka sečte rampouchy (les + pól) = Rampouch 45×', has('Rampouch 45×'), all);
     }

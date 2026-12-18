@@ -207,16 +207,25 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     await page.waitForTimeout(6000);
     const R = await ev(() => {
       const num = (s) => +String(s).replace(/\D/g, '');
-      // K11: místo rozpisu jeden řádek „+N dárků“ a krátké řádky navíc (nová úroveň, kapitola…); součet = přírůstek konta
-      const gifts = num(document.getElementById('k11gN').textContent);
-      const pills = [...document.querySelectorAll('.k11xr b')].reduce((a, e) => a + num(e.textContent), 0);
-      const plus = gifts + pills;
-      return { plus, pills, gifts, oldRows: document.querySelectorAll('.ak-rows, .ak-plus').length, lvRow: [...document.querySelectorAll('.k11xr')].some((e) => /úroveň/i.test(e.textContent)), msDone: document.querySelectorAll('.k11rc .ak-m.done').length, msGone: [...document.querySelectorAll('.k11rc .ak-m.done')].every((e) => +getComputedStyle(e).opacity < 0.05), eb: document.querySelector('.ak-end #pfLvl .k7lb').textContent, mid: !!document.querySelector('#k7eb, .k7eb'), sack: num(document.getElementById('sackN').textContent), bank: __t.econ().bank };
+      // K14: výsledky letu jako dlaždice (data-g = dárky za řádek); součet = štítek „+N“ na rohu Obchodu = přírůstek konta
+      const T = [...document.querySelectorAll('.k14t')], pills = T.reduce((a, e) => a + +e.dataset.g, 0), lab = document.getElementById('k14p');
+      const plus = pills, rows = document.querySelectorAll('.k14l').length;
+      return { plus, pills, rows, nT: T.length, lab: lab && !lab.hidden ? num(lab.textContent) : null, oldRows: document.querySelectorAll('.ak-rows, .ak-plus, #k11gN, .k11xr').length, lvRow: T.some((e) => /úroveň/i.test(e.getAttribute('aria-label'))), msDone: document.querySelectorAll('.k11rc .ak-m.done').length, msGone: [...document.querySelectorAll('.k11rc .ak-m.done')].every((e) => +getComputedStyle(e).opacity < 0.05), eb: document.querySelector('.ak-end #pfLvl .k7lb').textContent, mid: !!document.querySelector('#k7eb, .k7eb'), sack: num(document.getElementById('sackN').textContent), bank: __t.econ().bank };
     });
-    ok(n + ': „+N dárků“ + řádky navíc = přírůstek konta (bez starého rozpisu a „+N“ u Obchodu)', R.plus === R.bank - bank0 && R.oldRows === 0, R);
+    ok(n + ': dlaždice výsledků (nejvýš 2 řádky) = štítek „+N“ u Obchodu = přírůstek konta (bez starého rozpisu)', R.plus === R.bank - bank0 && R.lab === R.plus && R.rows <= 2 && R.nT >= 2 && R.oldRows === 0, R);
+    // K14: štítek „+N“ nezakrývá text, číslo, ikonu ani tečku Obchodu ani jiná tlačítka; dlaždice nezasahují do sloupců vlevo/vpravo
+    const OV = await ev(() => {
+      const R = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      const lab = document.getElementById('k14p'), L = R(lab), bad = [];
+      for (const e of document.querySelectorAll('#shopO .ak-sht, #sackN, #shopO .ak-shn, #shopO .ak-dot, #shopO > .ak-ic, .ak-slots, .ak-row button:not(#shopO), .k11b')) if (e.getClientRects().length && hit(L, R(e))) bad.push(['štítek', e.id || e.className.baseVal || e.className]);
+      const tr = document.getElementById('k14r');
+      for (const e of document.querySelectorAll('.k11rc, .k11b, .ak-slots, .ak-row button')) if (e.getClientRects().length && hit(R(tr), R(e))) bad.push(['dlaždice', e.id || e.className]);
+      return bad;
+    });
+    ok(n + ': štítek „+N“ nic nezakrývá, dlaždice nezasahují do sloupců ani do tlačítek', OV.length === 0, OV);
     ok(n + ': obě splněné mise se po odletu hvězd vytratily, řádek Nová úroveň', R.msDone === 2 && R.msGone && R.lvRow, R);
     ok(n + ': úroveň v profilu ukazuje novou úroveň, číslo na Obchodu = konto, uprostřed žádný druhý pruh', R.eb === '3' && R.sack === R.bank && !R.mid, R);
-    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .ak-st .ak-m, .k11g, .k11xr, .k11rec, .k7pb, .k7dm')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .k11g, .k11xr, .k11rec, .k7pb, .k7dm'));
+    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .ak-st .ak-m, .k14t, #k14p, .k11rec, .k7pb, .k7dm')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .k14t, #k14p, .k11rec, .k7pb, .k7dm'));
     await page.screenshot({ path: OUT + `/k7-end-${n}.png` });
     // let bez nové úrovně
     // (dřív se čekalo jen na screen === 'end', které po minulém letu ještě platilo: kontrola pak četla starou obrazovku)
@@ -228,7 +237,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     ok(n + ': ze splněné mise letí hvězdy do profilu', nSt > 0, nSt);
     // počkat, až pruh dojede na konečnou šířku (animace), nejvýš 9 s
     await page.waitForFunction(() => { const K = __t.k7().last, i = document.querySelector('.ak-end .k7pb .ak-bar i'); return i && i.style.width === Math.round((K.lv1.stars / K.lv1.need) * 100) + '%' && Math.abs(i.getBoundingClientRect().width - i.parentNode.getBoundingClientRect().width * K.lv1.stars / K.lv1.need) < 2; }, null, { timeout: 9000 }).catch(() => {});
-    const R2 = await ev(() => { const K = __t.k7().last, i = document.querySelector('.ak-end .k7pb .ak-bar i'); return { up: !!document.querySelector('.k7up'), ru: [...document.querySelectorAll('.k11xr')].some((e) => /úroveň/i.test(e.textContent)), w: i.style.width, want: Math.round((K.lv1.stars / K.lv1.need) * 100) + '%', k: K }; });
+    const R2 = await ev(() => { const K = __t.k7().last, i = document.querySelector('.ak-end .k7pb .ak-bar i'); return { up: !!document.querySelector('.k7up'), ru: [...document.querySelectorAll('.k14t')].some((e) => /úroveň/i.test(e.getAttribute('aria-label'))), w: i.style.width, want: Math.round((K.lv1.stars / K.lv1.need) * 100) + '%', k: K }; });
     ok(n + ': bez nové úrovně jen doplněný pruh', !R2.up && !R2.ru && R2.k.ups.length === 0 && R2.k.stars > 0 && R2.w === R2.want && parseFloat(R2.w) > 0, R2);
     await page.screenshot({ path: OUT + `/k7-end0-${n}.png` });
     // K9: let bez splněné mise – nic neletí, pruh stojí, žádný řádek „Mise 0“
