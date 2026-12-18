@@ -16,3 +16,13 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - Nástroje a popis všech bloků kódu: `test/nastroje/README.md`. Společné zadání pro subagenty: `test/nastroje/podklady/zmeny.md`.
 - Sady kontrol (Node + Playwright, Chrome /usr/bin/google-chrome): test.js 58, test5.js 41, test4.js 66, ui.js 89, testcs.js 41, test7.js 186 (běží přes 5 min), test12.js 112, test16.js 67, test19.js 68, test17.js 46, click.js. Místní server: `test/server/test/spust.sh` (potřebuje místní PostgreSQL).
 - Postup: pro větší celek `git worktree add /home/claude/wt/<jméno> -b <jméno>`, subagent pracuje jen tam a nepushuje; sloučit do main, `python3 test/nastroje/podklady/mfix.py` + `node --check /tmp/m.js`, sady, pak `git -c push.negotiate=true push origin main`.
+
+## Připomínky 18. 12. večer (zapsáno, čeká na zpracování)
+- Týdenní trať se jmenuje **Rudý měsíc** (štítek „Soutěž týdne“ zůstává). Za letu červený měsíc; výrazné prvky režimu fialové
+  (Letět, Znovu, vlastní řádek v žebříčku, pruh doletu), klasická hra je má žluté. Návrhy: obrázky v chatu z 18. 12.
+- Klasická hra po letu: žebříček Celkem (týdenní pořadí jen v Rudém měsíci).
+- Hotovo: ikona na plochu B1 (zlatý měsíc, větší Santa), náhled v obchodě na středu políčka (`k17Combo`, `o.right` = původní zarovnání).
+- Návod v prvním letu je trhaný: štítek má stát u věci, na kterou upozorňuje, ukazovat na ni a postupně zmizet (teď přeskakuje).
+- Postava na zemi nemá být ve vyděšené (padací) póze. Víc póz mezi „letí“ a „padá“ až při ladění animací a zvuků.
+- Vyvážení dárků (až po Rudém měsíci): dárky přibývají moc rychle, vylepšení jsou levná, odměny týdne malé proti běžnému hraní;
+  potom přecenit i postavy a ostatní.

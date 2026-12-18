@@ -12623,7 +12623,7 @@ body.tight .sh-root .sh-grid.k17g {
       pack: (c, L, o) => pack(c, L, o || {}),
       k17Trail: (k, x, y, L) => k17Trail(k, x, y, L),
       shp: (c, p, s2) => shp(c, p, s2),
-      combo: (c, L, tr, o) => k17Combo(c, L, tr, o),
+      combo: (c, L, tr, o) => k17Combo(c, L, tr, Object.assign({ right: 1 }, o)),
       fig: k17Fig,
       look: k17Look,
       star: k17Star,
@@ -15326,7 +15326,7 @@ body.tight .sh-root .sh-grid.k17g {
       bw = b.x1 - b.x0,
       bh = b.y1 - b.y0,
       k = Math.min(o.k || K8PV, (h - 16) / bh, (w * (o.fw || 0.62)) / bw),
-      cx = w - 10 - b.x1 * k - (o.dx || 0),
+      cx = o.right ? w - 10 - b.x1 * k - (o.dx || 0) : (w - (b.x0 + b.x1) * k) / 2, // obchod: náhled na střed políčka
       cy = (h - (b.y0 + b.y1) * k) / 2 + Math.sin(flame * 6) * 2;
     x.clearRect(0, 0, w, h);
     // částice stopy: vlastní seznam, vlastní náhoda (náhled nemění hru)
