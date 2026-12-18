@@ -9361,18 +9361,6 @@ body.tight #wrap {
           g: 90,
           c: pk === "bat" ? "#6d28d9" : "#f8fafc",
         });
-      else if (pk === "prop" && q < 0.2)
-        parts.push({
-          x: PX - 24 + R(-14, 14),
-          y: y - 34,
-          vx: R(-60, 0),
-          vy: R(60, 160),
-          l: R(0.25, 0.5),
-          s: R(4, 7),
-          sh: "o",
-          g: 0,
-          c: "rgba(226,232,240,.7)",
-        });
       else if (pk === "ufo" && q < 0.2)
         parts.push({ x: PX, y: y + 40, vx: 0, vy: 160, l: 0.45, s: R(16, 30), sh: "b", g: 0, c: "#22d3ee" });
       else if (pk === "ext" && q < 0.55)
@@ -14797,11 +14785,14 @@ body.tight #wrap {
   }
   // malé efekty pohonů K17 za letu (jiskry hvězdného motoru a komety); vlastní náhoda, hra se nemění
   function k17Fx(pk, px, py) {
-    if (lowFx || (pk !== "star" && pk !== "comet")) return;
+    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop")) return;
     const sd = seed;
     seed = K17.cs;
     try {
-      if (rnd() < 0.3) {
+      // vrtulový batoh: vzduch od vrtule dolů
+      if (pk === "prop") {
+        if (rnd() < 0.2) parts.push({ x: px - 31 + R(-14, 14), y: py - 44, vx: R(-60, 0), vy: R(60, 160), l: R(0.25, 0.5), s: R(4, 7), sh: "o", g: 0, c: "#D5E2FF" });
+      } else if (rnd() < 0.3) {
         const T = pk === "comet" ? TONE.leg : k17Tone(loadout());
         parts.push({ x: px + (pk === "star" ? -29 : -27) + R(-6, 6), y: py + R(16, 30), vx: R(-150, -80), vy: R(20, 90), l: R(0.3, 0.55), s: R(4, 6.5), sh: "*", g: 40, c: rnd() < 0.5 ? "#FFFFFF" : T.p[0] });
       }

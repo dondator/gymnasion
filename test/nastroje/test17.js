@@ -1,0 +1,212 @@
+// K17: kosmetika – nabídka a ceny, čtyři stupně vzácnosti, vánoční limitované kusy (prodej do K17.END, vlastník je má dál),
+// kusy za výkon (achHas / medFlag, příznak serveru wk1) nejdou koupit, automatické ladění barev podle postavy, převod starých dat,
+// náhoda hry nezávisí na kosmetice, let a scéna s novými kusy bez chyb, nic v obchodě nepřetéká (1280×720, 844×390, 390×844).
+// node test17.js   (obrázky ke schválení dělá kosmetika.js)
+const { open } = require('./h.js');
+(async () => {
+  let bad = 0;
+  const L = [], ok = (n, c, x) => { L.push((c ? 'OK   ' : 'FAIL ') + n + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); if (!c) bad++; };
+  const allErrs = [];
+  const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 };
+  // ---------- A) nabídka, vzácnost, limitované a výkonové kusy, ladění, nákup, kód uložení, let
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0, wait: 600 });
+    allErrs.push(errs);
+    const R = await page.evaluate(() => {
+      const T = window.__t, D = T.k17do, out = [];
+      const ok = (n, c, x) => out.push([n, !!c, x]);
+      T.k7day('2026-12-18');
+      const K = () => T.k17();
+      const row = (c, id) => K().list[c].find((q) => q.id === id);
+      // 1) nabídka a ceny podle schváleného seznamu
+      const EXP = {
+        char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1000], ['santaG', 'Santa zelený', 0, 1000], ['peng', 'Tučňák', 1, 6000], ['robot', 'Robot', 1, 8000], ['astro', 'Astronaut', 2, 20000], ['ninja', 'Nindža', 2, 25000], ['elf', 'Elf', 1, 5000, 'lim'], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta']],
+        rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 800], ['prop', 'Vrtulový batoh', 0, 800], ['twin', 'Dvojitá raketa', 1, 5000], ['wing', 'Křídla s tryskou', 1, 5000], ['star', 'Hvězdný motor', 2, 15000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket']],
+        trail: [['fire', 'Jiskry', 0, 0], ['snow', 'Vločky', 0, 800], ['conf', 'Konfety', 0, 800], ['stars', 'Hvězdičky', 1, 5000], ['gifts', 'Dárečky', 1, 5000], ['aur', 'Polární záře', 2, 15000], ['crown', 'Korunky', 3, 0, 'wk1']],
+      };
+      const badRows = [];
+      for (const c in EXP) for (const e of EXP[c]) {
+        const r = row(c, e[0]);
+        if (!r || r.n !== e[1] || r.r !== e[2] || r.p !== e[3] || (e[4] === 'lim' ? !r.m.lim : e[4] ? r.m.ach !== e[4] : r.m.lim || r.m.ach) || r.m.old) badRows.push([c, e[0], r && { n: r.n, r: r.r, p: r.p, m: r.m }]);
+      }
+      ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (11 postav, 7 pohonů, 7 stop)', badRows.length === 0, badRows);
+      const vis = K().vis;
+      ok('1b v obchodě jen nový seznam (starší kusy nikdo nevlastní → nejsou vidět), pořadí běžné → vánoční → za výkon',
+        JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]), rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
+      ok('1c pohony 2 běžné po 800, 2 vzácné po 5 000, 1 epický 15 000, 1 legendární za výkon (+ základní raketa zdarma); stopy stejně',
+        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).map((e) => [e[2], e[3]])) === '[[0,800],[0,800],[1,5000],[1,5000],[2,15000],[3,0]]'));
+      ok('1d staré postavy, pohony a stopy jsou „starší kusy“ (neprodávají se)', ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'].every((id) => row('char', id).m.old && !row('char', id).sale) && ['sack', 'ufo', 'duck'].every((id) => row('rocket', id).m.old) && ['bub', 'pizza', 'gold'].every((id) => row('trail', id).m.old));
+      // 2) vzácnost: čtyři stupně, štítek na každé kartě
+      ok('2a čtyři stupně vzácnosti', K().RAR.map((r) => r[0]).join() === 'Běžná,Vzácná,Epická,Legendární', K().RAR);
+      T.set('nFl', 30); T.sec(7); T.bank(0);
+      const cards = {};
+      for (const c of ['char', 'rocket', 'trail']) {
+        T.k4do.shop(c);
+        cards[c] = [...document.querySelectorAll('.sh-grid .sh-cd')].map((b) => ({ id: b.dataset.i, r: (b.querySelector('.k17r') || {}).textContent, x: (b.querySelector('.k17x') || {}).textContent || '', s: b.querySelector('small').textContent }));
+      }
+      const RN = K().RAR.map((r) => r[0]);
+      ok('2b každá karta má štítek vzácnosti podle dat', ['char', 'rocket', 'trail'].every((c) => cards[c].every((q) => q.r === RN[row(c, q.id).r])), cards.char.map((q) => q.r));
+      ok('2c vánoční kusy mají štítek „Vánoce 2026“, ostatní ne', cards.char.filter((q) => q.x === 'Vánoce 2026').map((q) => q.id).join() === 'elf,snow', cards.char.map((q) => q.x));
+      ok('2d kusy za výkon mají místo ceny podmínku', /Dohraj všechny 4 kapitoly/.test(cards.char.find((q) => q.id === 'zomb').s) && /Dokonči rok 2/.test(cards.char.find((q) => q.id === 'santaZ').s) && /14 dní/.test(cards.rocket.find((q) => q.id === 'comet').s) && /1\. místo v týdnu/.test(cards.trail.find((q) => q.id === 'crown').s), [cards.char.find((q) => q.id === 'zomb').s, cards.trail.find((q) => q.id === 'crown').s]);
+      ok('2e cena s mezerou po tisících', /1\s000/.test(cards.char.find((q) => q.id === 'santaB').s) && /25\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
+      // 3) nákup: koupit → vybráno, peníze ubydou; drahé nejde
+      T.bank(1000); T.k4do.shop('char');
+      document.querySelector('.sh-cd[data-i="santaB"]').click();
+      let a = document.getElementById('actB'); if (a) a.click();
+      ok('3a koupě Santy modrého za 1 000: konto 0, vlastní, vybraný', T.econ().bank === 0 && K().own.includes('char:santaB') && K().sel.char === 'santaB', { bank: T.econ().bank, sel: K().sel.char });
+      document.querySelector('.sh-cd[data-i="peng"]').click();
+      ok('3b na drahý kus chybí dárky: tlačítko nekoupí', !document.getElementById('actB') && /chybí/.test(document.querySelector('.sh-act').textContent) && !K().own.includes('char:peng'));
+      // 4) kusy za výkon: nejdou koupit ani s penězi; odemknou se medailí / příznakem serveru
+      T.bank(99999); T.k4do.shop('char'); document.querySelector('.sh-cd[data-i="zomb"]').click();
+      a = document.getElementById('actB');
+      ok('4a Zombík nejde koupit (zámek s podmínkou), dárky zůstanou', !a && document.querySelector('.sh-act').disabled && /4 kapitoly/.test(document.querySelector('.sh-act').textContent) && T.econ().bank === 99999 && !row('char', 'zomb').has);
+      T.k12do.set({ got: { home: '2026-12-18' } });
+      ok('4b po medaili „Santa je doma“ (medFlag zombie, achHas home) je Zombík odemčený, zlatý Santa ještě ne', T.k12do.medFlag('zombie') && T.k12do.achHas('home') && row('char', 'zomb').has && !row('char', 'santaZ').has);
+      T.k12do.set({ got: { home: '2026-12-18', yr1: '2026-12-18', st3: '2026-12-18' } });
+      ok('4c rok 2 dokončený → Santa zlatý, série 14 dní → Zlatá kometa', row('char', 'santaZ').has && row('rocket', 'comet').has);
+      T.k4do.shop('char'); document.querySelector('.sh-cd[data-i="santaZ"]').click();
+      ok('4d odemčený kus se dá vybrat zdarma a zapíše se mezi vlastněné', K().sel.char === 'santaZ' && K().own.includes('char:santaZ') && T.econ().bank === 99999);
+      ok('4e korunky (1. místo v týdnu) zamčené, dokud server nenastaví příznak', !row('trail', 'crown').has);
+      D.flag('wk1', 1);
+      ok('4f příznak wk1 korunky odemkne', row('trail', 'crown').has && row('trail', 'crown').p === 0);
+      D.flag('wk1', 0);
+      // 5) vánoční kusy: do 6. 1. 2027 v prodeji, potom ne; kdo koupil, má je dál
+      T.bank(20000); T.k7day('2027-01-06'); T.k4do.shop('char');
+      ok('5a 6. 1. 2027 jsou Elf a Sněhulák ještě v prodeji', row('char', 'elf').sale && K().vis.char.includes('snow'));
+      document.querySelector('.sh-cd[data-i="elf"]').click(); a = document.getElementById('actB'); if (a) a.click();
+      ok('5b koupě Elfa za 5 000 (+ případná odměna sbírky)', K().own.includes('char:elf') && T.econ().bank >= 15000 && T.econ().bank <= 15700, T.econ().bank);
+      T.k7day('2027-01-07'); T.k4do.shop('char');
+      ok('5c po konci prodeje Sněhulák v nabídce není a nejde koupit, Elf (koupený) zůstává a jde vybrat', !row('char', 'snow').sale && !K().vis.char.includes('snow') && K().vis.char.includes('elf') && row('char', 'elf').has && row('char', 'snow').st === 'gone', K().vis.char);
+      document.querySelector('.sh-cd[data-i="elf"]').click();
+      ok('5d vlastník po konci prodeje Elfa vybere', K().sel.char === 'elf');
+      // 6) ladění barev podle postavy
+      const TN = { santa: 'warm', santaB: 'ice', santaG: 'gold', peng: 'ice', robot: 'ice', astro: 'warm', ninja: 'warm', elf: 'warm', snow: 'ice', zomb: 'gold', santaZ: 'gold' };
+      const tb = Object.keys(TN).filter((id) => { D.sel({ char: id }); return K().look.tone !== TN[id]; });
+      ok('6a každá postava má v datech ladění (teplé / ledové / zlaté) a hra ho použije', tb.length === 0, tb);
+      const TONE = K().TONE, inSet = (cols, set) => cols.every((c) => set.includes(c));
+      const tcol = (ch, k) => { D.sel({ char: ch }); return D.trail(k, 40).map((p) => p.c); };
+      ok('6b jiskry (základní stopa) v barvách postavy: ledový Santa modrý jen ledové barvy, červený teplé',
+        inSet(tcol('santaB', 'fire'), TONE.ice.fl) && inSet(tcol('santa', 'fire'), TONE.warm.fl) && tcol('santaB', 'fire').join() !== tcol('santa', 'fire').join());
+      ok('6c speciální stopa (hvězdičky) se přeladí: teplé / ledové / zlaté', inSet(tcol('santa', 'stars'), TONE.warm.p.concat('#FFFFFF')) && inSet(tcol('santaB', 'stars'), TONE.ice.p.concat('#FFFFFF')) && inSet(tcol('santaG', 'stars'), TONE.gold.p.concat('#FFFFFF')));
+      ok('6d legendární korunky mají jednu podobu nezávisle na postavě', tcol('santa', 'crown').join() === tcol('santaB', 'crown').join());
+      // pohon: počet pixelů hlavní barvy ladění na plátně
+      const px = (ch, pk, col) => {
+        D.sel({ char: ch }); const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d', { willReadFrequently: true });
+        x.translate(100, 100); x.scale(2, 2); const L = Object.assign(K().L, { pack: pk, pv: 'grey' }); D.fig(x, L, { sw: 2, pv: 1 });
+        const d = x.getImageData(0, 0, 200, 200).data, n = parseInt(col.slice(1), 16); let k = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i] === n >> 16 && d[i + 1] === ((n >> 8) & 255) && d[i + 2] === (n & 255)) k++;
+        return k;
+      };
+      const pj = { w: px('santa', 'jet', TONE.warm.b), i: px('santaB', 'jet', TONE.ice.b), wi: px('santa', 'jet', TONE.ice.b) };
+      ok('6e Raketový batoh: červený Santa → teplá barva, modrý Santa → ledová', pj.w > 150 && pj.i > 150 && pj.wi < 20, pj);
+      const pk = { r: px('santa', 'rk', '#F0303A'), b: px('santaB', 'rk', '#3D8BFF'), bg: px('santaG', 'rk', '#1FBF74') };
+      ok('6f základní raketa přebarvená do hlavní barvy postavy (špička a ploutve)', pk.r > 100 && pk.b > 100 && pk.bg > 100, pk);
+      const pc = { a: px('santa', 'comet', '#FFD21F'), b: px('santaB', 'comet', '#FFD21F') };
+      ok('6g legendární kometa má vlastní zlatou podobu u každé postavy', pc.a > 150 && pc.a === pc.b, pc);
+      // 7) kód uložení přenese nové kusy
+      const own0 = K().own.slice();
+      D.own(['char:santaB', 'rocket:jet', 'rocket:star', 'trail:aur', 'trail:gifts', 'char:elf']);
+      const code = T.k4do.svCode(); D.own([]); const okL = T.k4do.svLoad(code);
+      ok('7a kód uložení obsahuje nové kusy (Santa modrý, batoh, hvězdný motor, záře, dárečky, Elf)', okL && ['char:santaB', 'rocket:jet', 'rocket:star', 'trail:aur', 'trail:gifts', 'char:elf'].every((q) => K().own.includes(q)), K().own);
+      D.own(own0);
+      // 8) náhoda hry nezávisí na kosmetice; let s novými kusy bez chyb
+      const fly = (sel) => {
+        D.sel(sel); window.__god = true; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false); T.sec(1); T.pause(false);
+        let s = 5; Math.random = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+        const dn = Date.now; Date.now = () => 1700000012345;
+        T.start(); Date.now = dn; for (let i = 0; i < 360; i++) { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 300); T.step(1 / 60); if (i % 30 === 0) T.draw(); }
+        const G = T.g(); return JSON.stringify(G.obs.map((o) => [Math.round(o.x), Math.round(o.y), o.k])) + '|' + G.prs.length;
+      };
+      const f0 = fly({ char: 'santa', rocket: 'rk', trail: 'fire' }), f1 = fly({ char: 'santaZ', rocket: 'comet', trail: 'crown' }), f2 = fly({ char: 'ninja', rocket: 'prop', trail: 'aur' }), f3 = fly({ char: 'peng', rocket: 'star', trail: 'gifts' });
+      ok('8a stejný let s jinou postavou, pohonem a stopou má stejné překážky (kosmetika nemění náhodu hry)', f0 === f1 && f0 === f2 && f0 === f3, [f0, f1, f2, f3].map((q) => q.slice(0, 60)));
+      // 9) scéna (konec kapitoly) s novou postavou a pohonem
+      D.sel({ char: 'santaZ', rocket: 'wing', trail: 'snow' }); T.csForce(1); T.scene('e', 0);
+      for (let i = 0; i < 600; i++) { T.step(1 / 60); if (i % 20 === 0) T.draw(); }
+      ok('9a scéna konce kapitoly se zlatým Santou a křídly proběhne', true);
+      D.sel({ char: 'santa', rocket: 'rk', trail: 'fire' }); T.csForce(0);
+      return out;
+    });
+    for (const r of R) ok(r[0], r[1], r[2]);
+    await browser.close();
+  }
+  // ---------- B) převod starých dat (vlastněné barvy Santy, staré kusy vybrané)
+  {
+    const ls = Object.assign({}, LS0, {
+      'xm:T-host:own3': ['v:char:santa:blue', 'v:char:santa:gold', 'v:char:santa:purple', 'char:pern', 'rocket:ufo', 'trail:pizza', 'v:rocket:rk:pink'],
+      'xm:T-host:sel3': { char: 'santa', rocket: 'ufo', trail: 'pizza', v: { 'char:santa': 'blue', 'rocket:rk': 'pink' } },
+      'xm:T-host:stat': { v: 1, fl: 10, chr: { santaB: 7, santa: 2 } },
+    });
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls, wait: 600 });
+    allErrs.push(errs);
+    const R = await page.evaluate(() => {
+      const T = window.__t, out = [], K = () => T.k17();
+      const ok = (n, c, x) => out.push([n, !!c, x]);
+      T.k7day('2026-12-18');
+      ok('10a koupená modrá a zlatá barva Santy = vlastní Santa modrý a Santa zlatý', K().own.includes('char:santaB') && K().own.includes('char:santaZ'), K().own);
+      ok('10b dřív vybraný modrý Santa zůstane vybraný (Santa modrý), starý pohon a stopa taky', K().sel.char === 'santaB' && K().sel.rocket === 'ufo' && K().sel.trail === 'pizza', K().sel);
+      ok('10c nic koupeného nezmizelo (staré zápisy zůstaly)', ['v:char:santa:blue', 'v:char:santa:purple', 'char:pern', 'rocket:ufo', 'trail:pizza'].every((q) => K().own.includes(q)));
+      T.set('nFl', 30); T.sec(7);
+      T.k4do.shop('char');
+      const old = [...document.querySelectorAll('.sh-grid .sh-cd')].filter((b) => b.querySelector('.k17x.old')).map((b) => b.dataset.i);
+      ok('10d starší kusy ve sbírce: Perníček se štítkem „Starší kus“ pod nadpisem „Starší kusy“', old.join() === 'pern' && /Starší kusy/.test(document.querySelector('.k17h').textContent), old);
+      ok('10e Santa zlatý (koupený dřív) je vidět jako vlastní, i bez medaile', K().list.char.find((q) => q.id === 'santaZ').has);
+      document.querySelector('.sh-cd[data-i="santa"]').click();
+      ok('10f u Santy červeného přepínač jen dřív koupené fialové (2 barvy), ne modrá/zlatá', document.querySelectorAll('.sh-vb').length === 2, document.querySelectorAll('.sh-vb').length);
+      T.k4do.shop('rocket');
+      ok('10g starý pohon Létající talíř vidět a vybraný', [...document.querySelectorAll('.sh-cd.on')].map((b) => b.dataset.i).join() === 'ufo');
+      // statistika a karta hráče znají nová jména
+      T.menu(); T.k12do.stat(1); const st = document.getElementById('ov').innerText;
+      ok('10h statistika „Nejčastější postava“ = Santa modrý', /Nejčastější postava\s*Santa modrý/i.test(st), (st.match(/Nejčastější postava[^\n]*\n?[^\n]*/) || [''])[0]);
+      T.k17do.sel({ char: 'santaB' }); T.menu(); T.k7do.card(); const cd = document.getElementById('ov').innerText;
+      ok('10i karta hráče ukáže postavu „Santa modrý“', /Santa modrý/i.test(cd), cd.slice(-200));
+      return out;
+    });
+    for (const r of R) ok(r[0], r[1], r[2]);
+    await browser.close();
+  }
+  // ---------- C) rozložení obchodu: nic nepřetéká, karty se nepřekrývají, náhled uvnitř panelu
+  for (const [w, h] of [[1280, 720], [844, 390], [390, 844]]) {
+    const { browser, page, errs } = await open({ width: w, height: h }, { ls: LS0, wait: 600, touch: w < h });
+    allErrs.push(errs);
+    const R = await page.evaluate(() => {
+      const T = window.__t, res = {};
+      T.k7day('2026-12-18'); T.set('nFl', 30); T.sec(7); T.bank(500);
+      for (const c of ['char', 'rocket', 'trail']) {
+        T.k4do.shop(c);
+        const bad = [], gr = document.querySelector('.sh-grid'), cs = [...gr.querySelectorAll('.sh-cd')];
+        // projede i kartu za výkon a vánoční (delší texty) ve velkém náhledu
+        for (const b of cs) {
+          const r = b.getBoundingClientRect();
+          for (const e of b.querySelectorAll('b, .k17r, small, small span, canvas')) {
+            const q = e.getBoundingClientRect();
+            if (q.width === 0) continue;
+            if (e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'CANVAS') bad.push([b.dataset.i, e.tagName, 'přetéká']);
+            if (q.left < r.left - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1 || q.top < r.top - 1) bad.push([b.dataset.i, e.className || e.tagName, 'mimo kartu']);
+          }
+        }
+        for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+          const a = cs[i].getBoundingClientRect(), b = cs[j].getBoundingClientRect();
+          if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push([cs[i].dataset.i, cs[j].dataset.i, 'překryv']);
+        }
+        for (const id of c === 'char' ? ['zomb', 'elf', 'santaG'] : c === 'rocket' ? ['comet', 'wing'] : ['crown', 'aur']) {
+          document.querySelector('.sh-cd[data-i="' + id + '"]').click();
+          const p = document.querySelector('.sh-pv').getBoundingClientRect();
+          for (const e of document.querySelectorAll('.sh-pv > *, .sh-pv .k17tg > *, .sh-act span')) {
+            const q = e.getBoundingClientRect();
+            if (q.width && (q.left < p.left - 1 || q.right > p.right + 1 || q.bottom > p.bottom + 1)) bad.push(['náhled', id, e.className || e.tagName]);
+            if (e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'CANVAS') bad.push(['náhled', id, e.className || e.tagName, 'přetéká']);
+          }
+        }
+        res[c] = { n: cs.length, bad };
+      }
+      return res;
+    });
+    ok(`11 ${w}×${h}: karty a náhled (postavy, pohony, stopy) nic nepřetéká, nepřekrývá se`, ['char', 'rocket', 'trail'].every((c) => R[c].bad.length === 0 && R[c].n >= 7), ['char', 'rocket', 'trail'].map((c) => R[c].bad.slice(0, 4)));
+    await browser.close();
+  }
+  const ee = allErrs.flat();
+  ok('bez chyb na stránce', ee.length === 0, ee.slice(0, 3));
+  console.log(L.join('\n'));
+  console.log(bad ? `\n${bad} CHYB` : `\nvše OK (${L.length})`);
+  process.exit(bad ? 1 : 0);
+})();
