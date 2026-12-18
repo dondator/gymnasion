@@ -429,6 +429,7 @@ begin
     'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
+    'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
     'celkem', (select misto from nr_celkem() where user_id = u));
 end $$;
 
@@ -520,10 +521,11 @@ language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'druh', o.druh, 'obdobi', o.obdobi, 'darky', o.darky, 'veci', o.veci,
            'popis', o.popis, 'misto', v.misto, 'posun', v.posun,
            'hracu', (select count(*) from nr_vysledek q where q.druh = o.druh and q.obdobi = o.obdobi),
-           'podium', (select jsonb_agg(jsonb_build_object('misto', q.misto, 'jmeno', p.display_name, 'look', left(pr.look, 300), 'lvl', pr.lvl) order by q.misto)
+           'chybi', case when v.misto > 10 then (select q.posun - v.posun + 1 from nr_vysledek q where q.druh = o.druh and q.obdobi = o.obdobi and q.misto <= 10 order by q.misto desc limit 1) end,
+           'podium', (select jsonb_agg(jsonb_build_object('misto', q.misto, 'jmeno', p.display_name, 'look', left(pr.look, 300), 'lvl', pr.lvl, 'ja', q.user_id = o.user_id) order by q.misto)
                       from nr_vysledek q join profiles p on p.id = q.user_id left join nr_profil pr on pr.user_id = q.user_id
                       where q.druh = o.druh and q.obdobi = o.obdobi and q.misto <= 3))
-         order by o.obdobi), '[]')
+         order by o.druh = 'w' desc, o.obdobi desc), '[]')
   from nr_odmena o left join nr_vysledek v on v.user_id = o.user_id and v.druh = o.druh and v.obdobi = o.obdobi
   where o.user_id = nr_hrac() and o.vyzvednuto is null $$;
 
