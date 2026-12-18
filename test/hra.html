@@ -4441,7 +4441,7 @@ body.tight #wrap {
   font-size: 18px;
 }
 .sh-pv {
-  flex: 0 0 178px;
+  flex: 0 0 206px;
   align-self: stretch;
   background: #12276a;
   border-radius: 14px;
@@ -4454,15 +4454,16 @@ body.tight #wrap {
   text-align: center;
 }
 .sh-pod {
-  width: 146px;
-  height: 128px;
+  width: 186px;
+  height: 150px;
   border-radius: 14px;
-  background: #0c1b4d;
+  background: #0c1b4d url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 160' preserveAspectRatio='none'><rect width='200' height='160' fill='%23050D2E'/><rect y='40' width='200' height='120' fill='%23071238'/><rect y='78' width='200' height='82' fill='%230C1B4D'/><circle cx='160' cy='30' r='16' fill='%23FFF1C2'/><circle cx='22' cy='20' r='1.6' fill='%23A9BEF0'/><circle cx='70' cy='12' r='1.2' fill='%23fff'/><circle cx='118' cy='46' r='1.2' fill='%23A9BEF0'/><path d='M0 160 L0 112 L46 86 L84 108 L128 80 L176 104 L200 96 L200 160Z' fill='%231A3488'/><path d='M14 140 l14-32 l14 32Z M150 142 l12-28 l12 28Z' fill='%2310305A'/><rect y='138' width='200' height='22' fill='%231F3F9E'/><rect y='146' width='200' height='14' fill='%23D5E2FF'/></svg>") center / 100% 100% no-repeat;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 .sh-pod canvas {
-  width: 146px;
-  height: 128px;
+  width: 186px;
+  height: 150px;
 }
 #ov .sh-pn {
   color: #fff;
@@ -4541,7 +4542,7 @@ body.tight #wrap {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   color: #a9bef0;
 }
@@ -4641,48 +4642,107 @@ body.tight #wrap {
   line-height: 16px;
   text-shadow: 0 1px 0 #050d2e;
 }
-/* K17: karty kosmetiky – štítek vzácnosti, vánoční štítek, stav (koupit / vybrat / vybráno / zámek s podmínkou) */
+/* K17: obchod s kosmetikou „A“ – velký náhled vlevo (postava v letu na pozadí kapitoly), vpravo mřížka dlaždic:
+   barevný pruh vzácnosti nahoře, štítek vzácnosti, cena / Vybrat / Vybráno / zámek s podmínkou, „Vánoce 2026“.
+   Plocha obchodu má 693 × 390 CSS px (na telefonu 1 : 1), proto je nejmenší písmo 12 px. Telefon (body.tight) 3 sloupce. */
+.sh-root .sh-grid.k17g {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+  padding: 6px 8px 34px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffd21f #12276a;
+}
+body.tight .sh-root .sh-grid.k17g {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sh-grid.k17g::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+.sh-grid.k17g::-webkit-scrollbar-track {
+  background: #12276a;
+  border-radius: 3px;
+}
+.sh-grid.k17g::-webkit-scrollbar-thumb {
+  background: #ffd21f;
+  border-radius: 3px;
+}
+.sh-sr {
+  position: relative;
+}
+.k17more {
+  position: absolute;
+  right: 14px;
+  bottom: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background: #ffd21f;
+  box-shadow: 0 4px 0 #c28400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.k17more svg {
+  width: 20px;
+  height: 20px;
+  color: #050d2e;
+}
+.k17more.end {
+  display: none;
+}
 .sh-root .sh-cd.k17c {
   border-top: 0;
-  padding: 3px 3px 6px;
-  gap: 1px;
+  padding: 10px 4px 7px;
+  gap: 2px;
+  border-radius: 14px;
+  background: #1f3f9e;
+  box-shadow: 0 5px 0 #0c1b4d, inset 0 6px 0 var(--rc);
+}
+.sh-root .sh-cd.k17c.pk {
+  background: #27439a;
+}
+.sh-root .sh-cd.k17c.on {
+  background: #2b5be0;
+  box-shadow: 0 5px 0 #27439a, inset 0 0 0 3px #ffd21f, inset 0 6px 0 var(--rc);
 }
 .sh-cd.k17c canvas {
-  width: 80px;
-  height: 66px;
+  width: 84px;
+  height: 70px;
 }
 .sh-cd.k17c.lock canvas {
   opacity: 1;
 }
 #ov .sh-cd.k17c b {
   min-height: 0;
-  height: 23px;
-  font-size: 11.5px;
+  height: 30px;
+  font-size: 12.5px;
+  line-height: 1.05;
 }
 .k17r {
   font-style: normal;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 14px;
-  height: 14px;
-  padding: 0 6px;
-  border-radius: 7px;
+  line-height: 16px;
+  height: 16px;
+  padding: 0 7px;
+  border-radius: 8px;
   background: var(--rc);
   color: #050d2e;
-  letter-spacing: 0.2px;
 }
 .k17x {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  top: -6px;
+  transform: translateX(-50%) rotate(-3deg);
+  top: -8px;
   white-space: nowrap;
   font-style: normal;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 13px;
-  padding: 0 5px;
-  border-radius: 6px;
+  line-height: 16px;
+  padding: 0 7px;
+  border-radius: 8px;
   background: #f0303a;
   color: #fff;
   box-shadow: 0 2px 0 #a3121e;
@@ -4692,6 +4752,7 @@ body.tight #wrap {
   background: #27439a;
   color: #a9bef0;
   box-shadow: none;
+  transform: translateX(-50%);
 }
 .k17x.in {
   position: static;
@@ -4703,16 +4764,12 @@ body.tight #wrap {
   justify-content: center;
   margin-top: 4px;
 }
-.k17tg .k17r {
-  font-size: 10.5px;
-  height: 16px;
-  line-height: 16px;
-  border-radius: 8px;
-}
+.k17tg .k17r,
 .k17tg .k17x {
-  font-size: 10.5px;
-  line-height: 16px;
-  border-radius: 8px;
+  font-size: 12.5px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 9px;
 }
 #ov .sh-cd small.k17s {
   display: flex;
@@ -4720,50 +4777,50 @@ body.tight #wrap {
   justify-content: center;
   gap: 3px;
   margin-top: 3px;
-  min-height: 15px;
-  font-size: 11px;
+  min-height: 17px;
+  font-size: 12.5px;
   color: #ffd21f;
   text-align: center;
 }
 #ov .sh-cd small.k17s.no {
-  color: #e58a8f;
+  color: #ff9aa0;
 }
 #ov .sh-cd small.k17s.own {
   color: #fff;
   background: #2b5be0;
-  border-radius: 8px;
-  padding: 0 9px;
+  border-radius: 9px;
+  padding: 0 10px;
   box-shadow: 0 2px 0 #27439a;
 }
 #ov .sh-cd small.k17s.on {
   color: #1fbf74;
 }
 #ov .sh-cd small.k17s.lk {
-  color: #a9bef0;
-  font-size: 9.5px;
-  line-height: 1.1;
+  color: #c9d4f2;
+  font-size: 12px;
+  line-height: 1.05;
 }
 .k17s svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   flex: 0 0 auto;
 }
 .k17s .gi {
-  width: 12px;
-  height: 12px;
-}
-.sh-root .sh-cd.k17c.on {
-  box-shadow: 0 4px 0 #050d2e, inset 0 0 0 3px #ffd21f;
+  width: 13px;
+  height: 13px;
 }
 .k17h {
   grid-column: 1 / -1;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  color: #6e8cdb;
+  color: #a9bef0;
   padding: 4px 2px 0;
 }
 .sh-vn.k17lt {
   color: #ffd21f;
+}
+.sh-pv .sh-vn {
+  font-size: 12px;
 }
 /* sloty věcí na jeden let v menu (vedle gadgetu) */
 .gsb.k4s {
@@ -14760,20 +14817,19 @@ body.tight #wrap {
     gone: "Už se neprodává",
     auto: "Barvy ladí s postavou",
   };
-  // pořadí v mřížce: běžný prodej (vzácnost, cena), vánoční, za výkon, dole starší kusy, které hráč vlastní
+  // pořadí v mřížce: podle vzácnosti (běžná → legendární), v ní podle ceny, kusy za výkon na konci své vzácnosti;
+  // dole starší kusy, které hráč vlastní
   function k17List(cat) {
     const L = SHOP[cat][1],
-      g = (it) => {
-        const m = it[5] || {};
-        return m.old ? 3 : m.ach ? 2 : m.lim ? 1 : 0;
-      },
+      g = (it) => ((it[5] || {}).old ? 1 : 0),
+      a = (it) => ((it[5] || {}).ach ? 1 : 0),
       vis = L.filter((it) => {
         const m = it[5] || {};
         if (m.old) return own.indexOf(cat + ":" + it[0]) >= 0;
         if (m.lim) return k17LimOn() || has(cat, it[0]);
         return true;
       });
-    return vis.slice().sort((p, q) => g(p) - g(q) || p[2] - q[2] || p[3] - q[3]);
+    return vis.slice().sort((p, q) => g(p) - g(q) || p[2] - q[2] || a(p) - a(q) || p[3] - q[3]);
   }
   // kusy za výkon, které hráč odemkl, se zapíšou mezi vlastněné (kód uložení, sbírka)
   function k17Sync() {
@@ -15080,7 +15136,7 @@ body.tight #wrap {
       miss = it[3] - bank,
       note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat !== "char" && !m.leg ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
-      '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="240" height="210"></canvas></div><b class="sh-pn">' +
+      '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas></div><b class="sh-pn">' +
       it[1] +
       '</b><div class="k17tg">' +
       k17Tag(it) +
@@ -15106,7 +15162,7 @@ body.tight #wrap {
       ["trail", TXT4.subTrail],
     ])
       h += '<button class="sh-sb' + (c === tab ? " on" : "") + '" data-t="' + c + '">' + n + "</button>";
-    h += shCol() + '</div><div class="sh-grid">';
+    h += shCol() + '</div><div class="sh-grid k17g">';
     let olds = false;
     for (const x of k17List(tab)) {
       if ((x[5] || {}).old && !olds) {
@@ -15115,7 +15171,8 @@ body.tight #wrap {
       }
       h += shCard(tab, x);
     }
-    return h + "</div></div></div>";
+    // šipka „seznam pokračuje“ (posune mřížku o řadu; schová se na konci)
+    return h + '</div><button class="k17more" id="k17more" aria-label="Další">' + shSvg('<path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>') + "</button></div></div>";
   }
   function showShop(fx) {
     fsShow(false);
@@ -15197,8 +15254,20 @@ body.tight #wrap {
       m = it[5] || {},
       vs = vars(cat, id),
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null;
-    ov.querySelector(".sh-grid").scrollTop = sy;
+    const gr = ov.querySelector(".sh-grid");
+    gr.scrollTop = sy;
     ov.querySelectorAll(".sh-cd canvas").forEach((c) => thumb(c, c.dataset.c, c.dataset.i));
+    const mo = document.getElementById("k17more"),
+      moUp = () => mo && mo.classList.toggle("end", gr.scrollTop + gr.clientHeight >= gr.scrollHeight - 4);
+    if (mo) {
+      moUp();
+      gr.addEventListener("scroll", moUp);
+      mo.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cd = gr.querySelector(".sh-cd");
+        gr.scrollBy({ top: cd ? cd.offsetHeight + 10 : 120, behavior: "smooth" });
+      });
+    }
     const pv = document.getElementById("pv");
     (function an() {
       if (screen !== "shop" || !pv.isConnected) return;
