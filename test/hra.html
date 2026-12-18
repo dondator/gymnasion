@@ -24740,6 +24740,7 @@ body.tight .sh-root .sh-grid.k17g {
       k17do: {
         hide: (v) => (K17.hide = v),
         fig: (c, L, o) => figure(c, L, o || {}),
+        ava: (id, sz) => k17Ava(id, null, sz || 64, { d: 1 }),
         pos: () => ({ x: PX * K, y: y * K, k: K }),
         sel: (o) => { for (const c in o) if (c === "v") Object.assign(sel.v, o.v); else sel[c] = o[c]; },
         own: (a) => { own = a.slice(); },
