@@ -1,6 +1,6 @@
 // K11: obrázky klidné obrazovky po letu a okna žebříčku. node k11shot.js složka ['{"vps":["pc","tl","sm","tp"],"only":"end0,endp,endm,endup,lb,max,off,chap"}']
 // end0 = let, kterým se žádná mise nepohnula (výsledek sám uprostřed); endp = pohnutá souhrnná mise a mise dne;
-// endm = splněné mise (i uprostřed animace -a); endup = nová úroveň (řádek „Nová úroveň“, oslava -a);
+// endm = splněné mise (-a odškrtnutá, -b výměna za novou, -c druhá vyměněná); enddm = splněná mise dne zmizí; long = nejdelší texty misí; endup = nová úroveň (řádek „Nová úroveň“, oslava -a);
 // lb = žebříček vpravo s přeskočením (-a před, -b během, pak po dosednutí); max = nejdelší obsah (mise dne + 3 mise vlevo,
 // plný žebříček vpravo); chap = dokončená kapitola s plným obsahem. Jméno: '{"name":"..."}'.
 const { open } = require('./h.js');
@@ -35,7 +35,21 @@ const LB = { rank: 3, rank_old: 6, new_best: true, best: 41020, total: 24, above
     const endWait = () => page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last !== window.__k7p && ((e) => !!e && e !== window.__oe)(document.querySelector('.ak-end')), null, { timeout: 60000 });
     if (want('end0')) { await fly(0, 0); await endWait(); await page.waitForTimeout(5000); await shot(page, 'end0'); }
     if (want('endp')) { await fly('p', 30); await endWait(); await page.waitForTimeout(5000); await shot(page, 'endp'); }
-    if (want('endm')) { await fly(1, 40); await endWait(); await page.waitForTimeout(1500); await shot(page, 'endm-a'); await page.waitForTimeout(5000); await shot(page, 'endm'); }
+    // K18: splněná mise – -a odškrtnutá (před výměnou), -b stará se vytrácí / nová přijíždí, -c po výměně druhé, pak konec
+    if (want('endm')) { await fly(1, 40); await endWait(); await page.waitForTimeout(1020); await shot(page, 'endm-a'); await page.waitForTimeout(330); await shot(page, 'endm-b'); await page.waitForTimeout(700); await shot(page, 'endm-c'); await page.waitForTimeout(4500); await shot(page, 'endm'); }
+    // K18: splněná mise dne – zmizí bez náhrady (-a odškrtnutá, pak konec)
+    if (want('enddm')) {
+      await ev(() => { const D = __t.k7().M.dm; if (D) { D.p = 140; D.done = 0; } });
+      await fly(0, 40); await endWait(); await page.waitForTimeout(1100); await shot(page, 'enddm-a'); await page.waitForTimeout(5000); await shot(page, 'enddm');
+    }
+    // K18: nejdelší texty misí (zmenšení písma na jeden řádek)
+    if (want('long')) {
+      await ev(([d, b]) => { __t.lb(d); __t.lbBoard(b); }, [LB, BOARD]);
+      await ev(() => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); __t.set('norev', true); window.__god = true; __t.start(); const M = __t.k7().M.m;
+        M[0] = { k: 'del', s: 0, n: 1000, d: 3, p: 10 }; M[1] = { k: 'z', s: 1, n: 11, d: 2, p: 0 }; M[2] = { k: 'sec', s: 1, n: 3, d: 3, p: 0 }; const D = __t.k7().M.dm; if (D) { D.i = 1; D.p = 2; D.done = 0; }
+        for (let i = 0; i < 60 * 8; i++) __t.step(1 / 60); __t.k5set({ gifts: 1234 }); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); });
+      await endWait(); await page.waitForTimeout(5000); await shot(page, 'long');
+    }
     if (want('endup')) {
       await ev(() => __t.k7do.set({ L: { lvl: 2, st: 24 } }));
       await fly(1, 40); await endWait(); await page.waitForTimeout(2700); await shot(page, 'endup-a'); await page.waitForTimeout(6000); await shot(page, 'endup');

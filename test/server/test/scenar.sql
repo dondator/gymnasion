@@ -1,0 +1,131 @@
+-- Místní zkouška logiky nr8 (spouští test/server/test/spust.sh na místním PostgreSQL, NE v Supabase)
+\set ON_ERROR_STOP 1
+set client_min_messages = warning;
+-- čistý stav
+truncate nr_let, nr_stat, nr_uzaverka, nr_vysledek, nr_odmena, nr_postup, nr_profil restart identity cascade;
+delete from profiles; delete from auth.users;
+insert into auth.users(id, email) values
+ ('00000000-0000-0000-0000-00000000000a', 'bara@hrac.gymnasion.app'),
+ ('00000000-0000-0000-0000-00000000000b', 'kuba@hrac.gymnasion.app'),
+ ('00000000-0000-0000-0000-00000000000c', 'cheat@hrac.gymnasion.app'),
+ ('00000000-0000-0000-0000-0000000000ff', 'ucitel@skola.cz');
+insert into profiles(id, role, display_name, login_slug) values
+ ('00000000-0000-0000-0000-00000000000a', 'guest', 'Bára', 'bara'),
+ ('00000000-0000-0000-0000-00000000000b', 'guest', 'Kuba', 'kuba'),
+ ('00000000-0000-0000-0000-00000000000c', 'guest', 'Cheat', 'cheat'),
+ ('00000000-0000-0000-0000-0000000000ff', 'teacher', 'Učitel', 'ucitel');
+
+create or replace function pg_temp.jako(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', u, false) $$;
+create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
+begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;
+-- posune start letu do minulosti (napodobí uplynulý čas)
+create or replace function pg_temp.posun(i bigint, s int) returns void language sql as $$ update nr_let set t0 = t0 - make_interval(secs => s) where id = i $$;
+
+set client_min_messages = notice;
+do $$
+declare r jsonb; i bigint; a text := '00000000-0000-0000-0000-00000000000a'; b text := '00000000-0000-0000-0000-00000000000b';
+  c text := '00000000-0000-0000-0000-00000000000c'; t text := '00000000-0000-0000-0000-0000000000ff'; n int;
+begin
+  -- skóre
+  perform pg_temp.ok(nr_skore(1, 0) = 0, 'skóre na startu 0');
+  perform pg_temp.ok(nr_skore(1, 20) = 5000, 'půl úseku 1.1 = 5 000');
+  perform pg_temp.ok(nr_skore(1, 40) = 10000, 'konec úseku 1.1 = 10 000');
+  perform pg_temp.ok(nr_skore(1, 480) = 285000, 'konec roku 1 = 285 000');
+  perform pg_temp.ok(nr_skore(2, 0) = 285000, 'start roku 2 navazuje');
+  perform pg_temp.ok(nr_skore(3, 0) = 285000 + 480 * 1100, 'start roku 3 = konec roku 2');
+
+  -- Bára: start od nuly smí, z úseku 2 ne
+  perform pg_temp.jako(a);
+  r := nr_let_start(1, 40); perform pg_temp.ok((r->>'ok')::boolean = false, 'neodemčený úsek odmítnut: ' || (r->>'duvod'));
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.ok(i is not null, 'start 1.1');
+  -- konec hned po startu s postupem 100 s = odmítnuto (čas nesedí)
+  r := nr_let_konec(i, 100, '{"st":30,"sd":120}'); perform pg_temp.ok(r->>'stav' = 'x', 'rychlejší než čas: ' || (r->>'duvod'));
+  -- poctivý let: 95 s hry za 92 s
+  perform pg_temp.posun(0, 0);
+  update nr_let set t0 = t0 - interval '3 seconds' where user_id = a::uuid;  -- obejít 2 s mezi starty
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 92);
+  r := nr_let_konec(i, 95, '{"g":120,"del":5,"near":3,"st":60,"sd":140,"mz":180}');
+  perform pg_temp.ok(r->>'stav' = 'ok' and (r->>'skore')::int = nr_skore(1, 95), 'poctivý let ok, skóre ' || (r->>'skore'));
+  perform pg_temp.ok((r->>'misto')::int = 1 and (r->>'novy_rekord')::boolean, 'Bára 1. v celkem');
+  -- odemčeno: start z 80 (2. úsek dokončen) smí, ze 120 ne
+  update nr_let set t0 = t0 - interval '3 seconds' where user_id = a::uuid;
+  perform pg_temp.ok(nr_start_ok(a::uuid, 1, 80) is null, 'úsek 1.3 odemčený');
+  perform pg_temp.ok(nr_start_ok(a::uuid, 1, 120) is not null, 'kapitola 2 ještě ne');
+
+  -- Kuba: předběhne Báru
+  perform pg_temp.jako(b);
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 118);
+  r := nr_let_konec(i, 120, '{"g":200,"st":80,"sd":90,"mz":150}');
+  perform pg_temp.ok((r->>'misto')::int = 1 and (r->>'misto_pred') is null and (r->>'preskoceni_n')::int = 1, 'Kuba přeskočil Báru');
+  perform pg_temp.ok(jsonb_array_length(r->'okoli') = 2, 'okolí má 2 řádky');
+  -- normální let nesmí přes konec kapitoly
+  update nr_let set t0 = t0 - interval '3 seconds' where user_id = b::uuid;
+  r := nr_let_start(1, 120); i := (r->>'id')::bigint; perform pg_temp.posun(i, 300);
+  r := nr_let_konec(i, 260, '{"st":50,"sd":90}'); perform pg_temp.ok(r->>'stav' = 'x', 'let přes konec kapitoly odmítnut');
+
+  -- Cheat: bez stisku -> karanténa, nepočítá se do žebříčku
+  perform pg_temp.jako(c);
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 119);
+  r := nr_let_konec(i, 120, '{"st":0}');
+  perform pg_temp.ok(r->>'stav' = 'k', 'let bez stisku v karanténě');
+  perform pg_temp.ok(not exists (select 1 from nr_celkem() where user_id = c::uuid), 'karanténa není v Celkem');
+  -- pokračuje z odemčeného úseku -> také karanténa
+  update nr_let set t0 = t0 - interval '3 seconds' where user_id = c::uuid;
+  r := nr_let_start(1, 120); i := (r->>'id')::bigint; perform pg_temp.posun(i, 50);
+  r := nr_let_konec(i, 165, '{"st":40,"sd":100,"mz":120}');
+  perform pg_temp.ok(r->>'stav' = 'k', 'navazující let v karanténě: ' || coalesce(r->>'duvod', ''));
+  -- pravidelné mačkání
+  update nr_let set t0 = t0 - interval '3 seconds' where user_id = c::uuid;
+  r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 30);
+  r := nr_let_konec(i, 30, '{"st":40,"sd":2}'); perform pg_temp.ok(r->>'stav' = 'k', 'pravidelné mačkání v karanténě');
+  -- přímé čtení tabulek zakázané
+  begin
+    set local role authenticated;
+    perform 1 from nr_let; perform pg_temp.ok(false, 'tabulka by neměla jít číst');
+  exception when insufficient_privilege then perform pg_temp.ok(true, 'tabulky nejdou číst přímo'); end;
+  reset role;
+
+  -- žebříčky
+  perform pg_temp.jako(a);
+  select count(*) into n from nr_zebricek('celkem'); perform pg_temp.ok(n = 2, 'celkem 2 hráči (bez karantény)');
+  select count(*) into n from nr_zebricek('tyden'); perform pg_temp.ok(n = 2, 'týden 2 hráči');
+  perform pg_temp.ok((select hodnota from nr_zebricek('den') where ja) = nr_skore(1, 95), 'Bářin posun dnes');
+  -- karta
+  r := nr_karta('Kuba'); perform pg_temp.ok((r->>'rekord')::int = 33000 and r ? 'uspechy', 'karta Kuby');
+  -- profil: rámeček, který nemá, se neuloží; úroveň nejvýš +5
+  r := nr_profil_uloz('{"c":"elf"}', 'venec_zlaty', 'novacek', 40, 3);
+  perform pg_temp.ok((select ramecek is null and titul = 'novacek' and lvl = 6 from nr_profil where user_id = a::uuid), 'profil: cizí rámeček ne, úroveň 6');
+  -- statistiky top 3
+  perform pg_temp.ok((nr_stat_poradi(a::uuid)->>'g')::int = 2, 'Bára 2. v dárcích');
+  -- postup
+  r := nr_postup_uloz('{"bank":"5"}', 2, 10); perform pg_temp.ok((r->>'ok')::boolean, 'postup uložen');
+  r := nr_postup_uloz('{"bank":"1"}', 2, 5); perform pg_temp.ok((r->>'novejsi')::boolean, 'starší postup odmítnut');
+  r := nr_postup_uloz('{"bank":"1"}', 1, 50); perform pg_temp.ok(not (r->>'ok')::boolean, 'stará verze odmítnuta');
+
+  -- učitel
+  perform pg_temp.jako(a);
+  begin perform nr_u_prehled(); perform pg_temp.ok(false, 'hráč nesmí na učitele');
+  exception when others then perform pg_temp.ok(sqlerrm like 'Jen pro učitele%', 'hráč nesmí na učitele'); end;
+  perform pg_temp.jako(t);
+  perform pg_temp.ok((nr_u_prehled()->>'karantena')::int = 3, 'přehled: 3 v karanténě');
+  select id into i from nr_let where user_id = c::uuid and stav = 'k' and p0 = 0 and p1 = 120;
+  perform nr_u_rozhodni(i, 'schvalit');
+  perform pg_temp.ok(exists (select 1 from nr_celkem() where user_id = c::uuid), 'schválený let v Celkem');
+  perform pg_temp.ok((select count(*) from nr_u_konce(7)) = 12, 'konce po úsecích');
+  perform pg_temp.ok((select count(*) from nr_u_ucty()) = 3, 'seznam účtů');
+
+  -- uzávěrka: přesunout všechny lety o 8 dní zpět (minulý týden) a uzavřít
+  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  perform nr_uzaverka();
+  perform pg_temp.ok(exists (select 1 from nr_uzaverka where druh = 'w'), 'týden uzavřen');
+  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 4000, 'Kuba 1. v týdnu = 4 000');
+  perform pg_temp.jako(b);
+  perform pg_temp.ok(jsonb_array_length(nr_odmeny()) >= 1, 'Kuba má odměny');
+  select (x->>'id')::bigint into i from jsonb_array_elements(nr_odmeny()) x where x->>'druh' = 'w';
+  perform pg_temp.ok((nr_vyzvednout(i)->>'darky')::int = 4000, 'vyzvednuto 4 000');
+  perform pg_temp.ok((nr_vyzvednout(i)->>'darky')::int = 0, 'podruhé nic');
+  perform pg_temp.ok((nr_kosm(b::uuid)->>'korunky')::boolean, 'Kuba má stopu Korunky');
+  perform pg_temp.ok(nr_kosm(b::uuid)->'tituly' ? 'vitez_tydne', 'Kuba má titul Vítěz týdne');
+  perform pg_temp.ok((select count(*) from nr_uzaverka where druh = 'd') >= 1, 'dny uzavřeny');
+  perform pg_temp.ok(nr_uzaverka() like 'Uzavřeno období: 0%', 'druhá uzávěrka nic nezdvojí');
+end $$;

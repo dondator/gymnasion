@@ -62,7 +62,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   bot se řídí podle `c.lit`, ne podle okamžitého stavu. `test.js` k tomu má dvě nové kontroly (celkem 58).
 ## Krok 4 (ekonomika a obchod)
 
-- `node test4.js` – 54 kontrol (K15: 65): vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
+- `node test4.js` – 54 kontrol (K15: 65, K19: 66): vylepšení 5×5, měřič bonusu, věci na jeden let, druhá šance, jeden gadget, kosmetické postavy,
   postupné odemykání `unl()`, obchod a skutečná klepnutí.
 - `node shot4.js složka [část jména]` – obrázky obchodu (4 záložky, zamčené stavy) v 1280×720, 844×390 a 667×375, sloty v menu,
   nabídka druhé šance, výbuch bomby, upuštěný pytel, měřič v HUD.
@@ -284,6 +284,77 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   | prvních 40 s roku 2 (les) | 33 % (1.3: 28 %) | | 76 % (1.3: 74 %) | |
 
   avg dolétá jen 1.1 (58 %); v roce 2 medián letu 4–8 s. Bot je proti skutečným hráčům slabý (hráč prošel rok 1 snadno).
+
+## K18: obrazovka po letu (žebříček vlevo, všechny mise vpravo, tabulka 2 × 4), mapa roků jako dlaždice, nové ikony kapitol
+
+- Po letu: žebříček (`#k11B`) vlevo pod profilem, svisle na středu mezi profilem a Domů (`top:350px; translateY(-50%)`, takže
+  sedí i pro 3 řádky na telefonu a prázdný stav). Vpravo všechny mise jako v menu (`k18MsH`): mise dne (jen nesplněná, nebo
+  splněná právě tímto letem) + 3 mise v pořadí slotů; úzké, text na jeden řádek (`k18Fit` zmenší písmo až na 13 px, pak tři
+  tečky), tenké pruhy; končí nad sloty GADGET / NÁSKOK / ŠTÍT, které stojí u pravého kraje (`.ak-end .ak-slots` right 40, top 446).
+  Na malé ploše (`k14s`) mají mise větší písmo (20 px), místa nad sloty je dost. Santa v kulise po letu ustoupí vždy, když je žebříček.
+- Splněná mise: odškrtne se, hvězdy letí do profilu (`k9StarFx`), pak `k18Swap` – stará se vytratí doprava (`.k18go`), na její
+  místo přijede nová (`.k18in`, už vygenerovaná v `k7End`). Splněná mise dne zmizí bez náhrady (`k9out`). Kdyby nová mise
+  nebyla, řádek se složí jako dřív. Po návratu z obchodu (`quiet`) rovnou aktuální stav.
+- Výsledky letu `k18Tab` (nahrazuje `k14Tiles`): stálá tabulka 2 × 4 (`#k14r.k18r`, dva řádky `.k14l`, vždy 8 políček `.k14t`,
+  nulová `.z` ztlumená): Dárky · Celé řady · Komíny · Těsně / Rozbito · Bonusy (`k7F.pu`) · Zlaté dárky (počet = goldG / 50,
+  „+N“ = dárky za zlaté) · Mise (hvězdy za let). Pod ní jeden tichý řádek štítků `.k18x` (Kapitola / Domov / Rok, Nová úroveň,
+  Medaile), jen když nastanou. `data-g` všech políček a štítků = přírůstek konta = štítek „+N“ u Obchodu (K14 beze změny).
+- Pruh úseků / bloků se plní díl za dílem stejnou rychlostí (`k18Fill`, `K18S.full` = 0,6 s na plný díl, start 450 ms);
+  značka pádu `.ak-fall` dostane `.in` až po konci výplně.
+- Číslo úrovně ve hvězdě (`.k7lb b`, `.k7ub b`, všude) bílé s obrysem #a85d00 (pozor: `#ov b` má vlastní barvu, pravidlo je
+  proto i s `#ov`).
+- Mapa roku 2+ (`k18MapY`, blok „K18“ u `mapOpen`): dlaždice kapitol jsou samy tlačítka `.mpk` (`data-k` = začátek bloku,
+  stav `dn` / `nw` / `lk` jako dřív, logika `yBl` / `ycU` / `yPickYear` beze změny). Rok 2: 4 dlaždice – číslo vlevo nahoře,
+  stav vpravo nahoře (fajfka / vlaječka / zámek), ikona a název pod ní. Rok 3: 2 dlaždice, v obou dvě kapitoly vedle sebe s „+“.
+  Rok 4+: jedna dlaždice `.k18w` přes celou šířku, nad každým dílem ikona a název, pruh `.k18b` vyplněný do „nejdál“
+  (`k18Far` = (ybest − yBase) / yRate / 480 s; starší rok celý), vlaječka `em` přesně na konci výplně (výplň má rovný konec,
+  stožár je na jejím okraji), nedoletěné kapitoly ztlumené. Řádek vysvětlení, druhá řada tlačítek a štítek „Cíl“ jsou pryč.
+  Přepínač roků: na záložkách jen číslo (vystředěné, 56 px), „Rok N“ v `aria-label`. Háček `__t.set('ybest', v)`.
+- Ikony kapitol `PIC[]` jsou malé ploché scény se svou oblohou (64 × 60, zaoblení 12): les (smrky se sněhem, měsíc, závěje),
+  velkoměsto (panorama s okny, anténa, jeřáb), nad mraky (vrstvy mraků, srpek, bouřkový mrak s bleskem), severní pól (Santův dům
+  se sněhem a světlem v okně, cukrová hůl, polární záře). Kladou se bez barevného podkladu (`.ak-mci`, `.k18i`, pruh po letu,
+  odznak `.gyb`). Porovnání starých a nových: `/home/claude/out/navrh18/ikony-kapitol.png`.
+- `k11shot.js`: `endm-a/-b/-c` (odškrtnutá, výměna, druhá vyměněná), `enddm` (mise dne zmizí), `long` (nejdelší texty misí).
+  `k16shot.js`: `"only":"map,menu,fly,end"`, mapa roku 4 s pruhem (170 s), `end2-a` = pruh bloků se plní.
+- `test7.js` 186 kontrol (K18 na pc/tl/sm/tp: pruh se plní díl po dílu a značka pádu čeká; splněné mise nahradily nové = aktuální
+  mise; bez splněné mise vpravo 3 aktuální mise; tabulka = 2 řádky × 4 + štítky = štítek u Obchodu = přírůstek; mise končí nad
+  sloty a texty jsou na jeden řádek; žebříček vlevo na středu; číslo úrovně bílé s obrysem; kontrola spodní řady počítá s posunem
+  žebříčku `translateY`). `test16.js` 67 kontrol (8o–8o4 rok 5: jedna dlaždice, výplň = nejdál a končí u stožáru, menší vlaječka,
+  ztlumené kapitoly; 8p záložky jen čísla vystředěná; 8q–8r rok 2 dlaždice bez vysvětlení, název nezasahuje do stavu; 8s rok 3).
+## K19: návod v prvním letu, zámek otáčení
+
+- Návod (blok „K19“ ve hře, `NV`, `nvStep`, `nvSpawn`, `nvDraw`): jednou za hru, jen v 1. kapitole roku 1. Kroky `hold` (Drž = nahoru),
+  `rel` (Pusť = dolů), `gift` (Sbírej dárky), `row` (Celá řada = bonus, u 2. připravené řady), `obs` (Vyhni se, první rampouch sám),
+  `chim` (Leť nízko nad komínem, nízký komín; nedoručí-li, štítek dostanou ještě další komíny, nejvýš 3), `met` (Plný pruh = bonus,
+  od 75 % měřiče do sebraného bonusu, nejvýš 10 s), `ck` (Příště začneš tady, po 1. úseku, až zmizí hlášky). Hotové kroky jsou
+  v `xm-santa-nav`, celý hotový / přeskočený návod = `xm-santa-tut` (staří hráči ho neuvidí). Před prvním stiskem Santa visí
+  a svět jede 0,35× (jediné zpomalení); u Drž/Pusť tenká čárkovaná trajektorie. Štítek se umisťuje tak, aby nezakryl Santu ani
+  dráhu (`nvPlace`, kandidáti v `nvWhat`, jinak menší písmo, jinak se nekreslí). „Přeskočit návod“ = `#nvSk` pod pauzou.
+- Starý návod (velké Drž/Pusť, tři karty, `tut` 0→3) je pryč; `tut` je vždy 3. `T.set('tut', 3)` vypne nový návod pro tento běh,
+  `T.set('tut', 0)` ho pustí od začátku. Háčky `__t.nv()` (d, lk, lr/sr/pr = obdélník štítku / Santy / dráhy, sp, act, skip),
+  `__t.nvdo` (done, off, fresh).
+- Zámek otáčení (`rotMenu`, `rotCard`): když je hra otočená přes CSS (`wrap.rot`), karta „Vypni zámek otáčení“ při každém otevření
+  hry, dokud hráč nedá „Už neukazovat“ (`xm-santa-rotno`); „Rozumím“ zavře jen pro toto otevření. Ikona zámku u ozubeného kola
+  (`#rotB`) zůstává, dokud je hra otočená, a kartu znovu otevře.
+- K19 (2): štítek má jedno pevné místo vůči své věci a jeden tvar (velikost se určí při objevení): Drž/Pusť vlevo za Santou,
+  řada nad řadou, rampouch vpravo vedle těla, komín vpravo vedle komínu (dva řádky), měřič pod ním, záchytný bod pod pruhem.
+  Kdyby zakryl Santu, jen se zprůhlední (0,35). `__t.nv()` navíc `lo` (překrývá Santu), `la`, `fs`.
+- Občasná chyba „arc … radius is negative“ (test4 od 17. 12.): po pauze a druhé šanci se `last` nastavil na performance.now()
+  a časová značka dalšího snímku bývá starší → záporné dt → kroužky efektů (`akRings`) běžely pozpátku. Opraveno v `loopDt`
+  (krok snímku nikdy záporný), kontrola 9j v test4.js (66). `h.js` teď ve všech testech hlásí záporný poloměr v arc/ellipse
+  jako chybu na stránce i se zásobníkem (kde vznikl).
+- `node test19.js` – 68 kontrol (navíc pevné místo a tvar štítku, průhlednost přes Santu): 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
+  v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
+  otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
+- `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
+
+## Server krok 8 (K20)
+
+- SQL a návod pro Dominika: `test/server/` (`nr8_server.sql`, `nr8_spusteni.sql`, `NAVOD.md`).
+- Místní zkouška celého serveru (PostgreSQL 16 na /tmp/pg8, port 5455): `PGHOST=/tmp/pg8 PGPORT=5455 sh test/server/test/spust.sh`.
+  Ověří, že SQL nemění ostrou databázi, projde scénář logiky, spuštění, shodu skóre hra × server (`skore.test.js`,
+  jde pustit i bez databáze) a průchod hrou proti databázi (`n8e2e.js`: rpc z hry jdou přes psql).
+- Ve hře blok `// >>> K20` (modul `N8`, přepínač `SRV8`). Háčky `__t.n8()` (stav), `__t.n8do` (funkce), `__t.n8die()`.
 ## K17: kosmetika (méně kusů, 4 stupně vzácnosti, vánoční a výkonové kusy, ladění podle postavy)
 
 - Data v `SHOP` (blok „K17“ u obchodu): položka `[id, název, vzácnost 0–3, cena, varianty, údaje]`. Údaje: `f`/`cv` (Santa

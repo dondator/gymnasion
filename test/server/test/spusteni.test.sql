@@ -1,0 +1,21 @@
+-- Místní zkouška nr8_spusteni.sql
+\set ON_ERROR_STOP 1
+set client_min_messages = warning;
+delete from nr_cfg where k = 'spusteno'; update nr_cfg set v = '2' where k = 'postup_v';
+delete from profiles; delete from auth.users; delete from nr_sin_slavy;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-000000000001','a@x'),('00000000-0000-0000-0000-000000000002','b@x'),('00000000-0000-0000-0000-000000000003','c@x');
+insert into profiles(id, role, display_name, login_slug) values ('00000000-0000-0000-0000-000000000001','guest','Stará Legenda','staralegenda'),('00000000-0000-0000-0000-000000000002','guest','Hráč','hrac'),('00000000-0000-0000-0000-000000000003','guest','Nehrál','nehral');
+insert into game_progress(user_id, game, best_score, pas, yr) values ('00000000-0000-0000-0000-000000000001','vnr',900000,4,3),('00000000-0000-0000-0000-000000000002','vnr',150000,1,0);
+insert into nr_let(user_id, yr, p0, p1, sc1, stav, t1) values ('00000000-0000-0000-0000-000000000002',1,0,100,25000,'ok',now());
+\ir ../nr8_spusteni.sql
+\ir ../nr8_spusteni.sql
+create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
+begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;
+set client_min_messages = notice;
+select pg_temp.ok((select count(*) from nr_let) = 0, 'spuštění: lety ze zkoušky smazané');
+select pg_temp.ok((select jmeno from nr_sin_slavy where misto = 1) = 'Stará Legenda', 'spuštění: Síň slávy');
+select pg_temp.ok((select count(*) from nr_profil where pruekopnik) = 2, 'spuštění: 2 průkopníci');
+select pg_temp.ok((select legenda from nr_profil where user_id = '00000000-0000-0000-0000-000000000001'), 'spuštění: Legenda');
+select pg_temp.ok(not has_function_privilege('authenticated', 'public.submit_flight(text,int,int,int,int)', 'execute'), 'spuštění: stará hra nic neodešle');
+select pg_temp.ok((select v from nr_cfg where k = 'postup_v') = '3', 'spuštění: verze postupu 3');
+select pg_temp.ok((select count(*) from zalohy) >= 1, 'spuštění: záloha staré hry');

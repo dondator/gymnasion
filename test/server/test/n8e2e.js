@@ -1,0 +1,89 @@
+// Průchod hrou proti místnímu PostgreSQL se serverem nr8 (bez Supabase): rpc z hry se přesměrují na psql.
+// PGHOST=/tmp/pg8 PGPORT=5455 PGDATABASE=nr8_test node test/server/test/n8e2e.js   (po spust.sh)
+const { execFileSync } = require('child_process');
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
+const path = require('path');
+const DB = process.env.PGDATABASE || 'nr8_test';
+const psql = (sql) => execFileSync('psql', ['-U', 'postgres', '-d', DB, '-At', '-v', 'ON_ERROR_STOP=1', '-c', sql], { encoding: 'utf8' }).trim();
+const U = '00000000-0000-0000-0000-0000000000e1';
+let ok = 0, bad = 0;
+const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { bad++; console.log('SELHALO', m); } };
+const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'object' ? "'" + JSON.stringify(v).replace(/'/g, "''") + "'::jsonb" : "'" + String(v).replace(/'/g, "''") + "'");
+function rpc(fn, args) {
+  const set = psql(`select proretset from pg_proc where proname = '${fn}' limit 1`) === 't';
+  const call = `public.${fn}(${Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')})`;
+  const q = set ? `select coalesce(jsonb_agg(x), '[]') from ${call} x` : `select to_jsonb(${call})`;
+  try {
+    const out = execFileSync('psql', ['-U', 'postgres', '-d', DB, '-At', '-v', 'ON_ERROR_STOP=1', '-c',
+      `select set_config('request.jwt.claim.sub', '${U}', false); set role authenticated; ${q}`], { encoding: 'utf8' }).trim().split('\n');
+    return { data: JSON.parse(out[out.length - 1] || 'null'), error: null };
+  } catch (e) { return { data: null, error: { message: String(e.stderr || e.message).slice(0, 300) } }; }
+}
+(async () => {
+  psql(`truncate nr_let, nr_stat, nr_uzaverka, nr_vysledek, nr_odmena, nr_postup, nr_profil restart identity cascade; delete from nr_cfg where k='spusteno'; update nr_cfg set v='2' where k='postup_v';
+        delete from profiles; delete from auth.users; insert into auth.users(id, email) values ('${U}', 'testik@hrac.gymnasion.app');
+        insert into profiles(id, role, display_name, login_slug) values ('${U}', 'guest', 'Testík', 'testik')`);
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await ctx.route(/^https?:/, (r) => r.abort());
+  await ctx.exposeFunction('__rpc', (fn, a) => rpc(fn, a));
+  await ctx.addInitScript((sid) => {
+    sessionStorage.setItem('gy-user-test', JSON.stringify({ sid, name: 'Testík', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
+    localStorage.setItem('xm:' + sid + ':tv', '3'); localStorage.setItem('xm:' + sid + ':fl', '1');
+    const cl = { rpc: (fn, a) => window.__rpc(fn, a), from: () => ({ select: () => cl, eq: () => cl, maybeSingle: () => Promise.resolve({ data: null }) }), auth: { getSession: () => Promise.resolve({ data: {} }) } };
+    window.supabase = { createClient: () => cl };
+  }, 'T-' + U);
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto('file://' + path.resolve(__dirname, '../../hra.html'));
+  await page.waitForTimeout(1500);
+  t(await page.evaluate(() => __t.n8().avail === true), 'hra našla server nr8');
+  // let: start, pár vteřin hry, náraz
+  await page.evaluate(() => { localStorage.setItem('xm:' + JSON.parse(sessionStorage.getItem('gy-user-test')).sid + ':cs', '{}'); __t.start(); });
+  await page.waitForTimeout(3000);
+  const s1 = await page.evaluate(() => { for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); return __t.state(); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => __t.n8die());
+  console.log('    stav před nárazem:', s1.st, 't =', Math.round(s1.t * 10) / 10);
+  await page.waitForTimeout(2500);
+  const L = psql(`select stav || ':' || coalesce(sc1, -1) || ':' || coalesce(sum->>'st', '?') from nr_let order by id desc limit 1`);
+  t(/^(ok|k):/.test(L), 'let zapsaný na serveru: ' + L);
+  t(await page.evaluate(() => { const s = __t.k11(); return !!(s.lb && (s.lb.st === 'ok' || s.lb.st === 'empty')); }), 'okno po letu má data: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
+  // žebříček se třemi záložkami
+  await page.evaluate(() => __t.n8do.board('week').then((r) => (window.__wk = r)));
+  await page.waitForTimeout(800);
+  t(await page.evaluate(() => window.__wk && !window.__wk.error), 'žebříček Týden se načte');
+  // uzávěrka minulého týdne → odměna → okno v menu → vyzvednout
+  psql(`update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days'; select nr_uzaverka();`);
+  const bank0 = await page.evaluate(() => __t.state().bank);
+  await page.evaluate(() => { __t.n8().odmT = 0; __t.menu(); });
+  await page.waitForTimeout(1500);
+  const has = await page.evaluate(() => !!document.querySelector('.n8take'));
+  t(has, 'okno výsledků s tlačítkem Vyzvednout');
+  if (has) { await page.click('.n8take'); await page.waitForTimeout(1200); }
+  const bank1 = await page.evaluate(() => __t.state().bank);
+  t(bank1 >= bank0 + 4000, `dárky připsané (${bank0} → ${bank1})`);
+  t(psql(`select count(*) from nr_odmena where vyzvednuto is null and druh = 'w'`) === '0', 'odměna týdne vyzvednutá');
+  t(await page.evaluate(() => __t.k12do.medFlag('korunky')), 'medFlag("korunky") po výhře týdne');
+  // profil a záloha postupu
+  await page.evaluate(() => { __t.n8do.prof(); __t.n8do.save(); });
+  await page.waitForTimeout(1500);
+  t(psql(`select count(*) from nr_profil where look is not null`) === '1', 'vzhled uložený do profilu');
+  t(psql(`select count(*) from nr_postup`) === '1', 'postup zálohovaný');
+  // bez připojení: let se odehraje, na server nic nejde, hráč vidí značku
+  const n0 = psql('select count(*) from nr_let');
+  await page.evaluate(() => { window.__rpcOk = window.__rpc; window.__rpc = () => Promise.reject(new Error('Failed to fetch')); __t.start(); });
+  await page.evaluate(() => { for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => __t.n8die());
+  await page.waitForTimeout(1500);
+  t(psql('select count(*) from nr_let') === n0, 'offline let se neodeslal');
+  t(await page.evaluate(() => /Bez připojení/.test(__t.n8().off)), 'značka „bez připojení“');
+  t(await page.evaluate(() => /Bez připojení/.test((document.querySelector('.k11be') || {}).textContent || '')), 'značka je v okně po letu');
+  await page.evaluate(() => { window.__rpc = window.__rpcOk; });
+  t(errs.length === 0, 'bez chyb na stránce ' + JSON.stringify(errs));
+  await browser.close();
+  console.log(bad ? `SELHALO ${bad}, OK ${ok}` : `OK ${ok} kontrol průchodu`);
+  process.exit(bad ? 1 : 0);
+})();
