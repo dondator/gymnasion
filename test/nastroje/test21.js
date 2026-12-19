@@ -102,6 +102,37 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     // nový týden: rekord týdne od nuly, starý výsledek se nepočítá
     const r6 = await ev(() => { const T = __t; window.__god = false; T.n8die(); T.k7day('2026-12-28'); return T.k21().S; });
     ok('A22 nový týden (pondělí) začíná od nuly', r6.w === '2026-12-28' && r6.wb === 0 && r6.n === 0, r6);
+    // 19. 12.: skóre přes hranici kol snímek po snímku – roste, bez skoku (kolo 2 navazuje na skutečné skóre konce kola 1)
+    const r7 = await ev(() => {
+      const T = __t; T.k7day('2026-12-23'); T.menu(); T.set('norev', 1); window.__god = true; T.k21do.go();
+      for (let p = 0; p < 3; p++) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); }
+      T.setT(119.5); T.step(1 / 60);
+      const sc = []; let k0 = T.k21().k;
+      for (let i = 0; i < 90; i++) { T.step(1 / 60); const q = T.k21(); sc.push([q.k, q.score]); }
+      let jump = 0, down = 0; for (let i = 1; i < sc.length; i++) { const d = sc[i][1] - sc[i - 1][1]; jump = Math.max(jump, d); if (d < 0) down++; }
+      window.__god = false; T.n8die();
+      return { k0, k1: sc[sc.length - 1][0], jump, down, a: sc[0][1], b: sc[sc.length - 1][1] };
+    });
+    ok('A24 skóre přes konec kola 1 do kola 2 snímek po snímku: neklesá, nejvýš ~1 100 b/s (žádný skok)', r7.k0 === 1 && r7.k1 === 2 && !r7.down && r7.jump <= 60, r7);
+    // 19. 12.: Rudý měsíc se odemkne po dokončení 2. úseku (za Vesnicí); do té doby zamčená karta, klepnutí jen hláška
+    const lk = await ev(() => { const T = __t; T.sec(1); T.menu(); const b = document.getElementById('k21C'); const o = { has: !!b, lk: b && b.classList.contains('lk'), txt: b && b.textContent, moon: !!(b && b.querySelector('.k21m')), lock: !!(b && b.querySelector('.k21k')), open: T.k21().open }; b && b.click(); o.scr = T.econ().screen; o.on = T.k21().on; o.tip = (document.querySelector('.k21lt') || {}).textContent || ''; return o; });
+    ok('A25 před dokončením Vesnice: karta zamčená (zámek, „Odemkne se za Vesnicí“, štítek Soutěž týdne)', lk.has && lk.lk && !lk.moon && lk.lock && /Soutěž týdne/.test(lk.txt) && /Odemkne se za Vesnicí/.test(lk.txt) && !lk.open, lk);
+    ok('A26 klepnutí na zamčenou kartu: jen hláška, do režimu nepustí', lk.scr === 'menu' && !lk.on && /Vesnici/.test(lk.tip), lk);
+    const ul = await ev(() => { const T = __t; T.sec(2); T.menu(); const b = document.getElementById('k21C'); return { lk: b.classList.contains('lk'), moon: !!b.querySelector('.k21m'), open: T.k21().open }; });
+    ok('A27 po dokončení Vesnice (2 úseky) odemčeno', !ul.lk && ul.moon && ul.open, ul);
+    // 19. 12.: cenovka slotu Náskok / Štít podle konta (28 dárků jako na fotce: Náskok 60, Štít 80 → ztlumené, klepnutí nekoupí)
+    const sl = await ev(() => {
+      const T = __t; T.sec(7); T.set('gad', null); T.set('one', { head: 0, sh: 0 }); T.bank(28); T.menu();
+      const q = (k) => { const e = document.querySelector('[data-one="' + k + '"] .ak-slp'); return e ? { no: e.classList.contains('no'), bg: getComputedStyle(e).backgroundColor, p: +e.dataset.p } : null; };
+      const a = { head: q('head'), sh: q('sh') };
+      document.querySelector('[data-one="head"]').click();
+      a.after = { bank: T.econ().bank, one: T.k4().ONE.head };
+      T.bank(5000); T.menu();
+      a.rich = { head: q('head'), sh: q('sh') };
+      return a;
+    });
+    ok('A28 28 dárků: cenovky Náskoku a Štítu ztlumené (ne žluté), klepnutí nic nekoupí', sl.head && sl.sh && sl.head.no && sl.sh.no && sl.head.bg !== 'rgb(255, 210, 31)' && sl.after.bank === 28 && sl.after.one === 0, sl);
+    ok('A29 dost dárků: cenovky zase žluté', sl.rich.head && !sl.rich.head.no && sl.rich.head.bg === 'rgb(255, 210, 31)' && !sl.rich.sh.no, sl.rich);
     ok('A23 týden začíná v pondělí', (await ev(() => [__t.k21do.mon('2026-12-20'), __t.k21do.mon('2026-12-14'), __t.k21do.mon('2026-12-16')])).join() === '2026-12-14,2026-12-14,2026-12-14');
     allErrs.push(...errs);
     await browser.close();
@@ -143,6 +174,9 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.click('#go');
     await page.waitForTimeout(300);
     ok(`B7 ${n}: Letět spustí Rudý měsíc`, await ev(() => __t.g().st === 'play' && __t.k21().fly && __t.g().pas === 0));
+    // 19. 12.: za letu místo pruhu krajin jen štítek „KOLO 1 · LES“ uprostřed nahoře (mezi skóre a misemi)
+    const hud = await ev(() => { __t.draw(); return __t.k21().hud; });
+    ok(`B7b ${n}: za letu štítek „KOLO 1 · LES“ vystředěný, mimo skóre a mise`, hud && hud.lab === 'KOLO 1 · LES' && Math.abs(hud.x + hud.w / 2 - 480) < 1 && hud.x > 330 && hud.x + hud.w < 640, hud);
     await ev(() => { window.__frz = true; window.__god = true; for (let i = 0; i < 60 * 3; i++) __t.step(1 / 60); window.__god = false; __t.lb({ rank: 2, rank_old: 4, new_best: true, best: 58240, total: 24, passed: [], passed_n: 2 }); __t.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k21if'), null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(3600);
@@ -180,9 +214,86 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.evaluate(() => { __t.set('nFl', 3); localStorage.removeItem('xm:T-host:xm-santa-tut'); __t.menu(); });
     ok('C2 návod ještě neskončil: karta není', await page.evaluate(() => !document.getElementById('k21C')));
     await page.evaluate(() => { __t.nvdo.off(); __t.menu(); });
-    ok('C3 po návodu se karta ukáže', await page.evaluate(() => !!document.getElementById('k21C')));
+    // 19. 12.: po návodu je karta vidět, ale zamčená (Rudý měsíc se odemkne až za Vesnicí)
+    ok('C3 po návodu se karta ukáže (zamčená, dokud není hotová Vesnice)', await page.evaluate(() => { const b = document.getElementById('k21C'); return !!b && b.classList.contains('lk'); }));
     allErrs.push(...errs);
     await browser.close();
+  }
+  // ---------- E) 19. 12.: bez připojení (ukazatel místo žebříčku před startem i po letu), dvouvrstvý pruh po letu
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { name: 'Ty', ls: LS0 });
+    const ev = (f, a) => page.evaluate(f, a);
+    await ev(() => { const T = __t; T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); T.lbBoard(null); T.menu(); });
+    await page.waitForTimeout(300);
+    await page.click('#k21C');
+    await page.waitForTimeout(400);
+    const pre = await ev(() => { const e = document.querySelector('#k21Rows .k21off'); return { t: e ? e.textContent : '', ic: !!(e && e.querySelector('svg')), old: /není dostupný/.test(document.getElementById('k21Rows').textContent) }; });
+    ok('E1 před startem bez serveru: ukazatel „Bez připojení“ s ikonou a vysvětlením (ne holá věta)', /Bez připojení/.test(pre.t) && /do žebříčku se nepočítá/.test(pre.t) && pre.ic && !pre.old, pre);
+    // kolo 1: pád ve Městě → jedna vrstva
+    await ev(() => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); T.setT(60); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    const e1 = await ev(() => ({ off: (document.querySelector('#k11B .k21off') || {}).textContent || '', u: document.querySelectorAll('.k21s .k21u').length, k2: !!document.querySelector('.k21s.k2'), w: [...document.querySelectorAll('.k21s .ak-bar i[data-w]')].map((i) => i.style.width) }));
+    ok('E2 po letu bez serveru: ukazatel „Bez připojení“ v místě žebříčku', /Bez připojení/.test(e1.off), e1);
+    ok('E3 kolo 1: pruh jedné vrstvy jako dřív (Les celý, Město napůl)', e1.u === 0 && !e1.k2 && e1.w.map((v) => v || '0%').join() === '100%,50%,0%,0%', e1);
+    // kolo 2: pád v Mracích ve 2. kole → spodní vrstva celá (kolo 1), horní do místa pádu, značka pádu v Mracích
+    await page.click('#go');
+    await page.waitForTimeout(200);
+    await ev(() => { const T = __t; window.__frz = true; window.__god = true; for (let p = 0; p < 6; p++) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } T.setT(30); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
+    await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k21s.k2'), null, { timeout: 15000 }).catch(() => {});
+    const mid = await ev(() => new Promise((r) => setTimeout(() => r({ u: [...document.querySelectorAll('.k21s .k21u')].map((i) => Math.round(i.getBoundingClientRect().width)), w: [...document.querySelectorAll('.k21s .ak-bar i[data-w]')].map((i) => Math.round(i.getBoundingClientRect().width)) }), 1500)));
+    await page.waitForTimeout(4500);
+    const e2 = await ev(() => { const b = (i) => getComputedStyle(i).backgroundColor; const U = [...document.querySelectorAll('.k21s .k21u')], O = [...document.querySelectorAll('.k21s .ak-bar i[data-w]')], f = document.querySelector('.k21s .ak-fall'), seg = f && [...document.querySelectorAll('.k21s>div')].indexOf(f.closest('.k21s>div')); return { k2: !!document.querySelector('.k21s.k2'), u: U.map((i) => i.style.width), uc: U.map(b)[0], w: O.map((i) => i.style.width), oc: O.map(b)[0], fall: f && f.classList.contains('in'), seg, rec: (document.querySelector('.k11rec') || {}).textContent }; });
+    ok('E4 kolo 2: spodní vrstva celá (kolo 1), horní do místa pádu (Les, Město celé, Mraky 25 %), značka pádu v Mracích', e2.k2 && e2.u.join() === '100%,100%,100%,100%' && e2.w.map((v) => v || '0%').join() === '100%,100%,25%,0%' && e2.fall && e2.seg === 2, e2);
+    ok('E5 kolo 2: vrstvy mají rozdílnou barvu (světlá #A77BFF dole, sytá #6A2FE0 nahoře) a číslo kola je vidět', e2.uc === 'rgb(167, 123, 255)' && e2.oc === 'rgb(106, 47, 224)' && /kolo 2/i.test(e2.rec), e2);
+    ok('E6 animace: nejdřív se plní spodní vrstva, horní ještě stojí', mid.u.some((v) => v > 0) && mid.w.every((v) => v === 0), mid);
+    allErrs.push(...errs);
+    await browser.close();
+  }
+  // ---------- F) 19. 12.: přihlášení (index.html) na iPhonu naležato – #wrap hlásí starou výšku po otočení (797 = 844 − výřez),
+  // stránka zůstane odrolovaná po klávesnici. Chromium s emulací (WebKit tu není), skutečný iPhone ověřen není.
+  {
+    const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
+    const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+    const lg = async (vp, stale) => {
+      const ctx = await b.newContext({ viewport: vp, hasTouch: vp.width < 900, isMobile: vp.width < 900 });
+      await ctx.route(/^https?:/, (r) => r.abort());
+      await ctx.addInitScript((stale) => {
+        const q = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve({ data: { id: 'u1', display_name: 'DoMm', blocked: false }, error: null }) };
+        const cl = { auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'u1' } } } }), signOut: () => Promise.resolve({}) }, from: () => q, rpc: () => Promise.resolve({ data: null, error: null }) };
+        window.supabase = { createClient: () => cl };
+        if (stale) new MutationObserver(() => { const w = document.getElementById('wrap'); if (w && !w.__p) { w.__p = 1; Object.defineProperty(w, 'clientHeight', { get: () => stale }); } }).observe(document, { childList: true, subtree: true });
+      }, stale);
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => allErrs.push('prihlaseni: ' + e));
+      await p.goto('file://' + require('path').resolve(__dirname, '..', 'index.html'));
+      await p.waitForTimeout(700);
+      const box = () => p.evaluate(() => { const r = document.getElementById('st').getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), W: innerWidth, H: innerHeight, sy: scrollY, ws: document.getElementById('wrap').scrollTop }; });
+      return { ctx, p, box };
+    };
+    let L = await lg({ width: 844, height: 390 }, 797);
+    let r = await L.box();
+    ok('F1 přihlášení 844×390, #wrap hlásí starou výšku 797: plocha celá vidět (žádný černý pruh nahoře)', r.t >= 0 && r.b <= 391 && r.t <= 1 && r.l >= 0 && r.r <= 845, r);
+    // odrolování (jako po klávesnici na iPhonu) se po opuštění políčka vrátí na 0
+    await L.p.evaluate(() => { document.getElementById('out').click(); });
+    await L.p.waitForTimeout(200);
+    await L.p.focus('#nick');
+    await L.p.evaluate(() => { document.getElementById('wrap').scrollTop = 120; document.getElementById('st').scrollTop = 40; });
+    await L.p.evaluate(() => document.getElementById('nick').blur());
+    await L.p.waitForTimeout(600);
+    r = await L.p.evaluate(() => ({ ws: document.getElementById('wrap').scrollTop, ss: document.getElementById('st').scrollTop, sy: scrollY }));
+    ok('F2 po zavření klávesnice (opuštění políčka) není stránka odrolovaná', r.ws === 0 && r.ss === 0 && r.sy === 0, r);
+    await L.ctx.close();
+    // počítač a Android bez chyby měření: rozložení stejné jako dřív (vystředěná plocha, celá vidět)
+    for (const vp of [{ width: 1280, height: 720 }, { width: 1600, height: 800 }, { width: 844, height: 390 }, { width: 390, height: 844 }]) {
+      L = await lg(vp, 0);
+      r = await L.box();
+      const k = Math.min(vp.width / (vp.height > vp.width * 1.1 ? 600 : 1280), vp.height / (vp.height > vp.width * 1.1 ? 1300 : 720));
+      const w = Math.round((vp.height > vp.width * 1.1 ? 600 : 1280) * k), h = Math.round((vp.height > vp.width * 1.1 ? 1300 : 720) * k);
+      ok(`F3 přihlášení ${vp.width}×${vp.height}: plocha vystředěná jako dřív`, Math.abs(r.l - Math.round((vp.width - w) / 2)) <= 1 && Math.abs(r.t - Math.round((vp.height - h) / 2)) <= 1 && Math.abs(r.r - r.l - w) <= 1, [r, w, h]);
+      await L.ctx.close();
+    }
+    await b.close();
   }
   ok('D1 bez chyb na stránce', !allErrs.length, allErrs.slice(0, 5));
   console.log(L.join('\n'));

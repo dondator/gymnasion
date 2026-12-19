@@ -5081,6 +5081,8 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-sln{position:absolute;right:-8px;top:-8px;min-width:26px;height:26px;border-radius:13px;background:var(--ak-red);color:#fff;font:800 16px/26px var(--ak-font);font-style:normal;text-align:center;box-shadow:0 2px 0 var(--ak-red-d)}
 .ak-slp{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:1px 7px;border-radius:10px;background:var(--ak-yellow);color:var(--ak-deep);font:800 14px/1.2 var(--ak-font);white-space:nowrap;box-shadow:0 2px 0 var(--ak-yellow-d)}
 .ak-slp .gi{width:14px;height:14px}
+.ak-slp.no{background:#27439A;color:#A9BEF0;box-shadow:0 2px 0 #142A70}
+.ak-slp.no .gi{opacity:.7}
 .ak-hero{position:absolute;left:465px;top:125px;width:350px;height:350px}
 .ak-hero canvas,.ak-hero2 canvas{display:block;width:100%;height:100%}
 .ak-swap{position:absolute;left:776px;top:308px}
@@ -5852,6 +5854,25 @@ body.tight .sh-root .sh-grid.k17g {
 .k21if.nr .k7dt{font-size:14px;letter-spacing:.05em;left:10px}
 .k21if.nr p{white-space:normal;line-height:1.15}
 .k21if .k7dt{left:14px}
+/* 19. 12.: zamčená karta (před dokončením Vesnice), hláška po klepnutí, ukazatel bez připojení, štítek kola za letu, dvě vrstvy pruhu */
+.k21c.lk{background:linear-gradient(165deg,#4B3F86,#382D6B);box-shadow:0 9px 0 #241B4D;color:#D9D0F5;cursor:default}
+.k21c.lk:active{transform:none;box-shadow:0 9px 0 #241B4D}
+.k21c.lk .k21h{color:#D9D0F5}
+.k21c.lk .k21l{color:#B9ADE6}
+.k21k{position:absolute;left:16px;top:24px;width:48px;height:48px;border-radius:50%;background:#2A2158;display:flex;align-items:center;justify-content:center;color:#B79BFF}
+.k21k .ak-ic{width:26px;height:26px;margin-top:-2px}
+#ov .ak-st .bdgt.k21lt{background:#2A2158;box-shadow:0 6px 0 #150F33;font-size:22px;padding:10px 22px 6px 14px}
+#ov .ak-st .bdgt.k21lt svg{width:30px;height:30px;color:#B79BFF}
+.k21off{display:flex;align-items:flex-start;gap:12px;background:#0A1740;border:2px solid #27439A;border-radius:16px;padding:12px 14px 9px;margin-bottom:8px;text-align:left;white-space:normal}
+.k21off>.ak-ic{width:34px;height:34px;flex:none;color:#A9BEF0;margin-top:-2px}
+.k21off b{display:block;font-size:20px;color:#fff;line-height:1.1}
+.k21off span{display:block;font-size:16px;line-height:1.2;color:#A9BEF0;margin-top:3px}
+.k11b .k21off{margin:6px 0 0;padding:10px 12px 7px}
+.k21s .ak-bar i.k21u{position:absolute;left:0;top:0;height:100%;width:0;background:#A77BFF}
+.k21s.k2 .ak-bar i[data-w]{position:relative;z-index:1;background:#6A2FE0;box-shadow:inset 0 0 0 2px #C9B0FF}
+.k21s.k2>div{color:#B79BFF}
+.k21s.k2>div.now{color:#fff}
+.k21s .ak-fall{z-index:2}
 .k21if div{display:flex;align-items:center;gap:8px;font-size:24px;white-space:nowrap}
 .k21if div b{color:#FFD21F;margin-left:auto}
 .k21if div .ak-ic{width:26px;height:26px;margin-top:-4px}
@@ -10526,6 +10547,9 @@ body.tight .sh-root .sh-grid.k17g {
     flag: '<rect x="4" y="2" width="3" height="20" rx="1.5" fill="#fff"/><path d="M7 3h13l-4 5 4 5H7Z" fill="#F0303A"/>',
     swap: '<path d="M12 8V6.5a2.5 2.5 0 1 0-2.5-2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 8 2.5 15.5a1.8 1.8 0 0 0 1.1 3.2h16.8a1.8 1.8 0 0 0 1.1-3.2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>',
     lock: '<path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4.5" y="10" width="15" height="11.5" rx="3" fill="currentColor"/>',
+    // K21: přeškrtnutá wifi (bez připojení)
+    nowifi:
+      '<path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M5.8 13a9 9 0 0 1 12.4 0M9.2 16.4a4.2 4.2 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="20" r="1.9" fill="currentColor"/><path d="M4 3l16.5 18" stroke="#F0303A" stroke-width="3" stroke-linecap="round"/>',
     x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
     back: '<path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
     plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
@@ -12012,6 +12036,14 @@ body.tight .sh-root .sh-grid.k17g {
     need: "Na {m}. místo ti chybí {n} bodů",
     top: "Drž první místo do konce týdne!",
     noLb: "Žebříček teď není dostupný.",
+    // 19. 12.: bez připojení / bez přihlášení / server režim ještě neumí – ukazatel místo žebříčku. Offline let se později
+    // nedoposílá (let se musí na serveru otevřít už při startu, nr_rm_start); místní rekord ale zůstane a se zálohou
+    // postupu (N8.save) se dostane i na jiné zařízení – proto ne „jen v tomhle zařízení“.
+    offH: "Bez připojení",
+    offL: "Rekord si hra pamatuje, ale do žebříčku se nepočítá.",
+    // 19. 12.: odemkne se po dokončení 2. úseku klasické hry (Zasněžený les: Les → Vesnice → Vánice)
+    lock: "Odemkne se za Vesnicí",
+    lockT: "Rudý měsíc se odemkne, až v příběhu proletíš Vesnici.",
     me: "Ty",
     wk: "týden",
     back: "Zpět do menu",
@@ -12113,9 +12145,29 @@ body.tight .sh-root .sh-grid.k17g {
     return { pos: me.pos, g: me.pos <= P.length ? +P[me.pos - 1] || 0 : 0, up: up ? { pos: up.pos, n: up.score - me.score + 1 } : null };
   }
   const k21Show = () => !!NV.off && unl().shop && !tScn;
+  // odemčeno: v klasické hře dokončený 2. úsek (secU = počet dokončených úseků; za Vesnicí = 2), nebo hráč už je v roce 2+
+  const k21Open = () => secU >= 2 || yr >= 2;
+  // ukazatel „Bez připojení“ místo žebříčku (před startem i po letu)
+  const k21OffH = () => '<div class="k21off">' + ai("nowifi") + "<div><b>" + TXT21.offH + "</b><span>" + TXT21.offL + "</span></div></div>";
   // --- karta v menu (vlevo od mapy)
   function k21CardH() {
     if (!k21Show()) return "";
+    if (!k21Open())
+      return (
+        '<button class="k21c lk" id="k21C" aria-disabled="true" aria-label="' +
+        TXT21.name +
+        " – " +
+        TXT21.lock +
+        '"><span class="k7dt">' +
+        TXT21.tag +
+        '</span><span class="k21k">' +
+        ai("lock") +
+        '</span><span class="k21h">' +
+        TXT21.name +
+        '</span><span class="k21l">' +
+        TXT21.lock +
+        "</span></button>"
+      );
     return (
       '<button class="k21c" id="k21C" aria-label="' +
       TXT21.name +
@@ -12171,8 +12223,10 @@ body.tight .sh-root .sh-grid.k17g {
     b.addEventListener("pointerdown", (e) => e.stopPropagation());
     b.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (!k21Open()) return k21LockTip(b);
       k21Pre();
     });
+    if (!k21Open()) return;
     // pořadí v týdnu (jen se serverem) doplní řádek karty
     k21Board("week").then((r) => {
       const p = r && r.rows && k21Place(r.rows);
@@ -12180,6 +12234,18 @@ body.tight .sh-root .sh-grid.k17g {
       const l = b.isConnected && b.querySelector(".k21l");
       if (l) l.innerHTML = k21CardL();
     });
+  }
+  // zamčená karta: zatřese se a nahoře krátce hláška (stejná bublina jako „Nová medaile“, jen tmavá se zámkem)
+  function k21LockTip(b) {
+    shShake(b);
+    const scr = ov.querySelector(".scr");
+    if (!scr || scr.querySelector(".k21lt")) return;
+    const el = document.createElement("div");
+    el.className = "bdgt k21lt";
+    el.innerHTML = ai("lock") + "<b>" + TXT21.lockT + "</b>";
+    scr.appendChild(el);
+    setTimeout(() => el.classList.add("out"), 2200);
+    setTimeout(() => el.remove(), 2700);
   }
   // --- obrazovka před startem
   let k21Sc0 = "week";
@@ -12290,7 +12356,7 @@ body.tight .sh-root .sh-grid.k17g {
         my = sc === "day" ? S.db : k21Wb(),
         row = (p, nm, v, me) => '<div class="k21r' + (me ? " me" : "") + '"><em>' + p + '</em><span class="k21n">' + esc(nm) + "</span><b>" + akN(v) + "</b></div>";
       if (!r.rows) {
-        L.innerHTML = '<div class="k21em">' + esc(r.msg) + "</div>" + (my > 0 ? row("–", GU.name || TXT21.me, my, 1) : "");
+        L.innerHTML = k21OffH() + (my > 0 ? row("–", GU.name || TXT21.me, my, 1) : "");
         return;
       }
       if (!r.rows.length) {
@@ -12303,10 +12369,13 @@ body.tight .sh-root .sh-grid.k17g {
       L.innerHTML = W.map((q) => row(q.pos + ".", q.display_name || "", q.score, q.is_me)).join("");
     });
   }
-  // pruh čtyř krajin po letu (Les, Město, Mraky, Pól) s místem pádu v kole, kde let skončil
+  // pruh čtyř krajin po letu (Les, Město, Mraky, Pól) s místem pádu v kole, kde let skončil.
+  // 19. 12.: od kola 2 dvě vrstvy – spodní světlejší (k21u) = předchozí kolo celé, nahoře sytější = aktuální kolo do pádu;
+  // k18Fill nejdřív naplní spodní vrstvu, potom horní a nakonec značku pádu
   function k21Strip() {
-    const R = K21.res || { pas: 0, t: 0 };
-    let h = '<div class="ak-chap k21s">';
+    const R = K21.res || { pas: 0, t: 0, k: 1 },
+      two = (R.k || 1) >= 2;
+    let h = '<div class="ak-chap k21s' + (two ? " k2" : "") + '" data-k="' + (R.k || 1) + '">';
     for (let k = 0; k < 4; k++) {
       const u = k < R.pas ? 1 : k > R.pas ? 0 : Math.max(0, Math.min(1, R.t / PEND)),
         here = k === R.pas;
@@ -12315,7 +12384,9 @@ body.tight .sh-root .sh-grid.k17g {
         (u >= 1 ? "ok" : here ? "now" : "") +
         '"><span class="ak-cn">' +
         TXT21.route[k] +
-        '</span><span class="ak-bar"><i data-w="' +
+        '</span><span class="ak-bar">' +
+        (two ? '<i class="k21u" data-u="100"></i>' : "") +
+        '<i data-w="' +
         Math.round(u * 100) +
         '"></i>' +
         (here ? '<svg class="ak-fall" style="left:' + Math.round(u * 100) + '%" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
@@ -12389,38 +12460,25 @@ body.tight .sh-root .sh-grid.k17g {
     if (sl && top + c.offsetHeight > lim) c.classList.add("nr");
     c.hidden = top + c.offsetHeight > bot;
   }
-  // HUD za letu: pruh čtyř krajin (fialově, popisky pod ním) a štítek „KOLO N“ místo pruhu úseků
+  // HUD za letu: 19. 12. jen fialový štítek „KOLO N · LES“ (název aktuální krajiny) na místě pruhu, vystředěný jako pruh
+  // v klasice (pruh čtyř krajin Dominikovi připadal zbytečný; klasika má svůj žlutý pruh dál)
   const K21C = { p: "#7A3CF0", pd: "#45199C", pl: "#A77BFF", lab: "#B79BFF" };
+  const k21HudLab = () => (t21("kolo", { n: K21.k }) + " · " + TXT21.route[Math.max(0, Math.min(3, pas))]).toUpperCase();
   function k21HudBar() {
-    const x0 = W / 2 - 132,
-      yy = 26,
-      sg = 51,
-      fl = "800 9.5px 'Baloo 2',Arial";
-    g.textAlign = "center";
-    for (let k = 0; k < 4; k++) {
-      const sx = x0 + k * (sg + 6),
-        u = k < pas ? 1 : k > pas ? 0 : Math.max(0, Math.min(1, t / PEND));
-      akRR(AK.sh, sx, yy - 3, sg, 10, 5);
-      akRR(AK.nv2, sx, yy - 5, sg, 10, 5);
-      if (u > 0) akRR(K21C.pl, sx, yy - 5, Math.max(10, sg * u), 10, 5);
-      g.font = fl;
-      g.fillStyle = k === pas ? AK.w : AK.sm;
-      g.fillText(TXT21.route[k].toUpperCase(), sx + sg / 2, yy + 18);
-    }
-    const px = x0 + pas * (sg + 6) + sg * Math.max(0, Math.min(1, t / PEND));
-    akDot(AK.sh, px + 1, yy + 2, 9);
-    akDot(AK.w, px, yy, 9);
-    akDot(K21C.p, px, yy, 5);
-    const lab = t21("kolo", { n: K21.k }).toUpperCase(),
-      ff = "800 12px 'Baloo 2',Arial",
-      cw = akTW(ff, lab) + 16,
-      cx = x0 + 4 * sg + 18 + 10;
-    akRR(K21C.pd, cx, yy - 8, cw, 22, 8);
-    akRR(K21C.p, cx, yy - 11, cw, 22, 8);
+    const yy = 26,
+      lab = k21HudLab(),
+      ff = "800 15px 'Baloo 2',Arial",
+      cw = akTW(ff, lab) + 30,
+      ch = 28,
+      cx = W / 2 - cw / 2;
+    akRR(K21C.pd, cx, yy - ch / 2 + 4, cw, ch, 10);
+    akRR(K21C.p, cx, yy - ch / 2, cw, ch, 10);
     g.font = ff;
+    g.textAlign = "center";
     g.fillStyle = AK.w;
-    g.fillText(lab, cx + cw / 2, yy + 4);
+    g.fillText(lab, W / 2, yy + 5);
     g.textAlign = "left";
+    K21.hud = { x: cx, y: yy - ch / 2, w: cw, h: ch + 4, lab };
   }
   // stuha „KOLO N“ s podtitulkem po přeletu pólu (K21.kT ubývá za letu)
   function k21Rib() {
@@ -13377,9 +13435,10 @@ body.tight .sh-root .sh-grid.k17g {
       const msg = (t) => (el.innerHTML = head() + '<span class="k11be">' + ai("trophy") + "<span>" + t + "</span></span>");
       msg(TXT8.load);
       const pD = last || Promise.resolve(null);
-      let rmMsg = "";
+      let rmMsg = "",
+        rmOff = false;
       const pB = rm
-        ? pD.catch(() => null).then(() => k21Board("week")).then((r) => { rmMsg = r.msg || ""; if (onRows) onRows(r.rows); return r.rows; })
+        ? pD.catch(() => null).then(() => k21Board("week")).then((r) => { rmMsg = r.msg || ""; rmOff = !r.rows; if (onRows) onRows(r.rows); return r.rows; })
         : fakeB ? Promise.resolve(fakeB.all || []) : N8.on() ? pD.then((d) => (d && d._rows) || null) : ok() && !GU.test ? sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 50 }).then((r) => (r.error ? null : r.data)).catch(() => null) : Promise.resolve(null);
       Promise.all([pD, pB]).then(([d, B]) => {
         if (!el.isConnected) return;
@@ -13396,6 +13455,8 @@ body.tight .sh-root .sh-grid.k17g {
         }
         if (mi < 0) {
           lbA.st = "empty";
+          // K21: bez připojení (bez serveru s Rudým měsícem) ukazatel místo holé věty
+          if (rm && rmOff) return (el.innerHTML = head() + k21OffH());
           return msg(rmMsg || N8.offTxt() || (B && !B.length ? TXT8.empty : TXT8.none));
         }
         const over = !quiet && lbOver(d),
@@ -14439,6 +14500,7 @@ body.tight .sh-root .sh-grid.k17g {
     paint() {
       const e = document.getElementById("sackN");
       if (e) e.textContent = akN(this.v);
+      akSlpNo();
     },
     set(v) {
       this.v = v;
@@ -14495,6 +14557,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<div class="ak-sl1"><button class="ak-slot' +
         (i.n ? "" : " em") +
         (i.lock && !i.n ? " lk" : "") +
+        (!i.lock && i.n < i.max && bank < i.price ? " no" : "") +
         '" data-one="' +
         k +
         '" title="' +
@@ -14505,13 +14568,23 @@ body.tight .sh-root .sh-grid.k17g {
         SHI[k] +
         "</svg>" +
         (i.n ? '<i class="ak-sln">' + i.n + "</i>" : "") +
-        (!i.lock && i.n < i.max ? '<span class="ak-slp">' + gi() + i.price + "</span>" : "") +
+        // 19. 12.: cenovka podle konta (dřív svítila žlutě i bez dárků – chyběla kontrola bank >= cena)
+        (!i.lock && i.n < i.max ? '<span class="ak-slp' + (bank < i.price ? " no" : "") + '" data-p="' + i.price + '">' + gi() + i.price + "</span>" : "") +
         '</button><span class="ak-slab">' +
         nm +
         "</span></div>";
     }
     return h;
   };
+  // cenovky slotů srovnat se stavem konta (nákup, denní dárek, dárky po letu)
+  function akSlpNo() {
+    ov.querySelectorAll(".ak-slp[data-p]").forEach((e) => {
+      const no = bank < +e.dataset.p;
+      e.classList.toggle("no", no);
+      const b = e.closest(".ak-slot");
+      if (b) b.classList.toggle("no", no);
+    });
+  }
   // klepnutí na slot věci na let: koupí další kus; když už víc nejde, vrátí všechny (omyl)
   function k4SlotBind() {
     ov.querySelectorAll("[data-one]").forEach((b) =>
@@ -14797,13 +14870,24 @@ body.tight .sh-root .sh-grid.k17g {
   const K18S = { full: 0.6, t0: 450 };
   function k18Fill(root, quiet) {
     const bars = [...root.querySelectorAll(".ak-chap .ak-bar i[data-w]")],
+      und = [...root.querySelectorAll(".ak-chap .ak-bar i[data-u]")],
       fall = root.querySelector(".ak-chap .ak-fall");
-    if (quiet) {
+    // K21: s dvěma vrstvami (kolo 2+) při „méně efektů“ bez animace
+    if (quiet || (und.length && isLowFx())) {
+      und.forEach((f) => (f.style.width = f.dataset.u + "%"));
       bars.forEach((f) => (f.style.width = f.dataset.w + "%"));
       if (fall) fall.classList.add("in");
       return 0;
     }
     let d = K18S.t0;
+    // K21: nejdřív spodní vrstva (předchozí kolo celé), krátká pauza, pak aktuální kolo
+    for (const f of und) {
+      const u = (K18S.full * +f.dataset.u) / 100;
+      f.style.transition = "width " + u.toFixed(3) + "s linear " + d + "ms";
+      f.style.width = f.dataset.u + "%";
+      d += u * 1000;
+    }
+    if (und.length) d += 250;
     for (const f of bars) {
       const w = +f.dataset.w;
       if (w <= 0) continue;
@@ -25346,8 +25430,8 @@ body.tight .sh-root .sh-grid.k17g {
       akDot(AK.r, px, yy, 5);
     }
     }
-    // hlášky pod ukazatelem kapitoly (v Rudém měsíci pod popisky krajin)
-    let ty = K21.fly ? 58 : 48;
+    // hlášky pod ukazatelem kapitoly (v Rudém měsíci pod štítkem kola)
+    let ty = 48;
     g.font = AKF.t;
     for (const q of toasts) {
       if (q.tt == null) q.tt = q.txt.trim();
@@ -25794,7 +25878,7 @@ body.tight .sh-root .sh-grid.k17g {
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),
       // K21: Rudý měsíc – stav (on, fly, kolo k, stuha kT, uložený týden S, rekord týdne před letem wb0, výsledek res)
-      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
+      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: K21.hud || null, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
       k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)

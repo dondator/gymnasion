@@ -105,17 +105,47 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 const $ = (i) => document.getElementById(i);
 let me = null, pending = null;
 // --- rozložení: plocha naležato 1280×720, na výšku 600×1300 (cedulka „Otoč telefon“)
+// 19. 12. (iPhone naležato: horních ~40 % černých, obsah posunutý dolů): velikost se dřív brala jen z #wrap při jediném
+// „resize“. Na iOS po otočení / zavření klávesnice #wrap (a výška okna) chvíli hlásí starou, větší výšku a stránka
+// může zůstat odrolovaná. Teď: viditelná plocha = menší z #wrap a visualViewport (bez přiblížení prsty), přepočet
+// i se zpožděním (jako hra: layS), po otočení, změně visualViewport, návratu na stránku a po opuštění políčka;
+// odrolování (okno, #wrap, plocha) se vrací na 0. Během psaní (klávesnice) se rozložení nemění.
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.offsetParent !== null; };
+let fitOk = false;
+function unscroll() {
+  if (typing()) return;
+  if (scrollX || scrollY) scrollTo(0, 0);
+  for (const e of [document.documentElement, document.body, $("wrap"), $("st")]) if (e && (e.scrollTop || e.scrollLeft)) { e.scrollTop = 0; e.scrollLeft = 0; }
+}
 function fit() {
-  const st = $("st"), W = $("wrap").clientWidth || innerWidth, H = $("wrap").clientHeight || innerHeight, port = H > W * 1.1, bw = port ? 600 : 1280, bh = port ? 1300 : 720, k = Math.min(W / bw, H / bh);
+  if (typing() && fitOk) return;
+  unscroll();
+  const vv = window.visualViewport, wr = $("wrap");
+  let W = wr.clientWidth || innerWidth, H = wr.clientHeight || innerHeight;
+  if (vv && vv.width > 0 && vv.height > 0 && vv.scale <= 1.01) {
+    W = Math.min(W, Math.round(vv.width));
+    H = Math.min(H, Math.round(vv.height));
+  }
+  const port = H > W * 1.1, bw = port ? 600 : 1280, bh = port ? 1300 : 720, k = Math.min(W / bw, H / bh), st = $("st");
   st.classList.toggle("port", port);
   $("rot").hidden = !port;
   st.style.transform = "translate(" + (W - bw * k) / 2 + "px," + (H - bh * k) / 2 + "px) scale(" + k + ")";
+  fitOk = true;
 }
-addEventListener("resize", fit);
+const fitS = () => { fit(); setTimeout(fit, 120); setTimeout(fit, 450); };
+addEventListener("resize", fitS);
+addEventListener("orientationchange", fitS);
+addEventListener("pageshow", fitS);
+if (window.visualViewport) { visualViewport.addEventListener("resize", fitS); visualViewport.addEventListener("scroll", () => setTimeout(unscroll, 60)); }
+// po zavření klávesnice (opuštění políčka bez přechodu do jiného) vrátit odrolování a znovu změřit
+document.addEventListener("focusout", () => setTimeout(() => { if (!typing()) fitS(); }, 50));
 fit();
 function show(id) {
+  // po přihlášení zavřít klávesnici (políčko zmizí) a srovnat odrolování a velikost (iPhone)
+  if (id !== "f" && typing()) document.activeElement.blur();
   ["load", "f", "in"].forEach((x) => ($(x).hidden = x !== id));
   $("st").classList.toggle("new", id === "f" && !$("again").hidden);
+  fitS();
 }
 // --- stejná logika přihlášení jako v ostré hře (index.html): přezdívka + heslo, nový hráč zopakuje heslo
 async function loadProfile(nickTyped) {
