@@ -597,6 +597,17 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object('data', data, 'v', v, 'tot', tot, 'at', at) from nr_postup
   where user_id = nr_hrac() and v >= (nr_c('postup_v'))::int $$;
 
+-- hráč smaže vlastní postup v nové hře: zálohu postupu a platnost svých letů (zkušební verze: „Začít od nuly“ v nastavení)
+create or replace function public.nr_postup_smaz() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); n int;
+begin
+  delete from nr_postup where user_id = u;
+  update nr_let set stav = 'x', duvod = 'hráč začal od nuly' where user_id = u and stav in ('ok', 'k');
+  get diagnostics n = row_count;
+  return jsonb_build_object('ok', true, 'lety', n);
+end $$;
+
 -- ---------- ODMĚNY ----------
 create or replace function public.nr_odmeny() returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -860,7 +871,7 @@ do $$ declare f text; begin
 end $$;
 grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb), public.nr_rm_start(),
   public.nr_zebricek(text), public.nr_info(), public.nr_profil_uloz(text, text, text, int, int), public.nr_karta(text),
-  public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
+  public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_postup_smaz(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
   public.nr_ucitel(),
   public.nr_u_prehled(), public.nr_u_karantena(), public.nr_u_rozhodni(bigint, text), public.nr_u_konce(int),
   public.nr_u_vysledky(text, date), public.nr_u_ucty(), public.nr_u_hrac(text), public.nr_u_heslo(text, text),

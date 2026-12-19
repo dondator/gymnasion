@@ -38,3 +38,11 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - HOTOVO: Chyba – cenovka Náskoku / Štítu svítila žlutě i bez dárků; teď ztlumená, když na ni hráč nemá.
 - HOTOVO (ověřeno jen v Chromiu): přihlášení na iPhonu naležato posunuté dolů – stará výška okna po otočení; `fit` v index.html.
 - Na později: Sáně (vylepšení): předělat vzhled soba a saní i chování – teď věc po dotyku jen zmizí; nejdřív obrázek návrhu.
+
+## Připomínky 19. 12. odpoledne – HOTOVO
+- Řetězy: žádná výstražná značka u okraje (varuje jen blikání řetězu). Dominik značky u řetězů nechce.
+- Zkušební verze: Nastavení → „Začít od nuly“ (dvě klepnutí). `N8.reset` volá `nr_postup_smaz()` (smaže zálohu postupu a zneplatní lety hráče),
+  po načtení se smaže postup v zařízení (`xm-odnuly` v sessionStorage). Před spuštěním ostré hry tlačítko i funkci zvážit/odstranit.
+- Text bez připojení: „Lety bez připojení se do žebříčku nepočítají. Rekord si hra pamatuje.“ (offline lety se nikdy nedoposílají).
+- Santa v menu: nohy pod tělem (`lg: 0.35` v `hero`), za letu vlají dozadu jako dřív. Ostatní postavy beze změny.
+- Skóre zůstává jen podle uletěného času (rozhodnuto).

@@ -228,7 +228,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.click('#k21C');
     await page.waitForTimeout(400);
     const pre = await ev(() => { const e = document.querySelector('#k21Rows .k21off'); return { t: e ? e.textContent : '', ic: !!(e && e.querySelector('svg')), old: /není dostupný/.test(document.getElementById('k21Rows').textContent) }; });
-    ok('E1 před startem bez serveru: ukazatel „Bez připojení“ s ikonou a vysvětlením (ne holá věta)', /Bez připojení/.test(pre.t) && /do žebříčku se nepočítá/.test(pre.t) && pre.ic && !pre.old, pre);
+    ok('E1 před startem bez serveru: ukazatel „Bez připojení“ s ikonou a vysvětlením (ne holá věta)', /Bez připojení/.test(pre.t) && /do žebříčku nepočítají/.test(pre.t) && pre.ic && !pre.old, pre);
     // kolo 1: pád ve Městě → jedna vrstva
     await ev(() => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); T.setT(60); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});

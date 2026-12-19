@@ -6224,6 +6224,20 @@ body.tight .sh-root .sh-grid.k17g {
         localStorage.setItem(rk, "3");
       }
     } catch (e) {}
+  // Zkušební verze: „Začít od nuly“ v nastavení (N8.reset smaže zálohu a lety na serveru, tady se smaže postup v zařízení)
+  if (GU.test)
+    try {
+      if (sessionStorage.getItem("xm-odnuly") === String(SID)) {
+        sessionStorage.removeItem("xm-odnuly");
+        const pre = "xm:" + SID + ":",
+          del = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(pre) && k !== pre + "tv" && k !== pre + "rst") del.push(k);
+        }
+        del.forEach((k) => localStorage.removeItem(k));
+      }
+    } catch (e) {}
   function hubBest(b) {
     if (GU.teach || !GU.sid) return;
     try {
@@ -9006,8 +9020,7 @@ body.tight .sh-root .sh-grid.k17g {
       st2 = c.gone ? 0 : c.st;
     if (Math.max(x1, x2) < -30) return;
     if (Math.min(x1, x2) > VW + 16) {
-      // ještě za okrajem: výstraha u pravého okraje ve výšce řetězu (varování běží už teď)
-      if (c.lit && !c.gone && Math.floor(flame * 7) % 2 === 0) akWarn(VW - 38, c.y, 1);
+      // ještě za okrajem: nic se nekreslí (výstražnou značku u řetězů Dominik nechce, 19. 12.; varuje jen blikání řetězu)
       return;
     }
     const n = Math.max(4, Math.round(c.len / 26)),
@@ -10644,6 +10657,7 @@ body.tight .sh-root .sh-grid.k17g {
       tg("mus", SFX.musicOn(), TXTU.mus) +
       tg("low", isLowFx(), TXTU.low) +
       (fsNow() ? '<button class="ak-chip ak-fso" id="pzF">' + ai("full") + TXTU.fsOut + "</button>" : "") +
+      (!game && GU.test ? '<button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button>' : "") +
       "</div></div></div>"
     );
   }
@@ -10660,6 +10674,31 @@ body.tight .sh-root .sh-grid.k17g {
         b.setAttribute("aria-checked", v);
       }),
     );
+    // zkušební verze: smazat postup účtu (první klepnutí se ptá, druhé maže)
+    const z = root.querySelector("#pzZ");
+    if (z)
+      z.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!z.dataset.ok) {
+          z.dataset.ok = 1;
+          z.textContent = "Opravdu smazat postup?";
+          return;
+        }
+        z.disabled = true;
+        z.textContent = "Mažu…";
+        N8.reset()
+          .then(() => {
+            try {
+              sessionStorage.setItem("xm-odnuly", String(SID));
+            } catch (e) {}
+            location.reload();
+          })
+          .catch(() => {
+            z.disabled = false;
+            delete z.dataset.ok;
+            z.textContent = "Nejde to – nejdřív spusť SQL";
+          });
+      });
     const f = root.querySelector("#pzF");
     if (f)
       f.addEventListener("click", (e) => {
@@ -12040,7 +12079,7 @@ body.tight .sh-root .sh-grid.k17g {
     // nedoposílá (let se musí na serveru otevřít už při startu, nr_rm_start); místní rekord ale zůstane a se zálohou
     // postupu (N8.save) se dostane i na jiné zařízení – proto ne „jen v tomhle zařízení“.
     offH: "Bez připojení",
-    offL: "Rekord si hra pamatuje, ale do žebříčku se nepočítá.",
+    offL: "Lety bez připojení se do žebříčku nepočítají. Rekord si hra pamatuje.",
     // 19. 12.: odemkne se po dokončení 2. úseku klasické hry (Zasněžený les: Les → Vesnice → Vánice)
     lock: "Odemkne se za Vesnicí",
     lockT: "Rudý měsíc se odemkne, až v příběhu proletíš Vesnici.",
@@ -12915,7 +12954,7 @@ body.tight .sh-root .sh-grid.k17g {
       ex.translate(f.x, f.y + sh * w * 0.014);
       ex.rotate(0.1);
       ex.scale(f.s, f.s);
-      figure(ex, loadout(), { sw: 2, flame: true, pv: 1 });
+      figure(ex, loadout(), { sw: 2, flame: true, pv: 1, lg: 0.35 });
     }
     ex.restore();
   }
@@ -13843,12 +13882,21 @@ body.tight .sh-root .sh-grid.k17g {
     }
     let saving = false;
     function save() {
-      if (!on() || saving) return;
+      if (!on() || saving || S.dead) return;
       saving = true;
       rpc("nr_postup_uloz", { p_data: snap(), p_v: N8V, p_tot: S12.fl || 0 })
         .then((d) => { if (d && d.novejsi) S.synced = false; })
         .catch(() => {})
         .then(() => (saving = false));
+    }
+    // zkušební verze: smaže zálohu postupu a lety hráče na serveru; od té chvíle se už nic neukládá (stránka se hned načte znovu)
+    function reset() {
+      if (!on()) return Promise.resolve();
+      S.dead = true;
+      return rpc("nr_postup_smaz").catch((e) => {
+        S.dead = false;
+        throw e;
+      });
     }
     // jednou za spuštění: když má server novější postup (víc letů), převezme se a hra se načte znovu
     function pull() {
@@ -13941,7 +13989,7 @@ body.tight .sh-root .sh-grid.k17g {
         ".n8sg{grid-template-columns:repeat(4,1fr)!important}.n8ach{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:22px}.n8ach span{background:var(--ak-bg);border-radius:14px;padding:6px 12px 2px}</style>",
     );
     probe();
-    return { on, can, probe, start, end, board, card, menu, mk, prof, save, korunky, rpc, slots, rmOn, rmStart, offTxt: () => S.off, st: () => S, TX };
+    return { on, can, probe, start, end, board, card, menu, mk, prof, save, reset, korunky, rpc, slots, rmOn, rmStart, offTxt: () => S.off, st: () => S, TX };
   })();
   // <<< K20
   // >>> K20 – VZHLED OKEN SERVERU (Arkáda, plocha 1280×720): velký žebříček Týden / Dnes / Celkem, minulý týden,
@@ -18704,7 +18752,8 @@ body.tight .sh-root .sh-grid.k17g {
         c.lineCap = "butt";
         c.beginPath();
         // K17 kolo 2: s pohonem zapnutým nohy vlají dozadu (zadní víc, lehce kmitají), při pádu jsou pod tělem
-        const u2 = k17U(o),
+        // o.lg = jak moc nohy vlají dozadu (menu: 0,35 – postava se vznáší, nohy má pod tělem, ne pod raketou)
+        const u2 = k17U(o) * (o.lg != null ? o.lg : 1),
           fl2 = Math.sin(flame * 26) * 4 * u2,
           bA = -26 * u2 + fl2,
           bB = -16 * u2 - fl2,
