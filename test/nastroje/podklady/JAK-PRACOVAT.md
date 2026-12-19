@@ -14,7 +14,7 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - Hra: `test/hra.html` (jeden velký soubor), přihlášení `test/index.html`, učitel `test/ucitel.html`, server `test/server/` (SQL + NAVOD.md).
 - Zkušební verze: https://dondator.github.io/gymnasion/test/ (GitHub Pages z větve main).
 - Nástroje a popis všech bloků kódu: `test/nastroje/README.md`. Společné zadání pro subagenty: `test/nastroje/podklady/zmeny.md`.
-- Sady kontrol (Node + Playwright, Chrome /usr/bin/google-chrome): test.js 58, test5.js 41, test4.js 66, ui.js 89, testcs.js 41, test7.js 186 (běží přes 5 min), test12.js 112, test16.js 67, test19.js 68, test17.js 46, test21.js 83 (Rudý měsíc), click.js. Místní server: `test/server/test/spust.sh` (potřebuje místní PostgreSQL).
+- Sady kontrol (Node + Playwright, Chrome /usr/bin/google-chrome): test.js 58, test5.js 41, test4.js 66, ui.js 89, testcs.js 41, test7.js 186 (běží přes 5 min), test12.js 112, test16.js 67, test19.js 68, test17.js 46, test21.js 105 (Rudý měsíc), click.js. Místní server: `test/server/test/spust.sh` (potřebuje místní PostgreSQL).
 - Postup: pro větší celek `git worktree add /home/claude/wt/<jméno> -b <jméno>`, subagent pracuje jen tam a nepushuje; sloučit do main, `python3 test/nastroje/podklady/mfix.py` + `node --check /tmp/m.js`, sady, pak `git -c push.negotiate=true push origin main`.
 
 ## Připomínky 18. 12. večer (zapsáno, čeká na zpracování)
@@ -28,3 +28,13 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - HOTOVO: Postava na zemi nemá být ve vyděšené (padací) póze. Víc póz mezi „letí“ a „padá“ až při ladění animací a zvuků (nehotové).
 - Vyvážení dárků (až po Rudém měsíci): dárky přibývají moc rychle, vylepšení jsou levná, odměny týdne malé proti běžnému hraní;
   potom přecenit i postavy a ostatní.
+
+## Připomínky 19. 12. (větev rudy-mesic-2, K21 v README)
+- Skóre v dalších kolech: už navazovalo (kolo 2 začíná přesně na skóre konce kola 1 = 285 000, roste ~1 100 b/s); snímek „kolo2“
+  z 18. 12. byl udělaný skokem. Kód beze změny, přibyla kontrola A24 (snímek po snímku přes hranici kol).
+- HOTOVO: Rudý měsíc se odemkne za Vesnicí (`secU >= 2` nebo rok 2+); do té doby zamčená karta se zámkem, klepnutí jen hláška.
+- HOTOVO: Bez připojení / bez přihlášení / server bez 'rm': ukazatel „Bez připojení“ místo žebříčku (před startem i po letu).
+- HOTOVO: Za letu místo pruhu krajin štítek „KOLO N · LES“; po letu od kola 2 dvě vrstvy pruhu (kolo předtím celé + aktuální).
+- HOTOVO: Chyba – cenovka Náskoku / Štítu svítila žlutě i bez dárků; teď ztlumená, když na ni hráč nemá.
+- HOTOVO (ověřeno jen v Chromiu): přihlášení na iPhonu naležato posunuté dolů – stará výška okna po otočení; `fit` v index.html.
+- Na později: Sáně (vylepšení): předělat vzhled soba a saní i chování – teď věc po dotyku jen zmizí; nejdřív obrázek návrhu.
