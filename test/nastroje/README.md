@@ -454,3 +454,12 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Návod (K19) bez trhání: štítek nad řadou má místo ve světě určené jednou (`NV.anc`; dřív se počítal ze zbylých dárků a po každém
   sebraném poskočil o 19 px), štítek hotového kroku nezmizí naráz, ale `NVG.out` = 0,45 s dobledne u své věci (`nvLeave`, `nvGhost`,
   kreslí `nvPaint`; přes Santu nejvýš 0,35). Postava na zemi má letovou (klidnou) pózu (`K17.pu` → 1 i na zemi).
+
+## K22: karta cizího hráče (20. 12.)
+- `N8U.card(c)`: hlavička (avatar `head(…, "n8cav")` s rámečkem těsně kolem, jméno, titul, úroveň `.n8clv` s pruhem `.n8lbar`),
+  dvě řady dlaždic `.n8cg1` / `.n8cg2` (`.n8ct`; šířky podle obsahu), dole `.n8crm` (Rudý měsíc tohoto týdne) a `.n8cnej`
+  (tři nejcennější cedulky `NV = 3` + „+N dalších“; rozbalení = třída `n8open` na `.n8cp`, druhá řada dlaždic se schová).
+- Vítěz dne = modrá korunka (`.n8cwd`, zlatá ikona přebarvená filtrem), vítěz týdne zlatá. Dlouhé jméno zmenší písmo (58 → 30 px).
+- Postup k další úrovni jede ve vzhledu: `prof()` přidá do `look` pole `lp` (0–100); profily bez `lp` mají kartu bez pruhu.
+- Server `nr_karta`: nově `med` (počet medailí) a `rm` = `{misto, skore}` hráče v Rudém měsíci tento týden (jen měřítko 'rm', jinak null).
+- Kontroly: `test21.js` G1–G6 (1280×720 a 844×390), server `scenar.sql` („rm: karta hráče …“).

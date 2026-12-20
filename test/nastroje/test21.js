@@ -295,6 +295,37 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     }
     await b.close();
   }
+  // G: karta cizího hráče (hlavička, dlaždice, Rudý měsíc týdne, nejcennější cedulky)
+  for (const vp of [{ width: 1280, height: 720 }, { width: 844, height: 390 }]) {
+    const { browser, page, errs } = await open(vp, { ls: LS0, wait: 900 });
+    const n = vp.width + '×' + vp.height;
+    const C = { jmeno: 'Kája_Raketa', look: JSON.stringify({ c: 'peng', cv: 0, lp: 62 }), lvl: 14, ramecek: 'venec_zlaty', titul: 'vitez_tydne', serie: 9, rekord: 412300, nejdal: 'Rok 2 · Mraky', misto: 2, med: 12, rm: { misto: 3, skore: 184200 },
+      uspechy: { vyhry_tyden: 2, vyhry_den: 5, top3_tyden: 4 }, nej: { best: 2, fl: 1, air: 3, g: 1, gMx: 2, del: 3, near: 1, row: 2, gold: 3, pu: 1, lng: 2, delMx: 3 } };
+    const card = (c, more) => page.evaluate(([c, more]) => {
+      const T = window.__t; T.menu(); document.querySelectorAll('.n8ov').forEach((e) => e.remove()); T.n8u.card(c);
+      const w = document.querySelector('.n8cp'), st = document.querySelector('.ak-st').getBoundingClientRect(), r = w.getBoundingClientRect(), q = (s) => w.querySelector(s);
+      if (more) q('.n8more').click();
+      const in_ = (e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= w.getBoundingClientRect().bottom + 1; };
+      const x = q('.n8x').getBoundingClientRect(), hit = [...w.querySelectorAll('.n8cn,.n8ttlb,.n8ct')].filter((e) => { const b = e.getBoundingClientRect(); return b.right > x.left && b.left < x.right && b.bottom > x.top && b.top < x.bottom; }).length;
+      return { fit: r.top >= st.top - 1 && w.getBoundingClientRect().bottom <= st.bottom + 1, out: [...w.querySelectorAll('.n8ct,.n8crm,.n8cnej,.n8tp:not(.n8hid),.n8more,.n8ch')].filter((e) => !in_(e)).map((e) => e.className),
+        cut: [...w.querySelectorAll('.n8ct b,.n8ct span,.n8cn')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), hit,
+        tiles: w.querySelectorAll('.n8ct').length, vis: [...w.querySelectorAll('.n8tp')].filter((e) => e.offsetParent).length, more: q('.n8more') ? q('.n8more').textContent : null,
+        bar: q('.n8lbar i') ? q('.n8lbar i').style.width : null, rm: q('.n8crm').innerText.replace(/\s+/g, ' '), off: q('.n8crm').classList.contains('off'), txt: w.innerText.replace(/\s+/g, ' '),
+        frame: q('.n8cav').className, wd: !!q('.n8cwd .ak-ic'), fs: parseFloat(getComputedStyle(q('.n8cn')).fontSize) };
+    }, [c, more]);
+    let r = await card(C, 0);
+    if (OUT) await page.screenshot({ path: `${OUT}/k21-karta-${n}.png` });
+    ok(`G1 ${n}: karta se vejde, nic nepřetéká ani není pod křížkem`, r.fit && !r.out.length && !r.cut.length && !r.hit, r);
+    ok(`G2 ${n}: osm dlaždic, medaile 12 / 34, modrá korunka dne, rámeček u avataru`, r.tiles === 8 && /12 \/ 34/.test(r.txt) && r.wd && /n8f-venec_zlaty/.test(r.frame), r);
+    ok(`G3 ${n}: úroveň s pruhem 62 %, Rudý měsíc 3. místo a 184 200`, r.bar === '62%' && /3\. místo/.test(r.rm) && /184.200/.test(r.rm) && !r.off, r);
+    ok(`G4 ${n}: tři nejcennější cedulky a „+9 dalších“ v jednom řádku`, r.vis === 3 && /\+9/.test(r.more), r);
+    r = await card(C, 1);
+    if (OUT) await page.screenshot({ path: `${OUT}/k21-karta-vse-${n}.png` });
+    ok(`G5 ${n}: po rozbalení všech 12 cedulek, karta se pořád vejde`, r.vis === 12 && r.fit && /Méně/.test(r.more), r);
+    r = await card({ jmeno: 'Maxmilián_Veliký1', look: '{"c":"santa","cv":"blue"}', lvl: 1, titul: 'pomocnik', uspechy: {}, nej: {} }, 0);
+    ok(`G6 ${n}: nováček – dlouhé jméno celé, bez pruhu úrovně, Rudý měsíc „neletěl“, bez cedulek`, r.fit && !r.cut.length && !r.hit && r.bar === null && r.off && /neletěl/.test(r.rm) && r.vis === 0 && r.more === null && r.fs < 58, r);
+    allErrs.push(...errs); await browser.close();
+  }
   ok('D1 bez chyb na stránce', !allErrs.length, allErrs.slice(0, 5));
   console.log(L.join('\n'));
   console.log(bad ? `SELHALO ${bad} z ${L.length}` : `vše OK (${L.length})`);

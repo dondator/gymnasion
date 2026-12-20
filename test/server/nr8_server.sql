@@ -558,7 +558,7 @@ end $$;
 -- karta jiného hráče: jen základ
 create or replace function public.nr_karta(p_jmeno text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare u uuid := nr_hrac(); v uuid; p profiles; pr nr_profil; c record; ks jsonb; n jsonb;
+declare u uuid := nr_hrac(); v uuid; p profiles; pr nr_profil; c record; ks jsonb; n jsonb; rm_m int; rm_s int;
 begin
   select * into p from profiles where (display_name = p_jmeno or login_slug = lower(p_jmeno)) and not blocked limit 1;
   if not found then return null; end if;
@@ -567,6 +567,10 @@ begin
   select * into c from nr_celkem() where user_id = v;
   ks := nr_kosm(v);
   n := nr_stat_poradi(v);
+  -- karta hráče: jeho místo a skóre v Rudém měsíci tento týden (jen když je měřítko Týdne 'rm')
+  if coalesce(nr_c('meritko') #>> '{}', 'posun') = 'rm' then
+    select q.misto, q.posun into rm_m, rm_s from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) q where q.user_id = v;
+  end if;
   return jsonb_build_object('jmeno', p.display_name, 'lvl', coalesce(pr.lvl, 1), 'serie', ks->'serie', 'rekord', c.skore,
     'nejdal', case when c.yr is not null then nr_nejdal_txt(c.yr, c.pos) end, 'yr', c.yr, 'pos', c.pos, 'misto', c.misto,
     'look', left(pr.look, 300),
@@ -574,7 +578,8 @@ begin
     'titul', case when ks->'tituly' ? pr.titul then pr.titul end,
     'uspechy', jsonb_build_object('vyhry_tyden', ks->'vyhry_tyden', 'vyhry_den', ks->'vyhry_den', 'top3_tyden', ks->'top3_tyden',
                                   'nej_celkem', least(coalesce((ks->>'nej_celkem')::int, 99999), coalesce(c.misto, 99999))),
-    'nej', n, 'ja', v = u);
+    'nej', n, 'ja', v = u, 'med', coalesce(pr.med, 0),
+    'rm', case when rm_m is not null then jsonb_build_object('misto', rm_m, 'skore', rm_s) end);
 end $$;
 
 -- ---------- ZÁLOHA POSTUPU (víc zařízení) ----------

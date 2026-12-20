@@ -223,6 +223,10 @@ begin
   perform pg_temp.ok((select hodnota from nr_zebricek('den') where ja) = nr_skore(2, 130), 'rm: Dnes = nejlepší let Rudého měsíce');
   perform pg_temp.ok((select hodnota from nr_zebricek('celkem') where ja) = c0, 'rm: Celkem = klasický postup');
   perform pg_temp.ok((nr_info()->>'rm_tyden')::int = nr_skore(2, 130) and nr_info()->>'meritko' = 'rm', 'rm: nr_info má rekord týdne a měřítko');
+  -- karta hráče: Rudý měsíc tohoto týdne a počet medailí
+  r := nr_karta((select display_name from profiles where id = a::uuid));
+  perform pg_temp.ok((r->'rm'->>'misto')::int = 1 and (r->'rm'->>'skore')::int = nr_skore(2, 130) and (r->>'med') is not null, 'rm: karta hráče má místo a skóre týdne a medaile');
+  perform pg_temp.ok((select bool_and(nr_karta(p.display_name)->'rm' = 'null'::jsonb) from profiles p where p.id <> a::uuid and not p.blocked and p.id not in (select user_id from nr_let where rezim = 'rm')), 'rm: karta hráče bez letu v Rudém měsíci má rm prázdné');
   perform pg_temp.ok((select (s->>'fl')::int from nr_stat where user_id = a::uuid) = 2, 'rm: let se počítá do statistik');
   -- horší let rekord nezmění
   update nr_let set t0 = t0 - interval '5 seconds' where user_id = a::uuid;

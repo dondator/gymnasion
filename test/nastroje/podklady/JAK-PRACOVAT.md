@@ -14,7 +14,7 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - Hra: `test/hra.html` (jeden velký soubor), přihlášení `test/index.html`, učitel `test/ucitel.html`, server `test/server/` (SQL + NAVOD.md).
 - Zkušební verze: https://dondator.github.io/gymnasion/test/ (GitHub Pages z větve main).
 - Nástroje a popis všech bloků kódu: `test/nastroje/README.md`. Společné zadání pro subagenty: `test/nastroje/podklady/zmeny.md`.
-- Sady kontrol (Node + Playwright, Chrome /usr/bin/google-chrome): test.js 58, test5.js 41, test4.js 66, ui.js 89, testcs.js 41, test7.js 186 (běží přes 5 min), test12.js 112, test16.js 67, test19.js 68, test17.js 46, test21.js 105 (Rudý měsíc), click.js. Místní server: `test/server/test/spust.sh` (potřebuje místní PostgreSQL).
+- Sady kontrol (Node + Playwright, Chrome /usr/bin/google-chrome): test.js 58, test5.js 41, test4.js 66, ui.js 89, testcs.js 41, test7.js 186 (běží přes 5 min), test12.js 112, test16.js 67, test19.js 68, test17.js 46, test21.js 117 (Rudý měsíc + karta hráče), click.js. Místní server: `test/server/test/spust.sh` (potřebuje místní PostgreSQL).
 - Postup: pro větší celek `git worktree add /home/claude/wt/<jméno> -b <jméno>`, subagent pracuje jen tam a nepushuje; sloučit do main, `python3 test/nastroje/podklady/mfix.py` + `node --check /tmp/m.js`, sady, pak `git -c push.negotiate=true push origin main`.
 
 ## Připomínky 18. 12. večer (zapsáno, čeká na zpracování)
@@ -46,3 +46,9 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - Text bez připojení: „Lety bez připojení se do žebříčku nepočítají. Rekord si hra pamatuje.“ (offline lety se nikdy nedoposílají).
 - Santa v menu: nohy pod tělem (`lg: 0.35` v `hero`), za letu vlají dozadu jako dřív. Ostatní postavy beze změny.
 - Skóre zůstává jen podle uletěného času (rozhodnuto).
+
+## 20. 12. – HOTOVO (K22 v README)
+- Karta cizího hráče podle návrhu 1 z chatu 19.–20. 12.: hlavička s avatarem, jménem, titulem a úrovní, osm dlaždic různé šířky,
+  menší fialová dlaždice Rudého měsíce, tři nejcennější cedulky + „+N dalších“. Vítěz dne má modrou korunku (jen v kartě;
+  korunka u jména v žebříčku Dnes zůstala zlatá – Dominik o ní nerozhodl).
+- Server: `nr_karta` vrací navíc `med` a `rm`. Součást `nr8_server.sql`, který Dominik spustí najednou při spouštění.

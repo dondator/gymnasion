@@ -13865,6 +13865,12 @@ body.tight .sh-root .sh-grid.k17g {
       if (!on()) return;
       let look = null;
       try { look = localStorage.getItem("xm:" + SID + ":look"); } catch (e) {}
+      // postup k další úrovni (0–100) jede ve vzhledu, ať se pro kartu hráče nemění podpis nr_profil_uloz
+      try {
+        const o = JSON.parse(look || "{}"), lv = lvlGet();
+        o.lp = lv.need > 0 ? Math.max(0, Math.min(100, Math.round((lv.stars / lv.need) * 100))) : 0;
+        look = JSON.stringify(o);
+      } catch (e) {}
       rpc("nr_profil_uloz", { p_look: look, p_ramecek: null, p_titul: null, p_lvl: lvlGet().lvl, p_med: medCnt() })
         .then((d) => { if (d && d.kosm) S.kosm = d.kosm; })
         .catch(() => {});
@@ -14039,7 +14045,7 @@ body.tight .sh-root .sh-grid.k17g {
       res: "Výsledky týdne", place: "Tvoje místo", of: "z {n} hráčů", miss: "Do 10. místa chybělo {n} bodů", take: "Vyzvednout",
       gifts: "dárků", frameW: "rámeček na týden", podium: "na stupních celkem", d3l: "za 3 dny hraní", t10: "pro 4.–10. místo",
       ach: "Úspěchy mezi hráči", inAll: "v Celkem", wW: "vítěz týdne", wD: "vítěz dne", w3: "na stupních týdne", top: "Teď mezi nejlepšími ve statistikách",
-      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
+      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", lvl: "Úroveň {n}", recL: "rekord", farL: "nejdál", strL: "série dní", medL: "medaile", rmW: "Rudý měsíc · týden", rmP: "místo", rmNo: "tento týden neletěl", topNo: "Zatím nic.", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
     };
     const tt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
     const md = (n, c) => '<span class="n8md n8md' + n + (c ? " " + c : "") + '">' + n + "</span>";
@@ -14218,35 +14224,42 @@ body.tight .sh-root .sh-grid.k17g {
       const host = ov.querySelector(".ak-st");
       if (!host || !c) return;
       const U = c.uspechy || {},
-        glow = c.misto >= 1 && c.misto <= 3 ? " n8glow" + c.misto : "",
+        NV = 3, // kolik nejcennějších cedulek je vidět hned
         nej = Object.entries(c.nej || {}).filter(([k, m]) => SN[k] && m >= 1 && m <= 3).sort((a, b) => a[1] - b[1] || (a[0] === "best" ? -1 : 0)),
-        chips = nej.map(([k, m], i) => '<span class="n8tp' + (i >= 6 ? " n8hid" : "") + '">' + md(m) + SN[k] + "</span>").join("") + (nej.length > 6 ? '<button class="n8more">' + tt(T.more, { n: nej.length - 6 }) + "</button>" : "");
-      const tile = (ic, l, v) => '<div class="k7s">' + ai(ic) + "<span>" + l + "</span><b>" + v + "</b></div>",
-        ach = (ic, v, l) => '<div class="n8ac">' + ic + "<div><b>" + v + "</b><span>" + l + "</span></div></div>";
+        chips = nej.map(([k, m], i) => '<span class="n8tp' + (i >= NV ? " n8hid" : "") + '">' + md(m) + SN[k] + "</span>").join("") + (nej.length > NV ? '<button class="n8more">' + tt(T.more, { n: nej.length - NV }) + "</button>" : "");
+      let lp = null; // postup k další úrovni (0–100) posílá hráč ve vzhledu; starší profily ho nemají
+      try { lp = JSON.parse(c.look || "{}").lp; } catch (e) {}
+      lp = typeof lp === "number" && lp >= 0 ? Math.min(100, lp) : null;
+      const tile = (ic, v, l, cls) => '<div class="n8ct' + (cls ? " " + cls : "") + '">' + ic + "<div><b>" + v + "</b><span>" + l + "</span></div></div>",
+        RM = c.rm && c.rm.misto ? c.rm : null;
       host.insertAdjacentHTML(
         "beforeend",
         '<div class="n8ov"><div class="n8pn n8cp"><button class="n8x">' + ai("x") + "</button>" +
-          '<div class="n8cl"><div class="n8card' + glow + (c.ramecek ? " n8f-" + c.ramecek : "") + '"><span class="n8moon">' + avaImg(c.look, 220) + '</span><span class="n8clv">' + k7Lb(c.lvl || 1) + "</span></div></div>" +
-          '<div class="n8cr"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") +
-          '<div class="k7sg n8sg">' + tile("flame", T.streak, c.serie || 0) + tile("trophy", T.rec, akN(c.rekord || 0)) + tile("pin", T.far, esc(c.nejdal || "–")) + "</div>" +
-          '<div class="n8tile n8achs"><div class="n8lbl">' + ai("trophy") + T.ach + '</div><div class="n8acg">' +
-          ach(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
-          ach(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + ach(ai("crown"), (U.vyhry_den || 0) + "×", T.wD) + ach(ai("trophy"), (U.top3_tyden || 0) + "×", T.w3) +
-          "</div>" + (nej.length ? '<div class="n8lbl n8lb2">' + T.top + '</div><div class="n8tops">' + chips + "</div>" : "") + "</div></div></div></div>",
+          '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
+          '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + "</div></div></div></div>" +
+          '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + tile(ai("flame"), c.serie || 0, T.strL) + tile(IMED, (c.med || 0) + " / 34", T.medL) + "</div>" +
+          '<div class="n8cg n8cg2">' + tile(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
+          tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3) + "</div>" +
+          '<div class="n8cb"><div class="n8crm' + (RM ? "" : " off") + '"><i></i><div><span>' + T.rmW + "</span><b>" + (RM ? RM.misto + ". " + T.rmP : T.rmNo) + "</b>" + (RM ? "<em>" + akN(RM.skore || 0) + "</em>" : "") + "</div></div>" +
+          '<div class="n8cnej"><div class="n8lbl">' + T.top + '</div><div class="n8tops">' + (nej.length ? chips : '<span class="n8cno">' + T.topNo + "</span>") + "</div></div></div></div></div>",
       );
-      const w = host.lastElementChild;
-      k8FitTiles(w);
+      const w = host.lastElementChild,
+        nm = w.querySelector(".n8cn");
+      // dlouhé jméno: zmenšit písmo místo tří teček
+      for (let f = 58; f > 30 && nm.scrollWidth > nm.clientWidth; f -= 2) nm.style.fontSize = f + "px";
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
       w.addEventListener("click", (e) => {
         e.stopPropagation();
         if (e.target === w || e.target.closest(".n8x")) return w.remove();
         const mb = e.target.closest(".n8more");
         if (mb) {
-          const op = w.querySelector(".n8tops").classList.toggle("open");
-          mb.textContent = op ? T.less : tt(T.more, { n: nej.length - 6 });
+          const op = w.querySelector(".n8cp").classList.toggle("n8open");
+          mb.textContent = op ? T.less : tt(T.more, { n: nej.length - NV });
         }
       });
     }
+    const IMED = '<svg class="ak-ic" viewBox="0 0 24 24"><path d="M7 2h10l-3 8h-4z" fill="#F0303A"/><circle cx="12" cy="15" r="6.5" fill="#FFD21F"/><path d="M12 8.5a6.5 6.5 0 010 13z" fill="#F2B400"/></svg>',
+      IPOD = '<svg class="ak-ic" viewBox="0 0 24 24"><rect x="2" y="13" width="6.5" height="8" rx="1.5" fill="#A9BEF0"/><rect x="8.8" y="8" width="6.5" height="13" rx="1.5" fill="#FFD21F"/><rect x="15.6" y="15" width="6.5" height="6" rx="1.5" fill="#FFAE2B"/></svg>';
     // --- výběr rámečku a titulu (vlastní karta; jen odemčené)
     function pick(kind, cur, onSave) {
       const K = N8.st().kosm || {},
@@ -14342,24 +14355,25 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8it .ak-ic{font-size:50px}.n8it b{font-size:30px;line-height:1;padding-top:4px}.n8it span{font-size:17px;color:var(--ak-ice);line-height:1.05;padding:0 6px}.n8it.off{opacity:.4}" +
       ".n8btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px;height:88px;padding:8px 52px 0;box-sizing:border-box;border-radius:26px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 10px 0 var(--ak-yellow-d);font-size:46px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.n8btn .ak-ic{font-size:40px;margin-top:-8px}.n8rp .n8take{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%)}" +
       /* karta hráče */
-      ".n8cp{width:1140px;height:640px;padding:34px 36px;flex-direction:row;gap:34px}" +
-      ".n8cl{width:300px;flex:none;display:flex;flex-direction:column;align-items:center}" +
-      ".n8card{position:relative;width:296px;height:372px;border-radius:30px;background:var(--ak-bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px var(--ak-track),0 20px 0 #081236}" +
-      ".n8moon{position:relative;width:244px;height:244px;border-radius:50%;background:#FFF1C2;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.n8moon img{width:200px;height:200px;margin-bottom:14px}" +
-      ".n8card[class*=n8f-]{box-shadow:none}.n8card.n8f-venec_zlaty,.n8card.n8f-polarka{}" +
-      ".n8glow1{box-shadow:0 0 0 8px #FFD21F,0 0 0 14px #C28400,0 0 34px 16px rgba(255,210,31,.55),0 20px 0 #081236!important}" +
-      ".n8glow2{box-shadow:0 0 0 8px #fff,0 0 0 14px #A9BEF0,0 0 34px 16px rgba(255,255,255,.45),0 20px 0 #081236!important}" +
-      ".n8glow3{box-shadow:0 0 0 8px #FFAE2B,0 0 0 14px #C28400,0 0 34px 16px rgba(255,174,43,.5),0 20px 0 #081236!important}" +
-      ".n8clv{position:absolute;right:-18px;bottom:-18px}.n8clv .k7lb{width:84px;height:84px}.n8clv .k7lb b{font-size:32px}" +
-      ".n8cr{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}.n8cn{font-size:64px;line-height:.95;padding-top:8px;padding-right:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".n8ttlb{align-self:flex-start;height:40px;font-size:22px;padding:6px 16px 0;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
-      ".n8sg{grid-template-columns:.8fr 1.2fr 1.2fr!important}" +
-      ".n8achs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}.n8acg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}" +
-      ".n8ac{background:var(--ak-panel);border-radius:16px;padding:10px 12px 8px;display:flex;align-items:center;gap:10px}.n8ac>.ak-ic{font-size:34px}.n8ac .n8md{width:38px;height:38px;font-size:19px;color:var(--ak-deep)!important;line-height:1}.n8ac .n8md.n8mx{color:#fff!important}" +
-      ".n8ac div{display:flex;flex-direction:column;min-width:0}.n8ac b{font-size:30px;line-height:1;padding-top:4px}.n8ac span{font-size:16px;color:var(--ak-ice);line-height:1.05}" +
-      ".n8lb2{font-size:18px;margin-top:2px}.n8tops{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}.n8tops.open{max-height:150px;overflow-y:auto}" +
-      ".n8tp .n8md{color:var(--ak-deep)}.n8tp{display:flex;align-items:center;gap:8px;height:42px;padding:2px 14px 0 5px;box-sizing:border-box;border-radius:21px;background:var(--ak-panel);font-size:20px;white-space:nowrap}.n8tp .n8md{width:32px;height:32px;font-size:17px;padding-top:3px}" +
-      ".n8tops:not(.open) .n8hid{display:none}.n8more{all:unset;cursor:pointer;height:42px;padding:3px 16px 0;box-sizing:border-box;border-radius:21px;background:#fff;color:var(--ak-deep);font-size:20px;box-shadow:0 3px 0 var(--ak-ice);display:flex;align-items:center}" +
+      ".n8cp{width:1140px;padding:30px 34px 36px;gap:16px}" +
+      ".n8ch{display:flex;align-items:center;gap:30px;padding:8px 90px 6px 10px}.n8cav{border-radius:27px!important;background:none!important}.n8cav:not([class*=n8f-]){box-shadow:0 0 0 6px var(--ak-track)}" +
+      ".n8chn{display:flex;flex-direction:column;gap:14px;min-width:0;flex:1}.n8ch1{display:flex;align-items:center;gap:18px;min-width:0}" +
+      ".n8cn{font-size:58px;line-height:1;padding-top:6px;white-space:nowrap;overflow:hidden;min-width:0}" +
+      ".n8ttlb{flex:none;height:40px;font-size:22px;padding:6px 16px 0;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
+      ".n8clv{display:flex;align-items:center;gap:12px;width:420px}.n8clv .k7lb{width:54px;height:54px;flex:none}.n8clv .k7lb b{font-size:22px}.n8clv>div{flex:1;display:flex;flex-direction:column;gap:6px}" +
+      ".n8clv span{font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--ak-ice)}.n8lbar{height:14px;border-radius:7px;background:var(--ak-deep);overflow:hidden}.n8lbar i{display:block;height:100%;border-radius:7px;background:var(--ak-yellow)}" +
+      ".n8cg{display:grid;gap:14px}.n8cg1{grid-template-columns:1.05fr 1.4fr .8fr 1fr}.n8cg2{grid-template-columns:.8fr 1.05fr 1.05fr 1.35fr}" +
+      ".n8ct{background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;height:108px;display:flex;align-items:center;gap:14px;padding:6px 18px 0;box-sizing:border-box;min-width:0}.n8ct>.ak-ic,.n8cwd .ak-ic{font-size:44px;flex:none}.n8cwd{display:flex;flex:none}" +
+      ".n8ct .n8md{width:44px;height:44px;font-size:22px}.n8ct .n8md.n8mx{color:#fff}.n8ct div{display:flex;flex-direction:column;min-width:0}.n8ct b{font-size:30px;line-height:1.05;white-space:nowrap}.n8ct span{font-size:18px;color:var(--ak-ice);white-space:nowrap}" +
+      ".n8cwd .ak-ic{filter:hue-rotate(155deg) saturate(.75) brightness(1.15)}" +
+      ".n8cb{display:flex;gap:14px;align-items:stretch}.n8crm{width:300px;flex:none;min-height:112px;display:flex;align-items:center;gap:16px;border-radius:22px;background:#5B2BD0;box-shadow:0 6px 0 #34157F;padding:0 22px;box-sizing:border-box}" +
+      ".n8crm i{width:46px;height:46px;border-radius:50%;background:#F0303A;box-shadow:inset -8px -6px 0 #A3121E;flex:none}.n8crm div{display:flex;flex-direction:column;gap:1px}.n8crm span{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#D9CCFF;white-space:nowrap}" +
+      ".n8crm b{font-size:30px;line-height:1}.n8crm em{font-style:normal;font-size:20px;color:#D9CCFF}.n8crm.off{background:var(--ak-bg);box-shadow:0 6px 0 #081236}.n8crm.off i{opacity:.45}.n8crm.off b{font-size:22px;color:var(--ak-ice)}" +
+      ".n8cnej{flex:1;min-width:0;min-height:112px;box-sizing:border-box;background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;padding:14px 18px 12px;display:flex;flex-direction:column;gap:8px}.n8cnej .n8lbl{font-size:17px}" +
+      ".n8tops{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}.n8open .n8tops{flex-wrap:wrap;max-height:200px;overflow-y:auto}.n8cno{font-size:20px;color:var(--ak-ice)}" +
+      ".n8tp{display:flex;align-items:center;gap:8px;height:42px;padding:2px 12px 0 5px;box-sizing:border-box;border-radius:21px;background:var(--ak-panel);font-size:19px;white-space:nowrap;flex:none}.n8tp .n8md{width:32px;height:32px;font-size:17px;padding-top:3px;color:var(--ak-deep)}" +
+      ".n8cp:not(.n8open) .n8hid{display:none}.n8more{all:unset;cursor:pointer;height:42px;padding:3px 14px 0;box-sizing:border-box;border-radius:21px;background:#fff;color:var(--ak-deep);font-size:19px;box-shadow:0 3px 0 var(--ak-ice);display:flex;align-items:center;white-space:nowrap;flex:none}" +
+      ".n8open .n8cg2{display:none}" +
       /* výběr rámečku a titulu */
       ".n8kp{width:820px;max-height:600px;padding:24px 30px 30px;gap:16px}.n8kl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow-y:auto}" +
       ".n8ko{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:64px;padding:5px 16px 0;box-sizing:border-box;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:22px;color:#fff;box-shadow:0 5px 0 #081236}" +
