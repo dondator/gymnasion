@@ -13609,7 +13609,7 @@ body.tight .sh-root .sh-grid.k17g {
         const t = e.target.closest(".gytb");
         if (t && t.dataset.s !== scope) { scope = t.dataset.s; fill(); }
         const rw = e.target.closest(".k8r");
-        if (rw && !rw.classList.contains("me") && N8.on()) N8.card(rw.dataset.nm);
+        if (rw && !rw.classList.contains("me")) N8.card(rw.dataset.nm);
       });
       boardEl.querySelector(".gyl").addEventListener("scroll", k8More, { passive: true });
       // do plochy Arkáda 1280×720 (zmenšuje se s ní); mimo ni (nemělo by nastat) přes celé okno
@@ -13690,6 +13690,7 @@ body.tight .sh-root .sh-grid.k17g {
     N8V = 3; // verze uloženého postupu (server ji po spuštění vyžaduje)
   const N8 = (() => {
     const TX = {
+      noCard: "Karta hráče teď není dostupná.",
       week: "Týden",
       off: "Bez připojení – let se nepočítá do žebříčku.",
       rej: "Tento let se nepočítá do žebříčku: ",
@@ -13950,8 +13951,20 @@ body.tight .sh-root .sh-grid.k17g {
     }
     // --- karta jiného hráče (jen základ)
     function card(name) {
-      if (!on() || !name) return;
-      rpc("nr_karta", { p_jmeno: name }).then((c) => c && N8U.card(c)).catch(() => {});
+      if (!name) return;
+      if (!on()) return say(TX.noCard);
+      rpc("nr_karta", { p_jmeno: name }).then((c) => (c ? N8U.card(c) : say(TX.noCard))).catch(() => say(TX.noCard));
+    }
+    // krátká hláška dole na obrazovce (klepnutí, které nemůže nic otevřít, nesmí zůstat bez odezvy)
+    function say(t) {
+      const h = [...document.querySelectorAll(".ak-st")].pop();
+      if (!h) return;
+      h.querySelectorAll(".n8say").forEach((e) => e.remove());
+      const e = document.createElement("div");
+      e.className = "n8say";
+      e.textContent = t;
+      h.appendChild(e);
+      setTimeout(() => e.remove(), 2400);
     }
     // --- kolečko 1/2/3 u hodnoty ve statistikách (label → klíč souhrnu na serveru)
     const SK = { "Počet letů": ["fl"], "Celkem ve vzduchu": ["air"], "Nejdelší let": ["lng"], Rekord: ["best"], Dárky: ["g", "gMx"], Komíny: ["del", "delMx"], "Těsné průlety": ["near", "nearMx"], "Celé řady": ["row", "rowMx"], "Zlaté dárky": ["gold", "goldMx"], "Sebrané bonusy": ["pu", "puMx"] };
@@ -14355,6 +14368,7 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8it .ak-ic{font-size:50px}.n8it b{font-size:30px;line-height:1;padding-top:4px}.n8it span{font-size:17px;color:var(--ak-ice);line-height:1.05;padding:0 6px}.n8it.off{opacity:.4}" +
       ".n8btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px;height:88px;padding:8px 52px 0;box-sizing:border-box;border-radius:26px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 10px 0 var(--ak-yellow-d);font-size:46px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.n8btn .ak-ic{font-size:40px;margin-top:-8px}.n8rp .n8take{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%)}" +
       /* karta hráče */
+      ".n8say{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;background:#fff;color:var(--ak-deep);font-size:24px;padding:14px 26px 10px;border-radius:26px;box-shadow:0 5px 0 var(--ak-ice);white-space:nowrap;pointer-events:none}" +
       ".n8cp{width:1140px;padding:30px 34px 36px;gap:16px}" +
       ".n8ch{display:flex;align-items:center;gap:30px;padding:8px 90px 6px 10px}.n8cav{border-radius:30px!important;background:none!important}.n8cav img{width:108%!important;height:108%!important;flex:none;margin:0!important}.n8cav:not([class*=n8f-]){box-shadow:0 0 0 6px var(--ak-track)}" +
       ".n8chn{display:flex;flex-direction:column;gap:14px;min-width:0;flex:1}.n8ch1{display:flex;align-items:center;gap:18px;min-width:0}" +

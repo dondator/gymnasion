@@ -463,3 +463,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Postup k další úrovni jede ve vzhledu: `prof()` přidá do `look` pole `lp` (0–100); profily bez `lp` mají kartu bez pruhu.
 - Server `nr_karta`: nově `med` (počet medailí) a `rm` = `{misto, skore}` hráče v Rudém měsíci tento týden (jen měřítko 'rm', jinak null).
 - Kontroly: `test21.js` G1–G6 (1280×720 a 844×390), server `scenar.sql` („rm: karta hráče …“).
+- 20. 12. odpoledne: série dní = plamen s číslem u jména (`.n8cfl`, jen když `serie > 0`), medaile = ikonka a „N / 34“ vedle pruhu
+  úrovně (`.n8cmd`), první řada jen rekord a nejdál (půl na půl), druhá řada čtyři stejně široké („na stupních“). Rámeček avataru:
+  obrázek je v `.n8cav` o 8 % větší a obal ho ořízne, takže rámeček leží na hraně dlaždice. Když kartu nejde otevřít (server neběží,
+  host, chyba), `N8.card` ukáže hlášku `.n8say` místo ticha. Kontroly `test21.js` G1–G7.

@@ -324,6 +324,8 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok(`G5 ${n}: po rozbalení všech 12 cedulek, karta se pořád vejde`, r.vis === 12 && r.fit && /Méně/.test(r.more), r);
     r = await card({ jmeno: 'Maxmilián_Veliký1', look: '{"c":"santa","cv":"blue"}', lvl: 1, titul: 'pomocnik', uspechy: {}, nej: {} }, 0);
     ok(`G6 ${n}: nováček – dlouhé jméno celé, bez pruhu úrovně, Rudý měsíc „neletěl“, bez cedulek`, r.fit && !r.cut.length && !r.hit && r.bar === null && r.off && /neletěl/.test(r.rm) && r.vis === 0 && r.more === null && r.fs < 58 && r.fl === null, r);
+    const sy = await page.evaluate(() => { const T = window.__t; T.menu(); document.querySelectorAll('.n8ov').forEach((e) => e.remove()); T.n8do.card('Někdo'); const e = document.querySelector('.n8say'); return e ? e.textContent : null; });
+    ok(`G7 ${n}: bez serveru klepnutí na hráče ukáže hlášku`, /není dostupná/.test(sy || ''), sy);
     allErrs.push(...errs); await browser.close();
   }
   ok('D1 bez chyb na stránce', !allErrs.length, allErrs.slice(0, 5));
