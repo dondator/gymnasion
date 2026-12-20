@@ -31,12 +31,27 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03081C;col
 .port .logo{left:44px;top:80px;font-size:84px}.port .logo .l1{font-size:62px}.port .btn{font-size:40px}
 .santa{position:absolute;left:40px;top:330px;width:230px;transform:rotate(-8deg);pointer-events:none}
 .port .santa{left:380px;top:1040px;width:170px}
-.card{position:absolute;left:300px;top:220px;width:680px;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:30px 34px 34px;display:flex;flex-direction:column;gap:12px}
-.st.new .card{top:190px}
+.card{position:absolute;left:300px;top:214px;width:680px;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:24px 34px 30px;display:flex;flex-direction:column;gap:12px}
+/* 20. 12.: dvě záložky (Přihlásit se / Nový hráč), každá s vlastním tlačítkem; host je malé tlačítko mimo kartu */
+.st.reg .card{top:158px;gap:9px;padding-bottom:26px}
+.st.reg:not(.port) .logo{transform:rotate(-5deg) scale(.8);top:30px;left:430px}
+.st.reg .in{height:66px}.st.reg .btn{height:86px;background:var(--ak-green);box-shadow:0 10px 0 #12834E;color:#fff}
+.st.reg .hint{display:none}
+.st.reg #again{margin-top:4px;gap:8px}.st.reg .row2>div{gap:8px}
+.st.reg .msg{margin-top:7px}
+.port.reg .card{top:300px}
+.tabs{display:flex;gap:8px;background:var(--ak-deep);border-radius:22px;padding:7px;margin-bottom:4px}
+.tab{all:unset;cursor:pointer;flex:1;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:27px;letter-spacing:.03em;color:var(--ak-ice);padding-top:5px;white-space:nowrap}
+.tab svg{width:26px;height:26px;margin-top:-5px}
+.tab.on{background:#fff;color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-ice)}
+.port .tab{font-size:25px}
+.guest{all:unset;cursor:pointer;position:absolute;left:24px;bottom:18px;display:inline-flex;align-items:center;height:44px;padding:5px 16px 0;border-radius:14px;background:rgba(5,13,46,.78);color:var(--ak-ice);font-size:20px;white-space:nowrap}
+.port .guest{left:36px;bottom:112px}
+.hint.help{color:var(--ak-yellow)}
 .port .card{left:36px;top:300px;width:528px}
 .row2{display:flex;gap:14px}.row2>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .port .row2{flex-direction:column;gap:12px}
-label{font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice);padding-left:6px}
+label{font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice);padding-left:6px;line-height:1.2}
 label small{text-transform:none;letter-spacing:0;font-size:19px}
 .in{position:relative;height:72px;border-radius:20px;background:#fff;box-shadow:inset 0 6px 0 var(--ak-snow-d);display:flex;align-items:center}
 .in.err{box-shadow:inset 0 6px 0 #FFD0D3,0 0 0 5px var(--ak-red)}
@@ -45,6 +60,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 .eye{all:unset;cursor:pointer;width:44px;height:44px;margin-right:14px;border-radius:12px;background:var(--ak-snow-d);display:flex;align-items:center;justify-content:center;flex:none}
 .eye.on{background:var(--ak-yellow)}
 .msg{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1.1;padding:10px 14px 7px;border-radius:14px}
+.msg{margin-top:8px}
 .msg:empty{display:none}
 .msg.e{background:var(--ak-red);color:#fff}.msg.n{background:var(--ak-yellow);color:var(--ak-deep)}
 .btn{all:unset;cursor:pointer;display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:14px;height:92px;margin-top:10px;border-radius:26px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 10px 0 var(--ak-yellow-d);font-size:48px;letter-spacing:.04em;text-transform:uppercase;padding-top:8px;white-space:nowrap}
@@ -78,17 +94,18 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
   <div class="card">
     <section id="load" class="load"><div class="bar"><i></i></div><b>Načítám…</b></section>
     <form id="f" autocomplete="off" hidden>
+      <div class="tabs"><button type="button" class="tab on" id="tLog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="currentColor"/></svg>Přihlásit se</button><button type="button" class="tab" id="tReg"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>Nový hráč</button></div>
       <div class="row2">
         <div><label for="nick">Přezdívka</label><div class="in" id="nickW"><input id="nick" maxlength="16" autocapitalize="words" spellcheck="false"><span class="cnt" id="cnt">0 / 16</span></div></div>
-        <div><label for="pin">Heslo</label><div class="in"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div></div>
+        <div><label for="pin">Heslo <small id="pinS" hidden>(aspoň 6 znaků)</small></label><div class="in" id="pinW"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div></div>
       </div>
-      <div id="again" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-        <label for="pin2">Zopakuj heslo <small>(aspoň 6 znaků)</small></label>
-        <div class="in"><input id="pin2" maxlength="30" type="password"><button type="button" class="eye" data-for="pin2" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div>
+      <div id="again" hidden style="display:flex;flex-direction:column">
+        <label for="pin2">Heslo ještě jednou</label>
+        <div class="in" id="pin2W"><input id="pin2" maxlength="30" type="password"><button type="button" class="eye" data-for="pin2" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div>
       </div>
-      <div class="msg" id="msg" style="margin-top:12px"></div>
-      <button class="btn" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg><span id="goT">Hrát</span></button>
-      <p class="hint" id="hint" style="margin:14px 0 0">Poprvé? Vymysli si přezdívku a heslo.<br>Zapomenuté heslo obnoví pan učitel. <a href="#" id="host">Hrát jako host</a></p>
+      <div class="msg" id="msg"></div>
+      <button class="btn" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg><span id="goT">Přihlásit</span></button>
+      <p class="hint" id="hint" style="margin:14px 0 0">Zapomenuté heslo obnoví pan učitel.</p>
     </form>
     <section id="in" hidden style="display:flex;flex-direction:column;gap:14px">
       <div class="me"><span class="av"><img src="prihlaseni-santa.png" alt=""></span><div class="w"><span>Hraješ jako</span><b id="who"></b></div></div>
@@ -99,11 +116,12 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
     </section>
   </div>
   <div class="top"><button class="chip" id="inst" hidden>Nainstalovat</button><span class="chip dk" id="rot" hidden><svg width="26" height="26" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="2.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 21a9 9 0 0 0 15 0" fill="none" stroke="#FFD21F" stroke-width="2.2" stroke-linecap="round"/></svg>Otoč telefon naležato</span></div>
+  <button type="button" class="guest" id="host" hidden>Hrát bez účtu</button>
   <span class="tag">ZKUŠEBNÍ VERZE</span>
 </div></div>
 <script>
 const $ = (i) => document.getElementById(i);
-let me = null, pending = null;
+let me = null, reg = false;
 // --- rozložení: plocha naležato 1280×720, na výšku 600×1300 (cedulka „Otoč telefon“)
 // 19. 12. (iPhone naležato: horních ~40 % černých, obsah posunutý dolů): velikost se dřív brala jen z #wrap při jediném
 // „resize“. Na iOS po otočení / zavření klávesnice #wrap (a výška okna) chvíli hlásí starou, větší výšku a stránka
@@ -144,7 +162,8 @@ function show(id) {
   // po přihlášení zavřít klávesnici (políčko zmizí) a srovnat odrolování a velikost (iPhone)
   if (id !== "f" && typing()) document.activeElement.blur();
   ["load", "f", "in"].forEach((x) => ($(x).hidden = x !== id));
-  $("st").classList.toggle("new", id === "f" && !$("again").hidden);
+  $("st").classList.toggle("reg", id === "f" && reg);
+  $("host").hidden = id !== "f";
   fitS();
 }
 // --- stejná logika přihlášení jako v ostré hře (index.html): přezdívka + heslo, nový hráč zopakuje heslo
@@ -163,11 +182,46 @@ async function loadProfile(nickTyped) {
   if (p.blocked) { await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }
   return p;
 }
-function setMsg(t, kind) {
+function setMsg(t, kind, fld) {
   const m = $("msg");
   m.className = "msg " + (kind || "e");
   m.textContent = t || "";
-  $("nickW").classList.toggle("err", !!t && kind !== "n" && /Přezdívk/.test(t));
+  if (!fld && t && kind !== "n" && /Přezdívk/.test(t)) fld = "nick";
+  ["nick", "pin", "pin2"].forEach((x) => $(x + "W").classList.toggle("err", !!t && fld === x));
+}
+// --- záložky: Přihlásit se / Nový hráč (špatné heslo už nikdy nenabídne založení účtu)
+function mode(r) {
+  reg = !!r;
+  $("tReg").classList.toggle("on", reg); $("tLog").classList.toggle("on", !reg);
+  $("again").hidden = !reg; $("pinS").hidden = !reg; $("pin2").value = "";
+  $("goT").textContent = reg ? "Založit účet" : wait() ? "Počkej " + wait() + " s" : "Přihlásit";
+  $("goBtn").disabled = !reg && wait() > 0;
+  setMsg("");
+  $("st").classList.toggle("reg", reg && !$("f").hidden);
+  fitS();
+}
+$("tLog").onclick = () => mode(false);
+$("tReg").onclick = () => mode(true);
+// --- špatné pokusy: účet se nezamyká (spolužák by tak mohl kohokoliv zablokovat). Po 3 chybách nápověda,
+// po 5 chybách za sebou tlačítko Přihlásit na tomhle zařízení 30 s čeká (přežije i znovunačtení stránky).
+let fails = 0, helpOn = false, wT = 0;
+const WK = "gy-login-wait";
+function wait() { let t = 0; try { t = +localStorage.getItem(WK) || 0; } catch (e) {} return Math.max(0, Math.ceil((t - Date.now()) / 1000)); }
+function tick() {
+  clearTimeout(wT);
+  const w = wait();
+  if (!reg) { $("goBtn").disabled = w > 0; $("goT").textContent = w ? "Počkej " + w + " s" : "Přihlásit"; }
+  if (w) wT = setTimeout(tick, 250);
+}
+function help() { helpOn = true; const h = $("hint"); h.classList.add("help"); h.textContent = "Nejde to? Řekni panu učiteli, nastaví ti nové heslo."; }
+function failed() {
+  fails++;
+  if (fails >= 3) help();
+  if (fails >= 5) { fails = 0; try { localStorage.setItem(WK, Date.now() + 30000); } catch (e) {} tick(); }
+}
+// přezdívka existuje? (server: nr_ucet_je, součást nr8_server.sql). Dokud funkce na serveru není, vrací null → společná zpráva.
+async function nickKnown(nick) {
+  try { const r = await sb.rpc("nr_ucet_je", { p_jmeno: nick }); return r.error || typeof r.data !== "boolean" ? null : r.data; } catch (e) { return null; }
 }
 function openIn() {
   $("who").textContent = me.display_name || me.name;
@@ -176,45 +230,51 @@ function openIn() {
 $("f").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const nick = $("nick").value.trim(), pin = $("pin").value;
+  if (!reg && wait()) return;
   setMsg("");
   const np = nickProblem(nick);
-  if (np) return setMsg(np);
-  if (pin.length < 4) return setMsg("Heslo má mít aspoň 4 znaky.");
+  if (np) return setMsg(np, "e", "nick");
+  if (reg) {
+    if (pin.length < 6) return setMsg("Heslo má mít aspoň 6 znaků.", "e", "pin");
+    if ($("pin2").value !== pin) return setMsg("Hesla nejsou stejná. Napiš je znovu.", "e", "pin2");
+  } else if (!pin) return setMsg("Napiš heslo.", "e", "pin");
   $("goBtn").disabled = true;
   try {
     const email = nickEmail(nick), password = pinPass(nick, pin);
-    if (pending && pending.nick === nick && pending.pin === pin) {
-      if ($("pin2").value !== pin) throw new Error("Heslo se neshoduje. Zkus to znovu.");
-      if (pin.length < 6) throw new Error("Heslo pro nového hráče má mít aspoň 6 znaků.");
+    if (reg) {
       const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) throw error;
+      if (error) {
+        if (/already registered|already been registered|user_already_exists/i.test(error.message || "")) return setMsg("Tahle přezdívka už je zabraná. Vyber si jinou.", "e", "nick");
+        throw error;
+      }
       if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
-        if (/invalid login credentials/i.test(error.message)) {
-          pending = { nick, pin };
-          $("again").hidden = false; $("pin2").value = ""; $("pin2").focus();
-          $("goT").textContent = "Založit a hrát";
-          $("hint").hidden = true;
-          $("st").classList.add("new");
-          setMsg("Tuhle přezdívku ještě neznám. Jsi tu nový? Zopakuj heslo.", "n");
+        if (/invalid login credentials/i.test(error.message || "")) {
+          const k = await nickKnown(nick);
+          if (k === false) setMsg("Tuhle přezdívku neznám.", "e", "nick");
+          else if (k === true) setMsg("Špatné heslo.", "e", "pin");
+          else setMsg("Špatná přezdívka nebo heslo.");
+          failed();
           return;
         }
         throw error;
       }
     }
+    fails = 0;
     me = await loadProfile(nick);
     if (!me) throw new Error("Účet se nepodařilo dokončit.");
     openIn();
   } catch (e) {
     setMsg(/Heslo |Účet/.test(e.message || "") ? e.message : errCz(e));
-  } finally { $("goBtn").disabled = false; }
+  } finally { tick(); if (reg) $("goBtn").disabled = false; }
 });
-["nick", "pin"].forEach((id) => $(id).addEventListener("input", () => {
+["nick", "pin", "pin2"].forEach((id) => $(id).addEventListener("input", () => {
   $("cnt").textContent = $("nick").value.length + " / 16";
-  if (pending) { pending = null; $("again").hidden = true; $("goT").textContent = "Hrát"; $("hint").hidden = false; $("st").classList.remove("new"); setMsg(""); }
+  if ($("msg").textContent) setMsg("");
 }));
+tick();
 document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () => {
   const i = $(b.dataset.for), sh = i.type === "password";
   i.type = sh ? "text" : "password";
@@ -230,7 +290,7 @@ $("play").addEventListener("click", () => go(me.id, me.display_name));
 $("host").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
 $("out").addEventListener("click", async () => {
   try { await sb.auth.signOut(); } catch (e) {}
-  me = null; show("f");
+  me = null; $("pin").value = ""; $("pin2").value = ""; show("f");
 });
 let dp = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; $("inst").hidden = false; });

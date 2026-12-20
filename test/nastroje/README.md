@@ -467,3 +467,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   úrovně (`.n8cmd`), první řada jen rekord a nejdál (půl na půl), druhá řada čtyři stejně široké („na stupních“). Rámeček avataru:
   obrázek je v `.n8cav` o 8 % větší a obal ho ořízne, takže rámeček leží na hraně dlaždice. Když kartu nejde otevřít (server neběží,
   host, chyba), `N8.card` ukáže hlášku `.n8say` místo ticha. Kontroly `test21.js` G1–G7.
+
+## K23: přihlášení se záložkami (20. 12.)
+- `test/index.html`: dvě záložky v kartě, **Přihlásit se** (žluté „Přihlásit“) a **Nový hráč** (zelené „Založit účet“, heslo dvakrát, aspoň 6 znaků).
+  Špatné heslo už nikdy nenabídne založení účtu (dřív se po chybě objevilo „Zopakuj heslo“). Funkce `mode(reg)`, třída `.st.reg`.
+- Zprávy: `nr_ucet_je` (server) rozliší „Tuhle přezdívku neznám.“ a „Špatné heslo.“; když funkce na serveru chybí, „Špatná přezdívka nebo heslo.“
+  (`nickKnown`). Zabraná přezdívka při registraci má vlastní hlášku. Chybné políčko má červený rámeček (`setMsg(t, kind, fld)`).
+- Špatné pokusy (`failed`, `wait`, `tick`): účet se nezamyká. Po 3 chybách nápověda „Řekni panu učiteli“, po 5 za sebou tlačítko Přihlásit
+  na tom zařízení 30 s čeká (`localStorage['gy-login-wait']`, přežije znovunačtení). Záložku Nový hráč čekání neblokuje.
+- Host: malé tlačítko „Hrát bez účtu“ vlevo dole mimo kartu (`#host`), jen u formuláře.
+- Server: `nr_ucet_je(p_jmeno)` v `nr8_server.sql`, smí ji volat i nepřihlášený (`anon`). Kontroly v `server/test/scenar.sql`.
+- `node nastroje/prihlaseni.js [složka]`: snímky všech stavů ve třech velikostech + 106 kontrol chování a toho, že se karta vejde na plochu.
+- Ikona na plochu: měsíc přebarvený na světlou žlutou z menu (#FFF1C2, krátery #F5DF9E); zlatý měsíc Dominik zamítl i v menu.

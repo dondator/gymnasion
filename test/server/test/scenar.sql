@@ -246,3 +246,9 @@ begin
   perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 4000 and (select darky from nr_odmena where user_id = a::uuid and druh = 'w') = 2500, 'rm: odměny týdne z Rudého měsíce');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;
+
+-- přihlášení: nr_ucet_je (20. 12.)
+do $$ declare e text := 'bara'; begin
+  perform pg_temp.ok(nr_ucet_je(e) and nr_ucet_je('  ' || upper(e) || ' ') and not nr_ucet_je('nikdo-takovy-neni') and not nr_ucet_je(null), 'nr_ucet_je: známá a neznámá přezdívka');
+  perform pg_temp.ok(has_function_privilege('anon', 'public.nr_ucet_je(text)', 'execute'), 'nr_ucet_je: smí volat i nepřihlášený');
+end $$;

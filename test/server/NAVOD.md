@@ -66,6 +66,7 @@ grant insert (user_id, game, data), update (user_id, game, data) on public.game_
 | `select public.nr_zaloha('poznámka');` | ruční záloha nových dat |
 
 Přehled, karanténa, nové heslo a blokování jsou na stránce pro učitele.
+Přihlášení po spuštění `nr8_server.sql` rozliší „Tuhle přezdívku neznám.“ a „Špatné heslo.“ (do té doby píše obojí najednou).
 
 ## 5. Pro mě: místní zkouška (Linux, PostgreSQL 16)
 

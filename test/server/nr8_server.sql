@@ -814,6 +814,14 @@ begin
   order by l.t0 desc limit 30;
 end $$;
 
+-- přihlášení: existuje účet s touhle přezdívkou? (stránka pak napíše „Tuhle přezdívku neznám.“ nebo „Špatné heslo.“)
+-- Smí volat i nepřihlášený. Neprozrazuje nic navíc: přezdívky jsou vidět v žebříčku.
+create or replace function public.nr_ucet_je(p_jmeno text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from auth.users where email =
+    regexp_replace(translate(lower(trim(coalesce(p_jmeno, ''))), 'áäčďéěëíňóöřšťúůüýž', 'aacdeeeinoorstuuuyz'), '[^a-z0-9]', '', 'g') || '@hrac.gymnasion.app');
+$$;
+
 -- nové heslo hráče (stejný postup jako reset_hesla v SQL Editoru)
 create or replace function public.nr_u_heslo(p_jmeno text, p_heslo text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
@@ -883,6 +891,7 @@ grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int
   public.nr_u_blokovat(text, boolean), public.nr_u_smazat_skore(text), public.nr_u_registrace(boolean), public.nr_u_zaloha(),
   public.nr_u_sin_slavy()
   to authenticated;
+grant execute on function public.nr_ucet_je(text) to anon, authenticated;
 
 -- ---------- PLÁNOVAČ (běží od kroku 7b; když chybí, nic se nestane – uzávěrku udělá první let po půlnoci) ----------
 do $$ begin
