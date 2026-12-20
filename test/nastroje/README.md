@@ -479,3 +479,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Server: `nr_ucet_je(p_jmeno)` v `nr8_server.sql`, smí ji volat i nepřihlášený (`anon`). Kontroly v `server/test/scenar.sql`.
 - `node nastroje/prihlaseni.js [složka]`: snímky všech stavů ve třech velikostech + 106 kontrol chování a toho, že se karta vejde na plochu.
 - Ikona na plochu: měsíc přebarvený na světlou žlutou z menu (#FFF1C2, krátery #F5DF9E); zlatý měsíc Dominik zamítl i v menu.
+
+## K24: sáně se dvěma soby, překážky se rozbíjejí na kusy (20. 12.)
+- Vybraný návrh A1 (obrázky v chatu 20. 12.): dva sobi za sebou, vedoucí s červeným nosem, červené saně se zlatými sanicemi
+  (tvary `csSleighRun` / `csSleighBody` ze scén, poloviční měřítko), pytel za Santou, šmouhy rychlosti místo průsvitné bubliny.
+  Blok `K24` před `santa()`: `slDeer`, `slBack(fly)`, `slFront`. Stejná kresba platí i pro Náskok na startu (`boostTo`).
+- Dosah: překážka se rozbije už o soby (`slReach`, body `SLK.D1` / `SLK.D2` před Santou), ne až o Santu. Stejně střely a řetězy.
+  Náklon spřežení je menší než u postavy (`SLK.TILT`, `slRot`).
+- Rozbití (`slHit`): komín a věci visící ze stropu (rampouch, cedule, mrak), které se nehoupou ani netočí, nechají pahýl –
+  překážka dostane `o.brk`, kreslí se oříznutá klikatou hranou (`slClip` v `drawOb`) a dál nezabíjí ani nepřijímá dárky.
+  Ostatní (hůl, trám, brána, střela, řetěz) zmizí celé. Úlomky `SL.P` mají barvy a tvar podle druhu a kapitoly (`slKind`),
+  při „méně efektů“ jich jsou 4 místo 11. Náhoda úlomků je `Math.random` (`slR`), ne herní `rnd()` – ta řídí překážky.
+- Odměna beze změny (`GBV.smash` = 1 dárek do pytle); nově je vidět jako dárek letící do pytle (`slGift`).
+- Začátek: sobi přiletí zezadu (`SL.u`, `SLK.IN`). Konec: poslední 2 s pilulka saní bliká žlutě (`SLK.WARN`), prázdné saně
+  se soby odletí dopředu (`slOut`, `SL.out`); 1,5 s nezranitelnosti zůstává. Rychlost, délka a přitahování dárků beze změny.
+- Háček `__t.sl()`. Kontroly `node test24.js` (13). Stará kresba `deerPic` zůstává jen pro starý kus „Sob“.
+- Známé: pahýlem komína se dá proletět (nezabíjí). Zvuk rozbití se doplní až se zvuky.

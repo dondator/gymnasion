@@ -8203,6 +8203,7 @@ body.tight .sh-root .sh-grid.k17g {
     nextPU = 12;
     hold = false;
     magT = x2T = sledT = invT = 0;
+    slReset();
     shield = false;
     S = { dist: 0, gift: 0, row: 0, near: 0, smash: 0, del: 0 };
     // K21: Rudý měsíc = let v režimu roku (bez záchytných bodů), vždy od lesa a od kola 1
@@ -8923,7 +8924,7 @@ body.tight .sh-root .sh-grid.k17g {
       c.x -= v * dt;
       if (c.gone) continue;
       c.st = lcState(c, (c.x - (Math.abs(Math.cos(c.a)) * c.len) / 2 - PX) / v);
-      if (c.st === 2 && c.x > PX - c.len / 2 - 60 && segDistAt(PX, y, c, c.y) < LC.thr + (sledT > 0 ? 22 : 0)) {
+      if (c.st === 2 && c.x > PX - c.len / 2 - 60 && (segDistAt(PX, y, c, c.y) < LC.thr + (sledT > 0 ? 22 : 0) || (sledT > 0 && (segDistAt(PX + SLK.D1, y + 12 + SLK.D1 * slRot(), c, c.y) < LC.thr + 12 || segDistAt(PX + SLK.D2, y - 4 + SLK.D2 * slRot(), c, c.y) < LC.thr + 12)))) {
         npx = PX + 20;
         npy = y;
         K6.dead = "lc";
@@ -8931,6 +8932,7 @@ body.tight .sh-root .sh-grid.k17g {
         K6.dead = "";
         // štít, sáně a podobně: řetěz se přepálí a zhasne (K15: během oživení se nic neničí)
         if (!k15Ghost()) {
+          slHitLc(c);
           c.gone = true;
           c.st = 0;
         }
@@ -9704,8 +9706,9 @@ body.tight .sh-root .sh-grid.k17g {
       add(5, "smash");
       gAdd(GBV.smash, "smash");
       N.smash++;
-      spkSmash(ox, oy, SMC[pas] || "#fff");
+      if (K6.dead === "lt" || lowFx) spkSmash(ox, oy, SMC[pas] || "#fff");
       spk(ox, oy, 3, { sp: 90, ml: 0.3, s: 5 });
+      if (st === "play") slGift(ox, oy);
       return false;
     }
     if (invT > 0) return false;
@@ -10022,6 +10025,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (sledT <= 0) {
         sledT = 0;
         invT = 1.5;
+        slOut();
       }
     }
     const ci = zoneAt(t);
@@ -10118,7 +10122,7 @@ body.tight .sh-root .sh-grid.k17g {
       o.x -= v * dt;
       o.a += o.spin * dt;
       if (o.bob) o.y = o.y0 + Math.sin(t * 2.2 + o.ph) * o.bob;
-      if (o.k === "ch" && !o.dl && o.x < PX + K5.HW) {
+      if (o.k === "ch" && !o.dl && !o.brk && o.x < PX + K5.HW) {
         if (k5Chim(o)) {
           const sk = sel.rocket === "sack" && sledT <= 0;
           drops.push({ o, sx: PX - o.x - (sk ? 26 : 0), sy: y + (sk ? -16 : 12), u: 0, c: Math.floor(rnd() * 3), sk, z: zi, m: k5ChM() });
@@ -10137,24 +10141,25 @@ body.tight .sh-root .sh-grid.k17g {
               });
         }
       }
-      if (o.gone) continue;
+      if (o.gone || o.brk) continue;
       const d = segDist(PX, y, o);
       if (d < o.min) {
         o.min = d;
         o.nox = segDist.x - o.x;
         o.noy = segDist.y;
       }
-      if (!k5Top(o) && d < thr(o) + (sledT > 0 ? 22 : 0)) {
+      if (!k5Top(o) && (d < thr(o) + (sledT > 0 ? 22 : 0) || (sledT > 0 && slReach(o)))) {
         npx = segDist.x;
         npy = segDist.y;
         k12K = o;
         if (hit(o.x, o.y)) return;
-        if (!k15Ghost()) o.gone = true;
+        if (!k15Ghost()) slHit(o);
         continue;
       }
       k5Near(o, d);
     }
     spkStep(dt, v);
+    slStep(dt, v);
     for (const d of drops) {
       d.u += dt / 0.34;
       if (d.u >= 1 && !d.done) {
@@ -10234,7 +10239,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (b.w <= 0) b.fired = true;
       } else {
         b.x -= (v + 520) * dt;
-        if (!b.gone && Math.hypot(b.x - PX, b.y - y) < 30 + (sledT > 0 ? 20 : 0)) {
+        if (!b.gone && (Math.hypot(b.x - PX, b.y - y) < 30 + (sledT > 0 ? 20 : 0) || (sledT > 0 && b.x > PX && b.x < PX + SLK.D2 + 40 && Math.abs(b.y - y) < 46))) {
           npx = PX + 30;
           npy = y + 8;
           k12K = "ball";
@@ -10244,6 +10249,7 @@ body.tight .sh-root .sh-grid.k17g {
             drot = -9;
             return;
           }
+          slHitBall(b);
           b.gone = true;
         }
       }
@@ -15750,7 +15756,7 @@ body.tight .sh-root .sh-grid.k17g {
   const k15Ghost = () => K15.rv > 0 && st === "play";
   // co by postavu zasáhlo právě teď (null = nic)
   function k15Bad() {
-    for (const o of obs) if (!o.gone && !k5Top(o) && segDist(PX, y, o) < thr(o) + 6) return o;
+    for (const o of obs) if (!o.gone && !o.brk && !k5Top(o) && segDist(PX, y, o) < thr(o) + 6) return o;
     for (const c of lcs) if (!c.gone && c.st === 2 && c.x > PX - c.len / 2 - 60 && segDistAt(PX, y, c, c.y) < LC.thr + 6) return c;
     const b = LT.cur;
     if (b && b.w <= 0 && !b.hit && b.ys.some((by) => Math.abs(y - by) < LT.thr + 4)) return b;
@@ -19500,6 +19506,247 @@ body.tight .sh-root .sh-grid.k17g {
       c.stroke();
     }
   }
+  // ===== K24: SÁNĚ – dva sobi za sebou, červené saně; překážky se o spřežení rozbijí na kusy =====
+  // SL.u = přílet sobů (0→1), SL.out = spřežení odlétá po konci bonusu, SL.P = úlomky a dárky z rozbitých překážek.
+  const SL = { on: 0, u: 1, out: null, P: [] };
+  const SLK = { IN: 0.4, OUT: 0.75, WARN: 2, D1: 136, D2: 236, STUMP: 44, STUB: 26, N: 11, NL: 4, TILT: 0.4 };
+  const slR = (a, b) => a + Math.random() * (b - a); // efekty mimo herní náhodu (ta řídí překážky)
+  function slReset() {
+    SL.on = 0;
+    SL.u = 1;
+    SL.out = null;
+    SL.P.length = 0;
+  }
+  // sob v letu (střed těla v [x, y]); lead = červený nos
+  function slDeer(x, yy, s, lead, ph) {
+    const c = g,
+      sw = Math.sin(flame * 16 + ph);
+    c.save();
+    c.translate(x, yy + Math.sin(flame * 8 + ph) * 2.5);
+    c.scale(s, s);
+    c.rotate(-0.06 + sw * 0.03);
+    for (const [lx, a0, k] of [
+      [-15, 0.95, 1],
+      [-9, 0.7, -1],
+      [10, -0.75, -1],
+      [16, -1.0, 1],
+    ]) {
+      c.save();
+      c.translate(lx, 4);
+      c.rotate(a0 + k * sw * 0.28);
+      cR(c, "#6B4630", -2.5, 0, 5, 17, 2);
+      cR(c, "#3E2619", -3, 14, 6, 4, 1.5);
+      c.restore();
+    }
+    cE(c, "#9C6A3C", 0, 0, 22, 11);
+    cE(c, "#7A5230", 2, 6, 18, 5);
+    cE(c, "#E3D2A8", -21, -3, 4.5, 3.2);
+    cF(c, "#9C6A3C", "M12 -6 L21 -25 L29 -21 L22 0Z");
+    cE(c, "#9C6A3C", 29, -25, 9.5, 6.3, 0.15);
+    cE(c, "#7A5230", 20, -30, 5, 2.5, -0.5);
+    cC(c, lead ? "#F0303A" : "#3E2619", 38.5, -23, lead ? 4 : 3.2);
+    if (lead) cC(c, "#FF8A8F", 37.6, -24.2, 1.4);
+    cR(c, "#050D2E", 28.5, -28.5, 2.4, 2.6);
+    c.strokeStyle = "#E3D2A8";
+    c.lineWidth = 2.8;
+    c.lineCap = "round";
+    c.stroke(csP("M24 -31 L20 -46 L13 -52 M20 -46 L26 -52 M29 -31 L32 -44 L38 -49"));
+    cR(c, "#C81C28", 12, -9, 14, 4.5, 2);
+    cC(c, "#FFD21F", 19, -4.6, 2.8);
+    c.restore();
+  }
+  // část za postavou: šmouhy rychlosti, postroj, sobi, pytel. fly = let s hráčem (přílet sobů, šmouhy)
+  function slBack(fly) {
+    const c = g,
+      e = fly ? 1 - Math.pow(1 - SL.u, 3) : 1,
+      dx = (e - 1) * 460;
+    if (fly && !lowFx && boostTo <= 0)
+      for (let i = 0; i < 6; i++) {
+        const yy = -22 + i * 10,
+          L = 40 + ((i * 53 + flame * 700) % 90),
+          x0 = -64 - ((i * 37 + flame * 500) % 60);
+        cR(c, i % 3 ? "#A9BEF0" : "#FFD21F", x0 - L, yy, L, 3, 1.5);
+      }
+    c.strokeStyle = "#573920";
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(50, 2);
+    c.lineTo(SLK.D1 + 20 + dx, 4 + Math.sin(flame * 8) * 2.5);
+    c.lineTo(SLK.D2 + 20 + dx, -12 + Math.sin(flame * 8 + 2) * 2.5);
+    c.stroke();
+    slDeer(SLK.D1 + dx, 12, 1.3, 0, 0);
+    slDeer(SLK.D2 + dx, -4, 1.3, 1, 2);
+    cE(c, "#8A5A2B", -30, -4, 15, 17, -0.2);
+    cE(c, "#6E4520", -27, 2, 12, 10, -0.2);
+    cR(c, "#FFD21F", -36, -22, 12, 4, 2);
+    cR(c, "#3D8BFF", -40, -30, 10, 10, 2);
+    cR(c, "#FFD21F", -36.5, -30, 3, 10);
+  }
+  // část před postavou: korba a sanice (tvary saní ze scén, zmenšené)
+  function slFront() {
+    g.save();
+    g.translate(0, 9);
+    g.scale(0.5, 0.5);
+    csSleighRun(g);
+    csSleighBody(g, "#F0303A", "#C81C28");
+    g.restore();
+  }
+  // náklon spřežení (menší než u samotné postavy, aby sobi neutíkali od směru letu)
+  const slRot = () => (TILT ? Math.max(-0.3, Math.min(0.35, vy / 1300)) * SLK.TILT : 0);
+  // dosah spřežení: překážka se rozbije už o soby, ne až o Santu
+  function slReach(o) {
+    const q = thr(o) + 12,
+      r = slRot();
+    return segDist(PX + SLK.D1, y + 12 + SLK.D1 * r, o) < q || segDist(PX + SLK.D2, y - 4 + SLK.D2 * r, o) < q;
+  }
+  const slPc = (x, yy, c, sh, w, h) => SL.P.push({ x, y: yy, sx: slR(70, 330), sy: slR(-430, -110), a: slR(0, 6), va: slR(-9, 9), w, h: h || w, c, sh, l: 0, ml: slR(0.6, 0.95) });
+  // barvy a tvar úlomků podle druhu překážky a kapitoly: [tvar, barvy…]
+  function slKind(o) {
+    if (o === "ball") return pas === 1 ? ["t", "#B9C6F2", "#7C8FD6", "#93A4E4"] : pas === 2 ? ["s", AK.y, AK.w, "#8E7CF0"] : pas === 3 ? ["t", AK.i1, AK.i2, AK.i3] : ["d", AK.w, AK.ws, AK.w];
+    if (o === "lc") return ["d", AK.r, AK.y, AK.b, AK.gr];
+    if (o.mg) return ["t", AK.i1, AK.i2, AK.i3];
+    if (o.k === "ch") return pas === 1 ? ["r", "#E0703A", "#B54E1F", AK.y, AK.wl] : ["r", AK.br, AK.brd, AK.brl, AK.brdd];
+    if (o.k === "ic") return pas === 1 ? ["r", "#F0409A", "#19C3E6", AK.wl] : pas === 2 ? ["d", "#8E7CF0", AK.wl, AK.y] : ["t", AK.i1, AK.i2, AK.i3];
+    return pas === 1 ? ["r", "#8FA3DB", AK.wl, AK.nv2] : pas === 2 ? ["t", AK.y, "#8E7CF0", AK.w] : pas === 3 ? ["r", AK.r, AK.y, AK.b, AK.gr] : ["r", AK.w, AK.r, AK.w, AK.rd];
+  }
+  // úlomky podél úsečky překážky (y0…y1 omezí výšku: z komína letí jen horní část)
+  function slBurst(K, cx, cy, len, a, y0, y1) {
+    const n = lowFx ? SLK.NL : SLK.N,
+      ca = Math.cos(a),
+      sa = Math.sin(a);
+    for (let i = 0; i < n; i++) {
+      const u = slR(-0.5, 0.5),
+        px = cx + ca * len * u + slR(-12, 12),
+        py = Math.max(y0, Math.min(y1, cy + sa * len * u));
+      slPc(px, py, K[1 + (i % (K.length - 1))], K[0], K[0] === "r" ? slR(18, 28) : slR(9, 16), K[0] === "r" ? slR(10, 15) : 0);
+    }
+    if (!lowFx) {
+      slPc(cx, Math.max(y0, Math.min(y1, cy)), AK.y, "s", 13);
+      slPc(cx + 14, Math.max(y0, Math.min(y1, cy - 20)), AK.w, "s", 9);
+    }
+  }
+  // saně rozbily překážku: komín a věci visící ze stropu nechají pahýl (o.brk), ostatní zmizí celé
+  function slHit(o) {
+    if (sledT <= 0) {
+      o.gone = true;
+      return;
+    }
+    const still = !o.spin && !o.bob && !o.mg && Math.abs(Math.sin(o.a)) > 0.99,
+      K = slKind(o);
+    if (still && o.k === "ch" && o.len > SLK.STUMP + 30) {
+      o.brk = 1;
+      slBurst(K, o.x, o.y, o.len, o.a, 0, GROUND - SLK.STUMP - 8);
+      if (!lowFx) for (let i = 0; i < 3; i++) slPc(o.x + slR(-24, 24), o.y - o.len / 2, AK.w, "d", slR(10, 16));
+    } else if (still && o.k === "ic" && o.len > SLK.STUB + 30) {
+      o.brk = 1;
+      slBurst(K, o.x, o.y, o.len, o.a, CEIL + SLK.STUB + 8, H);
+    } else {
+      o.gone = true;
+      slBurst(K, o.x, o.y, o.len, o.a, 0, H);
+    }
+  }
+  function slHitBall(b) {
+    if (sledT > 0) slBurst(slKind("ball"), b.x, b.y, 20, 0, 0, H);
+  }
+  function slHitLc(c) {
+    if (sledT > 0) slBurst(slKind("lc"), c.x, c.y, c.len, c.a, 0, H);
+  }
+  // dárek za rozbitou věc letí do pytle (jen kresba; připsání je v hit())
+  function slGift(x, yy) {
+    SL.P.push({ x, y: yy, x0: x, y0: yy, sh: "g", c: Math.floor(Math.random() * 3), l: 0, ml: 0.5 });
+  }
+  function slStep(dt, v) {
+    if (sledT > 0 && !SL.on) {
+      SL.on = 1;
+      SL.u = 0;
+      SL.out = null;
+    }
+    if (sledT <= 0) SL.on = 0;
+    if (SL.u < 1) SL.u = Math.min(1, SL.u + dt / SLK.IN);
+    if (SL.out && (SL.out.u += dt / SLK.OUT) >= 1) SL.out = null;
+    for (let i = SL.P.length - 1; i >= 0; i--) {
+      const p = SL.P[i];
+      p.l += dt;
+      if (p.l >= p.ml) {
+        SL.P.splice(i, 1);
+        continue;
+      }
+      if (p.sh === "g") {
+        const u = p.l / p.ml,
+          e = u * u * (3 - 2 * u);
+        p.x0 -= v * dt * 0.4;
+        p.x = p.x0 + (PX - 30 - p.x0) * e;
+        p.y = p.y0 + (y - 6 - p.y0) * e - Math.sin(u * Math.PI) * 70;
+        continue;
+      }
+      p.x += p.sx * dt;
+      p.y += p.sy * dt;
+      p.sx -= 520 * dt;
+      p.sy += 1050 * dt;
+      p.a += p.va * dt;
+    }
+  }
+  // konec bonusu: prázdné saně se soby odletí dopředu
+  function slOut() {
+    if (st === "play") SL.out = { u: 0, x: PX, y };
+  }
+  function slDraw() {
+    for (const p of SL.P) {
+      if (p.sh === "g") {
+        akGift(p.x, p.y, Math.floor(zi / 3) % 4, p.c, 0);
+        continue;
+      }
+      const u = p.l / p.ml,
+        k = u > 0.6 ? 1 - ((u - 0.6) / 0.4) * 0.8 : 1;
+      if (p.sh === "s") {
+        akStar(p.c, p.x, p.y, p.w * k);
+        continue;
+      }
+      if (p.sh === "d") {
+        akDot(p.c, p.x, p.y, (p.w / 2) * k);
+        continue;
+      }
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.a);
+      g.scale(k, k);
+      if (p.sh === "t") akPoly(p.c, [-p.w / 2, p.w / 2, 0, -p.w, p.w / 2, p.w / 2]);
+      else {
+        g.fillStyle = p.c;
+        g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      g.restore();
+    }
+    const o = SL.out;
+    if (o) {
+      g.save();
+      g.translate(o.x + 1150 * o.u * o.u, o.y - 110 * o.u);
+      g.rotate(-0.12 * o.u);
+      slBack(0);
+      slFront();
+      g.restore();
+    }
+  }
+  // pahýl rozbité překážky: stejná kresba, oříznutá klikatou hranou
+  function slClip(o) {
+    const x = o.x;
+    g.beginPath();
+    if (o.k === "ch") {
+      const yT = GROUND - SLK.STUMP;
+      g.moveTo(x - 80, H + 20);
+      g.lineTo(x - 80, yT + 8);
+      for (const [dx, dy] of [[-30, 10], [-18, -5], [-6, 12], [6, -3], [18, 10], [30, -2], [80, 7]]) g.lineTo(x + dx, yT + dy);
+      g.lineTo(x + 80, H + 20);
+    } else {
+      const yB = CEIL + SLK.STUB;
+      g.moveTo(x - 80, -20);
+      g.lineTo(x - 80, yB + 6);
+      for (const [dx, dy] of [[-30, -6], [-18, 8], [-6, -8], [6, 6], [18, -7], [30, 5], [80, -4]]) g.lineTo(x + dx, yB + dy);
+      g.lineTo(x + 80, -20);
+    }
+    g.closePath();
+  }
   function santa() {
     if (hidden || menuBg()) return;
     const sled = (sledT > 0 || boostTo > 0) && st === "play";
@@ -19508,7 +19755,7 @@ body.tight .sh-root .sh-grid.k17g {
     const cs = csOn();
     g.translate(PX + (st === "dead" || cs ? dx : 0), y);
     if (cs) csSantaXf();
-    else g.rotate(st === "dead" ? rot : TILT ? Math.max(-0.3, Math.min(0.35, vy / 1300)) : 0);
+    else g.rotate(st === "dead" ? rot : TILT ? Math.max(-0.3, Math.min(0.35, vy / 1300)) * (sled ? SLK.TILT : 1) : 0);
     if (boostTo > 0) {
       g.strokeStyle = "rgba(253,230,138,.55)";
       g.lineWidth = 3;
@@ -19521,22 +19768,7 @@ body.tight .sh-root .sh-grid.k17g {
         g.stroke();
       }
     }
-    if (sled) {
-      g.save();
-      g.translate(78, 6);
-      deerPic();
-      g.restore();
-      g.strokeStyle = "#fde68a";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(20, 4);
-      g.lineTo(60, 4);
-      g.stroke();
-      g.fillStyle = "rgba(253,230,138,.25)";
-      g.beginPath();
-      g.ellipse(20, 4, 95, 50, 0, 0, 7);
-      g.fill();
-    }
+    if (sled) slBack(1);
     (lowFx && (st === "play" || st === "dead") ? figFast : figure)(g, loadout(), {
       sw: (y >= GROUND - 19 && st === "play") || (cs && C3.S.walk) ? Math.sin(flame * 22) * 7 : 2,
       flame: (hold && st === "play") || (cs && C3.S.flame),
@@ -19544,30 +19776,7 @@ body.tight .sh-root .sh-grid.k17g {
       noLegs: sled,
       pu: st === "play" ? K17.pu : undefined,
     });
-    if (sled) {
-      g.fillStyle = "#b91c1c";
-      g.beginPath();
-      g.moveTo(-34, 4);
-      g.lineTo(30, 4);
-      g.quadraticCurveTo(38, 4, 38, -10);
-      g.lineTo(42, -10);
-      g.quadraticCurveTo(44, 16, 26, 18);
-      g.lineTo(-30, 18);
-      g.quadraticCurveTo(-38, 16, -34, 4);
-      g.fill();
-      g.strokeStyle = "#fbbf24";
-      g.lineWidth = 4;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(-34, 27);
-      g.lineTo(34, 27);
-      g.quadraticCurveTo(44, 27, 44, 18);
-      g.moveTo(-22, 18);
-      g.lineTo(-22, 27);
-      g.moveTo(20, 18);
-      g.lineTo(20, 27);
-      g.stroke();
-    }
+    if (sled) slFront();
     if (shield && !k10Hide()) {
       g.strokeStyle = "rgba(125,211,252,.9)";
       g.lineWidth = 3;
@@ -24989,6 +25198,15 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   function drawOb(o) {
+    if (!o.brk) return drawOb0(o);
+    if (o.x < -140 || o.x > W + 170) return;
+    g.save();
+    slClip(o);
+    g.clip();
+    drawOb0(o);
+    g.restore();
+  }
+  function drawOb0(o) {
     if (o.mg) return mgDraw(o);
     // varianta tvaru se zvolí jednou a uloží do překážky (o.v), nemění se snímek od snímku
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
@@ -24999,7 +25217,7 @@ body.tight .sh-root .sh-grid.k17g {
       const y0 = GROUND - L2 - 26,
         vv = o.v % (pas === 0 ? 10 : pas === 3 ? 6 : 12);
       akSpr("ch" + pas + "_" + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akChim(pas, L2, vv), 6);
-      if (!lowFx && pas !== 2) akSmoke(o.x, GROUND - L2, o.v);
+      if (!lowFx && pas !== 2 && !o.brk) akSmoke(o.x, GROUND - L2, o.v);
       return;
     }
     const hh = CEIL + L2 + 22;
@@ -25413,7 +25631,7 @@ body.tight .sh-root .sh-grid.k17g {
     ]) {
       if (v <= 0) continue;
       akRR(AK.wl, bx, by + 3, 92, 28, 14);
-      akRR(AK.w, bx, by, 92, 28, 14);
+      akRR(k === "sled" && v < SLK.WARN && Math.floor(v * 6) % 2 ? AK.y : AK.w, bx, by, 92, 28, 14);
       akSpr("hi" + k, bx + 16, by + 14, 26, 26, 13, 13, () => {
         akRR(AK.y, -11, -11, 22, 22, 7);
         g.scale(0.56, 0.56);
@@ -25691,6 +25909,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     akPus();
     for (const b of balls) drawBall(b);
+    slDraw();
     for (const p of parts) {
       g.globalAlpha = Math.max(0, Math.min(1, p.l * 2));
       g.fillStyle = p.c;
@@ -25967,6 +26186,7 @@ body.tight .sh-root .sh-grid.k17g {
       map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
       vel: () => speed(),
+      sl: () => ({ SL, SLK, n: SL.P.length, brk: obs.filter((o) => o.brk).length }),
       g: () => ({ obs, prs, pus, balls, y, vy, PX, GROUND, CEIL, sledT, invT, boostTo, st, zone, zi, pas, t, hold, shield, usedRev, thr }),
       set: (k, v) => {
         if (k === "upl") upl = v;
