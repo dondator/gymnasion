@@ -480,7 +480,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `node nastroje/prihlaseni.js [složka]`: snímky všech stavů ve třech velikostech + 106 kontrol chování a toho, že se karta vejde na plochu.
 - Ikona na plochu: měsíc přebarvený na světlou žlutou z menu (#FFF1C2, krátery #F5DF9E); zlatý měsíc Dominik zamítl i v menu.
 
-## K24: sáně se dvěma soby, překážky se rozbíjejí na kusy (20. 12.)
+## K24: sáně se sobem, překážky se rozbíjejí na kusy (20. 12.)
+- Oprava 20. 12. pozdě večer: **jeden sob** (dva zabírali moc místa; `SLK.D2` zrušeno, dosah = sob + jeho hlava). Rozbití na kusy
+  a pahýl platí pro **každé** zničení dotykem (štít, bomba, nezranitelnost, Náskok), nejen na saních; dárek letí do pytle jen na saních.
 - Vybraný návrh A1 (obrázky v chatu 20. 12.): dva sobi za sebou, vedoucí s červeným nosem, červené saně se zlatými sanicemi
   (tvary `csSleighRun` / `csSleighBody` ze scén, poloviční měřítko), pytel za Santou, šmouhy rychlosti místo průsvitné bubliny.
   Blok `K24` před `santa()`: `slDeer`, `slBack(fly)`, `slFront`. Stejná kresba platí i pro Náskok na startu (`boostTo`).
@@ -493,5 +495,5 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Odměna beze změny (`GBV.smash` = 1 dárek do pytle); nově je vidět jako dárek letící do pytle (`slGift`).
 - Začátek: sobi přiletí zezadu (`SL.u`, `SLK.IN`). Konec: poslední 2 s pilulka saní bliká žlutě (`SLK.WARN`), prázdné saně
   se soby odletí dopředu (`slOut`, `SL.out`); 1,5 s nezranitelnosti zůstává. Rychlost, délka a přitahování dárků beze změny.
-- Háček `__t.sl()`. Kontroly `node test24.js` (13). Stará kresba `deerPic` zůstává jen pro starý kus „Sob“.
+- Háček `__t.sl()`. Kontroly `node test24.js` (14). Stará kresba `deerPic` zůstává jen pro starý kus „Sob“.
 - Známé: pahýlem komína se dá proletět (nezabíjí). Zvuk rozbití se doplní až se zvuky.
