@@ -499,3 +499,26 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Detailní kresba (schváleno 20. 12. v noci): sob má dvoudílné nohy (`slLeg`), světlé břicho, náprsenku, ucho, oko s odleskem,
   větvené paroží, dečku a obojek s rolničkami; saně kožíšek, zlatou linku, ornament, hvězdu a lucernu; pytel s dárky.
 - Známé: pahýlem komína se dá proletět (nezabíjí). Zvuk rozbití se doplní až se zvuky.
+
+## K25: vyvážení dárků a výkon (20. 12. v noci)
+- Měření botem (`bot.js`, n = 80, `"pu":1`, 10 s mezi lety), dárky z letů za hodinu hraní – bez vylepšení → s plnými:
+
+  | hráč | 1.1 les | 2.1 město | 3.1 mraky | 4.1 pól |
+  | --- | --- | --- | --- | --- |
+  | nováček | 3 150 → 6 250 | 1 600 → 3 500 | 1 350 → 2 700 | 1 450 → 3 050 |
+  | průměrný | 4 400 → 9 500 | 2 650 → 6 400 | 2 450 → 5 600 | 3 150 → 5 000 |
+  | dobrý | 6 100 → 12 150 | 5 000 → 11 000 | 4 600 → 10 150 | 4 850 → 10 700 |
+
+  Příjem z letu se **nezměnil** (stejné dárky za let); zdražilo se to, co se za ně kupuje, a zvedly se odměny.
+- Vylepšení (5 úrovní): magnet a 2× dárky `[150, 400, 1000, 2400, 5000]`, sáně `[180, 450, 1100, 2600, 5400]`, cennější dárky a měřič
+  `[200, 500, 1200, 2800, 5800]`. Vše dohromady 48 630 (dřív 17 430). První úroveň stojí stejně jako dřív.
+- Na let: Náskok 80 (60), Štít 120 a 500 (80 a 400), druhá šance 150 / 450 / 1 350 (120 / 360 / 1 080).
+- Gadgety: 4 000 / 5 000 / 5 000 / 6 000 / 6 000 / 8 000 / 10 000 (dřív 1 200–3 000).
+- Kosmetika: běžné 1 500 (800–1 000), vzácné 8 000–15 000 (5 000–10 000), epické 24 000–36 000 (15 000–25 000). Vánoční kusy
+  (Elf 5 000, Sněhulák 8 000) beze změny, aby se daly stihnout do 6. 1.
+- Odměny: týden `[20000, 12000, 8000, 3000 × 7]` (dřív 4 000 / 2 500 / 1 500 / 600), účast 1 000 (200), den `[1500, 1000, 600]`
+  (300 / 200 / 100) – v `nr8_server.sql` (`nr_cfg`, jednorázový přepis se značkou `k25_odmeny`) a jako záložní hodnoty ve hře.
+  Denní dárek `[150, 200, 300, 400, 500, 700, 1500]` (dřív 50–500). Úrovně a medaile beze změny.
+- Vrátit zpět: staré hodnoty jsou v komentářích „K25“ u `UPG`, `ONEP`, `REVC`, `GAD`, `K7D.gift`, `SHOP`.
+- Výkon: hra už grafiku sama nesnižuje (`fxAuto` nic nedělá, značka `xm-santa-lowfxa` se nečte). „Méně efektů“ je jen ruční
+  přepínač v nastavení; komu se dřív zapnulo samo, má zase plnou grafiku.

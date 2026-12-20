@@ -63,7 +63,7 @@ function rpc(fn, args) {
   t(has, 'okno výsledků s tlačítkem Vyzvednout');
   if (has) { await page.click('.n8take'); await page.waitForTimeout(1200); }
   const bank1 = await page.evaluate(() => __t.state().bank);
-  t(bank1 >= bank0 + 4000, `dárky připsané (${bank0} → ${bank1})`);
+  t(bank1 >= bank0 + 20000, `dárky připsané (${bank0} → ${bank1})`);
   t(psql(`select count(*) from nr_odmena where vyzvednuto is null and druh = 'w'`) === '0', 'odměna týdne vyzvednutá');
   t(await page.evaluate(() => __t.k12do.medFlag('korunky')), 'medFlag("korunky") po výhře týdne');
   // profil a záloha postupu

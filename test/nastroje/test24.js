@@ -13,7 +13,7 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
     const want = (G) => G.obs.find((o) => o.k === k && !o.bob && !o.spin && !o.mg && o.x > G.PX + (sh ? 150 : 330) && o.x < G.PX + (sh ? 210 : 390) &&
       (k === 'ch' ? Math.abs(o.y - o.len / 2 + 40 - G.y) < 45 : k === 'ic' ? G.y < o.y + o.len / 2 && G.y > 70 : Math.abs(o.y - G.y) < 50));
     let o = null;
-    for (let i = 0; i < 120 * 60 && !o; i++) {
+    for (let i = 0; i < 300 * 60 && !o; i++) {
       const G = T.g(), p = G.prs.find((q) => q.x > G.PX + 20 && q.x < G.PX + 260), ty = p ? p.y : 300;
       T.hold(G.y + G.vy * 0.13 > ty); T.step(1 / 60);
       if (i > 200) o = want(T.g());
@@ -38,7 +38,7 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
   ok('komín: nalezen a rozbit', r.found && r.brkX != null, r);
   ok('komín: rozbil ho už sob (dál než 120 před Santou)', r.brkX > 120, r);
   ok('komín: zůstal pahýl, ne zmizení', r.brk && !r.gone, r);
-  ok('komín: úlomky a letící dárek', r.n >= 8, r);
+  ok('komín: úlomky a letící dárek', r.n >= 12, r);
   ok('komín: právě jeden dárek do pytle', r.gb === 1, r);
   ok('přílet sobů běží (0 < u < 1) a hra pokračuje', r.uIn > 0 && r.uIn < 1 && r.st === 'play', r);
   // konec bonusu: odlet spřežení, pahýl nezabíjí
@@ -61,7 +61,7 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
   r = await run(2, 'cc');
   ok('cukrová hůl: zmizí celá na kusy', r.found && r.gone && !r.brk && r.n >= 8 && r.gb === 1, r);
   r = await run(1, 'ch', true);
-  ok('méně efektů: nejvýš 5 kusů', r.found && r.brk && r.n >= 1 && r.n <= 5, r);
+  ok('méně efektů: výrazně méně kusů (nejvýš 8)', r.found && r.brk && r.n >= 1 && r.n <= 8, r);
   r = await run(1, 'ch', false, true);
   ok('štít bez saní: komín se rozbije na kusy a zůstane pahýl, hra pokračuje', r.found && r.brk && r.n >= 8 && r.st === 'play' && r.sh0 > 0 && !r.sh1 && r.gb === 0 && r.brkX < 80, r);
   ok('bez chyb na stránce', errs.length === 0, errs.slice(0, 3));

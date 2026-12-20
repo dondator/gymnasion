@@ -21,9 +21,9 @@ const { open } = require('./h.js');
       // 1) nabídka a ceny podle schváleného seznamu
       const EXP = {
         // pořadí = pořadí v obchodě: vzácnost, v ní cena, kusy za výkon na konci své vzácnosti
-        char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1000], ['santaG', 'Santa zelený', 0, 1000], ['elf', 'Elf', 1, 5000, 'lim'], ['peng', 'Tučňák', 1, 6000], ['robot', 'Robot', 1, 8000], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['mumie', 'Mumie', 1, 10000], ['ghost', 'Přízrak', 2, 15000], ['astro', 'Astronaut', 2, 20000], ['ninja', 'Nindža', 2, 25000], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta']],
-        rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 800], ['prop', 'Vrtulový batoh', 0, 800], ['twin', 'Dvojitá raketa', 1, 5000], ['wing', 'Křídla s tryskou', 1, 5000], ['star', 'Hvězdný motor', 2, 15000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket']],
-        trail: [['fire', 'Jiskry', 0, 0], ['snow', 'Vločky', 0, 800], ['conf', 'Konfety', 0, 800], ['stars', 'Hvězdičky', 1, 5000], ['gifts', 'Dárečky', 1, 5000], ['aur', 'Polární záře', 2, 15000], ['crown', 'Korunky', 3, 0, 'korunky']],
+        char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1500], ['santaG', 'Santa zelený', 0, 1500], ['elf', 'Elf', 1, 5000, 'lim'], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['peng', 'Tučňák', 1, 9000], ['robot', 'Robot', 1, 12000], ['mumie', 'Mumie', 1, 15000], ['ghost', 'Přízrak', 2, 24000], ['astro', 'Astronaut', 2, 30000], ['ninja', 'Nindža', 2, 36000], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta']],
+        rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 1500], ['prop', 'Vrtulový batoh', 0, 1500], ['twin', 'Dvojitá raketa', 1, 8000], ['wing', 'Křídla s tryskou', 1, 8000], ['star', 'Hvězdný motor', 2, 24000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket']],
+        trail: [['fire', 'Jiskry', 0, 0], ['snow', 'Vločky', 0, 1500], ['conf', 'Konfety', 0, 1500], ['stars', 'Hvězdičky', 1, 8000], ['gifts', 'Dárečky', 1, 8000], ['aur', 'Polární záře', 2, 24000], ['crown', 'Korunky', 3, 0, 'korunky']],
       };
       const badRows = [];
       for (const c in EXP) for (const e of EXP[c]) {
@@ -34,8 +34,8 @@ const { open } = require('./h.js');
       const vis = K().vis;
       ok('1b v obchodě jen nový seznam (starší kusy nikdo nevlastní → nejsou vidět), pořadí podle vzácnosti a ceny, za výkon na konci vzácnosti',
         JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]), rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
-      ok('1c pohony 2 běžné po 800, 2 vzácné po 5 000, 1 epický 15 000, 1 legendární za výkon (+ základní raketa zdarma); stopy stejně',
-        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).map((e) => [e[2], e[3]])) === '[[0,800],[0,800],[1,5000],[1,5000],[2,15000],[3,0]]'));
+      ok('1c pohony 2 běžné po 1 500, 2 vzácné po 8 000, 1 epický 24 000, 1 legendární za výkon (+ základní raketa zdarma); stopy stejně',
+        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[2,24000],[3,0]]'));
       ok('1d staré postavy, pohony a stopy jsou „starší kusy“ (neprodávají se)', ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'].every((id) => row('char', id).m.old && !row('char', id).sale) && ['sack', 'ufo', 'duck'].every((id) => row('rocket', id).m.old) && ['bub', 'pizza', 'gold'].every((id) => row('trail', id).m.old));
       // 2) vzácnost: čtyři stupně, štítek na každé kartě
       ok('2a čtyři stupně vzácnosti', K().RAR.map((r) => r[0]).join() === 'Běžná,Vzácná,Epická,Legendární', K().RAR);
@@ -49,12 +49,12 @@ const { open } = require('./h.js');
       ok('2b každá karta má štítek vzácnosti podle dat', ['char', 'rocket', 'trail'].every((c) => cards[c].every((q) => q.r === RN[row(c, q.id).r])), cards.char.map((q) => q.r));
       ok('2c vánoční kusy mají štítek „Vánoce 2026“, ostatní ne', cards.char.filter((q) => q.x === 'Vánoce 2026').map((q) => q.id).join() === 'elf,snow', cards.char.map((q) => q.x));
       ok('2d kusy za výkon mají místo ceny podmínku', /Dohraj všechny 4 kapitoly/.test(cards.char.find((q) => q.id === 'zomb').s) && /Dokonči rok 2/.test(cards.char.find((q) => q.id === 'santaZ').s) && /14 dní/.test(cards.rocket.find((q) => q.id === 'comet').s) && /1\. místo v týdnu/.test(cards.trail.find((q) => q.id === 'crown').s), [cards.char.find((q) => q.id === 'zomb').s, cards.trail.find((q) => q.id === 'crown').s]);
-      ok('2e cena s mezerou po tisících', /1\s000/.test(cards.char.find((q) => q.id === 'santaB').s) && /25\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
+      ok('2e cena s mezerou po tisících', /1\s500/.test(cards.char.find((q) => q.id === 'santaB').s) && /36\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
       // 3) nákup: koupit → vybráno, peníze ubydou; drahé nejde
-      T.bank(1000); T.k4do.shop('char');
+      T.bank(1500); T.k4do.shop('char');
       document.querySelector('.sh-cd[data-i="santaB"]').click();
       let a = document.getElementById('actB'); if (a) a.click();
-      ok('3a koupě Santy modrého za 1 000: konto 0, vlastní, vybraný', T.econ().bank === 0 && K().own.includes('char:santaB') && K().sel.char === 'santaB', { bank: T.econ().bank, sel: K().sel.char });
+      ok('3a koupě Santy modrého za 1 500: konto 0, vlastní, vybraný', T.econ().bank === 0 && K().own.includes('char:santaB') && K().sel.char === 'santaB', { bank: T.econ().bank, sel: K().sel.char });
       document.querySelector('.sh-cd[data-i="peng"]').click();
       ok('3b na drahý kus chybí dárky: tlačítko nekoupí', !document.getElementById('actB') && /chybí/.test(document.querySelector('.sh-act').textContent) && !K().own.includes('char:peng'));
       // 4) kusy za výkon: nejdou koupit ani s penězi; odemknou se medailí / příznakem serveru

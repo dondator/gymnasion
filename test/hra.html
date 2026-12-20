@@ -6276,10 +6276,10 @@ body.tight .sh-root .sh-grid.k17g {
   // =====================================================================================================
   // ---------- VÝKON A „MÉNĚ EFEKTŮ“ (samostatný blok; do kreslení se napojuje jen krátkými voláními)
   // lowFx = méně efektů: bez sněhu, hvězdy a polární záře nehybné, méně částic a drobných kulis.
-  // Ruční volba setLowFx(true/false) se pamatuje (xm-santa-lowfx). Dokud hráč nic nezvolil, zapne se
-  // sám, když měřič plynulosti dlouhodobě hlásí sekání (xm-santa-lowfxa).
+  // Ruční volba setLowFx(true/false) v nastavení se pamatuje (xm-santa-lowfx). K25 (20. 12.): hra už grafiku sama
+  // nesnižuje (dřív se „méně efektů“ zapnulo samo při sekání, značka xm-santa-lowfxa – ta se už nečte).
   let lowFxUser = LS.get("xm-santa-lowfx", null),
-    lowFx = lowFxUser == null ? !!LS.get("xm-santa-lowfxa", 0) : !!lowFxUser;
+    lowFx = !!lowFxUser;
   const PF = { bad: 0, alt: 0, sky: null, skyKey: "", key: "", n: 0, gg: {} };
   function setLowFx(v) {
     lowFxUser = lowFx = !!v;
@@ -6289,15 +6289,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   const isLowFx = () => lowFx;
   // volá perfTick jednou za 45 snímků: avg = průměrná délka snímku v ms, slow = počet snímků nad 30 ms
-  function fxAuto(avg, slow) {
-    if (lowFx || lowFxUser != null) return;
-    if (avg > 21 || slow >= 7) {
-      if (++PF.bad >= 6) {
-        lowFx = true;
-        LS.set("xm-santa-lowfxa", 1);
-      }
-    } else if (PF.bad > 0) PF.bad--;
-  }
+  function fxAuto(avg, slow) {}
   // méně efektů: z nově vzniklých částic zůstane každá druhá, najednou nejvýš 40 (náhodu hry to nemění)
   function fxTrim() {
     for (const p of parts) if (p._k == null) p._k = PF.alt ^= 1;
@@ -6839,6 +6831,8 @@ body.tight .sh-root .sh-grid.k17g {
   // pal = [hlavní, doplňková] barva pro základní raketu a jiskry, lim = vánoční limitovaný kus (prodej do K17.END),
   // ach = jen za výkon (příznak medFlag nebo K17 příznak serveru), old = starší kus (neprodává se, vlastníkům zůstává).
   // Varianty: [id, název, cena, barva, barva2, skrytá]; od K17 se barvy neprodávají, přepínač ukazuje jen dřív koupené.
+  // K25: ceny kosmetiky dřív 800–1 000 (běžné), 5 000–10 000 (vzácné), 15 000 (epické); teď 1 500 (běžné) / 8 000–15 000 (vzácné) / 24 000–36 000 (epické; dřív 15 000–25 000).
+  // Sněhulák (vánoční, do 6. 1.) zůstal na 8 000, aby se dal stihnout.
   const SHOP = {
     char: [
       "Postava",
@@ -6858,14 +6852,14 @@ body.tight .sh-root .sh-grid.k17g {
           ],
           { tone: "warm", pal: ["#F0303A", "#FFD21F"] },
         ],
-        ["santaB", "Santa modrý", 0, 1000, null, { f: "santa", cv: "blue", tone: "ice", pal: ["#3D8BFF", "#FFFFFF"] }],
-        ["santaG", "Santa zelený", 0, 1000, null, { f: "santa", cv: "green", tone: "gold", pal: ["#1FBF74", "#FFD21F"] }],
-        ["peng", "Tučňák", 1, 6000, null, { tone: "ice", pal: ["#FF8A1F", "#6FCBF5"] }],
+        ["santaB", "Santa modrý", 0, 1500, null, { f: "santa", cv: "blue", tone: "ice", pal: ["#3D8BFF", "#FFFFFF"] }],
+        ["santaG", "Santa zelený", 0, 1500, null, { f: "santa", cv: "green", tone: "gold", pal: ["#1FBF74", "#FFD21F"] }],
+        ["peng", "Tučňák", 1, 9000, null, { tone: "ice", pal: ["#FF8A1F", "#6FCBF5"] }],
         [
           "robot",
           "Robot",
           1,
-          8000,
+          12000,
           // K17: barevné varianty zrušené (nová kresba má pevné barvy); dřív koupené zápisy v:char:… v sbírce zůstávají
           null,
           { tone: "ice", pal: ["#3D8BFF", "#FFD21F"] },
@@ -6874,7 +6868,7 @@ body.tight .sh-root .sh-grid.k17g {
           "astro",
           "Astronaut",
           2,
-          20000,
+          30000,
           // K17: barevné varianty zrušené (nová kresba má pevné barvy); dřív koupené zápisy v:char:… v sbírce zůstávají
           null,
           { tone: "warm", pal: ["#FF8A1F", "#3D8BFF"] },
@@ -6883,7 +6877,7 @@ body.tight .sh-root .sh-grid.k17g {
           "ninja",
           "Nindža",
           2,
-          25000,
+          36000,
           // K17: barevné varianty zrušené (nová kresba má pevné barvy); dřív koupené zápisy v:char:… v sbírce zůstávají
           null,
           { tone: "warm", pal: ["#F0303A", "#FFD21F"] },
@@ -6898,8 +6892,8 @@ body.tight .sh-root .sh-grid.k17g {
           { lim: 1, tone: "warm", pal: ["#1FBF74", "#F0303A"] },
         ],
         ["snow", "Sněhulák", 1, 8000, null, { lim: 1, tone: "ice", pal: ["#3D8BFF", "#F0303A"] }],
-        ["mumie", "Mumie", 1, 10000, null, { tone: "gold", pal: ["#E8DFC4", "#9CC08A"] }],
-        ["ghost", "Přízrak", 2, 15000, null, { tone: "ice", pal: ["#B4A8E6", "#D4FF5A"] }],
+        ["mumie", "Mumie", 1, 15000, null, { tone: "gold", pal: ["#E8DFC4", "#9CC08A"] }],
+        ["ghost", "Přízrak", 2, 24000, null, { tone: "ice", pal: ["#B4A8E6", "#D4FF5A"] }],
         ["zomb", "Zombík", 3, 0, null, { ach: "zombie", tone: "gold", pal: ["#7FA262", "#C9B98A"] }],
         ["santaZ", "Santa zlatý", 3, 0, null, { f: "santa", cv: "gold", ach: "goldSanta", tone: "gold", pal: ["#FFD21F", "#F0303A"] }],
         ["skel", "Kostlivec", 3, 4500, null, { old: 1, tone: "ice", pal: ["#FFFFFF", "#6FCBF5"] }],
@@ -6929,11 +6923,11 @@ body.tight .sh-root .sh-grid.k17g {
           ],
           { auto: 1 },
         ],
-        ["jet", "Raketový batoh", 0, 800, null, { fl: [-24, 23, 1.25] }],
-        ["prop", "Vrtulový batoh", 0, 800, null, {}],
-        ["twin", "Dvojitá raketa", 1, 5000, null, { fl: [-34, 19, 0.72, -19, 21, 0.72] }],
-        ["wing", "Křídla s tryskou", 1, 5000, null, { fl: [-27, 17, 0.9] }],
-        ["star", "Hvězdný motor", 2, 15000, null, { fl: [-28, 18, 1.35] }],
+        ["jet", "Raketový batoh", 0, 1500, null, { fl: [-24, 23, 1.25] }],
+        ["prop", "Vrtulový batoh", 0, 1500, null, {}],
+        ["twin", "Dvojitá raketa", 1, 8000, null, { fl: [-34, 19, 0.72, -19, 21, 0.72] }],
+        ["wing", "Křídla s tryskou", 1, 8000, null, { fl: [-27, 17, 0.9] }],
+        ["star", "Hvězdný motor", 2, 24000, null, { fl: [-28, 18, 1.35] }],
         ["comet", "Zlatá kometa", 3, 0, null, { ach: "legRocket", leg: 1, fl: [-27, 24, 1.5] }],
         ["sack", "Pytel s dárky", 1, 750, null, { old: 1 }],
         ["soda", "Limonáda", 1, 1000, null, { old: 1 }],
@@ -6951,11 +6945,11 @@ body.tight .sh-root .sh-grid.k17g {
       "Stopa",
       [
         ["fire", "Jiskry", 0, 0, null, { auto: 1 }],
-        ["snow", "Vločky", 0, 800, null, {}],
-        ["conf", "Konfety", 0, 800, null, {}],
-        ["stars", "Hvězdičky", 1, 5000, null, {}],
-        ["gifts", "Dárečky", 1, 5000, null, {}],
-        ["aur", "Polární záře", 2, 15000, null, {}],
+        ["snow", "Vločky", 0, 1500, null, {}],
+        ["conf", "Konfety", 0, 1500, null, {}],
+        ["stars", "Hvězdičky", 1, 8000, null, {}],
+        ["gifts", "Dárečky", 1, 8000, null, {}],
+        ["aur", "Polární záře", 2, 24000, null, {}],
         ["crown", "Korunky", 3, 0, null, { ach: "korunky", leg: 1 }],
         ["bub", "Bubliny", 1, 600, null, { old: 1 }],
         ["ice", "Ledový plamen", 2, 1800, null, { old: 1 }],
@@ -7200,13 +7194,15 @@ body.tight .sh-root .sh-grid.k17g {
     gval: (L) => 1 + 0.2 * L, // dárků do pytle za jeden sebraný dárek
     met: (L) => [20, 18, 16, 14, 12, 10][L], // kolik sebraných dárků naplní měřič bonusu (K13: měřič stojí během bonusu, proto méně než dřív 30–14)
   };
+  // K25 (20. 12.): ceny přepočítané podle měření botem (průměrný hráč vydělá letem 2 500–4 400 dárků za hodinu bez vylepšení,
+  // 5 000–9 500 s plnými). Dřív: mag/x2 [150,280,500,850,1400], sled [180,320,560,950,1500], gval/met [200,360,620,1000,1600].
   const UPG = [
     // v = hodnota úrovně (číslo jako text), un = jednotka za ní, pre = znak před ní
-    { id: "mag", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
-    { id: "x2", max: 5, c: [150, 280, 500, 850, 1400], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
-    { id: "sled", max: 5, c: [180, 320, 560, 950, 1500], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
-    { id: "gval", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
-    { id: "met", max: 5, c: [200, 360, 620, 1000, 1600], v: (L) => String(EF.met(L)), un: TXT4.gifts },
+    { id: "mag", max: 5, c: [150, 400, 1000, 2400, 5000], v: (L) => f1(EF.mag(L)), un: TXT4.sec },
+    { id: "x2", max: 5, c: [150, 400, 1000, 2400, 5000], v: (L) => f1(EF.x2(L)), un: TXT4.sec },
+    { id: "sled", max: 5, c: [180, 450, 1100, 2600, 5400], v: (L) => f1(EF.sled(L)), un: TXT4.sec },
+    { id: "gval", max: 5, c: [200, 500, 1200, 2800, 5800], v: (L) => TXT4.times + f1(EF.gval(L)), un: "" },
+    { id: "met", max: 5, c: [200, 500, 1200, 2800, 5800], v: (L) => String(EF.met(L)), un: TXT4.gifts },
   ];
   for (const u of UPG) {
     u.n = TXT4.up[u.id][0];
@@ -10864,7 +10860,7 @@ body.tight .sh-root .sh-grid.k17g {
     easyTk: 0.15,
     tm: [0, 0.3, 1, 1.5],
     ema: 0.2,
-    gift: [50, 75, 100, 125, 150, 200, 500],
+    gift: [150, 200, 300, 400, 500, 700, 1500], // K25: dřív [50, 75, 100, 125, 150, 200, 500]
     dmStars: 5,
   };
   // potřeba hvězd z úrovně L na L+1 a odměna v dárcích za dosažení úrovně L
@@ -12185,7 +12181,7 @@ body.tight .sh-root .sh-grid.k17g {
     const me = (rows || []).find((r) => r.is_me);
     if (!me) return null;
     const I = N8.st().info || {},
-      P = I.odmeny_tyden || [4000, 2500, 1500, 600, 600, 600, 600, 600, 600, 600],
+      P = I.odmeny_tyden || [20000, 12000, 8000, 3000, 3000, 3000, 3000, 3000, 3000, 3000],
       up = rows.filter((r) => r.pos < me.pos && r.score > me.score).sort((a, b) => b.pos - a.pos)[0];
     return { pos: me.pos, g: me.pos <= P.length ? +P[me.pos - 1] || 0 : 0, up: up ? { pos: up.pos, n: up.score - me.score + 1 } : null };
   }
@@ -12302,8 +12298,8 @@ body.tight .sh-root .sh-grid.k17g {
     ov.className = "akOn";
     const rec = Math.max(best, ybest),
       I = N8.st().info || {},
-      P = I.odmeny_tyden || [4000, 2500, 1500, 600],
-      pz = [P[0], P[1], P[2], P[3] || 600, I.odm_ucast || 200],
+      P = I.odmeny_tyden || [20000, 12000, 8000, 3000],
+      pz = [P[0], P[1], P[2], P[3] || 3000, I.odm_ucast || 1000],
       rc = ["#14506B", "#2B5BE0", "#5A6FC0", "#2F8FB8"];
     ov.innerHTML =
       '<div class="ak-st scr ak-menu k21p">' +
@@ -14117,7 +14113,7 @@ body.tight .sh-root .sh-grid.k17g {
       const end = new Date(scope === "week" ? I.konec_tydne : I.konec_dne).getTime() || now,
         len = scope === "week" ? 7 * 864e5 : 864e5,
         pr = Math.max(0, Math.min(1, 1 - (end - now) / len));
-      const P = scope === "week" ? I.odmeny_tyden || [4000, 2500, 1500, 600] : I.odm_den || [300, 200, 100];
+      const P = scope === "week" ? I.odmeny_tyden || [20000, 12000, 8000, 3000] : I.odm_den || [1500, 1000, 600];
       let h = '<div class="n8tile n8cd"><div class="n8lbl">' + ai("time") + T.end + '</div><div class="n8v">' + left(end - now) + '</div><div class="n8bar"><i style="width:' + Math.round(pr * 100) + '%"></i></div></div>';
       h += '<div class="n8tile n8pz"><div class="n8lbl">' + ai("gift") + (scope === "week" ? T.prizes : T.prizesD) + "</div>";
       const FRC = ["venec_zlaty", "venec_stribrny", "venec_bronzovy"];
@@ -14126,7 +14122,7 @@ body.tight .sh-root .sh-grid.k17g {
           (scope === "week" ? '<span class="n8ex">' + (i === 0 ? "<span>" + ai("crown") + "</span>" : "") + '<span><i class="n8sq n8f-' + FRC[i] + '"></i></span></span>' : "") + "</div>";
       if (scope === "week") {
         h += '<div class="n8pr"><span class="n8k">4.–10.</span><span class="n8g">' + ai("gift") + akN(P[3] || 600) + "</span></div>";
-        h += '<div class="n8pr"><span class="n8k">' + T.d3 + '</span><span class="n8g">' + ai("gift") + akN(I.odm_ucast || 200) + "</span></div>";
+        h += '<div class="n8pr"><span class="n8k">' + T.d3 + '</span><span class="n8g">' + ai("gift") + akN(I.odm_ucast || 1000) + "</span></div>";
         h += '<button class="n8prev">' + ai("back") + T.prev + "</button>";
       }
       h += scope === "week" ? "</div>" : '<div class="n8nt">' + T.noteD + "</div></div>";
@@ -14211,8 +14207,8 @@ body.tight .sh-root .sh-grid.k17g {
         pc = (q, b) => q ? '<div class="n8pc' + (q.ja ? " me" : "") + '">' + head(q.look, b === 1 ? 104 : 88, ["venec_zlaty", "venec_stribrny", "venec_bronzovy"][b - 1], "n8bg") + '<div class="n8pn2">' + esc(q.jmeno) + (b === 1 ? ai("crown") : "") + '</div><div class="n8bl n8b' + b + '">' + b + "</div></div>" : '<div class="n8pc"></div>',
         m = o.misto,
         top = m && m <= 3,
-        P = (N8.st().info || {}).odmeny_tyden || [4000, 2500, 1500, 600],
-        uc = (N8.st().info || {}).odm_ucast || 200;
+        P = (N8.st().info || {}).odmeny_tyden || [20000, 12000, 8000, 3000],
+        uc = (N8.st().info || {}).odm_ucast || 1000;
       const byM = (k) => pod.find((q) => q.misto === k);
       let its = '<div class="n8it">' + ai("gift") + "<b>" + akN(o.darky) + "</b><span>" + esc(o.popis || T.gifts) + "</span></div>";
       if (top) its += '<div class="n8it"><i class="n8sq n8big2 n8f-' + ["venec_zlaty", "venec_stribrny", "venec_bronzovy"][m - 1] + '"></i><span>' + T.frameW + "</span></div>" + '<div class="n8it">' + ai("trophy") + "<b>" + (K.top3_tyden || 1) + "×</b><span>" + T.podium + "</span></div>";
@@ -15263,14 +15259,15 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   // ---------- GADGETY (API sdílené UI a logikou). Kupují se v obchodě (od 2. kapitoly), do letu se bere JEDEN.
+  // K25: gadgety dřív 1 200 / 1 500 / 1 500 / 1 800 / 1 800 / 2 400 / 3 000
   const GAD = [
-    { id: "bag2", p: 1200 },
-    { id: "cap", p: 1500 },
-    { id: "glove", p: 1500 },
-    { id: "star", p: 1800 },
-    { id: "coat", p: 1800 },
-    { id: "bell", p: 2400 },
-    { id: "bomb", p: 3000 },
+    { id: "bag2", p: 4000 },
+    { id: "cap", p: 5000 },
+    { id: "glove", p: 5000 },
+    { id: "star", p: 6000 },
+    { id: "coat", p: 6000 },
+    { id: "bell", p: 8000 },
+    { id: "bomb", p: 10000 },
   ];
   for (const q of GAD) {
     q.n = TXT4.gad[q.id][0];
@@ -15498,7 +15495,7 @@ body.tight .sh-root .sh-grid.k17g {
     return { shop: fl, mise: fl, chars: secU >= 2, gad: secU >= 3 };
   }
   // --- věci na jeden let: kupují se před startem, platí pro příští let a tím letem se spotřebují
-  const ONEP = { head: 60, sh: [80, 400] };
+  const ONEP = { head: 80, sh: [120, 500] }; // K25: dřív 60 a [80, 400]
   let ONE = Object.assign({ head: 0, sh: 0 }, LS.get("xm-santa-one", null) || {});
   const shBlock = () => gadHas("bomb") || gadHas("bag2");
   const oneSave = () => {
@@ -15664,7 +15661,7 @@ body.tight .sh-root .sh-grid.k17g {
     k11Bolt(x + w + 9, yy + 3, 7.5, K4S.metF > 0 ? "#FFFFFF" : u > 0.8 ? "#FFD21F" : "#6E8CDB");
   }
   // --- druhá šance: nabídka ve chvíli nárazu. Hra stojí (st = "rev"), 3 s ubíhá kroužek.
-  const REVC = [120, 360, 1080]; // cena oživení v jednom letu: každé další je trojnásobné, nejvýš tři
+  const REVC = [150, 450, 1350]; // K25: dřív [120, 360, 1080] // cena oživení v jednom letu: každé další je trojnásobné, nejvýš tři
   const REVT = 3,
     REVG = 0.45; // prvních 0,45 s tlačítko nereaguje (hráč právě mačká let)
   const revCost = () => REVC[Math.min(REVC.length - 1, usedRev)];
@@ -19666,9 +19663,9 @@ body.tight .sh-root .sh-grid.k17g {
     if (o === "ball") return pas === 1 ? ["t", "#B9C6F2", "#7C8FD6", "#93A4E4"] : pas === 2 ? ["s", AK.y, AK.w, "#8E7CF0"] : pas === 3 ? ["t", AK.i1, AK.i2, AK.i3] : ["d", AK.w, AK.ws, AK.w];
     if (o === "lc") return ["d", AK.r, AK.y, AK.b, AK.gr];
     if (o.mg) return ["t", AK.i1, AK.i2, AK.i3];
-    if (o.k === "ch") return pas === 1 ? ["r", "#E0703A", "#B54E1F", AK.y, AK.wl] : ["r", AK.br, AK.brd, AK.brl, AK.brdd];
+    if (o.k === "ch") return pas === 1 ? ["r", "#E0703A", "#B54E1F", AK.y, AK.wl] : pas === 2 ? ["r", "#8A5FD6", "#55278F", "#B58CF5", "#3F1A70"] : pas === 3 ? ["r", AK.i2, AK.i3, AK.i1, AK.w] : ["r", AK.br, AK.brd, AK.brl, AK.brdd];
     if (o.k === "ic") return pas === 1 ? ["r", "#F0409A", "#19C3E6", AK.wl] : pas === 2 ? ["d", "#8E7CF0", AK.wl, AK.y] : ["t", AK.i1, AK.i2, AK.i3];
-    return pas === 1 ? ["r", "#8FA3DB", AK.wl, AK.nv2] : pas === 2 ? ["t", AK.y, "#8E7CF0", AK.w] : pas === 3 ? ["r", AK.r, AK.y, AK.b, AK.gr] : ["r", AK.w, AK.r, AK.w, AK.rd];
+    return pas === 1 ? ["r", AK.y, AK.sh, AK.y, AK.yd] : pas === 2 ? ["t", AK.y, AK.or, AK.w] : pas === 3 ? ["r", AK.w, "#35C6D6", AK.w, "#19A3B8"] : ["r", AK.w, AK.r, AK.w, AK.rd];
   }
   // úlomky podél úsečky překážky (y0…y1 omezí výšku: z komína letí jen horní část)
   function slBurst(K, cx, cy, len, a, y0, y1) {

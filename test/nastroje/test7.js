@@ -193,7 +193,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     await ev(() => document.querySelector('.k7take').click());
     await page.waitForTimeout(2600);
     const b1 = await ev(() => [__t.econ().bank, document.getElementById('sackN').textContent.replace(/\D/g, ''), !!document.querySelector('#pfDaily .ak-dot'), __t.k7().ready]);
-    ok(n + ': vyzvednutí připíše dárky (den 5 cyklu), tečka zmizí', b1[0] - b0 === 150 && +b1[1] === b1[0] && !b1[2] && !b1[3], [b0, b1]);
+    ok(n + ': vyzvednutí připíše dárky (den 5 cyklu), tečka zmizí', b1[0] - b0 === 500 && +b1[1] === b1[0] && !b1[2] && !b1[3], [b0, b1]);
     // let s novou úrovní
     await ev(() => { __t.k7do.set({ L: { lvl: 2, st: 24 } }); __t.set('norev', true); window.__god = true; __t.start(); });
     await ev(() => { const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; for (let i = 0; i < 60 * 10; i++) __t.step(1 / 60); __t.k5set({ gifts: 40 }); window.__god = false; });

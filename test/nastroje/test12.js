@@ -108,7 +108,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok('příznak Zombík po Santovi doma, zlatý Santa ještě ne', H.f.includes('zombie') && !H.f.includes('goldSanta'), H.f);
     // útrata v obchodě (vrácení věci odečte)
     const I = await ev(() => { __t.bank(5000); const s0 = __t.k12().S.spent; __t.k4do.oneBuy('head'); const s1 = __t.k12().S.spent; __t.k4do.oneBack('head'); return [s0, s1, __t.k12().S.spent]; });
-    ok('utracené dárky: nákup přičte, vrácení odečte', I[1] - I[0] === 60 && I[2] === I[0], I);
+    ok('utracené dárky: nákup přičte, vrácení odečte', I[1] - I[0] === 80 && I[2] === I[0], I);
     // K14: Série dní 3 / 7 / 14 dní, legendární pohon (zlato) za 14 dní
     const Q = await ev(() => { const m = __t.k12().meds.find((x) => x.id === 'st'); __t.k7do.set({ Y: { best: 13 } }); __t.k12do.medCheck(null, false); const f13 = __t.k12().flags.includes('legRocket'); __t.k7do.set({ Y: { best: 14 } }); __t.k12do.medCheck(null, false); return { t: m.t, f13, f14: __t.k12().flags.includes('legRocket') }; });
     ok('Série dní: stupně 3 / 7 / 14, legendární pohon až za 14 dní', Q.t.join() === '3,7,14' && !Q.f13 && Q.f14, Q);

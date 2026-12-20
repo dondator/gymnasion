@@ -62,7 +62,7 @@ grant insert (user_id, game, data), update (user_id, game, data) on public.game_
 |---|---|
 | `select public.nr_uzaverka();` | uzavře dny a týdny, které ještě nejsou uzavřené |
 | `select * from public.nr_cfg;` | ukáže všechna čísla (odměny, prahy karantény) |
-| `update public.nr_cfg set v = '[5000,3000,2000,800,800,800,800,800,800,800]' where k = 'odm_tyden';` | změní odměny týdne |
+| `update public.nr_cfg set v = '[25000,15000,10000,4000,4000,4000,4000,4000,4000,4000]' where k = 'odm_tyden';` | změní odměny týdne |
 | `select public.nr_zaloha('poznámka');` | ruční záloha nových dat |
 
 Přehled, karanténa, nové heslo a blokování jsou na stránce pro učitele.

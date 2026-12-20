@@ -16,9 +16,9 @@ insert into public.nr_cfg(k, v) values
   -- délka úseku a kapitoly v s, náskok (s), rezerva času (s a podíl)
   ('cht', '40'), ('pend', '120'), ('naskok', '10'), ('rez_s', '4'), ('rez_k', '0.04'),
   -- odměny (dárky)
-  ('odm_tyden', '[4000,2500,1500,600,600,600,600,600,600,600]'),
-  ('odm_ucast', '200'), ('ucast_dni', '3'),
-  ('odm_den',   '[300,200,100]'),
+  ('odm_tyden', '[20000,12000,8000,3000,3000,3000,3000,3000,3000,3000]'),
+  ('odm_ucast', '1000'), ('ucast_dni', '3'),
+  ('odm_den',   '[1500,1000,600]'),
   -- karanténa
   ('k_bez_stisku_s', '60'), ('k_rozptyl_ms', '8'), ('k_min_stisku', '20'), ('k_mezera_ms', '40'), ('k_letu_hod', '40'),
   -- stropy statistik na sekundu letu (víc = karanténa)
@@ -29,6 +29,16 @@ insert into public.nr_cfg(k, v) values
   -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne), 'forma' (denně nejlepší let v % osobního maxima, strop 150 %, týden = součet). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
   ('meritko', '"posun"')
 on conflict (k) do nothing;
+-- K25 (20. 12.): vyšší odměny týdne a dne. Na serveru, kde už nr_cfg je, se přepíšou jen jednou (značka k25_odmeny);
+-- vlastní pozdější úpravy přes update tím zůstanou.
+do $$ begin
+  if not exists (select 1 from public.nr_cfg where k = 'k25_odmeny') then
+    update public.nr_cfg set v = '[20000,12000,8000,3000,3000,3000,3000,3000,3000,3000]' where k = 'odm_tyden';
+    update public.nr_cfg set v = '1000' where k = 'odm_ucast';
+    update public.nr_cfg set v = '[1500,1000,600]' where k = 'odm_den';
+    insert into public.nr_cfg(k, v) values ('k25_odmeny', 'true');
+  end if;
+end $$;
 -- K21 Rudý měsíc: měřítko Týdne a Dne = nejlepší let Rudého měsíce ('rm'). Přepne se jen při prvním spuštění tohoto
 -- souboru (značka rm_zavedeno); zpět na zálohu jedním řádkem: update public.nr_cfg set v = '"posun"' where k = 'meritko';
 do $$ begin

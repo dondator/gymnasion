@@ -84,7 +84,7 @@ const fs = require('fs');
     T.sec(6); D.gadBuy('cap'); D.gadBuy('bell'); D.gadToggle('bell');
     ok('4c do letu jen jeden gadget', K().gadSel.length === 1 && K().gadSel[0] === 'bell' && K().gadOwn.length === 2, K().gadSel);
     D.oneBuy('sh'); const bS = K().bank; D.gadBuy('bomb'); D.gadToggle('bomb');
-    ok('4d s Bombou nejde štít na start: koupený se vrátí a další nejde koupit', K().ONE.sh === 0 && K().bank === bS - 3000 + K().ONEP.sh[0] && !D.oneBuy('sh') && !!D.oneInfo('sh').lock, { one: K().ONE, lock: D.oneInfo('sh').lock });
+    ok('4d s Bombou nejde štít na start: koupený se vrátí a další nejde koupit', K().ONE.sh === 0 && K().bank === bS - 10000 + K().ONEP.sh[0] && !D.oneBuy('sh') && !!D.oneInfo('sh').lock, { one: K().ONE, lock: D.oneInfo('sh').lock });
     fresh({ gad: 'bomb', sec: 3 }); wall(); T.step(1 / 60);
     ok('4e bomba: překážka zmizí, let pokračuje, výbuch se kreslí', G().st === 'play' && G().obs.length === 0 && K().GG.fx.some((f) => f.k === 'boom'), { st: G().st, obs: G().obs.length });
     run(80); wall(); ok('4f bomba jen jednou za let', G().st === 'dead', G().st);
@@ -175,7 +175,7 @@ const fs = require('fs');
 
     // ---- obchod: karty a texty
     T.set('upl', { mag: 2 }); T.bank(1000); D.shop('up');
-    ok('7a vylepšení: 5 karet, pruh úrovní 5 dílků, cena na tlačítku', document.querySelectorAll('.sh-up').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i.on').length === 2 && /500/.test(document.querySelector('.sh-buy[data-u="mag"]').textContent));
+    ok('7a vylepšení: 5 karet, pruh úrovní 5 dílků, cena na tlačítku', document.querySelectorAll('.sh-up').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i.on').length === 2 && /1\s?000/.test(document.querySelector('.sh-buy[data-u="mag"]').textContent));
     ok('7b tabulka textů TXT4', !!K().TXT4 && K().TXT4.tabUp === 'Vylepšení' && Object.keys(K().TXT4.gad).length === 7);
     const code = D.svCode(); T.set('upl', {}); const ld = D.svLoad(code);
     ok('7c ukládací kód (nr14) se uloží a načte', ld === true && K().upl.mag === 2, { code, upl: K().upl });
@@ -196,7 +196,7 @@ const fs = require('fs');
   await page.waitForTimeout(700);
   await page.click('#rvGo');
   const c = await page.evaluate(() => ({ st: window.__t.g().st, bank: window.__t.k4().bank, ov: document.getElementById('ov').style.display }));
-  r.push((c.st === 'play' && c.bank === 380 && c.ov === 'none' ? 'OK   ' : 'FAIL ') + '8c klepnutí na velké tlačítko oživí  ' + JSON.stringify(c));
+  r.push((c.st === 'play' && c.bank === 350 && c.ov === 'none' ? 'OK   ' : 'FAIL ') + '8c klepnutí na velké tlačítko oživí  ' + JSON.stringify(c));
   console.log(r.join('\n'));
   console.log(r.filter((x) => x.startsWith('OK')).length + ' OK, ' + r.filter((x) => x.startsWith('FAIL')).length + ' FAIL; page errors: ' + JSON.stringify(errs));
   await browser.close();

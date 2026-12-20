@@ -121,11 +121,11 @@ begin
   update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
   perform nr_uzaverka();
   perform pg_temp.ok(exists (select 1 from nr_uzaverka where druh = 'w'), 'týden uzavřen');
-  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 4000, 'Kuba 1. v týdnu = 4 000');
+  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 20000, 'Kuba 1. v týdnu = 20 000');
   perform pg_temp.jako(b);
   perform pg_temp.ok(jsonb_array_length(nr_odmeny()) >= 1, 'Kuba má odměny');
   select (x->>'id')::bigint into i from jsonb_array_elements(nr_odmeny()) x where x->>'druh' = 'w';
-  perform pg_temp.ok((nr_vyzvednout(i)->>'darky')::int = 4000, 'vyzvednuto 4 000');
+  perform pg_temp.ok((nr_vyzvednout(i)->>'darky')::int = 20000, 'vyzvednuto 20 000');
   perform pg_temp.ok((nr_vyzvednout(i)->>'darky')::int = 0, 'podruhé nic');
   perform pg_temp.ok((nr_kosm(b::uuid)->>'korunky')::boolean, 'Kuba má stopu Korunky');
   perform pg_temp.ok(nr_kosm(b::uuid)->'tituly' ? 'vitez_tydne', 'Kuba má titul Vítěz týdne');
@@ -164,7 +164,7 @@ begin
   delete from nr_uzaverka; delete from nr_vysledek; delete from nr_odmena;
   perform nr_uzaverka();
   perform pg_temp.ok((nr_minuly_tyden()->'ja'->>'misto')::int = 1 and jsonb_array_length(nr_minuly_tyden()->'radky') = 2, 'minulý týden: pořadí a řádky');
-  perform pg_temp.ok((nr_minuly_tyden()->'odmena'->>'darky')::int = 4000, 'minulý týden: moje odměna');
+  perform pg_temp.ok((nr_minuly_tyden()->'odmena'->>'darky')::int = 20000, 'minulý týden: moje odměna');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;
 
@@ -243,7 +243,7 @@ begin
   -- uzávěrka týdne podle Rudého měsíce: Kuba 4 000, Bára 2 500
   update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
   perform nr_uzaverka();
-  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 4000 and (select darky from nr_odmena where user_id = a::uuid and druh = 'w') = 2500, 'rm: odměny týdne z Rudého měsíce');
+  perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 20000 and (select darky from nr_odmena where user_id = a::uuid and druh = 'w') = 12000, 'rm: odměny týdne z Rudého měsíce');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;
 
