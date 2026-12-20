@@ -496,4 +496,6 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Začátek: sobi přiletí zezadu (`SL.u`, `SLK.IN`). Konec: poslední 2 s pilulka saní bliká žlutě (`SLK.WARN`), prázdné saně
   se soby odletí dopředu (`slOut`, `SL.out`); 1,5 s nezranitelnosti zůstává. Rychlost, délka a přitahování dárků beze změny.
 - Háček `__t.sl()`. Kontroly `node test24.js` (14). Stará kresba `deerPic` zůstává jen pro starý kus „Sob“.
+- Detailní kresba (schváleno 20. 12. v noci): sob má dvoudílné nohy (`slLeg`), světlé břicho, náprsenku, ucho, oko s odleskem,
+  větvené paroží, dečku a obojek s rolničkami; saně kožíšek, zlatou linku, ornament, hvězdu a lucernu; pytel s dárky.
 - Známé: pahýlem komína se dá proletět (nezabíjí). Zvuk rozbití se doplní až se zvuky.

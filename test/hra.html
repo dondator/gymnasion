@@ -19519,42 +19519,71 @@ body.tight .sh-root .sh-grid.k17g {
     SL.out = null;
     SL.P.length = 0;
   }
-  // sob v letu (střed těla v [x, y]); lead = červený nos
+  // sob v letu (střed těla v [x, y]); lead = červený nos. Detailní kresba: dvoudílné nohy, světlé břicho a náprsenka,
+  // ucho, oko s odleskem, větvené paroží, postroj s rolničkami a dečka.
+  function slLeg(c, lx, ly, a1, a2, far) {
+    const u = far ? "#6B4630" : "#8A5C34", l = far ? "#5A3A22" : "#7A5230";
+    c.save();
+    c.translate(lx, ly);
+    c.rotate(a1);
+    cR(c, u, -3.6, -2, 7.2, 13, 3.4);
+    c.translate(0, 10);
+    c.rotate(a2);
+    cR(c, l, -2.3, -1, 4.6, 12, 2);
+    cR(c, "#2A1A12", -3, 9.5, 6.4, 4.2, 1.6);
+    c.restore();
+  }
   function slDeer(x, yy, s, lead, ph) {
     const c = g,
-      sw = Math.sin(flame * 16 + ph);
+      sw = Math.sin(flame * 16 + ph),
+      sw2 = Math.cos(flame * 16 + ph);
     c.save();
     c.translate(x, yy + Math.sin(flame * 8 + ph) * 2.5);
     c.scale(s, s);
     c.rotate(-0.06 + sw * 0.03);
-    for (const [lx, a0, k] of [
-      [-15, 0.95, 1],
-      [-9, 0.7, -1],
-      [10, -0.75, -1],
-      [16, -1.0, 1],
-    ]) {
-      c.save();
-      c.translate(lx, 4);
-      c.rotate(a0 + k * sw * 0.28);
-      cR(c, "#6B4630", -2.5, 0, 5, 17, 2);
-      cR(c, "#3E2619", -3, 14, 6, 4, 1.5);
-      c.restore();
-    }
-    cE(c, "#9C6A3C", 0, 0, 22, 11);
-    cE(c, "#7A5230", 2, 6, 18, 5);
-    cE(c, "#E3D2A8", -21, -3, 4.5, 3.2);
-    cF(c, "#9C6A3C", "M12 -6 L21 -25 L29 -21 L22 0Z");
-    cE(c, "#9C6A3C", 29, -25, 9.5, 6.3, 0.15);
-    cE(c, "#7A5230", 20, -30, 5, 2.5, -0.5);
-    cC(c, lead ? "#F0303A" : "#3E2619", 38.5, -23, lead ? 4 : 3.2);
-    if (lead) cC(c, "#FF8A8F", 37.6, -24.2, 1.4);
-    cR(c, "#050D2E", 28.5, -28.5, 2.4, 2.6);
-    c.strokeStyle = "#E3D2A8";
-    c.lineWidth = 2.8;
+    // vzdálené nohy
+    slLeg(c, -13, 4, 0.75 - sw * 0.3, 0.5 + sw2 * 0.25, 1);
+    slLeg(c, 12, 4, -0.7 - sw * 0.3, -0.45 + sw2 * 0.25, 1);
+    // ocas
+    cE(c, "#7A5230", -22, -4, 5.5, 4, -0.5);
+    cE(c, "#F4EAD2", -24.5, -4.5, 3.4, 2.8, -0.5);
+    // tělo
+    cE(c, "#9C6A3C", 0, 0, 22, 11.5);
+    cE(c, "#B58450", 3, -4.5, 15, 5);
+    cE(c, "#D9BC8C", 1, 7, 15, 4.2);
+    // krk a hlava
+    cF(c, "#9C6A3C", "M10 -5 L20 -26 L30 -21 L23 2Z");
+    cE(c, "#F4EAD2", 17.5, 1.5, 6, 8.5, 0.55);
+    cF(c, "#7A5230", "M17 -29 L11 -37 L21 -33Z");
+    cF(c, "#E58A8F", "M16.6 -30.2 L13.4 -34.6 L19 -32.4Z");
+    cE(c, "#9C6A3C", 29, -25, 10, 6.6, 0.15);
+    cE(c, "#D9BC8C", 35, -22.5, 5.4, 4, 0.2);
+    cC(c, lead ? "#F0303A" : "#3E2619", 39.5, -23.5, lead ? 4.2 : 3.2);
+    if (lead) cC(c, "#FF9CA0", 38.4, -24.9, 1.5);
+    cC(c, "#FFFFFF", 28.6, -27.6, 2.5);
+    cC(c, "#050D2E", 29.2, -27.4, 1.7);
+    cC(c, "#FFFFFF", 29.8, -28, 0.6);
+    // paroží: dvě lodyhy s výsadami, dvoubarevné
     c.lineCap = "round";
-    c.stroke(csP("M24 -31 L20 -46 L13 -52 M20 -46 L26 -52 M29 -31 L32 -44 L38 -49"));
-    cR(c, "#C81C28", 12, -9, 14, 4.5, 2);
-    cC(c, "#FFD21F", 19, -4.6, 2.8);
+    c.lineJoin = "round";
+    c.strokeStyle = "#B99A62";
+    c.lineWidth = 3.4;
+    c.stroke(csP("M27 -31 Q30 -42 36 -47 L41 -53 M33 -44 L40 -44 M30 -38 L36 -37"));
+    c.strokeStyle = "#E9D9AE";
+    c.lineWidth = 3.4;
+    c.stroke(csP("M23 -31 Q18 -42 20 -50 L17 -58 M20 -50 L26 -57 M19.5 -44 L12 -49 M21 -38 L14 -39"));
+    // postroj: obojek s rolničkami, popruh a dečka
+    cF(c, "#C81C28", "M-9 -11 Q0 -14 9 -11 L8 -1 Q0 -3 -8 -1Z");
+    cF(c, "#FFD21F", "M-8.4 -3.4 Q0 -5.4 8.4 -3.4 L8 -1 Q0 -3 -8 -1Z");
+    cR(c, "#C81C28", -1.8, -2, 3.6, 13, 1.5);
+    cF(c, "#F0303A", "M11.5 -9 L24 -13 L25.5 -8 L13 -3.6Z");
+    cC(c, "#FFD21F", 14.5, -3.2, 2.3);
+    cC(c, "#FFD21F", 19, -4.6, 2.7);
+    cC(c, "#FFD21F", 23.4, -6.4, 2.3);
+    cC(c, "#C28400", 19, -3.9, 0.9);
+    // bližší nohy
+    slLeg(c, -16, 3, 1.0 + sw * 0.3, 0.6 - sw2 * 0.25, 0);
+    slLeg(c, 15, 3, -1.0 + sw * 0.3, -0.5 - sw2 * 0.25, 0);
     c.restore();
   }
   // část za postavou: šmouhy rychlosti, postroj, sobi, pytel. fly = let s hráčem (přílet sobů, šmouhy)
@@ -19577,20 +19606,51 @@ body.tight .sh-root .sh-grid.k17g {
     c.lineTo(SLK.D1 + 20 + dx, -2 + Math.sin(flame * 8) * 2.5);
     c.stroke();
     slDeer(SLK.D1 + dx, 6, 1.3, 1, 0);
-    cE(c, "#8A5A2B", -30, -4, 15, 17, -0.2);
-    cE(c, "#6E4520", -27, 2, 12, 10, -0.2);
-    cR(c, "#FFD21F", -36, -22, 12, 4, 2);
-    cR(c, "#3D8BFF", -40, -30, 10, 10, 2);
-    cR(c, "#FFD21F", -36.5, -30, 3, 10);
+    // pytel s dárky za Santou
+    cR(c, "#1FBF74", -52, -27, 13, 13, 2.5);
+    cR(c, "#FFD21F", -47, -27, 3, 13);
+    cR(c, "#3D8BFF", -41, -33, 12, 12, 2.5);
+    cR(c, "#FFFFFF", -36.5, -33, 3, 12);
+    cE(c, "#8A5A2B", -33, -3, 17, 19, -0.2);
+    cE(c, "#A8733C", -37, -8, 9, 11, -0.2);
+    cE(c, "#6E4520", -29, 5, 13, 10, -0.2);
+    cF(c, "#8A5A2B", "M-34 -20 L-44 -29 L-30 -31 L-24 -22Z");
+    cR(c, "#FFD21F", -36, -23.5, 12, 3.6, 1.8);
   }
   // část před postavou: korba a sanice (tvary saní ze scén, zmenšené)
   function slFront() {
-    g.save();
-    g.translate(0, 9);
-    g.scale(0.5, 0.5);
-    csSleighRun(g);
-    csSleighBody(g, "#F0303A", "#C81C28");
-    g.restore();
+    const c = g;
+    c.save();
+    c.translate(0, 9);
+    c.scale(0.5, 0.5);
+    csSleighRun(c);
+    csSleighBody(c, "#F0303A", "#C81C28");
+    c.save();
+    c.translate(8, 14);
+    // lucerna na předním oblouku sanic
+    cR(c, "#573920", 138, -16, 3, 12);
+    cR(c, "#050D2E", 131, -6, 17, 5, 2);
+    cR(c, "#FFE680", 133, -2, 13, 16, 3);
+    cR(c, "#FFAE2B", 137, 3, 5, 8, 2.5);
+    cR(c, "#050D2E", 131, 13, 17, 4, 2);
+    c.restore();
+    // zlatá linka, ornament a hvězda na boku
+    c.lineCap = "round";
+    c.strokeStyle = "#FFD21F";
+    c.lineWidth = 5;
+    c.stroke(csP("M-122 -10 H-22 Q20 -8 58 -27 Q88 -42 100 -26"));
+    c.lineWidth = 4;
+    c.stroke(csP("M-112 18 Q-86 2 -62 14 Q-46 22 -34 12 M34 14 Q52 4 70 12 Q82 17 90 6"));
+    akStar("#FFD21F", 0, 10, 15);
+    akStar("#FFF1C2", 0, 10, 7);
+    // bílý kožíšek na horním okraji
+    c.strokeStyle = "#D5E2FF";
+    c.lineWidth = 15;
+    c.stroke(csP("M-126 -24 H-20 Q20 -22 60 -42 Q90 -58 106 -40"));
+    c.strokeStyle = "#FFFFFF";
+    c.lineWidth = 11;
+    c.stroke(csP("M-126 -27 H-20 Q20 -25 60 -45 Q90 -61 106 -43"));
+    c.restore();
   }
   // náklon spřežení (menší než u samotné postavy, aby sobi neutíkali od směru letu)
   const slRot = () => (TILT ? Math.max(-0.3, Math.min(0.35, vy / 1300)) * SLK.TILT : 0);
