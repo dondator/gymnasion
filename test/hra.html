@@ -14044,8 +14044,8 @@ body.tight .sh-root .sh-grid.k17g {
       prevT: "Konečné pořadí", prevNone: "Zatím žádný uzavřený týden.", got: "Tvoje odměna", taken: "vyzvednuto", wait: "čeká v menu",
       res: "Výsledky týdne", place: "Tvoje místo", of: "z {n} hráčů", miss: "Do 10. místa chybělo {n} bodů", take: "Vyzvednout",
       gifts: "dárků", frameW: "rámeček na týden", podium: "na stupních celkem", d3l: "za 3 dny hraní", t10: "pro 4.–10. místo",
-      ach: "Úspěchy mezi hráči", inAll: "v Celkem", wW: "vítěz týdne", wD: "vítěz dne", w3: "na stupních týdne", top: "Teď mezi nejlepšími ve statistikách",
-      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", lvl: "Úroveň {n}", recL: "rekord", farL: "nejdál", strL: "série dní", medL: "medaile", rmW: "Rudý měsíc · týden", rmP: "místo", rmNo: "tento týden neletěl", topNo: "Zatím nic.", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
+      ach: "Úspěchy mezi hráči", inAll: "v Celkem", wW: "vítěz týdne", wD: "vítěz dne", w3: "na stupních týdne", w3s: "na stupních", top: "Teď mezi nejlepšími ve statistikách",
+      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", lvl: "Úroveň {n}", recL: "rekord", farL: "nejdál", rmW: "Rudý měsíc · týden", rmP: "místo", rmNo: "tento týden neletěl", topNo: "Zatím nic.", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
     };
     const tt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
     const md = (n, c) => '<span class="n8md n8md' + n + (c ? " " + c : "") + '">' + n + "</span>";
@@ -14235,11 +14235,11 @@ body.tight .sh-root .sh-grid.k17g {
       host.insertAdjacentHTML(
         "beforeend",
         '<div class="n8ov"><div class="n8pn n8cp"><button class="n8x">' + ai("x") + "</button>" +
-          '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
-          '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + "</div></div></div></div>" +
-          '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + tile(ai("flame"), c.serie || 0, T.strL) + tile(IMED, (c.med || 0) + " / 34", T.medL) + "</div>" +
+          '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.serie > 0 ? '<span class="n8cfl">' + ai("flame") + "<b>" + c.serie + "</b></span>" : "") + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
+          '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + '</div><span class="n8cmd">' + IMED + (c.med || 0) + " / 34</span></div></div></div>" +
+          '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + "</div>" +
           '<div class="n8cg n8cg2">' + tile(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
-          tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3) + "</div>" +
+          tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3s) + "</div>" +
           '<div class="n8cb"><div class="n8crm' + (RM ? "" : " off") + '"><i></i><div><span>' + T.rmW + "</span><b>" + (RM ? RM.misto + ". " + T.rmP : T.rmNo) + "</b>" + (RM ? "<em>" + akN(RM.skore || 0) + "</em>" : "") + "</div></div>" +
           '<div class="n8cnej"><div class="n8lbl">' + T.top + '</div><div class="n8tops">' + (nej.length ? chips : '<span class="n8cno">' + T.topNo + "</span>") + "</div></div></div></div></div>",
       );
@@ -14360,9 +14360,9 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8chn{display:flex;flex-direction:column;gap:14px;min-width:0;flex:1}.n8ch1{display:flex;align-items:center;gap:18px;min-width:0}" +
       ".n8cn{font-size:58px;line-height:1;padding-top:6px;white-space:nowrap;overflow:hidden;min-width:0}" +
       ".n8ttlb{flex:none;height:40px;font-size:22px;padding:6px 16px 0;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
-      ".n8clv{display:flex;align-items:center;gap:12px;width:420px}.n8clv .k7lb{width:54px;height:54px;flex:none}.n8clv .k7lb b{font-size:22px}.n8clv>div{flex:1;display:flex;flex-direction:column;gap:6px}" +
+      ".n8clv{display:flex;align-items:center;gap:12px}.n8clv>div{max-width:354px}.n8cmd{display:flex;align-items:center;gap:6px;margin-left:14px;font-size:24px;white-space:nowrap;padding-top:4px}.n8cmd .ak-ic{font-size:34px;margin-top:-4px}.n8cfl{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:64px;height:70px;margin:-8px -4px 0}.n8cfl .ak-ic{position:absolute;left:-10px;top:-8px;font-size:84px;width:84px;height:84px}.n8cfl b{position:relative;font-size:27px;line-height:1;padding-bottom:6px;color:#fff;text-shadow:0 2px 0 #A3121E,0 0 6px #A3121E}.n8clv .k7lb{width:54px;height:54px;flex:none}.n8clv .k7lb b{font-size:22px}.n8clv>div{flex:1;display:flex;flex-direction:column;gap:6px}" +
       ".n8clv span{font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--ak-ice)}.n8lbar{height:14px;border-radius:7px;background:var(--ak-deep);overflow:hidden}.n8lbar i{display:block;height:100%;border-radius:7px;background:var(--ak-yellow)}" +
-      ".n8cg{display:grid;gap:14px}.n8cg1{grid-template-columns:1.05fr 1.4fr .8fr 1fr}.n8cg2{grid-template-columns:.8fr 1.05fr 1.05fr 1.35fr}" +
+      ".n8cg{display:grid;gap:14px}.n8cg1{grid-template-columns:1fr 1fr}.n8cg2{grid-template-columns:repeat(4,1fr)}" +
       ".n8ct{background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;height:108px;display:flex;align-items:center;gap:14px;padding:6px 18px 0;box-sizing:border-box;min-width:0}.n8ct>.ak-ic,.n8cwd .ak-ic{font-size:44px;flex:none}.n8cwd{display:flex;flex:none}" +
       ".n8ct .n8md{width:44px;height:44px;font-size:22px}.n8ct .n8md.n8mx{color:#fff}.n8ct div{display:flex;flex-direction:column;min-width:0}.n8ct b{font-size:30px;line-height:1.05;white-space:nowrap}.n8ct span{font-size:18px;color:var(--ak-ice);white-space:nowrap}" +
       ".n8cwd .ak-ic{filter:hue-rotate(155deg) saturate(.75) brightness(1.15)}" +
