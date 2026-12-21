@@ -7,6 +7,7 @@ insert into auth.users(id, email) values ('00000000-0000-0000-0000-000000000001'
 insert into profiles(id, role, display_name, login_slug) values ('00000000-0000-0000-0000-000000000001','guest','Stará Legenda','staralegenda'),('00000000-0000-0000-0000-000000000002','guest','Hráč','hrac'),('00000000-0000-0000-0000-000000000003','guest','Nehrál','nehral');
 insert into game_progress(user_id, game, best_score, pas, yr) values ('00000000-0000-0000-0000-000000000001','vnr',900000,4,3),('00000000-0000-0000-0000-000000000002','vnr',150000,1,0);
 insert into nr_let(user_id, yr, p0, p1, sc1, stav, t1) values ('00000000-0000-0000-0000-000000000002',1,0,100,25000,'ok',now());
+insert into nr_penize(user_id, darky) values ('00000000-0000-0000-0000-000000000002', 5000) on conflict (user_id) do update set darky = 5000;
 \ir ../nr8_spusteni.sql
 \ir ../nr8_spusteni.sql
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
@@ -19,3 +20,4 @@ select pg_temp.ok((select legenda from nr_profil where user_id = '00000000-0000-
 select pg_temp.ok(not has_function_privilege('authenticated', 'public.submit_flight(text,int,int,int,int)', 'execute'), 'spuštění: stará hra nic neodešle');
 select pg_temp.ok((select v from nr_cfg where k = 'postup_v') = '3', 'spuštění: verze postupu 3');
 select pg_temp.ok((select count(*) from zalohy) >= 1, 'spuštění: záloha staré hry');
+select pg_temp.ok((select count(*) from nr_penize) = 0 and (select count(*) from nr_pen_pohyb) = 0, 'spuštění: peněženky od nuly');

@@ -27,7 +27,11 @@ insert into public.nr_cfg(k, v) values
   ('postup_v', '2'),
   -- měřítko Týdne a Dne: 'posun' (o kolik se nejlepší skóre zvedlo), 'soucet' (součet bodů ze všech letů),
   -- 'top10' (součet 10 nejlepších letů týdne, 3 nejlepších dne), 'forma' (denně nejlepší let v % osobního maxima, strop 150 %, týden = součet). Změna: update public.nr_cfg set v = '"soucet"' where k = 'meritko';
-  ('meritko', '"posun"')
+  ('meritko', '"posun"'),
+  -- K30 peněženka: strop dárků z letu = pen_let_s × sekund letu + pen_let_k; bez připojení nejvýš pen_off_den dárků z letů za den
+  -- (jeden offline let nejvýš pen_off_dur s, odměna konce kapitoly / roku z offline letu nejvýš pen_cil_off); úrovně: nejvýš
+  -- pen_lvl_den placených úrovní za den. Změna např.: update public.nr_cfg set v = '5000' where k = 'pen_off_den';
+  ('pen_let_s', '18'), ('pen_let_k', '200'), ('pen_off_den', '4000'), ('pen_off_dur', '3600'), ('pen_cil_off', '3500'), ('pen_lvl_den', '5')
 on conflict (k) do nothing;
 -- K25 (20. 12.): vyšší odměny týdne a dne. Na serveru, kde už nr_cfg je, se přepíšou jen jednou (značka k25_odmeny);
 -- vlastní pozdější úpravy přes update tím zůstanou.
@@ -105,10 +109,26 @@ create table if not exists public.nr_postup (
   constraint nr_postup_size check (pg_column_size(data) < 300000));
 create table if not exists public.nr_zalohy (id bigserial primary key, at timestamptz not null default now(), poznamka text, data jsonb not null);
 create table if not exists public.nr_sin_slavy (misto int primary key, jmeno text not null, skore int, nejdal text);
+-- K30 (21. 12.): peněženka hráče – dárky, koupené kusy (own), gadgety, úrovně vylepšení (up), věci na příští let (one),
+-- vyplacené odměny kolekce (col), nejvyšší zaplacená úroveň (lvl, lvl_den/lvl_n = kolik úrovní dnes), poslední denní dárek,
+-- vyzvednuté stupně medailí (med). Pohyby = deník všech připsání a útrat (cid = id položky ze hry, proti dvojímu připsání).
+create table if not exists public.nr_penize (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  darky bigint not null default 0 check (darky >= 0),
+  own jsonb not null default '[]', gad jsonb not null default '[]', up jsonb not null default '{}', one jsonb not null default '{}',
+  col int not null default 0, lvl int not null default 1, lvl_den date, lvl_n int not null default 0,
+  denni date, med jsonb not null default '{}', at timestamptz not null default now());
+create table if not exists public.nr_pen_pohyb (
+  id bigserial primary key, user_id uuid not null references public.profiles(id) on delete cascade,
+  at timestamptz not null default now(), druh text not null, castka int not null, chtel int, zaklad int not null default 0,
+  cid text, let_id bigint, den date, info jsonb);
+create unique index if not exists nr_pen_pohyb_cid on public.nr_pen_pohyb(user_id, cid);
+create index if not exists nr_pen_pohyb_den on public.nr_pen_pohyb(user_id, druh, den);
+create index if not exists nr_pen_pohyb_let on public.nr_pen_pohyb(let_id);
 
 -- k tabulkám se jde jen přes funkce níže (žádné politiky = z prohlížeče nic přímo)
 do $$ declare t text; begin
-  foreach t in array array['nr_cfg','nr_profil','nr_let','nr_stat','nr_uzaverka','nr_vysledek','nr_odmena','nr_postup','nr_zalohy','nr_sin_slavy'] loop
+  foreach t in array array['nr_cfg','nr_profil','nr_let','nr_stat','nr_uzaverka','nr_vysledek','nr_odmena','nr_postup','nr_zalohy','nr_sin_slavy','nr_penize','nr_pen_pohyb'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -384,6 +404,8 @@ begin
   if e is not null then return jsonb_build_object('ok', false, 'duvod', e); end if;
   update nr_let set stav = 'opusten' where user_id = u and stav = 'run';
   insert into nr_let(user_id, yr, p0, sc0) values (u, p_yr, p_pos, nr_skore(p_yr, p_pos)) returning id into i;
+  -- K30: klasický let spotřebuje věci na jeden let (Náskok, Štít) – stejně jako hra při startu
+  update nr_penize set one = '{}' where user_id = u and one <> '{}';
   return jsonb_build_object('ok', true, 'id', i);
 end $$;
 
@@ -412,7 +434,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   u uuid := nr_hrac(); l nr_let; el numeric; fl numeric; v_stav text := 'ok'; v_duvod text; sc int; lim numeric;
   st jsonb := nr_c('strop'); k text; c_old record; c_new record; n_tot int; v_above jsonb; v_passed jsonb; n_passed int;
-  okoli jsonb; mx_ok int; c_ok int; pd record; pw record;
+  okoli jsonb; mx_ok int; c_ok int; pd record; pw record; pen jsonb := '{}';
 begin
   select * into l from nr_let where id = p_id for update;
   if not found or l.user_id <> u then return jsonb_build_object('ok', false, 'duvod', 'Neznámý let.'); end if;
@@ -464,7 +486,16 @@ begin
                     sum = p_sum, stav = v_stav, duvod = v_duvod
    where id = p_id;
   if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); end if;
-  if v_stav = 'x' then return jsonb_build_object('ok', false, 'stav', 'x', 'duvod', v_duvod); end if;
+  -- K30: dárky z letu do peněženky (strop podle délky letu na serveru); neplatný let jako let bez připojení (denní strop)
+  if p_sum ? 'ear' then
+    if v_stav = 'x' then
+      pen := nr_pen_let(u, p_sum->>'cid', p_id, p_sum->'ear', least(el, (nr_c('pen_off_dur'))::numeric), 0, true, nr_dnes(), l.rezim = 'rm');
+    else
+      pen := nr_pen_let(u, p_sum->>'cid', p_id, p_sum->'ear', least(el, greatest(fl, 0)),
+               nr_pen_cil(l.yr, l.rezim, l.p0, p_pos), false, nr_dnes(), l.rezim = 'rm');
+    end if;
+  end if;
+  if v_stav = 'x' then return jsonb_build_object('ok', false, 'stav', 'x', 'duvod', v_duvod) || pen; end if;
   if l.rezim = 'rm' then
     -- odpověď letu Rudého měsíce: skóre, rekord týdne před a po, pořadí v Týdnu (před a po) a v Dni, počet hráčů týdne
     select * into pd from nr_poradi(nr_ts(nr_dnes()), now() + interval '1 second', true) where user_id = u;
@@ -473,7 +504,7 @@ begin
     return jsonb_build_object('ok', true, 'stav', v_stav, 'duvod', v_duvod, 'rezim', 'rm', 'skore', sc,
       'rekord', greatest(coalesce(mx_ok, 0), case when v_stav = 'ok' then sc else 0 end), 'rekord_pred', mx_ok,
       'novy_rekord', v_stav = 'ok' and sc > coalesce(mx_ok, 0),
-      'tyden_misto', pw.misto, 'tyden_misto_pred', c_ok, 'tyden_posun', pw.posun, 'den_misto', pd.misto, 'den_posun', pd.posun, 'hracu', n_tot);
+      'tyden_misto', pw.misto, 'tyden_misto_pred', c_ok, 'tyden_posun', pw.posun, 'den_misto', pd.misto, 'den_posun', pd.posun, 'hracu', n_tot) || pen;
   end if;
 
   -- pořadí po letu (celkem) a okolí
@@ -496,7 +527,7 @@ begin
     'rekord', c_new.skore, 'rekord_pred', c_old.skore, 'novy_rekord', v_stav = 'ok' and sc > coalesce(c_old.skore, 0),
     'misto', c_new.misto, 'misto_pred', c_old.misto, 'hracu', n_tot, 'okoli', okoli,
     'preskoceni', coalesce(v_passed, '[]'), 'preskoceni_n', coalesce(n_passed, 0),
-    'den_posun', pd.posun, 'den_misto', pd.misto, 'tyden_posun', pw.posun, 'tyden_misto', pw.misto);
+    'den_posun', pd.posun, 'den_misto', pd.misto, 'tyden_posun', pw.posun, 'tyden_misto', pw.misto) || pen;
 end $$;
 
 -- ---------- ŽEBŘÍČEK: 'den' | 'tyden' | 'celkem' – 10 nejlepších a hráč se dvěma nad a pod ----------
@@ -630,6 +661,7 @@ language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); n int;
 begin
   delete from nr_postup where user_id = u;
+  delete from nr_penize where user_id = u;  -- K30: peněženka od nuly (deník pohybů zůstává kvůli kontrole)
   update nr_let set stav = 'x', duvod = 'hráč začal od nuly' where user_id = u and stav in ('ok', 'k');
   get diagnostics n = row_count;
   return jsonb_build_object('ok', true, 'lety', n);
@@ -656,7 +688,9 @@ declare o nr_odmena;
 begin
   update nr_odmena set vyzvednuto = now() where id = p_id and user_id = nr_hrac() and vyzvednuto is null returning * into o;
   if not found then return jsonb_build_object('ok', false, 'darky', 0); end if;
-  return jsonb_build_object('ok', true, 'darky', o.darky, 'veci', o.veci);
+  -- K30: odměna rovnou do peněženky
+  perform nr_pen_zapis(o.user_id, 'odmena', o.darky, o.darky, 'odm' || o.id, null, nr_dnes(), 0, jsonb_build_object('druh', o.druh, 'obdobi', o.obdobi));
+  return jsonb_build_object('ok', true, 'darky', o.darky, 'veci', o.veci, 'pen', nr_pen_json(o.user_id));
 end $$;
 
 -- ---------- UZÁVĚRKA DNE A TÝDNE (plánovač každou hodinu + pojistka při prvním letu) ----------
@@ -897,6 +931,220 @@ create or replace function public.nr_u_sin_slavy() returns table(misto int, jmen
 language plpgsql stable security definer set search_path = public as $$
 begin perform nr_u(); return query select * from nr_sin_slavy order by 1; end $$;
 
+-- =====================================================================
+-- K30 (21. 12.): PENĚŽENKA – dárky, nákupy a vylepšení drží server. Hra ukazuje hned, server ověří a jeho stav vyhrává.
+-- Zdroje: let (strop podle délky letu), let bez připojení (denní strop), úroveň (částka z ceníku, nejvýš pen_lvl_den za den),
+-- denní dárek (1× za den, den série podle letů na serveru), medaile (každý stupeň 1×), odměny týdne a dne (nr_vyzvednout),
+-- kolekce (při nákupu kosmetiky). Útrata jen přes nr_pen_kup podle ceníku nr_pen_cenik (stejný jako ve hře – test29.js).
+-- =====================================================================
+-- ceník: přepsaný z test/hra.html (penCenik); test/nastroje/test29.js hlídá, že se shoduje
+create or replace function public.nr_pen_cenik() returns jsonb language sql immutable as
+$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":5000,"yr3":15000,"lv1":300,"lv2":1000,"lv3":3000,"dm1":200,"dm2":800,"dm3":3000,"st1":200,"st2":600,"st3":1500,"gt1":150,"gt2":800,"gt3":3000,"ch1":150,"ch2":800,"ch3":3000,"nr1":150,"nr2":800,"nr3":3000,"rw1":150,"rw2":800,"rw3":3000,"g11":150,"g12":500,"g13":2000,"fl1":100,"fl2":500,"fl3":2000}}'::jsonb $c$;
+
+-- řádek peněženky (založí prázdný)
+create or replace function public.nr_pen_radek(p_uid uuid) returns nr_penize
+language plpgsql security definer set search_path = public as $$
+declare p nr_penize;
+begin
+  insert into nr_penize(user_id) values (p_uid) on conflict do nothing;
+  select * into p from nr_penize where user_id = p_uid for update;
+  return p;
+end $$;
+
+create or replace function public.nr_pen_json(p_uid uuid) returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object('d', darky, 'own', own, 'gad', gad, 'up', up, 'one', one, 'col', col)
+  from nr_penize where user_id = p_uid $$;
+
+-- připsání / útrata + zápis do deníku (konto nikdy pod nulu); vrací skutečnou změnu
+create or replace function public.nr_pen_zapis(p_uid uuid, p_druh text, p_castka int, p_chtel int, p_cid text, p_let bigint,
+  p_den date, p_zaklad int, p_info jsonb default null) returns int
+language plpgsql security definer set search_path = public as $$
+declare p nr_penize := nr_pen_radek(p_uid); c int := greatest(coalesce(p_castka, 0), -p.darky::int);
+begin
+  update nr_penize set darky = darky + c, at = now() where user_id = p_uid;
+  insert into nr_pen_pohyb(user_id, druh, castka, chtel, zaklad, cid, let_id, den, info)
+  values (p_uid, p_druh, c, p_chtel, coalesce(p_zaklad, 0), p_cid, p_let, p_den, p_info);
+  return c;
+end $$;
+
+-- nejvyšší odměna za dokončené kapitoly a konec roku, kterou let z p0 do p1 mohl dát (každá překročená hranice kapitoly
+-- nejvýš 1 000, konec roku navíc 2 500 – štědře nad hru: kapitola 250 × číslo, domov 1 000, rok 1 500)
+create or replace function public.nr_pen_cil(p_yr int, p_rezim text, p0 numeric, p1 numeric) returns int
+language sql immutable as $$
+  select case when p1 is null or p1 <= p0 then 0 else
+    1000 * greatest(0, floor(p1 / 120) - floor(p0 / 120))::int + 2500 * greatest(0, floor(p1 / 480) - floor(p0 / 480))::int end $$;
+
+-- úrovně: zaplatí úrovně, které hra v tomto letu získala (lv − ups + 1 … lv), nejvýš pen_lvl_den za den, každou jednou
+create or replace function public.nr_pen_lvl(p_uid uuid, p_lv int, p_ups int) returns int
+language plpgsql security definer set search_path = public as $$
+declare p nr_penize := nr_pen_radek(p_uid); c jsonb := nr_pen_cenik()->'lvl'; n int; a int; b int; s int := 0; lv int; ups int;
+begin
+  lv := least(greatest(coalesce(p_lv, 1), 1), 999); ups := least(greatest(coalesce(p_ups, 0), 0), 2);
+  n := case when p.lvl_den = nr_dnes() then p.lvl_n else 0 end;
+  a := greatest(p.lvl, lv - ups) + 1;
+  b := least(lv, a - 1 + greatest(0, (nr_c('pen_lvl_den'))::int - n));
+  if b < a then return 0; end if;
+  for i in a..b loop s := s + least((c->>'max')::int, (c->>'z')::int + (c->>'k')::int * (i - 1)); end loop;
+  update nr_penize set lvl = b, lvl_den = nr_dnes(), lvl_n = n + (b - a + 1) where user_id = p_uid;
+  return s;
+end $$;
+
+-- dárky z jednoho letu. p_dur = délka letu (online: čas serveru a postup ve hře, menší z nich; offline: co hlásí hra,
+-- nejvýš pen_off_dur), p_cil = nejvyšší odměna za kapitoly (online podle pozic, offline pen_cil_off), p_off = denní strop.
+-- ear = {g: dárky z letu, gold: zlaté dárky, cil: konec kapitoly/roku, lv: úroveň po letu, ups: nových úrovní, rev: druhých šancí}
+create or replace function public.nr_pen_let(p_uid uuid, p_cid text, p_let bigint, p_ear jsonb, p_dur numeric, p_cil int,
+  p_off boolean, p_den date, p_rm boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare g numeric; cap numeric; gl int; ci int; lvg int; rv int := 0; nrev int; zb int; base int; cr int; chtel int;
+  cen jsonb := nr_pen_cenik(); e jsonb := coalesce(p_ear, '{}'); strop int := (nr_c('pen_off_den'))::int;
+begin
+  perform nr_pen_radek(p_uid);
+  if (p_cid is not null and exists (select 1 from nr_pen_pohyb where user_id = p_uid and cid = p_cid))
+     or (p_let is not null and exists (select 1 from nr_pen_pohyb where user_id = p_uid and let_id = p_let)) then
+    return jsonb_build_object('dup', true, 'pripsano', 0, 'odmitnuto', 0, 'pen', nr_pen_json(p_uid));
+  end if;
+  g := greatest(0, coalesce((e->>'g')::numeric, 0)) + greatest(0, coalesce((e->>'gold')::numeric, 0));
+  cap := (nr_c('pen_let_s'))::numeric * greatest(0, coalesce(p_dur, 0)) + (nr_c('pen_let_k'))::numeric;
+  gl := least(g, cap)::int;
+  ci := least(greatest(0, coalesce((e->>'cil')::int, 0)), greatest(0, coalesce(p_cil, 0)));
+  if p_off then
+    zb := strop - coalesce((select sum(zaklad) from nr_pen_pohyb where user_id = p_uid and druh = 'off' and den = p_den), 0);
+    base := least(gl + ci, greatest(0, zb));
+  else
+    base := gl + ci;
+  end if;
+  lvg := nr_pen_lvl(p_uid, (e->>'lv')::int, (e->>'ups')::int);
+  nrev := least(greatest(coalesce((e->>'rev')::int, 0), 0), 10);
+  for i in 0..nrev - 1 loop rv := rv + (cen->'rev'->>least(i, jsonb_array_length(cen->'rev') - 1))::int; end loop;
+  chtel := (g + greatest(0, coalesce((e->>'cil')::int, 0)) + greatest(0, coalesce((e->>'lvl')::int, 0)) - rv)::int;
+  cr := nr_pen_zapis(p_uid, case when p_off then 'off' else 'let' end, base + lvg - rv, chtel, p_cid, p_let, p_den, base,
+                     jsonb_build_object('g', g, 'cap', round(cap), 'cil', ci, 'lvl', lvg, 'rev', rv, 'dur', p_dur));
+  if not p_rm then update nr_penize set one = '{}' where user_id = p_uid and one <> '{}'; end if;
+  return jsonb_build_object('pripsano', cr, 'odmitnuto', greatest(0, (g + greatest(0, coalesce((e->>'cil')::int, 0)))::int - base),
+    'off', p_off, 'strop', case when p_off then strop end, 'pen', nr_pen_json(p_uid));
+end $$;
+
+-- stav peněženky (hra ho načte po spuštění; přebije konto v zařízení)
+create or replace function public.nr_pen_stav() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac();
+begin
+  perform nr_pen_radek(u);
+  return jsonb_build_object('ok', true, 'pen', nr_pen_json(u));
+end $$;
+
+-- let bez připojení (nebo let, jehož konec se k serveru nedostal): p_e = {cid, let, den, dur, rm, ear}
+create or replace function public.nr_pen_let_off(p_e jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); lid bigint; dn date; dur numeric;
+begin
+  lid := (p_e->>'let')::bigint;
+  if lid is not null and not exists (select 1 from nr_let where id = lid and user_id = u) then lid := null; end if;
+  if lid is not null then update nr_let set stav = 'opusten' where id = lid and stav = 'run'; end if;
+  dn := coalesce((p_e->>'den')::date, nr_dnes());
+  if dn > nr_dnes() or dn < nr_dnes() - 6 then dn := nr_dnes(); end if;
+  dur := least(greatest(coalesce((p_e->>'dur')::numeric, 0), 0), (nr_c('pen_off_dur'))::numeric);
+  return jsonb_build_object('ok', true) || nr_pen_let(u, left(p_e->>'cid', 40), lid, p_e->'ear', dur, (nr_c('pen_cil_off'))::int, true, dn,
+    coalesce((p_e->>'rm')::boolean, false));
+exception when invalid_text_representation or datetime_field_overflow or numeric_value_out_of_range then
+  return jsonb_build_object('ok', false, 'duvod', 'Neplatný let.', 'pripsano', 0, 'pen', nr_pen_json(u));
+end $$;
+
+-- denní dárek: jednou za den; den cyklu = menší z dne podle hry a dne podle série letů na serveru
+create or replace function public.nr_pen_denni(p_d int, p_den date default null, p_cid text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); dn date := coalesce(p_den, nr_dnes()); s int; dd int; d int; amt int;
+begin
+  if dn > nr_dnes() or dn < nr_dnes() - 1 then dn := nr_dnes(); end if;
+  if p_cid is not null and exists (select 1 from nr_pen_pohyb where user_id = u and cid = p_cid) then
+    return jsonb_build_object('ok', true, 'dup', true, 'pripsano', 0, 'pen', nr_pen_json(u));
+  end if;
+  if p.denni is not null and p.denni >= dn then
+    return jsonb_build_object('ok', false, 'duvod', 'Denní dárek už je vyzvednutý.', 'pripsano', 0, 'pen', nr_pen_json(u));
+  end if;
+  select ted into s from nr_serie(u);
+  dd := case when exists (select 1 from nr_let where user_id = u and stav in ('ok', 'k') and (t0 at time zone 'Europe/Prague')::date = nr_dnes())
+             then greatest(s, 1) when s > 0 then s + 1 else 1 end;
+  d := least(greatest(coalesce(p_d, 1), 1), ((dd - 1) % 7) + 1);
+  amt := (nr_pen_cenik()->'denni'->>(d - 1))::int;
+  update nr_penize set denni = dn where user_id = u;
+  perform nr_pen_zapis(u, 'denni', amt, amt, p_cid, null, dn, 0, jsonb_build_object('d', d, 'hra', p_d));
+  return jsonb_build_object('ok', true, 'pripsano', amt, 'den', d, 'pen', nr_pen_json(u));
+end $$;
+
+-- medaile: každý stupeň (p1, yr2, gt3…) jednou, částka z ceníku
+create or replace function public.nr_pen_med(p_k text[], p_cid text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); c jsonb := nr_pen_cenik()->'med'; k text; s int := 0; m jsonb := p.med;
+begin
+  if p_cid is not null and exists (select 1 from nr_pen_pohyb where user_id = u and cid = p_cid) then
+    return jsonb_build_object('ok', true, 'dup', true, 'pripsano', 0, 'pen', nr_pen_json(u));
+  end if;
+  foreach k in array coalesce(p_k, '{}') loop
+    if c ? k and not m ? k then s := s + (c->>k)::int; m := m || jsonb_build_object(k, nr_dnes()); end if;
+  end loop;
+  update nr_penize set med = m where user_id = u;
+  perform nr_pen_zapis(u, 'med', s, s, p_cid, null, nr_dnes(), 0, to_jsonb(p_k));
+  return jsonb_build_object('ok', true, 'pripsano', s, 'pen', nr_pen_json(u));
+end $$;
+
+-- nákup: p_druh 'up' (vylepšení o úroveň), 'one' (head / sh na příští let), 'vratit' (věc na let zpět), 'gad', 'kos' ("char:peng");
+-- p_ach = kusy za výkon ve sbírce hráče (kolekce; uzná se nejvýš tolik, kolik jich hra má)
+create or replace function public.nr_pen_kup(p_druh text, p_id text, p_ach int default 0) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); c jsonb := nr_pen_cenik(); cena int; n int; e text; r int := 0; nk int;
+  j jsonb := jsonb_build_object('druh', p_druh, 'id', p_id);
+begin
+  if p_druh = 'up' then
+    if not (c->'up') ? p_id then e := 'Neznámé vylepšení.'; else
+      n := coalesce((p.up->>p_id)::int, 0);
+      if n >= jsonb_array_length(c->'up'->p_id) then e := 'Vylepšení je už na nejvyšší úrovni.'; else
+        cena := (c->'up'->p_id->>n)::int; p.up := jsonb_set(p.up, array[p_id], to_jsonb(n + 1)); end if;
+    end if;
+  elsif p_druh in ('one', 'vratit') then
+    if p_id not in ('head', 'sh') then e := 'Neznámá věc.'; else
+      n := coalesce((p.one->>p_id)::int, 0);
+      if p_druh = 'one' then
+        if n >= (case when p_id = 'head' then 1 else 2 end) then e := 'Víc už na jeden let nejde.'; else
+          cena := case when p_id = 'head' then (c->'one'->>'head')::int else (c->'one'->'sh'->>least(1, n))::int end;
+          p.one := jsonb_set(p.one, array[p_id], to_jsonb(n + 1)); end if;
+      else
+        if n <= 0 then e := 'Není co vrátit.'; else
+          cena := -(case when p_id = 'head' then (c->'one'->>'head')::int else (c->'one'->'sh'->>least(1, n - 1))::int end);
+          p.one := jsonb_set(p.one, array[p_id], to_jsonb(n - 1)); end if;
+      end if;
+    end if;
+  elsif p_druh = 'gad' then
+    if not (c->'gad') ? p_id then e := 'Neznámý gadget.';
+    elsif p.gad ? p_id then e := 'Ten už máš.';
+    else cena := (c->'gad'->>p_id)::int; p.gad := p.gad || to_jsonb(p_id); end if;
+  elsif p_druh = 'kos' then
+    if not (c->'kos') ? p_id then e := 'Tohle se neprodává.';
+    elsif p.own ? p_id then e := 'Ten už máš.';
+    elsif (c->'lim') ? p_id and nr_dnes() > (c->'lim'->>p_id)::date then e := 'Vánoční kusy už se neprodávají.';
+    else cena := (c->'kos'->>p_id)::int; p.own := p.own || to_jsonb(p_id); end if;
+  else e := 'Neznámý nákup.';
+  end if;
+  if e is null and cena > p.darky then e := 'Na to nemáš dost dárků.'; end if;
+  if e is not null then return jsonb_build_object('ok', false, 'duvod', e, 'pen', nr_pen_json(u)); end if;
+  update nr_penize set up = p.up, one = p.one, gad = p.gad, own = p.own where user_id = u;
+  perform nr_pen_zapis(u, case when cena < 0 then 'vraceno' else 'nakup' end, -cena, -cena, null, null, nr_dnes(), 0, j);
+  -- kolekce: každé 3 kusy ve sbírce (koupené + za výkon) = odměna z ceníku, každá jednou
+  if p_druh = 'kos' then
+    select count(*) into nk from jsonb_array_elements_text(p.own) x where (c->'kos') ? x;
+    nk := nk + least(greatest(coalesce(p_ach, 0), 0), (c->'col'->>'ach')::int);
+    while floor(nk / (c->'col'->>'po')::int) > p.col loop
+      r := r + (c->'col'->>'z')::int + (c->'col'->>'k')::int * p.col; p.col := p.col + 1;
+    end loop;
+    if r > 0 then
+      update nr_penize set col = p.col where user_id = u;
+      perform nr_pen_zapis(u, 'kolekce', r, r, null, null, nr_dnes(), 0, jsonb_build_object('col', p.col));
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'kolekce', r, 'pen', nr_pen_json(u));
+end $$;
+
 -- ---------- KDO SMÍ CO VOLAT ----------
 do $$ declare f text; begin
   for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -908,6 +1156,8 @@ grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int
   public.nr_zebricek(text), public.nr_info(), public.nr_profil_uloz(text, text, text, int, int), public.nr_karta(text),
   public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_postup_smaz(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
   public.nr_ucitel(),
+  public.nr_pen_stav(), public.nr_pen_let_off(jsonb), public.nr_pen_denni(int, date, text), public.nr_pen_med(text[], text),
+  public.nr_pen_kup(text, text, int),
   public.nr_u_prehled(), public.nr_u_karantena(), public.nr_u_rozhodni(bigint, text), public.nr_u_konce(int),
   public.nr_u_vysledky(text, date), public.nr_u_ucty(), public.nr_u_hrac(text), public.nr_u_heslo(text, text),
   public.nr_u_blokovat(text, boolean), public.nr_u_smazat_skore(text), public.nr_u_registrace(boolean), public.nr_u_zaloha(),

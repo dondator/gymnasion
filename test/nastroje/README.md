@@ -619,3 +619,30 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Odpočet: `k17LeftH()` – červená pilulka `.ak-xm` (bez náklonu) pod názvem hry („Vánoční kusy ještě N dní“, poslední den „jen dnes“), do `K17.END`.
 - Kód uložení zrušen: `SVBH()` vrací prázdno (kód šel padělat z kódu hry). Funkce `svCode`/`svLoad` zatím zůstaly kvůli test4/test17; smazat při úklidu.
 - Štítek místa v roce 2 (8 teček): třída `.d8` – menší tečky a písmo, posunutý o 50 px doleva, aby nenarazil do misí (pravý okraj ≤ 845 px).
+
+## K30: dárky a nákupy přes server (21. 12.)
+- Přihlášený hráč (`N8.can()`) má dárky, koupené kusy, gadgety, úrovně vylepšení a věci na let na serveru (`nr_penize`, deník `nr_pen_pohyb`).
+  Hra počítá a ukazuje jako dřív (dárky hned po letu, nákup hned), server potvrdí na pozadí a jeho stav vyhrává: blok „K30“ ve hře
+  (`PEN` za `oneBack`), `PEN.apply` → `sync` přepíše `bank`, `upl`, `own` (kusy za výkon a zdarma drží hra), `gadOwn`, `ONE`, `colC`.
+  Za letu a během nákupu se stav serveru nepromítá (počká). Při spuštění všichni od nuly (`nr8_spusteni.sql` maže peněženky).
+- Fronta `xm-santa-penq` (jen v zařízení, do zálohy postupu nejde): let (`fin` → `PEN.flight`, posílá se s `nr_let_konec` jako `cid` + `ear`),
+  denní dárek (`k7GiftTake`), medaile (`medClaim`). `bank = W.d + součet fronty`. Co nedošlo (bez připojení, chyba), pošle `PEN.flush`
+  (menu, událost online, před nákupem) přes `nr_pen_let_off` / `nr_pen_denni` / `nr_pen_med`. `cid` = proti dvojímu připsání.
+  Odměna 1 500 za dokončený rok je nově už ve `fin` (`PENC.rok`), ne v `yHomeEnd`.
+- Stropy (`nr_cfg`, mění se jedním řádkem): let `pen_let_s` 18 dárků/s × min(čas na serveru, postup ve hře) + `pen_let_k` 200
+  (bot „pro“ s plnými vylepšeními, nesmrtelný, s bonusy: nejvýš 8,9 dárku/s s Hvězdou, 7,3 s Pytlem navíc, 6–8 v rocích 2–7; zlaté +50 za úsek;
+  karanténa statistik už dřív 15/s). Odměna konce kapitoly / roku jen do `nr_pen_cil` (podle pozic letu). Bez připojení `pen_off_den` 4 000
+  dárků z letů za den (dobrý hráč s plnými vylepšeními ≈ 12 000 / h → 20 min; den podle hry, nejvýš 6 dní zpět), jeden offline let
+  nejvýš `pen_off_dur` 3 600 s, odměna kapitoly offline nejvýš `pen_cil_off` 3 500. Úrovně: placené jen ty, které let získal (`ups` ≤ 2),
+  nejvýš `pen_lvl_den` 5 za den. Neplatný let (stav `x`) jako offline let. Druhá šance se odečte na serveru podle `rev`.
+- Utrácení `nr_pen_kup(druh, id, ach)`: `up`, `one`, `vratit`, `gad`, `kos` (vánoční kusy jen do `lim`), kolekce při nákupu kosmetiky.
+  Ceník `nr_pen_cenik()` = `penCenik()` ve hře (test29 C1 hlídá shodu – po změně cen v `hra.html` přepsat i SQL). Klasický start letu
+  (`nr_let_start`) spotřebuje `one`.
+- Bez připojení: obchod zavřený (`showShop` → `.sh-off`, `TXT30.shopH/L`), sloty Náskok / Štít jen hláška `TXT30.slot`. Nad offline strop
+  krátká hláška `TXT30.cap` (`N8.say`). Host / test / server bez `nr_pen_*` (`S.pen === false`): místní ekonomika beze změny.
+- Server neověřuje přesně: dárky v letu (jen strop), splnění medailí (jen 1× za stupeň, částka ze serveru; všech 34 = 55 850),
+  úroveň (jen 5 za den), den série denního dárku (menší z hry a serveru), zámky odemykání v obchodě (jen cena a konto), počet kusů za výkon
+  v kolekci (nejvýš 4), gadget / štít ve hře během letu (upravené zařízení může letět s nekoupeným – dárky stejně jen do stropu).
+- Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
+  hned, offline obchod zavřený, fronta a strop, nákup potvrzen / odmítnut, denní dárek, ceník). Háčky `__t.pen()`, `__t.pendo`.
+  Snímky `OUT=složka node test29.js` → `k30-obchod-offline-1280.png`, `-390.png`.

@@ -2,7 +2,7 @@
 -- NOČNÍ ROZVÁŽKA – krok 8: SPUŠTĚNÍ NOVÉ VERZE (spustit až v den spuštění, těsně před nahráním hry)
 -- Supabase → SQL Editor → New query → vložit celý soubor → Run (varování „destructive“ → Run query).
 -- Udělá: zálohu, Síň slávy 1. verze, rámeček a titul Průkopník, titul Legenda, úplný restart nové hry
--- (smaže zkušební lety a postup) a vypne odesílání ze staré verze hry.
+-- (smaže zkušební lety, postup a peněženky – všichni začnou s 0 dárky) a vypne odesílání ze staré verze hry.
 -- Podruhé už nic neudělá (pojistka). Kdyby bylo opravdu potřeba spustit znovu:
 --   delete from public.nr_cfg where k = 'spusteno';
 -- =====================================================================
@@ -31,6 +31,8 @@ begin
   -- 3) úplný restart nové hry (zkušební data pryč)
   delete from public.nr_let; delete from public.nr_stat; delete from public.nr_uzaverka;
   delete from public.nr_vysledek; delete from public.nr_odmena; delete from public.nr_postup;
+  -- K30: peněženky od nuly (dárky, koupené kusy, vylepšení); nikdo nic nepřevádí, každý začne s prázdnou
+  delete from public.nr_penize; delete from public.nr_pen_pohyb;
   update public.nr_profil set look = null, ramecek = null, titul = null, lvl = 1, lvl_at = null, med = 0,
          pruekopnik = false, legenda = false, nej_celkem = null;
 

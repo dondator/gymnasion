@@ -37,6 +37,11 @@ na „nejlepší let Rudého měsíce“ (odměny týdne a dne se pak počítaj�
 Kdybys někdy chtěl zpátky dřívější měřítko, stačí jeden řádek: `update public.nr_cfg set v = '"posun"' where k = 'meritko';`
 (další zálohy: `"soucet"`, `"top10"`, `"forma"`; zpět na Rudý měsíc `'"rm"'`).
 
+**Dárky a nákupy (K30, 21. 12.):** stejný soubor přidá peněženku hráče na serveru (dárky, koupené kusy, vylepšení).
+Jakmile ho spustíš, přihlášení hráči uvidí ve hře zůstatek ze serveru – na začátku 0 – a obchod bez internetu bude zavřený.
+Stropy jsou v `nr_cfg` a jdou změnit jedním řádkem, např. denní strop dárků z letů bez připojení:
+`update public.nr_cfg set v = '5000' where k = 'pen_off_den';` (výchozí 4000; strop letu `pen_let_s` = 18 dárků za sekundu + `pen_let_k` = 200).
+
 ## 2. Zkoušení (zkušební verze)
 
 Zkušební verze začne nový server používat sama, jakmile ho najde. Než spustíš krok 1, hraje se jako dnes, jen v zařízení. Lety ze zkoušení se při spuštění smažou.
@@ -44,7 +49,8 @@ Zkušební verze začne nový server používat sama, jakmile ho najde. Než spu
 ## 3. Den spuštění
 
 1. Řeknu ti, kdy je nová verze připravená k nahrání.
-2. V SQL Editoru spusť celý `test/server/nr8_spusteni.sql` → **Run** → **Run query**.
+2. V SQL Editoru spusť nejdřív znovu celý `test/server/nr8_server.sql` (poslední verzi), pak celý `test/server/nr8_spusteni.sql` → **Run** → **Run query**.
+   Spuštění vynuluje i peněženky – všichni začnou s 0 dárky a bez koupených věcí.
 3. Výsledek musí být **„Hotovo. Spuštěno …“**. Pošli mi ho a já hned nahraju novou verzi hry.
 4. Řekni studentům, ať hru jednou znovu načtou.
 

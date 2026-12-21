@@ -94,3 +94,9 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
 - Odpočet vánočních kusů v menu: návrh A (štítek „Vánoční kusy · N dní“ na tlačítku Obchod) / B (pilulka pod názvem hry) – Dominik vybírá.
 - Rok 3 je pro bota výrazně těžší než dřív (hustota roku k = 1 + vyšší rychlost): zvážit hustotu podle nové struktury (Fable, vyvážení).
 - Kód uložení (nr12) nezná převod K27: kód z doby před převodem načte rok o 1 nižší.
+
+## 21. 12. večer – HOTOVO (K30 v README, větev penize)
+- Dárky a nákupy přes server: peněženka `nr_penize`, hra ukazuje hned a stav serveru vyhrává, bez internetu obchod zavřený,
+  offline lety do denního stropu 4 000 (`nr_cfg`). Dominik spustí při spuštění `nr8_server.sql` a pak `nr8_spusteni.sql` (vynuluje peněženky).
+- Pozor při změně cen ve hře: přepsat i `nr_pen_cenik()` v `nr8_server.sql` (test29.js C1 to hlídá).
+- `scenar.sql` padá na „minulý týden: pořadí a řádky“ i bez K30 (závisí na datu, 21. 12. = pondělí) – nevyřešeno.
