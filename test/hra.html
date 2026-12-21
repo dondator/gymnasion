@@ -5688,6 +5688,7 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-end .k11rc .ak-m{min-height:44px;row-gap:5px;column-gap:9px;grid-template-columns:30px minmax(0,1fr) auto}
 .ak-end .k11rc .ak-m>.ak-ic{font-size:28px}
 .ak-end .k11rc .ak-mt{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none}
+.ak-end .k11rc .ak-mt.k18w2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.05;padding-top:2px}
 .ak-end .k11rc .ak-bar{height:9px}
 .ak-end .k11rc .ak-mr{font-size:21px;min-width:44px}
 .ak-end .k11rc .ak-mr .ak-ic{font-size:21px}
@@ -15012,7 +15013,10 @@ body.tight .sh-root .sh-grid.k17g {
       if (sm && e.closest(".k7dm")) return;
       e.style.fontSize = "";
       let f = parseFloat(getComputedStyle(e).fontSize);
+      e.classList.remove("k18w2");
       while (e.scrollWidth > e.clientWidth + 0.5 && f > mn) e.style.fontSize = (f -= 0.5) + "px";
+      // 21. 12.: nevejde-li se ani nejmenším písmem, zalomí se na dva řádky (dřív tři tečky: „… v jednom le…“)
+      if (e.scrollWidth > e.clientWidth + 0.5) e.classList.add("k18w2");
     });
   }
   // výměna splněné mise: stará se vytratí doprava, nová (už vygenerovaná v k7End) přijede zprava na totéž místo

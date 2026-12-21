@@ -54,3 +54,19 @@ Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/a
 - Server: `nr_karta` vrací navíc `med` a `rm`. Součást `nr8_server.sql`, který Dominik spustí najednou při spouštění.
 - Odpoledne Dominik kartu upravil (plamen série u jména, medaile u úrovně, řady půl na půl a čtyři stejné, rámeček na hraně avataru);
   jiné návrhy karty (jednodušší A/B) zamítl. Přidána hláška, když kartu nejde otevřít.
+
+## Připomínky 21. 12. ráno (nový chat)
+HOTOVO (main):
+- Po letu v roce 2+ jeden pruh = blok, ve kterém let skončil (`akStrip`, třída `yb1`); dřív pruh celého roku po blocích.
+- Značka pádu zůstává celá uvnitř svého dílu (`clamp` v `left`, `z-index:2`), sousední díl ji nepřekrývá.
+- „Nejdál“ ve vlastní kartě a statistikách: po prvním letu v roce 2 „Rok N · kapitola“ (`k12Far`), dřív „Santa je doma“ až do roku 3.
+- Přihlášení: `prihlaseni-santa.png` znovu vykreslený ze současné postavy (póza z menu), bez zelených palčáků; obrázek už není natočený v CSS.
+- Dlouhý text mise po letu se po zmenšení písma zalomí na dva řádky (`k18w2`), místo tří teček. S písmem Baloo neověřeno (tady se nenačte).
+- Scény (větev sceny3, K26 v README): sáně a sob jako ve hře, Krampusova hlava v úvodu, konec města (Krampus i Santa do mraků stejným směrem).
+
+ČEKÁ NA DOMINIKOVO ANO (obrázky v chatu 21. 12.):
+- Vlastní karta hráče ve vzhledu karty cizího hráče + dole Rámeček / Titul / Statistiky (návrh `karta-nova`).
+- Přechod mezi kapitolami v roce 2+ a v Rudém měsíci bez brány (`yDraw` / `yArch`): krajina další kapitoly přijede zprava jako ve scéně
+  konce lesa (`csWipeBack`, `csWipeGround`), nebe a vzdálené vrstvy se prolnou, překážky pokračují a jsou vidět i za hranou.
+
+Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dopoledne“.
