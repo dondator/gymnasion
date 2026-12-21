@@ -167,8 +167,8 @@ const { open } = require('./h.js');
       // statistika a karta hráče znají nová jména
       T.menu(); T.k12do.stat(1); const st = document.getElementById('ov').innerText;
       ok('10h statistika „Nejčastější postava“ = Santa modrý', /Nejčastější postava\s*Santa modrý/i.test(st), (st.match(/Nejčastější postava[^\n]*\n?[^\n]*/) || [''])[0]);
-      T.k17do.sel({ char: 'santaB' }); T.menu(); T.k7do.card(); const cd = document.getElementById('ov').innerText;
-      ok('10i karta hráče ukáže postavu „Santa modrý“', /Santa modrý/i.test(cd), cd.slice(-200));
+      T.k17do.sel({ char: 'santaB' }); T.menu(); T.k12do.stat(1); const cd = document.getElementById('ov').innerText;
+      ok('10i statistiky ukážou postavu „Santa modrý“ (K27: postava už není na kartě)', /Postava\s*Santa modrý/i.test(cd), (cd.match(/Postava[^\n]*\n?[^\n]*/) || [''])[0]);
       return out;
     });
     for (const r of R) ok(r[0], r[1], r[2]);

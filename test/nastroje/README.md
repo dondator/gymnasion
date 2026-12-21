@@ -540,3 +540,13 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Konec mraků (`csE2`): souprava přechází za kulisu až nad horami (4,45 s, dřív 4,75 přímo před horou, takže naráz zmizela)
   a pak klesá za hřeben vedle domu. Konec lesa beze změny (souprava odletí vpravo z obrazu).
 - `test24.js` občas hlásí „rampouch … found: false“ – náhodné, stejně i před K26.
+
+## K28: vlastní karta hráče ve vzhledu karty cizího hráče (21. 12.)
+- `k7CardOpen` skládá okno `k7Win` (třídy `k7card k7own n8cp`) z `N8U.cardHtml(c)` (společné tělo s kartou cizího hráče, K22) a patičky
+  `.k7ft` (Rámeček, Titul – `N8.slots`, tlačítko Statistiky `.k12sb`). Rozbalení cedulek a zmenšení jména: `N8U.cardWire(w, panel, n)`.
+- Data `k7MyCard()`: místní hodnoty hned (jméno, vzhled z `loadout()`, postup k úrovni `lp`, série, úroveň, medaile `medCnt()`, rekord
+  max(best, ybest), nejdál `k12Far()`, rámeček a titul z `nr_info`); místo v Celkem, výhry, Rudý měsíc a cedulky z `nr_karta(vlastní jméno)`,
+  poslední odpověď v `N8.st().myCard`. Karta se překreslí (`k7CardOpen(true)`) jen když se serverová data změnila. Bez serveru „–“ a 0×.
+- Počet letů a Postava už na kartě nejsou: „Postava“ přibyla do Statistik (strana 2, skupina obchodu, nad „Nejčastější postava“).
+- Kontroly: `test7.js` (karta: 6 dlaždic `.n8ct`, 2 sloty, Statistiky, Rudý měsíc a cedulky, bez „Letů“, vejde se), `test17.js` 10i
+  (postava ve Statistikách).
