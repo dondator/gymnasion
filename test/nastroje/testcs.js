@@ -60,7 +60,7 @@ const INIT = () => {
   r = await page.evaluate(() => { cs.chapter(0); cs.run(0.5); window.__t.csTap(); const a = cs.run(0.1); return { st: a.st, T: a.homeT }; });
   chk('2g krátkou verzi klepnutí přeskočí hned (po 0,35 s)', r.st === 'dead' && r.T < 0.7, r);
   r = await page.evaluate(() => cs.chapter(1));
-  chk('2h jiná kapitola (město) má poprvé zase plnou verzi 6,9 s', r.short === false && r.end === 6.9, { short: r.short, end: r.end });
+  chk('2h jiná kapitola (město) má poprvé zase plnou verzi 7,1 s (K26)', r.short === false && r.end === 7.1, { short: r.short, end: r.end });
   r = await page.evaluate(() => { cs.run(2.3); document.getElementById('csSkip').click(); const a = cs.run(0.1); return { st: a.st, seen: cs.seen() }; });
   chk('2i tlačítko přeskočit scénu ukončí a zapíše (1:e1)', r.st === 'dead' && r.seen['1:e1'] === 1, r);
   r = await page.evaluate(() => { const a = cs.chapter(2); const b = cs.run(8, (s) => s.st !== 'pdone'); return { short: a.short, end: a.end, st: b.st, T: b.homeT }; });
@@ -110,7 +110,7 @@ const INIT = () => {
     T.csForce(0); window.__fx.setLowFx(false);
     return out;
   });
-  chk('5a úsporný režim: plné verze všech scén doběhnou', r.join() === 'dead:6.0,dead:6.9,dead:6.7,ynew,dead:7.5', r);
+  chk('5a úsporný režim: plné verze všech scén doběhnou', r.join() === 'dead:6.0,dead:7.1,dead:6.7,ynew,dead:7.5', r);
   const e1 = errs.slice();
   await browser.close();
 
