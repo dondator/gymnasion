@@ -83,3 +83,14 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   pól 100–103 % rychlosti konce pólu roku 1; další roky +3,5 %, strop 880. Změřit `mer16.js` a ukázat Dominikovi tabulku.
 - Vánoční událost 24.–26. 12. bez dvojnásobných dárků (návrh: rámeček „Štědrý den“ + větší denní dárek; čeká na potvrzení).
 - Vánoční kusy a verze do 15. 1. (dřív 6. 1.), odpočet v menu. Cíl zveřejnění 23. 12. Pózy až po spuštění. Pahýl komína se neřeší.
+
+## 21. 12. odpoledne – HOTOVO (K27, K28 v README)
+- Vlastní karta hráče ve vzhledu karty cizího hráče + Rámeček / Titul / Statistiky (K28). Postava přibyla do Statistik.
+- Struktura roků (K27): rok 2 po půlkách (8 bodů po 60 s), rok 3 kapitoly, rok 4 dvě a dvě, rok 5+ celá cesta; body v půlkapitolách.
+  Rychlost: stlačené pásmo od V = 720 (skutečný konec pólu roku 1), rok 2 612 → 742, +3,5 %/rok, strop 880 (poprvé rok 7).
+  Převod dat `xm-santa-y27` (rok N ≥ 2 → N + 1) a na serveru `k27_roky` v `nr8_server.sql`.
+- Vánoční kusy v prodeji do 15. 1. 2027 (`K17.END`, `TXT17.limTo`).
+ČEKÁ:
+- Odpočet vánočních kusů v menu: návrh A (štítek „Vánoční kusy · N dní“ na tlačítku Obchod) / B (pilulka pod názvem hry) – Dominik vybírá.
+- Rok 3 je pro bota výrazně těžší než dřív (hustota roku k = 1 + vyšší rychlost): zvážit hustotu podle nové struktury (Fable, vyvážení).
+- Kód uložení (nr12) nezná převod K27: kód z doby před převodem načte rok o 1 nižší.
