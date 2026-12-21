@@ -21909,6 +21909,7 @@ body.tight .sh-root .sh-grid.k17g {
     const S = C3.S,
       K = C3.K;
     C3.tail = false;
+    C3.cin = C3.sin = null;
     C3.ev = 0;
     C3.cy = 0;
     C3.on = C3.hide = C3.smoke = C3.lit = false;
@@ -22474,7 +22475,7 @@ body.tight .sh-root .sh-grid.k17g {
     bubble(sx + 2, y - 60, "!", T > 2.55 && T < 3.4 ? Math.min((T - 2.55) * 6, (3.4 - T) * 4) : 0);
   }
   // ----- KONEC KAPITOLY 1–3 (st pdone)
-  // Plná verze jen při prvním dokončení kapitoly v roce 1 (csShort): les 6,5 s, město 6,9 s, mraky 6,7 s.
+  // Plná verze jen při prvním dokončení kapitoly v roce 1 (csShort): les 6,0 s, město 7,1 s, mraky 6,7 s.
   // Jinak krátká verze 2,1 s: pruhy, Krampus mizí v dálce u kulisy další kapitoly, Santa vyrazí za ním.
   function pdStart() {
     k10CsIn(true);
@@ -22490,7 +22491,7 @@ body.tight .sh-root .sh-grid.k17g {
     C3.Y = csYr();
     C3.d0 = dist;
     C3.short = csShort("e" + Math.min(2, pas));
-    C3.end = C3.short ? 2.1 : [6.0, 6.9, 6.7][Math.min(2, pas)];
+    C3.end = C3.short ? 2.1 : [6.0, 7.1, 6.7][Math.min(2, pas)];
     C3.we = VW + 70;
     C3.wk = 0.42;
     if (C3.short) {
@@ -22577,44 +22578,58 @@ body.tight .sh-root .sh-grid.k17g {
     if (T > 3.5) S.rot = -0.1 * csBump(T, 3.5, 4.2) + 0.14 * ease(csLin(T, 4.1, 4.6));
   }
   // 2) Konec města: svět zastaví u střechy, na které Krampus sedí v saních. Otočí se a vysměje (1,5–2,9), švihne (3,0),
-  // saně couvnou a strmě vystoupají (3,35–4,6), z nakloněného pytle vypadnou dárky na střechu. Kamera jede vzhůru (od 3,9),
-  // město klesá, shora přijíždějí mraky; malé saně v nich zmizí (6,4) a Santa letí kolmo za nimi.
+  // saně couvnou a strmě vystoupají (3,35–3,75), z nakloněného pytle vypadnou dárky na střechu. Kamera jede vzhůru (od 3,9),
+  // město klesá, shora přijíždí vrstva mraků. K26: souprava stoupá jedním obloukem vpravo nahoru, zůstává v obraze
+  // a vletí do mraků (5,5–6,1; mrak ji zakryje, rozvíří se, vypadnou tři dárky). Santa letí za ní po stejném oblouku
+  // zleva a zmizí v mracích na stejném místě (6,2–6,5); konec 7,1. Dráhy jsou v souřadnicích obrazovky (CE1, CE1S), do světa přes kameru.
   function csE1(T, dt) {
     const S = C3.S,
-      s = 0.44,
       RT = 346;
     C3.v = PD.v0 * (1 - ease(T / 1.5));
     const rx = 560 + (C3.d0 + 0.75 * PD.v0 - dist),
-      y0 = RT - 66 * s;
+      y0 = RT - 66 * 0.44;
     C3.rx = rx;
-    C3.cy = 520 * ease((T - 3.9) / 2.9);
-    if (T < 5.2) {
+    C3.cy = 520 * ease((T - 3.9) / 3.1);
+    if (T < 3.75) {
       const P = csHerm(CE1, T);
-      csRigGo(dt, rx + 130 + P[0], y0 + P[1], s, T > 3.35 ? 40 : -1, -0.12 * csBump(T, 2.95, 3.5));
-      C3.bob = csLin(T, 3.4, 3.9);
-      C3.gal = T > 3.1 ? 1 : 0;
+      csRigGo(dt, rx + 130 + P[0], y0 + P[1], 0.44, T > 3.35 ? 40 : -1, -0.12 * csBump(T, 2.95, 3.5));
     } else {
-      // v dálce pod mraky (souřadnice obrazovky → svět přes kameru)
-      const u = csLin(T, 5.2, 6.4);
-      C3.on = false;
-      csRigGo(dt, 640 + 70 * u, 340 - 200 * u - C3.cy, 0.13 - 0.07 * u, 60, 0);
-      C3.r = -0.75;
-      C3.bob = 0;
-      C3.gal = 1;
+      // oblouk do mraků: x od místa vzletu, y na obrazovce (kamera jede vzhůru)
+      const P = csHerm(CE1F, T);
+      csRigGo(dt, rx + 130 + P[0], P[1] - C3.cy, P[2], 40, 0);
     }
-    C3.hide = (T > 4.7 && T < 5.2) || T > 6.4;
+    C3.bob = csLin(T, 3.4, 3.9) * (1 - csLin(T, 5.2, 5.8));
+    C3.gal = T > 3.1 ? 1 : 0;
+    // místo, kde souprava vletí do mraků (pro rozvíření a Santu)
+    if (T > 5.8 && !C3.cin) C3.cin = [C3.x + 40 * C3.s, -186, T];
+    if (T > 6.3 && !C3.sin) C3.sin = [PX + dx + 10, -186, T];
+    C3.hide = T > 6.15;
     C3.look = ease(csLin(T, 1.4, 1.6)) - ease(csLin(T, 2.85, 3.0));
     C3.laugh = ease(csLin(T, 1.6, 1.85)) - ease(csLin(T, 2.75, 2.92));
     C3.whip = csBump(T, 2.98, 3.3);
     C3.dr = -0.32 * csBump(T, 3.05, 3.5);
     for (let i = 0; i < 4; i++) if (T > 3.5 + i * 0.14 && csEv(i)) csSpill(i + 3, 0.52 + ((i * 3) % 4) * 0.06, 2, RT, rx - 6);
-    // Santa: souřadnice obrazovky, do světa přes kameru
-    const c = csLin(T, 4.0, 6.9),
-      ys = T < 3.4 ? csSantaIn(T, 290) - 18 * csBump(T, 1.5, 1.8) : csHerm(CE1S, T)[0] + Math.sin(T * 2.6) * 6 * (1 - csLin(T, 3.4, 4.2));
+    // při vletu do mraků vypadnou z pytle tři dárky a padají dolů
+    for (let i = 0; i < 3; i++) if (T > 5.78 + i * 0.12 && csEv(5 + i)) csSpill(i + 1, 0.4, 0);
+    // Santa: souřadnice obrazovky, do světa přes kameru; nos míří po směru letu
+    let ys, xs;
+    if (T < 4.0) {
+      ys = T < 3.4 ? csSantaIn(T, 290) - 18 * csBump(T, 1.5, 1.8) : 290 + 6 * csBump(T, 3.4, 4.0) + Math.sin(T * 2.6) * 6 * (1 - csLin(T, 3.4, 4.0));
+      xs = PX + 60 * ease(T / 1.4) - 22 * csBump(T, 3.2, 4.0);
+      S.sy = 1 - 0.08 * csBump(T, 3.2, 3.9);
+      S.rot = T > 3.2 ? 0.12 * csBump(T, 3.2, 3.9) : S.rot;
+    } else {
+      const q = csHerm(CE1S, T),
+        x1 = q[0],
+        y1 = q[1],
+        r = csHerm(CE1S, T + 0.05);
+      xs = x1 + (rx + 170 - 960) * ease(csLin(T, 4.0, 5.4));
+      ys = y1;
+      S.sy = 1;
+      S.rot = Math.atan2(r[1] - y1, Math.max(1, r[0] - x1)) * ease(csLin(T, 4.0, 4.4));
+    }
     y = ys - C3.cy;
-    dx = 60 * ease(T / 1.4) - 22 * csBump(T, 3.2, 4.0) + c * c * 300;
-    S.sy = 1 - 0.08 * csBump(T, 3.2, 3.9);
-    if (T > 3.2) S.rot = -1.0 * ease(csLin(T, 3.8, 4.6)) + 0.12 * csBump(T, 3.2, 3.9);
+    dx = xs - PX;
   }
   const CE1 = [
       [2.7, 0, 0],
@@ -22622,16 +22637,28 @@ body.tight .sh-root .sh-grid.k17g {
       [3.35, -12, 2],
       [3.75, 52, -76],
       [4.2, 104, -340],
-      [4.6, 130, -720],
-      [5.0, 150, -1150],
     ],
+    // [t, x od místa vzletu, y na obrazovce, měřítko]
+    CE1F = [
+      [3.35, -12, 290, 0.44],
+      [3.75, 52, 214, 0.44],
+      [4.3, 80, 168, 0.4],
+      [5.0, 72, 172, 0.34],
+      [5.6, 52, 166, 0.3],
+      [6.0, 40, 138, 0.27],
+      [6.3, 30, 100, 0.25],
+      [6.6, 20, 60, 0.24],
+    ],
+    // Santa [t, x, y] na obrazovce; x se posune tak, aby mířil do místa vletu soupravy (počítáno pro vlet v x 960)
     CE1S = [
-      [3.0, 290],
-      [3.4, 290],
-      [4.1, 304],
-      [5.0, 258],
-      [6.0, 210],
-      [6.9, -70],
+      [3.6, 262, 296],
+      [4.0, 266, 292],
+      [4.8, 440, 302],
+      [5.6, 690, 292],
+      [6.2, 900, 268],
+      [6.6, 1010, 226],
+      [7.0, 1060, 160],
+      [7.4, 1090, 80],
     ];
   // 3) Konec mraků: Krampus vpředu se ohlédne a směje (1,3–2,1), shora připluje bouřkový mrak, ve 2,4 do saní udeří blesk:
   // saně poskočí, zčernají a kouří, Krampus se vyděsí. Zprava přijíždí Severní pól, saně se kymácejí, klesají k němu
@@ -22964,10 +22991,8 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (!C3.far) csRigDraw();
     if (full && pas === 0) bang = 1.0;
-    else if (full && pas === 1) {
-      spr("cs3deck", -50, -250, 1060, 340, 0, 335, () => csDeckArt(g));
-      bang = 1.5;
-    } else if (full && pas === 2) {
+    else if (full && pas === 1) bang = 1.5; // vrstvu mraků kreslí csFront až po Santovi
+    else if (full && pas === 2) {
       const lit = !lowFx && ((T > 2.12 && T < 2.2) || (T > 2.4 && T < 2.62));
       spr(lit ? "cs3stL" : "cs3st", C3.stx, 26, 364, 150, 0, 0, () => csStormArt(g, lit));
       if ((T > 2.4 && T < 2.5) || (T > 2.54 && T < 2.63)) csBolt(C3.stx + 190, 154, C3.x - 8, C3.y - 36);
@@ -22976,6 +23001,30 @@ body.tight .sh-root .sh-grid.k17g {
     }
     csFallDraw();
     if (bang) bubble(sx + 2, y - 60, "!", T > bang && T < bang + 0.9 ? Math.min((T - bang) * 6, (bang + 0.9 - T) * 4) : 0);
+  }
+  // K26: vrstva mraků na konci města se kreslí až po Santovi, aby do ní zaletěla souprava i Santa; v místě vletu se mrak
+  // rozvíří: pod spodním okrajem vrstvy (svět y -186) se nafouknou obláčky a zase splasknou (bez průhlednosti;
+  // při méně efektů dva místo pěti).
+  function csFront() {
+    if (st !== "pdone" || C3.short || pas !== 1) return;
+    spr("cs3deck", -50, -164, 1060, 340, 0, 335, () => csDeckArt(g));
+    for (const E of [C3.cin, C3.sin]) {
+      if (!E) continue;
+      const u = (homeT - E[2]) / 0.9;
+      if (u < 0 || u > 1) continue;
+      const n = lowFx ? 2 : 5;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI * (0.15 + (0.7 * i) / (n - 1 || 1)),
+          d = 14 + 46 * ease(u),
+          r = (16 + ((i * 7) % 3) * 5) * Math.sin(Math.PI * Math.min(1, u * 1.15));
+        if (r > 0.5) {
+          const px = E[0] + Math.cos(a) * d * 1.5,
+            py = E[1] - Math.sin(a) * d * 0.4;
+          cE(g, "#16307F", px, py + 6, r * 1.5 + 2, r + 2);
+          cE(g, i % 2 ? "#27439A" : "#3158C4", px, py, r * 1.5, r);
+        }
+      }
+    }
   }
   // ----- postavy domova ve stylu Arkáda (plné barvy, bez obrysu; kreslí do g ve světových souřadnicích)
   // Krampus: o = { x, y, s, flip, pose (fly, laugh, stand, grumpy, scared, happy), flap, rot, a, coal, gift, scarf, hat, sack }
@@ -26010,6 +26059,7 @@ body.tight .sh-root .sh-grid.k17g {
     yDraw();
     if (csOn() || C3.tail) csWorld();
     santa();
+    csFront();
     spkDraw();
     k5Draw();
     gadDraw(1);
