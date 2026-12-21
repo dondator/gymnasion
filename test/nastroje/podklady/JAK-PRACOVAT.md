@@ -100,3 +100,17 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   offline lety do denního stropu 4 000 (`nr_cfg`). Dominik spustí při spuštění `nr8_server.sql` a pak `nr8_spusteni.sql` (vynuluje peněženky).
 - Pozor při změně cen ve hře: přepsat i `nr_pen_cenik()` v `nr8_server.sql` (test29.js C1 to hlídá).
 - `scenar.sql` padá na „minulý týden: pořadí a řádky“ i bez K30 (závisí na datu, 21. 12. = pondělí) – nevyřešeno.
+
+## 22. 12. v noci (chat B) – ČEKÁ NA DOMINIKA
+- Plán testu do 31. 1. (vlny, měření, zpětná vazba, konec 15. 1. → 31. 1.): návrh je v plánu, oddíl „Test do konce ledna: návrh z 22. 12.“.
+  Stavba pro test (značka zdroje `?z=`, otázka ve hře, „Napsat autorovi“, doplněný přehled učitele, závěrečná obrazovka) až po jeho ano.
+- K31 hustota roků 3+ (větev `hustota34`, commit 3e961c5, NESLOUČENO): hustota podle délky bloku, tabulky `Y16.dN/sN/lN` po rocích
+  a kapitolách, Rudý měsíc a rok 2 beze změny. Bot pro: rok 3 bloky 12–22 % / 41–48 %, E 18; rok 4 5–8 % / 23–26 %, E 15; rok 5 3 / 12 %.
+  Popis a tabulka: README K31 ve větvi. Sloučit spolu s přechodem (plné sady jednou).
+- Přechod bez brány (větev `prechod`, commit 5aad188, PROTOTYP k obrázkům, nesloučeno): pás 4 s (`PR.T`), obrázky v chatu 22. 12.
+  Prototyp ruší klid na hranici kapitol (1,5 s před, 2,4 s po) – rozhodnout, po stavbě přeměřit hranice botem. Zbývá: předkreslení
+  vrstev (cuknutí 70–80 ms na začátku), úsporný režim, saně uprostřed přechodu, pauza / druhá šance / pád v přechodu, úklid `yArch`, kontroly.
+- Zvuky: ElevenLabs flow „Vánoční rozvážka – zvuky a hudba“ (5WF0CTdWep1Fnx8HpTSt), vzorek hudby za letu a dárku. Soubory odsud nejdou
+  stáhnout (zakázaná doména elevenlabsusercontent.com) – Dominik ji musí povolit v nastavení claude.ai, jinak zvuky stojí.
+  Sada: 14 zvuků (`SFX`: gift, row, del, pu, near, hit, crash, rev, sec, chapter, record, click, buy, warn) + 3 skladby (menu, let, Rudý měsíc),
+  asi 3 700 kreditů ze 40 000. Stálý zvuk rakety nedělat (Dominikovi vadil). Hudbu generovat s `instrumental: true`.
