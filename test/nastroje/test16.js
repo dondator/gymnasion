@@ -20,7 +20,7 @@ const { open } = require('./h.js');
       // 1) struktura (K27: body v půlkách kapitol 0–7)
       ok('1a bloky (půlky): rok 2 = 8 půlek, rok 3 = 4 kapitoly, rok 4 = 2 × dvě kapitoly, rok 5 a 9 = celá cesta',
         JSON.stringify([Y.yBl(2), Y.yBl(3), Y.yBl(4), Y.yBl(5), Y.yBl(9)]) === '[[0,1,2,3,4,5,6,7],[0,2,4,6],[0,4],[0],[0]]', [Y.yBl(2), Y.yBl(3), Y.yBl(4)]);
-      ok('1b názvy bloků', Y.yBlName(3, 2) === 'Velkoměsto · 2. půlka' && Y.yBlName(0, 2) === 'Zasněžený les · 1. půlka' && Y.yBlName(1, 3) === 'Velkoměsto' && /les.*\+.*Velkoměsto/i.test(Y.yBlName(0, 4)) && /mraky.*\+.*pól/i.test(Y.yBlName(1, 4)) && Y.yBlName(0, 5) === T.TXTU.yAll, [Y.yBlName(3, 2), Y.yBlName(1, 3), Y.yBlName(0, 4), Y.yBlName(0, 5)]);
+      ok('1b názvy bloků', Y.yBlName(3, 2) === 'Mezi mrakodrapy' && Y.yBlName(0, 2) === 'Lesem ke vsi' && Y.yBlName(1, 3) === 'Velkoměsto' && /les.*\+.*Velkoměsto/i.test(Y.yBlName(0, 4)) && /mraky.*\+.*pól/i.test(Y.yBlName(1, 4)) && Y.yBlName(0, 5) === T.TXTU.yAll, [Y.yBlName(3, 2), Y.yBlName(1, 3), Y.yBlName(0, 4), Y.yBlName(0, 5)]);
       ok('1c půlka podle času: kapitola 1 v 59,9 s = 2, v 60 s = 3', Y.yHalfAt(1, 59.9) === 2 && Y.yHalfAt(1, 60) === 3 && Y.yHalfAt(3, 119) === 7);
       // 2) odemykání: rok 4 – přelet les→město nic neodemkne, město→nad mraky odemkne bod 4; rok 5 nic
       window.__god = true;
@@ -90,11 +90,11 @@ const { open } = require('./h.js');
       // 8) žádný „Start od kapitoly“, štítek místa a mapa
       yr(2, 3); Y.yStartSet(3); T.menu();
       const chip = document.getElementById('mapC').textContent;
-      ok('8a štítek místa „Rok 2 · Velkoměsto · 2. půlka“ s 8 tečkami', /Rok 2\s*·\s*Velkoměsto\s*·\s*2\. půlka/i.test(chip) && document.querySelectorAll('#mapC .ak-dots i').length === 8 && document.querySelectorAll('#mapC .ak-dots i.ok').length === 3, chip);
+      ok('8a štítek místa „Rok 2 · Mezi mrakodrapy“ s 8 tečkami', /Rok 2\s*·\s*Mezi mrakodrapy/i.test(chip) && document.querySelectorAll('#mapC .ak-dots i').length === 8 && document.querySelectorAll('#mapC .ak-dots i.ok').length === 3, chip);
       ok('8b nikde „Start od kapitoly“ ani „od kapitoly“', !/od kapitoly/i.test(document.body.innerHTML) && T.TXTU.yStart === undefined && T.TXTU.yearFrom === undefined);
       T.map(); const hb = () => [...document.querySelectorAll('.mapw [data-k]')];
       ok('8c mapa roku 2: nadpis Rok 2, 4 sloupce kapitol po dvou půlkách (8 tlačítek)', /Rok 2/.test(document.querySelector('.ak-maph').textContent) && document.querySelectorAll('.k27c').length === 4 && hb().length === 8 && document.querySelectorAll('.k27c .k27h').length === 8 && !document.querySelector('.mapw [data-s]'));
-      ok('8d bez „Start od kapitoly“ i v mapě; půlky popsané „1. půlka / 2. půlka“', !/od kapitoly/i.test(document.querySelector('.mapw').textContent) && hb().every((b, i) => b.textContent.indexOf(T.TXTU.yHalf[i % 2]) >= 0 && +b.dataset.k === i));
+      ok('8d bez „Start od kapitoly“ i v mapě; půlky mají vlastní názvy (TXTU.yHalf)', !/od kapitoly/i.test(document.querySelector('.mapw').textContent) && hb().every((b, i) => b.textContent.indexOf(T.TXTU.yHalf[i]) >= 0 && +b.dataset.k === i));
       ok('8e stav bodů: 1–3 hotové, 4 aktuální, 5–8 zamčené; sloupce pólu a mraků zamčené', ['dn', 'dn', 'dn', 'nw', 'lk', 'lk', 'lk', 'lk'].every((c, i) => hb()[i].classList.contains(c)) && [...document.querySelectorAll('.k27c')].map((c) => c.classList.contains('lk')).join() === 'false,false,true,true');
       { const R = (e) => e.getBoundingClientRect(), bs = hb();
         ok('8e2 texty půlek se vejdou (nepřetékají) a tlačítko je v sloupci', bs.every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1 && R(b).right <= R(b.closest('.k27c')).right + 0.5; }));

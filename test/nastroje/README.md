@@ -612,3 +612,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Počet letů a Postava už na kartě nejsou: „Postava“ přibyla do Statistik (strana 2, skupina obchodu, nad „Nejčastější postava“).
 - Kontroly: `test7.js` (karta: 6 dlaždic `.n8ct`, 2 sloty, Statistiky, Rudý měsíc a cedulky, bez „Letů“, vejde se), `test17.js` 10i
   (postava ve Statistikách).
+
+## K29: názvy půlek roku 2, odpočet vánočních kusů, kód uložení pryč (21. 12. odpoledne)
+- `TXTU.yHalf` = 8 názvů půlek (1. půlka kapitoly = 1. úsek + půl 2., 2. půlka = půl 2. + 3.): Lesem ke vsi, Vsí do vánice, Cesta do centra,
+  Mezi mrakodrapy, Oblaky do bouře, Bouří ke hvězdám, Kry pod září, Domů do dílny. Mapa, `yBlName` (štítek „Rok 2 · Mezi mrakodrapy“), pruh po letu.
+- Odpočet: `k17LeftH()` – nenápadná pilulka `.ak-logo .l3` pod názvem hry („Vánoční kusy ještě N dní“, poslední den „jen dnes“), do `K17.END`.
+- Kód uložení zrušen: `SVBH()` vrací prázdno (kód šel padělat z kódu hry). Funkce `svCode`/`svLoad` zatím zůstaly kvůli test4/test17; smazat při úklidu.
