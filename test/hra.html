@@ -5409,7 +5409,7 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-chap .ak-bar{height:18px;border-radius:9px;margin-top:8px;overflow:visible;position:relative}
 .ak-chap .ak-bar i{border-radius:9px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .ak-end.qk .ak-chap .ak-bar i{transition:none}
-.ak-fall{position:absolute;top:-12px;width:42px;height:42px;margin-left:-21px}
+.ak-fall{position:absolute;top:-12px;width:42px;height:42px;margin-left:-21px;z-index:2}
 .ak-bflag{position:absolute;top:-20px;width:26px;height:26px;margin-left:-5px}
 .ak-end:not(.qk) .ak-fall{animation:akPop .3s .9s cubic-bezier(.2,.9,.3,1.5) both}
 @keyframes akPop{from{transform:scale(0)}}
@@ -11360,7 +11360,7 @@ body.tight .sh-root .sh-grid.k17g {
   function k7CardOpen() {
     const L = lvlGet(),
       S = streakGet(),
-      far = pasU >= 4 ? (yr > 2 ? tx2(TXT7.year, { n: yr - 1 }) : TXT7.home) : ZN[Math.min(11, secU)],
+      far = k12Far(),
       ch = item("char", sel.char),
       st = (ic, lab, v) => '<div class="k7s">' + ai(ic) + "<span>" + lab + "</span><b>" + v + "</b></div>";
     const w = k7Win(
@@ -12430,7 +12430,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<i data-w="' +
         Math.round(u * 100) +
         '"></i>' +
-        (here ? '<svg class="ak-fall" style="left:' + Math.round(u * 100) + '%" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
+        (here ? '<svg class="ak-fall" style="left:clamp(21px,' + Math.round(u * 100) + '%,calc(100% - 21px))" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
         "</span></div>";
     }
     return h + "</div>";
@@ -15042,8 +15042,11 @@ body.tight .sh-root .sh-grid.k17g {
       n = yMode ? YB.length : 3,
       a0 = (k) => (yMode ? YB[k] * PEND : k * CHT),
       len = (k) => (yMode ? (yBlEnd(k, yFl) - YB[k]) * PEND : CHT);
-    let h = '<div class="ak-chap' + (yMode ? " y4 yb" + n : "") + '">';
-    for (let k = 0; k < n; k++) {
+    // 21. 12.: v roce 2+ jen blok, ve kterém let skončil (od záchytného bodu k dalšímu) – jeden pruh, ne celý rok
+    let kb = 0;
+    if (yMode) for (let k = 0; k < n; k++) if (tt >= a0(k)) kb = k;
+    let h = '<div class="ak-chap' + (yMode ? " y4 yb1" : "") + '">';
+    for (let k = yMode ? kb : 0; k < (yMode ? kb + 1 : n); k++) {
       const L = len(k),
         u = Math.max(0, Math.min(1, (tt - a0(k)) / L)),
         here = crash && tt >= a0(k) && tt < a0(k) + L,
@@ -15062,7 +15065,7 @@ body.tight .sh-root .sh-grid.k17g {
         '"></i>' +
         tk +
         (fl ? '<svg class="ak-bflag" style="left:' + Math.round(((bt - a0(k)) / L) * 100) + '%" viewBox="0 0 24 24">' + AKP.flag + "</svg>" : "") +
-        (here ? '<svg class="ak-fall" style="left:' + Math.round(u * 100) + '%" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
+        (here ? '<svg class="ak-fall" style="left:clamp(21px,' + Math.round(u * 100) + '%,calc(100% - 21px))" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
         "</span></div>";
     }
     return h + "</div>";
@@ -20322,7 +20325,14 @@ body.tight .sh-root .sh-grid.k17g {
       ch = item("char", sel.char);
     return { name: GU.name || "", lvl: L.lvl, streak: S.n, best: Math.max(best, ybest), far: k12Far(), char: ch ? ch[1] : sel.char };
   }
-  const k12Far = () => (pasU >= 4 ? (yr > 2 ? tx2(TXT7.year, { n: yr - 1 }) : TXT7.home) : ZN[Math.min(11, secU)]);
+  // 21. 12.: po dohrání příběhu „Santa je doma“ jen do prvního letu v roce 2; pak „Rok N · kapitola“, kam hráč v roce doletěl
+  function k12Far() {
+    if (pasU < 4) return ZN[Math.min(11, secU)];
+    const N = Math.max(2, yr),
+      f = k18Far(N);
+    if (N === 2 && ycU === 0 && f <= 0) return TXT7.home;
+    return tx2(TXT7.year, { n: N }) + " · " + PAS[Math.max(ycU, Math.min(3, Math.floor(f * 4)))].n;
+  }
   function featFin() {
     if (FEAT.badges) {
       medFin();
