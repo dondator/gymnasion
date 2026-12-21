@@ -19534,16 +19534,23 @@ body.tight .sh-root .sh-grid.k17g {
     c.restore();
   }
   function slDeer(x, yy, s, lead, ph) {
-    const c = g,
-      sw = Math.sin(flame * 16 + ph),
-      sw2 = Math.cos(flame * 16 + ph);
+    const c = g;
     c.save();
     c.translate(x, yy + Math.sin(flame * 8 + ph) * 2.5);
     c.scale(s, s);
-    c.rotate(-0.06 + sw * 0.03);
+    slDeerArt(c, lead, flame * 16 + ph, 1);
+    c.restore();
+  }
+  // Kresba soba (K26: společná pro hru i scény). Střed těla v počátku, kopyta při stání 27 pod ním.
+  // a = fáze cvalu, f = 1 let (nohy natažené dopředu a dozadu, střídají se), 0 = stojí (nohy svisle); mezi tím plynule.
+  function slDeerArt(c, lead, a, f) {
+    const sw = Math.sin(a) * f,
+      sw2 = Math.cos(a) * f,
+      q = 1 - f;
+    c.rotate((-0.06 + sw * 0.03) * f);
     // vzdálené nohy
-    slLeg(c, -13, 4, 0.75 - sw * 0.3, 0.5 + sw2 * 0.25, 1);
-    slLeg(c, 12, 4, -0.7 - sw * 0.3, -0.45 + sw2 * 0.25, 1);
+    slLeg(c, -13, 4, 0.75 * f + 0.05 * q - sw * 0.3, 0.5 * f + sw2 * 0.25, 1);
+    slLeg(c, 12, 4, -0.7 * f - 0.05 * q - sw * 0.3, -0.45 * f + sw2 * 0.25, 1);
     // ocas
     cE(c, "#7A5230", -22, -4, 5.5, 4, -0.5);
     cE(c, "#F4EAD2", -24.5, -4.5, 3.4, 2.8, -0.5);
@@ -19582,9 +19589,8 @@ body.tight .sh-root .sh-grid.k17g {
     cC(c, "#FFD21F", 23.4, -6.4, 2.3);
     cC(c, "#C28400", 19, -3.9, 0.9);
     // bližší nohy
-    slLeg(c, -16, 3, 1.0 + sw * 0.3, 0.6 - sw2 * 0.25, 0);
-    slLeg(c, 15, 3, -1.0 + sw * 0.3, -0.5 - sw2 * 0.25, 0);
-    c.restore();
+    slLeg(c, -16, 3, 1.0 * f - 0.04 * q + sw * 0.3, 0.6 * f - sw2 * 0.25, 0);
+    slLeg(c, 15, 3, -1.0 * f + 0.04 * q + sw * 0.3, -0.5 * f - sw2 * 0.25, 0);
   }
   // část za postavou: šmouhy rychlosti, postroj, sobi, pytel. fly = let s hráčem (přílet sobů, šmouhy)
   function slBack(fly) {
@@ -19625,32 +19631,37 @@ body.tight .sh-root .sh-grid.k17g {
     c.scale(0.5, 0.5);
     csSleighRun(c);
     csSleighBody(c, "#F0303A", "#C81C28");
+    slSleighDeco(c, 0);
+    c.restore();
+  }
+  // Ozdoby saní (K26: společné pro hru i scény, souřadnice saní ze scén): lucerna, zlatá linka, ornament, hvězda, kožíšek.
+  // soot = začouzené po blesku (konec mraků).
+  function slSleighDeco(c, soot) {
     c.save();
     c.translate(8, 14);
     // lucerna na předním oblouku sanic
     cR(c, "#573920", 138, -16, 3, 12);
     cR(c, "#050D2E", 131, -6, 17, 5, 2);
-    cR(c, "#FFE680", 133, -2, 13, 16, 3);
-    cR(c, "#FFAE2B", 137, 3, 5, 8, 2.5);
+    cR(c, soot ? "#B89A50" : "#FFE680", 133, -2, 13, 16, 3);
+    cR(c, soot ? "#8A6A2A" : "#FFAE2B", 137, 3, 5, 8, 2.5);
     cR(c, "#050D2E", 131, 13, 17, 4, 2);
     c.restore();
     // zlatá linka, ornament a hvězda na boku
     c.lineCap = "round";
-    c.strokeStyle = "#FFD21F";
+    c.strokeStyle = soot ? "#8A7430" : "#FFD21F";
     c.lineWidth = 5;
     c.stroke(csP("M-122 -10 H-22 Q20 -8 58 -27 Q88 -42 100 -26"));
     c.lineWidth = 4;
     c.stroke(csP("M-112 18 Q-86 2 -62 14 Q-46 22 -34 12 M34 14 Q52 4 70 12 Q82 17 90 6"));
-    akStar("#FFD21F", 0, 10, 15);
-    akStar("#FFF1C2", 0, 10, 7);
+    akStar(soot ? "#8A7430" : "#FFD21F", 0, 10, 15);
+    akStar(soot ? "#B8A878" : "#FFF1C2", 0, 10, 7);
     // bílý kožíšek na horním okraji
-    c.strokeStyle = "#D5E2FF";
+    c.strokeStyle = soot ? "#4B4B55" : "#D5E2FF";
     c.lineWidth = 15;
     c.stroke(csP("M-126 -24 H-20 Q20 -22 60 -42 Q90 -58 106 -40"));
-    c.strokeStyle = "#FFFFFF";
+    c.strokeStyle = soot ? "#6B6B78" : "#FFFFFF";
     c.lineWidth = 11;
     c.stroke(csP("M-126 -27 H-20 Q20 -25 60 -45 Q90 -61 106 -43"));
-    c.restore();
   }
   // náklon spřežení (menší než u samotné postavy, aby sobi neutíkali od směru letu)
   const slRot = () => (TILT ? Math.max(-0.3, Math.min(0.35, vy / 1300)) * SLK.TILT : 0);
@@ -21445,12 +21456,12 @@ body.tight .sh-root .sh-grid.k17g {
       c.lineCap = "round";
       c.beginPath();
       c.moveTo(138, 0);
-      c.lineTo(246, 6 - dh);
+      c.lineTo(300, -22 - dh);
       c.stroke();
       c.save();
       c.translate(304, 66 - dh);
       c.rotate(o.dr || 0);
-      csDeer(0, 0, 3, !!o.gal, 0);
+      csDeer(0, 0, 3, o.gk == null ? (o.gal ? 1 : 0) : o.gk, ph);
       c.restore();
     }
     csSleighRun(c);
@@ -21465,7 +21476,8 @@ body.tight .sh-root .sh-grid.k17g {
       c.restore();
     }
     if (o.rider) csRider(c, o, ph);
-    csSleighBody(c, soot ? "#4A2A30" : "#C81C28", soot ? "#2A1418" : "#A3121E");
+    csSleighBody(c, soot ? "#4A2A30" : "#F0303A", soot ? "#2A1418" : "#C81C28");
+    slSleighDeco(c, soot);
     if (soot) {
       cE(c, "#1E1418", -60, 4, 30, 12, 0.2);
       cE(c, "#1E1418", 40, -8, 22, 10, -0.3);
@@ -21473,8 +21485,8 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (o.rider && o.deer !== false) {
       // otěže od ruky k obojku soba, při švihu se zvlní
-      const ex = 356,
-        ey = -34 - dh,
+      const ex = 361,
+        ey = -29 - dh,
         wv = (o.whip || 0) * Math.sin(ph * 30) * 16;
       c.strokeStyle = "#3E2619";
       c.lineWidth = 3;
@@ -21896,6 +21908,7 @@ body.tight .sh-root .sh-grid.k17g {
     C3.on = C3.hide = C3.smoke = C3.lit = false;
     C3.far = C3.look = C3.laugh = C3.whip = C3.scare = C3.soot = C3.dr = C3.dh = C3.sway = C3.gar = 0;
     C3.sq = C3.bob = C3.gal = C3.sack = 1;
+    C3.gk = null;
     C3.rider = true;
     C3.bk0 = 0.1;
     C3.bkT = 2.6;
@@ -21986,6 +21999,8 @@ body.tight .sh-root .sh-grid.k17g {
     C3.rv += ((tr - C3.r) * 70 - C3.rv * 9) * d;
     C3.r += C3.rv * d;
     C3.sway = Math.max(-0.3, Math.min(0.3, -C3.rv * 0.1));
+    // sob plynule přechází ze stání do letu (K26)
+    C3.gk = C3.gk == null || dt <= 0 ? C3.gal : C3.gk + (C3.gal - C3.gk) * Math.min(1, dt * 7);
   }
   // bod soupravy ve světě (C3.pt)
   function csRigPt(lx, ly) {
@@ -23122,38 +23137,13 @@ body.tight .sh-root .sh-grid.k17g {
     cC(c, "#FFD21F", 13, -52, 2.5);
     c.restore();
   }
-  const CS_LEG = [-14, -7, 8, 15];
-  // sob (nohy končí na yb), i = který (první má červený nos), run = běh
-  function csDeer(x, yb, s, run, i) {
-    const c = g,
-      sw = run ? Math.sin(flame * 20 + i) * 6 : Math.sin(flame * 2 + i) * 0.6;
+  // sob soupravy ve scénách (K26: stejná kresba jako ve hře, slDeerArt); kopyta na yb, f = 1 let, 0 stojí
+  function csDeer(x, yb, s, f, ph) {
+    const c = g;
     c.save();
-    c.translate(x, yb);
+    c.translate(x, yb - 27 * s);
     c.scale(s, s);
-    for (let q = 0; q < 4; q++) {
-      const lx = CS_LEG[q],
-        ph = q === 0 || q === 3 ? 1 : -1;
-      c.save();
-      c.translate(lx, -20);
-      c.rotate(ph * sw * 0.06);
-      cR(c, lx < -10 || lx > 12 ? "#6B4630" : "#7A5230", -2.5, 0, 5, 19, 2);
-      cR(c, "#3E2619", -3, 16, 6, 4, 1.5);
-      c.restore();
-    }
-    cE(c, "#9C6A3C", 0, -24, 22, 11);
-    cE(c, "#7A5230", 2, -18, 18, 5);
-    cE(c, "#E3D2A8", -20, -27, 4, 3);
-    cF(c, "#9C6A3C", "M12 -30 L20 -50 L28 -46 L22 -24Z");
-    cE(c, "#9C6A3C", 28, -50, 9, 6, 0.15);
-    cE(c, "#7A5230", 20, -54, 5, 2.5, -0.5);
-    cC(c, i ? "#3E2619" : "#F0303A", 37, -48, 3.2);
-    cR(c, "#050D2E", 28, -53, 2.2, 2.4);
-    c.strokeStyle = "#E3D2A8";
-    c.lineWidth = 2.6;
-    c.lineCap = "round";
-    c.stroke(csP("M24 -55 L20 -70 L13 -76 M20 -70 L26 -76 M28 -55 L31 -68 L37 -73"));
-    cR(c, "#C81C28", 12, -33, 14, 4, 2);
-    cC(c, "#FFD21F", 19, -29, 2.6);
+    slDeerArt(c, 1, flame * 16 + ph, f);
     c.restore();
   }
   // bublina nad postavou: "!" nebo "?" (jen tvary, žádné písmo)
