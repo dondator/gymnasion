@@ -8232,7 +8232,7 @@ body.tight .sh-root .sh-grid.k17g {
     yMode = K21.fly || (yPick && yr >= 2);
     carry = 0;
     yArch = null;
-    PR.on = false;
+    PR.on = PR.lo = false;
     yVc = 0;
     // K16: rok tohoto letu (po dokončení roku se yr zvýší, skóre a obrazovka po letu počítají s hraným rokem)
     yFl = yP();
@@ -12703,11 +12703,11 @@ body.tight .sh-root .sh-grid.k17g {
   function prStep(dt, v) {
     if (!PR.on) {
       if (!yMode || !(pas < 3 || K21.fly) || t >= PEND) return;
-      const m = PX + baseV(t) * (PEND - t),
+      const m = PX + baseV(t) * (PEND - t + 0.6 * Math.min(sledT, PEND - t)), // na saních se letí 1,6× rychleji
         L = Math.round(baseV(t) * PR.T);
       if (m > VW + L / 2 + 60) return;
       PR.L = L;
-      PR.on = true;
+      PR.on = PR.lo = true;
       PR.m = m;
       PR.z0 = pas * 3 + 2;
       PR.z1 = ((pas + 1) % 4) * 3;
@@ -21784,7 +21784,7 @@ body.tight .sh-root .sh-grid.k17g {
         di = yMode ? yBlOf(yHalfAt(pas, t), yP()) : zi % 3,
         w = 120 + name.length * 17;
       // K31: při letu přes hranici kapitol je název v pruhu země, ať nezakrývá překážky
-      if (yMode && PR.on) {
+      if (yMode && PR.lo) {
         const w2 = 76 + name.length * 12.5,
           y2 = 512;
         banPanel(W / 2, y2, w2, 38, a);
