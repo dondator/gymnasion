@@ -70,3 +70,16 @@ HOTOVO (main):
   konce lesa (`csWipeBack`, `csWipeGround`), nebe a vzdálené vrstvy se prolnou, překážky pokračují a jsou vidět i za hranou.
 
 Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dopoledne“.
+
+## Rozhodnuto 21. 12. v 9:00 (čeká na stavbu)
+- Vlastní karta hráče SCHVÁLENA: `k7CardOpen` ve vzhledu `N8U.card` (stejné dlaždice jako cizí hráč, data z `nr_info`/místních hodnot),
+  dole `.k7ft` (Rámeček, Titul, Statistiky). Letů a Postava jen ve Statistikách. Maketa: /home/claude/scr/karta.js v chatu 21. 12.
+- Přechod bez brány (`yArch`/`yDraw` pryč): směr schválen, ale plynuleji – žádná ostrá hrana, sníh na zemi ubývá postupně,
+  země i pozadí se mění postupně na delším úseku. NEJDŘÍV obrázek ze skutečné hry, stavět po ano.
+- Struktura roků (`yBl`): rok 2 = každá kapitola na dvě půlky (8 bodů po 60 s; výklad ještě potvrdit), rok 3 = `[0,1,2,3]`,
+  rok 4 = `[0,2]`, rok 5+ = `[0]`. Pozor: bloky jsou teď začátky kapitol, půlky potřebují jemnější jednotku (mapa, `ycU`, `yCkpt`,
+  pruh po letu `akStrip`, HUD, skóre `yScAt`, pomocná ruka `yHK`, převod uložených dat, test16.js).
+- Rychlost roků (`yV`): nový rok nezačíná nejpomalejší rychlostí. Návrh: rok 2 les 85–90 %, město 90–95 %, mraky 95–100 %,
+  pól 100–103 % rychlosti konce pólu roku 1; další roky +3,5 %, strop 880. Změřit `mer16.js` a ukázat Dominikovi tabulku.
+- Vánoční událost 24.–26. 12. bez dvojnásobných dárků (návrh: rámeček „Štědrý den“ + větší denní dárek; čeká na potvrzení).
+- Vánoční kusy a verze do 15. 1. (dřív 6. 1.), odpočet v menu. Cíl zveřejnění 23. 12. Pózy až po spuštění. Pahýl komína se neřeší.
