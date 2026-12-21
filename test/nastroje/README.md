@@ -230,12 +230,13 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
 - Rok 1 = příběh (4 kapitoly × 3 úseky, 12 záchytných bodů). Rok 2 a dál (`yMode`): bloky `yBl(N)` = začátky v kapitolách:
   rok 2 `[0,1,2,3]` (každá kapitola 120 s naráz), rok 3 `[0,2]` (Les+Velkoměsto, Nad mraky+Severní pól, 2 × 240 s),
-  rok 4+ `[0]` (celá cesta 480 s). Let přes hranici kapitoly pokračuje bez zastavení (`yNextPas`); začátek bloku
+  rok 4+ `[0]` (celá cesta 480 s). (nahrazeno K27: bloky v půlkách, rok 2 po půlkách, struktura o rok posunutá) Let přes hranici kapitoly pokračuje bez zastavení (`yNextPas`); začátek bloku
   odemkne záchytný bod (`yCkpt`, hláška „Záchytný bod“, pár vteřin klidu, vynuluje pomocnou ruku). Domov = dokončený rok
   (`yHomeEnd`: yr + 1, body od začátku, scéna útěku). Blok „K16“ ve hře (`// >>> K16`).
 - Obtížnost roku N (k = N − 2), tabulka `Y16`: rok 2 v kapitole p = 3. úsek kapitoly p z roku 1 roztažený přes celou kapitolu
   (`ydv` → `y1v(k, p, yTe(t))`, `yTe(t) = 80 + t/3`; hustota, nové mechaniky i koule plynule od začátku do konce 3. úseku).
   Rychlost `yV`: konec kapitoly v roce 1 × 0,97 → × 1,03 přes kapitolu; za rok +3,5 % (strop × 1,2, absolutně 880).
+  (nahrazeno K27: stlačené pásmo podle konce pólu roku 1)
   Hustota: rozestupy překážek a koulí ÷ (1 + 0,04 k), strop × 1,3; podíl točení/houpání/bran/řetězů/pohyblivých bran
   +1,5 bodu za rok (nejvýš +9, jen kde v kapitole už jsou). Přes hranici kapitol v jednom letu se rychlost srovná za 4 s
   (`yVc`). Blesky podle roku řeší K13/K15 (`yK()`). Dřívější `DFY`, `yLerp`, `YKCAP`, `yShrink` jsou zrušené.
@@ -244,6 +245,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   Pevné bonusy roku (`pts += 5000…`, `10000…`) a `carry` zrušeny. Rok letu je `yFl` (po dokončení se yr zvýší dřív, než
   se spočítá konečné skóre).
 - Pomocná ruka v roce: klíč `yHK(p) = 100 × rok + začátek bloku` (v roce 1 číslo úseku), HHN = 5 jako dřív.
+  (K27: začátek bloku v půlkách, `yHK(h)`)
   Restart po letu `ySelBack` = stejné pravidlo jako `selSec(…secFrom)` v roce 1 (nejdál odemčený blok → odtud, jinak odkud
   hráč startoval, `yFromP`).
 - Mapa `mapOpen(N)`: ukazuje jeden rok (`mapYr`), výchozí nejvyšší odemčený; v hlavičce „Rok N“ a přepínač (šipky + až 3
@@ -255,12 +257,12 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Za letu: banner „Rok 2 · Velkoměsto“ s tečkami bloků, HUD pruh přes celý rok (dílků = bloků, v jednom bloku tenké značky
   kapitol), na začátku hvězda s číslem roku, na konci domek. Po letu stuha „Rok 2 · kapitola“ a pruh bloků (`akStrip`).
   Mise „proleť N úseků“ se v roce 2+ nenabízí (`k16NoSec` v `k7Gen`/`k7Fix`).
-- Převod uložených dat (jednou, značka `xm-santa-y16`): záchytný bod `xm-santa-yck` se zaokrouhlí dolů na začátek bloku
+- Převod uložených dat (jednou, značka `xm-santa-y16`; nahrazeno převodem K27 `xm-santa-y27`): záchytný bod `xm-santa-yck` se zaokrouhlí dolů na začátek bloku
   aktuálního roku; rekord roku `ybest` (po staru body + odměny) se přepočte na hodnotu odemčeného bodu. Načtení kódu uložení
   dá rekordu nejmíň `yBase(yr)` (kód má strop 1 310 710 bodů, rok 4+ je nad ním).
 - Háčky: `__t.y16()` (stav), `__t.y16do` (yBl, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, ySelBack, yHK, y1v…),
   `__t.set('yOld', N)`, `__t.set('ycU', p)`, `__t.map(N)` otevře mapu na roku N.
-- `node test16.js` – 60 kontrol (bloky, odemykání, výběr startu, mapa a přepínač, starší rok, převod starých dat, skóre plynulé
+- `node test16.js` – 60 kontrol (nahrazeno K27: 102 kontrol; bloky, odemykání, výběr startu, mapa a přepínač, starší rok, převod starých dat, skóre plynulé
   a navazující, dokončení roku, medaile „Další roky“ a statistika „Nejvyšší rok“, pomocná ruka a restart v roce 2,
   žádný „Start od kapitoly“, obtížnost bez skoku). `test.js` (3 kontroly roku přepsány: mapa místo tlačítka Další rok,
   výběr startu po letu přes `ySelBack`, skóre roku = skóre C, +3,5 % místo +4 %), `ui.js` (výběr bodu roku na `.mpk`).
@@ -268,7 +270,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (1280×720, 844×390, 390×844).
 - Bot: `"stopAtBlk":true` (konec bloku roku, výpis `passBlk`), `"hhOn":1` (let se štítem pomocné ruky), `"t0"`.
   `node mer16.js '{"lvls":["good","avg","pro"],"n":150}'` – tabulka roků 1–3 s pomocnou rukou i bez a odhad pokusů.
-- Naměřeno 18. 12. 2026, n = 150, bez vylepšení. p = dolet bloku bez pomocné ruky / se štítem pomocné ruky, E = odhad pokusů
+- Naměřeno 18. 12. 2026 (stará struktura, nahrazeno K27), n = 150, bez vylepšení. p = dolet bloku bez pomocné ruky / se štítem pomocné ruky, E = odhad pokusů
   (5 bez štítu, pak se štítem):
 
   | | good p | good E | pro p | pro E |

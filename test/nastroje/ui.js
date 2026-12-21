@@ -47,9 +47,9 @@ const { open } = require('./h.js');
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 }); await page.waitForTimeout(500);
     await tap('#go'); await page.waitForTimeout(300); ok('velké Znovu po nárazu', await ev(() => __t.g().st === 'play'));
     // rok: výběr záchytného bodu
-    // K16: mapa otevřená na aktuálním roce (rok 3 = dva bloky); zamčený blok nespustí let, odemčený ano
+    // K16/K27: mapa otevřená na aktuálním roce (rok 3 = 4 kapitoly); zamčený blok nespustí let, odemčený ano
     await ev(() => { __t.pause(true); document.getElementById('pzM').click(); __t.sec(12); __t.set('yr', 3); __t.set('ycU', 0); __t.set('yPick', true); __t.menu(); __t.map(); });
-    await tap('.mpk[data-k="2"]'); ok('zamčený bod roku nejde', await ev(() => !!document.querySelector('.mapw') && document.querySelectorAll('.mpk').length === 2 && __t.g().st !== 'play'));
+    await tap('.mpk[data-k="2"]'); ok('zamčený bod roku nejde', await ev(() => !!document.querySelector('.mapw') && document.querySelectorAll('.mpk').length === 4 && __t.g().st !== 'play'));
     await tap('.mpk[data-k="0"]'); await page.waitForTimeout(300); ok('Další rok startuje', await ev(() => __t.econ().yMode && __t.g().st !== 'menu' && __t.y16().yP === 3));
     console.log(n, '\n  ' + L.join('\n  '), '\n  errors:', errs);
     bad += errs.length + L.filter((x) => x.startsWith('FAIL')).length;

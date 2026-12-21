@@ -1,7 +1,8 @@
 // Bot: odehraje hodně letů a měří, kde končí. node bot.js '<json nastavení>'
 // Krok 6: umí i nové hrozby (světelné řetězy, blesky, pohyblivé ledové brány; holubi jsou koule 2. kapitoly).
-// Rok: {"yr":2,"ysel":0} = Další rok od záchytného bodu ysel (0–3); "stopAtPas":true zastaví na konci kapitoly.
-// K16: "stopAtBlk":true zastaví na konci bloku roku (rok 2 kapitola, rok 3 dvě kapitoly, rok 4+ celá cesta = domov);
+// Rok: {"yr":2,"ysel":0} = Další rok od záchytného bodu ysel (K27: v půlkách kapitol 0–7); "stopAtPas":true zastaví na konci kapitoly.
+// K16/K27: "stopAtBlk":true zastaví na konci bloku roku (rok 2 půlka kapitoly, rok 3 kapitola, rok 4 dvě kapitoly,
+// rok 5+ celá cesta = domov); "ysel" = začátek bloku v půlkách (0–7);
 // ve výpisu passBlk = podíl letů, které doletěly na konec bloku. "hhOn":1 = let s pomocnou rukou (štít zdarma
 // jako po 5 nárazech v témže bloku / úseku). "t0":s = start roku posunutý o s (jen měření, třeba okno 0–40 s).
 const { open } = require('./h.js');
@@ -44,7 +45,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       const B16 = cfg.yr && T.y16 ? T.y16().B : null;
       let fin16 = false;
       let G = T.g();
-      const t0 = G.t, p0 = G.pas, dt = 1 / 60, q = [];
+      const t0 = G.t, p0 = G.pas, h0 = 2 * G.pas + (G.t >= 60 ? 1 : 0), dt = 1 / 60, q = [];
       let tgt = G.y, nz = 0, nzT = 0, lapse = 0, cmd = false, steps = 0;
       let ltPick = null;
       let bonT = 0; // K13: čas letu s aktivním časovaným bonusem (magnet, dvojnásobné dárky, saně, sebraný štít)
@@ -55,7 +56,8 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         if (G.st === 'rev') { if (T.k4().usedRev < cfg.rev) rvAt.push(steps * dt); T.k4do.revEnd(T.k4().usedRev < cfg.rev); continue; }
         if (G.st !== 'play' || steps * dt > cfg.maxT) break;
         if (cfg.stopAtPas && G.pas !== p0) break;
-        if (cfg.stopAtBlk && B16 && G.pas !== p0 && B16.indexOf(G.pas) >= 0) { fin16 = true; break; }
+        // K27: bloky roku jsou v půlkách kapitol (h = 2 × kapitola + [t ≥ 60 s])
+        if (cfg.stopAtBlk && B16) { const h = 2 * G.pas + (G.t >= 60 ? 1 : 0); if (h !== h0 && B16.indexOf(h) >= 0) { fin16 = true; break; } }
         if (cfg.stopAtSec && Math.floor(G.t / 40) > Math.floor(t0 / 40)) break;
         const PX = G.PX, lo = G.CEIL + 30, hi = G.GROUND - 30;
         // rozhodnutí: nejbližší volná výška vůči překážkám v dohledu

@@ -1,4 +1,4 @@
-// K16: obrázky roků – mapa (rok 1–4, přepínač), menu se štítkem místa, banner a HUD v letu (rok 2 a 3), obrazovka po letu v roce 2.
+// K16 + K27 (ycU v půlkách kapitol): obrázky roků – mapa (rok 1–4, přepínač), menu se štítkem místa, banner a HUD v letu (rok 2 a 3), obrazovka po letu v roce 2.
 // node k16shot.js složka ['{"vps":[[1280,720],[844,390],[390,844]],"only":"map,menu,fly,end"}']
 // K18: mapa roku 4 s pruhem „nejdál“ (170 s z 480), end2-a = pruh bloků se plní (díl po dílu), end2 = konec
 const { open } = require('./h.js');
@@ -12,12 +12,12 @@ const want = (k) => !cfg.only || cfg.only.split(',').includes(k);
     const shot = (n) => page.screenshot({ path: `${dir}/k16-${n}-${tag}.png` });
     const setY = (yr, c, sel) => page.evaluate(([yr, c, sel]) => { const T = __t; T.sec(yr >= 2 ? 12 : 5); T.set('yr', yr); T.set('yOld', 0); T.set('ycU', c); T.set('yPick', yr >= 2); if (yr >= 2) T.y16do.yStartSet(sel == null ? c : sel); }, [yr, c, sel]);
     if (want('map')) {
-      for (const [yr, c] of [[1, 0], [2, 1], [3, 2], [4, 0]]) { await setY(yr, c); if (yr === 4) await page.evaluate(() => __t.set('ybest', __t.y16do.yBase(4) + __t.y16do.yRate(4) * 170)); await page.evaluate(() => { __t.menu(); __t.map(); }); await page.waitForTimeout(350); await shot(`map${yr}`); }
-      await setY(3, 2); await page.evaluate(() => { __t.menu(); __t.map(1); }); await page.waitForTimeout(300); await shot('map3-rok1');
+      for (const [yr, c] of [[1, 0], [2, 3], [3, 4], [4, 4], [5, 0]]) { await setY(yr, c); if (yr === 5) await page.evaluate(() => __t.set('ybest', __t.y16do.yBase(5) + __t.y16do.yRate(5) * 170)); await page.evaluate(() => { __t.menu(); __t.map(); }); await page.waitForTimeout(350); await shot(`map${yr}`); }
+      await setY(3, 4); await page.evaluate(() => { __t.menu(); __t.map(1); }); await page.waitForTimeout(300); await shot('map3-rok1');
     }
-    if (want('menu')) for (const [yr, c] of [[2, 1], [3, 2]]) { await setY(yr, c); await page.evaluate(() => __t.menu()); await page.waitForTimeout(450); await shot(`menu${yr}`); }
+    if (want('menu')) for (const [yr, c] of [[2, 3], [3, 4]]) { await setY(yr, c); await page.evaluate(() => __t.menu()); await page.waitForTimeout(450); await shot(`menu${yr}`); }
     // let: banner (0,7 s po startu) a HUD (po 20 s)
-    if (want('fly')) for (const [yr, c, sel] of [[2, 1, 1], [3, 2, 0], [4, 0, 0]]) {
+    if (want('fly')) for (const [yr, c, sel] of [[2, 3, 3], [3, 4, 0], [4, 0, 0]]) {
       await setY(yr, c, sel);
       await page.evaluate(() => { window.__god = true; window.__frz = true; const T = __t; T.set('tut', 3); T.set('norev', 1); T.start(); for (let i = 0; i < 42; i++) { T.hold(T.g().y > 300); T.step(1 / 60); } T.draw(); T.post(); });
       await page.waitForTimeout(100); await shot(`ban${yr}`);
@@ -26,7 +26,7 @@ const want = (k) => !cfg.only || cfg.only.split(',').includes(k);
     }
     // po letu v roce 2 (pád ve Velkoměstě)
     if (want('end')) {
-    await setY(2, 2, 1);
+    await setY(2, 3, 3);
     await page.evaluate(() => { window.__frz = false; window.__god = false; const T = __t; T.start(); T.setT(70); for (let i = 0; i < 60 * 60 && T.g().st === 'play'; i++) { T.hold(false); T.step(1 / 60); } });
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(650); await shot('end2-a'); await page.waitForTimeout(2850); await shot('end2');
