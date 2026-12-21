@@ -76,7 +76,7 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   dole `.k7ft` (Rámeček, Titul, Statistiky). Letů a Postava jen ve Statistikách. Maketa: /home/claude/scr/karta.js v chatu 21. 12.
 - Přechod bez brány (`yArch`/`yDraw` pryč): směr schválen, ale plynuleji – žádná ostrá hrana, sníh na zemi ubývá postupně,
   země i pozadí se mění postupně na delším úseku. NEJDŘÍV obrázek ze skutečné hry, stavět po ano.
-- Struktura roků (`yBl`): rok 2 = každá kapitola na dvě půlky (8 bodů po 60 s; výklad ještě potvrdit), rok 3 = `[0,1,2,3]`,
+- Struktura roků (`yBl`): rok 2 = každá kapitola na dvě půlky (8 bodů po 60 s; Dominik potvrdil), rok 3 = `[0,1,2,3]`,
   rok 4 = `[0,2]`, rok 5+ = `[0]`. Pozor: bloky jsou teď začátky kapitol, půlky potřebují jemnější jednotku (mapa, `ycU`, `yCkpt`,
   pruh po letu `akStrip`, HUD, skóre `yScAt`, pomocná ruka `yHK`, převod uložených dat, test16.js).
 - Rychlost roků (`yV`): nový rok nezačíná nejpomalejší rychlostí. Návrh: rok 2 les 85–90 %, město 90–95 %, mraky 95–100 %,
