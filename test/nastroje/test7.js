@@ -177,9 +177,9 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     const pn = await (await page.$('.ak-pn')).boundingBox();
     if (touch) await page.touchscreen.tap(pn.x + pn.width / 2, pn.y + pn.height / 2); else await page.mouse.click(pn.x + pn.width / 2, pn.y + pn.height / 2);
     await page.waitForTimeout(250);
-    const card = await ev(() => { const c = document.querySelector('.k7card'); return c && { t: c.textContent, s: c.querySelectorAll('.k7s').length, sl: c.querySelectorAll('.k7slot').length, cv: !!c.querySelector('canvas') }; });
-    ok(n + ': klepnutí na profil otevře kartu hráče', card && card.s === 5 && card.sl === 2 && /Host/.test(card.t) && /Úroveň 2/i.test(card.t) && /Rekord/i.test(card.t) && /Letů/i.test(card.t) && /Santa/.test(card.t), card);
-    ok(n + ': karta se vejde', (await inside('.k7p, .k7s, .k7slot, .k7p .svx')).length === 0, await inside('.k7p, .k7s, .k7slot'));
+    const card = await ev(() => { const c = document.querySelector('.k7card'); return c && { t: c.textContent, s: c.querySelectorAll('.n8ct').length, sl: c.querySelectorAll('.k7slot').length, sb: !!c.querySelector('.k12sb'), nl: !!c.querySelector('.n8crm') && !!c.querySelector('.n8cnej'), cv: !!c.querySelector('canvas') }; });
+    ok(n + ': klepnutí na profil otevře kartu hráče', card && card.s === 6 && card.sl === 2 && card.sb && card.nl && /Host/.test(card.t) && /Úroveň 2/i.test(card.t) && /Rekord/i.test(card.t) && !/Letů/i.test(card.t), card);
+    ok(n + ': karta se vejde', (await inside('.k7p, .n8ct, .k7slot, .k12sb, .k7p .svx')).length === 0, await inside('.k7p, .n8ct, .k7slot, .k12sb'));
     await page.screenshot({ path: OUT + `/k7-card-${n}.png` });
     await ev(() => document.querySelector('.k7w .svx').click());
     ok(n + ': křížek kartu zavře', await ev(() => !document.querySelector('.k7w')));

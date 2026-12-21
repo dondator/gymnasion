@@ -6836,7 +6836,7 @@ body.tight .sh-root .sh-grid.k17g {
   // ach = jen za výkon (příznak medFlag nebo K17 příznak serveru), old = starší kus (neprodává se, vlastníkům zůstává).
   // Varianty: [id, název, cena, barva, barva2, skrytá]; od K17 se barvy neprodávají, přepínač ukazuje jen dřív koupené.
   // K25: ceny kosmetiky dřív 800–1 000 (běžné), 5 000–10 000 (vzácné), 15 000 (epické); teď 1 500 (běžné) / 8 000–15 000 (vzácné) / 24 000–36 000 (epické; dřív 15 000–25 000).
-  // Sněhulák (vánoční, do 6. 1.) zůstal na 8 000, aby se dal stihnout.
+  // Sněhulák (vánoční, do 15. 1.) zůstal na 8 000, aby se dal stihnout.
   const SHOP = {
     char: [
       "Postava",
@@ -6966,7 +6966,7 @@ body.tight .sh-root .sh-grid.k17g {
   };
   // ---------- K17: KOSMETIKA (data a pravidla; kreslení doplňků je v bloku „K17 KRESBA“ u pack())
   const K17 = {
-    END: "2027-01-06", // poslední den prodeje vánočních limitovaných kusů (Vánoce 2026); kdo je koupil, má je napořád
+    END: "2027-01-15", // poslední den prodeje vánočních limitovaných kusů (Vánoce 2026); kdo je koupil, má je napořád
     LIM: "Vánoce 2026",
     // podmínky kusů za výkon (text na kartě místo ceny)
     ACH: { zombie: "Dohraj všechny 4 kapitoly", goldSanta: "Dokonči rok 2", legRocket: "Hraj 14 dní v sérii", korunky: "Za 1. místo v týdnu" },
@@ -11368,36 +11368,31 @@ body.tight .sh-root .sh-grid.k17g {
     });
     return w;
   }
-  function k7CardOpen() {
+  // K27: vlastní karta ve vzhledu karty cizího hráče (N8U.cardHtml) + dole Rámeček, Titul, Statistiky.
+  // Místní hodnoty hned; místo v Celkem, výhry, Rudý měsíc a cedulky ze serveru (nr_karta, poslední odpověď v N8.st().myCard).
+  function k7MyCard() {
     const L = lvlGet(),
-      S = streakGet(),
-      far = k12Far(),
-      ch = item("char", sel.char),
-      st = (ic, lab, v) => '<div class="k7s">' + ai(ic) + "<span>" + lab + "</span><b>" + v + "</b></div>";
+      S8 = N8.st(),
+      I = (N8.on() && S8.info) || {};
+    let look = null;
+    try { const o = loadout(); look = JSON.stringify({ c: o.char, cv: o.cv, p: o.pack, pv: o.pv }); } catch (e) {}
+    return Object.assign({}, S8.myCard || {}, {
+      jmeno: GU.name || "",
+      look,
+      lp: L.need > 0 ? Math.max(0, Math.min(100, Math.round((L.stars / L.need) * 100))) : 0,
+      ramecek: I.ramecek || null,
+      titul: I.titul || null,
+      serie: streakGet().n,
+      lvl: L.lvl,
+      med: medCnt(),
+      rekord: Math.max(best, ybest),
+      nejdal: k12Far(),
+    });
+  }
+  function k7CardOpen(fresh) {
+    const B = N8U.cardHtml(k7MyCard());
     const w = k7Win(
-      '<div class="k7c"><div class="k7ca" id="k7Ava"></div><div class="k7ci"><div class="k7cn">' +
-        esc(GU.name || "") +
-        '</div><div class="k7cl">' +
-        k7Lb(L.lvl) +
-        '<div class="k7clb"><span>' +
-        TXT7.lvl +
-        " " +
-        L.lvl +
-        "</span>" +
-        k7LvBar(L) +
-        "<em>" +
-        L.stars +
-        " / " +
-        L.need +
-        ai("star") +
-        "</em></div></div></div></div>" +
-        '<div class="k7sg">' +
-        st("flame", TXT7.streak, S.n) +
-        st("trophy", TXT7.rec, akN(Math.max(best, ybest))) +
-        st("pin", TXT7.far, far) +
-        st("play", TXT7.flights, akN(S12.fl)) +
-        st("swap", TXT7.char, ch[1]) +
-        "</div>" +
+      B.html +
         '<div class="k7ft"><div class="k7slot" data-k="frame"><i></i><span>' +
         TXT7.frame +
         '</span></div><div class="k7slot" data-k="title"><i></i><span>' +
@@ -11406,20 +11401,29 @@ body.tight .sh-root .sh-grid.k17g {
         ai("trophy") +
         TXT12.stat +
         "</button></div>",
-      "k7card",
+      "k7card k7own n8cp",
     );
     if (!w) return;
+    const P = w.querySelector(".k7p");
+    N8U.cardWire(w, P, B.nn);
     // K12: Moje statistiky (vidí jen hráč sám)
     w.querySelector(".k12sb").addEventListener("click", (e) => {
       e.stopPropagation();
       statOpen();
     });
-    k8FitTiles(w);
-    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => w.isConnected && k8FitTiles(w));
     if (N8.on()) N8.slots(w); // K20: výběr rámečku a titulu
-    const a = document.getElementById("k7Ava"),
-      c = akAvatar(120);
-    if (a && c) a.appendChild(c);
+    // údaje ze serveru: jednou za otevření, karta se překreslí jen když se něco změnilo
+    if (!fresh && N8.on() && GU.name)
+      N8.rpc("nr_karta", { p_jmeno: GU.name })
+        .then((c) => {
+          if (!c) return;
+          const S8 = N8.st(),
+            pick = (o) => JSON.stringify([o.misto, o.uspechy, o.rm, o.nej]),
+            ch = !S8.myCard || pick(S8.myCard) !== pick(c);
+          S8.myCard = c;
+          if (ch && w.isConnected && !ov.querySelector(".n8ov")) k7CardOpen(true);
+        })
+        .catch(() => {});
   }
   // K8: hodnoty v dlaždicích karty se vždy vejdou celé (bez tří teček): nejdřív zalomit na 2 řádky, pak zmenšit písmo.
   // Měří se jednou při otevření okna (ne každý snímek).
@@ -14320,42 +14324,50 @@ body.tight .sh-root .sh-grid.k17g {
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     };
     // --- karta jiného hráče
-    function card(c) {
-      const host = ov.querySelector(".ak-st");
-      if (!host || !c) return;
+    // tělo karty (hlavička, dlaždice, Rudý měsíc, nejcennější); stejné pro cizí i vlastní kartu (K27)
+    function cardHtml(c) {
       const U = c.uspechy || {},
         NV = 3, // kolik nejcennějších cedulek je vidět hned
         nej = Object.entries(c.nej || {}).filter(([k, m]) => SN[k] && m >= 1 && m <= 3).sort((a, b) => a[1] - b[1] || (a[0] === "best" ? -1 : 0)),
         chips = nej.map(([k, m], i) => '<span class="n8tp' + (i >= NV ? " n8hid" : "") + '">' + md(m) + SN[k] + "</span>").join("") + (nej.length > NV ? '<button class="n8more">' + tt(T.more, { n: nej.length - NV }) + "</button>" : "");
-      let lp = null; // postup k další úrovni (0–100) posílá hráč ve vzhledu; starší profily ho nemají
-      try { lp = JSON.parse(c.look || "{}").lp; } catch (e) {}
+      let lp = c.lp != null ? c.lp : null; // postup k další úrovni (0–100) posílá hráč ve vzhledu; starší profily ho nemají
+      if (lp == null) try { lp = JSON.parse(c.look || "{}").lp; } catch (e) {}
       lp = typeof lp === "number" && lp >= 0 ? Math.min(100, lp) : null;
       const tile = (ic, v, l, cls) => '<div class="n8ct' + (cls ? " " + cls : "") + '">' + ic + "<div><b>" + v + "</b><span>" + l + "</span></div></div>",
         RM = c.rm && c.rm.misto ? c.rm : null;
-      host.insertAdjacentHTML(
-        "beforeend",
-        '<div class="n8ov"><div class="n8pn n8cp"><button class="n8x">' + ai("x") + "</button>" +
+      return { nn: nej.length, html:
           '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.serie > 0 ? '<span class="n8cfl">' + ai("flame") + "<b>" + c.serie + "</b></span>" : "") + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
           '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + '</div><span class="n8cmd">' + IMED + (c.med || 0) + " / 34</span></div></div></div>" +
           '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + "</div>" +
           '<div class="n8cg n8cg2">' + tile(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
           tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3s) + "</div>" +
           '<div class="n8cb"><div class="n8crm' + (RM ? "" : " off") + '"><i></i><div><span>' + T.rmW + "</span><b>" + (RM ? RM.misto + ". " + T.rmP : T.rmNo) + "</b>" + (RM ? "<em>" + akN(RM.skore || 0) + "</em>" : "") + "</div></div>" +
-          '<div class="n8cnej"><div class="n8lbl">' + T.top + '</div><div class="n8tops">' + (nej.length ? chips : '<span class="n8cno">' + T.topNo + "</span>") + "</div></div></div></div></div>",
-      );
-      const w = host.lastElementChild,
+          '<div class="n8cnej"><div class="n8lbl">' + T.top + '</div><div class="n8tops">' + (nej.length ? chips : '<span class="n8cno">' + T.topNo + "</span>") + "</div></div></div>" };
+    }
+    // jméno se zmenší místo tří teček; „+N dalších“ rozbalí cedulky (w = okno, p = panel)
+    function cardWire(w, p, nn) {
+      const NV = 3,
         nm = w.querySelector(".n8cn");
-      // dlouhé jméno: zmenšit písmo místo tří teček
-      for (let f = 58; f > 30 && nm.scrollWidth > nm.clientWidth; f -= 2) nm.style.fontSize = f + "px";
+      if (nm) for (let f = 58; f > 30 && nm.scrollWidth > nm.clientWidth; f -= 2) nm.style.fontSize = f + "px";
+      w.addEventListener("click", (e) => {
+        const mb = e.target.closest(".n8more");
+        if (!mb) return;
+        e.stopPropagation();
+        const op = p.classList.toggle("n8open");
+        mb.textContent = op ? T.less : tt(T.more, { n: nn - NV });
+      });
+    }
+    function card(c) {
+      const host = ov.querySelector(".ak-st");
+      if (!host || !c) return;
+      const B = cardHtml(c);
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov"><div class="n8pn n8cp"><button class="n8x">' + ai("x") + "</button>" + B.html + "</div></div>");
+      const w = host.lastElementChild;
+      cardWire(w, w.querySelector(".n8cp"), B.nn);
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
       w.addEventListener("click", (e) => {
         e.stopPropagation();
         if (e.target === w || e.target.closest(".n8x")) return w.remove();
-        const mb = e.target.closest(".n8more");
-        if (mb) {
-          const op = w.querySelector(".n8cp").classList.toggle("n8open");
-          mb.textContent = op ? T.less : tt(T.more, { n: nej.length - NV });
-        }
       });
     }
     const IMED = '<svg class="ak-ic" viewBox="0 0 24 24"><path d="M7 2h10l-3 8h-4z" fill="#F0303A"/><circle cx="12" cy="15" r="6.5" fill="#FFD21F"/><path d="M12 8.5a6.5 6.5 0 010 13z" fill="#F2B400"/></svg>',
@@ -14386,7 +14398,7 @@ body.tight .sh-root .sh-grid.k17g {
         }
       });
     }
-    return { openBoard, close, results, card, pick, FR, TI, isOpen: () => !!(W && W.isConnected) };
+    return { openBoard, close, results, card, cardHtml, cardWire, pick, FR, TI, isOpen: () => !!(W && W.isConnected) };
   })();
   document.head.insertAdjacentHTML(
     "beforeend",
@@ -14479,6 +14491,8 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8kp{width:820px;max-height:600px;padding:24px 30px 30px;gap:16px}.n8kl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow-y:auto}" +
       ".n8ko{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:64px;padding:5px 16px 0;box-sizing:border-box;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:22px;color:#fff;box-shadow:0 5px 0 #081236}" +
       ".n8ko.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d)}.n8ko .n8sq{width:30px;height:30px;border-radius:9px;flex:none}" +
+      /* K27: vlastní karta = karta cizího hráče v okně k7Win, dole Rámeček / Titul / Statistiky */
+      "#ov .ak-st .k7p.k7own{width:1140px;padding:30px 34px 32px;gap:16px;align-items:stretch}.k7own .n8ch{padding-right:90px}.k7own .k7ft{margin-top:4px}" +
       ".k7slot.n8on{border-style:solid;border-color:var(--ak-blue);color:#fff;cursor:pointer}" +
       /* statistiky: oba sloupce stejné pozadí a větší mezera */
       ".k12w2 .k12sr b+b{background:none!important;box-shadow:none!important;margin-left:18px!important;border-radius:0!important}" +
@@ -16152,7 +16166,7 @@ body.tight .sh-root .sh-grid.k17g {
   // ---------- K17: karty a náhledy kosmetiky v obchodě (třídy sh-cd, k17-…). Texty v TXT17.
   const TXT17 = {
     lim: "Vánoce 2026",
-    limTo: "V prodeji do 6. 1. 2027",
+    limTo: "V prodeji do 15. 1. 2027",
     old: "Starší kus",
     olds: "Starší kusy",
     pick: "Vybrat",
@@ -20696,7 +20710,7 @@ body.tight .sh-root .sh-grid.k17g {
       ) +
       "</div>" +
       '<div class="k12sc">' +
-      grp(TXT12.g.shop, row("Utracené dárky", akN(S.spent)) + row("Druhé šance", akN(S.rev)) + row("Nejčastější postava", chN)) +
+      grp(TXT12.g.shop, row("Utracené dárky", akN(S.spent)) + row("Druhé šance", akN(S.rev)) + row(TXT7.char, (item("char", sel.char) || [0, "–"])[1]) + row("Nejčastější postava", chN)) +
       grp(TXT12.g.dth, dth ? '<div class="k12dth"><b>' + dth[0] + "</b><em>" + akN(dth[1]) + TXT12.times + "</em></div>" : row(TXT12.none, "")) +
       "</div>";
     return ['<div class="k12st">' + p1 + "</div>", '<div class="k12st">' + p2 + "</div>"];
