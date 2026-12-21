@@ -616,5 +616,6 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 ## K29: názvy půlek roku 2, odpočet vánočních kusů, kód uložení pryč (21. 12. odpoledne)
 - `TXTU.yHalf` = 8 názvů půlek (1. půlka kapitoly = 1. úsek + půl 2., 2. půlka = půl 2. + 3.): Lesem ke vsi, Vsí do vánice, Cesta do centra,
   Mezi mrakodrapy, Oblaky do bouře, Bouří ke hvězdám, Kry pod září, Domů do dílny. Mapa, `yBlName` (štítek „Rok 2 · Mezi mrakodrapy“), pruh po letu.
-- Odpočet: `k17LeftH()` – nenápadná pilulka `.ak-logo .l3` pod názvem hry („Vánoční kusy ještě N dní“, poslední den „jen dnes“), do `K17.END`.
+- Odpočet: `k17LeftH()` – červená pilulka `.ak-xm` (bez náklonu) pod názvem hry („Vánoční kusy ještě N dní“, poslední den „jen dnes“), do `K17.END`.
 - Kód uložení zrušen: `SVBH()` vrací prázdno (kód šel padělat z kódu hry). Funkce `svCode`/`svLoad` zatím zůstaly kvůli test4/test17; smazat při úklidu.
+- Štítek místa v roce 2 (8 teček): třída `.d8` – menší tečky a písmo, posunutý o 50 px doleva, aby nenarazil do misí (pravý okraj ≤ 845 px).

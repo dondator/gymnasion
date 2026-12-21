@@ -5066,8 +5066,8 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-logo span{display:block;text-shadow:0 7px 0 var(--ak-red)}
 .ak-logo .l1{font-size:50px;margin-left:4px}
 .ak-logo .l2{color:var(--ak-yellow);text-shadow:0 7px 0 var(--ak-red-d)}
-.ak-logo .l3{display:inline-block;margin:18px 0 0 6px;padding:7px 16px 3px;border-radius:18px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.82);font-size:19px;line-height:1.1;letter-spacing:.02em;text-transform:none;text-shadow:none}
-.ak-first .ak-logo .l3{display:none}
+.ak-xm{position:absolute;left:60px;top:288px;height:38px;display:flex;align-items:center;padding:4px 18px 0;box-sizing:border-box;border-radius:19px;background:var(--ak-red);box-shadow:0 4px 0 var(--ak-red-d);color:#fff;font-size:19px;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+.ak-first .ak-xm{display:none}
 .ak-slots{position:absolute;left:40px;top:322px;display:flex;gap:16px;flex-wrap:wrap;width:190px}
 .ak-slot{width:76px;height:76px;border-radius:var(--ak-r-m);background:#fff;box-shadow:0 6px 0 var(--ak-ice);display:flex;align-items:center;justify-content:center;color:var(--ak-blue)}
 .ak-slot svg{width:50px;height:50px}
@@ -5371,6 +5371,8 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-dots i{width:18px;height:18px;border-radius:50%;background:var(--ak-track)}
 .ak-dots i.ok{background:var(--ak-yellow)}
 .ak-dots i.now{width:26px;height:26px;background:var(--ak-red);border:6px solid #fff;box-sizing:border-box}
+/* K29: rok 2 má 8 bodů – menší tečky a písmo, aby štítek nenarazil do misí */
+.ak-start.d8{left:240px;font-size:22px;letter-spacing:.04em;gap:12px}.ak-start.d8 .ak-dots{gap:5px}.ak-start.d8 .ak-dots i{width:11px;height:11px}.ak-start.d8 .ak-dots i.now{width:19px;height:19px;border-width:4px}
 .ak-row{position:absolute;left:0;width:1280px;top:564px;display:flex;justify-content:center;align-items:flex-start;gap:24px}
 #ov .ak-row .ak-btn.sec{margin-top:18px}
 #ov .ak-row.nx{gap:20px}
@@ -7026,7 +7028,7 @@ body.tight .sh-root .sh-grid.k17g {
   const k17LeftH = () => {
     if (!k17LimOn()) return "";
     const n = Math.round((Date.parse(K17.END) - Date.parse(k17Day())) / 864e5) + 1;
-    return '<span class="l3">' + (n <= 1 ? "Vánoční kusy jen dnes" : "Vánoční kusy ještě " + n + (n < 5 ? " dny" : " dní")) + "</span>";
+    return '<span class="ak-xm">' + (n <= 1 ? "Vánoční kusy jen dnes" : "Vánoční kusy ještě " + n + (n < 5 ? " dny" : " dní")) + "</span>";
   };
   // je kus v prodeji: ne starší, ne za výkon, limitovaný jen do K17.END
   const k17Sale = (cat, id) => {
@@ -11687,7 +11689,7 @@ body.tight .sh-root .sh-grid.k17g {
         B = yBl(N),
         i = yBlOf(ySel, N);
       return (
-        '<button class="ak-start yr" id="mapC">' +
+        '<button class="ak-start yr' + (B.length > 4 ? " d8" : "") + '" id="mapC">' +
         ai("star") +
         "<span>" +
         tx("year", { n: N }) +
@@ -14576,9 +14578,8 @@ body.tight .sh-root .sh-grid.k17g {
       TXTU.logo1 +
       '</span><span class="l2">' +
       TXTU.logo2 +
-      "</span>" +
+      "</span></div>" +
       k17LeftH() +
-      "</div>" +
       hbsH() +
       '<button class="ak-hero" data-look="1" aria-label="' +
       TXTU.look +
