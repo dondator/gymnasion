@@ -262,7 +262,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   dá rekordu nejmíň `yBase(yr)` (kód má strop 1 310 710 bodů, rok 4+ je nad ním).
 - Háčky: `__t.y16()` (stav), `__t.y16do` (yBl, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, ySelBack, yHK, y1v…),
   `__t.set('yOld', N)`, `__t.set('ycU', p)`, `__t.map(N)` otevře mapu na roku N.
-- `node test16.js` – 60 kontrol (nahrazeno K27: 102 kontrol; bloky, odemykání, výběr startu, mapa a přepínač, starší rok, převod starých dat, skóre plynulé
+- `node test16.js` – 60 kontrol (nahrazeno K27: 91 kontrol; bloky, odemykání, výběr startu, mapa a přepínač, starší rok, převod starých dat, skóre plynulé
   a navazující, dokončení roku, medaile „Další roky“ a statistika „Nejvyšší rok“, pomocná ruka a restart v roce 2,
   žádný „Start od kapitoly“, obtížnost bez skoku). `test.js` (3 kontroly roku přepsány: mapa místo tlačítka Další rok,
   výběr startu po letu přes `ySelBack`, skóre roku = skóre C, +3,5 % místo +4 %), `ui.js` (výběr bodu roku na `.mpk`).
@@ -542,3 +542,64 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Konec mraků (`csE2`): souprava přechází za kulisu až nad horami (4,45 s, dřív 4,75 přímo před horou, takže naráz zmizela)
   a pak klesá za hřeben vedle domu. Konec lesa beze změny (souprava odletí vpravo z obrazu).
 - `test24.js` občas hlásí „rampouch … found: false“ – náhodné, stejně i před K26.
+
+## K27: struktura roků po půlkách, stlačené pásmo rychlostí (21. 12.)
+- Body roku se vedou v **půlkách kapitol** (h = 0–7, půlka `YH` = 60 s, 8 = domov; kapitola = h >> 1, čas = (h & 1) × 60).
+  `yBl(N)`: rok 2 `[0…7]` (8 bodů po 60 s), rok 3 `[0,2,4,6]` (každá kapitola, dřívější rok 2), rok 4 `[0,4]` (dvě a dvě
+  kapitoly, dřívější rok 3), rok 5+ `[0]` (celá cesta, dřívější rok 4+). Rok 1 beze změny. `ycU`, `ySel`, `yStartSet`,
+  `yBlOf`, `yBlStart`, `yBlEnd` (8 = domov), `yHK(h)`, `xm-santa-yck` = půlky. `yHalfAt(p, t)` = půlka letu.
+- Start z liché půlky = kapitola h >> 1 od 60 s (`reset`: t, zóna `zoneAt`, `yHc`); serveru jde pozice `ySel × 60` (`nr_body`
+  v `nr8_server.sql`: rok 2 po 60 s, rok 3 po 120 s, rok 4 `[0,240]`, rok 5+ `[0]`).
+- Záchytný bod v polovině kapitoly: `yHalfStep()` v kroku hry (za zónami) zavolá `yCkpt(h)` při přeletu 60 s; na začátku kapitoly
+  `yNextPas` → `yCkpt(2 × pas)`. Hláška „Záchytný bod“, pár vteřin klidu, vynulování pomocné ruky jako dřív. V roce 3+ se v půlce
+  nic nestane (není začátek bloku).
+- Obtížnost beze změny podle čísla roku (k = N − 2): rok 2 = 3. úsek kapitoly z roku 1 roztažený přes kapitolu, hustota +4 %/rok,
+  podíl zvláštních překážek +1,5 bodu/rok. (Nový rok 3 tedy má k = 1, o krok víc než dřívější rok 2.)
+- **Rychlost (`yVAt(N, p, t)`)**: V = konec pólu v roce 1 (`DF.v[3][1]` = 720). Rok 2 plynule přes kapitolu: les 85→90 % V,
+  velkoměsto 90→95 %, nad mraky 95→100 %, pól 100→103 % (`Y16.vB`, konec kapitoly = začátek další, žádný skok);
+  rok N × 1,035^(N − 2), absolutní strop 880 (dosažen až v roce 7). Starý strop × 1,2 zrušen. Rok 2 tedy začíná na 612 px/s
+  (dřív 446), rok 1 končí les na 460.
+- Mapa roku 2: 4 sloupce kapitol jako mapa roku 1 (`.ak-mc.k27c`, ikona a název) a v každém dvě tlačítka `.mpb.k27h`
+  (`data-k` = půlka, v kroužku číslo bodu 1–8, text „1. půlka / 2. půlka“ `TXTU.yHalf`, stav `dn`/`nw`/`lk`). Rok 3 = 4 dlaždice
+  K18, rok 4 = 2 dlaždice po dvou kapitolách, rok 5+ = jedna s pruhem „nejdál“. Štítek v menu a banner: „Rok 2 · Velkoměsto ·
+  2. půlka“ (`yBlName`) s 8 tečkami. HUD pruh: 8 dílků, značky jen na hranicích kapitol. Po letu pruh bloku s ikonou kapitoly
+  a „2. půlka“ (`.k27s`); stuha zůstává „Rok 2 · kapitola“.
+- Převod uložených dat (jednou, značka `xm-santa-y27`; běží před výpočtem `ycU`): kdo byl v roce N ≥ 2, je v roce N + 1; záchytný
+  bod na stejném místě cesty (stará kapitola c, zaokrouhlená dolů na starý blok → půlka 2c); rekord `ybest` = stejný postup
+  v sekundách roku (z rekordu skóre C, nejmíň odemčený bod, nejvýš 479 s) ve skóre nového roku. Před K16 (bez `y16`) jen podle bodu.
+  Na serveru jednorázově `k27_roky`: lety `rezim = 'k'` s yr ≥ 2 → yr + 1 a přepočet sc0/sc1 (na čistém serveru nic).
+  Kód uložení (nr12) nese číslo roku a převod nezná: starý kód načte rok o jeden nižší.
+- Háčky: `__t.y16do` navíc `yBlEnd`, `yHalfAt`, `yVAt`; `__t.set('ycU', h)` a `__k6.set('yck', h)` v půlkách.
+- `node test16.js` – 91 kontrol (bloky v půlkách, názvy, odemykání v půlce s hláškou a klidem, rok 3/4/5, start z 2. půlky
+  = kapitola od 60 s se skóre bodu, skóre plynulé přes půlku i kapitolu, pomocná ruka po půlkách, restart, mapa roku 2 – 4,
+  starší roky, pásmo rychlostí a strop, bez cuknutí přes půlku i kapitolu, převod 7 druhů uložených dat + jen jednou + rok 1).
+  `test.js` (rok: body v půlkách, rychlost 612), `ui.js` (rok 3 = 4 dlaždice), `k16shot.js` (ycU v půlkách, mapa roku 5),
+  `bot.js` (`stopAtBlk` po půlkách, `ysel` v půlkách), `mer16.js` (rok 2–4 po blocích, tabulka v Markdownu, `par` 2).
+- Naměřeno 21. 12. 2026, `node mer16.js '{"lvls":["good","pro"],"n":100,"par":2}'` (11 min), bez vylepšení. p = dolet bloku bez
+  pomocné ruky / se štítem pomocné ruky, E = odhad pokusů (5 bez štítu, pak se štítem); rychlost podle `yVAt`:
+
+| blok | v začátek → konec (px/s) | good p (bez / se štítem) | good E | pro p (bez / se štítem) | pro E |
+|---|---|---|---|---|---|
+| rok 1 celý (12 úseků po 40 s) |  |  | 60 |  | 17 |
+| rok 1 úsek 1.3 (srovnání) |  | 31 % / 64 % | 3,0 | 69 % / 98 % | 1,4 |
+| rok 2 · Les 1/2 | 612 → 630 | 7 % / 30 % | 6,7 | 61 % / 81 % | 1,6 |
+| prvních 60 s roku 2 (= Les 1/2) | 612 → 630 | 7 % / 30 % | 6,7 | 61 % / 81 % | 1,6 |
+| rok 2 · Les 2/2 | 630 → 648 | 5 % / 16 % | 9,4 | 51 % / 78 % | 1,9 |
+| rok 2 · Velkoměsto 1/2 | 648 → 666 | 0 % / 3 % | 38 | 26 % / 69 % | 3,3 |
+| rok 2 · Velkoměsto 2/2 | 666 → 684 | 1 % / 1 % | 100 | 31 % / 57 % | 3,0 |
+| rok 2 · Nad mraky 1/2 | 684 → 702 | 1 % / 2 % | 52 | 34 % / 70 % | 2,8 |
+| rok 2 · Nad mraky 2/2 | 702 → 720 | 0 % / 1 % | 105 | 25 % / 57 % | 3,5 |
+| rok 2 · Pól 1/2 | 720 → 731 | 1 % / 2 % | 52 | 43 % / 73 % | 2,3 |
+| rok 2 · Pól 2/2 | 731 → 742 | 0 % / 1 % | 105 | 29 % / 63 % | 3,1 |
+| rok 2 celý |  |  | 469 |  | 21 |
+| rok 3 · Les | 633 → 671 | 0 % / 0 % | ∞ | 21 % / 44 % | 4,0 |
+| rok 3 · Velkoměsto | 671 → 708 | 0 % / 0 % | ∞ | 5 % / 18 % | 8,8 |
+| rok 3 · Nad mraky | 708 → 745 | 0 % / 0 % | ∞ | 4 % / 15 % | 10 |
+| rok 3 · Pól | 745 → 768 | 0 % / 0 % | ∞ | 9 % / 29 % | 6,3 |
+| rok 3 celý |  |  | ∞ |  | 29 |
+| rok 4 · Les+Velkoměsto | 656 → 733 | 0 % / 0 % | ∞ | 1 % / 2 % | 52 |
+| rok 4 · Nad mraky+Pól | 733 → 794 | 0 % / 0 % | ∞ | 0 % / 0 % | ∞ |
+| rok 4 celý |  |  | ∞ |  | ∞ |
+
+  Mediány letu bez štítu (good/pro, s): rok 2 9–18 / 32–60, rok 3 7–14 / 31–63. Bot good je proti skutečným hráčům slabý
+  (viz K16), pro rok 2 projde na ~21 pokusů (dřív 18 při 4 blocích po 120 s).
