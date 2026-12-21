@@ -8232,6 +8232,7 @@ body.tight .sh-root .sh-grid.k17g {
     yMode = K21.fly || (yPick && yr >= 2);
     carry = 0;
     yArch = null;
+    PR.on = false;
     yVc = 0;
     // K16: rok tohoto letu (po dokončení roku se yr zvýší, skóre a obrazovka po letu počítají s hraným rokem)
     yFl = yP();
@@ -8648,6 +8649,7 @@ body.tight .sh-root .sh-grid.k17g {
       return true;
     }
     if (k === "spin") return false;
+    if (PR.on && x > PR.m) return false; // K31: řetězy a brány jen na území své kapitoly
     if (k === "lc") lcSpawn(x, false);
     else mgSpawn(x, false);
     return true;
@@ -9919,6 +9921,7 @@ body.tight .sh-root .sh-grid.k17g {
     const WLc = wl();
     for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) skyC[a][b] += (WLc.sky[a][b] - skyC[a][b]) * k;
     for (const q of ["aur", "fog", "star", "cl", "city", "ice", "storm"]) fx[q] += ((WLc[q] || 0) - fx[q]) * k;
+    if (PR.on) prCol();
     fillSc();
     for (const p of parts) {
       p.x += p.vx * dt;
@@ -10071,7 +10074,7 @@ body.tight .sh-root .sh-grid.k17g {
     gadStep(dt, v);
     featStep(dt);
     zoneT = Math.max(0, zoneT - dt);
-    yStep(dt, v);
+    prStep(dt, v);
     if (k6Step(dt, v)) return;
     if (t >= PEND) {
       if (K21.fly && pas === 3) {
@@ -12099,7 +12102,7 @@ body.tight .sh-root .sh-grid.k17g {
   function yCkpt(h) {
     yHc = h;
     if (K21.fly) {
-      if (!(h & 1)) nextObs = Math.max(nextObs, dist + baseV(t) * 1.6);
+      if (!(h & 1) && !PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * 1.6);
       return;
     }
     const B = yBl(yP());
@@ -12112,8 +12115,9 @@ body.tight .sh-root .sh-grid.k17g {
     SFX.play("sec");
     toasts.push({ l: 2.4, txt: TXTU.yCk, z: 1, ck: 1 });
     FX.rings.push({ x: PX, y, r: 46, l: 0, c: "#fde68a" });
-    nextObs = Math.max(nextObs, dist + baseV(t) * 2.4);
-    nextBall = Math.max(nextBall, t + 4);
+    // K31: na hranici kapitol se letí dál bez pauzy v překážkách (klid zůstává jen v půlce kapitoly)
+    if (!PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * 2.4);
+    nextBall = Math.max(nextBall, t + (PR.on ? 1.5 : 4));
   }
   // za letu: přelet poloviny kapitoly (K27, záchytný bod v půlce)
   function yHalfStep() {
@@ -12263,7 +12267,6 @@ body.tight .sh-root .sh-grid.k17g {
     lastLen = 0;
     FX.ban = 0;
     K21.kT = K21T.rib;
-    nextObs = Math.max(nextObs, dist + baseV(t) * 1.6);
     gadChap();
     k6Sec();
   }
@@ -12651,7 +12654,11 @@ body.tight .sh-root .sh-grid.k17g {
       nt = 18;
     g.save();
     g.globalAlpha = a;
-    g.translate(cx, cy);
+    // K31: při letu přes hranici je stuha malá v pruhu země, ať nezakrývá překážky
+    if (PR.on) {
+      g.translate(cx, 510);
+      g.scale(0.62, 0.62);
+    } else g.translate(cx, cy);
     g.rotate(-0.052);
     const rib = (c, dy) => {
       g.fillStyle = c;
@@ -12672,6 +12679,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.fillStyle = AK.w;
     g.fillText(lab, 0, 15);
     g.restore();
+    if (PR.on) return void (g.textAlign = "left");
     g.save();
     g.globalAlpha = a;
     g.font = "800 20px 'Baloo 2',Arial";
@@ -12681,6 +12689,268 @@ body.tight .sh-root .sh-grid.k17g {
     g.textAlign = "left";
   }
   // <<< K21
+  // >>> K31 – PLYNULÝ PŘECHOD MEZI KAPITOLAMI (PROTOTYP pro obrázky návrhu)
+  // Mezi kapitolami je pás země široký PR.L px, jede rychlostí světa a jeho střed projede Santou přesně v t = PEND.
+  // prF(x) = 0 (stará kapitola) … 1 (nová) v místě x na obrazovce; řídí se jím země, oblaka, kopce i domy.
+  // Vše plnými barvami: krajina se posouvá a zkosí (jeden drawImage na díl), průhledností mizí jen hory v oparu a měsíc.
+  // PR.T = náběh v sekundách letu (celý přechod = náběh + přelet obrazovky)
+  const PR = { on: false, T: 4, m: 0, L: 1400, z0: 0, z1: 0, sky: {}, c0: null, f0: null };
+  const prF = (x) => Math.max(0, Math.min(1, (x - PR.m) / PR.L + 0.5));
+  const prQ = () => Math.max(0, Math.min(1, 1 - (PR.m + PR.L / 2) / (VW + PR.L)));
+  const prPas = (x) => (PR.on ? Math.floor((x > PR.m ? PR.z1 : PR.z0) / 3) : pas);
+  // blízké kulisy se doplňují za pravým okrajem: nejdřív smíšeně, pak už jen nové
+  const prScZ = () => (Math.random() < prF(VW + 160) * 1.7 - 0.05 ? PR.z1 : PR.z0);
+  function prStep(dt, v) {
+    if (!PR.on) {
+      if (!yMode || !(pas < 3 || K21.fly) || t >= PEND) return;
+      const m = PX + baseV(t) * (PEND - t),
+        L = Math.round(baseV(t) * PR.T);
+      if (m > VW + L / 2 + 60) return;
+      PR.L = L;
+      PR.on = true;
+      PR.m = m;
+      PR.z0 = pas * 3 + 2;
+      PR.z1 = ((pas + 1) % 4) * 3;
+      PR.c0 = skyC.map((c) => c.slice());
+      PR.f0 = Object.assign({}, fx);
+      return;
+    }
+    PR.m -= v * dt;
+    if (PR.m + PR.L / 2 < -260) {
+      PR.on = false;
+      BG.z = zi;
+      BG.p = -1;
+    }
+  }
+  function prCol() {
+    const u = ease(prQ()),
+      A = WL[PR.z1];
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) skyC[a][b] = PR.c0[a][b] + (A.sky[a][b] - PR.c0[a][b]) * u;
+    for (const q of ["aur", "fog", "star", "cl", "city", "ice", "storm"]) fx[q] = PR.f0[q] + ((A[q] || 0) - PR.f0[q]) * u;
+  }
+  // pruh vrstvy se svislým posunem D·s(x), s(x) = lineární náběh od xa (0) do xb (1). Kreslí se po svislých sloupcích
+  // se stejným posunem v celých pixelech, tedy 1:1 bez přepočítávání obrazu (zkosení přes transform bylo na CPU 3× dražší)
+  function prSkew(l, xa, xb, D) {
+    bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn, (c, S, x0) => {
+      const m = g.getTransform(),
+        N = Math.round(D * S),
+        w1 = Math.ceil(VW * S),
+        sx = Math.round(-x0 * S),
+        y0 = Math.round(m.d * l.top + m.f),
+        ex = Math.round(m.e),
+        off = (px) => Math.round(N * Math.max(0, Math.min(1, (px / S - xa) / (xb - xa)))),
+        st = Math.max(2, Math.floor(Math.abs((xb - xa) * S) / Math.max(1, N)));
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      let a = 0,
+        o = off(0);
+      for (let x = st; ; x += st) {
+        const e = x >= w1,
+          q = e ? NaN : off(x);
+        if (q === o) continue;
+        const b = e ? w1 : x;
+        if (o < N) g.drawImage(c, sx + a, 0, b - a, c.height, ex + a, y0 + o, b - a, c.height);
+        if (e) break;
+        a = b;
+        o = q;
+      }
+      g.setTransform(m);
+    });
+  }
+  // panorama: domy vyrůstají zpoza kopců po jednom, zprava doleva
+  function prRise(l, seed, D) {
+    bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn, (c, S, x0) => {
+      const B = PR.sky[seed] || [];
+      for (let rep = 0; rep < 2; rep++)
+        for (let i = 0; i < B.length; i++) {
+          const a = B[i].x + rep * l.P - 3,
+            b = (i + 1 < B.length ? B[i + 1].x : l.P) + rep * l.P - 3,
+            X = x0 + a;
+          if (X > VW || X + b - a < 0) continue;
+          const u = 1 - ease((prF(X + (b - a) / 2) - 0.05) / 0.8),
+            dy = Math.round(((B[i].bh || (seed > 50 ? 260 : 150)) + D) * u * S) / S;
+          if (u >= 1) continue;
+          const sx = Math.max(0, Math.round(a * S)),
+            w = Math.round(b * S) - sx;
+          g.drawImage(c, sx, 0, w, c.height, Math.round(X * S) / S, l.top + dy, w / S, l.h);
+        }
+    });
+  }
+  function prHaze(l, a, col) {
+    if (a <= 0.01) return;
+    g.globalAlpha = a;
+    bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn);
+    g.fillStyle = col;
+    g.fillRect(0, l.top + l.h - 1, VW, 492 - l.top - l.h);
+    g.globalAlpha = 1;
+  }
+  const PR_MC = (T) => (T.k === "ice" ? BGICE.m[0] : T.m[0]);
+  function prBack(mA) {
+    const q = prQ(),
+      A = bgZone(PR.z0),
+      N = bgZone(PR.z1),
+      up = N.T.k === "cloud", // stoupání nad mraky: celé město klesá pod nás
+      La = WL[PR.z0],
+      Lb = WL[PR.z1];
+    BG.fr++;
+    BG.z = zi;
+    BG.p = -1;
+    if (!!La.big === !!Lb.big) moonSpr(La, mA);
+    else {
+      // velký měsíc hvězdné noci se plynule zmenší: uložený obrázek velkého měsíce se jen kreslí menší
+      const c = SPR.get("moon1" + (lowFx ? 1 : 0) + (K21.fly ? "r" : ""));
+      if (!c || !La.big) moonSpr(La, mA);
+      else {
+        const r = (c.width / sprK / 2) * (1 + (46 / 66 - 1) * ease(q * 1.1));
+        g.globalAlpha = mA;
+        g.drawImage(c, 800 - r, 112 - r, 2 * r, 2 * r);
+        g.globalAlpha = 1;
+      }
+    }
+    const xs = (f) => PR.m + (f - 0.5) * PR.L, // místo na obrazovce, kde prF = f
+      ok = (l) => l.lo || !lowFx,
+      mt = (Z) => Z.T.k === "hills" || Z.T.k === "ice";
+    const old = (i) => {
+      const l = A.L[i];
+      if (!ok(l)) return;
+      if (up) {
+        const D = Math.round(ease(q * 1.15) * [270, 330, 90][i]);
+        g.save();
+        g.translate(0, D);
+        bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn);
+        g.restore();
+      } else if (!i && mt(A)) prHaze(l, 1 - ease(q * 1.6 - 0.1), PR_MC(A.T));
+      else prSkew(l, xs(0.15), xs(1), 492 - l.top);
+    };
+    const nw = (i) => {
+      const l = N.L[i];
+      if (!ok(l)) return;
+      if (!i && mt(N)) prHaze(l, ease(q * 1.8 - 0.5), PR_MC(N.T));
+      else if (N.T.k === "city" && i < 2) prRise(l, (i ? 51 : 41) + PR.z1, 70);
+      else if (N.T.k === "ice" && i === 1) {
+        // moře s krami: hladina musí zůstat vodorovná, vystoupá celá najednou (za ustupujícími oblaky)
+        g.save();
+        g.translate(0, Math.round((1 - ease(q * 1.5 - 0.1)) * (492 - l.top)));
+        bgStrip(l.id, dist * l.par, l.top, l.h, l.P, l.fn);
+        g.restore();
+      } else prSkew(l, xs(0.62), xs(0.05), 492 - l.top);
+    };
+    // vzadu hory a panorama, pak kopce staré kapitoly (kryjí patu toho, co za nimi vyrůstá)
+    old(0);
+    nw(0);
+    if (N.T.k === "city") nw(1);
+    old(1);
+    if (N.T.k !== "city") nw(1);
+    nw(2);
+    old(2);
+    if (A.L[3]) old(3);
+    if (N.L[3]) nw(3);
+    const bgx = dist * 0.35;
+    for (const o of sc) {
+      const x = o.wx - bgx;
+      let D = 0;
+      if (o.z === PR.z0 && up) D = ease(q * 1.1) * 400;
+      else if (o.z === PR.z0 && A.T.k === "cloud") D = prF(x) * 110;
+      if (D > 360) continue;
+      if (D) {
+        g.save();
+        g.translate(0, Math.round(D));
+      }
+      drawSc(o, x);
+      if (D) g.restore();
+    }
+  }
+  const prDeco = (x, gt) => {
+    const a = WL[PR.z0].gr,
+      b = WL[PR.z1].gr;
+    if (a === b) return true;
+    const f = prF(x);
+    // ve městě až za koncem sněhového pásu (ten se kreslí přes zem), jinak kousek dřív
+    return gt === a ? f < 0.3 : b === "street" ? prF(x - 60) >= 1 : f > 0.72;
+  };
+  function prGround() {
+    const a = WL[PR.z0].gr,
+      b = WL[PR.z1].gr,
+      z = zi;
+    // spodní (pevná) země: město pod oblaky, led pod oblaky, ulice pod sněhem
+    zi = b === "cloud" ? PR.z0 : PR.z1;
+    try {
+      drawGround();
+    } finally {
+      zi = z;
+    }
+    if (a === "snow" && b === "street") prSnow();
+  }
+  // sníh přes ulici: spodní okraj se zvedá od kraje obrazu až k obrubníku, na silnici zbývají stále menší ostrůvky
+  function prSnow() {
+    const f1 = (x) => {
+      const u = prF(x),
+        n = Math.sin((x + dist) / 61) * 9 + Math.sin((x + dist) / 23) * 4;
+      const e = Math.max(0, Math.min(1, u * 1.25));
+      return GROUND + 19 + (1 - ease(e)) * 62 + n * Math.min(1, e * 4) * (1 - e);
+    };
+    const xe = Math.min(W + 20, PR.m + PR.L / 2);
+    if (xe <= 0) return;
+    const top = (x) => GROUND + 1 + Math.sin((x + dist) / 70) * 4 + Math.sin((x + dist) / 23) * 1.5,
+      sh = (x) => GROUND + 30 + Math.sin((x + dist) / 120) * 5 + Math.sin((x + dist) / 47) * 2;
+    const band = (c, a, b) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, a(0));
+      for (let x = 10; x < xe; x += 10) g.lineTo(x, a(x));
+      g.lineTo(xe, a(xe));
+      g.lineTo(xe, b(xe));
+      for (let x = Math.ceil(xe / 10) * 10 - 10; x >= 0; x -= 10) g.lineTo(x, b(x));
+      g.fill();
+    };
+    // ostrůvky sněhu na silnici
+    for (let k = 0; k < 2; k++) {
+      g.fillStyle = k ? "#FFFFFF" : "#A9BEF0";
+      g.beginPath();
+      for (let i = 0; i < 26; i++) {
+        const x = ((((i * 113 + (i % 5) * 37 - dist) % 2938) + 2938) % 2938) - 200,
+          u = prF(x);
+        if (u <= 0.15 || u >= 0.99 || x > W + 80) continue;
+        const r = (1 - u) * (34 + ((i * 7) % 5) * 13),
+          y0 = GROUND + 37 + ((i * 11) % 4) * 7;
+        if (r < 5) continue;
+        g.moveTo(x + r, y0 + (k ? 0 : 3));
+        g.ellipse(x, y0 + (k ? 0 : 3), r, r * 0.17 + 1.5, 0, 0, 7);
+        g.moveTo(x + r * 1.5, y0 + 2 + (k ? 0 : 3));
+        g.ellipse(x + r * 0.8, y0 + 2 + (k ? 0 : 3), r * 0.7, r * 0.12 + 1, 0, 0, 7);
+      }
+      g.fill();
+    }
+    band("#D5E2FF", top, (x) => f1(x) + 5);
+    band("#FFFFFF", top, (x) => Math.min(f1(x), Math.max(sh(x), GROUND + 19)));
+  }
+  // moře oblaků s hustotou podle místa: obláčky zprava přibývají a rostou (nad mraky), nebo řídnou (na pól)
+  function prSea() {
+    const Ca = WL[PR.z0].gr === "cloud",
+      Cb = WL[PR.z1].gr === "cloud";
+    if (!Ca && !Cb) return;
+    const T = BGT[Ca ? PR.z0 : PR.z1],
+      s = (x) => ease(Cb ? prF(x) * 1.35 - 0.05 : 1.2 - prF(x) * 1.35);
+    for (let k = 0; k < 2; k++) {
+      g.fillStyle = T.gc[1 - k];
+      g.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const x = ((((i * 83 + k * 41 - dist) % 1328) + 1328) % 1328) - 90,
+          u = s(x);
+        if (u <= 0.02) continue;
+        const r = ((k ? 30 : 36) + ((i * 7 + k * 3) % 4) * 6) * (0.35 + 0.65 * u),
+          yy = GROUND + (k ? 34 : 16) + (i % 3) * 5 + (1 - u) * 62;
+        g.moveTo(x + r, yy);
+        g.arc(x, yy, r, 0, 7);
+      }
+      // výplň pod obláčky
+      const y0 = k ? 38 : 9;
+      g.moveTo(0, H + 40);
+      for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, GROUND + y0 + (1 - s(x)) * 76);
+      g.lineTo(W + 20, H + 40);
+      g.fill();
+    }
+  }
+  // <<< K31
   // svítící brána na hranici pasáží: Santa jí proletí přesně ve chvíli přechodu
   function yStep(dt, v) {
     if (yMode && (pas < 3 || K21.fly) && !yArch && t > PEND - 1.5) yArch = { x: PX + v * (PEND - t), p: (pas + 1) % 4, hit: false };
@@ -21456,7 +21726,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // ---------- KONEC PASÁŽE: klid, přistání, stopa, odlet, náznak další pasáže
   function storyCalm() {
-    return st === "play" && t > PEND - (yMode && (pas < 3 || K21.fly) ? 1.5 : 3.2);
+    return st === "play" && !(yMode && (pas < 3 || K21.fly)) && t > PEND - 3.2; // K31: v roce se letí dál bez klidu
   }
   const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
   function banPanel(cx, cy, w, h, a) {
@@ -21513,6 +21783,23 @@ body.tight .sh-root .sh-grid.k17g {
         nd = yMode ? yBl(yP()).length : 3,
         di = yMode ? yBlOf(yHalfAt(pas, t), yP()) : zi % 3,
         w = 120 + name.length * 17;
+      // K31: při letu přes hranici kapitol je název v pruhu země, ať nezakrývá překážky
+      if (yMode && PR.on) {
+        const w2 = 76 + name.length * 12.5,
+          y2 = 512;
+        banPanel(W / 2, y2, w2, 38, a);
+        g.save();
+        g.translate(W / 2 - w2 / 2 + 22, y2);
+        g.scale(0.66, 0.66);
+        passBadge(0, 0, FX.banP + 1, a);
+        g.restore();
+        g.globalAlpha = a;
+        g.fillStyle = "#fff";
+        g.font = "800 20px 'Baloo 2',Arial";
+        g.textAlign = "left";
+        g.fillText(name, W / 2 - w2 / 2 + 46, y2 + 7);
+        g.globalAlpha = 1;
+      } else {
       banPanel(W / 2, cy, w, 58, a);
       passBadge(W / 2 - w / 2 + 34, cy, FX.banP + 1, a);
       g.fillStyle = "#fff";
@@ -21524,6 +21811,7 @@ body.tight .sh-root .sh-grid.k17g {
         g.beginPath();
         g.arc(W / 2 - (nd - 1) * 7 + i * 14, cy + 40, 4, 0, 7);
         g.fill();
+      }
       }
       g.globalAlpha = 1;
     }
@@ -23905,7 +24193,7 @@ body.tight .sh-root .sh-grid.k17g {
     BGNEAR = { b: "#080F3C", s: "#050A2A", sn: "#5C74C8", w0: "#121E5C", l1: "#C9952A", l2: "#A8702C", lit: 3 },
     BGICE = { m: ["#164A7C", "#103A66", "#4C92C4", "#3A7CB0"], b: ["#2470A8", "#185688", "#5CA8D8"], sea: "#0C3458", fl: "#3C86BA", sh: "#5FA8D4" };
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
-  function bgStrip(key, off, top, h, P, fn) {
+  function bgStrip(key, off, top, h, P, fn, pr) {
     const m = g.getTransform(),
       S0 = Math.round(K * CAM.z * 1000) / 1000,
       k2 = key + "|" + S0;
@@ -23927,6 +24215,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     e.u = BG.fr;
     const x = -(((off % P) + P) % P);
+    if (pr) return pr(e.c, S0, x);
     if (!m.b && !m.c && Math.abs(m.a - S0) < 1e-3 && Math.abs(m.d - S0) < 1e-3) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.drawImage(e.c, Math.round(m.a * x + m.e), Math.round(m.d * top + m.f));
@@ -24119,6 +24408,7 @@ body.tight .sh-root .sh-grid.k17g {
       B.push({ x, bw, bh, t: r(), i: Math.floor(r() * 997) });
       x += bw + (r() < 0.22 ? 5 + r() * 14 : 0);
     }
+    PR.sky[seed] = B; // K31: rozmístění domů (domy při přechodu vyrůstají po jednom)
     for (let rep = -1; rep < 2; rep++)
       for (let n = 0; n < B.length; n++) {
         const b = B[n],
@@ -24300,9 +24590,9 @@ body.tight .sh-root .sh-grid.k17g {
       add("n", 0.1, 150, 468, 1440, (w, P) => bgSkyline(w, P, 452, 468, T.cs[1], 51 + z, BGCITY, 1), 1);
       add("h", 0.24, 414, 488, 1080, (w, P) => bgHedge(w, P, 461, 488, 61 + z), 1);
     } else if (T.k === "cloud") {
-      add("a", 0.03, 296, 424, 1400, (w, P) => bgBank(w, P, T.c[0], 356, 424, 71 + z, 40, 84));
-      add("b", 0.08, 362, 462, 1260, (w, P) => bgBank(w, P, T.c[1], 408, 462, 81 + z, 34, 70), 1);
-      add("c", 0.18, 414, 492, 1120, (w, P) => bgBank(w, P, T.c[2], 448, 492, 91 + z, 28, 56), 1);
+      add("a", 0.03, 270, 424, 1400, (w, P) => bgBank(w, P, T.c[0], 356, 424, 71 + z, 40, 84));
+      add("b", 0.08, 336, 462, 1260, (w, P) => bgBank(w, P, T.c[1], 408, 462, 81 + z, 34, 70), 1);
+      add("c", 0.18, 390, 492, 1120, (w, P) => bgBank(w, P, T.c[2], 448, 492, 91 + z, 28, 56), 1);
     } else {
       add("m", 0.03, 196, 410, 1500, (w, P) => bgMount(w, P, 392, 410, BGICE.m, 101 + z, 0.85));
       add("b", 0.09, 316, 470, 1380, (w, P) => bgBergs(w, P, 418, 470, 111 + z, BGICE.b, 36, 96, BGICE.sea, BGICE.fl), 1);
@@ -24668,7 +24958,8 @@ body.tight .sh-root .sh-grid.k17g {
   // vyplnění kulis podle úseku
   function fillSc() {
     const bgx = dist * 0.35,
-      k = wl().sc,
+      z = PR.on ? prScZ() : zi,
+      k = WL[z].sc,
       rr = Math.random,
       id = () => Math.floor(rr() * 999);
     while (scEdge - bgx < VW + 160) {
@@ -24696,7 +24987,7 @@ body.tight .sh-root .sh-grid.k17g {
             ? ((o = { k: "p", s: 44 + rr() * 22 }), (gap = 90 + rr() * 60))
             : ((o = { k: "t", s: 64 + rr() * 66 }), (gap = 120 + rr() * 80));
       o.wx = scEdge;
-      o.z = zi;
+      o.z = z;
       sc.push(o);
       scEdge += gap;
     }
@@ -24772,6 +25063,10 @@ body.tight .sh-root .sh-grid.k17g {
       g.globalAlpha = 1;
     }
     const mA = 1 - 0.7 * fx.fog - fx.storm * 0.85;
+    if (PR.on) {
+      prBack(mA);
+      return;
+    }
     if (mA > 0.05) moonSpr(L, mA);
     // vrstvy úseku; při změně úseku se stará a nová sada 2,5 s prolínají
     if (BG.z !== zi) {
@@ -24984,7 +25279,7 @@ body.tight .sh-root .sh-grid.k17g {
         const D = BGDL[gt] || BGDL.snow;
         for (let i = 0; i < D.length; i += 2) {
           const x = ((((D[i + 1] - dist) % 3400) + 3400) % 3400) - 200;
-          if (x > W + 20) continue;
+          if (x > W + 20 || (PR.on && !prDeco(x, gt))) continue;
           const d = BGDS[D[i]],
             yy = GROUND + 7 + Math.sin((x + d[0] / 2 - d[2] + dist) / 70) * 4;
           spr("gd" + D[i], x, yy, d[0], d[1], d[2], d[3], BGD[D[i]]);
@@ -25000,6 +25295,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // moře oblaků v popředí (zakryje paty komínů nad mraky)
   function drawCloudSea() {
+    if (PR.on) return prSea();
     if (fx.cl <= 0.02) return;
     const T = BGT[zi] && BGT[zi].gc ? BGT[zi] : BGT[6];
     g.globalAlpha = Math.min(1, fx.cl);
@@ -25232,7 +25528,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.fillRect(-hw, top + 8, w, bot - top - 8);
       g.fillStyle = C[1];
       g.fillRect(hw - sw, top + 8, sw, bot - top - 8);
-      for (let yy = top + 10, r = 0; yy < bot; yy += 17, r++) {
+      for (let yy = top + 10, r = 0; yy + 17 <= bot; yy += 17, r++) {
         g.fillStyle = C[1];
         g.fillRect(-hw, yy + 15, w - sw, 2);
         const cx = -hw + (w - sw) * (0.3 + rr() * 0.4);
@@ -25720,6 +26016,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   function drawOb(o) {
+    if (o.pz == null) o.pz = prPas(o.x);
     if (!o.brk) return drawOb0(o);
     if (o.x < -140 || o.x > W + 170) return;
     g.save();
@@ -25729,6 +26026,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.restore();
   }
   function drawOb0(o) {
+    const pas = o.pz; // K31: vzhled podle kapitoly, na jejímž území překážka stojí
     if (o.mg) return mgDraw(o);
     // varianta tvaru se zvolí jednou a uloží do překážky (o.v), nemění se snímek od snímku
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
@@ -25795,7 +26093,8 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     const x = b.x,
-      yy = b.y;
+      yy = b.y,
+      pas = b.pz == null ? (b.pz = prPas(b.x)) : b.pz;
     // čáry rychlosti za střelou
     g.fillStyle = AK.w;
     g.fillRect(x + 26, yy - 12, 44, 4);
@@ -25919,6 +26218,10 @@ body.tight .sh-root .sh-grid.k17g {
   }
   function present(p) {
     if (p.gold) return goldPic(p.x, p.y, 1);
+    if (PR.on && !p.pz) {
+      p.pz = 1;
+      if (p.x > VW - 40) p.z = 3 * prPas(p.x);
+    }
     const z = p.z == null ? zi : p.z;
     akGift(p.x, p.y + Math.sin(flame * 5 + p.x * 0.02) * 3, Math.floor(z / 3) % 4, p.c || 0, p.r ? (p.r + (p.c || 0)) & 1 : 0);
   }
@@ -26413,7 +26716,8 @@ body.tight .sh-root .sh-grid.k17g {
     drawWorldBack();
     krPeek();
     if (st === "home" || st === "ynew") home();
-    drawGround();
+    if (PR.on) prGround();
+    else drawGround();
     csWipeGround();
     if (!yMode && bdp[pas] > 0 && st !== "menu" && !menuBg()) {
       const fxp = PX + (bdp[pas] - dist);
@@ -26471,7 +26775,6 @@ body.tight .sh-root .sh-grid.k17g {
     g.globalAlpha = 1;
     gadDraw(0);
     k6Draw();
-    yDraw();
     if (csOn() || C3.tail) csWorld();
     santa();
     csFront();
@@ -26700,6 +27003,8 @@ body.tight .sh-root .sh-grid.k17g {
       // K21: Rudý měsíc – stav (on, fly, kolo k, stuha kT, uložený týden S, rekord týdne před letem wb0, výsledek res)
       k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: K21.hud || null, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
+      k31: () => ({ on: PR.on, m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, L0: PR.T }),
+      k31set: (o) => Object.assign(PR, o),
       k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
