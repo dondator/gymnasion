@@ -71,12 +71,12 @@ const { open } = require('./h.js');
       D.flag('korunky', 1);
       ok('4f příznak serveru korunky (medFlag, K20) korunky odemkne', row('trail', 'crown').has && row('trail', 'crown').p === 0);
       D.flag('korunky', 0);
-      // 5) vánoční kusy: do 6. 1. 2027 v prodeji, potom ne; kdo koupil, má je dál
-      T.bank(20000); T.k7day('2027-01-06'); T.k4do.shop('char');
-      ok('5a 6. 1. 2027 jsou Elf a Sněhulák ještě v prodeji', row('char', 'elf').sale && K().vis.char.includes('snow'));
+      // 5) vánoční kusy: do 15. 1. 2027 v prodeji, potom ne; kdo koupil, má je dál
+      T.bank(20000); T.k7day('2027-01-15'); T.k4do.shop('char');
+      ok('5a 15. 1. 2027 jsou Elf a Sněhulák ještě v prodeji', row('char', 'elf').sale && K().vis.char.includes('snow'));
       document.querySelector('.sh-cd[data-i="elf"]').click(); a = document.getElementById('actB'); if (a) a.click();
       ok('5b koupě Elfa za 5 000 (+ případná odměna sbírky)', K().own.includes('char:elf') && T.econ().bank >= 15000 && T.econ().bank <= 15700, T.econ().bank);
-      T.k7day('2027-01-07'); T.k4do.shop('char');
+      T.k7day('2027-01-16'); T.k4do.shop('char');
       ok('5c po konci prodeje Sněhulák v nabídce není a nejde koupit, Elf (koupený) zůstává a jde vybrat', !row('char', 'snow').sale && !K().vis.char.includes('snow') && K().vis.char.includes('elf') && row('char', 'elf').has && row('char', 'snow').st === 'gone', K().vis.char);
       document.querySelector('.sh-cd[data-i="elf"]').click();
       ok('5d vlastník po konci prodeje Elfa vybere', K().sel.char === 'elf');
