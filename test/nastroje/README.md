@@ -522,3 +522,21 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Vrátit zpět: staré hodnoty jsou v komentářích „K25“ u `UPG`, `ONEP`, `REVC`, `GAD`, `K7D.gift`, `SHOP`.
 - Výkon: hra už grafiku sama nesnižuje (`fxAuto` nic nedělá, značka `xm-santa-lowfxa` se nečte). „Méně efektů“ je jen ruční
   přepínač v nastavení; komu se dřív zapnulo samo, má zase plnou grafiku.
+
+## K26: scény – sáně jako ve hře, Krampusova hlava, konec města (21. 12.)
+- Sáně a sob ve scénách mají stejnou kresbu jako ve hře (K24). Sdílené funkce v bloku K24: `slDeerArt(c, lead, fáze, f)` – sob
+  (f = 1 let jako ve hře, 0 stojí na střeše, mezi tím plynule; ve scénách `C3.gk` dotahuje `C3.gal` v `csRigGo`) a
+  `slSleighDeco(c, soot)` – lucerna, zlatá linka, ornament, hvězda, kožíšek (`soot` = začouzené po blesku). `slDeer`/`slFront`
+  (hra) i `csDeer`/`csRig` (scény) je volají; saně ve scénách mají barvy hry (`#F0303A` / `#C81C28`). Platí pro všechny scény.
+- Krampus v saních (`csRider`): hlava se otáčí kolem krku (dřív kolem svého středu a zakloněná na opačnou stranu, když se
+  ohlížel), ohlédnutí je jedno otočení (zúžení a překlopení, ne tenký proužek), smích má jeden rytmus pro ramena, záklon hlavy
+  a otevírání pusy (`hh`, ~5 „ha“ za s), ruce se prolínají plynule (žádný skok mezi pózami), otěže zůstávají v přední ruce.
+  Sedí o 8 výš, aby byla vidět ramena nad kožíškem.
+- Konec města (`csE1`): souprava stoupá jedním obloukem (`CE1F`, y v obrazovce, kamera `csCam` jede vzhůru do 7,0 s),
+  vletí do vrstvy mraků (5,5–6,1), mrak se rozvíří a vypadnou tři dárky; Santa letí stejným směrem (`CE1S`) a zmizí v mracích
+  na stejném místě (6,2–6,5). Vrstvu mraků teď kreslí `csFront()` až po Santovi (volání v `draw()` za `santa()`), je o 86 níž.
+  Délka 7,1 s (dřív 6,9; `testcs.js` 2h a 5a upraveny). Krátká verze už odpovídala (souprava i Santa míří vpravo nahoru do
+  oblačných věží, souprava zaletí za kulisu).
+- Konec mraků (`csE2`): souprava přechází za kulisu až nad horami (4,45 s, dřív 4,75 přímo před horou, takže naráz zmizela)
+  a pak klesá za hřeben vedle domu. Konec lesa beze změny (souprava odletí vpravo z obrazu).
+- `test24.js` občas hlásí „rampouch … found: false“ – náhodné, stejně i před K26.
