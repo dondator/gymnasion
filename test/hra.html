@@ -22672,8 +22672,8 @@ body.tight .sh-root .sh-grid.k17g {
     C3.v = PD.v0 * (1 - 0.45 * (ease(T / 1.4) - ease((T - 4.3) / 1.0)));
     if (!C3.kP) C3.kP = [];
     const K = C3.kP;
-    if (!K.length || K[8][1] !== tx)
-      K.splice(0, 99, [0.15, VW + 190, 150, 0.44], [1.3, 680, 238, 0.44], [hit, 690, 236, 0.44], [2.55, 694, 276, 0.44], [3.1, 712, 266, 0.43], [3.8, 756, 282, 0.36], [4.6, 790, 280, 0.2], [5.2, tx - 20, ty - 20, 0.1], [5.7, tx, ty + 26, 0.06]);
+    if (!K.length || K[9][1] !== tx)
+      K.splice(0, 99, [0.15, VW + 190, 150, 0.44], [1.3, 680, 238, 0.44], [hit, 690, 236, 0.44], [2.55, 694, 276, 0.44], [3.1, 712, 262, 0.43], [3.8, 762, 236, 0.36], [4.4, 792, 194, 0.26], [5.0, tx + 40, ty - 34, 0.13], [5.5, tx + 6, ty + 10, 0.08], [5.7, tx, ty + 26, 0.06]);
     const P = csHerm(K, T),
       z = T > hit ? 1 : 0;
     if (z && csEv(0)) {
@@ -22688,7 +22688,8 @@ body.tight .sh-root .sh-grid.k17g {
     C3.soot = z;
     C3.smoke = !!z;
     C3.scare = T > hit && T < 3.5 ? 1 : 0;
-    C3.far = T > 4.75 ? 1 : 0;
+    // K26: za kulisu přejde až nad horami (na čistém nebi), pak klesá za hřeben k domu – nezmizí naráz
+    C3.far = T > 4.45 ? 1 : 0;
     C3.hide = T > 5.7;
     C3.bob = 1 - z;
     C3.look = ease(csLin(T, 1.3, 1.46)) - ease(csLin(T, 2.0, 2.15));
