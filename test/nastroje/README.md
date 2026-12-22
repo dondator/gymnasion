@@ -779,7 +779,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   K27 / K31; po nové změně hustoty přeměřit `mer16.js` a přepsat). Ručně: p = dolety / pokusy „h“, ph = totéž pro „s“,
   E = Σ(k<5) (1 − p)^k + (1 − p)^5 / ph. Bot létá bez vylepšení a bez gadgetu: gadget Bomba nebo Pytel navíc snese náraz navíc, „holý let“ s ním není
   srovnatelný. Při 10 pokusech je interval asi ±25 bodů, na rozhodnutí o hustotě je potřeba aspoň 15–20 pokusů na blok; u dlouhých bloků říká víc medián.
-- **Zkouška zvuků**: Nastavení → „Zkouška zvuků“, 19 tlačítek přes `SFX.play` (`SND35`), přepínače Zvuk a Hudba (platí natrvalo jako v Nastavení).
+- **Zkouška zvuků**: Nastavení → „Zkouška zvuků“, 23 tlačítek (K37) přes `SFX.play` (`SND35`), přepínače Zvuk a Hudba (platí natrvalo jako v Nastavení).
 - **test7.js** (10 padajících kontrol) = chyba kontroly: podstrkávala `__t.k7day("2026-12-20")`, jenže dnešek hry schválně necouvá (`K7Y.mx`), takže od
   21. 12. 2026 platil skutečný den, série „skončila“ a dárek byl za den 1 (150) místo dne 5 (500). `h.js` má nově `now` (hodiny stránky) a sada
   běží od 20. 12. 2026 10:00. Další volby `h.js`: `sid`, `q`, `once`, `rpc`.
@@ -800,3 +800,30 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Úlomky `ckKind` podle druhu. Vše předkreslené přes `akSpr` (klíč `ck<druh>_<délka>_<podoba>`).
 - Statistiky a měření: klíč příčiny pádu zůstává `ic1`, jméno je „Městská překážka“ (společné; tři jména by příčinu rozdělila na třetiny a starší záznamy druh neznají).
 - Kontrola trati: `node trat.js` (viz začátek souboru).
+
+## K37: hudba a zvuky ve scénách (22. 12.)
+- **Zvuky scén** (`SND`, stejná rodina jako dárek): `kfly` průlet saní (klouzavý tón G4 → H5 → D5), `kfall` padající dárek (4 tóny dolů; parametr = pořadí
+  dárku, každý další začíná o stupeň níž), `klaugh` smích (trojúhelník G3–E3–G3–E3), `finale` fanfára 2,1 s. Pouštějí se přes `SFX.cs(jméno, parametr)`:
+  mají vlastní zesílení, takže je `SFX.csCut()` při přeskočení (`csSkip`) nebo vypnutí zvuku měkce utne (asi 0,15 s).
+- **Kdy hrají**: `csSnd(T, čas, n, jméno)` v krocích scén, jednou za scénu (události `csEv` 20–25). `kfall` je přímo u `csSpill`. Časy v s:
+
+| scéna | průlet | smích | dárky | fanfára |
+|---|---|---|---|---|
+| úvod | 3,75 | 2,6 | 7× od 3,98 | – |
+| konec lesa / krátce | 0,4 a 3,2 / 0,9 | 1,55 / 0,3 | 5× od 2,8 / 1× 0,9 | `chapter` na konci (6,0 / 2,1) |
+| konec města / krátce | 3,4 / 0,3 | 1,6 / – | 4× od 3,5 a 3× od 5,78 / – | `chapter` na konci (7,1 / 2,1) |
+| konec mraků / krátce | 0,4 a 4,3 / 0,3 | 1,4 / – | – | `chapter` na konci (6,7 / 2,1) |
+| finále / krátce | 0,2 / 0,15 | – | – | `finale` s rozsvícením domu (5,6 / 1,9) |
+| útěk / krátce | 4,5 / 1,8 | 3,6 / 1,3 | 3× od 4,8 / 2,1 | – |
+
+- Přeskočená scéna: její zvuky se utnou, fanfára (pokud ještě nezazněla) zazní hned. `chapter` už nehraje na začátku scény (dřív ve `frame()`).
+- „Méně efektů“ zvuky nemění (je to volba obrazu); ticho je jen při vypnutém zvuku / hudbě.
+- **Hudba**: ve scéně na konci kapitoly (`pdone`) hraje skladba kapitoly dál na polovinu (`DUCK` 0,5 = −6 dB, náběh `DUCKT` 0,8 s), po ní nabíhá menu
+  (obrazovka po letu). Úvod, finále a útěk hrají `menu`.
+- **Opakování skladby**: prolnutí mělo stálý výkon už dřív (sinus / kosinus), ale skutečné skladby poslední ~1,3 s doznívají do ticha, takže by v něm byla díra.
+  Posledních `XEND` 1,5 s souboru se proto nehraje; prolnutí je 3,5–1,5 s před koncem. Doba se neřídí rytmem, takže se na 2 s můžou potkat dva takty.
+- Prvek se zastaví až krok po dojetí zesílení k nule (dřív se zastavil s nepatrným zbytkem hlasitosti).
+- **Hlasitost hudby 30 → 22 %** (`MVOL`). Měřeno se skladbou města srovnanou na −16 LUFS: RMS dárku proti průměru hudby v pásmu oktávu pod a oktávu nad
+  jeho tónem, osm výšek řady: při 30 % 4,2–7,1 dB, při 25 % 5,8–8,7, **při 22 % 6,9–9,8**, při 18 % 8,6–11,6. Nejslabší je `warn` (asi 2 dB) a záměrně tichý `near`.
+- Kontroly: `testcs.js` část 9 (které zvuky a kdy, plné i krátké verze, úsporně, přeskočení), `test33.js` (vykreslení, ztlumení, skutečný výstup při
+  opakování skladby s doznělým koncem, utnutí, ticho, začátek prolnutí na hranici kapitoly; `CAST=hudba` = jen hudba), `test35.js`.

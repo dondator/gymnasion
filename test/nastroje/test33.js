@@ -17,8 +17,8 @@ function wav(d, sr) {
 const tonWav = (hz, s) => wav(Float32Array.from({ length: s * 22050 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / 22050)), 22050);
 
 // ---------- A) zvuky
-const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn']],
-  VAR = [['gift', 7], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield']], FAN = ['chapter', 'record'];
+const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale']],
+  VAR = [['gift', 7], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield']], FAN = ['chapter', 'record', 'finale'];
 // Pojistka proti přebuzení v novém kontextu začíná přivřená a otevírá se asi 1 s; ve hře běží pořád. Proto se vykresluje
 // s 1,5 s rozběhu (neslyšitelný stálý signál, ať smyčka nespí) a rozběh se ustřihne.
 // vykreslí seznam [jméno, parametr, čas] stejnou cestou jako ve hře (hlasitost, strop výšek, pojistka)
@@ -37,12 +37,13 @@ function meas(d) {
 async function zvuky() {
   const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 }, wait: 600 });
   const R = {}, D = {};
-  for (const [n, a] of [...NAMES, ...VAR]) { const k = n + (a ? '-' + a : ''); D[k] = await render(page, [[n, a, 0.005]], 2.2); R[k] = meas(D[k]); }
+  for (const [n, a] of [...NAMES, ...VAR]) { const k = n + (a ? '-' + a : ''); D[k] = await render(page, [[n, a, 0.005]], 2.8); R[k] = meas(D[k]); }
   const g = Math.max(R.gift.pk, R['gift-7'].pk);
   for (const k in R) {
     const r = R[k], fan = FAN.includes(k);
-    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (fan ? 2 : 1.5) && r.ms < (fan ? 1700 : 750), r);
+    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : fan ? 1700 : 850), r);
   }
+  ok('finále: slavnostní fanfára 2–2,5 s', R.finale.ms >= 2000 && R.finale.ms <= 2500, R.finale);
   // dárek se nesmí změnit: předpis zapsaný tady, vykreslený stejnou cestou, musí vyjít na vzorek stejně
   const dg = await page.evaluate(async () => {
     const S = window.__fx.SFX, mk = () => new OfflineAudioContext(1, 22050, 44100);
@@ -91,7 +92,7 @@ async function zvuky() {
     T.start(); T.hold(true); await new Promise((r) => setTimeout(r, 300));
     return { c1, c2, n: Object.keys(S._snd).length, thr: S._thr(), st: T.state().st };
   });
-  ok('každý ze 14 zvuků jde ve hře přehrát', q.n === 14 && Object.keys(q.c2).length === 14, q.c2);
+  ok('každý z 18 zvuků jde ve hře přehrát', q.n === 18 && Object.keys(q.c2).length === 18, q.c2);
   ok('omezení četnosti (řada ≤ 4/s, varování ≤ 3/s, tiché zvuky ustoupí)', q.c1.row <= 4 && q.c1.warn <= 3 && !q.c1.near && !q.c1.click, q.c1);
   ok('raketa nehučí', q.thr === false && q.st === 'play', q);
   ok('zvuky: bez chyb na stránce', !errs.length, errs);
@@ -231,6 +232,67 @@ async function hudba() {
   m = await G.mu();
   ok('změna kapitoly během smyčky: nic se neutne naráz', jmp < 0.25 && m.els.filter((e) => e.playing && e.v > 0).every((e) => e.k === 'mesto'), [jmp, m]);
   await G.ctx.close();
+  // K37: skladba, která na konci doznívá do ticha a začíná jinak hlasitě, než končí. Měří se skutečný výstup (RMS) přes celé prolnutí.
+  {
+    const sr = 22050, n = sr * 16, d = new Float32Array(n); let sd = 7;
+    for (let i = 0; i < n; i++) { sd = (sd * 16807) % 2147483647; const t = i / sr; d[i] = (sd / 1073741823.5 - 1) * (t < 6 ? 0.5 : 0.3) * (t > 14.7 ? Math.exp(-(t - 14.7) * 4) : 1); }
+    F.menu = wav(d, sr);
+    G = await game(); await G.page.mouse.click(5, 5); await W(G.page, 9000);
+    const L = await G.page.evaluate(async () => {
+      const A = window.__an, b = new Float32Array(8192), R = [], t0 = performance.now(); A.fftSize = 8192;
+      while (performance.now() - t0 < 8000) { A.getFloatTimeDomainData(b); let q = 0; for (const v of b) q += v * v; const e = window.__fx.SFX._mu().els; R.push([Math.round(performance.now() - t0), 10 * Math.log10(q / 8192), e.filter((x) => x.playing && x.v > 0).length, Math.max(...e.map((x) => x.t))]); await new Promise((r) => setTimeout(r, 40)); }
+      return R;
+    });
+    const i0 = L.findIndex((x) => x[2] > 1), i1 = L.length - 1 - [...L].reverse().findIndex((x) => x[2] > 1), av = (a) => a.reduce((q, x) => q + x[1], 0) / a.length, e = av(L.slice(Math.max(0, i0 - 20), i0)), z = av(L.slice(i1 + 8, i1 + 28)), X = L.slice(i0, i1 + 6).map((x) => x[1]);
+    const r = { konec: +e.toFixed(1), zacatek: +z.toFixed(1), min: +Math.min(...X).toFixed(1), max: +Math.max(...X).toFixed(1), ms: L[i1][0] - L[i0][0] };
+    console.log('     smyčka, úroveň výstupu v dB: ' + JSON.stringify(r));
+    ok('smyčka skladby s doznělým koncem: bez díry i bez hrbolu, prolnutí asi 2 s', i0 > 5 && z - e > 3 && r.min > e - 1 && r.max < z + 1 && r.ms > 1600 && r.ms < 2400, r);
+    await G.ctx.close(); for (const k in HZ) F[k] = tonWav(HZ[k], 40);
+  }
+  // K37: scéna na konci kapitoly – ztlumení, fanfára, přechod do menu; přeskočení zvuky utne
+  G = await game(); await G.page.mouse.click(5, 5); await start(); await W(G.page, 2000);
+  await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
+  await G.page.waitForFunction(() => window.__t.scT().st === 'pdone', null, { polling: 20 }); await W(G.page, 1400); m = await G.mu();
+  const les = (m) => m.els.find((e) => e.k === 'les') || {}, g0 = 0.22;
+  ok('scéna: skladba kapitoly hraje dál, ztlumená na polovinu', m.want === 'les' && full(m, 'les') && Math.abs(les(m).dk - 0.5) < 0.01 && Math.abs(les(m).gl - g0 / 2) < 0.002 && !on(m, 'menu'), m);
+  await G.page.waitForFunction(() => window.__t.scT().st === 'dead', null, { polling: 20 }); await W(G.page, 900); m = await G.mu();
+  ok('konec scény: menu nabíhá, skladba kapitoly doznívá a nezesílí', m.want === 'menu' && on(m, 'menu') && on(m, 'les') && les(m).dk === 0.5 && les(m).gl < g0 / 2, m);
+  await W(G.page, 2600); m = await G.mu();
+  ok('po scéně hraje menu v plné hlasitosti', full(m, 'menu') && !on(m, 'les') && Math.abs(m.els.find((e) => e.k === 'menu').gl - g0) < 0.002, m);
+  let lg = await G.page.evaluate(() => window.__log.filter((x) => /^k|chapter|finale/.test(x[0])));
+  ok('zvuky scény opravdu zazní a fanfára až na konci', lg.map((x) => x[0]).filter((x, i, a) => x !== a[i - 1]).join() === 'kfly,klaugh,kfall,kfly,kfall,chapter' && lg.filter((x) => x[0] === 'kfall').length === 5 && lg[lg.length - 1][2] >= 6, lg);
+  // přeskočení uprostřed smíchu (hudba vypnutá, měří se výstup efektů)
+  await G.page.evaluate(() => { window.__fx.SFX.setMusic(false); const T = window.__t; T.sec(0); T.start(); T.csForce(2); T.setT(119.5); window.__log.length = 0; });
+  const cut = await G.page.evaluate(async () => {
+    const T = window.__t, w = (f) => new Promise((r) => { const i = setInterval(() => { if (f()) { clearInterval(i); r(); } }, 5); }), A = window.__an, b = new Float32Array(1024); A.fftSize = 1024;
+    const pk = () => { A.getFloatTimeDomainData(b); return Math.max(...b.map(Math.abs)); }, st = () => window.__fx.SFX;
+    st()._snd.chapter = () => window.__log.push(['chapter', T.scT().st]); // fanfáru jen zapsat, ať neruší měření
+    await w(() => window.__log.some((x) => x[0] === 'klaugh')); await new Promise((r) => setTimeout(r, 130)); const a = pk(); T.csTap(); const t0 = performance.now(), R = [];
+    while (performance.now() - t0 < 450) { R.push([Math.round(performance.now() - t0), +pk().toFixed(4)]); await new Promise((r) => setTimeout(r, 20)); }
+    return { a, R, log: window.__log };
+  });
+  ok('přeskočená scéna: zvuk měkce zmizí do 0,3 s, fanfára zazní', Math.max(cut.a, ...cut.R.map((x) => x[1])) > 0.02 && cut.R.filter((x) => x[0] > 300).every((x) => x[1] < 0.003) && cut.log.filter((x) => x[0] === 'chapter').length === 1, cut);
+  // vypnutý zvuk: ve scéně nic
+  await G.page.evaluate(() => { window.__fx.SFX.setSound(false); const T = window.__t; T.sec(0); T.start(); T.csForce(2); T.setT(119.5); window.__log.length = 0; });
+  await G.page.waitForFunction(() => window.__t.scT().st === 'dead', null, { polling: 20 }); m = await G.mu();
+  ok('vypnutý zvuk i hudba: scéna je úplně tichá', !(await G.page.evaluate(() => window.__log.length)) && sil(m), m);
+  ok('scény: bez chyb na stránce', !G.errs.length, G.errs);
+  await G.ctx.close();
+  // K32: začátek prolnutí sedí na hranici kapitoly
+  G = await game({ sec: 12, pas: 4, yr: 2 }); await G.page.mouse.click(5, 5);
+  await G.page.evaluate(() => { const T = window.__t; window.__god = true; T.set('yr', 2); T.set('yPick', true); T.start(); }); await W(G.page, 2500);
+  const lag = await G.page.evaluate(async () => {
+    const T = window.__t, mu = window.__fx.SFX._mu, R = [];
+    for (let p = 0; p < 3; p++) {
+      T.setT(116); let a = 0; const n = ['mesto', 'mraky', 'pol'][p];
+      await new Promise((r) => { const i = setInterval(() => { const now = performance.now(), e = mu().els.find((x) => x.k === n); if (!a && T.g().pas === p + 1) a = now; if (e && e.playing && e.v > 0) { R.push(a ? Math.round(now - a) : -1); clearInterval(i); r(); } }, 4); });
+      await new Promise((r) => setTimeout(r, 3500));
+    }
+    return R;
+  });
+  console.log('     začátek prolnutí po hranici kapitoly (ms): ' + lag);
+  ok('přechod bez brány: prolnutí začne na hranici kapitoly (do 0,25 s, ne dřív)', lag.every((x) => x >= 0 && x < 250), lag);
+  await G.ctx.close();
   // chybějící soubory
   for (const k in HZ) miss.add(k);
   G = await game(); req.length = 0;
@@ -252,4 +314,4 @@ async function hudba() {
   await G.ctx.close();
   await browser.close(); srv.close();
 }
-(async () => { await zvuky(); await hudba(); console.log(`${nOk} OK, ${nBad} selhalo`); process.exit(nBad ? 1 : 0); })();
+(async () => { if (process.env.CAST !== 'hudba') await zvuky(); await hudba(); console.log(`${nOk} OK, ${nBad} selhalo`); process.exit(nBad ? 1 : 0); })();

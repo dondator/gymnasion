@@ -6615,6 +6615,7 @@ body.tight .sh-root .sh-grid.k17g {
   // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu, žádné soubory)
   // Použití odjinud:  SFX.play("jméno")  — gift (2. parametr = pořadí v řadě), row, del, pu (2. parametr
   //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn.
+  //   Zvuky scén (K37): SFX.cs("kfly" | "kfall" | "klaugh" | "finale", parametr); SFX.csCut() je měkce utne.
   // Nastavení: SFX.setSound(bool), SFX.setMusic(bool); stav SFX.sound(), SFX.musicOn(). Pamatuje se
   //   v xm-santa-snd a xm-santa-mus, výchozí zapnuto. Hudba (K33): soubory test/hudba/*.mp3 (viz MUS), skladbu
   //   si přehrávač vybírá sám podle st a pas; popis v test/nastroje/README.md, oddíl K33.
@@ -6624,7 +6625,7 @@ body.tight .sh-root .sh-grid.k17g {
       VOL = 0.55, // celková hlasitost efektů (jednotlivé zvuky mají špičku asi 0,1–0,3)
       THR_ON = false, // K33: stálý zvuk rakety vypnutý (majitele otravoval); true = zase hučí
       THR = 0.045, // tah rakety: jen tiché hluboké hučení, ať neruší
-      MVOL = 0.3; // hudba
+      MVOL = 0.22; // hudba (K37: soubory −16 LUFS; dárek je pak ve svém pásmu 7–10 dB nad průměrem hudby)
     let ac = null,
       out = null,
       thrG = null,
@@ -6760,8 +6761,47 @@ body.tight .sh-root .sh-grid.k17g {
         tone(c, d, t + 0.15, NT.A4, 0.09, { v: 0.085 });
       },
     };
+    // ----- K37: zvuky scén (stejná rodina: sinus / trojúhelník, G A H D E)
+    // průlet Krampusových saní: klouzavý tón se přiblíží (nahoru a zesílí) a odletí (dolů a do ztracena)
+    SND.kfly = (c, d, t) => {
+      for (const [m, v] of [[1, 0.11], [2, 0.025]]) {
+        const os = c.createOscillator(),
+          gn = c.createGain();
+        os.frequency.setValueAtTime(NT.G4 * m, t);
+        os.frequency.exponentialRampToValueAtTime(NT.H5 * m, t + 0.3);
+        os.frequency.exponentialRampToValueAtTime(NT.D5 * m, t + 0.8);
+        gn.gain.setValueAtTime(0.0001, t);
+        gn.gain.exponentialRampToValueAtTime(v, t + 0.26);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+        os.connect(gn);
+        gn.connect(d);
+        os.start(t);
+        os.stop(t + 0.83);
+      }
+    };
+    // padající dárek: čtyři drobné tóny dolů; n = pořadí dárku, každý další začíná o stupeň níž
+    const DN = [NT.D6, NT.H5, NT.A5, NT.G5, NT.E5, NT.D5, NT.H4, NT.A4, NT.G4];
+    SND.kfall = (c, d, t, n) => {
+      const k = Math.max(0, n | 0) % 6;
+      for (let i = 0; i < 4; i++) nt(c, d, t + i * 0.05, DN[k + i], 0.16, 0.075);
+    };
+    // Krampusův smích: hluboké „ha-ha-ha-há“ na dvou tónech (G–E), každé „ha“ trochu klesne; oktáva navíc pro malé reproduktory
+    SND.klaugh = (c, d, t) => {
+      [NT.G3, NT.E4 / 2, NT.G3, NT.E4 / 2].forEach((f, i) => {
+        const u = t + i * 0.17,
+          l = i === 3 ? 0.34 : 0.14;
+        tone(c, d, u, f * 1.07, l, { v: 0.16, to: f * 0.97, w: "triangle", a: 0.015 });
+        tone(c, d, u, f * 2.14, l * 0.8, { v: 0.05, to: f * 1.94, a: 0.015 });
+      });
+    };
+    // finále: fanfára celou stupnicí nahoru, dlouhý akord G dur a dvě jiskry
+    SND.finale = (c, d, t) => {
+      [[NT.D4, 0], [NT.G4, 0.13], [NT.H4, 0.26], [NT.D5, 0.39], [NT.H4, 0.63], [NT.D5, 0.76], [NT.E5, 0.89]].forEach(([f, u]) => nt(c, d, t + u, f, 0.3, 0.1));
+      [NT.G4, NT.D5, NT.G5, NT.H5].forEach((f) => nt(c, d, t + 1.05, f, 1.35, 0.06, 0.02));
+      [NT.D6, NT.G6].forEach((f, i) => tone(c, d, t + 1.3 + i * 0.13, f, 0.7, { v: 0.035 }));
+    };
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
-    const GAP = { row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400 },
+    const GAP = { row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000 },
       GAPL = { near: 1, click: 1 };
     // společná cesta efektů ven: hlasitost, strop výšek a pojistka proti přebuzení při souběhu
     function chain(c) {
@@ -6811,14 +6851,36 @@ body.tight .sh-root .sh-grid.k17g {
       // stisk prstu ještě není pro prohlížeč „dotyk, po kterém smí hrát hudba“, tím je až zvednutí
       if (!ev || ev.type !== "pointerdown" || ev.pointerType === "mouse") MU.prime(!!ev);
     }
-    function play(name, arg) {
+    // K37: zvuky scén jdou přes vlastní zesílení, aby je šlo při přeskočení scény měkce utnout
+    let csG = null;
+    function cs(name, arg) {
+      try {
+        if (!ac || !out) return;
+        if (!csG) {
+          csG = ac.createGain();
+          csG.connect(out);
+        }
+        play(name, arg, csG);
+      } catch (e) {}
+    }
+    function csCut() {
+      if (!csG) return;
+      const o = csG;
+      csG = null;
+      for (const k of ["kfly", "kfall", "klaugh", "finale"]) delete lastAt[k];
+      try {
+        o.gain.setTargetAtTime(0, ac.currentTime, 0.04);
+        setTimeout(() => o.disconnect(), 400);
+      } catch (e) {}
+    }
+    function play(name, arg, bus) {
       try {
         if (!snd || !ac || ac.state !== "running" || document.hidden || !SND[name]) return;
         const now = performance.now();
         if (now - (lastAt[name] || -9999) < (GAP[name] || 40)) return;
         if (GAPL[name] && now - lastAny < 120) return;
         lastAt[name] = lastAny = now;
-        SND[name](ac, out, ac.currentTime + 0.005, arg);
+        SND[name](ac, bus || out, ac.currentTime + 0.005, arg);
       } catch (e) {}
     }
     // napojení na juice(k, x, yy, c)
@@ -6854,10 +6916,7 @@ body.tight .sh-root .sh-grid.k17g {
         seen.row = N.row;
         seen.near = N.near;
         seen.balls = balls.length;
-        if (st !== seen.st) {
-          if (seen.st === "play" && (st === "pdone" || st === "home")) play("chapter");
-          seen.st = st;
-        }
+        seen.st = st; // fanfáry konce kapitoly a finále hrají samy scény (K37)
         thrust(snd && fly && hold && sledT <= 0 && !document.hidden);
       } catch (e) {}
     }
@@ -6873,6 +6932,9 @@ body.tight .sh-root .sh-grid.k17g {
         XOUT = 1.2, // ztlumení po pádu; menu začne až potom, takže rychlé „Znovu“ skladbu nepřeruší
         XSTOP = 0.4, // pauza, vypnutí
         XLOOP = 2, // prolnutí konce skladby do jejího začátku
+        XEND = 1.5, // K37: poslední vteřina a půl souboru se nehraje: skladby tam doznívají do ticha a prolnutí by mělo díru
+        DUCK = 0.5, // K37: hlasitost skladby kapitoly ve scéně na jejím konci (−6 dB)
+        DUCKT = 0.8, // za jak dlouho se ztlumí a vrátí (s)
         PRE = 10, // tolik s předem se chystá další kapitola nebo druhé kolo skladby
         KEEP = 60000, // do minuty se skladba vrátí tam, kde přestala (opakované pokusy nezačínají stále stejně)
         TICK = 60,
@@ -6886,6 +6948,7 @@ body.tight .sh-root .sh-grid.k17g {
       // co má právě hrát: "" = ticho
       function want() {
         if (st === "play" || st === "rev") return KAP[pas] || "";
+        if (st === "pdone") return KAP[pas] || ""; // scéna na konci kapitoly: hraje dál, jen tišeji (DUCK)
         if (st === "dead" && deadT < XOUT) return "";
         return "menu";
       }
@@ -6897,7 +6960,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (!E) {
             if (!ges) return;
             E = [0, 1].map(() => {
-              const e = { a: new Audio(), g: null, k: "", v: 0, to: 0, r: 1, tp: 0, tp0: 0, ok: false, gl: 0 };
+              const e = { a: new Audio(), g: null, k: "", v: 0, dk: 1, to: 0, r: 1, tp: 0, tp0: 0, ok: false, gl: 0 };
               if (ac) {
                 const n = ac.createMediaElementSource(e.a);
                 e.g = ac.createGain();
@@ -6948,6 +7011,7 @@ body.tight .sh-root .sh-grid.k17g {
         e.k = k;
         e.v = e.to = 0;
         e.a.src = DIR + k + ".mp3";
+        e.dk = 1;
         if (at > 0.5) e.a.currentTime = at;
       }
       const other = () => (E[0] === cur ? E[1] : E[0]);
@@ -6981,7 +7045,7 @@ body.tight .sh-root .sh-grid.k17g {
           lt = now;
           const on = allowed() && !(st === "play" && paused),
             k = want(),
-            ply = st === "play" || st === "rev";
+            ply = st === "play" || st === "rev" || st === "pdone";
           if (cur && cur.k && cur.k !== k && on) {
             // nová skladba; stará zní dál, dokud se nová opravdu nerozehraje
             const from = cur,
@@ -6997,12 +7061,13 @@ body.tight .sh-root .sh-grid.k17g {
               o = other(),
               D = a.duration,
               left = D > 0 && isFinite(D) ? D - a.currentTime : 1e9,
-              xl = Math.min(XLOOP, D * 0.2 || XLOOP);
+              xl = Math.min(XLOOP, D * 0.2 || XLOOP),
+              xe = Math.min(XEND, D * 0.1 || 0);
             if (cur.to !== 1) {
               cur.to = 1;
               cur.r = 1 / XSTOP;
             }
-            if (a.ended || left <= xl) {
+            if (a.ended || left <= xl + xe) {
               // konec skladby: prolne se do svého začátku
               const e = cur;
               if (start(e.k, a.ended ? 0.2 : xl, true)) {
@@ -7025,17 +7090,23 @@ body.tight .sh-root .sh-grid.k17g {
             // nová skladba nabíhá, až když opravdu hraje; stará na ni nejdéle 4 s počká
             const run = !e.a.paused && e.a.readyState > 2,
               wait = cur && e !== cur && e.to === 0 && cur.to === 1 && cur.v === 0 && !(cur.a.readyState > 2 && !cur.a.paused) && now - cur.tp0 < 4000;
+            // ztlumení ve scéně na konci kapitoly; dohrávající skladba si své ztlumení nechá
+            const dk = st === "pdone" ? DUCK : 1;
+            if (e.v === 0) e.dk = dk;
+            else if (e.to) e.dk += Math.max((-dt * (1 - DUCK)) / DUCKT, Math.min((dt * (1 - DUCK)) / DUCKT, dk - e.dk));
             if (e.to > e.v ? run : !wait) e.v = e.to > e.v ? Math.min(e.to, e.v + dt * e.r) : Math.max(e.to, e.v - dt * e.r);
             // dohrávající skladba, které dřív dojde soubor, stihne doznít
             if (!e.to && e.v > 0 && e.k && e.a.duration - e.a.currentTime < e.v / e.r) e.r = Math.min(20, e.v / Math.max(0.05, e.a.duration - e.a.currentTime));
-            const g = Math.sin((e.v * Math.PI) / 2) * MVOL; // stejná síla po celou dobu prolnutí
+            const g = Math.sin((e.v * Math.PI) / 2) * MVOL * e.dk, // stejná síla po celou dobu prolnutí
+              g0 = e.gl;
             if (g !== e.gl) {
               e.gl = g;
               if (e.g) e.g.gain.setTargetAtTime(g, ac.currentTime, 0.03);
               else e.a.volume = g;
             }
-            if (e.v === 0 && e.to === 0 && e.k) stop(e);
-            if (e.v > 0 || e.to > 0) busy = true;
+            // zastaví se až o krok později, když zesílení opravdu dojelo k nule (jinak by to lehce luplo)
+            if (e.v === 0 && e.to === 0 && e.k && g0 === 0) stop(e);
+            if (e.v > 0 || e.to > 0 || g0 > 0) busy = true;
           }
           if (!busy && !mus) halt();
         } catch (e) {}
@@ -7061,12 +7132,12 @@ body.tight .sh-root .sh-grid.k17g {
       window.addEventListener("online", () => {
         for (const k in bad) delete bad[k];
       });
-      return { prime, hide, info: () => ({ on: !!tm, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad), els: (E || []).map((e) => ({ k: e.k, v: e.v, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
+      return { prime, hide, info: () => ({ on: !!tm, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
     })();
     function setSound(v) {
       snd = !!v;
       LS.set("xm-santa-snd", snd);
-      if (!snd) thrust(false);
+      if (!snd) thrust(false), csCut();
     }
     function setMusic(v) {
       mus = !!v;
@@ -7098,7 +7169,7 @@ body.tight .sh-root .sh-grid.k17g {
         true,
       );
     } catch (e) {}
-    return { play, juice, frame, setSound, setMusic, sound: () => snd, musicOn: () => mus, unlock, _snd: SND, _chain: chain, _mu: MU.info, _thr: () => !!thrG };
+    return { play, cs, csCut, juice, frame, setSound, setMusic, sound: () => snd, musicOn: () => mus, unlock, _snd: SND, _chain: chain, _mu: MU.info, _thr: () => !!thrG };
   })();
   if (location.protocol === "file:") window.__fx = { SFX, setLowFx, isLowFx, PF };
   // ---------- konec bloku ZVUK
@@ -11277,13 +11348,14 @@ body.tight .sh-root .sh-grid.k17g {
       hand();
     }
   }
-  // --- zkouška zvuků: [popis, jméno v SFX, parametr]; „Řada dárků“ = 6 dárků po 80 ms jako ve hře
+  // --- zkouška zvuků: [popis, jméno v SFX, parametr, počet, odstup v ms]; „Řada dárků“ = 6 dárků po 80 ms jako ve hře
   const SND35 = [
-    ["Dárek", "gift", 0], ["Řada dárků", "*"], ["Celá řada", "row"], ["Dárek do komína", "del"],
+    ["Dárek", "gift", 0], ["Řada dárků", "gift", 0, 6, 80], ["Celá řada", "row"], ["Dárek do komína", "del"],
     ["Bonus (obecný)", "pu"], ["Magnet", "pu", "mag"], ["Dvojnásobné dárky", "pu", "x2"], ["Saně", "pu", "sled"],
     ["Štít sebrán", "pu", "shield"], ["Těsný průlet", "near"], ["Náraz do štítu", "hit"], ["Pád", "crash"],
     ["Druhá šance", "rev"], ["Konec úseku", "sec"], ["Konec kapitoly", "chapter"], ["Rekord", "record"],
     ["Klik", "click"], ["Nákup", "buy"], ["Výstraha", "warn"],
+    ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],
   ];
   function k35Sounds() {
     const stg = ov.querySelector(".ak-st");
@@ -11306,9 +11378,8 @@ body.tight .sh-root .sh-grid.k17g {
       if (!b) return;
       stop();
       const q = SND35[+b.dataset.z];
-      if (q[1] !== "*") return SFX.play(q[1], q[2]);
-      SFX.play("gift", 0);
-      for (let i = 1; i < 6; i++) tm.push(setTimeout(() => SFX.play("gift", i), i * 80));
+      SFX.play(q[1], q[2]);
+      for (let i = 1; i < (q[3] || 1); i++) tm.push(setTimeout(() => SFX.play(q[1], i), i * q[4]));
     });
     akSetBind(w);
   }
@@ -13954,7 +14025,12 @@ body.tight .sh-root .sh-grid.k17g {
     const P = csHerm(CYG, T - V.go);
     csRigGo(dt, hx + CH.rig - 9 * ease(csLin(T, V.whip, V.go)) + (T > V.go ? P[0] + 9 : 0), gy + P[1], P[2], T > V.go ? 60 : -1, 0.03 * (1 - csLin(T, V.sit, V.go)) - 0.1 * csBump(T, V.whip, V.go + 0.1));
     C3.hide = T > V.go + 2.3;
-    for (let i = 0; i < 3; i++) if (T > V.go + 0.3 + i * 0.22 && csEv(9 + i)) csSpill(i + 2, 0.55 + i * 0.07, 0);
+    for (let i = 0; i < 3; i++) if (T > V.go + 0.3 + i * 0.22 && csEv(9 + i)) {
+      csSpill(i + 2, 0.55 + i * 0.07, 0);
+      SFX.cs("kfall", i);
+    }
+    csSnd(T, V.sit + 0.1, 24, "klaugh");
+    csSnd(T, V.go, 25, "kfly");
     // --- Santa
     S.sx = S.sy = 1;
     S.rot = 0;
@@ -22310,6 +22386,9 @@ body.tight .sh-root .sh-grid.k17g {
       C3.scare = 0;
     }
     C3.smoke = T < V.rest + 0.6;
+    csSnd(T, V.in0 + 0.1, 20, "kfly");
+    // slavnostní fanfára, když se rozsvítí dům; při přeskočení scény hned
+    csSnd(T, V.lit, 23, "finale");
     C3.soot = 1 - ease(csLin(T, V.pat, V.pat + 0.4));
     // --- Krampus: vyletí ze saní; v plné verzi se zapíchne do závěje, skřítci ho vytáhnou a omotají řetězem
     const kx = hx + CH.k;
@@ -22699,6 +22778,7 @@ body.tight .sh-root .sh-grid.k17g {
     const k = csKey();
     if (!k) return;
     csMark(k);
+    SFX.csCut();
     if (st === "ynew") ySkipF = true;
     else storySkip();
   }
@@ -23426,6 +23506,10 @@ body.tight .sh-root .sh-grid.k17g {
     C3.ev |= m;
     return true;
   };
+  // K37: zvuk scény v čase t0, jen jednou (n = číslo události pro csEv, 13–30 jsou volná pro zvuky)
+  const csSnd = (T, t0, n, name) => {
+    if (T > t0 && csEv(n)) SFX.cs(name);
+  };
   function csReset(keep) {
     const S = C3.S,
       K = C3.K;
@@ -23906,7 +23990,12 @@ body.tight .sh-root .sh-grid.k17g {
       fly = T > 3.75;
     csRigGo(dt, (T < 5.3 ? ox : 0) + P[0], RY - 66 * P[2] + P[1], P[2], fly ? 60 : -1, -0.1 * csBump(T, 3.4, 3.8));
     C3.hide = T > 5.9;
-    for (let i = 0; i < CI.spill.length; i++) if (T > CI.spill[i] && csEv(2 + i)) csSpill(i, 0.5 + ((i * 7) % 5) * 0.07, 1);
+    for (let i = 0; i < CI.spill.length; i++) if (T > CI.spill[i] && csEv(2 + i)) {
+      csSpill(i, 0.5 + ((i * 7) % 5) * 0.07, 1);
+      SFX.cs("kfall", i);
+    }
+    csSnd(T, 2.6, 20, "klaugh");
+    csSnd(T, 3.75, 21, "kfly");
     // --- opravdové dárky k sebrání: řada položená do oblouku, jako by se vysypala za saněmi
     if (T > 5.9 && csEv(12) && !tScn) {
       const pts2 = [];
@@ -24039,6 +24128,7 @@ body.tight .sh-root .sh-grid.k17g {
     if ((T > C3.end || PD.skip) && !passDone) {
       passDone = true;
       CS.fall.length = 0;
+      SFX.play("chapter");
       if (!yMode) {
         scN = pas * 3 + 3;
         secP0 = pts;
@@ -24090,7 +24180,13 @@ body.tight .sh-root .sh-grid.k17g {
     C3.laugh = ease(csLin(T, 1.55, 1.75)) - ease(csLin(T, 2.25, 2.4)) + ease(csLin(T, 3.75, 3.95));
     C3.whip = csBump(T, 2.45, 2.75);
     C3.dr = -0.25 * csBump(T, 2.5, 3.0);
-    for (let i = 0; i < 5; i++) if (T > 2.8 + i * 0.3 && csEv(i)) csSpill(i + 1, 0.54 + ((i * 3) % 4) * 0.06, 3);
+    for (let i = 0; i < 5; i++) if (T > 2.8 + i * 0.3 && csEv(i)) {
+      csSpill(i + 1, 0.54 + ((i * 3) % 4) * 0.06, 3);
+      SFX.cs("kfall", i);
+    }
+    csSnd(T, 0.4, 20, "kfly");
+    csSnd(T, 1.55, 21, "klaugh");
+    csSnd(T, 3.2, 22, "kfly");
     // Santa
     const c = csLin(T, 4.1, 6.0);
     y = csSantaIn(T, 250) - 18 * csBump(T, 1.0, 1.3) - c * c * 24;
@@ -24129,9 +24225,17 @@ body.tight .sh-root .sh-grid.k17g {
     C3.laugh = ease(csLin(T, 1.6, 1.85)) - ease(csLin(T, 2.75, 2.92));
     C3.whip = csBump(T, 2.98, 3.3);
     C3.dr = -0.32 * csBump(T, 3.05, 3.5);
-    for (let i = 0; i < 4; i++) if (T > 3.5 + i * 0.14 && csEv(i)) csSpill(i + 3, 0.52 + ((i * 3) % 4) * 0.06, 2, RT, rx - 6);
+    for (let i = 0; i < 4; i++) if (T > 3.5 + i * 0.14 && csEv(i)) {
+      csSpill(i + 3, 0.52 + ((i * 3) % 4) * 0.06, 2, RT, rx - 6);
+      SFX.cs("kfall", i);
+    }
+    csSnd(T, 1.6, 20, "klaugh");
+    csSnd(T, 3.4, 21, "kfly");
     // při vletu do mraků vypadnou z pytle tři dárky a padají dolů
-    for (let i = 0; i < 3; i++) if (T > 5.78 + i * 0.12 && csEv(5 + i)) csSpill(i + 1, 0.4, 0);
+    for (let i = 0; i < 3; i++) if (T > 5.78 + i * 0.12 && csEv(5 + i)) {
+      csSpill(i + 1, 0.4, 0);
+      SFX.cs("kfall", i + 2);
+    }
     // Santa: souřadnice obrazovky, do světa přes kameru; nos míří po směru letu
     let ys, xs;
     if (T < 4.0) {
@@ -24216,6 +24320,9 @@ body.tight .sh-root .sh-grid.k17g {
     C3.look = ease(csLin(T, 1.3, 1.46)) - ease(csLin(T, 2.0, 2.15));
     C3.laugh = ease(csLin(T, 1.4, 1.6)) - ease(csLin(T, 1.95, 2.1));
     C3.dh = 14 * csBump(T, hit, hit + 0.3);
+    csSnd(T, 0.4, 20, "kfly");
+    csSnd(T, 1.4, 21, "klaugh");
+    csSnd(T, 4.3, 22, "kfly"); // padají za hory k pólu
     // bouřkový mrak a blesk (kreslí csWorld)
     C3.stx = 560 + 480 * (1 - ease((T - 0.4) / 1.5)) - 150 * ease((T - 2.9) / 3);
     // Santa
@@ -24237,7 +24344,12 @@ body.tight .sh-root .sh-grid.k17g {
       csRigGo(dt, VW + 210 - 380 * Math.sin(u * Math.PI), 176 + 26 * Math.sin(u * Math.PI) - 60 * u * u, 0.46, C3.v, 0);
       C3.hide = u <= 0 || u >= 1;
       C3.look = C3.laugh = csLin(T, 0.3, 0.5) - csLin(T, 1.0, 1.2);
-      if (T > 0.9 && csEv(0)) csSpill(2, 0.56, 3);
+      if (T > 0.9 && csEv(0)) {
+        csSpill(2, 0.56, 3);
+        SFX.cs("kfall", 0);
+      }
+      csSnd(T, 0.3, 20, "klaugh");
+      csSnd(T, 0.9, 21, "kfly");
       y = csSantaIn(T, 250) - c * c * 24;
       dx = c * c * 700;
       if (c > 0) C3.S.rot = 0.12 * ease(c * 3);
@@ -24252,6 +24364,7 @@ body.tight .sh-root .sh-grid.k17g {
       e = u * u * (3 - 2 * u),
       c = csLin(T, 0.9, 2.1);
     C3.v = PD.v0 * (1 - 0.3 * csBump(T, 0, 1.8));
+    csSnd(T, 0.3, 20, "kfly");
     csRigGo(dt, tx - 170 * (1 - e), ty + (p === 1 ? 90 : -150) * (1 - e), 0.15 - 0.1 * e, 80, p === 2 ? 0.2 : 0);
     C3.far = 1;
     C3.bob = 0;
