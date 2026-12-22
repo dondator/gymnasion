@@ -7885,8 +7885,7 @@ body.tight .sh-root .sh-grid.k17g {
     tlog0 = Date.now(),
     ynT = 0,
     yFrom = 1,
-    ySkipF = false,
-    yArch = null;
+    ySkipF = false;
   if (pasU >= 4 && yr < 2) {
     yr = 2;
     LS.set("xm-santa-yr", yr);
@@ -8231,7 +8230,6 @@ body.tight .sh-root .sh-grid.k17g {
     }
     yMode = K21.fly || (yPick && yr >= 2);
     carry = 0;
-    yArch = null;
     PR.on = PR.lo = false;
     yVc = 0;
     // K16: rok tohoto letu (po dokončení roku se yr zvýší, skóre a obrazovka po letu počítají s hraným rokem)
@@ -8649,7 +8647,7 @@ body.tight .sh-root .sh-grid.k17g {
       return true;
     }
     if (k === "spin") return false;
-    if (PR.on && x > PR.m) return false; // K31: řetězy a brány jen na území své kapitoly
+    if (prNoK6(x)) return false; // K32: řetězy a ledové brány jen na území své kapitoly a mimo klid na hranici
     if (k === "lc") lcSpawn(x, false);
     else mgSpawn(x, false);
     return true;
@@ -9896,6 +9894,7 @@ body.tight .sh-root .sh-grid.k17g {
     pus = [];
     prs = [];
     drops = [];
+    PR.on = false;
     const p = yPick ? 0 : Math.min(3, pasSel);
     if (zi !== p * 3) {
       zi = p * 3;
@@ -10075,7 +10074,7 @@ body.tight .sh-root .sh-grid.k17g {
     gadStep(dt, v);
     featStep(dt);
     zoneT = Math.max(0, zoneT - dt);
-    prStep(dt, v);
+    prStep(dt * bk, v);
     if (k6Step(dt, v)) return;
     if (t >= PEND) {
       if (K21.fly && pas === 3) {
@@ -10150,7 +10149,7 @@ body.tight .sh-root .sh-grid.k17g {
         parts.push({ x: PX - 30, y: y + 36, vx: R(-140, -60), vy: R(20, 90), l: R(0.5, 0.8), s: R(6, 11), sh: "b", g: -60, c: "#bae6fd" });
       else k17Fx(pk, PX, y);
     }
-    if (dist > nextObs && !storyCalm()) spawn();
+    if (dist > nextObs && !storyCalm() && !prHold()) spawn();
     if (t > nextPU && !storyCalm()) spawnPU();
     for (const o of obs) {
       o.x -= v * dt;
@@ -10260,7 +10259,7 @@ body.tight .sh-root .sh-grid.k17g {
       }
     }
     pus = pus.filter((u) => u.x > -50 && !u.got);
-    if (t > nextBall && !storyCalm() && k6BallOk()) {
+    if (t > nextBall && !storyCalm() && !prHoldBall() && k6BallOk()) {
       const f0 = pas === 0;
       balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
       // K16: v roce les jako 3. úsek roku 1 (čas yTe), koule podle hustoty roku (yDnK)
@@ -12115,10 +12114,7 @@ body.tight .sh-root .sh-grid.k17g {
   // záchytný bod
   function yCkpt(h) {
     yHc = h;
-    if (K21.fly) {
-      if (!(h & 1) && !PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * 1.6);
-      return;
-    }
+    if (K21.fly) return;
     const B = yBl(yP());
     if (B.indexOf(h) < 0) return;
     if (!yOldOn() && h > ycU) {
@@ -12129,9 +12125,10 @@ body.tight .sh-root .sh-grid.k17g {
     SFX.play("sec");
     toasts.push({ l: 2.4, txt: TXTU.yCk, z: 1, ck: 1 });
     FX.rings.push({ x: PX, y, r: 46, l: 0, c: "#fde68a" });
-    // K31: na hranici kapitol se letí dál bez pauzy v překážkách (klid zůstává jen v půlce kapitoly)
-    if (!PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * 2.4);
-    nextBall = Math.max(nextBall, t + (PR.on ? 1.5 : 4));
+    // K32: na hranici kapitol drží klid přechod (prHold, prCross), tady jen v půlce kapitoly
+    if (PR.on) return;
+    nextObs = Math.max(nextObs, dist + baseV(t) * 2.4);
+    nextBall = Math.max(nextBall, t + 4);
   }
   // za letu: přelet poloviny kapitoly (K27, záchytný bod v půlce)
   function yHalfStep() {
@@ -12172,6 +12169,7 @@ body.tight .sh-root .sh-grid.k17g {
     FX.ban = 2.6;
     FX.banP = pas;
     yCkpt(2 * pas);
+    prCross();
     gadChap();
     k6Sec();
   }
@@ -12281,6 +12279,7 @@ body.tight .sh-root .sh-grid.k17g {
     lastLen = 0;
     FX.ban = 0;
     K21.kT = K21T.rib;
+    prCross();
     gadChap();
     k6Sec();
   }
@@ -12668,7 +12667,7 @@ body.tight .sh-root .sh-grid.k17g {
       nt = 18;
     g.save();
     g.globalAlpha = a;
-    // K31: při letu přes hranici je stuha malá v pruhu země, ať nezakrývá překážky
+    // K32: při letu přes hranici je stuha malá v pruhu země, ať nezakrývá překážky
     if (PR.on) {
       g.translate(cx, 510);
       g.scale(0.62, 0.62);
@@ -12703,25 +12702,33 @@ body.tight .sh-root .sh-grid.k17g {
     g.textAlign = "left";
   }
   // <<< K21
-  // >>> K31 – PLYNULÝ PŘECHOD MEZI KAPITOLAMI (PROTOTYP pro obrázky návrhu)
+  // >>> K32 – PLYNULÝ PŘECHOD MEZI KAPITOLAMI BEZ BRÁNY (roky 2+ a Rudý měsíc)
   // Mezi kapitolami je pás země široký PR.L px, jede rychlostí světa a jeho střed projede Santou přesně v t = PEND.
   // prF(x) = 0 (stará kapitola) … 1 (nová) v místě x na obrazovce; řídí se jím země, oblaka, kopce i domy.
   // Vše plnými barvami: krajina se posouvá a zkosí (jeden drawImage na díl), průhledností mizí jen hory v oparu a měsíc.
-  // PR.T = náběh v sekundách letu (celý přechod = náběh + přelet obrazovky)
-  const PR = { on: false, T: 4, m: 0, L: 1400, z0: 0, z1: 0, sky: {}, c0: null, f0: null };
+  // Konstanty: T = náběh v sekundách letu (šířka pásu; celý přechod = náběh + přelet obrazovky), pre = kolik s před hranicí se
+  // začnou chystat vrstvy, klid bez překážek (s): cA = poslední překážka před hranicí, cB = první za ní, cT = nejmenší délka.
+  // Stav: on = přechod běží, lo = název kapitoly dole, m = střed pásu na obrazovce, L = šířka, z0/z1 = úseky před/za, hd = klid vyřízen
+  const PR = { on: false, lo: false, hd: false, T: 4, pre: 9, cA: 1, cB: 0.6, cT: 2, q: null, qi: 0, m: 0, L: 1400, z0: 0, z1: 0, sky: {}, c0: null, f0: null };
   const prF = (x) => Math.max(0, Math.min(1, (x - PR.m) / PR.L + 0.5));
   const prQ = () => Math.max(0, Math.min(1, 1 - (PR.m + PR.L / 2) / (VW + PR.L)));
   const prPas = (x) => (PR.on ? Math.floor((x > PR.m ? PR.z1 : PR.z0) / 3) : pas);
   // blízké kulisy se doplňují za pravým okrajem: nejdřív smíšeně, pak už jen nové
   const prScZ = () => (Math.random() < prF(VW + 160) * 1.7 - 0.05 ? PR.z1 : PR.z0);
+  // území překážky (pz se zapíše při prvním nakreslení), jinak právě hraná kapitola
+  const prPz = (o, pz) => (pz != null ? pz : o && o.pz != null ? o.pz : pas);
+  // střed pásu: do hranice se k Santovi blíží podle zbývajícího ČASU (za zbývající vteřiny urazí zbývající dráhu), takže
+  // projde Santou přesně v t = PEND i když mezitím přibudou nebo skončí saně (1,6× rychlost); žádný skok, jen se pás
+  // proti zemi nepatrně posune. Za hranicí už jede se zemí.
   function prStep(dt, v) {
     if (!PR.on) {
       if (!yMode || !(pas < 3 || K21.fly) || t >= PEND) return;
-      const m = PX + baseV(t) * (PEND - t + 0.6 * Math.min(sledT, PEND - t)), // na saních se letí 1,6× rychleji
+      const m = PX + baseV(t) * (PEND - t + 0.6 * Math.min(sledT, PEND - t)),
         L = Math.round(baseV(t) * PR.T);
       if (m > VW + L / 2 + 60) return;
       PR.L = L;
       PR.on = PR.lo = true;
+      PR.hd = false;
       PR.m = m;
       PR.z0 = pas * 3 + 2;
       PR.z1 = ((pas + 1) % 4) * 3;
@@ -12729,12 +12736,59 @@ body.tight .sh-root .sh-grid.k17g {
       PR.f0 = Object.assign({}, fx);
       return;
     }
-    PR.m -= v * dt;
+    if (PR.m > PX) {
+      const r = PEND - t;
+      if (r > 0) PR.m = PX + ((PR.m - PX) * r) / (r + dt);
+      else PR.m = PX + v * r;
+    } else PR.m -= v * dt;
     if (PR.m + PR.L / 2 < -260) {
       PR.on = false;
       BG.z = zi;
       BG.p = -1;
     }
+  }
+  // klid na hranici: poslední překážka staré kapitoly doletí k Santovi nejpozději PR.cA s před hranicí, další nejdřív
+  // PR.cB s za ní a zároveň PR.cT s po ní (měřeno od okraje překážky). Rozhoduje se jednou, při první překážce, která by do
+  // klidu spadla. Dárky a bonusy v klidu být smějí. Vrací true = teď překážku netvořit.
+  function prHold() {
+    if (!PR.on || PR.hd || PR.m <= PX) return false;
+    const bv = baseV(t),
+      x = VW + 140;
+    if (x < PR.m - PR.cA * bv) return false;
+    let e = PR.m - PR.cA * bv;
+    for (const o of obs.concat(lcs)) if (!o.gone) e = Math.max(e, o.x + (o.spin ? o.len / 2 : (Math.abs(Math.cos(o.a)) * o.len) / 2));
+    PR.hd = true;
+    nextObs = dist + Math.max(PR.m + PR.cB * bv, e + PR.cT * bv + 40) - x;
+    return nextObs > dist;
+  }
+  // koule, holubi, kulové blesky: žádná, která by k Santovi doletěla v klidu (varování 1,1–1,5 s + let asi 0,7 s)
+  const prHoldBall = () => PR.on && PR.m > PX && PEND - t < 2.8;
+  // řetězy a ledové brány patří jen do své kapitoly; před hranicí ani do klidu (řetěz vzniká až o 300 px dál než překážka)
+  const prNoK6 = (x) => PR.on && (PR.m > PX ? x + 300 > PR.m - PR.cA * baseV(t) : false);
+  // přelet hranice (yNextPas, k21Round)
+  function prCross() {
+    nextBall = Math.max(nextBall, t + 1.5);
+    if (!PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * PR.cT);
+  }
+  // předkreslení: PR.pre s před hranicí se začnou chystat vrstvy další kapitoly, každý snímek nejvýš jedna věc, takže
+  // první snímek přechodu už nic velkého nekreslí. Volá drawWorldBack (potřebuje kameru světa). Hotové vrstvy se do začátku
+  // přechodu „osahávají“, aby je úklid pruhů nesmazal.
+  function prPre() {
+    if (st !== "play" || !yMode || !(pas < 3 || K21.fly) || t < PEND - PR.pre || t >= PEND) {
+      PR.q = null;
+      return;
+    }
+    const z = ((pas + 1) % 4) * 3;
+    if (!PR.q) {
+      const Z = bgZone(z);
+      PR.q = Z.L.filter((l) => l.lo || !lowFx).map((l) => () => bgTouch(l));
+      if (!lowFx) for (const k of new Set((BGDL[WL[z].gr] || []).filter((q) => typeof q === "string"))) PR.q.push(() => spr("gd" + k, -4000, 0, ...BGDS[k], BGD[k]));
+      if (lowFx && WL[z].aur) PR.q.push(() => spr("aurS", -4000, 40, VW, 210, 0, -40, () => bgAurora(0)));
+      PR.qi = 0;
+    }
+    // (změna velikosti okna nebo úsporného režimu: chybějící vrstva se nakreslí znovu, zase po jedné)
+    for (let i = 0; i < PR.qi; i++) if (PR.q[i]() === 1) return;
+    while (PR.qi < PR.q.length) if (PR.q[PR.qi++]() !== 0) return;
   }
   function prCol() {
     const u = ease(prQ()),
@@ -12964,76 +13018,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.fill();
     }
   }
-  // <<< K31
-  // svítící brána na hranici pasáží: Santa jí proletí přesně ve chvíli přechodu
-  function yStep(dt, v) {
-    if (yMode && (pas < 3 || K21.fly) && !yArch && t > PEND - 1.5) yArch = { x: PX + v * (PEND - t), p: (pas + 1) % 4, hit: false };
-    if (!yArch) return;
-    yArch.x -= v * dt;
-    if (!yArch.hit && yArch.x < PX) {
-      yArch.hit = true;
-      const c = PST[yArch.p][2];
-      for (let i = 0; i < 14; i++)
-        parts.push({
-          x: PX + R(-10, 30),
-          y: y + R(-30, 30),
-          vx: R(-160, 60),
-          vy: R(-200, 120),
-          l: R(0.4, 0.8),
-          s: 6,
-          sh: "*",
-          c: i % 2 ? c : "#fde68a",
-          g: 120,
-        });
-    }
-    if (yArch.x < -200) yArch = null;
-  }
-  function yDraw() {
-    if (!yArch) return;
-    const a = yArch,
-      cy = (CEIL + GROUND) / 2,
-      ry = (GROUND - CEIL) / 2 - 6,
-      c = PST[a.p][2],
-      ph = flame * 4;
-    g.save();
-    g.globalAlpha = 0.16;
-    g.fillStyle = c;
-    g.beginPath();
-    g.ellipse(a.x, cy, 46, ry + 10, 0, 0, 7);
-    g.fill();
-    g.globalAlpha = 1;
-    g.strokeStyle = PST[a.p][1];
-    g.lineWidth = 10;
-    g.beginPath();
-    g.ellipse(a.x, cy, 34, ry, 0, 0, 7);
-    g.stroke();
-    g.strokeStyle = c;
-    g.lineWidth = 3;
-    g.stroke();
-    for (let i = 0; i < 22; i++) {
-      const an = (i / 22) * 6.283,
-        on = (i + Math.floor(ph)) % 3 === 0;
-      g.fillStyle = on ? "#fff7c2" : i % 2 ? c : "#fbbf24";
-      g.beginPath();
-      g.arc(a.x + Math.cos(an) * 34, cy + Math.sin(an) * ry, on ? 4.5 : 3.2, 0, 7);
-      g.fill();
-    }
-    // medailon s číslem další pasáže nahoře
-    const my = cy - ry - 4;
-    g.fillStyle = PST[a.p][0];
-    g.beginPath();
-    g.arc(a.x, my, 17, 0, 7);
-    g.fill();
-    g.strokeStyle = "#fbbf24";
-    g.lineWidth = 3;
-    g.stroke();
-    g.fillStyle = "#fde68a";
-    g.font = "800 20px 'Baloo 2',Arial";
-    g.textAlign = "center";
-    g.fillText(String(a.p + 1), a.x, my + 7);
-    g.textAlign = "left";
-    g.restore();
-  }
+  // <<< K32
   // konec domova: v roce nový rok, při prvním dohrání odemčení roku; v obou případech scénka
   function yHomeEnd() {
     let scene = false;
@@ -20367,7 +20352,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   const slPc = (x, yy, c, sh, w, h) => SL.P.push({ x, y: yy, sx: slR(70, 330), sy: slR(-430, -110), a: slR(0, 6), va: slR(-9, 9), w, h: h || w, c, sh, l: 0, ml: slR(0.6, 0.95) });
   // barvy a tvar úlomků podle druhu překážky a kapitoly: [tvar, barvy…]
-  function slKind(o) {
+  function slKind(o, pz) {
+    const pas = prPz(o, pz); // K32: podle území, na kterém překážka stojí
     if (o === "ball") return pas === 1 ? ["t", "#B9C6F2", "#7C8FD6", "#93A4E4"] : pas === 2 ? ["s", AK.y, AK.w, "#8E7CF0"] : pas === 3 ? ["t", AK.i1, AK.i2, AK.i3] : ["d", AK.w, AK.ws, AK.w];
     if (o === "lc") return ["d", AK.r, AK.y, AK.b, AK.gr];
     if (o.mg) return ["t", AK.i1, AK.i2, AK.i3];
@@ -20408,7 +20394,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   function slHitBall(b) {
-    slBurst(slKind("ball"), b.x, b.y, 20, 0, 0, H);
+    slBurst(slKind("ball", b.pz), b.x, b.y, 20, 0, 0, H);
   }
   function slHitLc(c) {
     slBurst(slKind("lc"), c.x, c.y, c.len, c.a, 0, H);
@@ -20854,7 +20840,8 @@ body.tight .sh-root .sh-grid.k17g {
   let k12K = null,
     k12D = "";
   function k12Snap() {
-    const o = k12K;
+    const o = k12K,
+      pas = prPz(o);
     k12K = null;
     k12D = K6.dead ? K6.dead : o === "ball" ? "ball" + pas : !o ? "" : o.mg ? "mg" : o.spin ? "spin" : o.bob ? "bob" : o.k === "ch" ? "ch" : o.k + pas;
   }
@@ -21740,7 +21727,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // ---------- KONEC PASÁŽE: klid, přistání, stopa, odlet, náznak další pasáže
   function storyCalm() {
-    return st === "play" && !(yMode && (pas < 3 || K21.fly)) && t > PEND - 3.2; // K31: v roce se letí dál bez klidu
+    return st === "play" && !(yMode && (pas < 3 || K21.fly)) && t > PEND - 3.2; // K32: v roce klid na hranici řídí prHold
   }
   const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
   function banPanel(cx, cy, w, h, a) {
@@ -21797,7 +21784,7 @@ body.tight .sh-root .sh-grid.k17g {
         nd = yMode ? yBl(yP()).length : 3,
         di = yMode ? yBlOf(yHalfAt(pas, t), yP()) : zi % 3,
         w = 120 + name.length * 17;
-      // K31: při letu přes hranici kapitol je název v pruhu země, ať nezakrývá překážky
+      // K32: při letu přes hranici kapitol je název v pruhu země, ať nezakrývá překážky
       if (yMode && PR.lo) {
         const w2 = 76 + name.length * 12.5,
           y2 = 512;
@@ -24207,9 +24194,8 @@ body.tight .sh-root .sh-grid.k17g {
     BGNEAR = { b: "#080F3C", s: "#050A2A", sn: "#5C74C8", w0: "#121E5C", l1: "#C9952A", l2: "#A8702C", lit: 3 },
     BGICE = { m: ["#164A7C", "#103A66", "#4C92C4", "#3A7CB0"], b: ["#2470A8", "#185688", "#5CA8D8"], sea: "#0C3458", fl: "#3C86BA", sh: "#5FA8D4" };
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
-  function bgStrip(key, off, top, h, P, fn, pr) {
-    const m = g.getTransform(),
-      S0 = Math.round(K * CAM.z * 1000) / 1000,
+  function bgMk(key, top, h, P, fn) {
+    const S0 = Math.round(K * CAM.z * 1000) / 1000,
       k2 = key + "|" + S0;
     let e = BGC.get(k2);
     if (!e) {
@@ -24225,9 +24211,25 @@ body.tight .sh-root .sh-grid.k17g {
       } finally {
         g = g0;
       }
-      BGC.set(k2, (e = { c }));
+      BGC.set(k2, (e = { c, S0, nw: 1 }));
     }
     e.u = BG.fr;
+    return e;
+  }
+  // K32: připraví pruh dopředu; 1 = teď vznikl, 0 = už byl. Prohlížeč kreslení do plátna odkládá, dokud ho někdo nepoužije –
+  // proto se hned jednou zkopíruje (mimo obraz)
+  function bgTouch(l) {
+    const e = bgMk(l.id, l.top, l.h, l.P, l.fn);
+    if (!e.nw) return 0;
+    e.nw = 0;
+    g.drawImage(e.c, 0, 0, 2, 2, -4000, 0, 2, 2);
+    return 1;
+  }
+  function bgStrip(key, off, top, h, P, fn, pr) {
+    const m = g.getTransform(),
+      e = bgMk(key, top, h, P, fn),
+      S0 = e.S0;
+    e.nw = 0;
     const x = -(((off % P) + P) % P);
     if (pr) return pr(e.c, S0, x);
     if (!m.b && !m.c && Math.abs(m.a - S0) < 1e-3 && Math.abs(m.d - S0) < 1e-3) {
@@ -24422,7 +24424,7 @@ body.tight .sh-root .sh-grid.k17g {
       B.push({ x, bw, bh, t: r(), i: Math.floor(r() * 997) });
       x += bw + (r() < 0.22 ? 5 + r() * 14 : 0);
     }
-    PR.sky[seed] = B; // K31: rozmístění domů (domy při přechodu vyrůstají po jednom)
+    PR.sky[seed] = B; // K32: rozmístění domů (domy při přechodu vyrůstají po jednom)
     for (let rep = -1; rep < 2; rep++)
       for (let n = 0; n < B.length; n++) {
         const b = B[n],
@@ -25081,6 +25083,7 @@ body.tight .sh-root .sh-grid.k17g {
       prBack(mA);
       return;
     }
+    prPre();
     if (mA > 0.05) moonSpr(L, mA);
     // vrstvy úseku; při změně úseku se stará a nová sada 2,5 s prolínají
     if (BG.z !== zi) {
@@ -26040,7 +26043,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.restore();
   }
   function drawOb0(o) {
-    const pas = o.pz; // K31: vzhled podle kapitoly, na jejímž území překážka stojí
+    const pas = o.pz; // K32: vzhled podle kapitoly, na jejímž území překážka stojí
     if (o.mg) return mgDraw(o);
     // varianta tvaru se zvolí jednou a uloží do překážky (o.v), nemění se snímek od snímku
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
@@ -27017,8 +27020,8 @@ body.tight .sh-root .sh-grid.k17g {
       // K21: Rudý měsíc – stav (on, fly, kolo k, stuha kT, uložený týden S, rekord týdne před letem wb0, výsledek res)
       k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: K21.hud || null, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
-      k31: () => ({ on: PR.on, m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, L0: PR.T }),
-      k31set: (o) => Object.assign(PR, o),
+      k32: () => ({ on: PR.on, lo: PR.lo, hd: PR.hd, qi: PR.qi, qn: PR.q ? PR.q.length : 0, pz: prPas(PX), f: prF(PX), m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, PR }),
+      
       k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
