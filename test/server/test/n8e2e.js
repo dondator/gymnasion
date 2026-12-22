@@ -20,7 +20,7 @@ function rpc(fn, args) {
   } catch (e) { return { data: null, error: { message: String(e.stderr || e.message).slice(0, 300) } }; }
 }
 (async () => {
-  psql(`truncate nr_let, nr_stat, nr_uzaverka, nr_vysledek, nr_odmena, nr_postup, nr_profil restart identity cascade; delete from nr_cfg where k='spusteno'; update nr_cfg set v='2' where k='postup_v';
+  psql(`truncate nr_let, nr_stat, nr_uzaverka, nr_vysledek, nr_odmena, nr_postup, nr_profil, nr_ohlas restart identity cascade; delete from nr_cfg where k='spusteno'; update nr_cfg set v='2' where k='postup_v';
         delete from profiles; delete from auth.users; insert into auth.users(id, email) values ('${U}', 'testik@hrac.gymnasion.app');
         insert into profiles(id, role, display_name, login_slug) values ('${U}', 'guest', 'Testík', 'testik')`);
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
@@ -71,6 +71,15 @@ function rpc(fn, args) {
   await page.waitForTimeout(1500);
   t(psql(`select count(*) from nr_profil where look is not null`) === '1', 'vzhled uložený do profilu');
   t(psql(`select count(*) from nr_postup`) === '1', 'postup zálohovaný');
+  // K34: zpráva autorovi z okna ve hře → řádek v nr_ohlas, 300 dárků a titul Rádce
+  const d0 = +psql(`select coalesce(max(darky), 0) from nr_penize`);
+  await page.evaluate(() => { __t.menu(); __t.ohlas.open(); });
+  await page.fill('.oh-f textarea', "Zpráva z průchodu hrou, d'Artagnan a „uvozovky“.");
+  await page.click('.oh-send');
+  await page.waitForTimeout(1200);
+  t(/300 dárků/.test(await page.evaluate(() => (document.querySelector('.oh-ok') || {}).textContent || '')), 'poděkování s odměnou');
+  t(psql(`select druh || ':' || (text like '%Artagnan%') || ':' || (ctx->>'w') from nr_ohlas`) === 'napad:true:1280' && +psql(`select max(darky) from nr_penize`) === d0 + 300, 'zpráva uložená, dárky v peněžence');
+  await page.evaluate(() => { const w = document.querySelector('.ohw'); if (w) w.remove(); });
   // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
   psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
   await page.evaluate(() => __t.n8do.probe());

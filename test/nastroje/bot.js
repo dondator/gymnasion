@@ -24,6 +24,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     };
     if (cfg.fs && K6) K6.set('FS', cfg.fs); // zkušební přepsání tabulky obtížnosti: {"1":{"gT":[[..],[..],[..]]}}
     if (cfg.k6 && K6) for (const k in cfg.k6) K6.set(k, cfg.k6[k]);
+    if (cfg.y16 && T.y16) { const Y = T.y16().Y16; for (const k in cfg.y16) { if (cfg.y16[k] && typeof cfg.y16[k] === 'object') Object.assign(Y[k], cfg.y16[k]); else Y[k] = cfg.y16[k]; } } // K31: zkušební hustota roků {"dN":{"3":[1,0.9,0.9,0.9]}}
     if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13);
     if (cfg.k13L && T.k13) Object.assign(T.k13().K13L, cfg.k13L); // K13: dvojité blesky {"d0":185,"d1":225} // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
     const res = [];

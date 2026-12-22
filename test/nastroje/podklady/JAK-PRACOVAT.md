@@ -114,3 +114,34 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   stáhnout (zakázaná doména elevenlabsusercontent.com) – Dominik ji musí povolit v nastavení claude.ai, jinak zvuky stojí.
   Sada: 14 zvuků (`SFX`: gift, row, del, pu, near, hit, crash, rev, sec, chapter, record, click, buy, warn) + 3 skladby (menu, let, Rudý měsíc),
   asi 3 700 kreditů ze 40 000. Stálý zvuk rakety nedělat (Dominikovi vadil). Hudbu generovat s `instrumental: true`.
+
+## 22. 12. odpoledne – HOTOVO v main (K31, K32, K33 v README)
+- K31 hustota roků 3+ (ladí se až podle skutečných letů: `nr_let` má rok a místo pádu), K32 přechod bez brány (pás 4 s, klid ~2,5 s
+  na hranici, předkreslení vrstev, `test32.js`), K33 zvuky ve stylu dárku (dárek beze změny, raketa vypnutá `THR_ON`), přehrávač hudby
+  po kapitolách čeká na `test/hudba/menu|les|mesto|mraky|pol.mp3` (dokud chybí, 404 v konzoli; hra běží).
+- Plné sady 22. 12.: vše OK kromě test7 (10× mise dne o půlnoci a denní dárek „den 5 cyklu“ – padá stejně i na verzi před sloučením,
+  závisí na datu; neopraveno) a test24 (nestálý, napodruhé prošel).
+- Dominik schválil: plán testu (vlny, měření, vlastní odkazy), první otázka „Baví tě to?“ až po delším hraní (návrh: 2. den a 30 letů),
+  druhá po týdnu, trvale „Napsat autorovi“ v Nastavení a v pauze.
+ČEKÁ NA DOMINIKA:
+- Místo „semaforu“ (`akSign`, městská cedule): větev `cedule` (403efb2), varianty `?ced=A|B|C` (koule / neonová cedule / plošina myčů oken).
+- Okna zpětné vazby: větev `ohlas` (4bc0178), varianty A/B okna „Napsat autorovi“, karta „Baví tě to?“. Po výběru: server (tabulka, limit,
+  fronta), spouštění otázky, značka zdroje `?z=`, doplněný přehled učitele, závěrečná obrazovka 31. 1.
+- Hudba: vzorek „les“ v ElevenLabs flow 5WF0CTdWep1Fnx8HpTSt (první zvonkový zamítl). Zvuky z ElevenLabs se nepoužijí (líbí se mu syntéza).
+  Stažení souborů: doména elevenlabsusercontent.com pořád zakázaná.
+
+## 22. 12. po 14:00 – HOTOVO v main (K34, K35 v README)
+- K34 zpětná vazba: „Napsat autorovi“ (varianta B, Nastavení + pauza), za první zprávu ≥ 20 znaků titul „Rádce“ + 300 dárků (server, jednou
+  za účet), otázka „Baví tě to?“ (2. den a 20 letů; podruhé po 7 dnech), značka zdroje `?z=` na přihlášení, přehled učitele po zdrojích.
+  Funguje až po spuštění nové verze `nr8_server.sql` v Supabase (Dominik spouští vše najednou při spuštění).
+- K35: režim měření obtížnosti (Nastavení zkušební verze nebo `?mer=1`; výsledky zkopírovat do chatu, vyhodnotit `node mer35.js soubor.txt`),
+  „Zkouška zvuků“ v Nastavení, test7 a test24 už nezávisí na datu / náhodě. Plné sady 22. 12. ve 14:10: vše OK.
+- Sloučení ohlas + mereni mělo konflikt v nastavení (`akSet…`, řádek s `pzZ`): vyřešeno ručně, obě sady tlačítek zůstaly; na snímku neprohlédnuto.
+ČEKÁ NA DOMINIKA:
+- Místo cedule, 2. kolo (větev `cedule`, 4c38598): `?ced=D` semafor, `E` billboard, `F` hodiny, `G` jeřábový hák, `N` jednodušší neon.
+  První kolo (koule, plošina, neon se symboly) zamítl.
+- Hudba: zamítl zvonkovou i klidnou; chce rychlejší, herní, trochu vánoční, podle místa. K poslechu vzorky „orchestrální honička“
+  a „moderní arkáda“ (flow 5WF0CTdWep1Fnx8HpTSt). Scény: skladba ztlumená na polovinu + fanfára, 3 zvuky do scén (saně, padající dárky,
+  Krampusův smích), úvod a finále = menu – navrženo, nepostaveno.
+- Měření: má odlétat bloky roku 3 a 4 (holý let i se štítem, bez gadgetu Bomba / Pytel navíc) a poslat text výsledků.
+- Doména elevenlabsusercontent.com (nebo ruční nahrání skladeb na GitHub do test/hudba/).

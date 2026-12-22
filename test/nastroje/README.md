@@ -646,3 +646,145 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
   hned, offline obchod zavřený, fronta a strop, nákup potvrzen / odmítnut, denní dárek, ceník). Háčky `__t.pen()`, `__t.pendo`.
   Snímky `OUT=složka node test29.js` → `k30-obchod-offline-1280.png`, `-390.png`.
+
+## K31: hustota roků 3+ podle délky bloku (21. 12.)
+- Bloky se s rokem prodlužují (60 → 120 → 240 → 480 s), hustota proto neroste s číslem roku, ale **klesá podle délky bloku**. Rychlost
+  (`yVAt`), zásahy, skóre a dárky beze změny. Vše se ladí v tabulkách v `Y16` (jeden řádek na rok):
+  - `dN` = hustota podle kapitol (Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2; dělí `gT` a rozestupy koulí):
+    rok 3 `[1.05, 0.88, 0.7, 0.68]`, rok 4 `[0.93, 0.88, 0.63, 0.62]`, rok 5 `[0.7, 0.68, 0.6, 0.6]`,
+  - `sN` = násobek podílu zvláštních překážek (`sp bb gate lc mg`): 1 / 0,7 / 0,5 (dřív +1,5 bodu za rok),
+  - `lN` = násobek podílu dvojitých a trojitých blesků (`k15LtN`): 1 / 0,7 / 0,4,
+  - rok 6 a dál = řádek roku 5 × (1 + `dK5` 0,02 × (N − 5)), nejvýš × `dMx` 1,1 (rok 10).
+- Oprava po kapitolách je nutná: rok 2 je nad mraky a na pólu o třetinu hustší než les (`gT` 0,8–0,9 s proti 1,25 s), takže stejný
+  násobek nechá les moc lehký a pól neprůchozí. Po opravě je základní rozestup v roce 3 všude zhruba 1,15–1,3 s.
+- **Pozor při ladění**: závislost není rovná. Nad mraky a na pólu mezi hustotou 1,0 a 0,8 dolet neroste (bot umírá víc na rampouších),
+  teprve pod ~0,72 prudce stoupá (0,72: 14 / 45 %, 0,62: 28 / 50 %). Podíl zvláštních překážek má sám malý vliv (nahradí je obyčejné).
+  Měř aspoň n = 150, rozptyl p je při n = 200 ±3 body.
+- Rok 2 a Rudý měsíc beze změny: `yL()` = 0 pro N ≤ 2 a pro `K21.fly`; kola Rudého měsíce dál 1 + 0,04 × (kolo − 2), strop 1,3
+  (`dK`, `dCap`, `pK`, `pCap` teď platí už jen pro ně). Hodnoty `ydv` porovnané se starou verzí ve 4 kapitolách × 8 časech × 14 kolech: shodné.
+- Háčky: `__t.y16do.ydv(k)`, `yLtK()`; `bot.js` a `mer16.js` umí `"y16":{"dN":{"3":[1,1,1,1]}}` (zkušební tabulky bez zásahu do hry),
+  `mer16.js` roky 5–7 (`"yrs":[3,4,5,6,7]`). `test16.js` 93 kontrol (10g rychlost, 10g2 tabulky K31 a meze 0,6–1,3, 10g3 Rudý měsíc).
+- Naměřeno 22. 12. 2026, bot pro, bez vylepšení, n = 200 (Velkoměsto roku 3 n = 400); p = bez pomocné ruky / se štítem:
+
+| blok | hustota (rok 2 = 1) | před K31: p | E | po K31: p | E | medián letu (s) |
+|---|---|---|---|---|---|---|
+| rok 2 celý (n = 100, beze změny) | 1 |  | 21 |  | 22 | 29–55 |
+| rok 3 · Les | 1,05 | 21 % / 44 % | 4,0 | 22 % / 45 % | 3,9 | 54 |
+| rok 3 · Velkoměsto | 0,88 | 5 % / 18 % | 8,8 | 15 % / 43 % | 4,7 | 47 |
+| rok 3 · Nad mraky | 0,70 | 4 % / 15 % | 10 | 17 % / 48 % | 4,5 | 47 |
+| rok 3 · Pól | 0,68 | 9 % / 29 % | 6,3 | 12 % / 41 % | 5,2 | 59 |
+| rok 3 celý |  |  | 29 |  | 18 |  |
+| rok 4 · Les+Velkoměsto | 0,93 / 0,88 | 1 % / 2 % | 52 | 5 % / 26 % | 7,5 | 103 |
+| rok 4 · Nad mraky+Pól | 0,63 / 0,62 | 0 % / 0 % | ∞ | 8 % / 23 % | 7,1 | 70 |
+| rok 4 celý |  |  | ∞ |  | 15 |  |
+| rok 5 · celá cesta | 0,70 / 0,68 / 0,60 / 0,60 | neměřeno |  | 3 % / 12 % | 12 | 153 |
+| rok 6 · celá cesta | × 1,02 | neměřeno |  | 4 % / 9 % | 15 | 146 |
+| rok 7 · celá cesta | × 1,04 | neměřeno |  | 3 % / 7 % | 18 | 175 |
+
+  Pokusů je v rocích 3+ míň než v roce 2, ale jsou delší. Bot good: roky 3–7 dál 0–1 % (E ∞), rok 2 E 320 (v K27 469, šum);
+  mediány letu good rok 3 13–17 s, rok 4 17–24 s, rok 5–7 19–28 s.
+- Překážek před hráčem mimo blesky (průměr / podíl času bez překážky): nad mraky rok 2 1,15 / 3 %, rok 3 0,84 / 16 %, rok 4 0,75 / 25 %;
+  rok 5 les 0,62 / 38 % (prázdná místa nejvýš kolem 1 s, vedou přes ně řady dárků).
+
+## K32: přechod mezi kapitolami bez brány (22. 12.)
+- Roky 2+ a Rudý měsíc (i pól → les mezi koly): místo svítící brány se krajina plynule mění. Rok 1 beze změny (cutscény). Kód brány
+  (`yArch`, `yStep`, `yDraw`) je smazaný, vše je v bloku „K32“ v `hra.html`, stav v `PR`.
+- **Jak to funguje**: mezi kapitolami leží pás široký `PR.L` px, jeho střed `PR.m` projede Santou přesně v t = `PEND`. `prF(x)` = 0 (stará)
+  … 1 (nová krajina) v místě x; řídí zem (`prGround`, `prSnow`), oblaka (`prSea`), kopce (`prSkew`), domy (`prRise`, rostou po jednom)
+  i drobnosti u země (`prDeco`). `prQ()` = 0 … 1 celý přechod v čase: barvy nebe a `fx` (`prCol`), hory v oparu, měsíc.
+  Kreslí `prBack` místo vrstev úseku. Šířka 4 s letu + přelet obrazovky = asi 6 s.
+- **Střed pásu se řídí časem, ne dráhou** (`prStep`): do hranice urazí za zbývající vteřiny zbývající cestu. Saně (1,6× rychlost) sebrané
+  nebo skončené uprostřed proto nic nerozhodí, jen se pás proti zemi nepatrně posouvá. Za hranicí už jede se zemí.
+- Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
+  `PR.cB` 0,5 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
+- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Mezera (zásah–zásah, i od konce bouřky) je
+  2,0–3,7 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
+  nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
+- **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
+  do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
+  pruhu zvlášť v `bgMk`.
+- Území: překážka, koule a dárek si při prvním nakreslení uloží kapitolu `pz` (vzhled); podle ní jsou i úlomky (`slKind`) a příčina pádu.
+- Název kapitoly a stuha „Kolo N“ jsou při přechodu menší v pruhu země (`PR.lo`). V menu se přechod ruší (`menuScene`), v `reset` taky.
+- Úsporný režim: stejný přechod bez zadních vrstev, hvězd a drobností u země.
+- Výkon (`node prechodperf.js '{"ps":[0,1,2]}'`, 1280×720 bez grafické karty, ms na snímek; volby `cpu` zpomalení, `low`, `fly` = Rudý
+  měsíc, `rep`, `w` = nejpomalejší snímky; `HRA=cesta` změří jinou verzi):
+
+| přechod | medián před → po | 95 % | maximum | první snímek |
+|---|---|---|---|---|
+| Les → Velkoměsto | 6,2 → 4,0 | 7,8 → 5,3 | 12,2 → 6,1 | 9,8 → 3,5 |
+| Velkoměsto → Nad mraky | 3,6 → 3,4 | 5,6 → 4,9 | 8,9 → 6,3 | 6,6 → 3,1 |
+| Nad mraky → Pól | 4,0 → 4,0 | 5,2 → 5,2 | 10,7 → 8,1 | 6,3 → 4,0 |
+| Pól → Les (Rudý měsíc) | 4,3 → 4,0 | 6,0 → 6,4 | 9,4 → 13,3 | 7,2 → 3,9 |
+| Les → Velkoměsto, úsporně | 3,4 → 2,1 | 4,1 → 2,7 | 14,0 → 4,3 | 6,1 → 2,3 |
+
+  Před = prototyp 5aad188. Při 4× zpomaleném procesoru první snímek Les → Velkoměsto 53–92 → 15–26 ms; celý přechod je tam ale
+  2–3× dražší než běžný let (medián kolem 26–32 ms), nejvíc stojí rostoucí domy a obloha překreslovaná kvůli změně barev.
+- `node test32.js`: hranice krajiny na hranici kapitoly, klid (12 letů na každou z 9 hranic), vrstvy po jedné na snímek a žádná v prvním
+  snímku přechodu, obraz těsně před a po začátku / hranici / konci, barva nebe a země snímek po snímku, pauza, pád, druhá šance, restart,
+  menu, saně, start z 2. půlky, komín a úlomky podle území, celé lety rok 2, 3 a Rudý měsíc běžně i úsporně, chyby na stránce.
+- Snímky: `node prechodshot.js '[{"name":"a","p":0,"seed":19,"ts":[-0.3]}]' složka` (`p` = kapitola před hranicí, `ts` = s vůči hranici,
+  `low` = úsporný režim, `fly` = Rudý měsíc). Háček `__t.k32()` (`on`, `m`, `L`, `q`, `f`, `PR`, `kind`, `lcs`, `qi`/`qn` = předkresleno).
+- Obtížnost (bot pro, n = 60, stejná semínka, 22. 12.): rok 2 celý E 21 → 22, rok 3 celý 18 → 15 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (±6 bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+## K33: zvuky ve stylu dárku, hudba po kapitolách (22. 12.)
+- Zvuky (blok ZVUK, `SND`): `gift` beze změny (Dominikovi se líbí), ostatních 13 je jeho „rodina“: `nt()` = sinus a slabá kratší oktáva,
+  noty jen z G dur pentatoniky (`NT`: G A H D E), dobré události stoupají, špatné klesají (trojúhelník). Bonusy = akordy `PUC` podle druhu.
+  Žádný šum. Stálý zvuk rakety je vypnutý (`THR_ON = false`, kód zůstal).
+- Četnost: `GAP` = nejkratší odstup téhož zvuku v ms; `GAPL` (near, click) se do 120 ms po jiném zvuku vynechají. `chain()` = společná cesta
+  ven (hlasitost, strop výšek, pojistka). Pojistka v novém kontextu začíná přivřená: při měření v OfflineAudioContext nutný rozběh ~1,5 s.
+- Hudba (`MU` uvnitř SFX): soubory `test/hudba/{menu,les,mesto,mraky,pol}.mp3` (co kam patří: `test/hudba/README.md`). `want()` vybírá skladbu
+  podle `st` a `pas`; let = kapitola, po pádu 1,2 s ztlumení a pak menu, jinak menu. Dva prvky `<audio>` přes Web Audio: kapitola → kapitola
+  3 s prolnutí, konec skladby → její začátek 2 s, 10 s předem se chystá další. Opakovaný pokus do minuty pokračuje tam, kde skladba přestala;
+  po přeletu do další kapitoly začíná od začátku. Pauza, vypnutí a skrytá karta = ticho a zastavení.
+- Chybějící nebo nenačtený soubor: ticho, zkusí se až po události `online` nebo novém načtení. Prohlížeč k němu sám vypíše jeden řádek 404.
+- `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
+- Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
+  `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
+- Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+
+## K34: zpětná vazba, značka zdroje, přehled testu (22. 12.)
+- „Napsat autorovi“ (`ohOpen`, vstup `[data-oh]` v nastavení a v pauze) → `ohPost` → `nr_ohlas_posli(druh, text, znamka, ctx)`. Bez účtu, bez
+  připojení nebo se starším SQL (`nr_info.ohlasy` chybí) se nic neodešle ani neuloží: hláška `.oh-m` v okně (`ohWhy`), text zůstane.
+  Údaje ke zprávě `ohCtx` (`OHV` = verze hry, zvedat s každou větší úpravou). Server z nich uloží jen známá pole.
+- Odměna za první zprávu s aspoň 20 znaky, jednou za účet (`nr_profil.radce`): 300 dárků přes `nr_pen_zapis` + titul `radce` (`nr_kosm`, ve hře
+  `N8U.TI`). Kratší zpráva se uloží bez odměny a nárok zůstává. „Začít od nuly“ ani spuštění nárok neobnoví.
+- Otázka „Baví tě to?“: `ohMenu` (volá `showMenu`) → `ohDue` → `ohAsk`. Prahy `OHP`: 20 dohraných letů (`S12.fl`), druhý den hraní, druhé kolo
+  7 dní po poslední ukázané otázce prvního, odklad 3 dny nejvýš 2×. Stav `xm-santa-ohq` {k kolo, n ukázání, nx nejdřív den, d0 první den}. Odklad se
+  zapíše už ukázáním, takže křížek, start letu i zavření hry znamenají totéž. Nepodařené uložení známky = zeptá se zítra.
+- Server: `nr_ohlas`, limity v `nr_cfg` (`ohl_den` 5, `ohl_celkem` 30, `ohl_min` 20, `ohl_darky` 300, `ohl_kol` 2); známky se do limitu zpráv
+  nepočítají, jedna na kolo, hodinu jde opravit. Spuštění (`nr8_spusteni.sql`) z ohlasů nic nemaže; noční záloha je obsahuje.
+- Značka zdroje: odkaz `test/?z=trida-2a` (a–z, 0–9, pomlčka, nejvýš 16) → `gy-zdroj` v zařízení (14 dní) → po založení účtu `nr_zdroj` →
+  `nr_profil.zdroj`. Jen jednou a jen do 15 minut od založení účtu.
+- Učitel: `nr_u_test` (návrat, mediány a trychtýř podle zdroje), `nr_u_konce_dal` (roky 2+ po blocích, Rudý měsíc po kolech), `nr_u_ohlasy`,
+  `nr_u_znamky`. Konec Vesnice = pozice 80 s roku 1. Minuty = menší z času na serveru a postupu ve hře (pauzy se nepočítají).
+- Kontroly: `node test34.js` (34; `OUT=složka` → snímky), `test/server/test/ohlas.test.sql` (spouští `spust.sh`), krok v `n8e2e.js`.
+  Snímek učitele: `ukazka.sql`, `ukazka-ohlas.sql`, `ucitelshot.js`. Háčky `__t.ohlas` (`open`, `ask`, `due`, `q`, `ctx`, `P`, `fl`).
+## K35: režim měření, zkouška zvuků, opravy kontrol (22. 12.)
+- **Režim měření** (jen zkušební verze): Nastavení → „Měření obtížnosti“, nebo adresa `hra.html?mer=1` (bez přihlášení se zapamatuje
+  a zapne se po něm). Vypíná „Ukončit měření“. Zapnutí i vypnutí = nové načtení stránky.
+- **Postup hráče je netknutý z podstaty**: v režimu měření je jméno `localStorage` uvnitř hry zastíněné kopií v paměti (`MER`, úplný začátek
+  skriptu), hra čte a píše jen do ní. Nic se nevrací zpátky, takže ani zavření stránky uprostřed letu nic nepokazí. Do skutečného úložiště jde jediný
+  klíč `nr-mer:<sid>` (mimo předponu `xm:<sid>:`, takže se nedostane do zálohy na server a „Začít od nuly“ ho nesmaže).
+  Server: `N8.can()` a `ok()` v `GYW` jsou vypnuté, `sb.rpc` a `sb.from` navíc nahrazené (počítadlo `MER.blk`). Pozor: přepínače zvuku a efektů
+  změněné v pauze měření po ukončení neplatí.
+- Blok (`MERB` = bloky `yBl` jako v `mer16.js`): `merPrep()` na začátku `start()` nastaví rok a půlku natvrdo, bez náskoku, pomocné ruky, druhé šance a
+  návodu; „Se štítem“ = jeden štít do nárazu (totéž co pomocná ruka u bota, platí i s gadgetem, který štít na start jinak zakazuje). Gadget a
+  vylepšení jsou skutečné. Konec bloku hlídá `merStep()` (před záchytným bodem a cutscénou), zápis dělá `merRec()`.
+- Zápis pokusu (nejvýš 1 000 posledních): `[rok, půlka startu 0–7, "h" holý / "s" se štítem, 1 dolet / 0 pád / 2 přerušeno z pauzy, uletěné s bloku,
+  kapitola 1–4, čas v kapitole, příčina (klíč DTHN), RRMMDDHHmm, gadget, úrovně mag x2 sled gval met, hustota na začátku bloku]`.
+  Přerušené se do pokusů nepočítají. Podle hustoty se poznají pokusy z doby před změnou tabulky `Y16.dN` (nemíchat).
+- **Srovnání s botem**: vložený text z „Zkopírovat výsledky“ uložit do souboru a `node mer35.js soubor.txt`. Čte řádek `MER1 [...]`, vypíše po blocích
+  p bez štítu a se štítem s 90% intervalem, medián, E podle stejného vzorce jako `mer16.js` a vedle toho čísla bota pro (tabulka `BOT` v souboru =
+  K27 / K31; po nové změně hustoty přeměřit `mer16.js` a přepsat). Ručně: p = dolety / pokusy „h“, ph = totéž pro „s“,
+  E = Σ(k<5) (1 − p)^k + (1 − p)^5 / ph. Bot létá bez vylepšení a bez gadgetu: gadget Bomba nebo Pytel navíc snese náraz navíc, „holý let“ s ním není
+  srovnatelný. Při 10 pokusech je interval asi ±25 bodů, na rozhodnutí o hustotě je potřeba aspoň 15–20 pokusů na blok; u dlouhých bloků říká víc medián.
+- **Zkouška zvuků**: Nastavení → „Zkouška zvuků“, 19 tlačítek přes `SFX.play` (`SND35`), přepínače Zvuk a Hudba (platí natrvalo jako v Nastavení).
+- **test7.js** (10 padajících kontrol) = chyba kontroly: podstrkávala `__t.k7day("2026-12-20")`, jenže dnešek hry schválně necouvá (`K7Y.mx`), takže od
+  21. 12. 2026 platil skutečný den, série „skončila“ a dárek byl za den 1 (150) místo dne 5 (500). `h.js` má nově `now` (hodiny stránky) a sada
+  běží od 20. 12. 2026 10:00. Další volby `h.js`: `sid`, `q`, `once`, `rpc`.
+- **test24.js** (občas padal) = chyba kontroly: semínko letu z času. „Štítovou“ překážku někdy rozbily saně, které bot cestou sebral; jindy bot komín přeletěl
+  nebo na něj podle pravidel dosedl, vedle stála druhá překážka, nebo kapitola skončila dřív, než vhodná překážka přišla. Teď pevné semínko a výběr
+  osamocené překážky v čistém stavu a klidné výšce. `SEEDS=100 node test24.js` projede 100 semínek × 5 zkoušek.
+- `node test35.js`: měření (stav bajt po bajtu, žádné volání serveru, začátky všech 15 bloků, dolety, zápis, text, schránka), zvuky, rozložení ve 4 velikostech.
+  Háček `__t.mer()`.

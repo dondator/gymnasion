@@ -4,22 +4,35 @@ let nOk = 0, nBad = 0;
 const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' + t, x === undefined ? '' : JSON.stringify(x).slice(0, 300)); } };
 (async () => {
   const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 }, wait: 600 });
+  // K35: dřív nestálé (semínko letu = čas). Teď pevné semínko (Date.now) i Math.random a překážka se
+  // vybírá jen bez bonusů, které bot cestou sebral: „štítovou“ překážku dřív občas rozbily dobíhající saně, ne štít. Když překážka v kapitole nepřijde, další semínko.
+  // SEEDS=n projede každou zkoušku n různými semínky (kontrola stálosti).
+  let sdN = 1;
+  const seedSet = (n) => page.evaluate((n) => { let s = n * 7919 + 5; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); Date.now = () => 1700000000000 + n * 397; }, n);
+  const run = async (...a) => { for (let i = 0; i < 12; i++) { await seedSet(sdN++); const r = await run1(...a); if (r.found) return r; } return { found: false }; };
   // doletí k překážce druhu k (v dosahu výšky), zapne saně a krokuje, dokud se nerozbije
-  const run = (sec, k, low, sh) => page.evaluate(([sec, k, low, sh]) => {
+  const run1 = (sec, k, low, sh) => page.evaluate(([sec, k, low, sh]) => {
     const T = window.__t;
     window.__god = false; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false); T.sec(sec); T.pause(false); T.start();
     window.__fx.setLowFx(!!low);
     window.__god = true;
-    const want = (G) => G.obs.find((o) => o.k === k && !o.bob && !o.spin && !o.mg && o.x > G.PX + (sh ? 150 : 330) && o.x < G.PX + (sh ? 210 : 390) &&
-      (k === 'ch' ? Math.abs(o.y - o.len / 2 + 40 - G.y) < 45 : k === 'ic' ? G.y < o.y + o.len / 2 && G.y > 70 : Math.abs(o.y - G.y) < 50));
+    // v klidné výšce (|vy| < 200), jinak bot komín přeletí nebo na něj podle pravidel dosedne
+    const want = (G) => Math.abs(G.vy) < 200 && G.obs.find((o) => o.k === k && !o.bob && !o.spin && !o.mg && o.x > G.PX + (sh ? 150 : 330) && o.x < G.PX + (sh ? 210 : 390) &&
+      (k === 'ch' ? G.y > o.y - o.len / 2 + 30 && G.y < o.y - o.len / 2 + 85 : k === 'ic' ? G.y < o.y + o.len / 2 && G.y > 70 : Math.abs(o.y - G.y) < 25) &&
+      // osamocená překážka: nic jiného se cestou k ní nesmí rozbít (brána, řetěz, koule)
+      !G.balls.length && !G.obs.some((q) => q !== o && q.x > G.PX - 60 && q.x < o.x + 260) && !window.__k6.g().lcs.some((c) => c.x > G.PX - 200 && c.x < o.x + 300));
     let o = null;
     for (let i = 0; i < 300 * 60 && !o; i++) {
       const G = T.g(), p = G.prs.find((q) => q.x > G.PX + 20 && q.x < G.PX + 260), ty = p ? p.y : 300;
       T.hold(G.y + G.vy * 0.13 > ty); T.step(1 / 60);
-      if (i > 200) o = want(T.g());
+      if (T.g().st !== 'play') break; // konec kapitoly
+      const Q = T.g();
+      // jen v čistém stavu: žádné cestou sebrané bonusy ani úlomky po nich
+      if (i > 200 && !T.sl().n && !Q.shield && !(Q.sledT > 0) && !(Q.invT > 0)) o = want(Q);
     }
     if (!o) return { found: false };
     window.__god = false;
+    T.k13do.set({ pus: [] });
     const gb0 = T.gb().smash, y0 = T.g().y;
     if (sh) { T.give('shield'); T.step(1 / 60); } else T.k13do.set({ sledT: 5 });
     const sh0 = T.g().shield;
@@ -64,6 +77,10 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
   ok('méně efektů: výrazně méně kusů (nejvýš 8)', r.found && r.brk && r.n >= 1 && r.n <= 8, r);
   r = await run(1, 'ch', false, true);
   ok('štít bez saní: komín se rozbije na kusy a zůstane pahýl, hra pokračuje', r.found && r.brk && r.n >= 8 && r.st === 'play' && r.sh0 > 0 && !r.sh1 && r.gb === 0 && r.brkX < 80, r);
+  for (let i = 0; i < +(process.env.SEEDS || 0); i++)
+    for (const [n, a, f] of [['komín', [1, 'ch'], (r) => r.brk && !r.gone && r.brkX > 120 && r.n >= 12 && r.gb === 1], ['rampouch', [1, 'ic'], (r) => r.brk && r.brkX > 120 && r.gb === 1],
+      ['hůl', [2, 'cc'], (r) => r.gone && !r.brk && r.n >= 8 && r.gb === 1], ['úsporně', [1, 'ch', true], (r) => r.brk && r.n >= 1 && r.n <= 8],
+      ['štít', [1, 'ch', false, true], (r) => r.brk && r.n >= 8 && r.st === 'play' && r.sh0 > 0 && !r.sh1 && r.gb === 0 && r.brkX < 80]]) { r = await run(...a); ok('semínko ' + (sdN - 1) + ' ' + n, r.found && f(r), r); }
   ok('bez chyb na stránce', errs.length === 0, errs.slice(0, 3));
   await browser.close();
   console.log(nBad ? 'SELHALO ' + nBad + ' (OK ' + nOk + ')' : nOk + ' OK');

@@ -166,6 +166,20 @@ function show(id) {
   $("host").hidden = id !== "f";
   fitS();
 }
+// --- K34: značka zdroje z odkazu ?z=slovo (vlna testu). Pamatuje se v zařízení nejvýš 14 dní do založení účtu, pak se uloží
+// k účtu (nr_zdroj – jen jednou a jen u nového účtu) a tady smaže. Neplatná značka se ignoruje.
+const ZK = "gy-zdroj";
+try {
+  const z = (new URLSearchParams(location.search).get("z") || "").toLowerCase();
+  if (/^[a-z0-9-]{1,16}$/.test(z)) localStorage.setItem(ZK, JSON.stringify({ z, t: Date.now() }));
+} catch (e) {}
+async function sendZdroj() {
+  try {
+    const o = JSON.parse(localStorage.getItem(ZK) || "null");
+    localStorage.removeItem(ZK);
+    if (o && Date.now() - o.t < 14 * 864e5) await sb.rpc("nr_zdroj", { p_z: o.z });
+  } catch (e) {}
+}
 // --- stejná logika přihlášení jako v ostré hře (index.html): přezdívka + heslo, nový hráč zopakuje heslo
 async function loadProfile(nickTyped) {
   const { data: s } = await sb.auth.getSession();
@@ -177,6 +191,7 @@ async function loadProfile(nickTyped) {
     const r = await sb.rpc("register_player", { p_name: nickTyped.trim() });
     if (r.error) throw r.error;
     p = r.data;
+    await sendZdroj();
   }
   if (!p) { await sb.auth.signOut(); return null; }
   if (p.blocked) { await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }

@@ -33,6 +33,7 @@ begin
   delete from public.nr_vysledek; delete from public.nr_odmena; delete from public.nr_postup;
   -- K30: peněženky od nuly (dárky, koupené kusy, vylepšení); nikdo nic nepřevádí, každý začne s prázdnou
   delete from public.nr_penize; delete from public.nr_pen_pohyb;
+  -- K34: zprávy hráčů (nr_ohlas), odměna za první zprávu (nr_profil.radce, titul Rádce) a značka zdroje (zdroj) zůstávají
   update public.nr_profil set look = null, ramecek = null, titul = null, lvl = 1, lvl_at = null, med = 0,
          pruekopnik = false, legenda = false, nej_celkem = null;
 

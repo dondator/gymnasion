@@ -31,7 +31,9 @@ insert into public.nr_cfg(k, v) values
   -- K30 peněženka: strop dárků z letu = pen_let_s × sekund letu + pen_let_k; bez připojení nejvýš pen_off_den dárků z letů za den
   -- (jeden offline let nejvýš pen_off_dur s, odměna konce kapitoly / roku z offline letu nejvýš pen_cil_off); úrovně: nejvýš
   -- pen_lvl_den placených úrovní za den. Změna např.: update public.nr_cfg set v = '5000' where k = 'pen_off_den';
-  ('pen_let_s', '18'), ('pen_let_k', '200'), ('pen_off_den', '4000'), ('pen_off_dur', '3600'), ('pen_cil_off', '3500'), ('pen_lvl_den', '5')
+  ('pen_let_s', '18'), ('pen_let_k', '200'), ('pen_off_den', '4000'), ('pen_off_dur', '3600'), ('pen_cil_off', '3500'), ('pen_lvl_den', '5'),
+  -- K34 ohlasy: zpráv za den a celkem na účet, nejkratší text s odměnou, dárky za první zprávu, počet kol otázky „Baví tě to?“
+  ('ohl_den', '5'), ('ohl_celkem', '30'), ('ohl_min', '20'), ('ohl_darky', '300'), ('ohl_kol', '2')
 on conflict (k) do nothing;
 -- K25 (20. 12.): vyšší odměny týdne a dne. Na serveru, kde už nr_cfg je, se přepíšou jen jednou (značka k25_odmeny);
 -- vlastní pozdější úpravy přes update tím zůstanou.
@@ -125,10 +127,26 @@ create table if not exists public.nr_pen_pohyb (
 create unique index if not exists nr_pen_pohyb_cid on public.nr_pen_pohyb(user_id, cid);
 create index if not exists nr_pen_pohyb_den on public.nr_pen_pohyb(user_id, druh, den);
 create index if not exists nr_pen_pohyb_let on public.nr_pen_pohyb(let_id);
+-- K34 (22. 12.): zpětná vazba – zprávy „Napsat autorovi“ (napad, chyba, pochvala) a známky „Baví tě to?“ (bavi: 1 nebaví,
+-- 2 ujde, 3 baví; kolo = kolikátá otázka, každé kolo jedna známka). ctx = verze hry, rok, kapitola, půlka, počet letů, zařízení.
+-- V profilu: radce = kdy hráč dostal odměnu za první zprávu (jednou za účet, dává titul Rádce), zdroj = značka z odkazu
+-- ?z=… při registraci (vlna testu; účty bez značky NULL, později se nemění).
+create table if not exists public.nr_ohlas (
+  id bigserial primary key, user_id uuid not null references public.profiles(id) on delete cascade,
+  at timestamptz not null default now(),
+  druh text not null check (druh in ('napad', 'chyba', 'pochvala', 'bavi')),
+  znamka int, kolo int, text text check (char_length(text) <= 500), ctx jsonb not null default '{}',
+  constraint nr_ohlas_znamka check (case when druh = 'bavi' then znamka is not null and znamka between 1 and 3 and kolo is not null
+                                         else znamka is null and kolo is null and text is not null end));
+create unique index if not exists nr_ohlas_kolo on public.nr_ohlas(user_id, kolo) where druh = 'bavi';
+create index if not exists nr_ohlas_user on public.nr_ohlas(user_id, at);
+create index if not exists nr_ohlas_at on public.nr_ohlas(at);
+alter table public.nr_profil add column if not exists radce timestamptz;
+alter table public.nr_profil add column if not exists zdroj text;
 
 -- k tabulkám se jde jen přes funkce níže (žádné politiky = z prohlížeče nic přímo)
 do $$ declare t text; begin
-  foreach t in array array['nr_cfg','nr_profil','nr_let','nr_stat','nr_uzaverka','nr_vysledek','nr_odmena','nr_postup','nr_zalohy','nr_sin_slavy','nr_penize','nr_pen_pohyb'] loop
+  foreach t in array array['nr_cfg','nr_profil','nr_let','nr_stat','nr_uzaverka','nr_vysledek','nr_odmena','nr_postup','nr_zalohy','nr_sin_slavy','nr_penize','nr_pen_pohyb','nr_ohlas'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -354,6 +372,7 @@ begin
   if tw >= 3 then ti := array_append(ti, 'sampion'::text); end if;
   if coalesce(pr.med, 0) >= 25 then ti := array_append(ti, 'sberatel'::text); end if;
   if coalesce(pr.legenda, false) then ti := array_append(ti, 'legenda'::text); end if;
+  if pr.radce is not null then ti := array_append(ti, 'radce'::text); end if;   -- K34: první zpráva autorovi
   return jsonb_build_object('ramecky', to_jsonb(fr), 'tituly', to_jsonb(ti), 'korunky', tw >= 1,
     'korunka', ld = 1 and dy = nr_dnes() - 1, 'serie', sn, 'serie_nej', sb,
     'vyhry_tyden', tw, 'vyhry_den', td, 'top3_tyden', t3, 'nej_celkem', pr.nej_celkem);
@@ -563,6 +582,7 @@ begin
     'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
+    'ohlasy', true,   -- K34: server umí zpětnou vazbu (nr_ohlas_posli)
     'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
     'celkem', (select misto from nr_celkem() where user_id = u),
     'rm_tyden', (select max(sc1) from nr_let where user_id = u and rezim = 'rm' and stav = 'ok' and t1 >= nr_ts(nr_tyden(nr_dnes()))));
@@ -754,7 +774,8 @@ begin
     'profil', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_profil x),
     'postup', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_postup x),
     'stat',   (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_stat x),
-    'odmena', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_odmena x));
+    'odmena', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_odmena x),
+    'ohlas',  (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_ohlas x));
   delete from nr_zalohy where poznamka is null and at < now() - interval '30 days';
   delete from nr_let where t1 < now() - interval '400 days';
   return 'Záloha nových dat uložena.';
@@ -1145,6 +1166,149 @@ begin
   return jsonb_build_object('ok', true, 'kolekce', r, 'pen', nr_pen_json(u));
 end $$;
 
+-- =====================================================================
+-- K34 (22. 12.): ZPĚTNÁ VAZBA, ZNAČKA ZDROJE A PŘEHLED TESTU
+-- =====================================================================
+-- zpráva autorovi (p_druh napad | chyba | pochvala) nebo známka „Baví tě to?“ (p_druh bavi, p_znamka 1–3, p_ctx.kolo 1–2).
+-- První zpráva s aspoň ohl_min znaky: jednou za účet ohl_darky dárků do peněženky a titul Rádce; vrací se v „odmena“.
+-- Známku (a text k ní) jde ještě hodinu opravit, pak je kolo uzavřené. Známky se do limitu zpráv nepočítají a jsou bez odměny.
+create or replace function public.nr_ohlas_posli(p_druh text, p_text text default null, p_znamka int default null, p_ctx jsonb default '{}') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); pr nr_profil; o nr_ohlas; k text; kl int; n_den int; n_vse int; dar int; oid bigint;
+  tx text := nullif(btrim(left(btrim(coalesce(p_text, ''), E' \t\r\n'), 500), E' \t\r\n'), ''); c jsonb := '{}';
+begin
+  if p_druh is null or p_druh not in ('napad', 'chyba', 'pochvala', 'bavi') then
+    return jsonb_build_object('ok', false, 'duvod', 'Neznámý druh zprávy.');
+  end if;
+  -- z údajů od hry se uloží jen známá pole v rozumné délce
+  foreach k in array array['rok', 'kap', 'pul', 'let', 'w', 'h'] loop
+    if p_ctx->>k ~ '^[0-9]{1,6}$' then c := c || jsonb_build_object(k, (p_ctx->>k)::int); end if;
+  end loop;
+  if p_ctx->>'dotyk' in ('true', 'false') then c := c || jsonb_build_object('dotyk', (p_ctx->>'dotyk')::boolean); end if;
+  if p_ctx->>'verze' is not null then c := c || jsonb_build_object('verze', left(p_ctx->>'verze', 20)); end if;
+  if p_ctx->>'ua' is not null then c := c || jsonb_build_object('ua', left(p_ctx->>'ua', 120)); end if;
+  -- zámek na řádku profilu: dvě zprávy najednou neobejdou limit ani odměnu
+  insert into nr_profil(user_id) values (u) on conflict do nothing;
+  select * into pr from nr_profil where user_id = u for update;
+
+  if p_druh = 'bavi' then
+    if p_znamka is null or p_znamka not between 1 and 3 then return jsonb_build_object('ok', false, 'duvod', 'Neplatná známka.'); end if;
+    kl := case when p_ctx->>'kolo' ~ '^[0-9]{1,3}$' then (p_ctx->>'kolo')::int else 1 end;
+    if kl < 1 or kl > (nr_c('ohl_kol'))::int then return jsonb_build_object('ok', false, 'duvod', 'Neplatné kolo otázky.'); end if;
+    select * into o from nr_ohlas where user_id = u and druh = 'bavi' and kolo = kl;
+    if found then
+      if o.at < now() - interval '1 hour' then return jsonb_build_object('ok', false, 'dup', true, 'duvod', 'Na tuhle otázku už jsi odpověděl.'); end if;
+      update nr_ohlas set znamka = p_znamka, text = coalesce(tx, o.text) where id = o.id;
+      return jsonb_build_object('ok', true, 'id', o.id);
+    end if;
+    insert into nr_ohlas(user_id, druh, znamka, kolo, text, ctx) values (u, 'bavi', p_znamka, kl, tx, c) returning id into oid;
+    return jsonb_build_object('ok', true, 'id', oid);
+  end if;
+
+  if tx is null then return jsonb_build_object('ok', false, 'duvod', 'Napiš zprávu.'); end if;
+  select count(*) filter (where at >= nr_ts(nr_dnes())), count(*) into n_den, n_vse from nr_ohlas where user_id = u and druh <> 'bavi';
+  if n_vse >= (nr_c('ohl_celkem'))::int then return jsonb_build_object('ok', false, 'duvod', 'Víc zpráv už poslat nejde.'); end if;
+  if n_den >= (nr_c('ohl_den'))::int then return jsonb_build_object('ok', false, 'duvod', 'Dnes už to stačí. Zkus to zítra.'); end if;
+  insert into nr_ohlas(user_id, druh, text, ctx) values (u, p_druh, tx, c) returning id into oid;
+  if pr.radce is null and char_length(tx) >= (nr_c('ohl_min'))::int then
+    dar := (nr_c('ohl_darky'))::int;
+    update nr_profil set radce = now() where user_id = u;
+    perform nr_pen_zapis(u, 'ohlas', dar, dar, 'ohlas' || oid, null, nr_dnes(), 0, jsonb_build_object('ohlas', oid));
+    return jsonb_build_object('ok', true, 'id', oid, 'odmena', jsonb_build_object('darky', dar, 'titul', 'radce'), 'pen', nr_pen_json(u));
+  end if;
+  return jsonb_build_object('ok', true, 'id', oid);
+end $$;
+
+-- značka zdroje z odkazu ?z=… – volá ji přihlašovací stránka hned po založení účtu. Zapíše se jen jednou a jen do 15 minut
+-- od založení (starší účty ji dostat nemohou, uložená se nepřepíše).
+create or replace function public.nr_zdroj(p_z text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare u uuid := nr_hrac(); n int;
+begin
+  if p_z is null or p_z !~ '^[a-z0-9-]{1,16}$' then return false; end if;
+  if not exists (select 1 from profiles where id = u and created_at > now() - interval '15 minutes') then return false; end if;
+  insert into nr_profil(user_id, zdroj) values (u, p_z)
+  on conflict (user_id) do update set zdroj = excluded.zdroj where nr_profil.zdroj is null;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+-- učitel: zprávy a známky za posledních p_dni dní, novější první
+create or replace function public.nr_u_ohlasy(p_dni int default 30)
+returns table(id bigint, kdy timestamptz, jmeno text, zdroj text, druh text, znamka int, kolo int, zprava text, ctx jsonb)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform nr_u();
+  return query select o.id, o.at, p.display_name, pr.zdroj, o.druh, o.znamka, o.kolo, o.text, o.ctx
+  from nr_ohlas o join profiles p on p.id = o.user_id left join nr_profil pr on pr.user_id = o.user_id
+  where o.at > now() - make_interval(days => p_dni) order by o.at desc, o.id desc limit 1000;
+end $$;
+
+-- učitel: kolik hráčů dalo kterou známku „Baví tě to?“ (po kolech otázky)
+create or replace function public.nr_u_znamky(p_dni int default 30) returns table(kolo int, znamka int, pocet bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform nr_u();
+  return query select k.k, z.z, count(o.id) from generate_series(1, (nr_c('ohl_kol'))::int) k(k) cross join generate_series(1, 3) z(z)
+    left join nr_ohlas o on o.druh = 'bavi' and o.kolo = k.k and o.znamka = z.z and o.at > now() - make_interval(days => p_dni)
+    group by k.k, z.z order by k.k, z.z;
+end $$;
+
+-- učitel: přehled testu podle zdroje (první řádek vse = true jsou všichni hráči; zdroj null = účty bez značky).
+-- den / tyden = návrat v % (stejná pravidla jako nr_u_prehled; den_z / tyden_z = z kolika hráčů, kteří už se vrátit mohli),
+-- lety / minuty = medián na hráče a den, kdy hrál (za posledních p_dni dní; minuty = čas ve hře bez pauz),
+-- trychtýř: registrace → let1 → let10 → vesnice (konec úseku 1.2) → rok1 (počty hráčů)
+create or replace function public.nr_u_test(p_dni int default 30) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare j jsonb;
+begin
+  perform nr_u();
+  with h as (select p.id, pr.zdroj as z from profiles p left join nr_profil pr on pr.user_id = p.id where p.role <> 'teacher'),
+  l as (select l.user_id, (l.t0 at time zone 'Europe/Prague')::date as d, l.rezim, l.yr, l.p1,
+               greatest(0, least(coalesce(l.dur, 0), coalesce(l.p1, 0) - l.p0)) as s from nr_let l where l.stav in ('ok', 'k')),
+  dd as (select l.user_id, l.d, count(*) as n, sum(l.s) / 60.0 as m from l group by l.user_id, l.d),
+  f as (select l.user_id, min(l.d) as d0, count(*) as n, max(l.yr) filter (where l.rezim = 'k') as yr,
+               max(l.p1) filter (where l.rezim = 'k' and l.yr = 1) as p1 from l group by l.user_id),
+  a as (select h.z, f.d0, coalesce(f.n, 0) as n, coalesce(f.yr >= 2 or f.p1 >= 80, false) as ves, coalesce(f.yr >= 2 or f.p1 >= 480, false) as rok1,
+               exists (select 1 from dd where dd.user_id = h.id and dd.d = f.d0 + 1) as v1,
+               exists (select 1 from dd where dd.user_id = h.id and dd.d >= f.d0 + 7) as v7
+        from h left join f on f.user_id = h.id),
+  g as (select grouping(a.z) as vse, a.z, count(*) as reg, count(*) filter (where a.n >= 1) as let1, count(*) filter (where a.n >= 10) as let10,
+               count(*) filter (where a.ves) as vesnice, count(*) filter (where a.rok1) as rok1,
+               count(*) filter (where a.d0 < nr_dnes() - 1) as den_z, count(*) filter (where a.d0 < nr_dnes() - 1 and a.v1) as den_n,
+               count(*) filter (where a.d0 < nr_dnes() - 7) as tyden_z, count(*) filter (where a.d0 < nr_dnes() - 7 and a.v7) as tyden_n
+        from a group by grouping sets ((a.z), ())),
+  m as (select grouping(h.z) as vse, h.z, percentile_cont(0.5) within group (order by dd.n) as lety,
+               percentile_cont(0.5) within group (order by dd.m) as minuty
+        from dd join h on h.id = dd.user_id where dd.d > nr_dnes() - p_dni group by grouping sets ((h.z), ()))
+  select coalesce(jsonb_agg(jsonb_build_object('vse', g.vse = 1, 'zdroj', g.z, 'reg', g.reg, 'let1', g.let1, 'let10', g.let10,
+           'vesnice', g.vesnice, 'rok1', g.rok1, 'den', round(100.0 * g.den_n / nullif(g.den_z, 0)), 'den_z', g.den_z,
+           'tyden', round(100.0 * g.tyden_n / nullif(g.tyden_z, 0)), 'tyden_z', g.tyden_z,
+           'lety', round(m.lety::numeric, 1), 'minuty', round(m.minuty::numeric, 1)) order by g.vse desc, g.reg desc, g.z), '[]') into j
+  from g left join m on m.vse = g.vse and m.z is not distinct from g.z;
+  return j;
+end $$;
+
+-- kde lety končí dál než v roce 1: druh 'rok' = roky 2+ po blocích (nr_body: rok 2 půlky kapitol, rok 3 kapitoly, rok 4 dvě
+-- části, rok 5+ celý; blok od 1, roky 2–4 i s nulami), druh 'rm' = Rudý měsíc po kolech (rok = kolo, blok 1)
+create or replace function public.nr_u_konce_dal(p_dni int default 7) returns table(druh text, rok int, blok int, letu bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform nr_u();
+  return query
+  with l as (select l.id, l.rezim, l.yr, l.p1 from nr_let l
+             where l.stav in ('ok', 'k') and l.p1 is not null and l.t1 > now() - make_interval(days => p_dni)),
+  r as (select 2 as y union select 3 union select 4 union select distinct l.yr from l where l.rezim = 'k' and l.yr >= 5),
+  b as (select r.y, x.od, x.i::int as i, coalesce(lead(x.od) over (partition by r.y order by x.i), 480) as do_
+        from r cross join lateral unnest(nr_body(r.y)) with ordinality x(od, i))
+  select 'rok'::text, b.y, b.i, count(l.id) from b left join l on l.rezim = 'k' and l.yr = b.y and l.p1 >= b.od and l.p1 < b.do_ group by b.y, b.i
+  union all
+  select 'rm'::text, k.k, 1, count(l.id)
+  from generate_series(1, (select floor(max(l.p1) / 480)::int + 1 from l where l.rezim = 'rm')) k(k)
+    left join l on l.rezim = 'rm' and floor(l.p1 / 480)::int + 1 = k.k group by k.k
+  order by 1 desc, 2, 3;
+end $$;
+
 -- ---------- KDO SMÍ CO VOLAT ----------
 do $$ declare f text; begin
   for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1158,6 +1322,8 @@ grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int
   public.nr_ucitel(),
   public.nr_pen_stav(), public.nr_pen_let_off(jsonb), public.nr_pen_denni(int, date, text), public.nr_pen_med(text[], text),
   public.nr_pen_kup(text, text, int),
+  public.nr_ohlas_posli(text, text, int, jsonb), public.nr_zdroj(text), public.nr_u_ohlasy(int), public.nr_u_znamky(int),
+  public.nr_u_test(int), public.nr_u_konce_dal(int),
   public.nr_u_prehled(), public.nr_u_karantena(), public.nr_u_rozhodni(bigint, text), public.nr_u_konce(int),
   public.nr_u_vysledky(text, date), public.nr_u_ucty(), public.nr_u_hrac(text), public.nr_u_heslo(text, text),
   public.nr_u_blokovat(text, boolean), public.nr_u_smazat_skore(text), public.nr_u_registrace(boolean), public.nr_u_zaloha(),
