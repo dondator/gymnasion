@@ -13,10 +13,11 @@ const boot = async (low) => {
     window.__seed = (s) => { Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
     // m = rok (2, 3 …) nebo 'rm'; p = kapitola před hranicí; tt = čas, od kterého se letí doopravdy
     window.__go = (m, p, tt, sd, o) => {
-      __seed(sd || 5); window.__god = true; T.menu(); T.set('norev', 1); T.set('upl', {});
+      __seed(sd || 5); window.__god = true; const dn = Date.now; Date.now = () => 1700000000000 + (sd || 5); // hra bere semínko překážek z času
+      T.menu(); T.set('norev', 1); T.set('upl', {});
       if (m === 'rm') { T.set('yr', 1); T.set('yPick', false); T.k21do.go(); }
       else { T.set('yr', m); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet((o && o.h) || 0); T.start(); }
-      T.pause(false);
+      Date.now = dn; T.pause(false);
       for (let k = (o && o.h) >> 1 || 0; k < p; k++) { T.setT(119.9); for (let i = 0; i < 300; i++) T.step(1 / 60); }
       T.setT(tt); T.k5set({ obs: [], prs: [], nextObs: 0 });
     };
@@ -38,23 +39,25 @@ const boot = async (low) => {
       const T = __t, out = [], mm = [];
       let balls = 0, wrong = 0;
       for (let s = 1; s <= 12; s++) {
-        __go(m, p, 108, s * 97);
+        __go(m, p, 108, s * 97); T.k5set({ nextPU: 1e9 }); // bez bonusů: saně by překážky rozbily
         let a = -9, b = 9, done = 0;
         for (let i = 0; i < 60 * 17; i++) {
+          T.k15().K15.rv = 1; T.k15do.inv(9); T.k13do.set({ sledT: 0 }); // proletí překážkami a nerozbije je (jako po druhé šanci)
           __fly(); const G = T.g(), K = T.k32(), t = __rt(p), v = K.v;
           if (!done && G.pas !== p) { done = 1; mm.push(Math.abs(K.m - (G.PX - v * G.t))); }
           for (const o of G.obs.concat(K.lcs)) { if (o.gone) continue;
             const hx = 24 + (o.spin ? o.len / 2 : Math.abs(Math.cos(o.a)) * o.len / 2); // 24 = zásah
             if (o.x - hx <= G.PX && o.x + hx >= G.PX) { if (t <= 0) a = Math.max(a, t); else b = Math.min(b, t); }
             if (K.on && (o.mg || o.k === 'lc') && !o._z) { o._z = 1; const side = o.x > K.m ? K.z1 : K.z0; if (o.x > K.m - 0.5 * v && o.x < K.m + 0.4 * v) wrong++; if ((side / 3 | 0) !== G.pas) wrong++; } }
+          if (T.k15().LT.ph) { if (t <= 0) a = Math.max(a, t); else b = Math.min(b, t); } // bouřka je taky hrozba
           for (const o of G.balls) if (o.fired && Math.abs(o.x - G.PX) < 40 && t > -0.9 && t < 0.9) balls++;
         }
-        out.push([+a.toFixed(2), +b.toFixed(2)]);
+        out.push([+a.toFixed(2), +b.toFixed(2), s]);
       }
       const g = out.map(([a, b]) => b - a);
-      return { min: +Math.min(...g).toFixed(2), max: +Math.max(...g).toFixed(2), avg: +(g.reduce((x, y) => x + y) / g.length).toFixed(2), a: Math.max(...out.map((q) => q[0])), b: Math.min(...out.map((q) => q[1])), m: +Math.max(...mm).toFixed(2), balls, wrong };
+      return { min: +Math.min(...g).toFixed(2), max: +Math.max(...g).toFixed(2), avg: +(g.reduce((x, y) => x + y) / g.length).toFixed(2), a: Math.max(...out.map((q) => q[0])), b: Math.min(...out.map((q) => q[1])), m: +Math.max(...mm).toFixed(2), balls, wrong, dl: out.filter((q) => q[1] - q[0] > 4) };
     }, c);
-    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid aspoň 1,75 s (průměr do 3,6, po bouřce i déle), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.75 && r.max <= 6 && r.avg <= 3.6 && r.a <= -0.5 && r.b >= 0.3 && !r.balls && !r.wrong, r);
+    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid 1,85–3,8 s (průměr do 3), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.85 && r.max <= 3.8 && r.avg <= 3 && r.a <= -0.5 && r.b >= 0.2 && !r.balls && !r.wrong, r);
   }
   // 2) předkreslení a žádný skok
   for (const c of CASES.slice(0, 3).concat([['rm', 3]])) {

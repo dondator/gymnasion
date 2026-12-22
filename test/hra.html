@@ -12851,7 +12851,7 @@ body.tight .sh-root .sh-grid.k17g {
   // Konstanty: T = náběh v sekundách letu (šířka pásu; celý přechod = náběh + přelet obrazovky), pre = kolik s před hranicí se
   // začnou chystat vrstvy, klid bez překážek (s): cA = poslední překážka před hranicí, cB = první za ní, cT = nejmenší délka.
   // Stav: on = přechod běží, lo = název kapitoly dole, m = střed pásu na obrazovce, L = šířka, z0/z1 = úseky před/za, hd = klid vyřízen
-  const PR = { on: false, lo: false, hd: false, T: 4, pre: 9, cA: 0.8, cB: 0.35, cT: 2, q: null, qi: 0, m: 0, L: 1400, z0: 0, z1: 0, sky: {}, c0: null, f0: null };
+  const PR = { on: false, lo: false, hd: false, T: 4, pre: 9, cA: 0.8, cB: 0.5, cT: 2, q: null, qi: 0, lt: -1e9, m: 0, L: 1400, z0: 0, z1: 0, sky: {}, c0: null, f0: null };
   const prF = (x) => Math.max(0, Math.min(1, (x - PR.m) / PR.L + 0.5));
   const prQ = () => Math.max(0, Math.min(1, 1 - (PR.m + PR.L / 2) / (VW + PR.L)));
   const prPas = (x) => (PR.on ? Math.floor((x > PR.m ? PR.z1 : PR.z0) / 3) : pas);
@@ -12871,6 +12871,7 @@ body.tight .sh-root .sh-grid.k17g {
       PR.L = L;
       PR.on = PR.lo = true;
       PR.hd = false;
+      PR.lt = -1e9;
       PR.m = m;
       PR.z0 = pas * 3 + 2;
       PR.z1 = ((pas + 1) % 4) * 3;
@@ -12878,6 +12879,7 @@ body.tight .sh-root .sh-grid.k17g {
       PR.f0 = Object.assign({}, fx);
       return;
     }
+    if (LT.ph) PR.lt = dist; // kde skončila bouřka (klid se počítá i od ní)
     if (PR.m > PX) {
       const r = PEND - t;
       if (r > 0) PR.m = PX + ((PR.m - PX) * r) / (r + dt);
@@ -12897,10 +12899,10 @@ body.tight .sh-root .sh-grid.k17g {
     const bv = baseV(t),
       x = VW + 140;
     if (x < PR.m - PR.cA * bv) return false;
-    let e = PR.m - PR.cA * bv;
+    let e = Math.max(PR.m - PR.cA * bv, PX + PR.lt - dist);
     for (const o of obs.concat(lcs)) if (!o.gone) e = Math.max(e, o.x + (o.spin ? o.len / 2 : (Math.abs(Math.cos(o.a)) * o.len) / 2));
     PR.hd = true;
-    nextObs = dist + Math.max(PR.m + PR.cB * bv, e + PR.cT * bv + 40) - x;
+    nextObs = dist + Math.max(PR.m + PR.cB * bv, e + PR.cT * bv + 100) - x; // 100 = polovina delší ležaté překážky
     return nextObs > dist;
   }
   // koule, holubi, kulové blesky: žádná, která by k Santovi doletěla v klidu (varování 1,1–1,5 s + let asi 0,7 s)

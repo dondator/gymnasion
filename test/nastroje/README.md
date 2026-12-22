@@ -696,9 +696,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Střed pásu se řídí časem, ne dráhou** (`prStep`): do hranice urazí za zbývající vteřiny zbývající cestu. Saně (1,6× rychlost) sebrané
   nebo skončené uprostřed proto nic nerozhodí, jen se pás proti zemi nepatrně posouvá. Za hranicí už jede se zemí.
 - Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
-  `PR.cB` 0,35 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
-- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Skutečná mezera je 2 s a kousek
-  k tomu, protože poslední překážka staré kapitoly obvykle letí o něco dřív (průměr 2,6–3,4 s, po bouřce až 5 s). Koule v klidu
+  `PR.cB` 0,5 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
+- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Mezera (zásah–zásah, i od konce bouřky) je
+  2,0–3,7 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
   nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
 - **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
   do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
@@ -740,3 +740,5 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
 - Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
   `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
+- Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
