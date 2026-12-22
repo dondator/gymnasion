@@ -26707,8 +26707,7 @@ body.tight .sh-root .sh-grid.k17g {
   function ckBill(b, v) {
     const k = v % 4,
       C = CKB[k],
-      TALL = window.__bb === "B",
-      h = TALL ? b - 32 : Math.min(90, b - 32),
+      h = Math.min(90, b - 32),
       y0 = b - 8 - h,
       x = 18,
       a = y0 + 7,
@@ -26728,11 +26727,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.fillRect(-x, a, 2 * x, e - a);
     // světlo lamp na ploše (tvrdé hrany)
     akPoly(C[0], [-15, a, 15, a, x + 8, e - 9, -x - 8, e - 9]);
-    if (TALL) ckTall(k, a, e);
-    else {
-      g.translate(0, (a + e) / 2 + 1);
-      ckMot(k, 0);
-    }
+    ckMot(k, (a + e) / 2 + 1);
     g.restore();
     // lampy na ramínkách nad rámem
     for (const s of [-1, 1]) {
@@ -26790,43 +26785,6 @@ body.tight .sh-root .sh-grid.k17g {
       bell(AK.y, 1);
       akRR(AK.y, -16.5, y + 8, 33, 5, 2.5);
       akDot(AK.y, 0, y - 18, 3.5);
-    }
-  }
-  function ckTall(k, a, e) {
-    const h = e - a;
-    if (k === 0) {
-      // raketa
-      const m = (a + e) / 2;
-      akPoly(AK.or, [-7, m + 20, 7, m + 20, 0, m + 40]);
-      akPoly(AK.y, [-4, m + 20, 4, m + 20, 0, m + 31]);
-      akPoly(AK.rd, [-8, m + 2, -16, m + 21, -7, m + 18]);
-      akPoly(AK.rd, [8, m + 2, 16, m + 21, 7, m + 18]);
-      g.fillStyle = AK.r;
-      g.beginPath();
-      g.moveTo(0, m - 34);
-      g.quadraticCurveTo(16, m - 12, 8, m + 21);
-      g.lineTo(-8, m + 21);
-      g.quadraticCurveTo(-16, m - 12, 0, m - 34);
-      g.fill();
-      akDot(AK.y, 0, m - 6, 6.5);
-      akDot("#BFE3FF", 0, m - 6, 4);
-    } else if (k === 1) {
-      // stromek
-      const n = Math.max(2, Math.round((h - 34) / 26)),
-        s = (h - 32) / n;
-      akRR("#7C3F14", -4, e - 11, 8, 11, 0);
-      for (let i = n - 1; i >= 0; i--) {
-        const w = 9 + (8 * (i + 1)) / n,
-          y = a + 20 + i * s;
-        akPoly(AK.grd, [0, y - 9, w, y + s, -w, y + s]);
-        akPoly(AK.gr, [0, y - 9, w * 0.2, y + s, -w, y + s]);
-      }
-      ckStar(AK.y, 0, a + 12, 7, 3);
-    } else {
-      // věž z dárků (2) / zvonky pod sebou (3)
-      const n = Math.max(1, Math.round((h - 6) / 40)),
-        s = h / n;
-      for (let i = 0; i < n; i++) ckMot(k === 2 ? 2 : 3, a + s * (i + 0.5));
     }
   }
   // zaoblená pěticípá hvězda
