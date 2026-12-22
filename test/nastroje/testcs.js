@@ -167,7 +167,37 @@ const INIT = () => {
   if (OUTD) for (const n in r.shots) require('fs').writeFileSync(require('path').join(OUTD, 'k10-' + n + '.png'), Buffer.from(r.shots[n].split(',')[1], 'base64'));
   const e4 = errs.slice();
   await browser.close();
-  const E = e1.concat(e2, e3, e4);
+  // ---------- 9) K37: zvuky scén – které a kdy (čas scény), každý jednou; stejně i úsporně
+  ({ browser, page, errs } = await open(VP, { ls: { 'xm:T-host:tut': 3 }, wait: 600 }));
+  await page.evaluate(INIT);
+  await page.evaluate(() => {
+    const S = window.__fx.SFX, T = window.__t, p0 = S.play; window.L9 = [];
+    const tm = () => { const s = T.scT(); return +(s.st === 'intro' ? s.it : s.st === 'ynew' ? s.ynT : s.homeT).toFixed(2); };
+    S.cs = (n, a) => L9.push([n + (a == null ? '' : a), tm()]); S.play = (n, a) => (n === 'chapter' ? L9.push([n, tm()]) : p0(n, a));
+    S.csCut = () => L9.push(['cut', tm()]);
+    window.take = () => { const a = L9.map((x) => x[0] + '@' + x[1].toFixed(1)).join(' '); L9.length = 0; return a; };
+  });
+  const run9 = (low) => page.evaluate((low) => {
+    const T = window.__t, o = {}; window.__fx.setLowFx(low);
+    for (const f of [1, 2]) {
+      T.csForce(f);
+      if (f === 1) { T.scene('i'); take(); cs.run(8, (s) => s.st !== 'intro'); o.uvod = take(); }
+      for (const p of [0, 1, 2]) { cs.chapter(p); take(); cs.run(8, (s) => s.st !== 'pdone'); o['k' + (p + 1) + (f > 1 ? 's' : '')] = take(); }
+      T.set('yr', 1); cs.finale(true); take(); cs.run(9, (s) => s.st !== 'home'); o['fin' + (f > 1 ? 's' : '')] = take(); cs.run(9, (s) => s.st !== 'ynew'); o['utek' + (f > 1 ? 's' : '')] = take();
+    }
+    T.csForce(2); cs.chapter(0); take(); cs.run(0.5); T.csTap(); cs.run(0.2); o.preskok = take();
+    T.set('yr', 1); cs.finale(true); take(); cs.run(0.5); T.csTap(); cs.run(0.1); o.preskokFin = take();
+    T.csForce(0); window.__fx.setLowFx(false); return o;
+  }, low);
+  const q9 = await run9(false), z9 = await run9(true), names = (s) => s.replace(/@[\d.]+/g, '');
+  for (const k in q9) console.log('     ' + k + ': ' + q9[k]);
+  const W9 = { uvod: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall4 kfall5 kfall6', k1: 'kfly klaugh kfall0 kfall1 kfly kfall2 kfall3 kfall4 chapter', k2: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall2 kfall3 kfall4 chapter', k3: 'kfly klaugh kfly chapter', fin: 'kfly finale', utek: 'klaugh kfly kfall0 kfall1 kfall2',
+    k1s: 'klaugh kfall0 kfly chapter', k2s: 'kfly chapter', k3s: 'kfly chapter', fins: 'kfly finale', uteks: 'klaugh kfly kfall0 kfall1 kfall2', preskok: 'klaugh cut chapter', preskokFin: 'kfly cut finale' };
+  for (const k in W9) chk('9 zvuky scény ' + k, names(q9[k]) === W9[k], names(q9[k]) === W9[k] ? undefined : q9[k]);
+  chk('9 úsporný režim: stejné zvuky ve stejný čas', JSON.stringify(q9) === JSON.stringify(z9), JSON.stringify(q9) === JSON.stringify(z9) ? undefined : z9);
+  const e5 = errs.slice();
+  await browser.close();
+  const E = e1.concat(e2, e3, e4, e5);
   console.log(`\n${ok} OK, ${bad} FAIL; chyby na stránce: ${JSON.stringify(E)}`);
   process.exit(bad || E.length ? 1 : 0);
 })();
