@@ -25496,6 +25496,210 @@ body.tight .sh-root .sh-grid.k17g {
     akDot(AK.y, 0, bot - 13, 6);
     akDot(AK.w, -2, bot - 15, 2);
   }
+  // ==== PROTOTYP „cedule“: tři podoby městské překážky shora. Přepíná window.__ced = "A" | "B" | "C" (nebo ?ced=A v adrese), jinak dnešní cedule.
+  // Zásah beze změny: svislice x = 0 od CEIL - 10 do bot, poloměr 26. Kresba drží konec bot + 4 a šířku asi ±23 jako dosud (C ±25).
+  const cedQ = (/[?&]ced=([ABC])/.exec(location.search) || [])[1] || "";
+  const cedV = () => window.__ced || cedQ;
+  function cedDraw(q, L2, v) {
+    const bot = CEIL - 10 + L2;
+    if (q === "A") cedBaubles(bot, v);
+    else if (q === "B") cedNeon(bot, v);
+    else cedLift(bot, v);
+  }
+  // pěticípá hvězda se zaoblenými hroty
+  function cedStar5(c, x, y, r, k, lw) {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        q = i % 2 ? r * k : r;
+      g[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q);
+    }
+    g.closePath();
+    g.lineJoin = "round";
+    g.fillStyle = g.strokeStyle = c;
+    g.lineWidth = lw;
+    g.stroke();
+    g.fill();
+  }
+  // A: lanko s velkými vánočními koulemi, dole zlatá hvězda
+  function cedBaubles(bot, v) {
+    const C = [
+        [AK.r, AK.rdd, "#FF7A80"],
+        [AK.y, AK.ydd, "#FFF1A8"],
+        [AK.b, "#1B4DB0", "#9CC6FF"],
+      ],
+      r = akRnd(v * 17 + 5),
+      top = 14,
+      sr = 25,
+      sy = bot + 1 - sr * 0.81,
+      end = sy - sr + 5;
+    akRR(AK.wl, -2, -6, 4, sy, 0);
+    // koule různých velikostí beze zbytku vyplní délku mezi stropem a hvězdou
+    const n = Math.max(1, Math.round((end - top) / 40)),
+      ks = [];
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += ks[i] = (i + v) % 2 ? 0.86 + r() * 0.08 : 1.08 + r() * 0.1;
+    let y = top;
+    for (let i = 0; i < n; i++) {
+      const h = ((end - top) * ks[i]) / sum,
+        R = Math.min(23, (h - 5) / 2),
+        cy = y + h - R,
+        c = C[(i + v) % 3];
+      // větvička jehličí za závěsem koule
+      for (const s of [-1, 1]) {
+        const q = cy - R;
+        akPoly(AK.grd, [0, q - 6, s * 23, q + 1, s * 17, q + 2, s * 20, q + 8, s * 12, q + 5, s * 12, q + 11, 0, q + 6]);
+        akPoly(AK.gr, [0, q - 9, s * 9, q - 9, s * 10, q - 5, s * 17, q - 5, s * 16, q - 1, s * 23, q + 1, s * 12, q + 3, 0, q + 2]);
+      }
+      akRR(AK.ydd, -5, cy - R - 5, 10, 8, 2);
+      akRR(AK.y, -5, cy - R - 5, 6, 8, 2);
+      akDot(c[1], 0, cy, R);
+      g.save();
+      g.beginPath();
+      g.arc(0, cy, R, 0, 7);
+      g.clip();
+      akDot(c[0], -R * 0.16, cy - R * 0.14, R * 0.95);
+      const m = (i + (v >> 1)) % 3;
+      if (m === 0) {
+        // zlatý / bílý pás
+        const b = c[0] === AK.y ? AK.r : AK.w;
+        g.fillStyle = b;
+        g.fillRect(-R, cy - R * 0.18, 2 * R, R * 0.4);
+      } else if (m === 1) akStar(c[0] === AK.y ? AK.w : AK.y, R * 0.1, cy + R * 0.12, R * 0.62);
+      g.restore();
+      akDot(c[2], -R * 0.42, cy - R * 0.46, R * 0.22);
+      y += h;
+    }
+    cedStar5(AK.ydd, 0, sy, sr - 3, 0.52, 6);
+    cedStar5(AK.y, -1, sy - 2, sr - 6, 0.52, 5);
+    akPoly("#FFF1A8", [-1, sy - sr + 4, -1, sy - 2, -7, sy - 9]);
+  }
+  // B: neonová cedule – tmavý panel v růžové trubici, pod sebou svítící symboly
+  function cedNeon(bot, v) {
+    const y0 = CEIL + 2,
+      y1 = bot + 4,
+      N = [
+        ["#FF5FB0", "#7A1450"],
+        [AK.y, "#7A5200"],
+        ["#3FE0F5", "#0A5D78"],
+      ],
+      F = N[[0, 2, 0, 1][v % 4]];
+    // dvě pevná táhla s objímkami
+    for (const x of [-15, 15]) {
+      akRR(AK.wl, x - 3, -6, 6, y0 + 10, 0);
+      akRR(AK.w, x - 3, -6, 2, y0 + 10, 0);
+      akRR(AK.sm, x - 5, y0 - 7, 10, 7, 2);
+    }
+    akRR(F[1], -23, y0, 46, y1 - y0, 11);
+    akRR(F[0], -21.5, y0 + 1.5, 43, y1 - y0 - 3, 10);
+    akRR("#1A0B3D", -17, y0 + 6, 34, y1 - y0 - 12, 6);
+    const a = y0 + 8,
+      b = y1 - 8,
+      n = Math.max(1, Math.floor((b - a) / 33)),
+      st = (b - a) / n;
+    for (let i = 0; i < n; i++) {
+      const k = (i + v) % 4,
+        cy = a + st * (i + 0.5),
+        // barvy symbolů se střídají a nikdy nejsou stejné jako rámeček
+        cc = N.filter((q) => q !== F)[(i + (v >> 2)) % 2];
+      cedSym(k, cy, cc[1], 8);
+      cedSym(k, cy, cc[0], 3.6);
+    }
+  }
+  // svítící symbol jednou čárou: 0 hvězda, 1 šálek, 2 nota, 3 srdce
+  function cedSym(k, y, c, lw) {
+    g.strokeStyle = g.fillStyle = c;
+    g.lineWidth = lw;
+    g.lineJoin = g.lineCap = "round";
+    g.beginPath();
+    if (k === 0) {
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5,
+          q = i % 2 ? 5.2 : 11;
+        g[i ? "lineTo" : "moveTo"](Math.cos(a) * q, y + 1 + Math.sin(a) * q);
+      }
+      g.closePath();
+    } else if (k === 1) {
+      g.moveTo(-10, y - 3);
+      g.lineTo(5, y - 3);
+      g.lineTo(5, y + 4);
+      g.quadraticCurveTo(5, y + 10, -1, y + 10);
+      g.lineTo(-4, y + 10);
+      g.quadraticCurveTo(-10, y + 10, -10, y + 4);
+      g.closePath();
+      g.moveTo(5, y - 1);
+      g.quadraticCurveTo(11.5, y - 1, 10.5, y + 3);
+      g.quadraticCurveTo(9.5, y + 6, 5, y + 6);
+      g.moveTo(-6, y - 8);
+      g.lineTo(-6, y - 11);
+      g.moveTo(1, y - 8);
+      g.lineTo(1, y - 11);
+    } else if (k === 2) {
+      g.moveTo(-4, y + 7);
+      g.lineTo(-4, y - 9);
+      g.lineTo(9, y - 11);
+      g.lineTo(9, y + 4);
+      g.stroke();
+      g.beginPath();
+      g.ellipse(-7, y + 7.5, 3, 2.2, 0, 0, 7);
+      g.moveTo(9, y + 4.5);
+      g.ellipse(6, y + 4.5, 3, 2.2, 0, 0, 7);
+    } else {
+      g.moveTo(0, y + 10);
+      g.bezierCurveTo(-18, y - 2, -9, y - 14, 0, y - 5);
+      g.bezierCurveTo(9, y - 14, 18, y - 2, 0, y + 10);
+      g.closePath();
+    }
+    g.stroke();
+  }
+  // C: plošina myčů oken – dvě výstražná lana s příčkami, dole klec s kbelíkem a stěrkou
+  function cedLift(bot, v) {
+    const b = bot + 4,
+      top = b - 44;
+    // lana: žlutočerné pruhy
+    for (const x of [-21, 12]) {
+      g.save();
+      g.beginPath();
+      g.rect(x, -6, 9, top + 14);
+      g.clip();
+      g.fillStyle = AK.y;
+      g.fillRect(x, -6, 9, top + 14);
+      for (let y = -12 - (v % 3) * 4; y < top + 14; y += 18) akPoly(AK.sh, [x, y + 9, x + 9, y, x + 9, y + 9, x, y + 18]);
+      g.restore();
+    }
+    // příčky mezi lany: je vidět, že se mezi nimi proletět nedá
+    const m = Math.max(0, Math.floor((top - 20) / 34)),
+      st = (top - 8) / (m + 1);
+    for (let i = 1; i <= m; i++) {
+      const y = 4 + st * i;
+      akRR(AK.rdd, -23, y - 5, 46, 11, 3);
+      akRR(AK.r, -23, y - 5, 46, 7, 3);
+    }
+    // zadní stěna klece
+    g.fillStyle = AK.nv2;
+    g.fillRect(-20, top + 4, 40, 28);
+    // stěrka opřená v kleci
+    g.lineCap = "butt";
+    g.strokeStyle = AK.wl;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(4, b - 10);
+    g.lineTo(9, top - 4);
+    g.stroke();
+    akRR(AK.w, 0, top - 9, 19, 6, 2);
+    // kbelík s pěnou
+    akPoly(AK.b, [-15, b - 28, -1, b - 28, -3, b - 10, -13, b - 10]);
+    akDot(AK.w, -12, b - 29, 4.5);
+    akDot(AK.w, -6, b - 31, 5.5);
+    akDot(AK.ws, -1, b - 28, 3.5);
+    // klec: zábradlí, sloupky, plná podlaha
+    akRR(AK.r, -24, top, 6, 42, 2);
+    akRR(AK.rd, 18, top, 6, 42, 2);
+    akRR(AK.r, -24, top + 2, 48, 6, 2);
+    akRR(AK.rdd, -25, b - 15, 50, 15, 4);
+    akRR(AK.r, -25, b - 15, 50, 10, 4);
+    akRR(AK.w, -19, b - 12, 38, 3, 1.5);
+  }
   // ---- nad mraky: bouřkový mrak shora, z něj blesk až do špičky zásahu
   function akStorm(L2, v, hot) {
     const bot = CEIL - 10 + L2,
@@ -25743,7 +25947,8 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     const hh = CEIL + L2 + 22;
-    if (pas === 1) akSpr("sg_" + L2 + "_" + (o.v % 4), o.x, 0, 90, hh, 36, 0, () => akSign(L2, o.v % 4), 6);
+    if (pas === 1 && cedV()) akSpr("ced" + cedV() + L2 + "_" + (o.v % 12), o.x, 0, 90, hh, 36, 0, () => cedDraw(cedV(), L2, o.v % 12), 6);
+    else if (pas === 1) akSpr("sg_" + L2 + "_" + (o.v % 4), o.x, 0, 90, hh, 36, 0, () => akSign(L2, o.v % 4), 6);
     else if (pas === 2) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
       akSpr("st_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => akStorm(L2, 0, hot), 6);
