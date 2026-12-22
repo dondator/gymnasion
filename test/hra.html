@@ -26693,8 +26693,8 @@ body.tight .sh-root .sh-grid.k17g {
       g.lineTo(c * 19.4, cy + s * 19.4);
     }
     g.stroke();
-    // krátce před půlnocí: [minutová, hodinová]
-    const [mi, ho] = [[-0.52, -0.05], [-1.05, -0.09], [-1.57, -0.13], [-2.09, -0.17]][v % 4];
+    // před půlnocí (11:35, 11:50, 11:45, 11:40): [minutová, hodinová]; blíž k dvanácté by ručičky splynuly
+    const [mi, ho] = [[-2.62, -0.22], [-1.05, -0.09], [-1.57, -0.13], [-2.09, -0.17]][v % 4];
     g.lineWidth = 5;
     g.beginPath();
     g.moveTo(Math.sin(mi) * 14.5, cy - Math.cos(mi) * 14.5);

@@ -788,3 +788,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   osamocené překážky v čistém stavu a klidné výšce. `SEEDS=100 node test24.js` projede 100 semínek × 5 zkoušek.
 - `node test35.js`: měření (stav bajt po bajtu, žádné volání serveru, začátky všech 15 bloků, dolety, zápis, text, schránka), zvuky, rozložení ve 4 velikostech.
   Háček `__t.mer()`.
+## K36: městské překážky shora – semafor, hodiny, billboard (22. 12.)
+- Místo cedule se šipkami tři druhy (blok „K36“ v `hra.html`, funkce `ck…`): `ckSem`, `ckClock`, `ckBill`. Společné tmavé pouzdro
+  se světlým lemem (`ckBox`), závěsná tyč se světlým lemem po obou stranách (`ckMast`), barvy `CKC`. Zásah beze změny (`thr` 26), kresba končí 4 px pod ním.
+- **Druh** `o.ck` (0 semafor, 1 hodiny, 2 billboard) a **podoba** `o.cv` (počty `CKV`) se zapíšou při vzniku překážky (`ckSet` ve `spawn`, i u brány
+  komín + překážka shora). Losuje se z vlastní řady `ckRnd` odvozené ze semínka letu, nikdy z `rnd()`, jinak by se změnila trať. Váhy `CKW` 45 / 30 / 25 %.
+  Druh, který je ještě vidět, se vynechá; tři stejné za sebou nikdy. Dostane ho každá překážka shora, kreslí se jen na území města (K32).
+- Semafor: svítí jen červená nebo žlutá (`cv % 2`), zelená nikdy, nebliká. Krátká délka 2 světla, dlouhá dvě návěstidla.
+- Billboard: panel nejvýš 90 px, delší překážku doplní tyč; motivy `ckMot` (hvězda, dárek, koule, zvonek), barvy ploch `CKB`. Druhá podoba (vysoký panel přes
+  celou délku) je v historii větve `cedule`, commit „obě podoby billboardu“.
+- Úlomky `ckKind` podle druhu. Vše předkreslené přes `akSpr` (klíč `ck<druh>_<délka>_<podoba>`).
+- Statistiky a měření: klíč příčiny pádu zůstává `ic1`, jméno je „Městská překážka“ (společné; tři jména by příčinu rozdělila na třetiny a starší záznamy druh neznají).
+- Kontrola trati: `node trat.js` (viz začátek souboru).
