@@ -145,3 +145,14 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   Krampusův smích), úvod a finále = menu – navrženo, nepostaveno.
 - Měření: má odlétat bloky roku 3 a 4 (holý let i se štítem, bez gadgetu Bomba / Pytel navíc) a poslat text výsledků.
 - Doména elevenlabsusercontent.com (nebo ruční nahrání skladeb na GitHub do test/hudba/).
+
+## 22. 12. večer – HOTOVO v main (K36, K37 v README)
+- K36: místo cedule se ve městě náhodně střídají semafor (svítí jen červená / žlutá), hodiny a billboard; trať beze změny (`trat.js`).
+- K37: hudba ve scénách (ztlumení na polovinu + fanfára), zvuky `kfly`, `kfall`, `klaugh`, `finale`; hudba na 22 %.
+  Slabé místo: `warn` má nad hudbou jen ~2 dB (návrh +4–5 dB, nerozhodnuto).
+- Hudba: Dominik vybral styl „Energetic festive adventure“ (orchestrální honička). `test/hudba/mesto.mp3` = vybraná skladba (−16 LUFS,
+  128 kb/s). Zbývá les (112 bpm), mraky (134), pól (144), menu (100): prompty v chatu 22. 12., flow 5WF0CTdWep1Fnx8HpTSt, uzel „les“
+  GP3MgDG3KCuyT4pzChtw připravený. ElevenLabs 22. 12. večer vracel chybu „Query rejected by admin query settings“ (jejich strana),
+  zkusit znovu. Skladba = 1 125 kreditů. Doména elevenlabsusercontent.com už je povolená, stahování funguje.
+- Plné sady 22. 12. večer: vše OK.
+ČEKÁ NA DOMINIKA: měření obtížnosti (postup v chatu), vyjádření k městu a billboardu, poslech zvuků scén.
