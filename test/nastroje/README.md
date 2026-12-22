@@ -696,9 +696,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Střed pásu se řídí časem, ne dráhou** (`prStep`): do hranice urazí za zbývající vteřiny zbývající cestu. Saně (1,6× rychlost) sebrané
   nebo skončené uprostřed proto nic nerozhodí, jen se pás proti zemi nepatrně posouvá. Za hranicí už jede se zemí.
 - Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
-  `PR.cB` 0,35 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
-- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Skutečná mezera je 2 s a kousek
-  k tomu, protože poslední překážka staré kapitoly obvykle letí o něco dřív (průměr 2,6–3,4 s, po bouřce až 5 s). Koule v klidu
+  `PR.cB` 0,5 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
+- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Mezera (zásah–zásah, i od konce bouřky) je
+  2,0–3,4 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
   nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
 - **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
   do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
