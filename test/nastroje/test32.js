@@ -40,13 +40,12 @@ const boot = async (low) => {
       let balls = 0, wrong = 0;
       for (let s = 1; s <= 12; s++) {
         __go(m, p, 108, s * 97); T.k5set({ nextPU: 1e9 }); // bez bonusů: saně by překážky rozbily
-        let a = -9, b = 9, done = 0; const seen = new Set();
+        let a = -9, b = 9, done = 0;
         for (let i = 0; i < 60 * 17; i++) {
+          T.k15().K15.rv = 1; T.k15do.inv(9); T.k13do.set({ sledT: 0 }); // proletí překážkami a nerozbije je (jako po druhé šanci)
           __fly(); const G = T.g(), K = T.k32(), t = __rt(p), v = K.v;
           if (!done && G.pas !== p) { done = 1; mm.push(Math.abs(K.m - (G.PX - v * G.t))); }
-          // nezranitelný bot překážky, do kterých narazí, rozbije (zmizí dřív, než ho minou): počítají se ve chvíli rozbití
-          for (const o of seen) if (o.gone) { seen.delete(o); if (t <= 0) a = Math.max(a, t); else b = Math.min(b, t); }
-          for (const o of G.obs.concat(K.lcs)) { if (o.gone) continue; seen.add(o);
+          for (const o of G.obs.concat(K.lcs)) { if (o.gone) continue;
             const hx = 24 + (o.spin ? o.len / 2 : Math.abs(Math.cos(o.a)) * o.len / 2); // 24 = zásah
             if (o.x - hx <= G.PX && o.x + hx >= G.PX) { if (t <= 0) a = Math.max(a, t); else b = Math.min(b, t); }
             if (K.on && (o.mg || o.k === 'lc') && !o._z) { o._z = 1; const side = o.x > K.m ? K.z1 : K.z0; if (o.x > K.m - 0.5 * v && o.x < K.m + 0.4 * v) wrong++; if ((side / 3 | 0) !== G.pas) wrong++; } }

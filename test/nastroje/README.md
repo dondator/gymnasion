@@ -698,7 +698,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
   `PR.cB` 0,5 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
 - **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Mezera (zásah–zásah, i od konce bouřky) je
-  2,0–3,4 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
+  2,0–3,7 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
   nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
 - **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
   do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
@@ -724,5 +724,5 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   menu, saně, start z 2. půlky, komín a úlomky podle území, celé lety rok 2, 3 a Rudý měsíc běžně i úsporně, chyby na stránce.
 - Snímky: `node prechodshot.js '[{"name":"a","p":0,"seed":19,"ts":[-0.3]}]' složka` (`p` = kapitola před hranicí, `ts` = s vůči hranici,
   `low` = úsporný režim, `fly` = Rudý měsíc). Háček `__t.k32()` (`on`, `m`, `L`, `q`, `f`, `PR`, `kind`, `lcs`, `qi`/`qn` = předkresleno).
-- Obtížnost (bot pro, n = 60, stejná semínka, 22. 12.): rok 2 celý E 21 → 22, rok 3 celý 18 → 15 (před = větev hustota34 bez přechodu).
-  Rozdíly bloků jsou v rozmezí náhody (±6 bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+- Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
