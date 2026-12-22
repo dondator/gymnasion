@@ -685,3 +685,44 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   mediány letu good rok 3 13–17 s, rok 4 17–24 s, rok 5–7 19–28 s.
 - Překážek před hráčem mimo blesky (průměr / podíl času bez překážky): nad mraky rok 2 1,15 / 3 %, rok 3 0,84 / 16 %, rok 4 0,75 / 25 %;
   rok 5 les 0,62 / 38 % (prázdná místa nejvýš kolem 1 s, vedou přes ně řady dárků).
+
+## K32: přechod mezi kapitolami bez brány (22. 12.)
+- Roky 2+ a Rudý měsíc (i pól → les mezi koly): místo svítící brány se krajina plynule mění. Rok 1 beze změny (cutscény). Kód brány
+  (`yArch`, `yStep`, `yDraw`) je smazaný, vše je v bloku „K32“ v `hra.html`, stav v `PR`.
+- **Jak to funguje**: mezi kapitolami leží pás široký `PR.L` px, jeho střed `PR.m` projede Santou přesně v t = `PEND`. `prF(x)` = 0 (stará)
+  … 1 (nová krajina) v místě x; řídí zem (`prGround`, `prSnow`), oblaka (`prSea`), kopce (`prSkew`), domy (`prRise`, rostou po jednom)
+  i drobnosti u země (`prDeco`). `prQ()` = 0 … 1 celý přechod v čase: barvy nebe a `fx` (`prCol`), hory v oparu, měsíc.
+  Kreslí `prBack` místo vrstev úseku. Šířka 4 s letu + přelet obrazovky = asi 6 s.
+- **Střed pásu se řídí časem, ne dráhou** (`prStep`): do hranice urazí za zbývající vteřiny zbývající cestu. Saně (1,6× rychlost) sebrané
+  nebo skončené uprostřed proto nic nerozhodí, jen se pás proti zemi nepatrně posouvá. Za hranicí už jede se zemí.
+- Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
+  `PR.cB` 0,35 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
+- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Skutečná mezera je 2 s a kousek
+  k tomu, protože poslední překážka staré kapitoly obvykle letí o něco dřív (průměr 2,6–3,4 s, po bouřce až 5 s). Koule v klidu
+  nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
+- **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
+  do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
+  pruhu zvlášť v `bgMk`.
+- Území: překážka, koule a dárek si při prvním nakreslení uloží kapitolu `pz` (vzhled); podle ní jsou i úlomky (`slKind`) a příčina pádu.
+- Název kapitoly a stuha „Kolo N“ jsou při přechodu menší v pruhu země (`PR.lo`). V menu se přechod ruší (`menuScene`), v `reset` taky.
+- Úsporný režim: stejný přechod bez zadních vrstev, hvězd a drobností u země.
+- Výkon (`node prechodperf.js '{"ps":[0,1,2]}'`, 1280×720 bez grafické karty, ms na snímek; volby `cpu` zpomalení, `low`, `fly` = Rudý
+  měsíc, `rep`, `w` = nejpomalejší snímky; `HRA=cesta` změří jinou verzi):
+
+| přechod | medián před → po | 95 % | maximum | první snímek |
+|---|---|---|---|---|
+| Les → Velkoměsto | 6,2 → 4,0 | 7,8 → 5,3 | 12,2 → 6,1 | 9,8 → 3,5 |
+| Velkoměsto → Nad mraky | 3,6 → 3,4 | 5,6 → 4,9 | 8,9 → 6,3 | 6,6 → 3,1 |
+| Nad mraky → Pól | 4,0 → 4,0 | 5,2 → 5,2 | 10,7 → 8,1 | 6,3 → 4,0 |
+| Pól → Les (Rudý měsíc) | 4,3 → 4,0 | 6,0 → 6,4 | 9,4 → 13,3 | 7,2 → 3,9 |
+| Les → Velkoměsto, úsporně | 3,4 → 2,1 | 4,1 → 2,7 | 14,0 → 4,3 | 6,1 → 2,3 |
+
+  Před = prototyp 5aad188. Při 4× zpomaleném procesoru první snímek Les → Velkoměsto 53–92 → 15–26 ms; celý přechod je tam ale
+  2–3× dražší než běžný let (medián kolem 26–32 ms), nejvíc stojí rostoucí domy a obloha překreslovaná kvůli změně barev.
+- `node test32.js`: hranice krajiny na hranici kapitoly, klid (12 letů na každou z 9 hranic), vrstvy po jedné na snímek a žádná v prvním
+  snímku přechodu, obraz těsně před a po začátku / hranici / konci, barva nebe a země snímek po snímku, pauza, pád, druhá šance, restart,
+  menu, saně, start z 2. půlky, komín a úlomky podle území, celé lety rok 2, 3 a Rudý měsíc běžně i úsporně, chyby na stránce.
+- Snímky: `node prechodshot.js '[{"name":"a","p":0,"seed":19,"ts":[-0.3]}]' složka` (`p` = kapitola před hranicí, `ts` = s vůči hranici,
+  `low` = úsporný režim, `fly` = Rudý měsíc). Háček `__t.k32()` (`on`, `m`, `L`, `q`, `f`, `PR`, `kind`, `lcs`, `qi`/`qn` = předkresleno).
+- Obtížnost (bot pro, n = 60, stejná semínka, 22. 12.): rok 2 celý E 21 → 22, rok 3 celý 18 → 15 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (±6 bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
