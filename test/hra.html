@@ -5475,6 +5475,69 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-fso .ak-ic{font-size:26px}
 #ov .ak-st .svx{position:absolute;right:26px;top:26px;width:60px;height:60px;border-radius:var(--ak-r-m);background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice);border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:32px}
 #ov .ak-st .svx svg{width:1em;height:1em}
+/* ===== OHLAS (prototyp vzhledu): Napsat autorovi, Baví tě to? ===== */
+.ak-pzp.set{padding-left:80px;padding-right:80px}
+#ov .oh-in{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:66px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);color:#fff;font-size:26px;padding-top:4px;box-sizing:border-box;white-space:nowrap;transition:transform .06s,box-shadow .06s}
+#ov .oh-in .ak-ic{font-size:32px;margin-top:-4px}
+#ov .oh-in:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-blue-d)}
+.oh-row{display:flex;gap:48px;width:100%}
+#ov .oh-row>button{flex:1 1 0;width:auto;height:66px;margin:0;font-size:24px}
+#ov .oh-row>button:first-child:not(:last-child){flex:0 0 416px}
+.oh-p{width:1000px;box-sizing:border-box;padding:34px 48px 48px;gap:28px}
+.oh-tabs{display:flex;gap:18px;width:100%}
+#ov .oh-tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:12px;height:68px;border-radius:var(--ak-r-m);background:var(--ak-bg);color:#fff;font-size:26px;padding-top:4px;box-sizing:border-box}
+#ov .oh-tab .ak-ic{font-size:38px;margin-top:-4px}
+#ov .oh-tab.on{background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice)}
+.oh-r{display:flex;gap:18px;width:100%;height:216px}
+.oh-f{position:relative;flex:1;min-width:0;background:#fff;border-radius:var(--ak-r-m);box-shadow:0 6px 0 var(--ak-ice);display:flex;flex-direction:column}
+#ov .oh-f textarea{flex:1;min-height:0;width:100%;box-sizing:border-box;border:0;outline:0;background:none;resize:none;padding:18px 22px 0;color:var(--ak-deep);font:700 30px/1.2 var(--ak-font);user-select:text;-webkit-user-select:text;touch-action:pan-y;border-radius:inherit}
+#ov .oh-f textarea::placeholder{color:var(--ak-dim);opacity:1}
+.oh-f em{align-self:flex-end;font-style:normal;font-size:19px;color:var(--ak-dim);padding:6px 18px 10px}
+#ov .oh-send{flex:none;width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:var(--ak-r-m);background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep);font-size:28px;transition:transform .06s,box-shadow .06s}
+#ov .oh-send{--oh-cut:var(--ak-yellow)}
+#ov .oh-send[disabled]{--oh-cut:var(--ak-track)}
+#ov .oh-send .ak-ic{font-size:60px}
+#ov .oh-send:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-yellow-d)}
+#ov .oh-send[disabled]{background:var(--ak-track);box-shadow:0 6px 0 var(--ak-blue-d);color:var(--ak-ice);transform:none}
+/* B: tři sloupce, krajní stejně široké */
+.oh-p.b{width:1080px}
+.oh-p.b .oh-tabs{flex-direction:column;justify-content:space-between;gap:0;width:216px;flex:none}
+#ov .oh-p.b .oh-tab{flex:none;height:60px;justify-content:flex-start;padding-left:22px}
+#ov .oh-p.b .oh-send{width:216px}
+/* telefon s klávesnicí: okno nahoru, bez nadpisu a křížku, vše nad klávesnicí */
+.ak-pz.ohkb{align-items:flex-start;padding-top:14px;box-sizing:border-box}
+.ohkb .oh-p{padding:22px 32px 30px;gap:20px;width:1160px}
+.ohkb .oh-p .ak-pzt,#ov .ohkb .oh-p .svx{display:none}
+.ohkb .oh-p.a .oh-r{height:180px}
+.oh-ok{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 0 4px}
+.oh-ok .ak-ic{font-size:120px}
+.oh-ok b{font-size:52px;letter-spacing:.04em;padding-top:4px}
+.oh-ok span{font-size:26px;color:var(--ak-ice)}
+/* otázka v menu: karta na místě loga (gadgety, HRÁT i mise zůstávají volné) */
+.ak-menu.ohq .ak-logo,.ak-menu.ohq .ak-xm{display:none}
+.oh-q{position:absolute;left:40px;top:128px;width:420px;box-sizing:border-box;z-index:12;background:var(--ak-panel);border-radius:28px;box-shadow:0 10px 0 var(--ak-deep);padding:18px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.oh-qt{height:34px;display:flex;align-items:center;justify-content:center;font-size:30px;padding-top:4px;box-sizing:border-box}
+#ov .oh-q .svx{right:14px;top:12px;width:44px;height:44px;border-radius:14px;font-size:24px;box-shadow:0 4px 0 var(--ak-ice)}
+.oh-fs{display:flex;gap:12px}
+#ov .oh-fc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:112px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);font-size:20px;transition:transform .06s,box-shadow .06s}
+#ov .oh-fc .ak-ic{font-size:72px}
+#ov .oh-fc:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-blue-d)}
+.oh-q.on .oh-fs{margin-bottom:6px}
+#ov .oh-q.on .oh-fc{height:96px;gap:3px}
+#ov .oh-q.on .oh-fc .ak-ic{font-size:62px}
+#ov .oh-q.on .oh-fc{background:var(--ak-bg);box-shadow:none;color:var(--ak-ice)}
+#ov .oh-q.on .oh-fc.on{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep)}
+.oh-q .oh-f{flex:none;height:92px}
+#ov .oh-q .oh-f textarea{font-size:26px;padding:14px 18px 10px}
+.oh-qb{display:flex;gap:12px;padding:6px 0 4px}
+#ov .oh-qb button{flex:1 1 0;height:56px;border-radius:var(--ak-r-m);display:flex;align-items:center;justify-content:center;font-size:25px;padding-top:4px;box-sizing:border-box;background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d)}
+#ov .oh-qb button.y{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep)}
+#ov .oh-qb button:active{transform:translateY(4px)}
+.oh-q.kb{top:8px;padding-top:14px;padding-bottom:12px}
+.oh-q.kb .oh-qt,#ov .oh-q.kb .svx{display:none}
+.oh-q .oh-ok{flex-direction:row;justify-content:center;gap:18px;height:158px;padding:0}
+.oh-q .oh-ok .ak-ic{font-size:76px}
+.oh-q .oh-ok b{font-size:44px}
 /* mapa */
 #ov .ak-st .mapw{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,13,46,.84)}
 .ak-bare{background:var(--ak-bg)}
@@ -10673,7 +10736,7 @@ body.tight .sh-root .sh-grid.k17g {
       '<button class="ak-tg' + (on ? " on" : "") + '" data-tg="' + id + '" role="switch" aria-checked="' + !!on + '"><span>' + lab + "</span><i></i></button>";
     return (
       '<div class="ak-pzp' +
-      (game ? " game" : "") +
+      (game ? " game" : " set") +
       '">' +
       (game ? "" : '<button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + "</button>") +
       '<div class="ak-pzt">' +
@@ -10695,12 +10758,15 @@ body.tight .sh-root .sh-grid.k17g {
       tg("snd", SFX.sound(), TXTU.snd) +
       tg("mus", SFX.musicOn(), TXTU.mus) +
       tg("low", isLowFx(), TXTU.low) +
+      (game ? '</div></div><div class="oh-row"><button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>" : '<button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>") +
       (fsNow() ? '<button class="ak-chip ak-fso" id="pzF">' + ai("full") + TXTU.fsOut + "</button>" : "") +
       (!game && GU.test ? '<button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button>' : "") +
-      "</div></div></div>"
+      (game ? "</div></div>" : "</div></div></div>")
     );
   }
   function akSetBind(root) {
+    const oh = root.querySelector("[data-oh]");
+    if (oh) oh.addEventListener("click", (e) => { e.stopPropagation(); ohOpen("b"); });
     root.querySelectorAll("[data-tg]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -10758,6 +10824,111 @@ body.tight .sh-root .sh-grid.k17g {
       if (e.target === w || e.target.closest(".svx")) w.remove();
     });
     akSetBind(w);
+  }
+  // ---------- OHLAS (prototyp vzhledu, nic se neodesílá): okno „Napsat autorovi“ a otázka „Baví tě to?“ v menu
+  const OHT = {
+    t: "Napsat autorovi", send: "Odeslat", skip: "Přeskočit", ok: "Díky!", ok2: "Autor si to přečte.",
+    kind: [["bulb", "Nápad", "Co by hru zlepšilo?"], ["bug", "Chyba", "Co nefunguje?"], ["heart", "Pochvala", "Co se ti líbí?"]],
+    q: "Baví tě to?", more: "Chceš něco dodat?", face: [["sad", "Nebaví"], ["mid", "Ujde"], ["fun", "Baví"]],
+  };
+  // hlava sněhuláka: společný základ, mění se oči, pusa a doplňky
+  const ohSnow = (o) =>
+    '<circle cx="24" cy="28" r="17" fill="#fff"/><path d="M24 11a17 17 0 0 1 0 34 26 26 0 0 0 0-34Z" fill="#D5E2FF"/>' + o +
+    '<path d="M11 15C12 4 25 0 35 6L37.5 15Z" fill="#F0303A"/><path d="M27 3.4Q31.500 3.600 35 6L37.500 15H29Q30.500 9 27 3.400Z" fill="#C81C28"/><path d="M35 6 42 12" stroke="#C81C28" stroke-width="4" stroke-linecap="round"/><circle cx="42.500" cy="13.500" r="3.800" fill="#fff"/><rect x="8" y="12.500" width="32" height="6.500" rx="3.200" fill="#fff"/><path d="M26 12.500h10.800a3.250 3.250 0 0 1 0 6.500H26Z" fill="#D5E2FF"/>';
+  const ohNose = '<path d="M22 27.500 33 30.500 22 32.500Z" fill="#FF8A1F"/>',
+    ohEy = '<circle cx="17" cy="25.500" r="2.500" fill="#050D2E"/><circle cx="30" cy="25.500" r="2.500" fill="#050D2E"/>',
+    ohM = (d) => '<path d="' + d + '" fill="none" stroke="#050D2E" stroke-width="2.600" stroke-linecap="round"/>';
+  const OHI = {
+    pen: '<path d="M3 21l1.300-5.700L15.500 4.100l4.400 4.400L8.700 19.700Z" fill="#fff"/><path d="M15.500 4.100l1.700-1.700a1.900 1.900 0 0 1 2.700 0l1.700 1.700a1.900 1.900 0 0 1 0 2.700l-1.700 1.700Z" fill="#F0303A"/><path d="M3 21l1.300-5.700 4.400 4.400Z" fill="#FFD21F"/>',
+    send: '<path d="M1.500 11 22.500 2 17 21.500 10.800 15.200Z" fill="currentColor"/><path d="M10.800 15.200 22.500 2 8 13.300V21.500Z" fill="currentColor"/><path d="M8.300 13.600 19 5.300 10.700 15.300" fill="none" stroke="var(--oh-cut)" stroke-width="1.500" stroke-linejoin="round"/>',
+    bulb: '<path d="M12 1.500a7.700 7.700 0 0 1 4.600 13.900c-.9.700-1.100 1.300-1.100 2.100h-7c0-.8-.2-1.400-1.100-2.100A7.700 7.700 0 0 1 12 1.500Z" fill="#FFD21F"/><path d="M12 1.500a7.700 7.700 0 0 1 4.600 13.900c-.9.700-1.100 1.300-1.100 2.100H12Z" fill="#F2B400"/><rect x="8.500" y="18" width="7" height="2.300" rx="1" fill="#6E8CDB"/><rect x="9.700" y="20.800" width="4.600" height="2.200" rx="1.100" fill="#6E8CDB"/>',
+    bug: '<path d="M6.500 9.500 3 7M6 14H1.800M6.500 18 3.200 21M17.500 9.500 21 7M18 14h4.200M17.500 18l3.300 3M9.500 5 7.500 2M14.500 5l2-3" stroke="#6E8CDB" stroke-width="2" stroke-linecap="round"/><path d="M7.500 8a4.500 4.500 0 0 1 9 0Z" fill="#6E8CDB"/><rect x="5.500" y="8" width="13" height="14.500" rx="6.500" fill="#F0303A"/><path d="M12 8a6.500 6.500 0 0 1 6.500 6.500V16a6.500 6.500 0 0 1-6.500 6.500Z" fill="#C81C28"/><path d="M12 8v14.500" stroke="#050D2E" stroke-width="1.500"/><circle cx="8.800" cy="13" r="1.500" fill="#050D2E"/><circle cx="15.200" cy="13" r="1.500" fill="#050D2E"/><circle cx="9.300" cy="17.800" r="1.300" fill="#050D2E"/><circle cx="14.700" cy="17.800" r="1.300" fill="#050D2E"/>',
+    heart: '<path d="M12 21.500C5 16 1.500 12.500 1.500 8.300A5.600 5.600 0 0 1 12 5.600 5.600 5.600 0 0 1 22.500 8.300C22.500 12.500 19 16 12 21.500Z" fill="#F0303A"/><path d="M12 5.600A5.600 5.600 0 0 1 22.500 8.300C22.500 12.500 19 16 12 21.500Z" fill="#C81C28"/><path d="M5 8.600a2.600 2.600 0 0 1 2.300-2.600" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>',
+    sad: ohSnow('<path d="M13.500 22.500 19 21M34 22.500 28.500 21" stroke="#050D2E" stroke-width="2.200" stroke-linecap="round"/><circle cx="17" cy="26.500" r="2.300" fill="#050D2E"/><circle cx="30" cy="26.500" r="2.300" fill="#050D2E"/><path d="M14.500 30c2 3 2.200 5.500 0 5.500s-2-2.500 0-5.500Z" fill="#3D8BFF"/>' + ohNose + ohM("M18.500 39.500Q24 34.500 29.500 39.500")),
+    mid: ohSnow(ohEy + ohNose + ohM("M18.500 38H29.500")),
+    fun: ohSnow(ohM("M14.300 26.500Q17 22.500 19.700 26.500M27.300 26.500Q30 22.500 32.700 26.500") + '<circle cx="12.800" cy="31" r="2.300" fill="#FF9AA0"/><circle cx="35" cy="31" r="2.300" fill="#FF9AA0"/>' + ohNose + '<path d="M16.500 35H31.500Q30 42.500 24 42.500T16.500 35Z" fill="#050D2E"/><path d="M20 40.800Q24 37.500 28 40.800 26.500 42.500 24 42.500T20 40.800Z" fill="#F0303A"/>'),
+  };
+  function ohI(k) {
+    return '<svg class="ak-ic" viewBox="0 0 ' + (/sad|mid|fun/.test(k) ? "48 48" : "24 24") + '">' + OHI[k] + "</svg>";
+  }
+  // společné pro obě pole: klávesy nesmí do hry, na dotyku se okno po dobu psaní posune nad klávesnici
+  function ohField(root, box, cls, ch) {
+    const a = root.querySelector("textarea");
+    for (const k of ["keydown", "keyup"])
+      a.addEventListener(k, (e) => { e.stopPropagation(); if (e.key === "Escape") a.blur(); });
+    a.addEventListener("focus", () => { if (TOUCH || navigator.maxTouchPoints > 0) box.classList.add(cls); });
+    a.addEventListener("blur", () => box.classList.remove(cls));
+    a.addEventListener("input", () => ch && ch(a.value));
+    // tlačítka vedle pole neberou poli zaměření (jinak by okno pod prstem uskočilo)
+    root.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (e) => e.preventDefault()));
+    return a;
+  }
+  function ohOpen(v) {
+    const stg = ov.querySelector(".ak-st");
+    if (!stg) return;
+    let kind = 0;
+    const tabs = '<div class="oh-tabs">' + OHT.kind.map((k, i) => '<button class="oh-tab' + (i ? "" : " on") + '" data-k="' + i + '">' + ohI(k[0]) + k[1] + "</button>").join("") + "</div>",
+      fld = '<div class="oh-f"><textarea maxlength="500" aria-label="' + OHT.t + '" placeholder="' + OHT.kind[0][2] + '"></textarea><em>0/500</em></div>',
+      snd = '<button class="oh-send" disabled>' + ohI("send") + OHT.send + "</button>";
+    stg.insertAdjacentHTML(
+      "beforeend",
+      '<div class="ak-pz ovl ohw"><div class="ak-pzp oh-p ' + v + '"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + OHT.t + "</div>" +
+        (v === "a" ? tabs + '<div class="oh-r">' + fld + snd + "</div>" : '<div class="oh-r">' + tabs + fld + snd + "</div>") +
+        "</div></div>",
+    );
+    const w = stg.lastElementChild,
+      b = w.querySelector(".oh-send"),
+      a = ohField(w, w, "ohkb", (x) => { w.querySelector("em").textContent = x.length + "/500"; b.disabled = !x.trim(); });
+    // zavírá jen klepnutí, které vedle okna i začalo (po klepnutí do pole okno uskočí nahoru a prst zůstane „vedle“)
+    let dn = null;
+    w.addEventListener("pointerdown", (e) => { e.stopPropagation(); dn = e.target; });
+    w.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if ((e.target === w && dn === w) || e.target.closest(".svx")) return w.remove();
+      const t2 = e.target.closest(".oh-tab");
+      if (t2) {
+        kind = +t2.dataset.k;
+        w.querySelectorAll(".oh-tab").forEach((q) => q.classList.toggle("on", q === t2));
+        a.placeholder = OHT.kind[kind][2];
+      }
+      if (e.target.closest(".oh-send")) {
+        a.blur();
+        w.querySelectorAll(".ak-pzt,.oh-tabs,.oh-r").forEach((q) => q.remove());
+        w.firstElementChild.style.width = "620px";
+        w.firstElementChild.insertAdjacentHTML("beforeend", '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b><span>" + OHT.ok2 + "</span></div>");
+      }
+    });
+  }
+  function ohAsk() {
+    const m = ov.querySelector(".ak-menu");
+    if (!m || m.querySelector(".oh-q")) return;
+    m.classList.add("ohq");
+    m.insertAdjacentHTML(
+      "beforeend",
+      '<div class="oh-q"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="oh-qt">' + OHT.q + '</div><div class="oh-fs">' +
+        OHT.face.map((f) => '<button class="oh-fc">' + ohI(f[0]) + f[1] + "</button>").join("") + "</div></div>",
+    );
+    const w = m.lastElementChild,
+      end = () => { w.remove(); m.classList.remove("ohq"); };
+    w.addEventListener("pointerdown", (e) => e.stopPropagation());
+    w.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest(".svx, .oh-sk")) return end();
+      const f = e.target.closest(".oh-fc");
+      if (f) {
+        w.querySelectorAll(".oh-fc").forEach((q) => q.classList.toggle("on", q === f));
+        if (!w.classList.contains("on")) {
+          w.classList.add("on");
+          w.insertAdjacentHTML("beforeend", '<div class="oh-f"><textarea maxlength="500" aria-label="' + OHT.more + '" placeholder="' + OHT.more + '"></textarea></div><div class="oh-qb"><button class="oh-sk">' + OHT.skip + '</button><button class="y">' + OHT.send + "</button></div>");
+          ohField(w, w, "kb");
+        }
+      }
+      if (e.target.closest(".oh-qb .y")) {
+        w.className = "oh-q";
+        w.innerHTML = '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b></div>";
+        setTimeout(end, 1800);
+      }
+    });
   }
   // odkud letět po „Znovu“ / návratu do menu: nejdál = pokračuj tam; starší úsek z mapy = odtud, kde jsi startoval
   function akSelBack() {
@@ -26844,6 +27015,7 @@ body.tight .sh-root .sh-grid.k17g {
       // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
       nv: () => ({ off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lo: NV.lo, la: NV.la, fs: NV.fs, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
       nvdo: { done: nvDone, off: nvOff, fresh: () => { NV.off = 0; NV.d = {}; LS.set("xm-santa-nav", {}); } },
+      ohlas: { open: ohOpen, ask: ohAsk },
       toast: (txt, z) => {
         toasts.push({ l: 2.4, txt, z });
       },

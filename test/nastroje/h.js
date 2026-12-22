@@ -3,7 +3,7 @@ const { chromium } = (() => { try { return require('playwright'); } catch (e) { 
 const FILE = 'file://' + (process.env.HRA || require('path').resolve(__dirname, '..', 'hra.html'));
 async function open(vp, opts = {}) {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
-  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: !!opts.touch, isMobile: !!opts.touch });
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: opts.dsf || 1, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   await ctx.route(/^https?:/, (r) => r.abort());
   await ctx.addInitScript((o) => {
     sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: o.name || 'Host', cls: 'Web', teach: false, web: o.web !== false, test: true, t: new Date().toISOString() }));
