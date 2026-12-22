@@ -150,8 +150,19 @@ const { open } = require('./h.js');
       ok('10e rok 2 ve hře: start 612 px/s (85 % V = 720), konec lesa 648 (90 %)', Math.abs(v2s - 612) < 0.5 && Math.abs(v2e - 648) < 0.5, { v2s, v2e });
       const gT = (n, p, tt) => { yr(n, p); Y.yStartSet(p); T.start(); T.setT(tt); return K6.g ? Y.y1v('gT', p >> 1, 80 + tt / 3) / T.y16().dnK : 0; };
       ok('10f hustota: rozestupy v prvních 40 s roku 2 ≥ konec úseku 1.3 (nehustší)', gT(2, 0, 0) >= 1.25 && gT(2, 0, 40) >= 1.25, [gT(2, 0, 0), gT(2, 0, 40)]);
-      yr(3); const k3 = T.y16(); yr(2); const k2 = T.y16(); yr(12); const k12 = T.y16();
-      ok('10g rok 3: rychlost × 1,035, hustota +4 %; hustota nejvýš × 1,3', Math.abs(k3.spK - 1.035) < 1e-9 && Math.abs(k3.dnK - 1.04) < 1e-9 && k2.spK === 1 && k12.dnK <= 1.3, { k3, k12 });
+      // K31: hustota roků 3+ podle tabulek Y16.dN / sN / lN (řádek 5 platí dál × dK5), rok 2 = 1, Rudý měsíc po staru
+      { const Q = T.y16().Y16, at = (n, h) => { yr(n, h); Y.yStartSet(h); T.start(); return T.y16(); }, bad2 = [];
+        const k2 = at(2, 0), k3 = at(3, 0);
+        ok('10g rychlost roku 3 × 1,035, rok 2 hustota 1', Math.abs(k3.spK - 1.035) < 1e-9 && k2.spK === 1 && k2.dnK === 1, [k2.dnK, k3.spK]);
+        for (const n of [3, 4, 5, 6, 7, 15]) { at(n, 0); const g = Math.min(Q.dMx, 1 + Q.dK5 * Math.max(0, n - 5)), q = Math.min(5, n);
+          for (let p = 0; p < 4; p++) { if (p) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } if (T.g().pas !== p) bad2.push([n, p, 'kapitola', T.g().pas]); T.setT(60); const ex = Q.dN[q][p] * g;
+            if (Math.abs(T.y16().dnK - ex) > 1e-9 || Math.abs(Y.ydv('gT') - Y.y1v('gT', p, 100) / ex) > 1e-9 || Math.abs(Y.ydv('bb') - Y.y1v('bb', p, 100) * Q.sN[q] * g) > 1e-9 || Math.abs(Y.yLtK() - Q.lN[q] * g) > 1e-9) bad2.push([n, p, T.y16().dnK, ex]);
+            if (ex < 0.6 - 1e-9 || ex > 1.3) bad2.push([n, p, 'mimo 0,6–1,3', ex]); } }
+        ok('10g2 roky 3+: hustota, zvláštní překážky a blesky podle tabulek K31, hustota 0,6–1,3', !bad2.length, bad2.slice(0, 4));
+        yr(5); T.menu(); T.k21do.go(); const bad3 = [];
+        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== 1) bad3.push([k, T.y16().dnK]); }
+        ok('10g3 Rudý měsíc: hustota kola 1 + 4 % za kolo, strop 1,3 (tabulky roků se ho netýkají)', !bad3.length, bad3);
+        T.menu(); }
       // přes hranici kapitol i půlek v jednom letu bez cuknutí
       // (základní rychlost bez saní / bonusů: Y.yV = baseV)
       const bv = () => Y.yV(T.g().t);

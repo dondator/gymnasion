@@ -10,16 +10,16 @@ const cfg = Object.assign({ lvls: ['good', 'pro'], n: 100, par: 2, y1: true, yrs
 const bot = (c) => new Promise((res) => execFile('node', [__dirname + '/bot.js', JSON.stringify(c)], { maxBuffer: 1 << 26 }, (e, out) => {
   const l = (out || '').split('\n').find((x) => x.startsWith('{')); res(l ? JSON.parse(l) : { err: String(e) });
 }));
-const BL = { 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 4] };
+const BL = { 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 4], 5: [0], 6: [0], 7: [0] }; // K31: rok 5+ = celá cesta jako jeden blok
 const PN = ['Les', 'Velkoměsto', 'Nad mraky', 'Pól'];
 const VB = [0.85, 0.9, 0.95, 1.0, 1.03];
 const vAt = (N, h) => { const p = Math.min(3, h >> 1), u = (h - 2 * p) / 2; return Math.round(Math.min(880, 720 * (VB[p] + (VB[p + 1] - VB[p]) * u) * Math.pow(1.035, N - 2))); };
 const bEnd = (N, i) => (i + 1 < BL[N].length ? BL[N][i + 1] : 8);
-const bName = (N, i) => { const a = BL[N][i], b = bEnd(N, i); return b - a === 1 ? PN[a >> 1] + ' ' + ((a & 1) + 1) + '/2' : b - a === 2 ? PN[a >> 1] : PN[a >> 1] + '+' + PN[(b >> 1) - 1]; };
+const bName = (N, i) => { const a = BL[N][i], b = bEnd(N, i); return b - a === 1 ? PN[a >> 1] + ' ' + ((a & 1) + 1) + '/2' : b - a === 2 ? PN[a >> 1] : b - a === 8 ? 'celá cesta' : PN[a >> 1] + '+' + PN[(b >> 1) - 1]; };
 (async () => {
   const jobs = [];
   for (const lvl of cfg.lvls) {
-    const b = { lvl, n: cfg.n, maxT: 500 };
+    const b = { lvl, n: cfg.n, maxT: 600, y16: cfg.y16 };
     if (cfg.y1) for (let s = 0; s < 12; s++) for (const hh of [0, 1]) jobs.push({ key: `${lvl} y1 ${s} ${hh}`, c: Object.assign({}, b, { sec: s, stopAtSec: true, hh0: hh ? 0 : 1, hhOn: hh, seed: 7919 * s + 13 }) });
     for (const yr of cfg.yrs) for (const s of BL[yr]) for (const hh of [0, 1])
       jobs.push({ key: `${lvl} y${yr} ${s} ${hh}`, c: Object.assign({}, b, { yr, ysel: s, stopAtBlk: true, hh0: hh ? 0 : 1, hhOn: hh, seed: 104729 * yr + 31 * s + 7 + hh }) });
