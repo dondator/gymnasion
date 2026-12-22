@@ -5475,7 +5475,7 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-fso .ak-ic{font-size:26px}
 #ov .ak-st .svx{position:absolute;right:26px;top:26px;width:60px;height:60px;border-radius:var(--ak-r-m);background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice);border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:32px}
 #ov .ak-st .svx svg{width:1em;height:1em}
-/* ===== OHLAS (prototyp vzhledu): Napsat autorovi, Baví tě to? ===== */
+/* ===== K34 OHLAS: Napsat autorovi, Baví tě to? ===== */
 .ak-pzp.set{padding-left:80px;padding-right:80px}
 #ov .oh-in{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:66px;border-radius:var(--ak-r-m);background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);color:#fff;font-size:26px;padding-top:4px;box-sizing:border-box;white-space:nowrap;transition:transform .06s,box-shadow .06s}
 #ov .oh-in .ak-ic{font-size:32px;margin-top:-4px}
@@ -5483,36 +5483,35 @@ body.tight .sh-root .sh-grid.k17g {
 .oh-row{display:flex;gap:48px;width:100%}
 #ov .oh-row>button{flex:1 1 0;width:auto;height:66px;margin:0;font-size:24px}
 #ov .oh-row>button:first-child:not(:last-child){flex:0 0 416px}
-.oh-p{width:1000px;box-sizing:border-box;padding:34px 48px 48px;gap:28px}
-.oh-tabs{display:flex;gap:18px;width:100%}
-#ov .oh-tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:12px;height:68px;border-radius:var(--ak-r-m);background:var(--ak-bg);color:#fff;font-size:26px;padding-top:4px;box-sizing:border-box}
+.oh-p{width:1080px;box-sizing:border-box;padding:34px 48px 48px;gap:28px}
+/* tři sloupce, krajní stejně široké */
+.oh-tabs{display:flex;flex-direction:column;justify-content:space-between;width:216px;flex:none}
+#ov .oh-tab{display:flex;align-items:center;gap:12px;height:60px;padding-left:22px;border-radius:var(--ak-r-m);background:var(--ak-bg);color:#fff;font-size:26px;padding-top:4px;box-sizing:border-box}
 #ov .oh-tab .ak-ic{font-size:38px;margin-top:-4px}
 #ov .oh-tab.on{background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice)}
 .oh-r{display:flex;gap:18px;width:100%;height:216px}
 .oh-f{position:relative;flex:1;min-width:0;background:#fff;border-radius:var(--ak-r-m);box-shadow:0 6px 0 var(--ak-ice);display:flex;flex-direction:column}
 #ov .oh-f textarea{flex:1;min-height:0;width:100%;box-sizing:border-box;border:0;outline:0;background:none;resize:none;padding:18px 22px 0;color:var(--ak-deep);font:700 30px/1.2 var(--ak-font);user-select:text;-webkit-user-select:text;touch-action:pan-y;border-radius:inherit}
 #ov .oh-f textarea::placeholder{color:var(--ak-dim);opacity:1}
-.oh-f em{align-self:flex-end;font-style:normal;font-size:19px;color:var(--ak-dim);padding:6px 18px 10px}
-#ov .oh-send{flex:none;width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:var(--ak-r-m);background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep);font-size:28px;transition:transform .06s,box-shadow .06s}
+.oh-ft{display:flex;align-items:flex-end;gap:16px;font-size:19px;line-height:1.15;color:var(--ak-dim);padding:6px 18px 10px 22px}
+.oh-ft em{font-style:normal;margin-left:auto}
+.oh-ft .oh-m{color:#C81C28;font-size:22px}
+#ov .oh-send{flex:none;width:216px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:var(--ak-r-m);background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep);font-size:28px;transition:transform .06s,box-shadow .06s}
 #ov .oh-send{--oh-cut:var(--ak-yellow)}
 #ov .oh-send[disabled]{--oh-cut:var(--ak-track)}
 #ov .oh-send .ak-ic{font-size:60px}
 #ov .oh-send:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-yellow-d)}
 #ov .oh-send[disabled]{background:var(--ak-track);box-shadow:0 6px 0 var(--ak-blue-d);color:var(--ak-ice);transform:none}
-/* B: tři sloupce, krajní stejně široké */
-.oh-p.b{width:1080px}
-.oh-p.b .oh-tabs{flex-direction:column;justify-content:space-between;gap:0;width:216px;flex:none}
-#ov .oh-p.b .oh-tab{flex:none;height:60px;justify-content:flex-start;padding-left:22px}
-#ov .oh-p.b .oh-send{width:216px}
 /* telefon s klávesnicí: okno nahoru, bez nadpisu a křížku, vše nad klávesnicí */
 .ak-pz.ohkb{align-items:flex-start;padding-top:14px;box-sizing:border-box}
 .ohkb .oh-p{padding:22px 32px 30px;gap:20px;width:1160px}
 .ohkb .oh-p .ak-pzt,#ov .ohkb .oh-p .svx{display:none}
-.ohkb .oh-p.a .oh-r{height:180px}
 .oh-ok{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 0 4px}
 .oh-ok .ak-ic{font-size:120px}
 .oh-ok b{font-size:52px;letter-spacing:.04em;padding-top:4px}
-.oh-ok span{font-size:26px;color:var(--ak-ice)}
+.oh-rw{display:flex;gap:16px;padding-top:6px}
+.oh-rw span{display:flex;align-items:center;gap:12px;height:68px;box-sizing:border-box;padding:6px 26px 0 20px;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:30px;white-space:nowrap}
+.oh-rw .ak-ic{font-size:42px;margin-top:-6px}
 /* otázka v menu: karta na místě loga (gadgety, HRÁT i mise zůstávají volné) */
 .ak-menu.ohq .ak-logo,.ak-menu.ohq .ak-xm{display:none}
 .oh-q{position:absolute;left:40px;top:128px;width:420px;box-sizing:border-box;z-index:12;background:var(--ak-panel);border-radius:28px;box-shadow:0 10px 0 var(--ak-deep);padding:18px 20px 18px;display:flex;flex-direction:column;gap:12px}
@@ -10911,7 +10910,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   function akSetBind(root) {
     const oh = root.querySelector("[data-oh]");
-    if (oh) oh.addEventListener("click", (e) => { e.stopPropagation(); ohOpen("b"); });
+    if (oh) oh.addEventListener("click", (e) => { e.stopPropagation(); ohOpen(); });
     root.querySelectorAll("[data-tg]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -10970,9 +10969,16 @@ body.tight .sh-root .sh-grid.k17g {
     });
     akSetBind(w);
   }
-  // ---------- OHLAS (prototyp vzhledu, nic se neodesílá): okno „Napsat autorovi“ a otázka „Baví tě to?“ v menu
+  // >>> K34 – ZPĚTNÁ VAZBA (22. 12.): okno „Napsat autorovi“ (nastavení, pauza) a otázka „Baví tě to?“ v menu.
+  // Server: nr_ohlas_posli v test/server/nr8_server.sql (limity, odměna za první zprávu). Bez účtu nebo bez připojení se nic
+  // neodešle a nikam neukládá, hráč dostane krátkou hlášku přímo v okně.
+  const OHV = "K34"; // verze hry v údajích ke zprávě (zvednout s každou větší úpravou)
+  // kdy se ptát: od kolikátého letu a dne, druhé kolo nejdřív za tolik dní, odklad ve dnech a kolikrát, počet kol
+  const OHP = { letu: 20, den: 2, znovu: 7, odklad: 3, odkladu: 2, kol: 2 };
   const OHT = {
-    t: "Napsat autorovi", send: "Odeslat", skip: "Přeskočit", ok: "Díky!", ok2: "Autor si to přečte.",
+    t: "Napsat autorovi", send: "Odeslat", skip: "Přeskočit", ok: "Díky!", gifts: "dárků", ttl: "Titul",
+    host: "Psát jde jen z účtu. Přihlas se.", off: "Bez připojení to nejde odeslat.", no: "Teď to nejde odeslat. Zkus to později.",
+    druh: ["napad", "chyba", "pochvala"],
     kind: [["bulb", "Nápad", "Co by hru zlepšilo?"], ["bug", "Chyba", "Co nefunguje?"], ["heart", "Pochvala", "Co se ti líbí?"]],
     q: "Baví tě to?", more: "Chceš něco dodat?", face: [["sad", "Nebaví"], ["mid", "Ujde"], ["fun", "Baví"]],
   };
@@ -11008,22 +11014,64 @@ body.tight .sh-root .sh-grid.k17g {
     root.querySelectorAll("button").forEach((b) => b.addEventListener("mousedown", (e) => e.preventDefault()));
     return a;
   }
-  function ohOpen(v) {
+  // proč teď nejde odeslat ("" = jde)
+  function ohWhy() {
+    if (!N8.can()) return OHT.host;
+    if (navigator.onLine === false || N8.st().avail === null) return OHT.off;
+    return N8.on() && (N8.st().info || {}).ohlasy ? "" : OHT.no;
+  }
+  // údaje ke zprávě: v pauze místo letu, jinak nejdál odemčené místo; zařízení bez čehokoli osobního
+  function ohCtx() {
+    const fly = st === "play",
+      p = fly ? pas * PEND + t : pasU >= 4 ? ycU * YH : Math.min(secU, 11) * CHT;
+    return {
+      verze: OHV,
+      rok: K21.fly ? K21.k || 1 : fly ? (yMode ? yFl : 1) : pasU >= 4 ? yr : 1,
+      kap: Math.min(4, Math.floor(p / PEND) + 1),
+      pul: p % PEND >= PEND / 2 ? 2 : 1,
+      let: S12.fl,
+      w: innerWidth,
+      h: innerHeight,
+      dotyk: !!(TOUCH || navigator.maxTouchPoints > 0),
+      ua: String(navigator.userAgent).slice(0, 120),
+    };
+  }
+  // odešle a vrátí { ok, msg, odmena }; stav peněženky a tituly převezme hned
+  function ohPost(druh, text, znamka, kolo) {
+    const w = ohWhy();
+    if (w) return Promise.resolve({ ok: false, msg: w });
+    const ctx = ohCtx();
+    if (kolo) ctx.kolo = kolo;
+    return N8.rpc("nr_ohlas_posli", { p_druh: druh, p_text: text || null, p_znamka: znamka || null, p_ctx: ctx })
+      .then((d) => {
+        if (!d || !d.ok) return { ok: false, dup: !!(d && d.dup), msg: (d && d.duvod) || OHT.no };
+        if (d.pen) PEN.apply(d.pen);
+        if (d.odmena) {
+          const S = N8.st();
+          if (S.kosm && S.kosm.tituly && S.kosm.tituly.indexOf(d.odmena.titul) < 0) S.kosm.tituly.push(d.odmena.titul);
+        }
+        return { ok: true, odmena: d.odmena };
+      })
+      .catch((e) => ({ ok: false, msg: navigator.onLine === false || /fetch|network/i.test(String((e && e.message) || e)) ? OHT.off : OHT.no }));
+  }
+  function ohOpen() {
     const stg = ov.querySelector(".ak-st");
-    if (!stg) return;
-    let kind = 0;
-    const tabs = '<div class="oh-tabs">' + OHT.kind.map((k, i) => '<button class="oh-tab' + (i ? "" : " on") + '" data-k="' + i + '">' + ohI(k[0]) + k[1] + "</button>").join("") + "</div>",
-      fld = '<div class="oh-f"><textarea maxlength="500" aria-label="' + OHT.t + '" placeholder="' + OHT.kind[0][2] + '"></textarea><em>0/500</em></div>',
-      snd = '<button class="oh-send" disabled>' + ohI("send") + OHT.send + "</button>";
+    if (!stg || stg.querySelector(".ohw")) return;
+    let kind = 0,
+      busy = false;
     stg.insertAdjacentHTML(
       "beforeend",
-      '<div class="ak-pz ovl ohw"><div class="ak-pzp oh-p ' + v + '"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + OHT.t + "</div>" +
-        (v === "a" ? tabs + '<div class="oh-r">' + fld + snd + "</div>" : '<div class="oh-r">' + tabs + fld + snd + "</div>") +
-        "</div></div>",
+      '<div class="ak-pz ovl ohw"><div class="ak-pzp oh-p"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + OHT.t + '</div><div class="oh-r"><div class="oh-tabs">' +
+        OHT.kind.map((k, i) => '<button class="oh-tab' + (i ? "" : " on") + '" data-k="' + i + '">' + ohI(k[0]) + k[1] + "</button>").join("") +
+        '</div><div class="oh-f"><textarea maxlength="500" aria-label="' + OHT.t + '" placeholder="' + OHT.kind[0][2] + '"></textarea><div class="oh-ft"><span class="oh-m" role="status"></span><em>0/500</em></div></div>' +
+        '<button class="oh-send" disabled>' + ohI("send") + "<span>" + OHT.send + "</span></button></div></div></div>",
     );
     const w = stg.lastElementChild,
       b = w.querySelector(".oh-send"),
-      a = ohField(w, w, "ohkb", (x) => { w.querySelector("em").textContent = x.length + "/500"; b.disabled = !x.trim(); });
+      msg = (x) => (w.querySelector(".oh-m").textContent = x || ""),
+      a = ohField(w, w, "ohkb", (x) => { w.querySelector("em").textContent = x.length + "/500"; b.disabled = busy || !x.trim(); });
+    // bez účtu nebo bez připojení to řekne hned, ne až po napsání
+    msg(ohWhy());
     // zavírá jen klepnutí, které vedle okna i začalo (po klepnutí do pole okno uskočí nahoru a prst zůstane „vedle“)
     let dn = null;
     w.addEventListener("pointerdown", (e) => { e.stopPropagation(); dn = e.target; });
@@ -11036,45 +11084,119 @@ body.tight .sh-root .sh-grid.k17g {
         w.querySelectorAll(".oh-tab").forEach((q) => q.classList.toggle("on", q === t2));
         a.placeholder = OHT.kind[kind][2];
       }
-      if (e.target.closest(".oh-send")) {
-        a.blur();
-        w.querySelectorAll(".ak-pzt,.oh-tabs,.oh-r").forEach((q) => q.remove());
-        w.firstElementChild.style.width = "620px";
-        w.firstElementChild.insertAdjacentHTML("beforeend", '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b><span>" + OHT.ok2 + "</span></div>");
+      if (e.target.closest(".oh-send") && !busy && a.value.trim()) {
+        busy = b.disabled = true;
+        msg("");
+        ohPost(OHT.druh[kind], a.value).then((r) => {
+          busy = false;
+          if (!w.isConnected) return;
+          if (!r.ok) {
+            b.disabled = !a.value.trim();
+            return msg(r.msg);
+          }
+          a.blur();
+          const o = r.odmena;
+          w.querySelectorAll(".ak-pzt,.oh-r").forEach((q) => q.remove());
+          w.firstElementChild.style.width = r.odmena ? "700px" : "620px";
+          w.firstElementChild.insertAdjacentHTML(
+            "beforeend",
+            '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b>" +
+              (o ? '<div class="oh-rw"><span>' + ai("gift") + "+" + akN(o.darky) + " " + OHT.gifts + "</span><span>" + ai("trophy") + OHT.ttl + " " + (N8U.TI[o.titul] || "") + "</span></div>" : "") +
+              "</div>",
+          );
+        });
       }
     });
+  }
+  // --- otázka „Baví tě to?“: stav xm-santa-ohq = { k: kolo (1, 2; víc = konec), n: kolikrát ukázaná v tomto kole,
+  // nx: nejdřív který den, d0: první den hraní } (dny jako číslo, k7DN)
+  let ohFl = null; // počet letů při minulém menu (jiný = hráč se právě vrátil z letu)
+  const ohQ = () => Object.assign({ k: 1, n: 0, nx: 0, d0: 0 }, LS.get("xm-santa-ohq", null) || {});
+  function ohDue() {
+    const q = ohQ(),
+      td = k7DN(k7Today());
+    return !ohWhy() && q.k <= OHP.kol && S12.fl >= OHP.letu && td >= q.nx && !!q.d0 && Math.max(td - q.d0 + 1, K7Y.best || 0) >= OHP.den;
+  }
+  // volá showMenu: po návratu z letu počká, až bude menu volné (výsledky dne, denní dárek…), a zeptá se
+  function ohMenu() {
+    if (S12.fl > 0 && !ohQ().d0) LS.set("xm-santa-ohq", Object.assign(ohQ(), { d0: k7DN(k7Today()) }));
+    const back = ohFl !== null && S12.fl !== ohFl,
+      m = ov.querySelector(".ak-menu");
+    ohFl = S12.fl;
+    if (!back || !m || !ohDue()) return;
+    const go = () => {
+      if (!m.isConnected || screen !== "menu" || !ovOpen() || st === "play" || st === "intro") return;
+      if (ov.querySelector(".ak-pz, .mapw, .n8ov, .k19rc")) return void setTimeout(go, 500);
+      if (ohDue()) ohAsk();
+    };
+    setTimeout(go, 900);
   }
   function ohAsk() {
     const m = ov.querySelector(".ak-menu");
     if (!m || m.querySelector(".oh-q")) return;
+    // Už ukázáním se otázka odloží (křížek, start letu i zavření hry tak znamenají totéž) a po posledním odkladu se kolo vzdá.
+    const q0 = ohQ(),
+      td = k7DN(k7Today()),
+      kolo = q0.k,
+      next = Object.assign({}, q0, { k: q0.k + 1, n: 0, nx: td + OHP.znovu });
+    LS.set("xm-santa-ohq", q0.n >= OHP.odkladu ? next : Object.assign({}, q0, { n: q0.n + 1, nx: td + OHP.odklad }));
     m.classList.add("ohq");
     m.insertAdjacentHTML(
       "beforeend",
       '<div class="oh-q"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="oh-qt">' + OHT.q + '</div><div class="oh-fs">' +
-        OHT.face.map((f) => '<button class="oh-fc">' + ohI(f[0]) + f[1] + "</button>").join("") + "</div></div>",
+        OHT.face.map((f, i) => '<button class="oh-fc" data-z="' + (i + 1) + '">' + ohI(f[0]) + f[1] + "</button>").join("") + "</div></div>",
     );
     const w = m.lastElementChild,
       end = () => { w.remove(); m.classList.remove("ohq"); };
+    let zn = 0,
+      ta = null,
+      saved = false,
+      chain = Promise.resolve();
+    // známka se ukládá hned po klepnutí; když se nepodaří, kolo zůstane otevřené a hra se zeptá zítra
+    const post = (text) => {
+      const z = zn;
+      chain = chain.then(() => ohPost("bavi", text, z, kolo)).then((r) => {
+        if (r.ok || r.dup) {
+          saved = true;
+          LS.set("xm-santa-ohq", next);
+        }
+        else if (!saved) LS.set("xm-santa-ohq", Object.assign({}, q0, { nx: td + 1 }));
+        return r;
+      });
+      return chain;
+    };
     w.addEventListener("pointerdown", (e) => e.stopPropagation());
     w.addEventListener("click", (e) => {
       e.stopPropagation();
       if (e.target.closest(".svx, .oh-sk")) return end();
       const f = e.target.closest(".oh-fc");
-      if (f) {
+      if (f && +f.dataset.z !== zn) {
+        zn = +f.dataset.z;
+        LS.set("xm-santa-ohq", next);
+        post();
         w.querySelectorAll(".oh-fc").forEach((q) => q.classList.toggle("on", q === f));
         if (!w.classList.contains("on")) {
           w.classList.add("on");
           w.insertAdjacentHTML("beforeend", '<div class="oh-f"><textarea maxlength="500" aria-label="' + OHT.more + '" placeholder="' + OHT.more + '"></textarea></div><div class="oh-qb"><button class="oh-sk">' + OHT.skip + '</button><button class="y">' + OHT.send + "</button></div>");
-          ohField(w, w, "kb");
+          ta = ohField(w, w, "kb");
         }
       }
-      if (e.target.closest(".oh-qb .y")) {
-        w.className = "oh-q";
-        w.innerHTML = '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b></div>";
-        setTimeout(end, 1800);
+      const y = e.target.closest(".oh-qb .y");
+      if (y && !y.disabled) {
+        const tx = ta.value.trim();
+        y.disabled = true;
+        (tx ? post(tx) : chain.then((r) => r || { ok: true })).then((r) => {
+          if (!w.isConnected) return;
+          y.disabled = false;
+          if (!r.ok) return N8.say(r.msg);
+          w.className = "oh-q";
+          w.innerHTML = '<div class="oh-ok">' + ohI("heart") + "<b>" + OHT.ok + "</b></div>";
+          setTimeout(end, 1800);
+        });
       }
     });
   }
+  // <<< K34
   // odkud letět po „Znovu“ / návratu do menu: nejdál = pokračuj tam; starší úsek z mapy = odtud, kde jsi startoval
   function akSelBack() {
     if (K21.fly) return;
@@ -14808,7 +14930,7 @@ body.tight .sh-root .sh-grid.k17g {
   };
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář" };
-    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda" };
+    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce" };
     const SN = { best: "Rekord", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
     const MER = {
       posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
@@ -15281,6 +15403,7 @@ body.tight .sh-root .sh-grid.k17g {
     k7Menu();
     SK.set(bank);
     rotMenu();
+    ohMenu(); // K34: „Baví tě to?“
   }
   // >>> K19 zámek otáčení: telefon na výšku se zamčeným otáčením = hra otočená přes CSS (wrap.rot) a ne přes celou obrazovku.
   // Karta v menu při každém otevření hry (Rozumím = jen teď, Už neukazovat = nikdy); dokud je hra otočená, zůstane
@@ -27504,7 +27627,8 @@ body.tight .sh-root .sh-grid.k17g {
       // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
       nv: () => ({ off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lo: NV.lo, la: NV.la, fs: NV.fs, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
       nvdo: { done: nvDone, off: nvOff, fresh: () => { NV.off = 0; NV.d = {}; LS.set("xm-santa-nav", {}); } },
-      ohlas: { open: ohOpen, ask: ohAsk },
+      // K34: open / ask = okno a karta hned, due = má se ptát, q = uložený stav, ctx = údaje ke zprávě, P = prahy
+      ohlas: { open: ohOpen, ask: ohAsk, due: ohDue, q: ohQ, ctx: ohCtx, P: OHP, fl: (n) => (S12.fl = n) },
       toast: (txt, z) => {
         toasts.push({ l: 2.4, txt, z });
       },

@@ -1,3 +1,4 @@
+// Data: ukazka.sql, pak ukazka-ohlas.sql.
 // Snímek stránky pro učitele proti místní databázi (učitel = …ff): PGHOST=… PGPORT=… node ucitelshot.js [složka]
 const { execFileSync } = require('child_process');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
@@ -20,7 +21,15 @@ function rpc(fn, args) {
     await ctx.addInitScript(() => { const cl = { rpc: (f, a) => window.__rpc(f, a), auth: { getSession: () => Promise.resolve({ data: { session: {} } }), signOut: () => Promise.resolve({}) } }; window.supabase = { createClient: () => cl }; });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
     await p.goto('file://' + path.resolve(__dirname, '../../ucitel.html')); await p.waitForTimeout(2500);
-    await p.screenshot({ path: `${OUT}/ucitel-${w}.png`, fullPage: true }); console.log(w, 'chyby', errs); await ctx.close();
+    await p.screenshot({ path: `${OUT}/ucitel-${w}.png`, fullPage: true }); 
+    // K34: nová část zblízka (roky 2+, Rudý měsíc, trychtýř, zprávy)
+    if (w === 1280) {
+      await p.click('#chT button:nth-child(3)'); await p.waitForTimeout(100); await p.screenshot({ path: `${OUT}/ucitel-rm.png`, clip: { x: 0, y: 100, width: 1280, height: 420 }, fullPage: true });
+      await p.click('#chT button:nth-child(2)'); await p.waitForTimeout(100);
+      const y = await p.evaluate(() => [document.getElementById('ch').closest('.bx').getBoundingClientRect().top + scrollY - 14, document.getElementById('bO1').getBoundingClientRect().bottom + scrollY + 14]);
+      await p.screenshot({ path: `${OUT}/ucitel-k34.png`, clip: { x: 0, y: y[0], width: 1280, height: y[1] - y[0] }, fullPage: true });
+    }
+    console.log(w, 'chyby', errs); await ctx.close();
   }
   await b.close();
 })();

@@ -742,3 +742,21 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
 - Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
   Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+
+## K34: zpětná vazba, značka zdroje, přehled testu (22. 12.)
+- „Napsat autorovi“ (`ohOpen`, vstup `[data-oh]` v nastavení a v pauze) → `ohPost` → `nr_ohlas_posli(druh, text, znamka, ctx)`. Bez účtu, bez
+  připojení nebo se starším SQL (`nr_info.ohlasy` chybí) se nic neodešle ani neuloží: hláška `.oh-m` v okně (`ohWhy`), text zůstane.
+  Údaje ke zprávě `ohCtx` (`OHV` = verze hry, zvedat s každou větší úpravou). Server z nich uloží jen známá pole.
+- Odměna za první zprávu s aspoň 20 znaky, jednou za účet (`nr_profil.radce`): 300 dárků přes `nr_pen_zapis` + titul `radce` (`nr_kosm`, ve hře
+  `N8U.TI`). Kratší zpráva se uloží bez odměny a nárok zůstává. „Začít od nuly“ ani spuštění nárok neobnoví.
+- Otázka „Baví tě to?“: `ohMenu` (volá `showMenu`) → `ohDue` → `ohAsk`. Prahy `OHP`: 20 dohraných letů (`S12.fl`), druhý den hraní, druhé kolo
+  7 dní po poslední ukázané otázce prvního, odklad 3 dny nejvýš 2×. Stav `xm-santa-ohq` {k kolo, n ukázání, nx nejdřív den, d0 první den}. Odklad se
+  zapíše už ukázáním, takže křížek, start letu i zavření hry znamenají totéž. Nepodařené uložení známky = zeptá se zítra.
+- Server: `nr_ohlas`, limity v `nr_cfg` (`ohl_den` 5, `ohl_celkem` 30, `ohl_min` 20, `ohl_darky` 300, `ohl_kol` 2); známky se do limitu zpráv
+  nepočítají, jedna na kolo, hodinu jde opravit. Spuštění (`nr8_spusteni.sql`) z ohlasů nic nemaže; noční záloha je obsahuje.
+- Značka zdroje: odkaz `test/?z=trida-2a` (a–z, 0–9, pomlčka, nejvýš 16) → `gy-zdroj` v zařízení (14 dní) → po založení účtu `nr_zdroj` →
+  `nr_profil.zdroj`. Jen jednou a jen do 15 minut od založení účtu.
+- Učitel: `nr_u_test` (návrat, mediány a trychtýř podle zdroje), `nr_u_konce_dal` (roky 2+ po blocích, Rudý měsíc po kolech), `nr_u_ohlasy`,
+  `nr_u_znamky`. Konec Vesnice = pozice 80 s roku 1. Minuty = menší z času na serveru a postupu ve hře (pauzy se nepočítají).
+- Kontroly: `node test34.js` (34; `OUT=složka` → snímky), `test/server/test/ohlas.test.sql` (spouští `spust.sh`), krok v `n8e2e.js`.
+  Snímek učitele: `ukazka.sql`, `ukazka-ohlas.sql`, `ucitelshot.js`. Háčky `__t.ohlas` (`open`, `ask`, `due`, `q`, `ctx`, `P`, `fl`).
