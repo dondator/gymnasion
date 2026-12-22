@@ -1,10 +1,10 @@
-// K32: snímky plynulého přechodu mezi kapitolami. node prechodshot.js '[{"name":"a","p":0,"seed":32,"ts":[-2.2,-0.8,0.6,2]}]' složka ; ts = čas vůči hranici kapitol, p = kapitola před ní, T = náběh (s), fly = Rudý měsíc, vp = velikost
+// K32: snímky plynulého přechodu mezi kapitolami. node prechodshot.js '[{"name":"a","p":0,"seed":32,"ts":[-2.2,-0.8,0.6,2]}]' složka ; ts = čas vůči hranici kapitol, p = kapitola před ní, T = náběh (s), fly = Rudý měsíc, low = úsporný režim, vp = velikost
 const { open } = require('./h.js');
 const C = JSON.parse(process.argv[2]);
 (async () => {
   for (const c of C) {
     const [w,h]=c.vp||[1280,720];
-    const { browser, page, errs } = await open({ width: w, height: h }, { touch: w<1000, ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 } });
+    const { browser, page, errs } = await open({ width: w, height: h }, { touch: w<1000, ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:lowfx': !!c.low } });
     await page.evaluate((c)=>{ let s=c.seed||5; Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
       window.__god=true; window.__frz=true; const T=__t; T.sec(12); T.set('yr',c.fly?1:(c.yr||2)); T.set('yOld',0); T.set('ycU',4); T.set('tut',3); T.set('norev',1); T.set('upl',{});
       if(c.fly){ T.set('k21on',true);} T.set('yPick',!c.fly); if(!c.fly) T.y16do.yStartSet(0);
