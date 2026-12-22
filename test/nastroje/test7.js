@@ -1,6 +1,9 @@
 // Krok 7: mise za hvězdy, úroveň hráče, denní dárek, série dní, karta hráče, výkony. node test7.js
 // Datum se podstrkuje háčkem __t.k7day("YYYY-MM-DD") (null = skutečný dnešek).
-const { open } = require('./h.js');
+// K35: hodiny stránky stojí na 20. 12. 2026 (NOW): hra bere pozdější ze skutečného a podstrčeného dne (dnešek necouvne), takže
+// po 20. 12. 2026 podstrčené starší datum neplatilo a kontroly padaly.
+const { open: open0 } = require('./h.js');
+const NOW = '2026-12-20T10:00:00', open = (vp, o) => open0(vp, Object.assign({ now: NOW }, o));
 const OUT = process.env.OUT || require('os').tmpdir();
 const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000 };
 let nOk = 0, nBad = 0;

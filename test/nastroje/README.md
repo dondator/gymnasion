@@ -742,3 +742,32 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
 - Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
   Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+
+## K35: režim měření, zkouška zvuků, opravy kontrol (22. 12.)
+- **Režim měření** (jen zkušební verze): Nastavení → „Měření obtížnosti“, nebo adresa `hra.html?mer=1` (bez přihlášení se zapamatuje
+  a zapne se po něm). Vypíná „Ukončit měření“. Zapnutí i vypnutí = nové načtení stránky.
+- **Postup hráče je netknutý z podstaty**: v režimu měření je jméno `localStorage` uvnitř hry zastíněné kopií v paměti (`MER`, úplný začátek
+  skriptu), hra čte a píše jen do ní. Nic se nevrací zpátky, takže ani zavření stránky uprostřed letu nic nepokazí. Do skutečného úložiště jde jediný
+  klíč `nr-mer:<sid>` (mimo předponu `xm:<sid>:`, takže se nedostane do zálohy na server a „Začít od nuly“ ho nesmaže).
+  Server: `N8.can()` a `ok()` v `GYW` jsou vypnuté, `sb.rpc` a `sb.from` navíc nahrazené (počítadlo `MER.blk`). Pozor: přepínače zvuku a efektů
+  změněné v pauze měření po ukončení neplatí.
+- Blok (`MERB` = bloky `yBl` jako v `mer16.js`): `merPrep()` na začátku `start()` nastaví rok a půlku natvrdo, bez náskoku, pomocné ruky, druhé šance a
+  návodu; „Se štítem“ = jeden štít do nárazu (totéž co pomocná ruka u bota, platí i s gadgetem, který štít na start jinak zakazuje). Gadget a
+  vylepšení jsou skutečné. Konec bloku hlídá `merStep()` (před záchytným bodem a cutscénou), zápis dělá `merRec()`.
+- Zápis pokusu (nejvýš 1 000 posledních): `[rok, půlka startu 0–7, "h" holý / "s" se štítem, 1 dolet / 0 pád / 2 přerušeno z pauzy, uletěné s bloku,
+  kapitola 1–4, čas v kapitole, příčina (klíč DTHN), RRMMDDHHmm, gadget, úrovně mag x2 sled gval met, hustota na začátku bloku]`.
+  Přerušené se do pokusů nepočítají. Podle hustoty se poznají pokusy z doby před změnou tabulky `Y16.dN` (nemíchat).
+- **Srovnání s botem**: vložený text z „Zkopírovat výsledky“ uložit do souboru a `node mer35.js soubor.txt`. Čte řádek `MER1 [...]`, vypíše po blocích
+  p bez štítu a se štítem s 90% intervalem, medián, E podle stejného vzorce jako `mer16.js` a vedle toho čísla bota pro (tabulka `BOT` v souboru =
+  K27 / K31; po nové změně hustoty přeměřit `mer16.js` a přepsat). Ručně: p = dolety / pokusy „h“, ph = totéž pro „s“,
+  E = Σ(k<5) (1 − p)^k + (1 − p)^5 / ph. Bot létá bez vylepšení a bez gadgetu: gadget Bomba nebo Pytel navíc snese náraz navíc, „holý let“ s ním není
+  srovnatelný. Při 10 pokusech je interval asi ±25 bodů, na rozhodnutí o hustotě je potřeba aspoň 15–20 pokusů na blok; u dlouhých bloků říká víc medián.
+- **Zkouška zvuků**: Nastavení → „Zkouška zvuků“, 19 tlačítek přes `SFX.play` (`SND35`), přepínače Zvuk a Hudba (platí natrvalo jako v Nastavení).
+- **test7.js** (10 padajících kontrol) = chyba kontroly: podstrkávala `__t.k7day("2026-12-20")`, jenže dnešek hry schválně necouvá (`K7Y.mx`), takže od
+  21. 12. 2026 platil skutečný den, série „skončila“ a dárek byl za den 1 (150) místo dne 5 (500). `h.js` má nově `now` (hodiny stránky) a sada
+  běží od 20. 12. 2026 10:00. Další volby `h.js`: `sid`, `q`, `once`, `rpc`.
+- **test24.js** (občas padal) = chyba kontroly: semínko letu z času. „Štítovou“ překážku někdy rozbily saně, které bot cestou sebral; jindy bot komín přeletěl
+  nebo na něj podle pravidel dosedl, vedle stála druhá překážka, nebo kapitola skončila dřív, než vhodná překážka přišla. Teď pevné semínko a výběr
+  osamocené překážky v čistém stavu a klidné výšce. `SEEDS=100 node test24.js` projede 100 semínek × 5 zkoušek.
+- `node test35.js`: měření (stav bajt po bajtu, žádné volání serveru, začátky všech 15 bloků, dolety, zápis, text, schránka), zvuky, rozložení ve 4 velikostech.
+  Háček `__t.mer()`.
