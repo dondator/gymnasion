@@ -114,3 +114,18 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   stáhnout (zakázaná doména elevenlabsusercontent.com) – Dominik ji musí povolit v nastavení claude.ai, jinak zvuky stojí.
   Sada: 14 zvuků (`SFX`: gift, row, del, pu, near, hit, crash, rev, sec, chapter, record, click, buy, warn) + 3 skladby (menu, let, Rudý měsíc),
   asi 3 700 kreditů ze 40 000. Stálý zvuk rakety nedělat (Dominikovi vadil). Hudbu generovat s `instrumental: true`.
+
+## 22. 12. odpoledne – HOTOVO v main (K31, K32, K33 v README)
+- K31 hustota roků 3+ (ladí se až podle skutečných letů: `nr_let` má rok a místo pádu), K32 přechod bez brány (pás 4 s, klid ~2,5 s
+  na hranici, předkreslení vrstev, `test32.js`), K33 zvuky ve stylu dárku (dárek beze změny, raketa vypnutá `THR_ON`), přehrávač hudby
+  po kapitolách čeká na `test/hudba/menu|les|mesto|mraky|pol.mp3` (dokud chybí, 404 v konzoli; hra běží).
+- Plné sady 22. 12.: vše OK kromě test7 (10× mise dne o půlnoci a denní dárek „den 5 cyklu“ – padá stejně i na verzi před sloučením,
+  závisí na datu; neopraveno) a test24 (nestálý, napodruhé prošel).
+- Dominik schválil: plán testu (vlny, měření, vlastní odkazy), první otázka „Baví tě to?“ až po delším hraní (návrh: 2. den a 30 letů),
+  druhá po týdnu, trvale „Napsat autorovi“ v Nastavení a v pauze.
+ČEKÁ NA DOMINIKA:
+- Místo „semaforu“ (`akSign`, městská cedule): větev `cedule` (403efb2), varianty `?ced=A|B|C` (koule / neonová cedule / plošina myčů oken).
+- Okna zpětné vazby: větev `ohlas` (4bc0178), varianty A/B okna „Napsat autorovi“, karta „Baví tě to?“. Po výběru: server (tabulka, limit,
+  fronta), spouštění otázky, značka zdroje `?z=`, doplněný přehled učitele, závěrečná obrazovka 31. 1.
+- Hudba: vzorek „les“ v ElevenLabs flow 5WF0CTdWep1Fnx8HpTSt (první zvonkový zamítl). Zvuky z ElevenLabs se nepoužijí (líbí se mu syntéza).
+  Stažení souborů: doména elevenlabsusercontent.com pořád zakázaná.

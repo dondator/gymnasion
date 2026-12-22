@@ -646,3 +646,99 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
   hned, offline obchod zavřený, fronta a strop, nákup potvrzen / odmítnut, denní dárek, ceník). Háčky `__t.pen()`, `__t.pendo`.
   Snímky `OUT=složka node test29.js` → `k30-obchod-offline-1280.png`, `-390.png`.
+
+## K31: hustota roků 3+ podle délky bloku (21. 12.)
+- Bloky se s rokem prodlužují (60 → 120 → 240 → 480 s), hustota proto neroste s číslem roku, ale **klesá podle délky bloku**. Rychlost
+  (`yVAt`), zásahy, skóre a dárky beze změny. Vše se ladí v tabulkách v `Y16` (jeden řádek na rok):
+  - `dN` = hustota podle kapitol (Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2; dělí `gT` a rozestupy koulí):
+    rok 3 `[1.05, 0.88, 0.7, 0.68]`, rok 4 `[0.93, 0.88, 0.63, 0.62]`, rok 5 `[0.7, 0.68, 0.6, 0.6]`,
+  - `sN` = násobek podílu zvláštních překážek (`sp bb gate lc mg`): 1 / 0,7 / 0,5 (dřív +1,5 bodu za rok),
+  - `lN` = násobek podílu dvojitých a trojitých blesků (`k15LtN`): 1 / 0,7 / 0,4,
+  - rok 6 a dál = řádek roku 5 × (1 + `dK5` 0,02 × (N − 5)), nejvýš × `dMx` 1,1 (rok 10).
+- Oprava po kapitolách je nutná: rok 2 je nad mraky a na pólu o třetinu hustší než les (`gT` 0,8–0,9 s proti 1,25 s), takže stejný
+  násobek nechá les moc lehký a pól neprůchozí. Po opravě je základní rozestup v roce 3 všude zhruba 1,15–1,3 s.
+- **Pozor při ladění**: závislost není rovná. Nad mraky a na pólu mezi hustotou 1,0 a 0,8 dolet neroste (bot umírá víc na rampouších),
+  teprve pod ~0,72 prudce stoupá (0,72: 14 / 45 %, 0,62: 28 / 50 %). Podíl zvláštních překážek má sám malý vliv (nahradí je obyčejné).
+  Měř aspoň n = 150, rozptyl p je při n = 200 ±3 body.
+- Rok 2 a Rudý měsíc beze změny: `yL()` = 0 pro N ≤ 2 a pro `K21.fly`; kola Rudého měsíce dál 1 + 0,04 × (kolo − 2), strop 1,3
+  (`dK`, `dCap`, `pK`, `pCap` teď platí už jen pro ně). Hodnoty `ydv` porovnané se starou verzí ve 4 kapitolách × 8 časech × 14 kolech: shodné.
+- Háčky: `__t.y16do.ydv(k)`, `yLtK()`; `bot.js` a `mer16.js` umí `"y16":{"dN":{"3":[1,1,1,1]}}` (zkušební tabulky bez zásahu do hry),
+  `mer16.js` roky 5–7 (`"yrs":[3,4,5,6,7]`). `test16.js` 93 kontrol (10g rychlost, 10g2 tabulky K31 a meze 0,6–1,3, 10g3 Rudý měsíc).
+- Naměřeno 22. 12. 2026, bot pro, bez vylepšení, n = 200 (Velkoměsto roku 3 n = 400); p = bez pomocné ruky / se štítem:
+
+| blok | hustota (rok 2 = 1) | před K31: p | E | po K31: p | E | medián letu (s) |
+|---|---|---|---|---|---|---|
+| rok 2 celý (n = 100, beze změny) | 1 |  | 21 |  | 22 | 29–55 |
+| rok 3 · Les | 1,05 | 21 % / 44 % | 4,0 | 22 % / 45 % | 3,9 | 54 |
+| rok 3 · Velkoměsto | 0,88 | 5 % / 18 % | 8,8 | 15 % / 43 % | 4,7 | 47 |
+| rok 3 · Nad mraky | 0,70 | 4 % / 15 % | 10 | 17 % / 48 % | 4,5 | 47 |
+| rok 3 · Pól | 0,68 | 9 % / 29 % | 6,3 | 12 % / 41 % | 5,2 | 59 |
+| rok 3 celý |  |  | 29 |  | 18 |  |
+| rok 4 · Les+Velkoměsto | 0,93 / 0,88 | 1 % / 2 % | 52 | 5 % / 26 % | 7,5 | 103 |
+| rok 4 · Nad mraky+Pól | 0,63 / 0,62 | 0 % / 0 % | ∞ | 8 % / 23 % | 7,1 | 70 |
+| rok 4 celý |  |  | ∞ |  | 15 |  |
+| rok 5 · celá cesta | 0,70 / 0,68 / 0,60 / 0,60 | neměřeno |  | 3 % / 12 % | 12 | 153 |
+| rok 6 · celá cesta | × 1,02 | neměřeno |  | 4 % / 9 % | 15 | 146 |
+| rok 7 · celá cesta | × 1,04 | neměřeno |  | 3 % / 7 % | 18 | 175 |
+
+  Pokusů je v rocích 3+ míň než v roce 2, ale jsou delší. Bot good: roky 3–7 dál 0–1 % (E ∞), rok 2 E 320 (v K27 469, šum);
+  mediány letu good rok 3 13–17 s, rok 4 17–24 s, rok 5–7 19–28 s.
+- Překážek před hráčem mimo blesky (průměr / podíl času bez překážky): nad mraky rok 2 1,15 / 3 %, rok 3 0,84 / 16 %, rok 4 0,75 / 25 %;
+  rok 5 les 0,62 / 38 % (prázdná místa nejvýš kolem 1 s, vedou přes ně řady dárků).
+
+## K32: přechod mezi kapitolami bez brány (22. 12.)
+- Roky 2+ a Rudý měsíc (i pól → les mezi koly): místo svítící brány se krajina plynule mění. Rok 1 beze změny (cutscény). Kód brány
+  (`yArch`, `yStep`, `yDraw`) je smazaný, vše je v bloku „K32“ v `hra.html`, stav v `PR`.
+- **Jak to funguje**: mezi kapitolami leží pás široký `PR.L` px, jeho střed `PR.m` projede Santou přesně v t = `PEND`. `prF(x)` = 0 (stará)
+  … 1 (nová krajina) v místě x; řídí zem (`prGround`, `prSnow`), oblaka (`prSea`), kopce (`prSkew`), domy (`prRise`, rostou po jednom)
+  i drobnosti u země (`prDeco`). `prQ()` = 0 … 1 celý přechod v čase: barvy nebe a `fx` (`prCol`), hory v oparu, měsíc.
+  Kreslí `prBack` místo vrstev úseku. Šířka 4 s letu + přelet obrazovky = asi 6 s.
+- **Střed pásu se řídí časem, ne dráhou** (`prStep`): do hranice urazí za zbývající vteřiny zbývající cestu. Saně (1,6× rychlost) sebrané
+  nebo skončené uprostřed proto nic nerozhodí, jen se pás proti zemi nepatrně posouvá. Za hranicí už jede se zemí.
+- Konstanty: `PR.T` 4 (náběh, s), `PR.pre` 9 (kolik s před hranicí se chystají vrstvy), klid: `PR.cA` 0,8 (poslední překážka před hranicí),
+  `PR.cB` 0,5 (první nejdřív po ní), `PR.cT` 2 (nejmenší délka od okraje poslední překážky).
+- **Klid na hranici** (`prHold` u `spawn()`): rozhodne se jednou, při první překážce, která by do klidu spadla. Mezera (zásah–zásah, i od konce bouřky) je
+  2,0–3,7 s, průměr 2,5–2,8 s: poslední překážka staré kapitoly obvykle letí o něco dřív. Koule v klidu
+  nevzniká (`prHoldBall`, `prCross`), řetězy a ledové brány jen na území své kapitoly a mimo klid (`prNoK6`). Dárky a bonusy v klidu být smějí.
+- **Předkreslení** (`prPre`, volá `drawWorldBack`): vrstvy další kapitoly a drobnosti u země po jedné na snímek. Pozor: prohlížeč kreslení
+  do pomocného plátna odkládá, dokud ho nikdo nepoužije, proto `bgTouch` plátno hned jednou zkopíruje mimo obraz. `bgStrip` má tvorbu
+  pruhu zvlášť v `bgMk`.
+- Území: překážka, koule a dárek si při prvním nakreslení uloží kapitolu `pz` (vzhled); podle ní jsou i úlomky (`slKind`) a příčina pádu.
+- Název kapitoly a stuha „Kolo N“ jsou při přechodu menší v pruhu země (`PR.lo`). V menu se přechod ruší (`menuScene`), v `reset` taky.
+- Úsporný režim: stejný přechod bez zadních vrstev, hvězd a drobností u země.
+- Výkon (`node prechodperf.js '{"ps":[0,1,2]}'`, 1280×720 bez grafické karty, ms na snímek; volby `cpu` zpomalení, `low`, `fly` = Rudý
+  měsíc, `rep`, `w` = nejpomalejší snímky; `HRA=cesta` změří jinou verzi):
+
+| přechod | medián před → po | 95 % | maximum | první snímek |
+|---|---|---|---|---|
+| Les → Velkoměsto | 6,2 → 4,0 | 7,8 → 5,3 | 12,2 → 6,1 | 9,8 → 3,5 |
+| Velkoměsto → Nad mraky | 3,6 → 3,4 | 5,6 → 4,9 | 8,9 → 6,3 | 6,6 → 3,1 |
+| Nad mraky → Pól | 4,0 → 4,0 | 5,2 → 5,2 | 10,7 → 8,1 | 6,3 → 4,0 |
+| Pól → Les (Rudý měsíc) | 4,3 → 4,0 | 6,0 → 6,4 | 9,4 → 13,3 | 7,2 → 3,9 |
+| Les → Velkoměsto, úsporně | 3,4 → 2,1 | 4,1 → 2,7 | 14,0 → 4,3 | 6,1 → 2,3 |
+
+  Před = prototyp 5aad188. Při 4× zpomaleném procesoru první snímek Les → Velkoměsto 53–92 → 15–26 ms; celý přechod je tam ale
+  2–3× dražší než běžný let (medián kolem 26–32 ms), nejvíc stojí rostoucí domy a obloha překreslovaná kvůli změně barev.
+- `node test32.js`: hranice krajiny na hranici kapitoly, klid (12 letů na každou z 9 hranic), vrstvy po jedné na snímek a žádná v prvním
+  snímku přechodu, obraz těsně před a po začátku / hranici / konci, barva nebe a země snímek po snímku, pauza, pád, druhá šance, restart,
+  menu, saně, start z 2. půlky, komín a úlomky podle území, celé lety rok 2, 3 a Rudý měsíc běžně i úsporně, chyby na stránce.
+- Snímky: `node prechodshot.js '[{"name":"a","p":0,"seed":19,"ts":[-0.3]}]' složka` (`p` = kapitola před hranicí, `ts` = s vůči hranici,
+  `low` = úsporný režim, `fly` = Rudý měsíc). Háček `__t.k32()` (`on`, `m`, `L`, `q`, `f`, `PR`, `kind`, `lcs`, `qi`/`qn` = předkresleno).
+- Obtížnost (bot pro, n = 60, stejná semínka, 22. 12.): rok 2 celý E 21 → 22, rok 3 celý 18 → 15 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (±6 bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
+## K33: zvuky ve stylu dárku, hudba po kapitolách (22. 12.)
+- Zvuky (blok ZVUK, `SND`): `gift` beze změny (Dominikovi se líbí), ostatních 13 je jeho „rodina“: `nt()` = sinus a slabá kratší oktáva,
+  noty jen z G dur pentatoniky (`NT`: G A H D E), dobré události stoupají, špatné klesají (trojúhelník). Bonusy = akordy `PUC` podle druhu.
+  Žádný šum. Stálý zvuk rakety je vypnutý (`THR_ON = false`, kód zůstal).
+- Četnost: `GAP` = nejkratší odstup téhož zvuku v ms; `GAPL` (near, click) se do 120 ms po jiném zvuku vynechají. `chain()` = společná cesta
+  ven (hlasitost, strop výšek, pojistka). Pojistka v novém kontextu začíná přivřená: při měření v OfflineAudioContext nutný rozběh ~1,5 s.
+- Hudba (`MU` uvnitř SFX): soubory `test/hudba/{menu,les,mesto,mraky,pol}.mp3` (co kam patří: `test/hudba/README.md`). `want()` vybírá skladbu
+  podle `st` a `pas`; let = kapitola, po pádu 1,2 s ztlumení a pak menu, jinak menu. Dva prvky `<audio>` přes Web Audio: kapitola → kapitola
+  3 s prolnutí, konec skladby → její začátek 2 s, 10 s předem se chystá další. Opakovaný pokus do minuty pokračuje tam, kde skladba přestala;
+  po přeletu do další kapitoly začíná od začátku. Pauza, vypnutí a skrytá karta = ticho a zastavení.
+- Chybějící nebo nenačtený soubor: ticho, zkusí se až po události `online` nebo novém načtení. Prohlížeč k němu sám vypíše jeden řádek 404.
+- `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
+- Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
+  `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
+- Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
+  Rozdíly bloků jsou v rozmezí náhody (± 6 a víc bodů p). Měření bloků končí na hranici, takže zachytí jen klid před ní, ne po ní.
