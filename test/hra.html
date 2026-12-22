@@ -8050,6 +8050,8 @@ body.tight .sh-root .sh-grid.k17g {
     y = 300,
     vy = 0,
     obs = [],
+    ckS = 1, // K36: řada čísel a poslední dva druhy městských překážek
+    ckH = [],
     prs = [],
     balls = [],
     parts = [],
@@ -8471,6 +8473,8 @@ body.tight .sh-root .sh-grid.k17g {
     SPK.length = 0;
     k5Reset();
     seed = (Date.now() % 100000) + 7;
+    ckS = seed;
+    ckH = [];
     t = 0;
     dist = 0;
     secP0 = 0;
@@ -8730,6 +8734,7 @@ body.tight .sh-root .sh-grid.k17g {
       o.y0 = Math.max(CEIL + o.len / 2 + o.bob, Math.min(GROUND - o.len / 2 - o.bob, o.y));
     }
     o.min = 999;
+    if (o.k === "ic") ckSet(o);
     obs.push(o);
     nvTag(o);
     giftFix(o);
@@ -8740,6 +8745,7 @@ body.tight .sh-root .sh-grid.k17g {
         h = GROUND - (o.y - o.len / 2) - CEIL + 10 - gh;
       if (h > 60) {
         const o2 = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 };
+        ckSet(o2);
         obs.push(o2);
         giftFix(o2);
       }
@@ -21171,7 +21177,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (o === "lc") return ["d", AK.r, AK.y, AK.b, AK.gr];
     if (o.mg) return ["t", AK.i1, AK.i2, AK.i3];
     if (o.k === "ch") return pas === 1 ? ["r", "#E0703A", "#B54E1F", AK.y, AK.wl] : pas === 2 ? ["r", "#8A5FD6", "#55278F", "#B58CF5", "#3F1A70"] : pas === 3 ? ["r", AK.i2, AK.i3, AK.i1, AK.w] : ["r", AK.br, AK.brd, AK.brl, AK.brdd];
-    if (o.k === "ic") return pas === 1 ? ["r", "#F0409A", "#19C3E6", AK.wl] : pas === 2 ? ["d", "#8E7CF0", AK.wl, AK.y] : ["t", AK.i1, AK.i2, AK.i3];
+    if (o.k === "ic") return pas === 1 ? ckKind(o) : pas === 2 ? ["d", "#8E7CF0", AK.wl, AK.y] : ["t", AK.i1, AK.i2, AK.i3];
     return pas === 1 ? ["r", AK.y, AK.sh, AK.y, AK.yd] : pas === 2 ? ["t", AK.y, AK.or, AK.w] : pas === 3 ? ["r", AK.w, "#35C6D6", AK.w, "#19A3B8"] : ["r", AK.w, AK.r, AK.w, AK.rd];
   }
   // úlomky podél úsečky překážky (y0…y1 omezí výšku: z komína letí jen horní část)
@@ -21661,7 +21667,7 @@ body.tight .sh-root .sh-grid.k17g {
   const DTHN = {
     ch: "Komín",
     ic0: "Rampouch",
-    ic1: "Cedule",
+    ic1: "Městská překážka",
     ic2: "Bouřkový mrak",
     ic3: "Rampouch",
     cc0: "Cukrová hůl",
@@ -22571,7 +22577,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.fillRect(0, VT - 2 - csCam(), VW, -VT + 4 + csCam());
   }
   function camOff() {
-    // strop: tmavší okraj nad herním prostorem, na kterém visí rampouchy a cedule
+    // strop: tmavší okraj nad herním prostorem, na kterém visí rampouchy a městské překážky
     const c = skyC[0];
     g.fillStyle = "rgba(" + Math.round(c[0] * 0.6) + "," + Math.round(c[1] * 0.6) + "," + Math.round(c[2] * 0.6) + ",.85)";
     g.fillRect(0, VT - 2, VW, -VT);
@@ -26595,50 +26601,240 @@ body.tight .sh-root .sh-grid.k17g {
       }
     }
   }
-  // ---- město: neonová cedule na řetězech
-  function akSign(L2, v) {
-    const bot = CEIL - 10 + L2,
-      y0 = CEIL + 2,
-      w = 46,
-      C = [
-        ["#F0409A", "#7A1450"],
-        ["#19C3E6", "#0A5D78"],
-        ["#8FD92A", "#3F6E0C"],
-        [AK.or, "#8A3F06"],
-      ][v % 4];
-    g.fillStyle = AK.wl;
-    g.fillRect(-15, -4, 3, y0 + 8);
-    g.fillRect(12, -4, 3, y0 + 8);
-    g.fillStyle = AK.nv2;
-    for (let yy = 2; yy < y0; yy += 8) {
-      g.fillRect(-16, yy, 5, 3);
-      g.fillRect(11, yy, 5, 3);
+  // ---- K36: městské překážky shora – semafor, hodiny, billboard.
+  // Druh (o.ck: 0 semafor, 1 hodiny, 2 billboard) a podoba (o.cv) se určí jednou při vzniku překážky z vlastní řady čísel,
+  // která se odvodí ze semínka letu, ale do rnd() nesahá: trať zůstává stejná. b = spodní konec kresby (konec zásahu + 4),
+  // šířka nejvýš ±25 (hodiny ±29). Zásah = svislice x = 0 od stropu do b - 4, poloměr 26 (thr).
+  const CKN = 3,
+    CKW = [0.45, 0.3, 0.25],
+    CKV = [2, 4, 4], // počet podob: barva světla, čas na hodinách, motiv
+    CKC = { bx: "#1F2B60", bx2: "#0A1034", m: "#53659F", m2: "#33427F" }, // společné tmavé pouzdro a závěs
+    CKB = [
+      ["#2F6BFF", "#1F4FD0"],
+      [AK.r, AK.rd],
+      [AK.gr, AK.grd],
+      ["#8A4BF0", "#6A33CC"],
+    ];
+  // závěsná tyč od stropu: světlý lem po obou stranách, aby na noční obloze nezanikla
+  function ckMast(b, w) {
+    akRR(AK.wl, -w / 2, -8, w, b + 8, 0);
+    akRR(CKC.m, -w / 2 + 2.5, -8, w - 5, b + 8, 0);
+    akRR(CKC.m2, w / 2 - 2.5 - (w - 5) * 0.35, -8, (w - 5) * 0.35, b + 8, 0);
+  }
+  // objímka mezi tyčí a pouzdrem
+  function ckCollar(y) {
+    akRR(CKC.m2, -13, y - 9, 26, 10, 3);
+    akRR(CKC.m, -13, y - 9, 26, 6, 3);
+  }
+  // pouzdro se světlým lemem (semafor i billboard)
+  function ckBox(y, h, r) {
+    akRR(AK.wl, -25, y, 50, h, r);
+    akRR(AK.w, -25, y, 50, h - 3, r);
+    akRR(CKC.bx2, -21.5, y + 3.5, 43, h - 10, r - 3.5);
+    akRR(CKC.bx, -21.5, y + 3.5, 43, h - 13, r - 3.5);
+  }
+  // semafor: návěstidla se 2–3 světly zaplní co nejvíc délky. Svítí jen červená nebo žlutá, zelená nikdy (neříká „leť“).
+  const ckSemH = (n) => n * 37 + 13;
+  function ckSem(b, v) {
+    const C = [["#FF3B45", "#FFB3AE", "#4E1430"], ["#FFD21F", "#FFF3B0", "#4D3A1C"], ["", "", "#0D4640"]],
+      on = v % 2,
+      a = b - 8,
+      h3 = ckSemH(3),
+      set = a >= 2 * h3 + 8 ? [3, 3] : a >= h3 + ckSemH(2) + 8 ? [2, 3] : a >= h3 ? [3] : [2];
+    ckMast(b - 30, 16);
+    let y = b;
+    for (let i = set.length - 1; i >= 0; i--) {
+      const n = set[i];
+      y -= ckSemH(n);
+      ckBox(y, ckSemH(n), 14);
+      for (let j = 0; j < n; j++) {
+        const cy = y + 25 + j * 37,
+          c = C[j],
+          lit = j === on;
+        akDot("#070B26", 0, cy, 16.5);
+        akDot(lit ? c[0] : c[2], 0, cy + 0.5, 14);
+        if (lit) akDot(c[1], -4.5, cy + 3, 4);
+        // stínítko nad světlem
+        g.fillStyle = CKC.m;
+        g.beginPath();
+        g.arc(0, cy, 18, Math.PI * 1.02, Math.PI * 1.98);
+        g.quadraticCurveTo(0, cy - 19, -17.9, cy - 1);
+        g.fill();
+      }
+      if (i || y > 14) ckCollar(y);
+      y -= 8;
     }
-    akRR(C[0], -w / 2, y0, w, bot + 4 - y0, 9);
-    akRR(C[1], -w / 2 + 5, y0 + 5, w - 10, bot - 6 - y0, 5);
-    // šipky dolů
-    g.fillStyle = C[0];
-    for (let yy = y0 + 16; yy < bot - 30; yy += 26) akPoly(C[0], [-11, yy, 0, yy + 9, 11, yy, 11, yy + 7, 0, yy + 16, -11, yy + 7]);
-    akDot(AK.y, 0, bot - 13, 6);
-    akDot(AK.w, -2, bot - 15, 2);
   }
-  // ==== PROTOTYP „cedule“: tři podoby městské překážky shora. Přepíná window.__ced = "A" | "B" | "C" (nebo ?ced=A v adrese), jinak dnešní cedule.
-  // Zásah beze změny: svislice x = 0 od CEIL - 10 do bot, poloměr 26. Kresba drží konec bot + 4 a šířku asi ±23 jako dosud (C ±25).
-  const cedQ = (/[?&]ced=([A-GN])/.exec(location.search) || [])[1] || "";
-  const cedV = () => window.__ced || cedQ;
-  function cedDraw(q, L2, v) {
-    const bot = CEIL - 10 + L2;
-    if (q === "A") cedBaubles(bot, v);
-    else if (q === "B") cedNeon(bot, v);
-    else if (q === "C") cedLift(bot, v);
-    else ({ D: cedSem, E: cedBill, F: cedClock, G: cedCrane, N: cedNeon2 })[q](bot + 4, v);
+  // pouliční hodiny na tyči: ciferník co největší, silné ručičky (čitelné i na telefonu)
+  function ckClock(b, v) {
+    const R = 29,
+      cy = b - R,
+      ty = cy - R;
+    ckMast(cy, 19);
+    for (let y = ty - 38; y > 20; y -= 44) {
+      akRR(AK.ydd, -13, y, 26, 8, 3);
+      akRR(AK.y, -13, y, 26, 5, 2.5);
+    }
+    akPoly(AK.wl, [-9.5, ty - 12, 9.5, ty - 12, 22, ty + 10, -22, ty + 10]);
+    akPoly(CKC.m, [-7, ty - 12, 7, ty - 12, 19, ty + 10, -19, ty + 10]);
+    akPoly(CKC.m2, [2.5, ty - 12, 7, ty - 12, 19, ty + 10, 7, ty + 10]);
+    akDot(AK.ydd, 0, cy, R);
+    akDot(AK.y, -0.8, cy - 1.2, R - 1.4);
+    akDot("#16205A", 0, cy, R - 4);
+    akDot(AK.w, 0, cy, R - 6);
+    g.strokeStyle = "#16205A";
+    g.lineCap = g.lineJoin = "round";
+    g.lineWidth = 3.6;
+    g.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const s = Math.sin((i * Math.PI) / 2),
+        c = Math.cos((i * Math.PI) / 2);
+      g.moveTo(c * 17.6, cy + s * 17.6);
+      g.lineTo(c * 19.4, cy + s * 19.4);
+    }
+    g.stroke();
+    // krátce před půlnocí: [minutová, hodinová]
+    const [mi, ho] = [[-0.52, -0.05], [-1.05, -0.09], [-1.57, -0.13], [-2.09, -0.17]][v % 4];
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(Math.sin(mi) * 14.5, cy - Math.cos(mi) * 14.5);
+    g.lineTo(0, cy);
+    g.lineTo(Math.sin(ho) * 10, cy - Math.cos(ho) * 10);
+    g.stroke();
+    akDot(AK.r, 0, cy, 4);
   }
-  // pěticípá hvězda se zaoblenými hroty
-  function cedStar5(c, x, y, r, k, lw) {
+  // billboard: tmavý kovový rám se světlým lemem, dvě lampy nahoře, lišta dole, jeden velký motiv na syté ploše
+  function ckBill(b, v) {
+    const k = v % 4,
+      C = CKB[k],
+      TALL = window.__bb === "B",
+      h = TALL ? b - 32 : Math.min(90, b - 32),
+      y0 = b - 8 - h,
+      x = 18,
+      a = y0 + 7,
+      e = y0 + h - 10;
+    ckMast(y0 + 6, 16);
+    // lišta (lávka) pod panelem na dvou úchytech
+    akRR(CKC.m2, -15, b - 12, 5, 8, 0);
+    akRR(CKC.m2, 10, b - 12, 5, 8, 0);
+    akRR(AK.wl, -20, b - 6, 40, 6, 3);
+    akRR(AK.w, -20, b - 6, 40, 3.5, 1.7);
+    ckBox(y0, h, 8);
+    g.save();
+    g.beginPath();
+    g.roundRect(-x, a, 2 * x, e - a, 3);
+    g.clip();
+    g.fillStyle = C[1];
+    g.fillRect(-x, a, 2 * x, e - a);
+    // světlo lamp na ploše (tvrdé hrany)
+    akPoly(C[0], [-15, a, 15, a, x + 8, e - 9, -x - 8, e - 9]);
+    if (TALL) ckTall(k, a, e);
+    else {
+      g.translate(0, (a + e) / 2 + 1);
+      ckMot(k, 0);
+    }
+    g.restore();
+    // lampy na ramínkách nad rámem
+    for (const s of [-1, 1]) {
+      akPoly(CKC.m2, [s * 6, y0 - 8, s * 6, y0 - 12, s * 15, y0 - 12, s * 15, y0 - 8]);
+      akPoly(AK.wl, [s * 15 - 5, y0 - 14, s * 15 + 5, y0 - 14, s * 15 + 9, y0 - 3, s * 15 - 9, y0 - 3]);
+      akPoly(CKC.m, [s * 15 - 3.5, y0 - 12, s * 15 + 3.5, y0 - 12, s * 15 + 6.5, y0 - 3, s * 15 - 6.5, y0 - 3]);
+      akRR(AK.y, s * 15 - 8, y0 - 4, 16, 5, 2);
+    }
+  }
+  // motivy billboardu: 0 hvězda, 1 dárek, 2 vánoční koule, 3 zvonek
+  function ckMot(k, y) {
+    if (k === 0) {
+      ckStar(AK.ydd, 0, y + 3, 14.5, 5);
+      ckStar(AK.y, 0, y, 14.5, 5);
+      akPoly("#FFF1A8", [0, y - 14, 0, y, -7, y - 5]);
+    } else if (k === 1) {
+      akRR("#12A05F", -14, y - 6, 28, 23, 2);
+      akRR(AK.gr, -14, y - 6, 20, 23, 2);
+      akRR(AK.gr, -16.5, y - 11, 33, 9, 2);
+      akRR(AK.y, -4, y - 11, 8, 28, 0);
+      g.strokeStyle = AK.y;
+      g.lineWidth = 4.5;
+      g.lineJoin = "round";
+      g.beginPath();
+      for (const s of [-1, 1]) {
+        g.moveTo(0, y - 12);
+        g.quadraticCurveTo(s * 5, y - 23, s * 11, y - 20);
+        g.quadraticCurveTo(s * 14, y - 14, 0, y - 12);
+      }
+      g.stroke();
+    } else if (k === 2) {
+      akRR(AK.y, -5, y - 19, 10, 9, 2);
+      akDot(AK.rdd, 0, y + 4, 16);
+      akDot(AK.r, -1.5, y + 2.5, 14.3);
+      g.save();
+      g.beginPath();
+      g.arc(0, y + 4, 16, 0, 7);
+      g.clip();
+      akRR(AK.y, -17, y + 1, 34, 7, 0);
+      g.restore();
+      akDot("#FF9A9A", -6, y - 5, 3.2);
+    } else {
+      akDot(AK.ydd, 0, y + 14, 5.5);
+      const bell = (c, q) => {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(-16, y + 11);
+        g.quadraticCurveTo(-11, y + 6, -11, y - 4);
+        g.quadraticCurveTo(-10, y - 17, 0, y - 17);
+        g.quadraticCurveTo(q ? 2 : 10, y - 17, q ? 3 : 11, y - 4);
+        g.quadraticCurveTo(q ? 4 : 11, y + 6, q ? 6 : 16, y + 11);
+        g.fill();
+      };
+      bell(AK.yd, 0);
+      bell(AK.y, 1);
+      akRR(AK.y, -16.5, y + 8, 33, 5, 2.5);
+      akDot(AK.y, 0, y - 18, 3.5);
+    }
+  }
+  function ckTall(k, a, e) {
+    const h = e - a;
+    if (k === 0) {
+      // raketa
+      const m = (a + e) / 2;
+      akPoly(AK.or, [-7, m + 20, 7, m + 20, 0, m + 40]);
+      akPoly(AK.y, [-4, m + 20, 4, m + 20, 0, m + 31]);
+      akPoly(AK.rd, [-8, m + 2, -16, m + 21, -7, m + 18]);
+      akPoly(AK.rd, [8, m + 2, 16, m + 21, 7, m + 18]);
+      g.fillStyle = AK.r;
+      g.beginPath();
+      g.moveTo(0, m - 34);
+      g.quadraticCurveTo(16, m - 12, 8, m + 21);
+      g.lineTo(-8, m + 21);
+      g.quadraticCurveTo(-16, m - 12, 0, m - 34);
+      g.fill();
+      akDot(AK.y, 0, m - 6, 6.5);
+      akDot("#BFE3FF", 0, m - 6, 4);
+    } else if (k === 1) {
+      // stromek
+      const n = Math.max(2, Math.round((h - 34) / 26)),
+        s = (h - 32) / n;
+      akRR("#7C3F14", -4, e - 11, 8, 11, 0);
+      for (let i = n - 1; i >= 0; i--) {
+        const w = 9 + (8 * (i + 1)) / n,
+          y = a + 20 + i * s;
+        akPoly(AK.grd, [0, y - 9, w, y + s, -w, y + s]);
+        akPoly(AK.gr, [0, y - 9, w * 0.2, y + s, -w, y + s]);
+      }
+      ckStar(AK.y, 0, a + 12, 7, 3);
+    } else {
+      // věž z dárků (2) / zvonky pod sebou (3)
+      const n = Math.max(1, Math.round((h - 6) / 40)),
+        s = h / n;
+      for (let i = 0; i < n; i++) ckMot(k === 2 ? 2 : 3, a + s * (i + 0.5));
+    }
+  }
+  // zaoblená pěticípá hvězda
+  function ckStar(c, x, y, r, lw) {
     g.beginPath();
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5,
-        q = i % 2 ? r * k : r;
+        q = i % 2 ? r * 0.52 : r;
       g[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q);
     }
     g.closePath();
@@ -26648,423 +26844,39 @@ body.tight .sh-root .sh-grid.k17g {
     g.stroke();
     g.fill();
   }
-  // A: lanko s velkými vánočními koulemi, dole zlatá hvězda
-  function cedBaubles(bot, v) {
-    const C = [
-        [AK.r, AK.rdd, "#FF7A80"],
-        [AK.y, AK.ydd, "#FFF1A8"],
-        [AK.b, "#1B4DB0", "#9CC6FF"],
-      ],
-      r = akRnd(v * 17 + 5),
-      top = 14,
-      sr = 25,
-      sy = bot + 1 - sr * 0.81,
-      end = sy - sr + 5;
-    akRR(AK.wl, -2, -6, 4, sy, 0);
-    // koule různých velikostí beze zbytku vyplní délku mezi stropem a hvězdou
-    const n = Math.max(1, Math.round((end - top) / 40)),
-      ks = [];
-    let sum = 0;
-    for (let i = 0; i < n; i++) sum += ks[i] = (i + v) % 2 ? 0.86 + r() * 0.08 : 1.08 + r() * 0.1;
-    let y = top;
-    for (let i = 0; i < n; i++) {
-      const h = ((end - top) * ks[i]) / sum,
-        R = Math.min(23, (h - 5) / 2),
-        cy = y + h - R,
-        c = C[(i + v) % 3];
-      // větvička jehličí za závěsem koule
-      for (const s of [-1, 1]) {
-        const q = cy - R;
-        akPoly(AK.grd, [0, q - 6, s * 23, q + 1, s * 17, q + 2, s * 20, q + 8, s * 12, q + 5, s * 12, q + 11, 0, q + 6]);
-        akPoly(AK.gr, [0, q - 9, s * 9, q - 9, s * 10, q - 5, s * 17, q - 5, s * 16, q - 1, s * 23, q + 1, s * 12, q + 3, 0, q + 2]);
-      }
-      akRR(AK.ydd, -5, cy - R - 5, 10, 8, 2);
-      akRR(AK.y, -5, cy - R - 5, 6, 8, 2);
-      akDot(c[1], 0, cy, R);
-      g.save();
-      g.beginPath();
-      g.arc(0, cy, R, 0, 7);
-      g.clip();
-      akDot(c[0], -R * 0.16, cy - R * 0.14, R * 0.95);
-      const m = (i + (v >> 1)) % 3;
-      if (m === 0) {
-        // zlatý / bílý pás
-        const b = c[0] === AK.y ? AK.r : AK.w;
-        g.fillStyle = b;
-        g.fillRect(-R, cy - R * 0.18, 2 * R, R * 0.4);
-      } else if (m === 1) akStar(c[0] === AK.y ? AK.w : AK.y, R * 0.1, cy + R * 0.12, R * 0.62);
-      g.restore();
-      akDot(c[2], -R * 0.42, cy - R * 0.46, R * 0.22);
-      y += h;
-    }
-    cedStar5(AK.ydd, 0, sy, sr - 3, 0.52, 6);
-    cedStar5(AK.y, -1, sy - 2, sr - 6, 0.52, 5);
-    akPoly("#FFF1A8", [-1, sy - sr + 4, -1, sy - 2, -7, sy - 9]);
+  const CKD = [ckSem, ckClock, ckBill];
+  // výběr druhu: vlastní řada čísel (ckS), nesahá do rnd(). Druhy, které budou vidět zároveň s novou překážkou, se vynechají
+  // (jsou-li vidět všechny tři, vynechá se jen poslední), třetí stejný za sebou nikdy.
+  function ckRnd() {
+    let z = (ckS = (ckS + 0x6d2b79f5) | 0);
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
   }
-  // B: neonová cedule – tmavý panel v růžové trubici, pod sebou svítící symboly
-  function cedNeon(bot, v) {
-    const y0 = CEIL + 2,
-      y1 = bot + 4,
-      N = [
-        ["#FF5FB0", "#7A1450"],
-        [AK.y, "#7A5200"],
-        ["#3FE0F5", "#0A5D78"],
-      ],
-      F = N[[0, 2, 0, 1][v % 4]];
-    // dvě pevná táhla s objímkami
-    for (const x of [-15, 15]) {
-      akRR(AK.wl, x - 3, -6, 6, y0 + 10, 0);
-      akRR(AK.w, x - 3, -6, 2, y0 + 10, 0);
-      akRR(AK.sm, x - 5, y0 - 7, 10, 7, 2);
-    }
-    akRR(F[1], -23, y0, 46, y1 - y0, 11);
-    akRR(F[0], -21.5, y0 + 1.5, 43, y1 - y0 - 3, 10);
-    akRR("#1A0B3D", -17, y0 + 6, 34, y1 - y0 - 12, 6);
-    const a = y0 + 8,
-      b = y1 - 8,
-      n = Math.max(1, Math.floor((b - a) / 33)),
-      st = (b - a) / n;
-    for (let i = 0; i < n; i++) {
-      const k = (i + v) % 4,
-        cy = a + st * (i + 0.5),
-        // barvy symbolů se střídají a nikdy nejsou stejné jako rámeček
-        cc = N.filter((q) => q !== F)[(i + (v >> 2)) % 2];
-      cedSym(k, cy, cc[1], 8);
-      cedSym(k, cy, cc[0], 3.6);
-    }
+  function ckSet(o) {
+    if (o.ck != null) return o;
+    const w = CKW.slice(),
+      no = {};
+    for (const q of obs) if (q !== o && q.ck != null && !q.gone && q.x > 95) no[q.ck] = 1;
+    if (ckH[0] === ckH[1] && ckH[0] != null) no[ckH[0]] = 1;
+    if (Object.keys(no).length >= CKN) for (const k in no) if (+k !== ckH[0]) delete no[k];
+    let s = 0;
+    for (let k = 0; k < CKN; k++) s += no[k] ? (w[k] = 0) : w[k];
+    let r = ckRnd() * s,
+      k = 0;
+    while (k < CKN - 1 && (r -= w[k]) >= 0) k++;
+    while (!w[k]) k--;
+    o.ck = k;
+    o.cv = Math.floor(ckRnd() * CKV[k]);
+    ckH = [k, ckH[0]];
+    return o;
   }
-  // svítící symbol jednou čárou: 0 hvězda, 1 šálek, 2 nota, 3 srdce
-  function cedSym(k, y, c, lw) {
-    g.strokeStyle = g.fillStyle = c;
-    g.lineWidth = lw;
-    g.lineJoin = g.lineCap = "round";
-    g.beginPath();
-    if (k === 0) {
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5,
-          q = i % 2 ? 5.2 : 11;
-        g[i ? "lineTo" : "moveTo"](Math.cos(a) * q, y + 1 + Math.sin(a) * q);
-      }
-      g.closePath();
-    } else if (k === 1) {
-      g.moveTo(-10, y - 3);
-      g.lineTo(5, y - 3);
-      g.lineTo(5, y + 4);
-      g.quadraticCurveTo(5, y + 10, -1, y + 10);
-      g.lineTo(-4, y + 10);
-      g.quadraticCurveTo(-10, y + 10, -10, y + 4);
-      g.closePath();
-      g.moveTo(5, y - 1);
-      g.quadraticCurveTo(11.5, y - 1, 10.5, y + 3);
-      g.quadraticCurveTo(9.5, y + 6, 5, y + 6);
-      g.moveTo(-6, y - 8);
-      g.lineTo(-6, y - 11);
-      g.moveTo(1, y - 8);
-      g.lineTo(1, y - 11);
-    } else if (k === 2) {
-      g.moveTo(-4, y + 7);
-      g.lineTo(-4, y - 9);
-      g.lineTo(9, y - 11);
-      g.lineTo(9, y + 4);
-      g.stroke();
-      g.beginPath();
-      g.ellipse(-7, y + 7.5, 3, 2.2, 0, 0, 7);
-      g.moveTo(9, y + 4.5);
-      g.ellipse(6, y + 4.5, 3, 2.2, 0, 0, 7);
-    } else {
-      g.moveTo(0, y + 10);
-      g.bezierCurveTo(-18, y - 2, -9, y - 14, 0, y - 5);
-      g.bezierCurveTo(9, y - 14, 18, y - 2, 0, y + 10);
-      g.closePath();
-    }
-    g.stroke();
+  function ckDraw(o, L2, hh) {
+    ckSet(o);
+    akSpr("ck" + o.ck + "_" + L2 + "_" + o.cv, o.x, 0, 90, hh, 36, 0, () => CKD[o.ck](CEIL - 6 + L2, o.cv), 6);
   }
-  // C: plošina myčů oken – dvě výstražná lana s příčkami, dole klec s kbelíkem a stěrkou
-  function cedLift(bot, v) {
-    const b = bot + 4,
-      top = b - 44;
-    // lana: žlutočerné pruhy
-    for (const x of [-21, 12]) {
-      g.save();
-      g.beginPath();
-      g.rect(x, -6, 9, top + 14);
-      g.clip();
-      g.fillStyle = AK.y;
-      g.fillRect(x, -6, 9, top + 14);
-      for (let y = -12 - (v % 3) * 4; y < top + 14; y += 18) akPoly(AK.sh, [x, y + 9, x + 9, y, x + 9, y + 9, x, y + 18]);
-      g.restore();
-    }
-    // příčky mezi lany: je vidět, že se mezi nimi proletět nedá
-    const m = Math.max(0, Math.floor((top - 20) / 34)),
-      st = (top - 8) / (m + 1);
-    for (let i = 1; i <= m; i++) {
-      const y = 4 + st * i;
-      akRR(AK.rdd, -23, y - 5, 46, 11, 3);
-      akRR(AK.r, -23, y - 5, 46, 7, 3);
-    }
-    // zadní stěna klece
-    g.fillStyle = AK.nv2;
-    g.fillRect(-20, top + 4, 40, 28);
-    // stěrka opřená v kleci
-    g.lineCap = "butt";
-    g.strokeStyle = AK.wl;
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(4, b - 10);
-    g.lineTo(9, top - 4);
-    g.stroke();
-    akRR(AK.w, 0, top - 9, 19, 6, 2);
-    // kbelík s pěnou
-    akPoly(AK.b, [-15, b - 28, -1, b - 28, -3, b - 10, -13, b - 10]);
-    akDot(AK.w, -12, b - 29, 4.5);
-    akDot(AK.w, -6, b - 31, 5.5);
-    akDot(AK.ws, -1, b - 28, 3.5);
-    // klec: zábradlí, sloupky, plná podlaha
-    akRR(AK.r, -24, top, 6, 42, 2);
-    akRR(AK.rd, 18, top, 6, 42, 2);
-    akRR(AK.r, -24, top + 2, 48, 6, 2);
-    akRR(AK.rdd, -25, b - 15, 50, 15, 4);
-    akRR(AK.r, -25, b - 15, 50, 10, 4);
-    akRR(AK.w, -19, b - 12, 38, 3, 1.5);
-  }
-  // ==== PROTOTYP „cedule“, 2. kolo: D semafor, E billboard, F pouliční hodiny, G jeřábová kladka, N neon jednodušší (B2)
-  // b = spodní konec kresby (bot + 4); šířka nejvýš ±25. Délky ve hře ve městě jsou asi 110–190.
-  function cedMast(b, w, c) {
-    // plná tyč od stropu: světlá hrana vlevo, stín vpravo
-    akRR(c[1], -w / 2, -8, w, b + 8, 0);
-    akRR(c[0], -w / 2, -8, w * 0.66, b + 8, 0);
-    akRR(c[2], -w / 2, -8, 3, b + 8, 0);
-  }
-  // D: návěstidlo s n světly, horní hrana y, svítí světlo „on“
-  function cedLampH(n) {
-    return n * 37 + 13;
-  }
-  function cedLampBox(y, n, on) {
-    const h = cedLampH(n),
-      C = n > 2 ? [["#FF3B45", "#FFB3AE", "#4E1430"], ["#FFD21F", "#FFF3B0", "#4D3A1C"], ["#2BE086", "#C4FFDD", "#0D4640"]] : [["#FF3B45", "#FFB3AE", "#4E1430"], ["#2BE086", "#C4FFDD", "#0D4640"]];
-    akRR(AK.wl, -25, y, 50, h, 14);
-    akRR(AK.w, -25, y, 50, h - 3, 14);
-    akRR("#0A1034", -21.5, y + 3.5, 43, h - 10, 10.5);
-    akRR("#1F2B60", -21.5, y + 3.5, 43, h - 13, 10.5);
-    for (let i = 0; i < n; i++) {
-      const cy = y + 25 + i * 37,
-        c = C[i],
-        lit = i === on;
-      akDot("#070B26", 0, cy, 16.5);
-      akDot(lit ? c[0] : c[2], 0, cy + 0.5, 14);
-      if (lit) akDot(c[1], -4.5, cy + 3, 4);
-      // stínítko: plný srpek přes horní část světla
-      g.fillStyle = "#53659F";
-      g.beginPath();
-      g.arc(0, cy, 18, Math.PI * 1.02, Math.PI * 1.98);
-      g.quadraticCurveTo(0, cy - 19, -17.9, cy - 1);
-      g.fill();
-    }
-  }
-  function cedSem(b, v) {
-    // co nejvíc délky zaplní návěstidla (2 nebo 3 světla), zbytek je závěsná tyč
-    const a = b - 8,
-      set = a >= 2 * cedLampH(3) + 8 ? [3, 3] : a >= cedLampH(3) + cedLampH(2) + 8 ? [2, 3] : a >= cedLampH(3) ? [3] : [2];
-    cedMast(b - 30, 16, ["#53659F", "#33427F", AK.wl]);
-    let y = b;
-    for (let i = set.length - 1; i >= 0; i--) {
-      const n = set[i];
-      y -= cedLampH(n);
-      cedLampBox(y, n, (v + i) % n);
-      if (i || y > 14) {
-        akRR("#33427F", -13, y - 9, 26, 10, 3);
-        akRR("#53659F", -13, y - 9, 26, 6, 3);
-      }
-      y -= 8;
-    }
-  }
-  // E: billboard na výšku, na ploše jeden velký motiv; protažitelná část motivu vyplní delší panel
-  function cedBill(b, v) {
-    const y0 = Math.min(54, b - 56),
-      h = b - y0,
-      k = v % 4,
-      C = [
-        [AK.r, AK.rd],
-        ["#2B5BE0", "#2349BA"],
-        [AK.gr, AK.grd],
-        ["#7C46E8", "#6233C4"],
-      ][k];
-    for (const x of [-17, 11]) {
-      akRR(AK.sm, x, -8, 6, y0 + 14, 0);
-      akRR(AK.wl, x, -8, 3, y0 + 14, 0);
-    }
-    akRR(AK.wl, -25, y0, 50, h, 6);
-    akRR(AK.w, -25, y0, 50, h - 4, 6);
-    g.save();
-    g.beginPath();
-    g.roundRect(-21, y0 + 4, 42, h - 12, 3);
-    g.clip();
-    g.fillStyle = C[1];
-    g.fillRect(-25, y0, 50, h);
-    // světlo dvou lamp: jedna tvrdá hrana, nahoře světlejší plocha
-    akPoly(C[0], [-25, y0, 25, y0, 25, b - 34, -25, b - 14]);
-    const m = b - 32;
-    if (k === 0) {
-      // šálek kakaa, pára stoupá až nahoru
-      g.strokeStyle = "#FF8C8C";
-      g.lineWidth = 5;
-      g.lineCap = "round";
-      for (const x of [-9, 3]) {
-        g.beginPath();
-        for (let y = m - 16; y > y0 + 11 + (x > 0 ? 7 : 0); y -= 2) g.lineTo(x + Math.sin((m - y) / 7.5) * 3.2, y);
-        g.stroke();
-      }
-      g.strokeStyle = AK.w;
-      g.lineWidth = 4.5;
-      g.beginPath();
-      g.arc(10, m + 1, 6.5, -1.5, 1.6);
-      g.stroke();
-      akRR(AK.w, -16, m - 10, 26, 24, [2, 2, 10, 10]);
-      akRR(AK.ws, 4, m - 10, 6, 21, [0, 2, 8, 0]);
-    } else if (k === 1) {
-      // kometa: zlatá hvězda, za ní chvost
-      akPoly("#6E9BFF", [-13, y0, 13, y0, 9, m - 2, -9, m - 2]);
-      akPoly(AK.w, [-5, y0, 5, y0, 4, m, -4, m]);
-      cedStar5(AK.y, 0, m, 14, 0.52, 5);
-    } else if (k === 2) {
-      // stromek na celou výšku
-      const t = Math.max(2, Math.round((h - 34) / 30)),
-        s = (h - 44) / t;
-      akRR("#7C3F14", -4, b - 26, 8, 14, 0);
-      for (let i = t - 1; i >= 0; i--) {
-        const w = 9 + (9 * (i + 1)) / t,
-          y = y0 + 20 + i * s;
-        akPoly(AK.ws, [0, y - 7, w, y + s, -w, y + s]);
-        akPoly(AK.w, [0, y - 7, w * 0.25, y + s, -w, y + s]);
-      }
-      cedStar5(AK.y, 0, y0 + 15, 6, 0.5, 2.5);
-    } else {
-      // cukrová hůl na celou výšku
-      const t = y0 + 27;
-      g.lineCap = "round";
-      g.lineWidth = 11;
-      const cane = () => {
-        g.beginPath();
-        g.moveTo(8, b - 24);
-        g.lineTo(8, t);
-        g.arc(-1, t, 9, 0, Math.PI, true);
-        g.lineTo(-10, t + 5);
-        g.stroke();
-      };
-      g.strokeStyle = AK.w;
-      cane();
-      g.strokeStyle = AK.r;
-      g.lineCap = "butt";
-      g.setLineDash([8, 9]);
-      g.lineDashOffset = -5;
-      cane();
-      g.setLineDash([]);
-    }
-    g.restore();
-    // dvě lampy nad panelem
-    for (const n of [-1, 1]) {
-      akRR(AK.y, n * 14 - 7, y0 - 5, 14, 5, 2);
-      akPoly("#53659F", [n * 14 - 4, y0 - 13, n * 14 + 4, y0 - 13, n * 14 + 9, y0 - 4, n * 14 - 9, y0 - 4]);
-    }
-  }
-  // F: pouliční hodiny na pevném sloupku od stropu
-  function cedClock(b, v) {
-    const R = 27,
-      cy = b - R,
-      M = ["#3A4C92", "#25346F", AK.wl];
-    cedMast(cy, 18, M);
-    // zlaté prstence na sloupku, patka nad hodinami
-    for (let y = cy - R - 40; y > 20; y -= 44) {
-      akRR(AK.ydd, -12, y, 24, 8, 3);
-      akRR(AK.y, -12, y, 24, 5, 2.5);
-    }
-    akPoly(M[1], [-9, cy - R - 12, 9, cy - R - 12, 19, cy - R + 8, -19, cy - R + 8]);
-    akPoly(M[0], [-9, cy - R - 12, 3, cy - R - 12, 8, cy - R + 8, -19, cy - R + 8]);
-    akDot(AK.ydd, 0, cy, R);
-    akDot(AK.y, -0.8, cy - 1.2, R - 1.4);
-    akDot("#16205A", 0, cy, R - 4.5);
-    akDot("#FFFFFF", 0, cy, R - 7.5);
-    g.strokeStyle = "#16205A";
-    g.lineCap = g.lineJoin = "round";
-    g.lineWidth = 2.6;
-    g.beginPath();
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      g.moveTo(Math.cos(a) * 15.5, cy + Math.sin(a) * 15.5);
-      g.lineTo(Math.cos(a) * 16.5, cy + Math.sin(a) * 16.5);
-    }
-    g.stroke();
-    // krátce před půlnocí
-    const mi = [-0.52, -1.05, 0.55, -0.26][v % 4],
-      ho = [-0.06, -0.1, -0.5, -0.03][v % 4];
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(Math.sin(mi) * 13, cy - Math.cos(mi) * 13);
-    g.lineTo(0, cy);
-    g.lineTo(Math.sin(ho) * 8.5, cy - Math.cos(ho) * 8.5);
-    g.stroke();
-    akDot(AK.r, 0, cy, 3.4);
-  }
-  // G: jeřábová kladka – žlutá příhradovina jako u jeřábového trámu, dole červený blok s hákem
-  function cedCrane(b, v) {
-    const e = b - 64;
-    akRR(AK.yd, -17, -10, 34, e + 16, 0);
-    akRR(AK.y, -17, -10, 27, e + 16, 0);
-    const n = Math.max(1, Math.round((e + 10) / 21)),
-      s = (e + 10) / n;
-    for (let i = 0; i < n; i++) {
-      const y = -10 + i * s,
-        d = i % 2 ? 1 : -1;
-      akPoly(AK.sh, [d * 11, y + 2.5, d * 11, y + s - 2.5, -d * 9, y + s / 2]);
-    }
-    // hák
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    for (const [c, w, o] of [
-      [AK.sm, 10, 0],
-      [AK.w, 5.5, -1.2],
-    ]) {
-      g.strokeStyle = c;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(1 + o, e + 26);
-      g.lineTo(1 + o, b - 29);
-      g.quadraticCurveTo(1 + o, b - 25, 6 + o, b - 22);
-      g.arc(o, b - 15.5 + o * 0.4, 10, -0.75, Math.PI * 1.05);
-      g.stroke();
-    }
-    // blok kladky
-    akRR(AK.rdd, -25, e, 50, 32, 9);
-    akRR(AK.r, -25, e, 50, 27, 9);
-    akDot(AK.rdd, 0, e + 14, 10);
-    akDot(AK.w, 0, e + 13.5, 8.5);
-    akDot(AK.rdd, 0, e + 13.5, 3);
-  }
-  // N (B2): neon jednou barvou – rámeček a tři velké šipkové pruhy nahrazuje jeden motiv opakovaný
-  function cedNeon2(b, v) {
-    const y0 = Math.min(38, b - 48),
-      C = [
-        ["#FF4FA8", "#6B1450"],
-        ["#35DDF5", "#0B4E78"],
-        [AK.y, "#6B4A10"],
-      ][v % 3];
-    for (const x of [-15, 9]) {
-      akRR(AK.sm, x, -8, 6, y0 + 12, 0);
-      akRR(AK.wl, x, -8, 3, y0 + 12, 0);
-    }
-    akRR("#0A1034", -25, y0, 50, b - y0, 13);
-    akRR(C[1], -23, y0 + 2, 46, b - y0 - 4, 11);
-    akRR(C[0], -20.5, y0 + 4.5, 41, b - y0 - 9, 9);
-    akRR("#140A38", -16, y0 + 9, 32, b - y0 - 18, 5);
-    const a = y0 + 11,
-      e = b - 11,
-      n = Math.max(1, Math.floor((e - a) / 31)),
-      s = (e - a) / n;
-    for (let i = 0; i < n; i++) {
-      cedStar5(C[1], 0, a + s * (i + 0.5) + 1, 10, 0.5, 8);
-      cedStar5(C[0], 0, a + s * (i + 0.5) + 1, 9.5, 0.5, 3.5);
-    }
-  }
+  // barvy úlomků podle druhu
+  const ckKind = (o) => (ckSet(o), o.ck === 0 ? ["r", o.cv % 2 ? AK.y : "#FF3B45", CKC.m, AK.w, CKC.m2] : o.ck === 1 ? ["r", AK.y, AK.w, CKC.m, AK.ydd] : ["r", CKB[o.cv % 4][0], AK.w, CKC.m, AK.y]);
   // ---- nad mraky: bouřkový mrak shora, z něj blesk až do špičky zásahu
   function akStorm(L2, v, hot) {
     const bot = CEIL - 10 + L2,
@@ -27314,8 +27126,7 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     const hh = CEIL + L2 + 22;
-    if (pas === 1 && cedV()) akSpr("ced" + cedV() + L2 + "_" + (o.v % 12), o.x, 0, 90, hh, 36, 0, () => cedDraw(cedV(), L2, o.v % 12), 6);
-    else if (pas === 1) akSpr("sg_" + L2 + "_" + (o.v % 4), o.x, 0, 90, hh, 36, 0, () => akSign(L2, o.v % 4), 6);
+    if (pas === 1) ckDraw(o, L2, hh);
     else if (pas === 2) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
       akSpr("st_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => akStorm(L2, 0, hot), 6);
