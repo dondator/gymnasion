@@ -1,5 +1,5 @@
 // K33: zvuky ve stylu dárku a hudba po kapitolách. node test33.js   (OUT=složka → tabulka zvuky.md a každý zvuk jako WAV)
-// Hudba se zkouší přes místní http server; zkušební tóny (5 s) si sada vyrobí sama v paměti, soubory test/hudba/*.mp3 nepotřebuje.
+// Hudba se zkouší přes místní http server; zkušební tóny (5 s pro smyčku, 40 s pro ostatní) si sada vyrobí sama v paměti, soubory test/hudba/*.mp3 nepotřebuje.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { open } = require('./h.js');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
@@ -14,7 +14,7 @@ function wav(d, sr) {
   for (let i = 0; i < d.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, d[i])) * 32767), 44 + i * 2);
   return b;
 }
-const tonWav = (hz) => wav(Float32Array.from({ length: 5 * 22050 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / 22050)), 22050);
+const tonWav = (hz, s) => wav(Float32Array.from({ length: s * 22050 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / 22050)), 22050);
 
 // ---------- A) zvuky
 const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn']],
@@ -111,7 +111,7 @@ async function zvuky() {
 
 // ---------- B) hudba (přes http, jako naostro)
 async function hudba() {
-  const F = {}; for (const k in HZ) F[k] = tonWav(HZ[k]);
+  const F = {}; for (const k in HZ) F[k] = tonWav(HZ[k], 5);
   const req = [], miss = new Set();
   const srv = http.createServer((q, r) => {
     const u = q.url.split('?')[0], m = u.match(/^\/hudba\/(\w+)\.mp3$/);
@@ -165,6 +165,8 @@ async function hudba() {
   // smyčka 5s skladby: hlasitost nesmí nikdy spadnout k nule
   const lo = await G.page.evaluate(async () => { let a = 9, n = 0, w = false; const t0 = performance.now(); while (performance.now() - t0 < 6000) { const e = window.__fx.SFX._mu().els, s = Math.sqrt(e.reduce((q, x) => q + (x.playing ? Math.sin((x.v * Math.PI) / 2) ** 2 : 0), 0)); a = Math.min(a, s); const b = e.filter((x) => x.playing && x.v > 0).length > 1; if (b && !w) n++; w = b; await new Promise((r) => setTimeout(r, 30)); } return [a, n]; });
   ok('skladba se opakuje sama, bez propadu hlasitosti', lo[0] > 0.8 && lo[1] >= 1, lo);
+  await G.ctx.close(); for (const k in HZ) F[k] = tonWav(HZ[k], 40);
+  G = await game(); await G.page.mouse.click(5, 5); await W(G.page, 1500);
   // let: les, pauza, druhá kapitola
   const start = (o) => G.page.evaluate((o) => { const T = window.__t; window.__god = true; if (o.yr) { T.set('yr', o.yr); T.set('yPick', true); } else T.set('yPick', false); T.pause(false); T.start(); }, o || {});
   await start(); await W(G.page, 2300); m = await G.mu();
@@ -178,7 +180,7 @@ async function hudba() {
   await die(); await W(G.page, 500); m = await G.mu();
   ok('po pádu se les ztlumuje, menu ještě ne', m.els.some((e) => e.k === 'les' && e.v < 0.9) && !on(m, 'menu'), m);
   await start(); await W(G.page, 1700); m = await G.mu();
-  ok('rychlé Znovu: les hraje dál, jen jednou', full(m, 'les') && m.els.filter((e) => e.playing && e.v > 0).length >= 1 && !on(m, 'menu'), m);
+  ok('rychlé Znovu: les hraje dál, od místa, kde byl', full(m, 'les') && m.els.filter((e) => e.playing && e.v > 0).length === 1 && m.els.find((e) => e.k === 'les').t > 3 && !on(m, 'menu'), m);
   await die(); await W(G.page, 4600); m = await G.mu();
   ok('po pádu plynule přejde do menu', full(m, 'menu') && !on(m, 'les'), m);
   // skrytá karta
@@ -214,6 +216,21 @@ async function hudba() {
     ok(nm + ': bez chyb', !G.errs.length, G.errs);
     await G.ctx.close();
   }
+  // změna kapitoly přesně během smyčky, a konec skladby během přechodu: žádný skok hlasitosti, na konci hraje jen nová
+  for (const k in HZ) F[k] = tonWav(HZ[k], 8);
+  G = await game({ sec: 12, pas: 4, yr: 2 }); await G.page.mouse.click(5, 5);
+  await G.page.evaluate(() => { const T = window.__t; window.__god = true; T.set('yr', 2); T.set('yPick', true); T.start(); });
+  const jmp = await G.page.evaluate(async () => {
+    const mu = window.__fx.SFX._mu, w = (f) => new Promise((r) => { const i = setInterval(() => { if (f(mu().els)) { clearInterval(i); r(); } }, 10); });
+    await w((e) => e.filter((x) => x.k === 'les' && x.playing && x.v > 0.2).length > 1);
+    window.__t.setT(119.95);
+    let mx = 0, p = null; const t0 = performance.now();
+    while (performance.now() - t0 < 5000) { const e = mu().els; if (p) e.forEach((x, i) => { if (x.k !== p[i].k || (!x.playing && p[i].playing)) mx = Math.max(mx, p[i].v); }); p = e; await new Promise((r) => setTimeout(r, 15)); }
+    return mx;
+  });
+  m = await G.mu();
+  ok('změna kapitoly během smyčky: nic se neutne naráz', jmp < 0.25 && m.els.filter((e) => e.playing && e.v > 0).every((e) => e.k === 'mesto'), [jmp, m]);
+  await G.ctx.close();
   // chybějící soubory
   for (const k in HZ) miss.add(k);
   G = await game(); req.length = 0;

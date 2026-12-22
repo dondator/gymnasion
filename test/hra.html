@@ -6543,7 +6543,7 @@ body.tight .sh-root .sh-grid.k17g {
         mag: { n: [NT.E4, NT.H4, NT.E5], s: 0.05, d: 0.36, v: 0.075 },
         x2: { n: [NT.D5, NT.G5, NT.D5, NT.G5], s: 0.09, d: 0.2, v: 0.1 },
         sled: { n: [NT.G5, NT.H5, NT.G5, NT.H5, NT.D6], s: 0.06, d: 0.16, v: 0.08 },
-        shield: { n: [NT.G3, NT.D4, NT.G4], s: 0, d: 0.55, v: 0.07, a: 0.07 },
+        shield: { n: [NT.G3, NT.D4, NT.G4], s: 0, d: 0.55, v: 0.06, a: 0.07 },
         _: { n: [NT.G4, NT.H4, NT.D5], s: 0.04, d: 0.38, v: 0.075 },
       };
     // tón ve stylu dárku: sinus a slabá kratší oktáva
@@ -6562,7 +6562,7 @@ body.tight .sh-root .sh-grid.k17g {
       // ----- K33: ostatní zvuky jsou „rodina“ dárku: stejný tón (nt), stupnice G A H D E, dobré stoupá, špatné klesá
       // celá řada: rychlé arpeggio nahoru (o chlup za posledním dárkem, ať se nesčítá jeho náběh)
       row(c, d, t) {
-        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.09));
+        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.105));
       },
       // dárek do komína: dva klidné tóny nahoru, níž než řada
       del(c, d, t) {
@@ -6602,7 +6602,7 @@ body.tight .sh-root .sh-grid.k17g {
       // dokončená kapitola: fanfára nahoru a dlouhý akord G dur
       chapter(c, d, t) {
         [NT.G4, NT.H4, NT.D5, NT.E5].forEach((f, i) => nt(c, d, t + i * 0.12, f, 0.26, 0.11));
-        [NT.G4, NT.D5, NT.G5, NT.H5].forEach((f) => nt(c, d, t + 0.5, f, 1, 0.065, 0.02));
+        [NT.G4, NT.D5, NT.G5, NT.H5].forEach((f) => nt(c, d, t + 0.5, f, 1, 0.06, 0.02));
       },
       // nový rekord: vysoká třpytivá fanfára celou stupnicí
       record(c, d, t) {
@@ -6822,6 +6822,12 @@ body.tight .sh-root .sh-grid.k17g {
           o = same[0] || (cur ? other() : E[0].v <= E[1].v ? E[0] : E[1]),
           p = pos[k],
           at = !loop && !fresh && p && performance.now() - p[1] < KEEP ? p[0] : 0;
+        // potřebný prvek ještě dohrává něco jiného: rychle ho ztlumí a začne o chvilku později (ať to nelupne)
+        if (o.v > 0 && (o.k !== k || loop)) {
+          o.to = 0;
+          o.r = Math.max(o.r, 5);
+          return false;
+        }
         if (o.k === k && !loop) {
           // skladba v prvku ještě je: pokračuje, kde byla (po delší době od začátku)
           if (o.a.paused && Math.abs(o.a.currentTime - at) > 0.5) o.a.currentTime = at;
@@ -6831,6 +6837,7 @@ body.tight .sh-root .sh-grid.k17g {
         o.r = 1 / sec;
         o.tp0 = performance.now();
         pl(o);
+        return true;
       }
       function tick() {
         try {
@@ -6844,10 +6851,11 @@ body.tight .sh-root .sh-grid.k17g {
             // nová skladba; stará zní dál, dokud se nová opravdu nerozehraje
             const from = cur,
               x = !k ? XOUT : ply && from.k !== "menu" ? XCH : ply ? XIN : XMENU;
-            from.to = 0;
-            from.r = 1 / x;
             if (!k || bad[k]) cur = null;
-            else start(k, x, false, ply && from.k !== "menu" && from.v > 0);
+            if (!cur || start(k, x, false, ply && from.k !== "menu" && from.v > 0)) {
+              from.to = 0;
+              from.r = 1 / x;
+            }
           } else if (on && k && !cur && !bad[k]) start(k, ply ? XIN : XMENU, false);
           if (cur && on) {
             const a = cur.a,
@@ -6861,9 +6869,11 @@ body.tight .sh-root .sh-grid.k17g {
             }
             if (a.ended || left <= xl) {
               // konec skladby: prolne se do svého začátku
-              cur.to = 0;
-              cur.r = 1 / xl;
-              start(cur.k, a.ended ? 0.2 : xl, true);
+              const e = cur;
+              if (start(e.k, a.ended ? 0.2 : xl, true)) {
+                e.to = 0;
+                e.r = 1 / xl;
+              }
             } else if (a.paused && now - cur.tp > 700) pl(cur);
             else if (o.v === 0 && o.to === 0) {
               // chystání dopředu: další kapitola, nebo druhé kolo téže skladby
@@ -6881,6 +6891,8 @@ body.tight .sh-root .sh-grid.k17g {
             const run = !e.a.paused && e.a.readyState > 2,
               wait = cur && e !== cur && e.to === 0 && cur.to === 1 && cur.v === 0 && !(cur.a.readyState > 2 && !cur.a.paused) && now - cur.tp0 < 4000;
             if (e.to > e.v ? run : !wait) e.v = e.to > e.v ? Math.min(e.to, e.v + dt * e.r) : Math.max(e.to, e.v - dt * e.r);
+            // dohrávající skladba, které dřív dojde soubor, stihne doznít
+            if (!e.to && e.v > 0 && e.k && e.a.duration - e.a.currentTime < e.v / e.r) e.r = Math.min(20, e.v / Math.max(0.05, e.a.duration - e.a.currentTime));
             const g = Math.sin((e.v * Math.PI) / 2) * MVOL; // stejná síla po celou dobu prolnutí
             if (g !== e.gl) {
               e.gl = g;

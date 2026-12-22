@@ -646,3 +646,18 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
   hned, offline obchod zavřený, fronta a strop, nákup potvrzen / odmítnut, denní dárek, ceník). Háčky `__t.pen()`, `__t.pendo`.
   Snímky `OUT=složka node test29.js` → `k30-obchod-offline-1280.png`, `-390.png`.
+
+## K33: zvuky ve stylu dárku, hudba po kapitolách (22. 12.)
+- Zvuky (blok ZVUK, `SND`): `gift` beze změny (Dominikovi se líbí), ostatních 13 je jeho „rodina“: `nt()` = sinus a slabá kratší oktáva,
+  noty jen z G dur pentatoniky (`NT`: G A H D E), dobré události stoupají, špatné klesají (trojúhelník). Bonusy = akordy `PUC` podle druhu.
+  Žádný šum. Stálý zvuk rakety je vypnutý (`THR_ON = false`, kód zůstal).
+- Četnost: `GAP` = nejkratší odstup téhož zvuku v ms; `GAPL` (near, click) se do 120 ms po jiném zvuku vynechají. `chain()` = společná cesta
+  ven (hlasitost, strop výšek, pojistka). Pojistka v novém kontextu začíná přivřená: při měření v OfflineAudioContext nutný rozběh ~1,5 s.
+- Hudba (`MU` uvnitř SFX): soubory `test/hudba/{menu,les,mesto,mraky,pol}.mp3` (co kam patří: `test/hudba/README.md`). `want()` vybírá skladbu
+  podle `st` a `pas`; let = kapitola, po pádu 1,2 s ztlumení a pak menu, jinak menu. Dva prvky `<audio>` přes Web Audio: kapitola → kapitola
+  3 s prolnutí, konec skladby → její začátek 2 s, 10 s předem se chystá další. Opakovaný pokus do minuty pokračuje tam, kde skladba přestala;
+  po přeletu do další kapitoly začíná od začátku. Pauza, vypnutí a skrytá karta = ticho a zastavení.
+- Chybějící nebo nenačtený soubor: ticho, zkusí se až po události `online` nebo novém načtení. Prohlížeč k němu sám vypíše jeden řádek 404.
+- `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
+- Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
+  `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
