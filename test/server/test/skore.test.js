@@ -7,7 +7,7 @@ let ok = 0, bad = 0;
 const t = (c, m) => (c ? ok++ : (bad++, console.log('SELHALO', m)));
 // --- hra
 const SV = JSON.parse(hra.match(/const SV = (\[[^\]]+\])/)[1]);
-const Y16 = eval('(' + hra.match(/const Y16 = (\{[^}]+\})/)[1] + ')');
+const Y16 = eval('(' + hra.match(/const Y16 = (\{[\s\S]*?\});/)[1] + ')');
 const CHT = +hra.match(/const CHT = (\d+)/)[1], PEND = +hra.match(/PEND = (\d+)/)[1];
 const SVC = SV.reduce((a, v) => (a.push(a[a.length - 1] + v), a), [0]);
 const yRate = (N) => Y16.r0 * (1 + Y16.rK * Math.max(0, N - 2));

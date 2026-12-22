@@ -22,6 +22,7 @@ dump > /tmp/nr8_po.txt
 if diff -q /tmp/nr8_pred.txt /tmp/nr8_po.txt >/dev/null; then echo "OK  ostrá databáze beze změny (schéma i práva)"; else echo "SELHALO: nr8_server.sql změnil existující objekty"; diff /tmp/nr8_pred.txt /tmp/nr8_po.txt | head; exit 1; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR'
+psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR'
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' || true
 PGDATABASE=nr8_test node "$D/skore.test.js"
 PGDATABASE=nr8_test node "$D/n8e2e.js"
