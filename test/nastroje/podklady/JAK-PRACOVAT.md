@@ -129,3 +129,19 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   fronta), spouštění otázky, značka zdroje `?z=`, doplněný přehled učitele, závěrečná obrazovka 31. 1.
 - Hudba: vzorek „les“ v ElevenLabs flow 5WF0CTdWep1Fnx8HpTSt (první zvonkový zamítl). Zvuky z ElevenLabs se nepoužijí (líbí se mu syntéza).
   Stažení souborů: doména elevenlabsusercontent.com pořád zakázaná.
+
+## 22. 12. po 14:00 – HOTOVO v main (K34, K35 v README)
+- K34 zpětná vazba: „Napsat autorovi“ (varianta B, Nastavení + pauza), za první zprávu ≥ 20 znaků titul „Rádce“ + 300 dárků (server, jednou
+  za účet), otázka „Baví tě to?“ (2. den a 20 letů; podruhé po 7 dnech), značka zdroje `?z=` na přihlášení, přehled učitele po zdrojích.
+  Funguje až po spuštění nové verze `nr8_server.sql` v Supabase (Dominik spouští vše najednou při spuštění).
+- K35: režim měření obtížnosti (Nastavení zkušební verze nebo `?mer=1`; výsledky zkopírovat do chatu, vyhodnotit `node mer35.js soubor.txt`),
+  „Zkouška zvuků“ v Nastavení, test7 a test24 už nezávisí na datu / náhodě. Plné sady 22. 12. ve 14:10: vše OK.
+- Sloučení ohlas + mereni mělo konflikt v nastavení (`akSet…`, řádek s `pzZ`): vyřešeno ručně, obě sady tlačítek zůstaly; na snímku neprohlédnuto.
+ČEKÁ NA DOMINIKA:
+- Místo cedule, 2. kolo (větev `cedule`, 4c38598): `?ced=D` semafor, `E` billboard, `F` hodiny, `G` jeřábový hák, `N` jednodušší neon.
+  První kolo (koule, plošina, neon se symboly) zamítl.
+- Hudba: zamítl zvonkovou i klidnou; chce rychlejší, herní, trochu vánoční, podle místa. K poslechu vzorky „orchestrální honička“
+  a „moderní arkáda“ (flow 5WF0CTdWep1Fnx8HpTSt). Scény: skladba ztlumená na polovinu + fanfára, 3 zvuky do scén (saně, padající dárky,
+  Krampusův smích), úvod a finále = menu – navrženo, nepostaveno.
+- Měření: má odlétat bloky roku 3 a 4 (holý let i se štítem, bez gadgetu Bomba / Pytel navíc) a poslat text výsledků.
+- Doména elevenlabsusercontent.com (nebo ruční nahrání skladeb na GitHub do test/hudba/).
