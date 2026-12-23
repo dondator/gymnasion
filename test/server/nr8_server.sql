@@ -1379,4 +1379,7 @@ do $$ begin
 exception when others then raise notice 'Plánovač není dostupný: %', sqlerrm;
 end $$;
 
+-- K52: kdy se soubor naposledy spustil (ukáže ho nr8_predkontrola.sql)
+insert into public.nr_cfg(k, v) values ('server_at', to_jsonb(now())) on conflict (k) do update set v = excluded.v;
+
 select 'Hotovo. Noční rozvážka – server krok 8 je nainstalovaný.' as vysledek;

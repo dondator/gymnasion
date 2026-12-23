@@ -73,3 +73,22 @@ do $$ begin
 end $$;
 select pg_temp.ok((select data ? 'penize' and jsonb_array_length(data->'penize') = 2 and data ? 'nej' and jsonb_array_length(data->'hraci') = 3 from nr_zalohy order by id desc limit 1), 'bezp: záloha obsahuje peněženky, jména a nejlepší lety')
   from (select nr_zaloha('zkouška')) q;
+-- pojistka účtů: s děravými právy hráč roli nezmění, učitel a SQL Editor ano
+begin;
+grant select, insert, update on profiles to authenticated;
+create policy dira on profiles for all to authenticated using (true) with check (true);
+\ir ../nr8_pojistka_role.sql
+\ir ../nr8_pojistka_role.sql
+do $$ begin
+  perform pg_temp.jako('b1');
+  set local role authenticated;
+  begin update profiles set role = 'teacher' where id = auth.uid(); perform pg_temp.ok(false, 'pojistka: hráč ze sebe neudělá učitele');
+  exception when raise_exception then perform pg_temp.ok(sqlerrm = 'Tohle hráč nesmí.', 'pojistka: hráč ze sebe neudělá učitele'); end;
+  perform pg_temp.jako('bf');
+  update profiles set blocked = true where login_slug = 'bezpb';
+  reset role;
+  perform pg_temp.ok((select blocked from profiles where login_slug = 'bezpb'), 'pojistka: učitel smí dál blokovat');
+  update profiles set display_name = 'BezpX' where login_slug = 'bezpb';
+  perform pg_temp.ok((select display_name = 'BezpX' from profiles where login_slug = 'bezpb'), 'pojistka: SQL Editor smí všechno');
+end $$;
+rollback;
