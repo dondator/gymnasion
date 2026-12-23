@@ -45,6 +45,20 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   ok(cnt[2] >= cnt[3] && cnt[2] > Math.max(cnt[0], cnt[1]), 'nejvíc vln je nad mraky', cnt);
   const r3 = await page.evaluate(() => [0, 1].map((p) => { __go(3, 2 * p); return __waves(118).W.length; }));
   ok(r3[0] === 0 && r3[1] === 0, 'rok 3: v lese a ve městě žádná vlna', r3);
+  // zvuk: jedno tiché zahřmění na vlnu, úder a hrom s každým bleskem (rok 4 v lese, rok 2 nad mraky, Rudý měsíc nad mraky)
+  await page.mouse.click(5, 5); await page.waitForTimeout(300);
+  const zv = await page.evaluate(() => {
+    const S = __fx.SFX._snd, L = []; for (const n of ['zap', 'thunder']) S[n] = (c, d, t, a) => L.push(n + (a || ''));
+    let ms = 1e6; performance.now = () => ms; const O = [];
+    for (const k of ['r4', 'r2', 'rm']) {
+      if (k === 'rm') { __t.menu(); __t.k21do.go(); for (let p = 0; p < 2; p++) { __t.setT(119.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(82); } else { __go(k === 'r4' ? 4 : 2, k === 'r4' ? 0 : 4); }
+      L.length = 0; ms += 5000; let w = 0, b = 0, ph = 0, s = 0;
+      for (let i = 0; i < 60 * 34; i++) { const G = __t.g(); __t.hold(G.y > 250); __t.step(1 / 60); ms += 1000 / 60; const Q = __k6.g().LT, u = Q.cur && Q.cur.w <= 0; if (Q.ph && !ph) w++; if (u && !s) b++; ph = Q.ph; s = u; }
+      O.push([k, w, b, L.filter((x) => x === 'thunder0.3').length, L.filter((x) => x === 'zap').length, L.filter((x) => x === 'thunder').length]);
+    }
+    return O;
+  });
+  ok(zv.every((q) => q[1] > 0 && q[2] > 1 && q[3] === q[1] && q[4] === q[2] && q[5] === q[2]), 'zvuk blesku a hromu: rok 4 les, rok 2 a Rudý měsíc nad mraky', zv);
   // celý rok 4 najednou až domů, s kreslením; pak v úsporném režimu les a pól
   const c = await page.evaluate(() => { __go(4, 0); let i = 0, w = 0, ph = 0, look = true; for (; i < 60 * 520; i++) { const G = __t.g(); if (G.st !== 'play') break; __t.hold(G.y + G.vy * 0.13 > 250 + 90 * Math.sin(i / 60)); __t.step(1 / 60); if (i % 5 === 0) { __t.draw(); __t.post(); } const q = __k6.g().LT.ph; if (q && !ph) w++; ph = q; look = look && __t.rok().R4; } const s0 = __t.g().st; for (let k = 0; k < 900; k++) { __t.step(1 / 60); if (k % 5 === 0) { __t.draw(); __t.post(); } } return [s0, __t.g().st, Math.round(i / 60), w, look]; });
   ok(c[0] === 'home' && c[4], `celý rok 4 bez zastavení až domů (${c[2]} s, ${c[3]} vln)`, c);

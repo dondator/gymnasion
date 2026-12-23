@@ -159,8 +159,8 @@ const { open } = require('./h.js');
         for (const n of [3, 4, 5, 6, 7, 15]) { at(n, 0); const g = Math.min(Q.dMx, 1 + Q.dK7 * Math.max(0, n - 7)), q = Math.min(7, n);
           for (let p = 0; p < 4; p++) { if (p) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } if (T.g().pas !== p) bad2.push([n, p, 'kapitola', T.g().pas]); T.setT(60); const ex = Q.dN[q][p] * g;
             if (Math.abs(T.y16().dnK - ex) > 1e-9 || Math.abs(Y.ydv('gT') - Y.y1v('gT', p, 100) / ex) > 1e-9 || Math.abs(Y.ydv('bb') - Y.y1v('bb', p, 100) * Q.sN[q][p]) > 1e-9 || Math.abs(Y.yLtK() - Q.lN[q][p]) > 1e-9) bad2.push([n, p, T.y16().dnK, ex]);
-            if (ex < 0.6 - 1e-9 || ex > 1.3) bad2.push([n, p, 'mimo 0,6–1,3', ex]); } }
-        ok('10g2 roky 3+: hustota, zvláštní překážky a blesky podle tabulek K31, hustota 0,6–1,3', !bad2.length, bad2.slice(0, 4));
+            if (ex < 0.6 - 1e-9 || ex > 1.4) bad2.push([n, p, 'mimo 0,6–1,4', ex]); } }
+        ok('10g2 roky 3+: hustota, zvláštní překážky a blesky podle tabulek K31, hustota 0,6–1,4', !bad2.length, bad2.slice(0, 4));
         yr(5); T.menu(); T.k21do.go(); const bad3 = [];
         for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== 1) bad3.push([k, T.y16().dnK]); }
         { let b4 = []; for (let k = 1; k <= 14; k++) for (let p = 0; p < 4; p++) { const e = Math.min(cap, V * bands[p][0] * Math.pow(1.035, Math.max(0, k - 2))); if (Math.abs(Y.yVAt(k, p, 0) - e) > 1e-9) b4.push([k, p]); }

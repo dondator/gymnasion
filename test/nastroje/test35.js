@@ -117,7 +117,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     await page.click('#akSetB'); let q = await out('.ak-pzp, .ak-pzp button'); await shot('nastaveni');
     ok(n + ': Nastavení s novými tlačítky se vejde', q[0] >= 8 && !q[1].length, q);
     await page.click('#pzSnd'); await page.waitForTimeout(150); q = await out('.k35z, .k35z button'); await shot('zvuky');
-    ok(n + ': zkouška zvuků – 25 tlačítek se vejde', q[0] === 29 && !q[1].length, q);
+    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', q[0] === 31 && !q[1].length, q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
@@ -125,8 +125,8 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
         for (const b of document.querySelectorAll('[data-z]')) { log.length = 0; b.click(); await new Promise((r) => setTimeout(r, { 1: 700, 22: 700 }[b.dataset.z] || 180)); R.push([b.textContent, log.map((x) => x[0] + (x[1] != null ? ':' + x[1] : '')).join(' ')]); }
         return R;
       });
-      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale'];
-      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 25 && pl.every((x, i) => x[1] === W[i]), pl);
+      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale', 'zap', 'thunder'];
+      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 27 && pl.every((x, i) => x[1] === W[i]), pl);
     }
     await page.click('.k35z .svx'); await page.click('#akSetB'); await page.click('#pzMer'); await page.waitForFunction(() => window.__t && __t.mer().on); await page.waitForTimeout(300);
     q = await out('.k35h button, .k35b, .k35h b'); await shot('seznam');
