@@ -1,0 +1,167 @@
+# Spuštění Vánoční rozvážky – postup
+
+Dominik = ty, Claude = já. Kroky v Supabase dělej **na počítači** (první soubor má přes 1 300 řádků, na telefonu se kopíruje špatně). Telefon si nech na ověření.
+
+## Před spuštěním v Supabase (asi 10 minut, na počítači)
+
+Body 1 a 2 udělej klidně dnes. Bod 3 až těsně před krokem 4. Hráči nic nepoznají.
+Přímé odkazy fungují, když jsi v Supabase přihlášený. Názvy položek jsem ověřil v návodech, ne přímo ve tvém projektu. Když něco vypadá jinak, neklikej naslepo a pošli mi obrázek.
+
+### 1. Vypnout potvrzování e-mailem
+Hráči žádný e-mail nezadávají. Se zapnutým potvrzováním by každému novému vyskočilo „Účet čeká na potvrzení“.
+1. Otevři https://supabase.com/dashboard/project/vatbdklwgsyrmjsjdguy/auth/providers (jinak: vlevo **Authentication** → **Sign In / Providers**).
+2. V seznamu způsobů přihlášení klikni na **Email**.
+3. Najdi přepínač **Confirm email**. Má být **vypnutý** (šedý).
+4. Samotný **Email** musí zůstat zapnutý, jinak se nepřihlásí nikdo. Zapnuté musí být i **Allow new users to sign up** na stejné stránce.
+5. Když jsi něco změnil, klikni na **Save**.
+
+### 2. Zvýšit limity, aby se dostaly dovnitř všechny třídy
+Celá škola na jedné wifi je pro Supabase jedna adresa. Výchozí hodnota je 30 registrací za 5 minut, to nestačí ani na jednu větší třídu.
+1. Otevři https://supabase.com/dashboard/project/vatbdklwgsyrmjsjdguy/auth/rate-limits (jinak: vlevo **Authentication** → **Rate Limits**).
+2. **Rate limit for sign-ups and sign-ins**: nastav **200** (jednotka je „requests/5 min“). Tohle jsou hlavně nové účty.
+3. **Rate limit for token refreshes**: nastav **600**. Podle dokumentace se sem počítá i přihlášení heslem.
+4. Ostatní políčka nech být.
+5. Klikni na **Save changes**.
+6. Asi po týdnu vrať první hodnotu na **60** a druhou na **300**. Vysoký limit zároveň usnadňuje hádání hesel.
+
+I tak pouštěj třídy po jedné, několik minut po sobě. Část limitu platí i pro nával v jednu chvíli a ten se tu nastavit nedá.
+
+### 3. Záloha do počítače (těsně před krokem 4)
+Bezplatný tarif nemá žádné automatické zálohy.
+1. Vlevo klikni na **Table Editor**. Nahoře musí být vybrané schéma **public**.
+2. U tabulky **profiles** klikni na tři tečky → **Export data** → **Export table as CSV**. Přesný název se může trochu lišit.
+3. Stejně ulož tabulku **game_progress**.
+4. Oba soubory otevři a podívej se, že v nich jsou řádky.
+
+**Když tu nabídku nenajdeš:** **SQL Editor** → **New query** → vlož `select * from public.profiles limit 100000;` → **Run** → nad výsledkem **Export** → **Download CSV**. Potom totéž s `public.game_progress`. Část `limit 100000` nech, bez ní může editor ukázat jen prvních 100 řádků.
+
+Hesla v souborech nejsou, ale přezdívky ano. Nech je u sebe, nedávej je na GitHub ani do Teams.
+
+### 4. Vlastní e-maily (SMTP) nenastavovat
+V **Authentication** je i nastavení vlastního odesílání e-mailů (**SMTP**, přesný název položky si nejsem jistý). Nech ho vypnuté, hra ho nepotřebuje. Účty mají uvnitř umělou adresu `…@hrac.gymnasion.app`. Kdyby doména `gymnasion.app` patřila někomu cizímu, chodily by mu odkazy na obnovu hesel hráčů.
+
+---
+
+## Přehled
+
+| Krok | Kdo | Kdy | Co hráči poznají |
+|---|---|---|---|
+| Před spuštěním: nastavení Supabase a záloha (oddíl výš) | Dominik | dopředu, záloha těsně před krokem 4 | nic |
+| 1. Nahrát poslední zkušební verzi a SQL | Claude | dopředu | nic |
+| 2. Server: `nr8_server.sql` a předkontrola | Dominik | dopředu, klidně dnes večer | nic |
+| 3. Vyrobit ostrou verzi a pustit kontroly | Claude | těsně před spuštěním | nic |
+| 4. Server: `nr8_spusteni.sql` | Dominik | v domluvenou chvíli | stará hra přestane ukládat |
+| 5. Nahrát novou hru | Claude | hned po tvém „Hotovo“ | do pár minut nová hra |
+| 6. Ověřit | oba | hned potom | – |
+
+**Mezera mezi 4 a 5:** odhadem 2–5 minut, záleží na GitHubu. Stará hra se mezitím dá otevřít, ale lety se neuloží a tlačítko Hrát může ohlásit chybu. Kdo měl starou stránku otevřenou krátce předtím, může ji vidět ještě asi 10 minut (prohlížeč si ji pamatuje). Stačí stránku znovu načíst.
+Zkrácení: kroky 1–3 hotové dopředu, oba u počítače, spustit ve chvíli, kdy hraje málo lidí.
+
+**Kroky 4 a 5 se nesmí prohodit.** Kdo by novou hru hrál ještě před krokem 4, měl by v zařízení postup, který už se neměl počítat.
+
+---
+
+## Krok 1 – Claude
+Nahraje do main složku `test/` (včetně SQL), ale ještě ne ostrou verzi. Až napíše „SQL je na GitHubu“, pokračuj.
+
+## Krok 2 – Dominik: server dopředu (asi 5 minut)
+1. Otevři https://supabase.com, přihlas se a vyber projekt **Gymnasion**.
+2. Vlevo klikni na **SQL Editor**, pak **+** a **New query** (nový prázdný dotaz).
+3. V nové záložce prohlížeče otevři: https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_server.sql
+4. Klikni do textu, **Ctrl+A**, **Ctrl+C**. Vrať se do Supabase, klikni do prázdného okna a **Ctrl+V**.
+5. Klikni **Run**. Když vyskočí okno o „destructive operations“, potvrď **Run query**.
+6. Dole má být: **Hotovo. Noční rozvážka – server krok 8 je nainstalovaný.**
+7. Znovu **New query** a stejně vlož a spusť: https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_predkontrola.sql
+8. Uvidíš tabulku s **12 řádky**. Ve sloupci **stav** má být všude **OK**. Jen u řádku 7 nevadí „není“.
+9. V řádku 1 je vpravo čas instalace. Musí to být čas, kdy jsi soubor spustil. Když je tam **CHYBA**, vložil jsi starší verzi: počkej 5 minut, znovu načti stránku z bodu 3 a opakuj.
+10. Pošli mi obrázek celé tabulky i se sloupcem **podrobnosti**.
+
+**Když je v řádcích 8–12 „ZKONTROLOVAT“:** krok 4 zatím nespouštěj. Nemusí to být díra, jen se na to musím podívat. Tyhle řádky hlídají práva ve staré části databáze.
+
+| Řádek | Co hlídá | Co uděláš |
+|---|---|---|
+| 8 | hráč si nemůže sám změnit roli nebo jméno | Spusť celý soubor https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_pojistka_role.sql (New query → vložit → Run). Výsledek: **Hotovo. Pojistka účtů je zapnutá.** Napiš mi to. Řádek 8 pak bude pořád hlásit ZKONTROLOVAT, pojistku nepozná. To je v pořádku. |
+| 9 | hráč nečte účty ostatních | Pošli obrázek a počkej na opravu. |
+| 10 | všechny tabulky mají ochranu | Pošli obrázek a počkej na opravu. |
+| 11 | nepřihlášený nevolá funkce s plnými právy | Pošli obrázek a počkej na opravu. |
+| 12 | hráč nevolá staré správcovské funkce | Pošli obrázek a počkej na opravu. |
+
+**Když vyskočí chyba:** nic dalšího nespouštěj a pošli mi celý červený text. Stará hra běží dál. Soubor jde spustit znovu bez škody.
+**Když chybí učitelský účet:** postup je v `test/server/NAVOD.md`, oddíl 1, bod 6.
+
+## Krok 3 – Claude: příprava
+1. Sloučí poslední změny do `test/`. Pokud se od kroku 2 změnil soubor `nr8_server.sql` (třeba ceny), řekne ti, ať krok 2 zopakuješ.
+2. `node test/nastroje/vydani.js`
+3. `node test/nastroje/vydani.test.js`, potom s `OSTRA=1` sady test, click, ui, prihlaseni, test34, test29. K tomu plné sady proti `test/`.
+4. Commit připravený, **nenahraný**. Napíše „Připraveno, můžeš spustit krok 4“.
+
+## Krok 4 – Dominik: spuštění (1 minuta)
+**Než začneš:** Confirm email vypnuté, limity zvýšené, obě zálohy uložené v počítači, předkontrola v pořádku a já jsem napsal „Připraveno“.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Zkopíruj a vlož celý soubor: https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_spusteni.sql
+3. **Run** → **Run query**.
+4. Dole má být: **Hotovo. Spuštěno 24.12.2026 …** (datum a čas). Hned mi to napiš.
+
+Co se stane: uloží se záloha, 10 nejlepších ze staré hry jde do Síně slávy a všichni začínají od nuly. **Účty a hesla zůstávají.** Kdo hrál starou verzi, dostane titul Průkopník.
+
+**Když vyskočí chyba:** nezměnilo se nic, stará hra běží dál. Pošli mi celý text a počkej.
+**„Nejdřív spusť celý soubor nr8_server.sql“:** zopakuj krok 2 a pak znovu krok 4.
+**Když si nejsi jistý, jestli to proběhlo:** klidně spusť soubor znovu. Podruhé nic neudělá, jen ukáže čas spuštění.
+
+## Krok 5 – Claude: nahrání
+`git push` a kontrola na GitHubu (záložka **Actions**), že je web nasazený. Napíše „Nová hra je venku“.
+
+## Krok 6 – Ověření
+Dominik na telefonu:
+1. Otevři https://dondator.github.io/gymnasion/rozvazka.html. Má se ukázat přihlášení **Vánoční rozvážka**, bez štítku „ZKUŠEBNÍ VERZE“.
+2. Přihlas se svým hráčským účtem. Hra má začínat od začátku, 0 dárků.
+3. Odleť jeden let. Po letu má být vpravo žebříček a v něm ty.
+4. Klepni na pohár nahoře: jsi v záložce **Celkem**.
+5. Nastavení (ozubené kolo) → **Napsat autorovi** → pošli zprávu aspoň o 20 znacích. Má přijít poděkování a 300 dárků.
+6. Zavři hru a otevři ji znovu. Postup a dárky tam mají zůstat.
+7. Otevři https://tinyurl.com/rozvazka. Má vést na stejnou stránku.
+
+Dominik na počítači:
+8. Otevři https://dondator.github.io/gymnasion/ucitel.html a přihlas se učitelským účtem. V přehledu má být tvůj let a tvoje zpráva.
+
+9. **Zkouška nového hesla:** založ zkušební účet (třeba „Zkouska1“). Na stránce učitele v části **Hráč** mu nastav nové heslo aspoň o 6 znacích a přihlas se jím. V jiném zařízení má tenhle účet nejpozději asi do hodiny skončit.
+
+Když cokoliv z toho nejde, pošli mi obrázek a číslo bodu.
+
+## Po spuštění
+- **Jednou týdně záloha:** stejně jako v oddílu „Před spuštěním“, bod 3, ulož `nr_penize`, `nr_profil` a `nr_postup`.
+- **Jednou týdně místo:** bezplatný tarif má 500 MB. Velikost databáze má být v **Reports** → **Database** (přesný název položky si nejsem jistý). Nad 350 MB mi napiš.
+- **Před koncem týdne** (neděle večer) se na stránce učitele podívej na lety prvních tří v Rudém měsíci: **Hráč** → **Historie letů**.
+- **Asi po týdnu** sniž limity (oddíl „Před spuštěním“, bod 2).
+- **Zapomenuté heslo:** nové nastav jen studentovi, kterého ověříš osobně nebo ve zprávě z jeho školního účtu v Teams. Cizím heslo neměň.
+- **Nikdy nespouštěj znovu nulování.** Řádek `delete … 'spusteno'` a po něm `nr8_spusteni.sql` by smazaly postup všem hráčům.
+
+---
+
+## Komu co napsat
+- **Stačí stránku znovu načíst.** Kdo má starou hru uloženou na ploše telefonu, dostane novou přes stejnou ikonu. Vypadat ale bude postaru; kdo chce novou ikonu, starou smaže a přidá hru na plochu znovu.
+- **Kdo zkoušel zkušební verzi a má ji na ploše:** ať ikonu smaže a otevře nový odkaz. Zkušební verze se po spuštění do žebříčku nepočítá.
+- Na iPhonu se po přidání na plochu může být potřeba jednou znovu přihlásit.
+
+## Odkazy pro vlny testu
+Posílej přesně tyto odkazy. Značka se uloží při založení účtu, později ji nejde změnit. Kdo už účet má, zůstane „bez značky“.
+
+| Vlna | Odkaz |
+|---|---|
+| Tvoje třídy | https://dondator.github.io/gymnasion/?z=tridy |
+| Zbytek školy (plakát, QR) | https://dondator.github.io/gymnasion/?z=skola |
+| Přátelé a rodina | https://dondator.github.io/gymnasion/?z=pratele |
+| Cizí lidé, sociální sítě | https://dondator.github.io/gymnasion/?z=verejne |
+
+`tinyurl.com/rozvazka` značku nejspíš nepředá. Kdo přijde přes něj, bude „bez značky“.
+
+---
+
+## Návrat ke staré hře (jen v nouzi)
+Nejdřív mi napiš. Drobnou chybu opravím rychleji, než bychom hru vraceli.
+1. **Dominik:** Supabase → New query → celý soubor https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_navrat.sql → Run. Výsledek: **Hotovo. Stará hra zase ukládá.**
+2. **Claude:** `node test/nastroje/vydani.js --zpet`, commit, push.
+3. Starý postup a žebříček se vrátí. Co kdo nahrál v nové hře, zůstane uložené na serveru.
+
+Potom jde novou hru vydat znovu, buď s nulováním, nebo bez něj (návod je v hlavičce `nr8_navrat.sql`). **S nulováním přijdou všichni o postup v nové hře**, proto jen po domluvě se mnou.

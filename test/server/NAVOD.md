@@ -2,6 +2,8 @@
 
 Všechno spouštíš ty v Supabase. Nikdy nepotřebuju heslo k databázi ani tajný klíč.
 
+**Den spuštění: jdi podle [POSTUP.md](POSTUP.md).** Je tam nastavení Supabase, záloha, spuštění i návrat krok za krokem. Tenhle návod vysvětluje, co které soubory dělají.
+
 | Soubor | Kdy | Co udělá |
 |---|---|---|
 | `nr8_server.sql` | teď, jednou (opakovat jde bez škody) | Přidá nový server. Ostrá hra běží dál beze změny. |
