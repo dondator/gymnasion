@@ -119,6 +119,21 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok('statPublic: jen základ (jméno, úroveň, série, rekord, nejdál, postava)', Object.keys(P).sort().join() === 'best,char,far,lvl,name,streak' && P.lvl === 10, P);
     await browser.close();
   }
+  // ---------------- 2a) K46: Pytel navíc zdvojnásobí dárky do konta, ale ne „nejvíc v letu“ (medaile Dárky v jednom letu)
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0 });
+    errsAll.push(errs);
+    const R = [];
+    for (const gad of [null, 'bag2']) R.push(await page.evaluate((gad) => {
+      const T = window.__t; T.set('norev', true); T.set('gad', gad); T.k12do.set({ S: { g: 0, gMx: 0 }, got: {}, clm: {} });
+      window.__god = true; T.start(); for (let i = 0; i < 30; i++) T.step(1 / 60);
+      T.k5set({ gifts: 450, prs: [], obs: [], nextObs: 1e9, nextBall: 1e9 }); T.n8die();
+      const K = T.k12(), gb = T.gb(); return { g: K.S.g, gMx: K.S.gMx, bag: gb.bag, earn: gb.gEarn, v: K.meds.find((m) => m.id === 'g1').v };
+    }, gad));
+    const [a, b] = R;
+    ok('nejvíc dárků v letu: s Pytlem navíc i bez něj stejné číslo, do konta a Dárky celkem dvojnásobek', a.gMx >= 450 && a.gMx === b.gMx && b.v === b.gMx && a.bag === 0 && b.bag === b.gMx && b.earn === 2 * b.gMx && b.g === b.earn, R);
+    await browser.close();
+  }
   // ---------------- 2b) K46: uložení podle starých prahů – stupeň se přepočítá, vyzvednutá odměna zůstane a podruhé se neplatí
   {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: Object.assign({}, LS0, { 'xm:T-host:med': { v: 1, got: { g11: 'a', g12: 'a', fl1: 'a', p1: 'a' }, clm: { g11: 'a', g12: 'a', p1: 'a' } }, 'xm:T-host:stat': { v: 1, gMx: 520, fl: 80 } }) });

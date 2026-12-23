@@ -14954,7 +14954,7 @@ body.tight .sh-root .sh-grid.k17g {
         return Promise.resolve(null);
       }
       const sum = Object.assign(
-        { g: (die.gEarn || 0) | 0, del: (F && F.del) || 0, near: (F && F.near) || 0, row: (F && F.row) || 0, gold: Math.round((GG.goldG || 0) / 50), pu: (F && F.pu) || 0 },
+        { g: (die.gEarn || 0) | 0, g1: ((die.gEarn || 0) - (GB.bag || 0)) | 0, del: (F && F.del) || 0, near: (F && F.near) || 0, row: (F && F.row) || 0, gold: Math.round((GG.goldG || 0) / 50), pu: (F && F.pu) || 0 },
         pressSum(),
       );
       if (pe) {
@@ -21750,7 +21750,7 @@ body.tight .sh-root .sh-grid.k17g {
       S12.air += F.t;
       S12.lng = Math.max(S12.lng, F.t);
       S12.g += e;
-      S12.gMx = Math.max(S12.gMx, e);
+      S12.gMx = Math.max(S12.gMx, e - (GB.bag || 0)); // K46: nejvíc v letu bez zdvojnásobení Pytlem navíc
       for (const [a, b] of [
         ["del", "delMx"],
         ["near", "nearMx"],

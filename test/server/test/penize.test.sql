@@ -118,6 +118,9 @@ begin
   r := nr_pen_med(array['g14', 'g15', 'g15'], 'M3');
   perform pg_temp.ok((r->>'pripsano')::int = 4000 + 8000 and pg_temp.d() = v + 19200, 'pen: medaile 4. a 5. stupeň, dvakrát v jednom požadavku jen jednou');
   perform pg_temp.ok((select count(*) = 54 and sum(value::int) = 195650 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 54 stupňů, součet 195 650');
+  delete from nr_stat where user_id = a::uuid;
+  perform nr_stat_pridej(a::uuid, 60, '{"g":900,"g1":450}'); perform nr_stat_pridej(a::uuid, 60, '{"g":500}'); perform nr_stat_pridej(a::uuid, 60, '{"g":100,"g1":9000}');
+  perform pg_temp.ok((select (s->>'g')::int = 1500 and (s->>'gMx')::int = 500 from nr_stat where user_id = a::uuid), 'stat: nejvíc dárků v letu bez zdvojnásobení pytlem, starší hra bez g1 platí g, g1 nikdy víc než g');
   perform nr_profil_uloz(null, null, null, 1, 99);
   perform pg_temp.ok((select med from nr_profil where user_id = a::uuid) = 54, 'profil: počet medailí nejvýš 54');
 
