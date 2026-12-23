@@ -169,7 +169,7 @@ const fs = require('fs');
     T.sec(2); D.shop('up');
     const tabs = [...document.querySelectorAll('.sh-tab')].map((b) => b.dataset.t + (b.classList.contains('lk') ? ':zamčeno' : ''));
     ok('6f obchod: čtyři záložky, zamčené podle postupu', tabs.join() === 'up,one:zamčeno,gad:zamčeno,char', tabs);
-    D.shop('gad'); ok('6g zamčený gadget ukazuje podmínku', [...document.querySelectorAll('.sh-buy.lk')].length === 7 && /2\. kapitol/.test(document.querySelector('.sh-buy.lk').textContent), document.querySelector('.sh-buy.lk') && document.querySelector('.sh-buy.lk').textContent);
+    D.shop('gad'); ok('6g zamčený gadget ukazuje podmínku', [...document.querySelectorAll('.sh-buy.lk')].length === 7 && /Od Velkoměsta/.test(document.querySelector('.sh-buy.lk').textContent), document.querySelector('.sh-buy.lk') && document.querySelector('.sh-buy.lk').textContent);
     T.set('gad', null); T.sec(0); T.menu(); const s0 = document.querySelectorAll('.ak-slot').length; T.sec(3); T.menu(); const s1 = document.querySelectorAll('.ak-slot').length;
     ok('6h sloty v menu: před 2. kapitolou žádné, pak gadget + náskok + štít', s0 === 0 && s1 === 3, { s0, s1 });
 
