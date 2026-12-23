@@ -22,7 +22,7 @@ async function openPage(browser, file, low) {
   await ctx.addInitScript((o) => {
     sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: 'Host', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
     localStorage.setItem('xm:T-host:tv', '3'); for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
-    if (o.kcap) localStorage.setItem('nr-kcap', String(o.kcap));
+    if (o.kcap) { localStorage.setItem('nr-kcap', String(o.kcap)); localStorage.setItem('nr-kv2', JSON.stringify({ u: o.kcap })); }
     // stejná „náhoda“ už od načtení (rozmístění hvězd a vloček), aby šly obrázky verzí porovnat
     window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // vlastní smyčka hry neběží: krokuje a kreslí jen měření
     let s0 = 4242; Math.random = () => ((s0 = (s0 * 1664525 + 1013904223) >>> 0) / 4294967296);
