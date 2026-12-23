@@ -39,3 +39,13 @@ do $$ declare r jsonb; begin
   perform pg_temp.ok(not (r->>'ok')::boolean and not exists (select 1 from nr_pen_pohyb where cid = 'mv'), 'bezp: přerostlý seznam medailí odmítnut');
   r := nr_pen_med(array['p1', 'p2'], 'm1'); perform pg_temp.ok((r->>'pripsano')::int = 600, 'bezp: běžné medaile dál platí');
 end $$;
+do $$ declare r jsonb; n int := 0; begin
+  perform pg_temp.jako('b2');
+  for i in 0..6 loop
+    r := nr_pen_let_off(jsonb_build_object('cid', 'o' || i, 'den', nr_dnes() - i, 'dur', 3600, 'ear', '{"g":50000}'::jsonb)); n := n + (r->>'pripsano')::int;
+  end loop;
+  perform pg_temp.ok(n = 4000, 'bezp: nový účet si nevybere offline strop za dny, kdy neexistoval (' || n || ')');
+  perform pg_temp.jako('b1');
+  r := nr_pen_let_off(jsonb_build_object('cid', 'oa', 'den', nr_dnes() - 2, 'dur', 600, 'ear', '{"g":3000}'::jsonb));
+  perform pg_temp.ok((r->>'pripsano')::int = 3000, 'bezp: starší účet dostane offline let z předvčerejška');
+end $$;

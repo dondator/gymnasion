@@ -1073,6 +1073,9 @@ begin
   if lid is not null then update nr_let set stav = 'opusten' where id = lid and stav = 'run'; end if;
   dn := coalesce((p_e->>'den')::date, nr_dnes());
   if dn > nr_dnes() or dn < nr_dnes() - 6 then dn := nr_dnes(); end if;
+  -- K52: den před založením účtu nebo před spuštěním nové verze neplatí (jinak by šlo hned první den vybrat strop za 7 dní)
+  dn := greatest(dn, (select (created_at at time zone 'Europe/Prague')::date from profiles where id = u),
+                 ((nr_c('spusteno') #>> '{}')::timestamptz at time zone 'Europe/Prague')::date);
   dur := least(greatest(coalesce((p_e->>'dur')::numeric, 0), 0), (nr_c('pen_off_dur'))::numeric);
   return jsonb_build_object('ok', true) || nr_pen_let(u, left(p_e->>'cid', 40), lid, p_e->'ear', dur, (nr_c('pen_cil_off'))::int, true, dn,
     coalesce((p_e->>'rm')::boolean, false));
