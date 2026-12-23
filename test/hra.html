@@ -14302,7 +14302,7 @@ body.tight .sh-root .sh-grid.k17g {
           lbA.st = "empty";
           // K21: bez připojení (bez serveru s Rudým měsícem) ukazatel místo holé věty
           if (rm && rmOff) return (el.innerHTML = head() + k21OffH());
-          return msg(rmMsg || N8.offTxt() || (B && !B.length ? TXT8.empty : TXT8.none));
+          return msg(rmMsg || N8.offTxt() || (lbGuest() ? TXT8.guest : "") || (B && !B.length ? TXT8.empty : TXT8.none));
         }
         const over = !quiet && lbOver(d),
           k = over ? Math.max(1, d.passed_n || (d.passed || []).length || (d.rank_old != null ? d.rank_old - d.rank : 1)) : 0;
@@ -14365,6 +14365,8 @@ body.tight .sh-root .sh-grid.k17g {
       const v = r.is_me ? lvlGet().lvl : r.lvl != null ? r.lvl : r.level;
       return v != null && +v > 0 ? k7Lb(+v) : '<span class="k8nl"></span>';
     };
+    // K45: host s připojením – žebříček funguje, jen k němu patří účet
+    const lbGuest = () => /-host$/.test(GU.sid || "") && navigator.onLine !== false;
     const k8Msg = (t) => '<div class="k8em">' + ai("trophy") + "<span>" + t + "</span></div>";
     function k8More() {
       if (!boardEl) return;
@@ -14376,6 +14378,7 @@ body.tight .sh-root .sh-grid.k17g {
       boardEl.querySelectorAll(".gytb").forEach((b) => b.classList.toggle("on", b.dataset.s === scope));
       L.innerHTML = k8Msg(TXT8.load);
       k8More();
+      if (!fakeB && lbGuest()) { L.innerHTML = k8Msg(TXT8.guest); return; }
       if (!fakeB && (!ok() || (!ZKUS && !N8.on()))) { L.innerHTML = k8Msg(TXT8.none); return; }
       const { data, error } = fakeB ? { data: fakeB[scope] || [], error: null } : N8.on() ? await N8.board(scope) : await sb.rpc("lb", { p_game: GAME_ID, p_scope: scope, p_limit: 50 });
       if (!boardEl) return;
@@ -14428,7 +14431,8 @@ body.tight .sh-root .sh-grid.k17g {
       e.stopPropagation();
     }, true);
     // pořadí vlevo nahoře (místo úrovně); klik otevře žebříček
-    let myPos = null;
+    let myPos = null,
+      posLk = false;
     const posH = (rec, nb) =>
       '<button class="ak-chip" id="gyPs" aria-label="' + TXTU.board + '">' + ai("trophy") + '<span class="gypn2">' + (myPos ? myPos + "." : "–") + "</span></button>";
     function setPos(n) {
@@ -14438,7 +14442,13 @@ body.tight .sh-root .sh-grid.k17g {
     }
     function fillPos(el, afterFlight) {
       saveLook();
-      el.addEventListener("click", (e) => { e.stopPropagation(); openBoard(); });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        // K45: dokud je Rudý měsíc zamčený, otevře se Celkem (týden a dnešek jsou žebříčky Rudého měsíce)
+        const lk = !k21Open();
+        openBoard(lk ? "all" : posLk ? "week" : undefined);
+        posLk = lk;
+      });
       // po letu: posun v žebříčku ukáže sám pohár (zežloutne, pořadí odpočítá ke skutečnému)
       if (afterFlight && last)
         return last.then((d) => {
@@ -21502,7 +21512,7 @@ body.tight .sh-root .sh-grid.k17g {
   // starší jména (okno žebříčku a menu je ještě používají)
   const K8MED = (on) => K12MED(on ? 3 : 0);
   const BDI = K12MED(3);
-  const TXT8 = { bdg: TXT12.med, lb: "Žebříček", all: "Celkem", day: "Dnes", load: "Načítám…", none: "Žebříček není dostupný.", err: "Žebříček se nepodařilo načíst.", empty: "Zatím nikdo. Buď první.", emptyDay: "Dnes ještě nikdo nehrál. Buď první." };
+  const TXT8 = { bdg: TXT12.med, lb: "Žebříček", all: "Celkem", day: "Dnes", load: "Načítám…", none: "Žebříček není dostupný.", guest: "Do žebříčku se dostaneš s účtem.", err: "Žebříček se nepodařilo načíst.", empty: "Zatím nikdo. Buď první.", emptyDay: "Dnes ještě nikdo nehrál. Buď první." };
   // karta jedné medaile: příběhová (jeden stupeň) nebo řada (tři kolečka, pruh postupu, odměna dalšího stupně)
   function medCard(m) {
     const lv = medLv(m),
