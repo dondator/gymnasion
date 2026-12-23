@@ -11690,7 +11690,7 @@ body.tight .sh-root .sh-grid.k17g {
     // lehká mise (K8): podíl průměru za let, souhrnně přes lety
     easy: 0.06,
     easyMin: 3,
-    easyT: 5,
+    easyT: 15, // K45: dřív 5 (po krátkých letech se mise zmenšila na 5 s a splnila se skoro sama)
     easyTk: 0.15,
     tm: [0, 0.3, 1, 1.5],
     ema: 0.2,
@@ -11822,9 +11822,11 @@ body.tight .sh-root .sh-grid.k17g {
     // s malým cílem, nikdy „v jednom letu“ ani „leť N s v kuse“. Hlavně dárky (sbírají se pořád), ostatní jen
     // když se jich za let posbírá dost a dárky jsou zabrané jinou misí.
     if (d === 1) {
+      // K45: nový cíl není nikdy menší než poslední splněný stejného druhu
+      const eg = K7M.eg || {};
       // kdo za let sbírá málo dárků (časté lety bez dárku), dostane hlavně čas
-      add("g", 0, Math.max(K7D.easyMin, P.g * K7D.easy), P.g >= 40 ? 1 : 0.3);
-      add("tt", 0, Math.max(K7D.easyT, P.t * K7D.easyTk), 1.5);
+      add("g", 0, Math.max(K7D.easyMin, eg.g || 0, P.g * K7D.easy), P.g >= 40 ? 1 : 0.3);
+      add("tt", 0, Math.max(K7D.easyT, eg.tt || 0, P.t * K7D.easyTk), 1.5);
       // „tt“ je jen u lehké mise, takže je volná vždy (nikdy nekoliduje se střední ani těžkou)
     }
     for (const k of d === 1 ? [] : ["g", "row", "del", "near", "pu"]) {
@@ -11989,6 +11991,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (m.fd || k7Prog(m, null) >= m.n) {
         R.done.push({ txt: k7Txt(m), ic: K7T[m.k].ic, s: m.d, i });
         R.stars += m.d;
+        if (m.d === 1 && !m.s) (K7M.eg = K7M.eg || {})[m.k] = Math.max(K7M.eg[m.k] || 0, m.n);
         K7M.m[i] = null;
       }
     }
