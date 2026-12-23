@@ -983,6 +983,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   - **Po letu** (`akFlown`, `akStrip`, styly `.pp`): hotové pasáže malé s fajfkou, poslední velká s názvem, procentem a pruhem; od čtyř pasáží menší (`.sm`), od pěti bez názvu.
   - **Rok**: po letu štítek „Rok N“ (`.yrt`) před názvem pasáže a tenký lem panelu v barvě roku (`pzB`, `.rk1`–`.rk6` ze žebříčku); na stuze zůstala jen kapitola.
     Za letu jen lem (`LPYC`), štítek se vedle názvu nevejde.
+  - **Dočasný návrh, jen ze souboru:** `?bod2=1..3` (BOD2-NÁVRH) = tři nenápadné značky bodu ve světě (světýlka, závoj záře, lucerna). Po výběru smazat blok i řádky s komentářem.
 ## K41: žebříček Celkem – rok, pasáž, procento (23. 12.)
 - Místo čísla skóre řádek „obrázek pasáže · Rok N · název pasáže · NN %“. **Pořadí se nemění**, řadí se dál podle skóre postupu na serveru.
 - Vzhled = varianta B ze `zebricek.png`: barva roku je tenký lem řádku (2 px), rámeček obrázku a písmo „Rok N“. Třídy `.rk1`–`.rk6` (`--rc` lem, `--rt` písmo): 1 šedomodrá,

@@ -25901,6 +25901,7 @@ body.tight .sh-root .sh-grid.k17g {
       else bgAurora(flame);
       g.globalAlpha = 1;
     }
+    if (BOD2 === 2) bod2Sky(); // BOD2-NÁVRH
     const mA = 1 - 0.7 * fx.fog - fx.storm * 0.85;
     if (PR.on) {
       prBack(mA);
@@ -27914,6 +27915,109 @@ body.tight .sh-root .sh-grid.k17g {
     lisTile(x0 + bw + 16, yy, pas + 1);
     lisKolo(x0 - 41, yy);
   }
+  // >>> BOD2-NÁVRH – tři velmi nenápadné značky záchytného bodu k výběru, jen ze souboru (?bod2=1..3). Po výběru smazat i s voláními.
+  // Místo se určí jednou, za pravým okrajem, a jede se zemí. d = místo v ujeté dráze, b = bod (s roku), hit = čas průletu.
+  const BOD2 = location.protocol === "file:" ? +(/[?&]bod2=([1-3])/.exec(location.search) || [])[1] || 0 : 0;
+  const B2 = { d: null, b: -1, hit: -1, p: 0 };
+  function bod2Step() {
+    const now = pas * PEND + t;
+    if (K21.fly || st === "menu" || Math.abs(now - B2.p) > 3) {
+      B2.d = null;
+      B2.b = B2.hit = -1;
+    }
+    B2.p = now;
+    if (K21.fly) return;
+    if (B2.d == null && st === "play") {
+      const b = yMode ? yBlEnd(yBlOf(lpQ(), yP()), yP()) * YH : lisBl().b,
+        left = b - now;
+      if (left > 6 || left <= 0 || b === B2.b || b >= 4 * PEND || (!yMode && b % PEND === 0)) return;
+      let x = baseV(t) * 0.6 * Math.min(sledT, left);
+      for (let i = 0; i < 8; i++) x += (baseV(t + ((i + 0.5) * left) / 8) * left) / 8;
+      if (BOD2 !== 2 && x > VW + 90 - PX) return;
+      B2.d = dist + x;
+      B2.b = b;
+      B2.hit = -1;
+    }
+    if (B2.d == null) return;
+    const x = PX + B2.d - dist;
+    if (x <= PX && B2.hit < 0) B2.hit = flame;
+    if (x < -700) B2.d = null;
+    else if (BOD2 === 1) bod2Dots(x);
+    else if (BOD2 === 3) bod2Lamp(x);
+  }
+  // 1: řídká řada drobných světýlek přes celou výšku; při průletu se rozletí a zhasnou ve zlatém třpytu
+  function bod2Dots(x) {
+    const u = B2.hit < 0 ? 0 : (flame - B2.hit) / 0.9;
+    if (u >= 1 || x > VW + 40) return;
+    for (let i = 0; i < 17; i++) {
+      const yy = CEIL + 34 + i * ((GROUND - CEIL - 50) / 16),
+        tw = 0.5 + 0.5 * Math.sin(flame * 2.2 + i * 1.9),
+        sx = x + Math.sin(i * 2.1 + flame * 0.7) * 5;
+      if (!u) {
+        g.globalAlpha = 0.1 + 0.08 * tw;
+        akDot("#FFE27A", sx, yy, 5.5);
+        g.globalAlpha = 0.45 + 0.35 * tw;
+        akDot("#FFF3C4", sx, yy, 1.7);
+      } else {
+        // vlna jde od Santy nahoru a dolů
+        const v = Math.max(0, Math.min(1, u * 1.5 - Math.abs(yy - y) / 700)),
+          dx = Math.sin(i * 5.3) * 34 * v + (PX - x) * 0.55;
+        g.globalAlpha = v <= 0 ? 0.6 : (1 - v) * (0.6 + 0.4 * tw);
+        akStar(i % 3 ? AK.y : AK.w, sx + dx, yy + Math.cos(i * 3.7) * 22 * v, 3 + 7 * Math.sin(Math.min(1, v * 1.6) * Math.PI));
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  // 2: svislý závoj záře na obloze za horami (jede pomaleji než země, k Santovi dorazí právě v bodě); při průletu zezlátne a zmizí
+  function bod2Sky() {
+    if (B2.d == null || K21.fly) return;
+    const x = PX + (B2.d - dist) * 0.35,
+      u = B2.hit < 0 ? 0 : (flame - B2.hit) / 1.6;
+    if (u >= 1 || x > VW + 120) return;
+    const c = u > 0 ? "255,214,90" : "120,240,205",
+      a = u > 0 ? 0.1 * (1 - u) : 0.05,
+      q = g.createLinearGradient(0, CEIL - 10, 0, 400);
+    q.addColorStop(0, "rgba(" + c + ",0)");
+    q.addColorStop(0.25, "rgba(" + c + "," + a + ")");
+    q.addColorStop(1, "rgba(" + c + ",0)");
+    g.fillStyle = q;
+    for (const w of [104, 84, 64, 44, 24]) {
+      g.beginPath();
+      for (let k = 0; k <= 10; k++) g.lineTo(x - w / 2 + Math.sin(k * 0.7 + flame * 0.8) * 12, CEIL - 10 + k * 40);
+      for (let k = 10; k >= 0; k--) g.lineTo(x + w / 2 + Math.sin(k * 0.7 + flame * 0.8 + 0.5) * 12, CEIL - 10 + k * 40);
+      g.fill();
+    }
+  }
+  // 3: malá lucerna zapíchnutá ve sněhu (v mracích stojí na oblaku); svítí slabě, při průletu se rozhoří
+  function bod2Lamp(x) {
+    if (x < -60 || x > VW + 60) return;
+    const u = B2.hit < 0 ? 0 : Math.min(1, (flame - B2.hit) / 0.25),
+      gy = GROUND + 3 - (pas === 2 ? 14 : 0),
+      yy = gy - 33,
+      r = 30 + 34 * u,
+      q = g.createRadialGradient(x, yy, 0, x, yy, r);
+    q.addColorStop(0, "rgba(255,214,90," + (0.3 + 0.45 * u) + ")");
+    q.addColorStop(1, "rgba(255,214,90,0)");
+    g.fillStyle = q;
+    g.fillRect(x - r, yy - r, 2 * r, 2 * r);
+    akRR(AK.sh, x - 1.5, gy - 25, 3, 27, 1);
+    akRR("#0B1B55", x - 7, yy - 8, 14, 17, 3);
+    akRR(u > 0 ? "#FFF3C4" : "#FFC94A", x - 4.5, yy - 5, 9, 11, 2);
+    akPoly("#0B1B55", [x - 9, yy - 7, x, yy - 14, x + 9, yy - 7]);
+    akRR(AK.w, x - 6, yy - 12.5, 12, 3, 1.5);
+    g.fillStyle = pas === 2 ? AK.wl : AK.w;
+    g.beginPath();
+    g.ellipse(x, gy + 3, 11, 4.5, 0, Math.PI, 0);
+    g.fill();
+    if (u > 0) for (let i = 0; i < 4; i++) {
+      const v = (flame - B2.hit) * 1.1 - i * 0.12;
+      if (v <= 0 || v >= 1) continue;
+      g.globalAlpha = 1 - v;
+      akStar(AK.y, x + Math.sin(i * 2.6) * 16, yy - 10 - v * 46, 5);
+      g.globalAlpha = 1;
+    }
+  }
+  // <<< BOD2-NÁVRH
   // <<< K40
   // <<< LISTA
   // K40: značka nejdelšího letu jen v pasáži, kde je hráč opravdu nejdál (nejdál odemčený úsek příběhu); v hotových
@@ -28067,6 +28171,7 @@ body.tight .sh-root .sh-grid.k17g {
         recMarker(fxp, flame - rmT0);
       }
     }
+    if (BOD2) bod2Step(); // BOD2-NÁVRH
     for (const p of prs) present(p);
     for (const o of obs) drawOb(o);
     drawCloudSea();
@@ -28314,6 +28419,7 @@ body.tight .sh-root .sh-grid.k17g {
     window.__t = {
       // K40: horní pruh (stav, praporek, značka nejdál), kam nejdál
       k40: () => ({ u: lisU(), s: k40Pct(), name: lpName(), now: lpNow(), next: lpNext(lisBl()), a: lisBl().a, b: lisBl().b, an: LPA.on ? (flame - LPA.t0) / LPT.T : -1, fl: flame - LPA.sv, yc: lpY(), rm: rmOn, far: k40Far(), score: score(), dist, toasts: toasts.map((q) => q.txt) }),
+      bod2: () => (B2.d == null ? null : PX + B2.d - dist), // BOD2-NÁVRH
       k40nm: () => ZN.map((q) => ["rok 1", q]).concat(TXTU.yHalf.map((q) => ["rok 2+", q])).map((q) => q.concat([lpFont(q[1], lpMw())])), // všechny názvy nad pruhem a jejich písmo
       lisSvg: () => Array.from({ length: 13 }, (q, i) => lpSvg(i)),
       buy: (pr) => {
