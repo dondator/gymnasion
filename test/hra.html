@@ -7010,7 +7010,14 @@ body.tight .sh-root .sh-grid.k17g {
         stop(e);
         e.k = k;
         e.v = e.to = 0;
-        e.a.src = DIR + k + ".mp3";
+        // zkouška kandidátů hudby: ?hudba=a nebo b pustí za letu ve všech kapitolách test/hudba/kandidat-a|b.mp3, ?hudba=0 vrátí běžné skladby
+        let kand = "";
+        try {
+          const m = /[?&]hudba=([ab0])/.exec(location.search);
+          if (m) m[1] === "0" ? localStorage.removeItem("xm-hudba-kand") : localStorage.setItem("xm-hudba-kand", m[1]);
+          kand = localStorage.getItem("xm-hudba-kand") || "";
+        } catch (err) {}
+        e.a.src = DIR + (kand && k !== "menu" ? "kandidat-" + kand : k) + ".mp3";
         e.dk = 1;
         if (at > 0.5) e.a.currentTime = at;
       }
