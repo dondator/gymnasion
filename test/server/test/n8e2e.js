@@ -43,12 +43,14 @@ function rpc(fn, args) {
   await page.evaluate(() => { localStorage.setItem('xm:' + JSON.parse(sessionStorage.getItem('gy-user-test')).sid + ':cs', '{}'); __t.start(); });
   await page.waitForTimeout(3000);
   const s1 = await page.evaluate(() => { for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); return __t.state(); });
-  await page.waitForTimeout(1500);
+  // K45: první let stojí na místě, dokud hráč neodehraje návod Drž a Pusť (hra ho sama nepustí a skóre 0 odměnu nedostane)
+  const t1 = await page.evaluate(() => { for (let i = 0; i < 60 * 40 && __t.state().t < 4 && __t.state().st === 'play'; i++) { const G = __t.g(); __t.hold(i % 120 < 60 ? G.y > G.CEIL + 80 : false); __t.step(1 / 60); } __t.hold(false); return __t.state(); });
+  t(t1.st === 'play' && t1.t >= 4, 'první let se po Drž a Pusť rozjede: ' + t1.st + ', t = ' + Math.round(t1.t * 10) / 10);
   await page.evaluate(() => __t.n8die());
   console.log('    stav před nárazem:', s1.st, 't =', Math.round(s1.t * 10) / 10);
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load'; }, null, { timeout: 20000 }).catch(() => {}); // okno po letu přijde 1,5 s herního času po pádu
   const L = psql(`select stav || ':' || coalesce(sc1, -1) || ':' || coalesce(sum->>'st', '?') from nr_let order by id desc limit 1`);
-  t(/^(ok|k):/.test(L), 'let zapsaný na serveru: ' + L);
+  t(/^(ok|k):[1-9]/.test(L), 'let se skóre zapsaný na serveru: ' + L);
   t(await page.evaluate(() => { const s = __t.k11(); return !!(s.lb && (s.lb.st === 'ok' || s.lb.st === 'empty')); }), 'okno po letu má data: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
   // žebříček se třemi záložkami
   await page.evaluate(() => __t.n8do.board('week').then((r) => (window.__wk = r)));
@@ -107,6 +109,8 @@ function rpc(fn, args) {
   await page.waitForTimeout(800);
   await page.evaluate(() => __t.n8die());
   await page.waitForTimeout(1500);
+  // okno po letu přijde až 1,5 s herního času po pádu; na pomalém stroji to je víc než 1,5 s skutečných
+  await page.waitForFunction(() => { const e = document.querySelector('.k11be'); return e && !/Načítám/.test(e.textContent); }, null, { timeout: 20000 }).catch(() => {});
   t(psql('select count(*) from nr_let') === n0, 'offline let se neodeslal');
   t(await page.evaluate(() => /Bez připojení/.test(__t.n8().off)), 'značka „bez připojení“');
   t(await page.evaluate(() => /Bez připojení/.test((document.querySelector('.k11be') || {}).textContent || '')), 'značka je v okně po letu');
