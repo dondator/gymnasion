@@ -624,7 +624,7 @@ begin
     ramecek = case when p_ramecek is null then ramecek when p_ramecek = '' then null when ks->'ramecky' ? p_ramecek then p_ramecek else ramecek end,
     titul   = case when p_titul is null then titul when p_titul = '' then null when ks->'tituly' ? p_titul then p_titul else titul end,
     lvl = lv, lvl_at = case when lv > pr.lvl then now() else coalesce(lvl_at, now()) end,
-    med = greatest(0, least(coalesce(p_med, med), 34)), updated_at = now()
+    med = greatest(0, least(coalesce(p_med, med), 54)), updated_at = now()
   where user_id = u;
   return jsonb_build_object('ok', true, 'lvl', lv, 'kosm', ks);
 end $$;
@@ -961,7 +961,7 @@ begin perform nr_u(); return query select * from nr_sin_slavy order by 1; end $$
 -- =====================================================================
 -- ceník: přepsaný z test/hra.html (penCenik); test/nastroje/test29.js hlídá, že se shoduje
 create or replace function public.nr_pen_cenik() returns jsonb language sql immutable as
-$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":5000,"yr3":15000,"lv1":300,"lv2":1000,"lv3":3000,"dm1":200,"dm2":800,"dm3":3000,"st1":200,"st2":600,"st3":1500,"gt1":150,"gt2":800,"gt3":3000,"ch1":150,"ch2":800,"ch3":3000,"nr1":150,"nr2":800,"nr3":3000,"rw1":150,"rw2":800,"rw3":3000,"g11":150,"g12":500,"g13":2000,"fl1":100,"fl2":500,"fl3":2000}}'::jsonb $c$;
+$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":4000,"yr3":7000,"yr4":15000,"yr5":30000,"lv1":300,"lv2":1000,"lv3":3000,"lv4":6000,"lv5":15000,"dm1":200,"dm2":600,"dm3":1500,"dm4":4000,"dm5":10000,"st1":200,"st2":600,"st3":1500,"st4":4000,"st5":10000,"gt1":150,"gt2":800,"gt3":3000,"gt4":8000,"gt5":20000,"ch1":150,"ch2":800,"ch3":3000,"ch4":6000,"ch5":15000,"nr1":150,"nr2":800,"nr3":3000,"nr4":6000,"nr5":15000,"rw1":150,"rw2":800,"rw3":3000,"rw4":6000,"rw5":15000,"g11":150,"g12":500,"g13":2000,"g14":5000,"g15":12000,"fl1":100,"fl2":500,"fl3":2000,"fl4":5000,"fl5":12000}}'::jsonb $c$;
 
 -- řádek peněženky (založí prázdný)
 create or replace function public.nr_pen_radek(p_uid uuid) returns nr_penize
@@ -973,9 +973,10 @@ begin
   return p;
 end $$;
 
+-- ms = kolik stupňů medailí ceník zná (K46: 5); podle toho hra nabídne vyzvednutí 4. a 5. stupně
 create or replace function public.nr_pen_json(p_uid uuid) returns jsonb
 language sql security definer set search_path = public as $$
-  select jsonb_build_object('d', darky, 'own', own, 'gad', gad, 'up', up, 'one', one, 'col', col)
+  select jsonb_build_object('d', darky, 'own', own, 'gad', gad, 'up', up, 'one', one, 'col', col, 'ms', 5)
   from nr_penize where user_id = p_uid $$;
 
 -- připsání / útrata + zápis do deníku (konto nikdy pod nulu); vrací skutečnou změnu
@@ -1095,7 +1096,7 @@ begin
   return jsonb_build_object('ok', true, 'pripsano', amt, 'den', d, 'pen', nr_pen_json(u));
 end $$;
 
--- medaile: každý stupeň (p1, yr2, gt3…) jednou, částka z ceníku
+-- medaile: každý stupeň (p1, yr2, gt5…; řady mají 1–5) jednou, částka z ceníku
 create or replace function public.nr_pen_med(p_k text[], p_cid text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); c jsonb := nr_pen_cenik()->'med'; k text; s int := 0; m jsonb := p.med;

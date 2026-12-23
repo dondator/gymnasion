@@ -26,7 +26,7 @@ function mock(sid) {
   window.__on = true;
   Object.defineProperty(Navigator.prototype, 'onLine', { get: () => window.__on, configurable: true });
   const S = (window.__S = { d: 5000, up: { mag: 1 }, own: [], gad: [], one: {}, col: 0, less: 0, refuse: false, offLeft: 4000, calls: [], id: 0 });
-  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col });
+  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col, ms: S.ms });
   const E = (e) => (e && e.g | 0) + (e && e.gold | 0) + (e && e.cil | 0) + (e && e.lvl | 0);
   const F = {
     nr_info: () => ({ meritko: 'posun', kosm: {}, nej: {} }),
@@ -192,6 +192,24 @@ function mock(sid) {
     await page.waitForTimeout(900);
     const d = await page.evaluate(() => __t.pen());
     ok('D1 server bez nr8: místní ekonomika, obchod otevřený, konto ze zařízení', !d.srv && d.open && d.bank === 999999, { srv: d.srv, open: d.open, bank: d.bank });
+    await browser.close();
+  }
+  // ---------- E) K46: starší server (ceník se 3 stupni medailí, ms nehlásí) × nový (ms 5)
+  {
+    const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
+    await ctx.addInitScript(mock, SID + '-med');
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => allErrs.push(String(e)));
+    await page.goto(FILE);
+    await page.waitForTimeout(900);
+    const e1 = await page.evaluate(() => { __t.k12do.set({ S: { near: 13000 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); const w = __t.k12().wait.filter((k) => /^nr/.test(k)).join(), r = __t.k12do.medClaim('nr'); return { srv: __t.pen().srv, w, r, r2: __t.k12do.medClaim('nr'), got5: !!__t.k12().M.got.nr5, clm4: !!__t.k12().M.clm.nr4 }; });
+    ok('E1 starší server: vyzvednout jdou jen stupně 1–3, ametyst a diamant čekají (nic nepropadne)', e1.srv && e1.w === 'nr1,nr2,nr3' && e1.r === 3950 && e1.r2 === 0 && e1.got5 && !e1.clm4, e1);
+    await page.waitForTimeout(300);
+    const e2 = await page.evaluate(async () => { __S.ms = 5; await new Promise((r) => { __t.k7do.k7GiftTake(); setTimeout(r, 500); }); return { w: __t.k12().wait.filter((k) => /^nr/.test(k)).join(), r: __t.k12do.medClaim('nr') }; });
+    ok('E2 nový server (ms 5): ametyst a diamant jdou vyzvednout (+6 000 a +15 000)', e2.w === 'nr4,nr5' && e2.r === 21000, e2);
     await browser.close();
   }
   ok('Z bez chyb na stránce', allErrs.length === 0, allErrs.slice(0, 3));
