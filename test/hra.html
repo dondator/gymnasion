@@ -5971,53 +5971,116 @@ body.tight .sh-root .sh-grid.k17g {
     CEIL = 34,
     PX = 210;
   let K = 1;
-  // Kvalita: na pomalém počítači se rozlišení plátna samo sníží (a pamatuje si to).
-  let Kcap = (() => {
-    try {
-      return +localStorage.getItem("nr-kcap") || 1.34;
-    } catch (e) {
-      return 1.34;
-    }
-  })();
-  // začíná se na střední kvalitě; úroveň, na které se hra sekala, se pamatuje a už se na ni nevrací
-  const perf = { n: 0, sum: 0, slow: 0 };
+  // >>> K44 – ROZLIŠENÍ PLÁTNA. Začíná se na KST, na rychlém zařízení (snímek pod 12 ms) samo stoupne až na 2.
+  // Snižuje se až při opakovaném sekání: PERF.of posledních oken po 45 snímcích letu, z toho PERF.bad špatných.
+  // Neměří se: první vteřiny po načtení a po začátku letu nebo pauze, předkreslení a přelet hranice kapitoly, načítání skladby,
+  // chvíle po změně rozlišení (všechny vrstvy se kreslí znovu) a po snímku nad 200 ms. Když ani nejnižší stupeň nepomůže
+  // (telefon v úsporném režimu má strop 30 snímků/s), vrátí se původní rozlišení a do načtení stránky se nesnižuje.
+  // Uloženo nr-kv2: u = úroveň, na kterou hra stoupla; n = kolik spuštění po sobě se snižovalo, k = kam, t = kdy. Nižší rozlišení
+  // hned od startu platí až od PERF.runs spuštění a jen PERF.keep dní. Staré klíče nr-kcap a nr-kbad se zahazují.
+  const KST = 1.34,
+    PERF = { of: 5, bad: 3, page: 5000, fly: 2500, fit: 1500, load: 1000, runs: 3, keep: 7 };
+  const perf = { n: 0, sum: 0, slow: 0, w: [], good: 0, okn: 0, hold: PERF.page, out: 0, bad: 0, from: null, off: false, sv: {}, sv0: null };
   try {
-    perf.bad = +localStorage.getItem("nr-kbad") || 0;
+    localStorage.removeItem("nr-kcap");
+    localStorage.removeItem("nr-kbad");
+    perf.sv = JSON.parse(localStorage.getItem("nr-kv2")) || {};
   } catch (e) {}
-  const KMIN = 0.67;
+  let Kcap = Math.max(0.5, Math.min(2, +perf.sv.u || KST));
+  if (perf.sv.n >= PERF.runs && perf.sv.k > 0) {
+    if (Math.abs(Date.now() - perf.sv.t) < PERF.keep * 864e5) {
+      Kcap = +perf.sv.k;
+      perf.bad = Kcap + 0.34;
+    } else perf.sv.n = PERF.runs - 1; // po týdnu se zkusí znovu plné; jedno další potvrzení stačí
+  }
+  function perfSave() {
+    try {
+      localStorage.setItem("nr-kv2", JSON.stringify(perf.sv));
+    } catch (e) {}
+  }
+  // nejnižší rozlišení: na jemném displeji nejméně 1 bod plátna na 1 CSS pixel (na velkém displeji stačí 960×540)
+  const kMin = (w) => ((window.devicePixelRatio || 1) >= 2 ? Math.max(0.67, Math.min(1, w / W)) : 0.67);
+  // příštích ms letu neměřit (počítá se jen čas letu); rozdělané okno se zahodí
+  function perfHold(ms) {
+    perf.hold = Math.max(perf.hold, ms);
+    perf.n = perf.sum = perf.slow = 0;
+  }
+  function perfSet(k) {
+    Kcap = k;
+    perf.w = [];
+    perf.good = 0;
+    fit();
+    perfHold(PERF.fit);
+  }
   function perfTick(raw) {
-    if (st !== "play" || paused || raw <= 0 || raw > 200) return;
+    if (st !== "play" || paused) return void (perf.out = 1);
+    if (perf.out) {
+      perf.out = 0;
+      perfHold(PERF.fly);
+    }
+    if (raw <= 0) return;
+    if (raw > 200) return perfHold(PERF.load);
+    if (PR.on || (PR.q && PR.qi < PR.q.length)) perfHold(500);
+    if (perf.hold > 0) return void (perf.hold -= raw);
     perf.sum += raw;
     if (raw > 30) perf.slow++;
     if (++perf.n < 45) return;
     const avg = perf.sum / perf.n,
-      slow = perf.slow;
+      slow = perf.slow,
+      bad = avg > 19.5 || slow >= 7;
     perf.n = perf.sum = perf.slow = 0;
     fxAuto(avg, slow);
-    let nk = Kcap;
-    // sekání = vysoký průměr nebo hodně dlouhých snímků; kvalita se sníží hned (do 1 s)
-    if ((avg > 19.5 || slow >= 7) && K > KMIN + 0.01) {
-      perf.bad = perf.bad ? Math.min(perf.bad, K) : K;
-      perf.good = 0;
-      nk = Math.max(KMIN, K - 0.34);
-      try {
-        localStorage.setItem("nr-kbad", perf.bad.toFixed(2));
-      } catch (e) {}
-    } else if (avg < 12 && !slow && Kcap < 2 && ++perf.good >= 8 && (!perf.bad || Kcap + 0.34 < perf.bad - 0.01)) {
-      perf.good = 0;
-      nk = Math.min(2, Kcap + 0.34);
-    } else if (avg >= 13) perf.good = 0;
-    if (nk !== Kcap) {
-      Kcap = nk;
-      try {
-        localStorage.setItem("nr-kcap", Kcap.toFixed(2));
-      } catch (e) {}
-      fit();
+    perf.w.push(bad ? avg : 0);
+    if (perf.w.length > PERF.of) perf.w.shift();
+    const B = perf.w.filter((x) => x);
+    if (bad && B.length >= PERF.bad && !perf.off) {
+      const m = B.reduce((x, y) => x + y) / B.length,
+        lo = kMin(wrap.offsetWidth || W);
+      if (K > lo + 0.01) {
+        if (!perf.from) {
+          perf.from = { k: Kcap, m };
+          perf.sv0 = Object.assign({}, perf.sv);
+          perf.sv.n = Math.min(PERF.runs, (perf.sv.n || 0) + 1);
+        }
+        perf.bad = perf.bad ? Math.min(perf.bad, K) : K;
+        perfSet(Math.max(lo, K - 0.34));
+        delete perf.sv.u;
+        perf.sv.k = +Kcap.toFixed(2);
+        perf.sv.t = Date.now();
+        perfSave();
+      } else if (perf.from && m > perf.from.m * 0.88) {
+        // rozlišením to není: zpátky a dál nesnižovat
+        perf.off = true;
+        perf.sv = perf.sv0;
+        perfSave();
+        perfSet(perf.from.k);
+      }
+      return;
     }
+    // delší klidné hraní bez snížení: dřívější špatná spuštění se nepočítají
+    if (!bad && ++perf.okn === 60 && !perf.from && perf.sv.n && Kcap >= KST) {
+      delete perf.sv.n;
+      delete perf.sv.k;
+      perfSave();
+    }
+    if (avg < 12 && !slow && Kcap < 2 && ++perf.good >= 8 && (!perf.bad || Kcap + 0.34 < perf.bad - 0.01)) {
+      perfSet(Math.min(2, Kcap + 0.34));
+      if (Kcap > KST) {
+        perf.sv.u = +Kcap.toFixed(2);
+        perfSave();
+      }
+    } else if (avg >= 13) perf.good = 0;
   }
+  document.addEventListener("visibilitychange", () => perfHold(PERF.fly));
+  // jen zkušební verze (nastavení a pauza): 100 % = výchozí rozlišení tohoto displeje, víc = hra ho sama zvýšila
+  const perfTxt = () => {
+    const p = Math.round((100 * K) / Math.min(KST, Math.max(kMin(wrap.offsetWidth || W), ((wrap.offsetWidth || W) * (window.devicePixelRatio || 1)) / W)));
+    return "Rozlišení: " + p + " % (" + cv.width + "×" + cv.height + ")" + (p < 97 ? " – sníženo" : "");
+  };
+  // <<< K44
   function fit() {
     const w = wrap.offsetWidth || W,
-      k = Math.max(KMIN, Math.min(2, Kcap, (w * (window.devicePixelRatio || 1)) / W));
+      k = Math.max(kMin(w), Math.min(2, Kcap, (w * (window.devicePixelRatio || 1)) / W));
     if (Math.abs(k - K) > 0.04) {
       K = k;
       cv.width = Math.round(W * K);
@@ -6956,6 +7019,7 @@ body.tight .sh-root .sh-grid.k17g {
       }
       // připraví skladbu do prvku (bez přehrání)
       function load(e, k, at) {
+        perfHold(PERF.load); // K44
         stop(e);
         e.k = k;
         e.v = e.to = 0;
@@ -11074,6 +11138,7 @@ body.tight .sh-root .sh-grid.k17g {
       tg("low", isLowFx(), TXTU.low) +
       (game ? '</div></div><div class="oh-row"><button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>" : '<button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>") +
       (fsNow() ? '<button class="ak-chip ak-fso" id="pzF">' + ai("full") + TXTU.fsOut + "</button>" : "") +
+      (GU.test ? '<div id="pzK" style="font-size:13px;line-height:16px;opacity:.75;text-align:center' + (game ? "" : ";position:absolute;left:0;right:0;bottom:5px") + '">' + perfTxt() + "</div>" : "") +
       (!game && GU.test ? '<button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button><button class="ak-chip ak-fso" id="pzMer">' + TXT35.mer + '</button><button class="ak-chip ak-fso" id="pzSnd">' + TXT35.snd + "</button>" : "") +
       (game ? "</div></div>" : "</div></div></div>")
     );
@@ -28179,6 +28244,9 @@ body.tight .sh-root .sh-grid.k17g {
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
       postup: { sc: postupSc, at: postupAt, my: postupMy },
+      // K44: rozlišení plátna (tick = jako by přišel snímek dlouhý raw ms)
+      k44: () => ({ K, Kcap, perf, PERF, KST, min: kMin(wrap.offsetWidth || W), txt: perfTxt() }),
+      k44do: { tick: perfTick, hold: perfHold },
       n8do: N8,
       n8u: N8U,
       // K35: režim měření
