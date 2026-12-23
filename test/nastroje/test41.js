@@ -17,14 +17,14 @@ const skore = (N, p) => {
 };
 const L = (c, cv, p) => JSON.stringify({ c, cv, p });
 const R = [ // jméno, rok, sekundy, úroveň, vzhled, čekaný řádek
-  ['Šimon', 6, 480, 40, L('elf', 'green'), 'ROK 6|Santa je doma|100 %'],
-  ['Týna', 5, 91.2, 31, L('peng', 0, 'prop'), 'ROK 5|Vsí do vánice|38 %'],
-  ['Kája_Raketa', 4, 205.2, 24, L('robot', 'grey'), 'ROK 4|Mezi mrakodrapy|71 %'],
-  ['Adam', 3, 374.4, 19, L('peng'), 'ROK 3|Kry pod září|12 %'],
-  ['Host', 2, 218.4, 15, null, 'ROK 2|Mezi mrakodrapy|64 %', 1],
-  ['Eliška', 2, 13.2, 12, L('peng'), 'ROK 2|Lesem ke vsi|22 %'],
-  ['Bára', 1, 480, 9, L('elf', 'green'), 'ROK 1|Santa je doma|100 %'],
-  ['Matěj', 1, 394, 7, L('robot'), 'ROK 1|Ledové kry|85 %'],
+  ['Šimon', 6, 480, 40, L('elf', 'green'), 'Rok 6|Santa je doma|100 %'],
+  ['Týna', 5, 91.2, 31, L('peng', 0, 'prop'), 'Rok 5|Vsí do vánice|38 %'],
+  ['Kája_Raketa', 4, 205.2, 24, L('robot', 'grey'), 'Rok 4|Mezi mrakodrapy|71 %'],
+  ['Adam', 3, 374.4, 19, L('peng'), 'Rok 3|Kry pod září|12 %'],
+  ['Host', 2, 218.4, 15, null, 'Rok 2|Mezi mrakodrapy|64 %', 1],
+  ['Eliška', 2, 13.2, 12, L('peng'), 'Rok 2|Lesem ke vsi|22 %'],
+  ['Bára', 1, 480, 9, L('elf', 'green'), 'Rok 1|Santa je doma|100 %'],
+  ['Matěj', 1, 394, 7, L('robot'), 'Rok 1|Ledové kry|85 %'],
 ].map((r, i) => ({ jmeno: r[0], hodnota: skore(r[1], r[2]), lvl: r[3], look: r[4], cek: r[5], ja: !!r[6], misto: i + 1, rn: i + 1, nejdal: 'x', ramecek: i ? null : 'polarka', korunka: !i, titul: null }));
 const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-host:pas': 4, 'xm:T-host:sec': 12, 'xm:T-host:yr': 2, 'xm:T-host:y16': 1, 'xm:T-host:y27': 1, 'xm:T-host:yck': [3, 3], 'xm:T-host:best': S12, 'xm:T-host:ybest': R[4].hodnota };
 
@@ -58,14 +58,14 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     const srv = (rows) => ev((rows) => { const m = (r) => ({ pos: r.misto, display_name: r.jmeno, score: r.hodnota, is_me: r.ja, lvl: r.lvl, look: r.look, frame: r.ramecek, crown: r.korunka, title: r.titul, pas: 0, yr: 0 }); window.__R = rows; __t.n8do.board = () => Promise.resolve({ data: window.__R.map(m), error: null }); }, rows);
-    const rows = () => ev(() => { const P = document.querySelector('.n8pn').getBoundingClientRect(); return [...document.querySelectorAll('.n8r')].map((e) => { const b = e.getBoundingClientRect(), z = e.querySelector('.pz'); return { t: z ? ['.pzr', '.pzn', '.pzp'].map((q) => z.querySelector(q).textContent.replace(/\u00a0/g, ' ')).join('|') : e.querySelector('.n8sc').textContent, col: z && getComputedStyle(z.querySelector('.pzr')).backgroundColor, me: e.classList.contains('me'), lem: z && getComputedStyle(z.querySelector('.pzr')).boxShadow, nm: e.querySelector('.n8nm b').textContent, svg: !!e.querySelector('.pz svg'),
+    const rows = () => ev(() => { const P = document.querySelector('.n8pn').getBoundingClientRect(); return [...document.querySelectorAll('.n8r')].map((e) => { const b = e.getBoundingClientRect(), z = e.querySelector('.pz'); return { t: z ? ['.pzr', '.pzn', '.pzp'].map((q) => z.querySelector(q).textContent.replace(/\u00a0/g, ' ')).join('|') : e.querySelector('.n8sc').textContent, col: getComputedStyle(e).getPropertyValue('--rc'), me: e.classList.contains('me'), lem: z && getComputedStyle(e).boxShadow, ram: z && getComputedStyle(z.querySelector('svg')).boxShadow, w: b.width / P.width, nm: e.querySelector('.n8nm b').textContent, svg: !!e.querySelector('.pz svg'),
       over: b.right > P.right || b.bottom > P.bottom || [...e.querySelectorAll('.n8nm b,.pzr,.pzn,.pzp')].some((q) => q.scrollWidth > q.clientWidth + 1) || (z && z.getBoundingClientRect().right > b.right) }; }); });
     await srv(R);
     await ev(() => { __t.menu(); __t.n8u.openBoard('all'); });
     await page.waitForTimeout(500);
     let r = await rows();
     ok(`B1 ${n}: řádky v roce 1–6, doma = 100 %, pořadí jako ze serveru`, r.map((q) => q.t).join() === R.map((q) => q.cek).join() && r.map((q) => q.nm).join() === R.map((q) => q.jmeno).join() && r.every((q) => q.svg), r);
-    ok(`B2 ${n}: barvy roků, vlastní žlutý řádek má štítek s tmavým lemem`, new Set(r.map((q) => q.col)).size === 6 && r[4].me && /11, 27, 85/.test(r[4].lem) && r.filter((q) => q.lem !== 'none').length === 1, r);
+    ok(`B2 ${n}: barvy roků, vlastní žlutý řádek má pod barvou tmavou linku, bez levého panelu přes celou šířku`, new Set(r.map((q) => q.col)).size === 6 && r[4].me && r.filter((q) => /11, 27, 85/.test(q.lem)).length === 1 && /11, 27, 85/.test(r[4].lem) && /11, 27, 85/.test(r[4].ram) && r.every((q) => /inset/.test(q.lem) && q.w > 0.9), r);
     ok(`B3 ${n}: všechno se vejde (jména, štítky, názvy, okno)`, r.every((q) => !q.over), r.filter((q) => q.over));
     await page.screenshot({ path: `${OUT || '/tmp'}/zebricek-${n}.png` });
     // všechny názvy pasáží a dvouciferný rok
@@ -77,9 +77,13 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     await srv([{ jmeno: 'A', hodnota: skore(3, 100), misto: 1 }, { jmeno: 'B', hodnota: null, misto: 2 }, { jmeno: 'C', hodnota: 0, misto: 3 }]);
     await ev(() => __t.n8u.openBoard('all')); await page.waitForTimeout(300);
     r = await rows();
-    ok(`B5 ${n}: starý server (jen skóre) = spočítáno ve hře; bez skóre číslo`, r[0].t === 'ROK 3|Vsí do vánice|83 %' && r[1].t === '0' && r[2].t === '0', r);
+    ok(`B5 ${n}: starý server (jen skóre) = spočítáno ve hře; bez skóre číslo`, r[0].t === 'Rok 3|Vsí do vánice|83 %' && r[1].t === '0' && r[2].t === '0', r);
     await srv(R);
     for (const s of ['week', 'day']) { await ev((s) => __t.n8u.openBoard(s), s); await page.waitForTimeout(250); r = await rows(); ok(`B6 ${n}: záložka ${s} dál s čísly`, r.length === 8 && r.every((q) => /^\+?\d[\d\s]*$/.test(q.t)), r); }
+    // vlastní hráč v roce 5: zlatá na žluté
+    await srv(R.map((q) => Object.assign({}, q, { ja: q.jmeno === 'Týna' }))); await ev(() => __t.n8u.openBoard('all')); await page.waitForTimeout(300);
+    if (OUT) await page.screenshot({ path: `${OUT}/zebricek-rok5-${n}.png` });
+    await srv(R);
     // karta cizího hráče, vlastní karta, statistiky
     const tile = () => ev(() => { const w = document.querySelector('.n8cp'), q = w.querySelector('.n8far'), c = q.getBoundingClientRect(); return { t: ['.pzr', '.pzn', '.pzp'].map((s) => q.querySelector(s).textContent.replace(/\u00a0/g, ' ')).join('|'), n: w.querySelectorAll('.n8ct').length, rek: /rekord/i.test(w.textContent), over: [...q.querySelectorAll('*')].some((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > c.right + 1 || b.bottom > c.bottom + 1 || b.top < c.top - 1); }), bar: q.querySelector('.n8fb i').style.width }; });
     await ev((q) => { __t.menu(); __t.n8u.card({ jmeno: q.jmeno, look: q.look, lvl: q.lvl, rekord: q.hodnota, nejdal: 'x', misto: 3, med: 12, serie: 6, titul: 'vitez_tydne', uspechy: { vyhry_tyden: 1 }, nej: { best: 3, g: 1 }, rm: { misto: 3, skore: 184200 } }); }, R[2]);
@@ -94,7 +98,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     if (OUT) await page.screenshot({ path: `${OUT}/karta-vlastni-${n}.png` });
     await ev(() => document.querySelector('.k12sb').click()); await page.waitForTimeout(400);
     const st = await ev(() => { const z = document.querySelector('.k12sr .pz'), p = z.closest('.k12sr'); return { t: p.textContent.replace(/\u00a0/g, ' '), over: p.scrollWidth > p.clientWidth + 1 || [...p.querySelectorAll('span')].some((e) => e.scrollWidth > e.clientWidth + 1), rek: /Rekord/.test(document.querySelector('.k12st').textContent) }; });
-    ok(`B9 ${n}: statistiky: Nejdál s rokem, pasáží a procentem`, st.t === 'NejdálROK 2Mezi mrakodrapy64 %' && !st.over && !st.rek, st);
+    ok(`B9 ${n}: statistiky: Nejdál s rokem, pasáží a procentem`, st.t === 'NejdálRok 2Mezi mrakodrapy64 %' && !st.over && !st.rek, st);
     if (OUT) await page.screenshot({ path: `${OUT}/statistiky-${n}.png` });
     // po letu: levý sloupec s přeskočením
     await ev((R) => {
@@ -106,7 +110,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelectorAll('.k11br').length > 1, null, { timeout: 60000 });
     await page.waitForTimeout(4200);
     const e = await ev(() => [...document.querySelectorAll('.k11br')].map((e) => { const b = e.getBoundingClientRect(), P = e.closest('.k11b').getBoundingClientRect(); return { nm: e.querySelector('.k11nm').textContent, t: e.querySelector('.pzr').textContent + ' ' + e.querySelector('.pzp').textContent, cut: e.querySelector('.k11nm').scrollWidth > e.querySelector('.k11nm').clientWidth + 1, over: [...e.querySelectorAll('.pz *')].some((q) => { const c = q.getBoundingClientRect(); return c.width && (c.right > b.right || c.top < b.top - 1 || c.bottom > b.bottom + 1); }) || b.right > P.right + 1 }; }));
-    ok(`B10 ${n}: po letu řádky s rokem a procentem, jména celá, nic nepřetéká`, e.length === (n === '1280' ? 5 : 3) && e.some((q) => q.nm === 'Host' && /ROK 2 64/.test(q.t)) && e.every((q) => !q.over && !q.cut), e);
+    ok(`B10 ${n}: po letu řádky s rokem a procentem, jména celá, nic nepřetéká`, e.length === (n === '1280' ? 5 : 3) && e.some((q) => q.nm === 'Host' && /Rok 2 64/.test(q.t)) && e.every((q) => !q.over && !q.cut), e);
     await ev(() => document.querySelectorAll('.k7up').forEach((q) => q.remove()));
     if (OUT) await page.screenshot({ path: `${OUT}/poletu-${n}.png` });
     await browser.close();
