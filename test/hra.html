@@ -8034,7 +8034,7 @@ body.tight .sh-root .sh-grid.k17g {
     nvSk.classList.remove("on");
   });
   ["touchstart", "click"].forEach((n) => nvSk.addEventListener(n, (e) => e.stopPropagation()));
-  setInterval(() => nvSk.classList.toggle("on", st === "play" && !paused && ov.style.display === "none" && nvAct() && !csOn()), 200);
+  setInterval(() => nvSk.classList.toggle("on", st === "play" && !paused && ov.style.display === "none" && nvAct() && !NV.d.obs && nFl <= 1 && !csOn()), 200);
   // <<< K19
   let dx = 0,
     dvx = 0,
@@ -13127,7 +13127,8 @@ body.tight .sh-root .sh-grid.k17g {
       up = rows.filter((r) => r.pos < me.pos && r.score > me.score).sort((a, b) => b.pos - a.pos)[0];
     return { pos: me.pos, g: me.pos <= P.length ? +P[me.pos - 1] || 0 : 0, up: up ? { pos: up.pos, n: up.score - me.score + 1 } : null };
   }
-  const k21Show = () => !!NV.off && unl().shop && !tScn;
+  // K45: „Přeskočit návod“ po prvním letu zmizí, takže návod může zůstat nedokončený – odemčený režim se ukáže i tak
+  const k21Show = () => (!!NV.off || k21Open()) && unl().shop && !tScn;
   // odemčeno: v klasické hře dokončený 2. úsek (secU = počet dokončených úseků; za Vesnicí = 2), nebo hráč už je v roce 2+
   const k21Open = () => secU >= 2 || yr >= 2;
   // ukazatel „Bez připojení“ místo žebříčku (před startem i po letu)
