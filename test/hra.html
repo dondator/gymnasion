@@ -6324,7 +6324,7 @@ body.tight .sh-root .sh-grid.k17g {
       a = q(skyC[0]),
       b = q(skyC[1]);
     if (lowFx) {
-      g.fillStyle = hx(a.map((v, i) => v + (b[i] - v) * 0.62));
+      g.fillStyle = hx(a.map((v, i) => v + (b[i] - v) * 0.62 + (R3.on ? [19, -24, 32][i] : 0)));
       g.fillRect(0, 0, W, GROUND + 18);
       return;
     }

@@ -925,3 +925,27 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
   Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
   (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
+
+## K42: rok 3 Svítání – paleta a míchání překážek
+- **Kdy**: jen klasická hra v roce 3 (i starší rok 3 z mapy a režim měření). Rok 1, 2, 4+ a Rudý měsíc beze změny. Menu a mapa jsou noční.
+- **Vzhled**: `ROKPAL[rok]` = sada barev roku (12 úseků `t`, `city`, `ice`, hvězdy, polární záře, země a kouř `gr`). Další rok = další řádek.
+  `rokPal(rok)` sadu přepne a zahodí předkreslené vrstvy (0 = noc, stejná sada = nic). `rokSync()` ji vybírá podle `yFl`; volá se jen v `reset()`
+  (start letu) a `menuScene()` (menu), nikdy za letu. Konec roku 3 (domov, Nový rok) proto zůstává ve svítání až do dalšího startu nebo menu.
+  Natvrdo psané modré barvy blízkých kulis převádí `r3Col` při předkreslení (`R3.sc`), za snímek nic navíc. Místo měsíce je slunce (`r3Sun`).
+  Polární záře v roce 3 vypnutá; hory na pólu sahají o 10 px níž (jinak mezi nimi a mořem svítil oranžový proužek).
+- **Pravidlo**: `r3Mix(x)` ve `spawn()` nahradí část skupin překážkou z jiné kapitoly (`R3M.p` = 0,3 v každé kapitole; nic nepřidává).
+  `R3M.T[kapitola]` = `[váha, druh, odkud]`: "" = komín / visící / trám, `lc` řetěz, `mg` ledová brána. Les bere z města; město z lesa, mraků a pólu;
+  mraky z města a pólu; pól z mraků a města. Vzhled, úlomky i název příčiny pádu jdou z `o.pz` (jako K32), točení, houpání, délku varování řetězu
+  a pohyb brány si překážka nese ze své kapitoly (`R3M.K` v `ydv`). Hustota a výška mezer zůstávají domácí. Řetěz a brána dodržují `k6Can` a `prNoK6`.
+- **Bot pro** (`node mer16.js '{"lvls":["pro"],"y1":false,"n":60,"par":2,"yrs":[3]}'`, bez vylepšení), `Y16` beze změny:
+
+| blok | E před (K39, n = 200) | p po (bez / se štítem) | E po (n = 60) |
+|---|---|---|---|
+| Les | 5,8 | 7 % / 35 % | 6,4 |
+| Velkoměsto | 9,4 | 5 % / 17 % | 9,2 |
+| Nad mraky | 8,2 | 3 % / 15 % | 10 |
+| Pól | 6,9 | 10 % / 32 % | 6,0 |
+| **rok 3 celý** | **30** |  | **32** |
+
+- Nástroje: `test42.js` (paleta a míchání jen v roce 3, celý rok 3 bez chyb), `rok3shot.js` (snímky skutečného roku 3, 12 úseků a přechody),
+  `trat.js` umí `ROKY='[0,2,4,6,-1]' LETU=3` (−1 = Rudý měsíc), `perf.js` umí `"yrs":[2,3]`.
