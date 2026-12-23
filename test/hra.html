@@ -14436,7 +14436,7 @@ body.tight .sh-root .sh-grid.k17g {
       fill();
     }
     window.addEventListener("keydown", (e) => {
-      if (!boardEl) return;
+      if (!boardEl || !boardEl.isConnected) return;
       if (e.code === "Escape") closeBoard();
       e.stopPropagation();
     }, true);
