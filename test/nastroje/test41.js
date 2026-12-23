@@ -1,5 +1,5 @@
 // K41: žebříček Celkem – rok, pasáž, procento. node test41.js   (OUT=složka → snímky)
-// A) postupSc/postupAt = místo letu (i proti nr_skore ze serverové tabulky sv) a stejné procento bloku jako pruh za letu,
+// A) postupSc/postupAt = místo letu (i proti nr_skore ze serverové tabulky sv) a stejné procento pasáže jako panel za letu,
 // B) proti podvrženému serveru: okno Celkem, Týden beze změny, karta cizí i vlastní, statistiky, po letu, starý server.
 const { open } = require('./h.js');
 const fs = require('fs'), path = require('path');
@@ -42,14 +42,14 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
       return a.N === b.N && a.i === b.i && a.nm === b.nm && a.home === b.home && Math.abs(a.pc - b.pc) <= 1 && (p % 20 || a.pc === b.pc) ? 0 : [N, p, a, b];
     }).filter(Boolean), Q);
     ok('A1 ze skóre serveru vyjde stejný rok, pasáž a procento (roky 1–9, ' + Q.length + ' míst)', D.length === 0, D.slice(0, 4));
-    // proti skutečnému letu: blok a procento jako horní pruh
+    // procento = podíl pasáže (60 s), stejně jako panel za letu
     const F = await page.evaluate(() => {
       const T = __t, o = []; window.__god = true; window.__frz = true;
-      const cmp = (N, pas, t) => { T.setT(t); const s = pas * 120 + t, B = T.y16do, h = Math.floor(s / 60), i = B.yBlOf(h, N), a = B.yBl(N)[i] * 60, b = B.yBlEnd(i, N) * 60, z = T.postup.at(N, s); if (z.pc !== Math.floor(((s - a) / (b - a)) * 100)) o.push([N, pas, t, z]); };
+      const cmp = (N, pas, t) => { T.setT(t); const s = pas * 120 + t, z = T.postup.at(N, s); if (z.pc !== Math.floor(((s % 60) / 60) * 100)) o.push([N, pas, t, z]); };
       for (const N of [2, 3, 4, 5, 6, 7, 8]) for (let p = 0; p < 4; p++) for (const t of [1, 33, 61, 119]) cmp(N, p, t);
       return o;
     });
-    ok('A2 procento = postup v bloku od záchytného bodu (yBl) v rocích 2–8', F.length === 0, F.slice(0, 3));
+    ok('A2 procento = podíl právě letěné pasáže (jako panel za letu) v rocích 2–8', F.length === 0, F.slice(0, 3));
     ok('A3 bez skóre null', await page.evaluate(() => [0, null, undefined, NaN, 'x', -5].every((q) => __t.postup.sc(q) === null)));
     await browser.close();
   }
