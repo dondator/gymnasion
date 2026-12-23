@@ -15,7 +15,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     const hit = (a, b) => a && b && a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
     const seen = [], bad = [], shown = {}, fix = {}, moved = [];
     let over = 0;
-    let last = '', fr = 0, hov = null;
+    let last = '', fr = 0, hov = null, tw = 0; // tw = čas od startu (G.t do splnění „Drž“ a „Pusť“ stojí, K45)
     for (let i = 0; i < maxS * 60; i++) {
       const G = T.g(), nv = T.nv();
       if (G.st !== 'play') break;
@@ -23,8 +23,9 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
       const p = G.prs.find((q) => q.x > G.PX - 10 && q.x < G.PX + 260); if (p) tgt = p.y;
       const ch = G.obs.find((o) => o.k === 'ch' && o.x > G.PX - 40 && o.x < G.PX + 200); if (ch) tgt = ch.y - ch.len / 2 - 40;
       const ic = G.obs.find((o) => o.k === 'ic' && o.x > G.PX - 60 && o.x < G.PX + 250); if (ic) tgt = Math.max(tgt, ic.y + ic.len / 2 + 60);
-      if (!nv.d.hold) hd = G.t > 1.2; else if (!nv.d.rel) hd = false; else hd = G.y + G.vy * 0.13 > tgt;
-      if (!nv.d.hold && hov === null && G.t > 0.5) hov = { t: G.t, y: G.y, hv: nv.hv };
+      tw += 1 / 60;
+      if (!nv.d.hold) hd = tw > 1.2; else if (!nv.d.rel) hd = false; else hd = G.y + G.vy * 0.13 > tgt;
+      if (!nv.d.hold && hov === null && tw > 0.5) hov = { t: G.t, dw: nv.dw, y: G.y, hv: nv.hv };
       T.hold(hd); T.step(1 / 60);
       if (++fr % 2 === 0) {
         T.draw();
@@ -64,7 +65,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
       ok(`A3b ${tag}: štítek se nepřesouvá a nemění tvar (pevné místo vůči věci)`, r.nmoved === 0, r.moved);
       ok(`A4 ${tag}: po návodu hotovo a uloženo (xm-santa-tut)`, r.off === 1 && !!r.ls, { off: r.off, ls: r.ls, t: r.t });
       if (n === 'pc' && ty === 300) {
-        ok('A5 jediné zpomalení: před stiskem svět jede 0,35× a Santa drží výšku', r.hov && r.hov.hv && r.hov.t < 0.5 + 0.35 && Math.abs(r.hov.y - 300) < 30, r.hov);
+        ok('A5 před stiskem krajina jede 0,35×, čas letu stojí a Santa drží výšku', r.hov && r.hov.hv && r.hov.t === 0 && r.hov.dw > 0 && r.hov.dw < 100 && Math.abs(r.hov.y - 300) < 30, r.hov);
         // po návodu: další let bez štítků a bez visení
         const r2 = await page.evaluate(() => { const T = __t; T.start(); const a = T.nv(); for (let i = 0; i < 600; i++) { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 300); T.step(1 / 60); if (i % 2) T.draw(); if (T.nv().lk || T.nv().lr) return { a, lk: T.nv().lk }; } return { a, lk: '', obs: T.g().obs.length }; });
         ok('A6 hotový návod se už neukáže (další let bez štítku i visení)', !r2.a.hv && !r2.a.act && r2.lk === '', r2);
@@ -89,8 +90,12 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     ok('B2 kroky uložené v xm-santa-nav, nový let: bez visení, Drž/Pusť už ne', b2.ls.hold && b2.ls.rel && b2.ls.gift && !b2.a.hv && b2.a.act, b2);
     r = await page.evaluate(FLY, [300, 30, 1, 'row']);
     ok('B3 další let pokračuje „Celá řada = bonus“ (první řada se znovu nestaví)', r.seen[0] === 'row' && !r.seen.includes('gift') && r.d.row, r);
-    // přeskočení skutečným klepnutím na tlačítko
+    // K45: od druhého letu už tlačítko není; pro klepnutí se vrátí na první let
     await page.evaluate(() => { window.__frz = false; window.__god = true; const T = __t; T.start(); });
+    await page.waitForTimeout(500);
+    ok('B3b „Přeskočit návod“ od druhého letu už není', await page.evaluate(() => __t.nv().act && !document.getElementById('nvSk').classList.contains('on')));
+    // přeskočení skutečným klepnutím na tlačítko
+    await page.evaluate(() => { const T = __t; T.set('nFl', 0); T.start(); });
     await page.waitForTimeout(500);
     const bx = await page.evaluate(() => { const b = document.getElementById('nvSk'), r = b.getBoundingClientRect(), p = document.getElementById('akPb').getBoundingClientRect(); return { on: b.classList.contains('on'), r: [r.x, r.y, r.width, r.height], p: [p.x, p.y, p.width, p.height], fs: parseFloat(getComputedStyle(b).fontSize) }; });
     ok('B4 „Přeskočit návod“ za letu vidět, pod pauzou, písmo aspoň 12,5 px', bx.on && bx.r[1] >= bx.p[1] + bx.p[3] && bx.fs >= 12.5, bx);
@@ -108,6 +113,35 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 }, wait: 700 });
     const r = await page.evaluate(() => { const T = __t; window.__frz = true; window.__god = true; T.sec(0, 0); T.start(); const a = T.nv(); let lk = '', tags = 0, ob = 0; for (let i = 0; i < 60 * 14; i++) { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 300); T.step(1 / 60); T.draw(); if (T.nv().lk) lk = T.nv().lk; ob = Math.max(ob, T.g().obs.length); tags += T.g().prs.filter((p) => p.nv).length; } return { a, lk, tags, ob }; });
     ok('C1 hráč s hotovým starým návodem: žádný štítek, visení ani připravené situace', r.a.off && !r.a.hv && !r.lk && !r.tags && r.ob > 0, r);
+    allErrs.push(...errs);
+    await browser.close();
+  }
+  // ---------- E) K45: bez hraní se nikam nedoletí
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:fl': 0 }, wait: 700 });
+    const e1 = await page.evaluate(() => {
+      const T = __t, snap = () => { const G = T.g(); return { st: G.st, t: G.t, sc: T.state().score, ob: G.obs.length, prs: G.prs.length, zi: G.zi, ms: T.k7().M.m.map((m) => m && m.fd), secU: T.k4 ? T.k4().unl : 0, open: T.k21().open, dw: T.nv().dw, ndg: T.nv().ndg, lk: T.nv().lk, F: T.k7().F }; };
+      window.__frz = true; T.set('yPick', false); T.sec(0, 0); T.start();
+      const run = (s, h) => { for (let i = 0; i < s * 60; i++) { T.hold(h); T.step(1 / 60); } };
+      run(180, false); const a = snap();
+      run(5, true); const b0 = snap(); run(175, true); const b = snap();
+      run(1, false); const c = snap();
+      run(1, true); const d = snap();
+      return { a, b0, b, c, d };
+    });
+    ok('E1 3 minuty bez dotyku: čas letu, skóre, mise ani úsek se nehnou', e1.a.st === 'play' && e1.a.t === 0 && e1.a.sc === 0 && e1.a.ob === 0 && !e1.a.ms.some(Boolean) && e1.a.lk === 'hold', e1.a);
+    ok('E2 3 minuty jen držení: taky nic, nic se neodemkne (Postavy, Rudý měsíc)', e1.b.st === 'play' && e1.b.t === 0 && e1.b.sc === 0 && !e1.b.ms.some(Boolean) && e1.b.lk === 'rel' && !e1.b.open && !e1.b.secU.chars, e1.b);
+    ok('E3 jen držení: „Pusť“ po 6 s znovu naběhne', e1.b0.ndg === 0 && e1.b.ndg >= 25, [e1.b0.ndg, e1.b.ndg]);
+    ok('E4 po puštění let začne (čas od nuly, mise se počítají)', e1.c.t > 0 && e1.c.t < 0.7 && e1.d.t > 1.2 && e1.d.sc > 0, [e1.c.t, e1.d.t, e1.d.sc]);
+    // tlačítko „Přeskočit návod“: v prvním letu do kroku „Vyhni se“
+    const sk = async () => { await page.waitForTimeout(500); return page.evaluate(() => document.getElementById('nvSk').classList.contains('on')); };
+    await page.evaluate(() => { __t.set('nFl', 0); __t.nvdo.fresh(); __t.start(); });
+    const s1 = await sk(); await page.evaluate(() => ['hold', 'rel', 'gift', 'row', 'obs'].forEach((k) => __t.nvdo.done(k)));
+    const s2 = await sk();
+    ok('E5 „Přeskočit návod“ v prvním letu je, po „Vyhni se“ zmizí', s1 && !s2, [s1, s2]);
+    // nedokončený návod: karta Rudého měsíce se ukáže, jakmile je režim odemčený
+    const cd = await page.evaluate(() => { const T = __t, q = () => { T.menu(); const c = document.getElementById('k21C'); return c ? (c.classList.contains('lk') ? 'zámek' : 'jde') : 'není'; }; T.sec(1); const a = q(); T.sec(2); const b = q(); T.sec(1); T.nvdo.off(); return [a, b, q()]; });
+    ok('E6 karta Rudého měsíce: nedokončený návod a odemčeno → jde; dokončený návod a zamčeno → zámek', cd.join() === 'není,jde,zámek', cd);
     allErrs.push(...errs);
     await browser.close();
   }

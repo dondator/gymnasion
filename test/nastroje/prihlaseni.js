@@ -15,6 +15,7 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
     const ctx = await b.newContext({ viewport: vp, hasTouch: vp.width < 900, isMobile: vp.width < 900 });
     await ctx.route(/^https?:/, (r) => r.abort());
     await ctx.addInitScript((m) => {
+      if (!m.novy) localStorage.setItem('gy-byl', '1'); // K45: jinak by stránka začala na záložce Nový hráč
       window.__m = m; window.__calls = [];
       const prof = { id: 'u1', display_name: 'Dodo', blocked: false };
       let ses = !!m.ses, hasProf = true;
@@ -61,17 +62,24 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
     r = await run('prihlaseni-' + s, vp, {}, (p) => fill(p, 'Dodo', '123456'));
     q = await st(r.p); ok(s + ' výchozí: záložka Přihlásit, bez druhého hesla, host vidět', !q.again && !q.reg && q.btn === 'Přihlásit' && q.host, q); await r.ctx.close();
 
+    // K45: na novém zařízení rovnou Nový hráč, s větou o hře a poznámkou k heslu
+    const vid = (p) => p.evaluate(() => ['.about', '.note', '#hint'].map((x) => { const e = document.querySelector(x); return e && e.offsetParent ? e.textContent : ''; }));
+    r = await run('prihlaseni-poprve-' + s, vp, { novy: true });
+    q = await st(r.p); ok(s + ' nové zařízení: záložka Nový hráč', q.reg && q.again && q.btn === 'Založit účet' && q.host, q);
+    let v = await vid(r.p); ok(s + ' nové zařízení: co hra je a kdo obnoví heslo', /Krampuse/.test(v[0]) && /Heslo si zapiš/.test(v[1]) && !v[2], v);
+    await r.p.click('#tLog'); v = await vid(r.p); ok(s + ' Přihlásit: zapomenuté heslo řeší autor hry', !v[0] && !v[1] && v[2] === 'Zapomenuté heslo? Napiš autorovi hry.', v); await r.ctx.close();
+
     r = await run('prihlaseni-spatne-heslo-' + s, vp, { sign: 'bad', zna: true }, async (p) => { await fill(p, 'Dodo', '123456'); await send(p); });
     q = await st(r.p); ok(s + ' špatné heslo: „Špatné heslo.“, žádné založení účtu', q.msg === 'Špatné heslo.' && !q.again && !q.reg && q.err === 'pin' && !q.calls.includes('up'), q); await r.ctx.close();
 
     r = await run('prihlaseni-neznama-' + s, vp, { sign: 'bad', zna: false }, async (p) => { await fill(p, 'Dodoo', '123456'); await send(p); });
-    q = await st(r.p); ok(s + ' neznámá přezdívka', q.msg === 'Tuhle přezdívku neznám.' && !q.again && q.err === 'nick', q); await r.ctx.close();
+    q = await st(r.p); ok(s + ' neznámá přezdívka', q.msg === 'Tuhle přezdívku neznám. Hraješ poprvé? Klepni na Nový hráč.' && !q.again && q.err === 'nick', q); await r.ctx.close();
 
     r = await run('prihlaseni-bez-funkce-' + s, vp, { sign: 'bad', zna: null }, async (p) => { await fill(p, 'Dodo', '123456'); await send(p); });
     q = await st(r.p); ok(s + ' server bez nr_ucet_je: společná zpráva', q.msg === 'Špatná přezdívka nebo heslo.' && !q.again, q); await r.ctx.close();
 
     r = await run('prihlaseni-3-chyby-' + s, vp, { sign: 'bad', zna: true }, async (p) => { await fill(p, 'Dodo', '123456'); for (let i = 0; i < 3; i++) await send(p); });
-    q = await st(r.p); ok(s + ' po 3 chybách nápověda, tlačítko ještě jde', /Řekni panu učiteli/.test(q.hint) && !q.dis && q.btn === 'Přihlásit', q); await r.ctx.close();
+    q = await st(r.p); ok(s + ' po 3 chybách nápověda, tlačítko ještě jde', /Napiš autorovi hry/.test(q.hint) && !q.dis && q.btn === 'Přihlásit', q); await r.ctx.close();
 
     r = await run('prihlaseni-5-chyb-' + s, vp, { sign: 'bad', zna: true }, async (p) => { await fill(p, 'Dodo', '123456'); for (let i = 0; i < 5; i++) await send(p); });
     q = await st(r.p); ok(s + ' po 5 chybách čekání', q.dis && /^Počkej \d+ s$/.test(q.btn), q);
