@@ -971,8 +971,18 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   které je širší než Arial; skutečné Baloo 2 se tu nenačte. `TAB=1` vypíše šířky, `VP=844` pustí jen jedno rozlišení.
 - **Praporek** (`lisWorld`) není na konci kapitoly roku 1 (následuje scéna) ani na konci roku. **Po letu** (`akFlown`, `akStrip`) jsou jen pasáže, které let
   proletěl: rok 1 od `secFrom`, rok 2+ od `yFromP`; do tří názvy, od čtyř obrázky. V roce 3+ se výplň poslední pasáže liší od čísla nahoře (to je podíl bloku).
-- **Dočasné návrhy k výběru, jen ze souboru:** `?pruh=1..5` (PRUH-NÁVRH), `?bod=1..4` (BOD-NÁVRH), `?polet=1..3` (POLET-NÁVRH, i styly `.pn*`). Po výběru smazat
-  bloky mezi `>>>` a `<<<` a řádky s komentářem stejného jména.
+- **Dodatek 23. 12. pozdě večer** (větev `hud3`, vybrané návrhy natrvalo; platí místo starších odstavců o pruhu, praporku a řadě po letu):
+  - **Panel za letu** (`lpPanel`, rozměry `LPT`): obrázek pasáže, název, procento, pruh, obrázek další pasáže. Písmo názvu `lpFont(název, lpMw())`, místo pro procento je
+    vždy na dvě číslice, takže se velikost názvu za letu nemění. Rudý měsíc má stejný podklad a zaoblený pruh, rozložení beze změny.
+  - **Procento má jediné pravidlo: podíl právě letěné pasáže** (rok 1 úsek 40 s, rok 2+ půlka kapitoly 60 s). Počítá ho `lisU` a zaokrouhluje `lpPc`; stejně panel za letu,
+    nadpis a panel po letu, „Nejdál“ (`k40Far`) i žebříček Celkem (`postupAt`). Vpravo je proto vždy další pasáž, ne další záchytný bod.
+  - **Přelet do další pasáže** (`LPA`, 0,75 s): obrázek cíle přejede doleva a odkryje nový název a pruh od nuly, vpravo naskočí další obrázek. Méně efektů: prolnutí 0,3 s.
+    Nový let (`LPA.q = -1` v `reset`) animaci nemá.
+  - **Záchytný bod** (`lpSave`): ve světě nic (praporek, čára i kruh kolem Santy pryč); k přejezdu navíc záblesk panelu, zvuk a malé „Uloženo“ s fajfkou (`TXTU.yCk`, hláška
+    s `sv: 1`). „Uloženo“ zůstalo, protože v rocích 3+ panel přejíždí u každé pasáže, ale ukládá se jen u některých.
+  - **Po letu** (`akFlown`, `akStrip`, styly `.pp`): hotové pasáže malé s fajfkou, poslední velká s názvem, procentem a pruhem; od čtyř pasáží menší (`.sm`), od pěti bez názvu.
+  - **Rok**: po letu štítek „Rok N“ (`.yrt`) před názvem pasáže a tenký lem panelu v barvě roku (`pzB`, `.rk1`–`.rk6` ze žebříčku); na stuze zůstala jen kapitola.
+    Za letu jen lem (`LPYC`), štítek se vedle názvu nevejde.
 ## K41: žebříček Celkem – rok, pasáž, procento (23. 12.)
 - Místo čísla skóre řádek „obrázek pasáže · Rok N · název pasáže · NN %“. **Pořadí se nemění**, řadí se dál podle skóre postupu na serveru.
 - Vzhled = varianta B ze `zebricek.png`: barva roku je tenký lem řádku (2 px), rámeček obrázku a písmo „Rok N“. Třídy `.rk1`–`.rk6` (`--rc` lem, `--rt` písmo): 1 šedomodrá,
@@ -982,8 +992,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Společná funkce** (blok K41 v `hra.html` před záchytnými body roku), jediné místo převodu:
   `postupSc(skóre)` a `postupAt(rok, sekundy od začátku roku)` → `{ N, i, nm, u, pc, home }` (rok, čtvereček 0–12, název, podíl 0–1, celá procenta, doma).
   `postupMy()` = nejlepší skóre vlastního hráče, nejmíň odemčený záchytný bod. `pzH(o, třída)` = hotové HTML řádku. Háček `__t.postup.{sc,at,my}`.
-- Procento = postup v bloku od záchytného bodu k dalšímu (`yBlK`, stejná tabulka jako `yBl`, ale nezávislá na Rudém měsíci); název = pasáž, kde hráč skončil.
-  V roce 3 jsou proto v jednom bloku „Lesem ke vsi 45 %“ i „Vsí do vánice 80 %“. Na hranici začíná další pasáž s 0 %; konec roku = „Santa je doma“, 100 %.
+- Procento = podíl právě letěné pasáže (od 23. 12. večer, dřív podíl bloku); název = pasáž, kde hráč skončil.
+  Na hranici začíná další pasáž s 0 %; konec roku = „Santa je doma“, 100 %.
 - **SQL beze změny.** `nr_zebricek('celkem').hodnota`, `nr_karta().rekord` i `okoli` z `nr_let_konec` jsou skóre C (jen postup), ze kterého jde rok a místo spočítat
   (`SV`/`SVC`, `yBase`, `yRate` = `sv`, `y_r0`, `y_rk` v `nr_cfg`). **Kdo změní tabulku na jednom místě, musí i na druhém**; hodnoty `sv` hlídá `test41.js` A1.
   Bez skóre se ukáže číslo.
