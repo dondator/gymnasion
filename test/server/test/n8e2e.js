@@ -82,6 +82,22 @@ function rpc(fn, args) {
   t(/300 dárků/.test(await page.evaluate(() => (document.querySelector('.oh-ok') || {}).textContent || '')), 'poděkování s odměnou');
   t(psql(`select druh || ':' || (text like '%Artagnan%') || ':' || (ctx->>'w') from nr_ohlas`) === 'napad:true:1280' && +psql(`select max(darky) from nr_penize`) === d0 + 300, 'zpráva uložená, dárky v peněžence');
   await page.evaluate(() => { const w = document.querySelector('.ohw'); if (w) w.remove(); });
+  // K51 nabídka dne: hra ji načte ze serveru, koupí se slevou v obchodě, server účtuje svou cenu, po koupi Koupeno
+  psql(`update nr_penize set darky = 40000`);
+  await page.evaluate(() => { __t.set('secU', 3); return __t.pendo.flush().then(() => __t.n8do.rpc('nr_pen_stav')).then((r) => __t.pendo.apply(r.pen)).then(() => __t.nabdo.load(true)); });
+  await page.waitForFunction(() => __t.nab(), null, { timeout: 20000 }).catch(() => {});
+  const nb = await page.evaluate(() => __t.nab());
+  t(nb && nb.cena < nb.puvodni && nb.konec > Date.now() && psql(`select nab->>'kus' || ':' || (nab->>'cena') from nr_penize`) === nb.kus + ':' + nb.cena, 'nabídka dne ze serveru: ' + JSON.stringify(nb));
+  if (nb) {
+    await page.evaluate(() => { __t.k4do.shop('up'); document.getElementById('nabS').click(); document.getElementById('actB').click(); });
+    await page.waitForFunction(() => __t.pen().busy === 0, null, { timeout: 20000 }).catch(() => {});
+    t(psql(`select castka || ':' || (info->>'id') || ':' || (info->>'nab') from nr_pen_pohyb where druh = 'nakup' order by id desc limit 1`) === `-${nb.cena}:${nb.kus}:${nb.sleva}`, 'nákup nabídky zaúčtovaný za cenu serveru');
+    await page.evaluate(() => __t.nabdo.load(true));
+    await page.waitForTimeout(1200);
+    const po = await page.evaluate(() => ({ n: __t.nab(), b: __t.state().bank, t: document.querySelector('.nabS').textContent }));
+    t(po.n && po.n.koupeno && /Koupeno/.test(po.t) && po.b === +psql(`select darky from nr_penize`), 'po koupi Koupeno, konto hry = server');
+  }
+  await page.evaluate(() => __t.menu());
   // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
   psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
   await page.evaluate(() => __t.n8do.probe());
