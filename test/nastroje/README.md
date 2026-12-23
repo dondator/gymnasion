@@ -925,3 +925,18 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
   Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
   (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
+
+## K40: horní pruh – pasáže, procenta, praporek (23. 12.)
+- **Pruh uprostřed nahoře** (`lisHud`) = cesta od posledního záchytného bodu k dalšímu. Vlevo obrázek právě letěné pasáže, vpravo té, do které se letí
+  (domeček = konec roku), nad pruhem název pasáže na tmavě modré pilulce, v pruhu procento. Stejné ve všech rocích. Kde blok vede přes víc pasáží
+  (rok 3+), procento běží dál a mění se jen název a levý obrázek. Rudý měsíc: štítek „KOLO N“ a krátký fialový pruh s obrázky kapitol, bez procenta.
+- **Vlevo nahoře** jen dárky, hned za nimi násobič komínů ×N, 2×, těsné průlety a přírůstek „+N“ (`k5Hud`); pod tím měřič s bleskem a bonusy.
+  V Rudém měsíci nad tím zůstává velké skóre. Mise vpravo jsou o 28 bodů blíž k pauze (konec x = 870, pauza začíná na telefonu na 885).
+- Blok počítá `lisBl()` (přepočet jen při změně pasáže), podíl `lisU()`, text `k40Pct()` (přepisuje se jen při změně čísla).
+- **Po přeletu bodu** hláška `TXTU.yCk` = „+1 pasáž“ ze `secCross` (rok 1) a `yCkpt` (rok 2+); procento jede od 0.
+- **Praporek ve světě** (`lisWorld`, `FLG`): místo se určí jednou, za pravým okrajem, z dráhy, kterou Santa za zbývající čas uletí (i s doběhem saní);
+  pak jede se zemí (`dist`), takže neposkočí. Když hráč sebere saně až s praporkem na obrazovce, mine ho o chvíli dřív, než bod nastane.
+  Před domovem a v Rudém měsíci není.
+- **Značka nejdál** (lucerna se stuhou, `rmSet`): jen v roce 1 a jen v nejdál odemčeném úseku; v hotových pasážích a po dohraném příběhu není.
+- **Po letu** v klasické hře místo skóre „pasáž · NN %“ a „Nejdál: Rok N · pasáž · NN %“ (`k40Far`); stuha v roce 1 je „Rok 1 · kapitola“.
+- Skóre (`score()`, `yScAt`) i data pro server beze změny. Háček `__t.k40()`; kontroly `node test40.js` (OUT=složka → snímky).
