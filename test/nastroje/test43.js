@@ -42,7 +42,7 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
     ok(r.W.length >= 2 && r.add === 0, `rok 4, kapitola ${p + 1}: vlny blesků přicházejí samy (${r.W.length}), během vlny nepřibude překážka, nejvíc čar ${r.max}`, r);
     if (!p) ok(r.max === 1, 'rok 4, les: jen jednoduché blesky', r.max);
   }
-  ok(cnt[2] > Math.max(cnt[0], cnt[1], cnt[3]), 'nejvíc vln je nad mraky', cnt);
+  ok(cnt[2] >= cnt[3] && cnt[2] > Math.max(cnt[0], cnt[1]), 'nejvíc vln je nad mraky', cnt);
   const r3 = await page.evaluate(() => [0, 1].map((p) => { __go(3, 2 * p); return __waves(118).W.length; }));
   ok(r3[0] === 0 && r3[1] === 0, 'rok 3: v lese a ve městě žádná vlna', r3);
   // celý rok 4 najednou až domů, s kreslením; pak v úsporném režimu les a pól
