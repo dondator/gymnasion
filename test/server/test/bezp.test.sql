@@ -98,3 +98,17 @@ select pg_temp.ok((select bool_and((nr_kosm(p.id)->'ramecky' ? 'polarka') = exis
 update profiles set blocked = true where login_slug = 'bezpb';
 select pg_temp.ok((select bool_and((nr_kosm(p.id)->'ramecky' ? 'polarka') = exists (select 1 from nr_celkem() c where c.user_id = p.id and c.misto = 1)) from profiles p), 'bezp: Polárka po zablokování prvního');
 update profiles set blocked = false where login_slug = 'bezpb';
+-- K51 × K52: nabídka dne funguje i hráči, který má let v karanténě, a za dárky z letu omezeného stropem
+do $$ declare r jsonb; n jsonb; v bigint; begin
+  perform pg_temp.jako('b2');
+  update nr_penize set darky = 0, own = '[]', nab = null where user_id = auth.uid();
+  n := nr_nabidka()->'nab';
+  perform pg_temp.ok(not (nr_pen_kup('nab', n->>'kus')->>'ok')::boolean, 'bezp × nab: bez dárků nabídka koupit nejde');
+  r := pg_temp.let(true, 3500, 3500, '{"st":3000,"sd":120,"mz":60,"cid":"nk","ear":{"g":900000}}');
+  perform pg_temp.ok(r->>'stav' = 'k' and (r->>'pripsano')::int = 18 * 3500 + 200, 'bezp × nab: let v karanténě, dárky do stropu (' || (r->>'pripsano') || ')');
+  v := (select darky from nr_penize where user_id = auth.uid());
+  r := nr_pen_kup('nab', n->>'kus');
+  perform pg_temp.ok((r->>'ok')::boolean and (r->'pen'->>'d')::bigint = v - (n->>'cena')::int and (nr_nabidka()->'nab'->>'koupeno')::boolean, 'bezp × nab: koupeno za cenu nabídky ' || (n->>'cena'));
+  r := nr_pen_kup('nab', n->>'kus');
+  perform pg_temp.ok(not (r->>'ok')::boolean, 'bezp × nab: podruhé nejde');
+end $$;

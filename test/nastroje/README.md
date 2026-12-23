@@ -1099,6 +1099,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
   takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
+## K51: nabídka dne (24. 12.)
+- Každý hráč má na pražský den jednu věc z obchodu se slevou. Vybírá a účtuje **server**: `nr_nabidka()` → `{ok, nab: null | {kus, puvodni, cena, sleva, koupeno, konec, zbyva}}`.
+  `nr_nab_vyber` = pořadí podle md5(hráč | den | kus) mezi kusy z ceníku, které hráč nemá (bez včerejšího, vánoční do konce prodeje); když má všech 20 kusů
+  kosmetiky, gadget (`gad:bomb`), jinak null. `nr_nab_dnes` první výběr dne uloží do `nr_penize.nab`, takže ho nezmění další nákup ani změna pravidel.
+- Pravidla: jeden řádek `nr_cfg` `nab` (`zap`, `slevy` [cena do, %, %], `zaokr`, `kos`, `gad`): do 5 000 30/35 %, do 15 000 25/30 %, dražší 20/25 %, na desítky.
+- Nákup `nr_pen_kup('nab', kus)`: cenu bere ze své nabídky; když kus dnes nabízený není (po půlnoci), odmítne a neúčtuje nic. `kos` / `gad` na nabízený kus
+  účtují taky cenu nabídky (hra bez nabídky). V deníku má nákup `info.nab` = sleva. Koupeno = hráč kus vlastní.
+- Hra (blok K51 za K30): **`nabidkaDne()`** → `{kus: "char:peng" | "rocket:…" | "trail:…" | "gad:…", cena, puvodni, sleva, konec (ms, hodiny zařízení), koupeno}` nebo
+  null (host, bez připojení, starší server, zamčená část obchodu, nic k nabídnutí). Volání samo řekne serveru (po startu, pak nejvýš po 10 min); když se nabídka
+  změní, přijde `document` událost `nabidka` – menu se má podle ní překreslit. Po koupi vrací dál objekt s `koupeno: true`.
+- Obchod: pruh `nabH` ve všech záložkách (třída `nabOn` o kousek sníží karty), klepnutí ukáže věc v její záložce, kupuje se tam. V mřížce štítek `.nabK`
+  (u nabízeného vánočního kusu místo „Vánoce 2026“, ten zůstává v náhledu). Hláška serveru (`N8.say`) je nově vidět i v obchodě, dřív se odmítnutý nákup vrátil mlčky.
+- Kontroly: `test51.js` (22, `OUT=složka` → snímky), `penize.test.sql` (+22), `n8e2e.js` (+3). Háčky `__t.nab()`, `__t.nabdo`, `__t.set('secU', n)`.
 
 ## K52: bezpečnostní prověrka serveru (24. 12.)
 - `nr8_server.sql`: rezerva stropu dárků (`pen_let_k`) nabíhá za prvních 10 s letu; souhrn letu nad 4 kB se zahodí, seznam medailí nad 4 kB odmítne;
