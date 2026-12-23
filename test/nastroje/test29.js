@@ -209,7 +209,7 @@ function mock(sid) {
     ok('E1 starší server: vyzvednout jdou jen stupně 1–3, ametyst a diamant čekají (nic nepropadne)', e1.srv && e1.w === 'nr1,nr2,nr3' && e1.r === 3950 && e1.r2 === 0 && e1.got5 && !e1.clm4, e1);
     await page.waitForTimeout(300);
     const e2 = await page.evaluate(async () => { __S.ms = 5; await new Promise((r) => { __t.k7do.k7GiftTake(); setTimeout(r, 500); }); return { w: __t.k12().wait.filter((k) => /^nr/.test(k)).join(), r: __t.k12do.medClaim('nr') }; });
-    ok('E2 nový server (ms 5): ametyst a diamant jdou vyzvednout (+6 000 a +15 000)', e2.w === 'nr4,nr5' && e2.r === 21000, e2);
+    ok('E2 nový server (ms 5): ametyst a diamant jdou vyzvednout (+4 500 a +9 000)', e2.w === 'nr4,nr5' && e2.r === 13500, e2);
     await browser.close();
   }
   ok('Z bez chyb na stránce', allErrs.length === 0, allErrs.slice(0, 3));
