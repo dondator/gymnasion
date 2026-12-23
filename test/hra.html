@@ -5734,6 +5734,45 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .ak-end .ak-chap.fl .ak-cn{letter-spacing:.01em;text-transform:none;font-size:14px;white-space:nowrap;text-align:center}
 #ov .ak-end .ak-chap.fl.im{gap:6px}
 #ov .ak-end .ak-chap.fl.im .ak-cn svg{width:32px;height:30px;margin-top:-11px;border-radius:7px;box-shadow:0 0 0 2px #fff}
+/* >>> POLET-NÁVRH (smazat po výběru) */
+#ov .ak-end .ak-chap[class*=" pn"]{display:flex;align-items:center;justify-content:center;position:relative;margin-top:14px;color:#fff}
+.ak-chap .pnt{position:relative;flex:none;width:56px;height:52px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 0 var(--ak-deep);box-sizing:content-box;background:#fff}
+#ov .ak-chap .pnt>svg:first-child,#ov .ak-chap .pnf svg{display:block;width:56px;height:52px;margin:0;border-radius:9px}
+#ov .ak-chap .pnt .pnc{position:absolute;right:-11px;bottom:-9px;width:26px;height:26px;margin:0}
+.ak-chap .pnt.pg{background:#27439A}
+#ov .ak-chap .pnt.pg>svg:first-child{opacity:.28}
+.ak-chap .pnf{position:absolute;inset:0}
+.ak-chap .pnl{flex:0 0 34px;height:9px;background:var(--ak-yellow);box-shadow:0 4px 0 var(--ak-deep)}
+#ov .ak-chap .pnp{font-size:21px;color:var(--ak-yellow);white-space:nowrap}
+#ov .ak-end .ak-chap.pn1{height:86px;align-items:flex-start;gap:0;margin-top:20px}
+.ak-chap.pn1 .pnl{margin-top:24px}
+#ov .ak-chap.pn1 .pnp{position:absolute;left:50%;top:60px;transform:translateX(-50%)}
+#ov .ak-chap.pn1.sm .pnt,#ov .ak-chap.pn1.sm .pnt svg:not(.pnc){width:40px;height:37px}
+#ov .ak-chap.pn1.sm .pnt .pnc,#ov .ak-chap.pn2.sm .pnt .pnc,#ov .ak-chap.pn3.sm .pnt .pnc{width:19px;height:19px;right:-8px;bottom:-7px}
+#ov .ak-chap.pn1.sm .pnl{flex-basis:10px;margin-top:18px}
+#ov .ak-chap.pn1.sm .pnp{top:44px}
+#ov .ak-end .ak-chap.pn2{display:block;height:104px}
+.ak-chap.pn2 .pnr{display:flex;justify-content:space-around;position:relative;z-index:1}
+.ak-chap .pnb{position:relative;height:18px;border-radius:9px;background:var(--ak-track);overflow:hidden}
+.ak-chap.pn2 .pnb{margin-top:-4px;height:22px;box-shadow:0 4px 0 var(--ak-deep)}
+.ak-chap .pnb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#FFEB8A 0 4px,var(--ak-yellow) 4px);border-radius:9px}
+.ak-chap .pnb u{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ak-deep)}
+#ov .ak-chap.pn2 .pnp{position:absolute;top:82px;transform:translateX(-50%)}
+#ov .ak-chap.pn2.sm .pnt,#ov .ak-chap.pn2.sm .pnt svg:not(.pnc){width:40px;height:37px}
+#ov .ak-chap.pn2.sm .pnp{top:68px}
+#ov .ak-end .ak-chap.pn3{background:#12276A;border-radius:18px;box-shadow:0 5px 0 var(--ak-deep);padding:9px 14px 9px 10px;box-sizing:border-box;gap:14px;height:76px;justify-content:flex-start}
+#ov .ak-chap.pn3 .pnt:not(.big),#ov .ak-chap.pn3 .pnt:not(.big) svg:not(.pnc){width:38px;height:35px}
+#ov .ak-chap.pn3 .pnt:not(.big) .pnc{width:20px;height:20px;right:-9px;bottom:-8px}
+#ov .ak-end .ak-chap.pn3.sm{gap:7px;padding:9px 10px}
+#ov .ak-chap.pn3.sm .pnt:not(.big),#ov .ak-chap.pn3.sm .pnt:not(.big) svg:not(.pnc){width:27px;height:25px}
+#ov .ak-chap.pn3.sm .pnt:not(.big) .pnc{width:15px;height:15px;right:-7px;bottom:-7px}
+#ov .ak-chap.pn3.sm .pnt.big,#ov .ak-chap.pn3.sm .pnt.big svg{width:44px;height:41px}
+.ak-chap .pnx{flex:1;min-width:0}
+.ak-chap .pnx span{display:flex;justify-content:space-between;font-size:18px;line-height:24px;margin-bottom:5px;white-space:nowrap}
+#ov .ak-chap .pnx em{font-style:normal;color:#fff}
+#ov .ak-chap .pnx b{color:var(--ak-yellow);font-size:19px}
+#ov .ak-chap.pn3 .pnx .pnb{height:13px;background:#27439A}
+/* <<< POLET-NÁVRH */
 /* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: půlky, roky 3–4: 4, roky 5–6: 2 po dvou kapitolách, rok 7+: jedna s pruhem) */
 .ak-st .ak-yt{display:flex;align-items:center;justify-content:center;width:56px;padding:4px 0 0;text-align:center;letter-spacing:0}
 .ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}
@@ -16147,6 +16186,7 @@ body.tight .sh-root .sh-grid.k17g {
   function akStrip(tt, crash, bt) {
     const P = akFlown(tt),
       n = P.length;
+    if (POLV) return polNavrh(P); // POLET-NÁVRH
     let h = '<div class="ak-chap fl' + (n > 3 ? " im" : "") + '" style="grid-template-columns:repeat(' + n + ',1fr)">';
     P.forEach((p, i) => {
       const here = crash && i === n - 1,
@@ -16165,6 +16205,36 @@ body.tight .sh-root .sh-grid.k17g {
     });
     return h + "</div>";
   }
+  // >>> POLET-NÁVRH – tři podoby řady pasáží po letu k výběru, jen ze souboru (?polet=1..3). Po výběru smazat i se styly .pn*.
+  const POLV = location.protocol === "file:" ? +(/[?&]polet=([1-3])/.exec(location.search) || [])[1] || 0 : 0;
+  function polNavrh(P) {
+    const n = P.length,
+      last = P[n - 1],
+      pc = Math.floor(last.u * 100 + 1e-6),
+      T = (p, x) => '<span class="pnt' + (x || "") + '"><svg viewBox="0 0 64 60">' + lpSvg(p.im) + "</svg>",
+      ck = '<svg class="pnc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1FBF74" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (POLV === 1)
+      return (
+        '<div class="ak-chap pn1' + (n > 4 ? " sm" : "") + '">' +
+        P.map((p, i) => (i ? '<i class="pnl"></i>' : "") + (p.u >= 1 ? T(p) + ck + "</span>" : T(p, " pg") + '<span class="pnf" style="clip-path:inset(0 ' + (100 - p.u * 100) + '% 0 0)"><svg viewBox="0 0 64 60">' + lpSvg(p.im) + '</svg></span><b class="pnp">' + pc + " %</b></span>")).join("") +
+        "</div>"
+      );
+    if (POLV === 2) {
+      const w = ((n - 1 + last.u) / n) * 100;
+      return (
+        '<div class="ak-chap pn2' + (n > 4 ? " sm" : "") + '"><div class="pnr">' + P.map((p) => T(p) + "</span>").join("") + '</div><div class="pnb"><i style="width:' + w + '%"></i>' +
+        P.slice(1).map((p, i) => '<u style="left:' + ((i + 1) / n) * 100 + '%"></u>').join("") +
+        '</div><b class="pnp" style="left:clamp(26px,' + w + '%,calc(100% - 26px))">' + pc + " %</b></div>"
+      );
+    }
+    // 3: panel jako za letu – vlevo malé hotové pasáže s fajfkou, vpravo ta poslední s pruhem a procentem
+    return (
+      '<div class="ak-chap pn3' + (n > 4 ? " sm" : "") + '">' +
+      P.slice(0, -1).map((p) => T(p) + ck + "</span>").join("") +
+      T(last, " big") + '</span><div class="pnx"><span><em>' + (n > 4 ? "" : last.nm) + "</em><b>" + pc + ' %</b></span><div class="pnb"><i style="width:' + Math.max(5, last.u * 100) + '%"></i></div></div></div>'
+    );
+  }
+  // <<< POLET-NÁVRH
   function showEnd(quiet) {
     if (MER.on) return merEnd(0);
     screen = "end";
@@ -27552,6 +27622,7 @@ body.tight .sh-root .sh-grid.k17g {
     // mise letu (vlevo od tlačítka pauzy): krok 7
     k7Hud();
     lisHud();
+    if (BODV && FLG.d != null) bodNavrhF(PX + FLG.d - dist); // BOD-NÁVRH
     // hlášky pod pruhem
     let ty = !K21.fly && (PRUHV === 2 || PRUHV === 3) ? 73 : 61; // PRUH-NÁVRH (jinak 61)
     g.font = AKF.t;
@@ -27934,8 +28005,157 @@ body.tight .sh-root .sh-grid.k17g {
     }
     const x = PX + FLG.d - dist;
     if (x < -90) FLG.d = null;
+    else if (BODV) bodNavrh(x); // BOD-NÁVRH
     else lisPole(x);
   }
+  // >>> BOD-NÁVRH – čtyři podoby značky záchytného bodu k výběru, jen ze souboru (?bod=1..4). Po výběru smazat i s voláními.
+  const BODV = location.protocol === "file:" ? +(/[?&]bod=([1-4])/.exec(location.search) || [])[1] || 0 : 0;
+  const bodIm = () => (yMode ? LPH[FLG.b / YH] : FLG.b / CHT); // obrázek pasáže za bodem
+  function bodGlow(x, yy, r, c, a) {
+    const q = g.createRadialGradient(x, yy, 0, x, yy, r);
+    q.addColorStop(0, c);
+    q.addColorStop(1, "rgba(255,210,31,0)");
+    g.save();
+    g.globalAlpha = a;
+    g.fillStyle = q;
+    g.fillRect(x - r, yy - r, 2 * r, 2 * r);
+    g.restore();
+  }
+  // polovina brány: f = 0 zadní (vlevo), 1 přední (vpravo, kreslí se přes Santu)
+  function bodGate(x, f) {
+    const lit = x <= PX + 6,
+      top = CEIL + 44,
+      hw = 52,
+      yb = GROUND + (f ? 12 : 2),
+      s = f ? 1 : -1,
+      P = [];
+    for (let yy = yb; yy > top + 62; yy -= 21) P.push([x + s * hw, yy]);
+    for (let i = 0; i <= 5; i++) {
+      const a = (i / 5) * (Math.PI / 2);
+      P.push([x + s * hw * Math.cos(a), top + 52 - 62 * Math.sin(a)]);
+    }
+    if (lit && !f) bodGlow(x, top + 150, 210, "rgba(255,226,122,.75)", 0.6);
+    for (const [c, w, d] of [
+      [AK.sh, 11, 3],
+      ["#0E6B4C", 10, 0],
+      [AK.gr, 4, -2],
+    ]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.lineJoin = g.lineCap = "round";
+      g.beginPath();
+      P.forEach((q, i) => (i ? g.lineTo(q[0], q[1] + d) : g.moveTo(q[0], q[1] + d)));
+      g.stroke();
+    }
+    g.lineCap = "butt";
+    const C = [AK.y, AK.r, "#6FCBF5", AK.w];
+    P.forEach((q, i) => {
+      if (i === P.length - 1) return;
+      const c = C[i % 4];
+      if (lit) {
+        g.globalAlpha = 0.35;
+        akDot(c, q[0], q[1], 11);
+        g.globalAlpha = 1;
+      }
+      akDot(AK.sh, q[0] + 1, q[1] + 1.5, 6);
+      akDot(c, q[0], q[1], lit ? 6 : 5);
+      akDot(AK.w, q[0] - 1.5, q[1] - 1.5, 1.7);
+    });
+    if (f) {
+      k7Star(x + 1.5, top - 12 + 3, 21, AK.sh);
+      k7Star(x, top - 12, 21, AK.y);
+      k7Star(x, top - 12, 11, lit ? AK.w : "#FFEB8A");
+    }
+  }
+  function bodNavrh(x) {
+    if (x < -90 || x > VW + 80) return;
+    const lit = x <= PX + 6;
+    if (BODV === 1) bodGate(x, 0);
+    else if (BODV === 2) {
+      // hvězda na obloze a jemný paprsek k zemi
+      const sy = CEIL + 48,
+        q = g.createLinearGradient(0, sy, 0, GROUND + 8);
+      q.addColorStop(0, lit ? "rgba(255,226,122,.62)" : "rgba(255,226,122,.30)");
+      q.addColorStop(1, "rgba(255,226,122,.04)");
+      g.fillStyle = q;
+      const w = lit ? 62 : 34;
+      g.beginPath();
+      g.moveTo(x - 7, sy);
+      g.lineTo(x + 7, sy);
+      g.lineTo(x + w, GROUND + 8);
+      g.lineTo(x - w, GROUND + 8);
+      g.fill();
+      bodGlow(x, sy, lit ? 120 : 58, "rgba(255,226,122,.9)", lit ? 1 : 0.6);
+      const R0 = lit ? 34 : 25;
+      k7Star(x + 2, sy + 3, R0, AK.sh);
+      k7Star(x, sy, R0, AK.y);
+      k7Star(x, sy, R0 * 0.55, lit ? AK.w : "#FFEB8A");
+      if (lit) for (let i = 0; i < 7; i++) akStar(i % 2 ? AK.w : AK.y, x + Math.sin(i * 2.4) * 46, sy + 40 + i * 44, 7 - (i % 3));
+    } else if (BODV === 3) {
+      // vánoční cedule s obrázkem další pasáže
+      const gy = GROUND + 4,
+        h = 126,
+        k = lit ? 1.12 : 1;
+      if (lit) bodGlow(x, gy - h + 6, 115, "rgba(255,226,122,.9)", 0.8);
+      akRR(AK.sh, x - 3, gy - h, 12, h + 2, 4);
+      akRR("#7A4A26", x - 6, gy - h, 12, h + 2, 4);
+      akRR("#9C6236", x - 6, gy - h, 5, h + 2, 3);
+      g.save();
+      g.translate(x, gy - h + 4);
+      g.scale(k, k);
+      if (!lit) g.rotate(-0.04);
+      akRR(AK.sh, -37, -31, 80, 70, 13);
+      akRR("#9C6236", -40, -35, 80, 70, 13);
+      akRR("#7A4A26", -40, 28, 80, 7, 4);
+      lpDraw(bodIm(), 0, -1, 62);
+      akRR(AK.ws, -43, -38, 86, 11, 5.5);
+      akRR(AK.w, -43, -41, 86, 11, 5.5);
+      akDot(AK.w, -20, -41, 8);
+      akDot(AK.w, 14, -41, 10);
+      if (lit) {
+        akDot(AK.sh, 37, 31, 14);
+        akDot(AK.gr, 36, 28, 14);
+        g.strokeStyle = AK.w;
+        g.lineWidth = 4;
+        g.lineCap = g.lineJoin = "round";
+        g.beginPath();
+        g.moveTo(30, 28);
+        g.lineTo(35, 33);
+        g.lineTo(43, 23);
+        g.stroke();
+        g.lineCap = "butt";
+      }
+      g.restore();
+      g.fillStyle = AK.w;
+      g.beginPath();
+      g.ellipse(x, gy + 3, 26, 9, 0, Math.PI, 0);
+      g.fill();
+      if (lit) for (let i = 0; i < 6; i++) akStar(i % 2 ? AK.w : AK.y, x + Math.cos(i * 1.05 + 3.3) * 74, gy - h + Math.sin(i * 1.05 + 3.3) * 58, 8 - (i % 3) * 1.5);
+    }
+  }
+  // přes Santu / přes pruh: přední půlka brány, záblesk pruhu
+  function bodNavrhF(x) {
+    if (BODV === 1) return bodGate(x, 1);
+    if (BODV !== 4 || x > PX || x < PX - 260) return;
+    const p = 1 - (PX - x) / 260;
+    g.save();
+    g.globalAlpha = p;
+    g.strokeStyle = AK.y;
+    g.lineWidth = 5;
+    g.beginPath();
+    g.roundRect(341, 2, 278, 58, 15);
+    g.stroke();
+    g.globalAlpha = p * 0.3;
+    g.lineWidth = 15;
+    g.stroke();
+    g.globalAlpha = p;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * 6.283 + 0.3;
+      akStar(i % 2 ? AK.w : AK.y, 480 + Math.cos(a) * 168, 34 + Math.sin(a) * 42, 9 - (i % 3) * 2);
+    }
+    g.restore();
+  }
+  // <<< BOD-NÁVRH
   function lisPole(x) {
     if (x < -90 || x > VW + 60) return;
     const gy = GROUND + 2,
