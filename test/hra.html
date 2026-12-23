@@ -11035,7 +11035,7 @@ body.tight .sh-root .sh-grid.k17g {
       tg("low", isLowFx(), TXTU.low) +
       (game ? '</div></div><div class="oh-row"><button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>" : '<button class="oh-in" data-oh>' + ohI("pen") + OHT.t + "</button>") +
       (fsNow() ? '<button class="ak-chip ak-fso" id="pzF">' + ai("full") + TXTU.fsOut + "</button>" : "") +
-      (GU.test ? '<div id="pzK" style="font-size:13px;opacity:.75;text-align:center">' + perfTxt() + "</div>" : "") +
+      (GU.test ? '<div id="pzK" style="font-size:13px;line-height:16px;opacity:.75;text-align:center' + (game ? "" : ";position:absolute;left:0;right:0;bottom:5px") + '">' + perfTxt() + "</div>" : "") +
       (!game && GU.test ? '<button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button><button class="ak-chip ak-fso" id="pzMer">' + TXT35.mer + '</button><button class="ak-chip ak-fso" id="pzSnd">' + TXT35.snd + "</button>" : "") +
       (game ? "</div></div>" : "</div></div></div>")
     );
