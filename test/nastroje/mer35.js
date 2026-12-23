@@ -3,11 +3,12 @@
 // Čte jen řádky „MER1 [...]“. Bloky jsou stejné jako v mer16.js. p = dolety / pokusy bez štítu, ph = se štítem (bot: pomocná ruka),
 // v závorce 90% Wilsonův interval, E = Σ_{k<5} (1−p)^k + (1−p)^5 / ph (jen když jsou změřené oboje podmínky).
 const fs = require('fs');
-// bot pro bez vylepšení, n = 200, po K31 (README K31; rok 2 z K27): [p, ph]
+// bot pro bez vylepšení, po K39 (README K39; roky 3–4 n = 200, 5–6 n = 400; rok 2 z K27): [p, ph]
 const BOT = { '2.0': [61, 81], '2.1': [51, 78], '2.2': [26, 69], '2.3': [31, 57], '2.4': [34, 70], '2.5': [25, 57], '2.6': [43, 73], '2.7': [29, 63],
-  '3.0': [22, 45], '3.2': [15, 43], '3.4': [17, 48], '3.6': [12, 41], '4.0': [5, 26], '4.4': [8, 23], '5.0': [3, 12] };
+  '3.0': [12, 29], '3.2': [4, 18], '3.4': [4, 23], '3.6': [6, 30], '4.0': [5, 20], '4.2': [4, 16], '4.4': [4, 14], '4.6': [8, 17],
+  '5.0': [0, 3], '5.4': [0, 5], '6.0': [0, 3], '6.4': [0, 2] };
 const PN = ['Les', 'Velkoměsto', 'Nad mraky', 'Pól'];
-const name = (N, h) => `rok ${N} · ` + (N === 2 ? `${PN[h >> 1]} ${(h & 1) + 1}/2` : N === 3 ? PN[h >> 1] : N === 4 ? `${PN[h >> 1]}+${PN[(h >> 1) + 1]}` : 'celá cesta');
+const name = (N, h) => `rok ${N} · ` + (N === 2 ? `${PN[h >> 1]} ${(h & 1) + 1}/2` : N <= 4 ? PN[h >> 1] : N <= 6 ? `${PN[h >> 1]}+${PN[(h >> 1) + 1]}` : 'celá cesta');
 const E = (p, ph) => { let e = 0; for (let k = 0; k < 5; k++) e += Math.pow(1 - p, k); return p >= 1 ? e : ph > 0 ? e + Math.pow(1 - p, 5) / ph : Infinity; };
 const wil = (d, n) => { const z = 1.645, p = d / n, a = p + (z * z) / (2 * n), b = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n)), c = 1 + (z * z) / n; return [(a - b) / c, (a + b) / c].map((x) => Math.round(100 * Math.min(1, Math.max(0, x)))); };
 function parse(txt) {
