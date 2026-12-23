@@ -7539,6 +7539,7 @@ body.tight .sh-root .sh-grid.k17g {
   const NVK = ["hold", "rel", "gift", "row", "obs", "chim", "met", "ck"];
   const NVT = {
     hold: "Drž = nahoru",
+    holdK: "Drž mezerník nebo myš = nahoru", // K45: zařízení bez dotyku
     rel: "Pusť = dolů",
     gift: "Sbírej dárky",
     row: "Celá řada = bonus",
@@ -7829,9 +7830,12 @@ body.tight .sh-root .sh-grid.k17g {
     return { x, y: yy, ax, ay: dir === "r" || dir === "l" ? Math.max(yy + 10 * s, Math.min(yy + L.h - 10 * s, ay)) : ay, dir, r: [x, yy - 2, L.w, L.h + 7] };
   }
   // co se má právě ukázat: klíč, pevné místo c, tvar (two = dva řádky), volné místo dráhy P (jen pro kontrolu), značka
+  const nvKb = () => !TOUCH && !(navigator.maxTouchPoints > 0);
   function nvWhat() {
     const D = NV.d;
     // Drž/Pusť: vždy vlevo za Santou (za ním nic není), dva řádky
+    // K45: na počítači je u „Drž“ delší text (čím se letí), za Santu se nevejde → pod ním
+    if (!D.hold && nvKb()) return { k: "hold", txt: NVT.holdK, c: { ax: PX, ay: Math.min(y + 50, 460), dir: "u" }, P: null, two: true };
     if (!D.hold || !D.rel) return { k: D.hold ? "rel" : "hold", c: { ax: PX - 56, ay: y, dir: "r" }, P: null, two: true };
     // řady: vždy nad řadou (první ještě nic nesebral → „Sbírej dárky“, druhá → „Celá řada = bonus“)
     for (const key of ["r1", "r2"]) {
@@ -7933,7 +7937,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     s = NV.fs;
     NV.la = Math.min(1, (NV.ft - NV.l0) * NVG.inK);
-    const L = nvLab(q.k, q.two ? nvSplit(NVT[q.k]) : NVT[q.k], s),
+    const L = nvLab(q.k, q.two ? nvSplit(q.txt || NVT[q.k]) : NVT[q.k], s),
       pl = nvPlace(L, q.c, s);
     if (!pl) return;
     NV.lr = pl.r;
