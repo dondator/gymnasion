@@ -78,7 +78,7 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   ok('hra: bez štítku zkušební verze', !S.tag && S.ti === 'Vánoční rozvážka' && !/zkušební/i.test(S.txt));
   ok('postup staré hry ani zkušební verze se nepoužil a zůstal netknutý', !(+S.b > 0) && S.o === '777777' && S.t0 === '888888' && !/777|888/.test(S.txt), S);
   await p.click('#akSetB'); await p.waitForSelector('.ak-pz');
-  ok('Nastavení: jen zvuk, hudba, efekty a Napsat autorovi', await p.evaluate(() => !document.querySelector('#pzZ, #pzMer, #pzSnd') && !!document.querySelector('[data-oh]') && !/od nuly|Měření|Zkouška/i.test(document.querySelector('.ak-pz').innerText)));
+  ok('Nastavení: bez zkušebních tlačítek, s Napsat autorovi', await p.evaluate(() => !document.querySelector('#pzZ, #pzMer, #pzSnd') && !!document.querySelector('[data-oh]') && !/od nuly|Měření|Zkouška/i.test(document.querySelector('.ak-pz').innerText)));
   if (OUT) await p.screenshot({ path: OUT + '/ostra-nastaveni.png' });
   await p.goto(O + 'hra.html?mer=1'); await p.waitForSelector('#go'); ok('?mer=1 měření nezapne', await p.evaluate(() => !document.querySelector('.k35, #merH') && !sessionStorage.getItem('xm-mer')));
   await p.evaluate(() => { dispatchEvent(new Event('pagehide')); }); await p.waitForTimeout(300);

@@ -1099,3 +1099,20 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
   takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
+
+## K49: nastavení – posuvníky hlasitosti, tři stupně grafiky, odhlášení (24. 12.)
+- **Okno** (`akSetH(game)`, `akSetBind`, CSS `.nsg`): v menu Hudba, Zvuky, Grafika, Celá obrazovka, Napsat autorovi, Úvodní stránka, Odhlásit se; zkušební tlačítka
+  a řádek „Rozlišení“ jen při `GU.test`. V pauze totéž bez Úvodní stránky a Odhlásit se (vedou tam přes Menu, ať nikdo neztratí let omylem).
+- **Hlasitost**: `SFX.setVol("m" | "s", 0–100)`, `SFX.vol(k)`; uloženo v zařízení `nr-vol` = `{m, s}` (stejné pro všechny hráče zařízení). Výchozí `VDEF` = 80 % = přesně
+  hlasitost před K49 (hudba `MVOL` 0,22, zvuky `VOL` 0,55), zesílení = (p / 80)²: 100 % = +3,9 dB, 40 % = −12 dB, 0 % = ticho (hudba se zastaví).
+  Vypínače `snd` / `mus` zrušeny: dokud hráč nic neposune, starý vypnutý přepínač = 0 %. `setSound` / `setMusic(bool)` zůstaly jen pro kontroly.
+  V pauze hudba nehraje, při posunutí se ozve na 2,5 s (`preT`); posuvník Zvuky po puštění zahraje `del`.
+- Posuvník je vlastní prvek (`akVolBind`), ne `<input type=range>`: ten po tažení drží klávesnici a Esc / mezerník v pauze by nefungovaly. Počítá i s hrou otočenou na výšku.
+- **Grafika** `setGfx("low" | "mid" | "high")`, uloženo v zařízení `nr-gfx`: Nízká = `lowFx` + plátno 960×540 (`KLOW`), při sekání klesá až na dno K44, nestoupá a do `nr-kv2` nepíše;
+  Střední = automatika K44 beze změny (výchozí); Vysoká = `Kcap` 2 (strop plátna 1920×1080 nebo jemnost displeje), `perfTick` nic neměří.
+  Převod: `xm-santa-lowfx` zapnuté → Nízká, čte se jen do první volby. `__fx.setLowFx` přepíná už jen efekty (bez uložení), `__fx.setGfx`, `__fx.gfx()`.
+- **Celá obrazovka** (`fsPick`, `akFsSync`): ukazuje skutečný stav; schová se na iPhonu a v nainstalované aplikaci. Kdo ji vypne, tomu se na telefonu klepnutím na Hrát sama nezapne (`nr-fsno`).
+- **Odhlásit se** (`akOut` → `N8.bye`): dotaz, dopošle peněženku a postup (nejdéle 4 s), `sb.auth.signOut()` jako na přihlášení, smaže `UKEY` a jde na `index.html`. Postup v zařízení zůstává.
+  Bez připojení hláška a hráč zůstane přihlášený. Host má místo toho „Přihlásit se“.
+- Esc zavírá horní z otevřených oken (dřív spodní).
+- Kontroly: `node test49.js` (hlasitost měřená na výstupu, převod, stupně, odhlášení, čtyři velikosti; `OUT=složka` = snímky).

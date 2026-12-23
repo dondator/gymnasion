@@ -8,9 +8,9 @@ const { open } = require('./h.js');
     const ev = (f) => page.evaluate(f);
     // nastavení z menu
     await tap('#akSetB'); ok('kolo otevře nastavení', await ev(() => !!document.querySelector('.ak-pz.ovl')));
-    const low0 = await ev(() => document.querySelector('[data-tg=low]').classList.contains('on'));
-    await tap('[data-tg=low]'); ok('přepínač méně efektů', (await ev(() => document.querySelector('[data-tg=low]').classList.contains('on'))) === !low0);
-    await tap('[data-tg=snd]'); ok('zvuk vypnut', await ev(() => !document.querySelector('[data-tg=snd]').classList.contains('on')));
+    await tap('[data-gf=low]'); ok('grafika Nízká', await ev(() => document.querySelector('.ak-gf .on').dataset.gf === 'low' && __fx.isLowFx()));
+    await tap('[data-gf=mid]'); ok('grafika Střední', await ev(() => document.querySelector('.ak-gf .on').dataset.gf === 'mid' && !__fx.isLowFx()));
+    await tap('[data-vl=s]'); ok('klepnutí doprostřed posuvníku Zvuky', await ev(() => Math.abs(__fx.SFX.vol('s') - 50) < 4), await ev(() => __fx.SFX.vol('s')));
     await tap('.ak-pz .svx'); ok('křížek zavře nastavení', await ev(() => !document.querySelector('.ak-pz')));
     ok('nic nepřetéká z plochy menu', await ev(() => { const r = document.querySelector('.ak-st').getBoundingClientRect(); return [...document.querySelectorAll('.ak-st button, .ak-st .ak-m, .ak-st .ak-chip')].filter((e) => e.getClientRects().length).every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }); }));
     // let a pauza tlačítkem
