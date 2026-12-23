@@ -930,7 +930,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Pruh uprostřed nahoře** (`lisHud`) = cesta od posledního záchytného bodu k dalšímu. Vlevo obrázek právě letěné pasáže, vpravo té, do které se letí
   (domeček = konec roku), nad pruhem název pasáže na tmavě modré pilulce, v pruhu procento. Stejné ve všech rocích. Kde blok vede přes víc pasáží
   (rok 3+), procento běží dál a mění se jen název a levý obrázek. Rudý měsíc: štítek „KOLO N“ a krátký fialový pruh s obrázky kapitol, bez procenta.
-- **Vlevo nahoře** jen dárky, hned za nimi násobič komínů ×N, 2×, těsné průlety a přírůstek „+N“ (`k5Hud`); pod tím měřič s bleskem a bonusy.
+- **Vlevo nahoře** jen dárky, hned za nimi násobič komínů ×N a přírůstek „+N“ (`k5Hud`); pod tím měřič s bleskem, vedle něj 2× a těsné průlety, níž bonusy.
   V Rudém měsíci nad tím zůstává velké skóre. Mise vpravo jsou o 28 bodů blíž k pauze (konec x = 870, pauza začíná na telefonu na 885).
 - Blok počítá `lisBl()` (přepočet jen při změně pasáže), podíl `lisU()`, text `k40Pct()` (přepisuje se jen při změně čísla).
 - **Po přeletu bodu** hláška `TXTU.yCk` = „+1 pasáž“ ze `secCross` (rok 1) a `yCkpt` (rok 2+); procento jede od 0.

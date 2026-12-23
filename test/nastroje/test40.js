@@ -98,14 +98,14 @@ const helpers = () => {
       ok(`7a ${nm} ${m}: ×N se nedotýká kolečka s bleskem`, mul.length === 2 && bolt.length && !mul.some((a) => bolt.some((b) => hit(a, b))), { mul, bolt });
       const left = r.B.filter((b) => b.x0 >= 0 && b.x0 < 380 && b.y1 < 175 && b.k === 't' && !/^KOLO/.test(b.s)), xl = Math.max(...left.filter((b) => b.y0 < 55).map((b) => b.x1)), tx = Math.min(...tiles.map((b) => b.x0)), kl = f('t', /^KOLO/)[0];
       ok(`7b ${nm} ${m}: levý sloupec končí před pruhem`, tiles.length === 4 && xl < (kl ? kl.x0 - 10 : tx) - 2, { xl, tx, n: tiles.length });
-      ok(`7c ${nm} ${m}: pruh nekoliduje s misemi, mise nechávají místo pauze`, mis.length >= 3 && Math.max(...tiles.map((b) => b.x1)) < Math.min(...mis.map((b) => b.x0)) - 4 && Math.max(...mis.map((b) => b.x1)) < 850, mis.length);
+      ok(`7c ${nm} ${m}: pruh nekoliduje s misemi, mise nechávají místo pauze`, mis.length >= 3 && Math.max(...tiles.map((b) => b.x1)) < Math.min(...mis.map((b) => b.x0)) - 4 && Math.max(...mis.map((b) => b.x1)) < 880, mis.map((b) => b.x1));
       const to = f('t', '+1 pasáž')[0];
       ok(`7d ${nm} ${m}: hláška pod pruhem`, to && to.y0 > Math.max(...tiles.map((b) => b.y1)), to);
       ok(`7e ${nm} ${m}: měřič a blesk nad pilulkami bonusů`, pills.length >= 6 && Math.max(...bolt.map((b) => b.y1)) < Math.min(...pills.map((b) => b.y0)), { pills: pills[0], bolt });
       if (m === 'rok 2') {
         const nm2 = f('t', 'Bouří ke hvězdám')[0], pc = f('t', /^\d+ %$/), g2 = f('t', '1234')[0], inc = f('t', '+12')[0];
         ok(`7g ${nm}: název nad pruhem a procento v pruhu, obojí mezi obrázky, vlevo žádné číslo postupu`, nm2 && pc.length === 1 && nm2.y1 < pc[0].y0 + 3 && [nm2, pc[0]].every((b) => tiles.every((t) => !hit(b, t))) && Math.abs((pc[0].x0 + pc[0].x1) / 2 - 480) < 3, { nm2, pc });
-        ok(`7h ${nm}: „+12“ v řádku dárků za násobičem`, inc && g2 && inc.x0 > mul[0].x1 && Math.abs(inc.y1 - g2.y1) < 12 && inc.x1 < tiles[0].x0, { inc, g2 });
+        ok(`7h ${nm}: „+12“ v řádku dárků za násobičem`, inc && g2 && inc.x0 > mul[0].x1 && Math.abs(inc.y1 - g2.y1) < 12 && inc.x0 - mul[0].x1 < 20 && inc.x1 < tiles[0].x0, { inc, g2 });
       }
       const T = left.filter((b) => b.y0 < 130), col = [];
       T.forEach((a, i) => T.forEach((b, j) => { if (j > i && a.s !== b.s && hit(a, b)) col.push([a.s, b.s]); }));

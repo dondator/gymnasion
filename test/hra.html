@@ -9945,9 +9945,10 @@ body.tight .sh-root .sh-grid.k17g {
     g.translate(-x, -yy);
     return true;
   }
-  // --- HUD: odznak násobiče komínů hned za počtem dárků (gx, měřítko bk), počítadlo těsných průletů a přírůstek „+3“ za ním (x2).
+  // --- HUD: odznak násobiče komínů hned za počtem dárků (gx, měřítko bk), počítadlo těsných průletů a přírůstek „+3“ za ním (xi).
+  // x2 = místo počítadla těsných průletů, q2 = o kolik je níž než řádek dárků.
   // K40: patří k dárkům (trefený komín v řadě dává víc dárků, postup nemění).
-  function k5Hud(x2, gx, bk) {
+  function k5Hud(x2, gx, bk, q2, xi) {
     if (st !== "play") return;
     g.textAlign = "left";
     const m = k5ChM(),
@@ -9978,19 +9979,19 @@ body.tight .sh-root .sh-grid.k17g {
     if (k5.nrS >= 2) {
       const tx = TXT5.mul + k5.nrS,
         w = akNW(AKF.t, tx) + 34;
-      akRR(AK.i3, x2, 74, w, 20, 10);
-      akRR(AK.i1, x2, 72, w, 20, 10);
+      akRR(AK.i3, x2, 74 + q2, w, 20, 10);
+      akRR(AK.i1, x2, 72 + q2, w, 20, 10);
       // letící čárky = těsný průlet
       g.fillStyle = AK.nv;
-      g.fillRect(x2 + 8, 77, 12, 2.5);
-      g.fillRect(x2 + 12, 81, 12, 2.5);
-      g.fillRect(x2 + 8, 85, 9, 2.5);
+      g.fillRect(x2 + 8, 77 + q2, 12, 2.5);
+      g.fillRect(x2 + 12, 81 + q2, 12, 2.5);
+      g.fillRect(x2 + 8, 85 + q2, 9, 2.5);
       g.font = AKF.t;
-      g.fillText(tx, x2 + 28, 87);
+      g.fillText(tx, x2 + 28, 87 + q2);
     }
     if (k5.incT > 0) {
       const up = (0.9 - k5.incT) * 9,
-        x3 = x2 + (k5.nrS >= 2 ? 66 : 0);
+        x3 = xi || x2 + (k5.nrS >= 2 ? 66 : 0);
       g.globalAlpha = Math.min(1, k5.incT / 0.3);
       g.font = "800 22px 'Baloo 2',Arial";
       akTxt(TXT5.plus + k5.inc, x3, 89 - up, AK.y, AK.sh, 3);
@@ -27070,14 +27071,17 @@ body.tight .sh-root .sh-grid.k17g {
     // zbytek řádku dárků: násobič komínů (k5Hud), 2×, v Rudém měsíci rekord týdne
     g.save();
     if (!rm) g.translate(0, -37);
-    let rx = gx + (st === "play" && k5.chS >= 2 ? 66 * bk + 10 : 0);
+    const xi = gx + (st === "play" && k5.chS >= 2 ? 66 * bk + 10 : 0),
+      q2 = rm ? 0 : 24;
+    // klasická hra: 2× a těsné průlety o řádek níž vedle měřiče, ať řádek dárků nedosáhne k pruhu
+    let rx = rm ? xi : 114;
     if (x2T > 0) {
       // dvojnásobné dárky právě běží
-      akRR(AK.ydd, rx, 73, 34, 19, 9.5);
-      akRR(AK.y, rx, 71, 34, 19, 9.5);
+      akRR(AK.ydd, rx, 73 + q2, 34, 19, 9.5);
+      akRR(AK.y, rx, 71 + q2, 34, 19, 9.5);
       g.font = AKF.t;
       g.fillStyle = AK.sh;
-      g.fillText("2×", rx + 8, 86);
+      g.fillText("2×", rx + 8, 86 + q2);
       rx += 44;
     }
     if (rm) {
@@ -27123,7 +27127,7 @@ body.tight .sh-root .sh-grid.k17g {
       rx += 6 + akTW("800 11px 'Baloo 2',Arial", lt);
     }
     }
-    k5Hud(rx, gx, bk);
+    k5Hud(rx, gx, bk, q2, rm ? 0 : xi);
     g.restore();
     g.save();
     if (!rm) g.translate(0, -24);
