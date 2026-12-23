@@ -24,6 +24,7 @@ if diff -q /tmp/nr8_pred.txt /tmp/nr8_po.txt >/dev/null; then echo "OK  ostrá d
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
+psql -U postgres -d nr8_test -q -f "$D/bezp.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 if grep -qE "SELHALO|ERROR" "$V"; then echo "NEPROŠLO: chyba v SQL kontrolách výš"; exit 1; fi
 PGDATABASE=nr8_test node "$D/skore.test.js"

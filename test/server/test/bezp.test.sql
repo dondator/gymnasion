@@ -1,0 +1,33 @@
+-- K52: kontroly oprav z bezpečnostní prověrky (24. 12.). Spouští test/server/test/spust.sh (místní PostgreSQL, NE Supabase).
+\set ON_ERROR_STOP 1
+set client_min_messages = warning;
+truncate nr_let, nr_stat, nr_uzaverka, nr_vysledek, nr_odmena, nr_postup, nr_profil, nr_penize, nr_pen_pohyb, nr_ohlas, nr_zalohy restart identity cascade;
+delete from profiles; delete from auth.users;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-0000000000b1', 'bezpa@hrac.gymnasion.app'),
+ ('00000000-0000-0000-0000-0000000000b2', 'bezpb@hrac.gymnasion.app'), ('00000000-0000-0000-0000-0000000000bf', 'ucitel@skola.cz');
+insert into profiles(id, role, display_name, login_slug, created_at) values
+ ('00000000-0000-0000-0000-0000000000b1', 'guest', 'BezpA', 'bezpa', now() - interval '30 days'),
+ ('00000000-0000-0000-0000-0000000000b2', 'guest', 'BezpB', 'bezpb', now()),
+ ('00000000-0000-0000-0000-0000000000bf', 'teacher', 'Učitel', 'ucitel', now());
+create or replace function pg_temp.jako(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || u, false) $$;
+create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
+begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;
+-- jeden let: odkud, kolik s trval, kam doletěl, souhrn
+create or replace function pg_temp.let(rm boolean, s int, kam numeric, j jsonb) returns jsonb language plpgsql as $$
+declare i bigint;
+begin
+  update nr_let set t0 = t0 - interval '5 seconds' where user_id = auth.uid();
+  i := ((case when rm then nr_rm_start() else nr_let_start(1, 0) end)->>'id')::bigint;
+  update nr_let set t0 = t0 - make_interval(secs => s) where id = i;
+  return nr_let_konec(i, kam, j);
+end $$;
+set client_min_messages = notice;
+do $$ declare r jsonb; begin
+  perform pg_temp.jako('b1');
+  r := pg_temp.let(false, 0, 0, '{"st":1,"cid":"z0","ear":{"g":5000}}');
+  perform pg_temp.ok((r->>'pripsano')::int < 5, 'bezp: let dlouhý 0 s nedá nic (' || (r->>'pripsano') || ')');
+  r := pg_temp.let(false, 5, 5, '{"st":5,"cid":"z1","ear":{"g":5000}}');
+  perform pg_temp.ok((r->>'pripsano')::int between 185 and 195, 'bezp: 5 s letu = nejvýš 190 dárků');
+  r := pg_temp.let(false, 5, 5, '{"st":5,"cid":"z2","ear":{"g":60,"gold":50}}');
+  perform pg_temp.ok((r->>'pripsano')::int = 110, 'bezp: poctivý krátký let připsán celý');
+end $$;

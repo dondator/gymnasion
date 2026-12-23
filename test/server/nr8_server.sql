@@ -1030,7 +1030,9 @@ begin
     return jsonb_build_object('dup', true, 'pripsano', 0, 'odmitnuto', 0, 'pen', nr_pen_json(p_uid));
   end if;
   g := greatest(0, coalesce((e->>'g')::numeric, 0)) + greatest(0, coalesce((e->>'gold')::numeric, 0));
-  cap := (nr_c('pen_let_s'))::numeric * greatest(0, coalesce(p_dur, 0)) + (nr_c('pen_let_k'))::numeric;
+  -- K52: rezerva pen_let_k naběhne až za 10 s letu (dřív dal i let dlouhý 0 s 200 dárků, každé 2 s znovu)
+  cap := ((nr_c('pen_let_s'))::numeric + (nr_c('pen_let_k'))::numeric / 10) * least(10, greatest(0, coalesce(p_dur, 0)))
+         + (nr_c('pen_let_s'))::numeric * greatest(0, coalesce(p_dur, 0) - 10);
   gl := least(g, cap)::int;
   ci := least(greatest(0, coalesce((e->>'cil')::int, 0)), greatest(0, coalesce(p_cil, 0)));
   if p_off then
