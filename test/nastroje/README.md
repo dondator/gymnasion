@@ -640,7 +640,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (`nr_let_start`) spotřebuje `one`.
 - Bez připojení: obchod zavřený (`showShop` → `.sh-off`, `TXT30.shopH/L`), sloty Náskok / Štít jen hláška `TXT30.slot`. Nad offline strop
   krátká hláška `TXT30.cap` (`N8.say`). Host / test / server bez `nr_pen_*` (`S.pen === false`): místní ekonomika beze změny.
-- Server neověřuje přesně: dárky v letu (jen strop), splnění medailí (jen 1× za stupeň, částka ze serveru; všech 34 = 55 850),
+- Server neověřuje přesně: dárky v letu (jen strop), splnění medailí (jen 1× za stupeň, částka ze serveru; všech 54 stupňů = 264 150, viz K46),
   úroveň (jen 5 za den), den série denního dárku (menší z hry a serveru), zámky odemykání v obchodě (jen cena a konto), počet kusů za výkon
   v kolekci (nejvýš 4), gadget / štít ve hře během letu (upravené zařízení může letět s nekoupeným – dárky stejně jen do stropu).
 - Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
@@ -1019,3 +1019,38 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   114,4 vs. 114; 108 vs. 108,1; 114,9 vs. 115,1). Čas `perf.js` na vytíženém stroji 23,4 vs. 21,6 ms, po kapitolách od −4 do +21 % (šum).
   Dočasně dražší je jen přelet hranice kapitoly v roce 2+ (K32), proto se do měření rozlišení nepočítá.
 - `node test44.js` podstrkuje délky snímků rovnou do `perfTick` (háčky `__t.k44()`, `__t.k44do.tick`), nezávisí tedy na rychlosti počítače.
+## K46: medaile na pět stupňů, kusy za výkon podle vzácnosti (23. 12.)
+- Přání majitele: stříbro za dárky v jednom letu padlo v prvním letu, Zombík byl za rok 1 a zlatý Santa za rok 2. Medailí je **14**: 4 příběhové (jeden stupeň)
+  a 10 řad po **5 stupních** (`MEDT`: Bronz, Stříbro, Zlato, Ametyst, Diamant) = **54 stupňů**. Dřívější „34“ byl počet stupňů (4 + 10 × 3), proto se
+  v okně, na tlačítku a na kartě hráče počítá do 54 (`MEDN`).
+
+| medaile | prahy 1 / 2 / 3 / 4 / 5 | odměny |
+|---|---|---|
+| `p1` Les za námi | Dokonči Zasněžený les | 200 |
+| `p2` Světla města | Dokonči Velkoměsto | 400 |
+| `p3` Nad oblaky | Dokonči Nad mraky | 600 |
+| `home` Santa je doma | Doveď Santu domů | 1 000 |
+| `yr` Další roky | 2 / 3 / 4 / 5 / 7 | 2 000 / 4 000 / 7 000 / 15 000 / 30 000 |
+| `lv` Úroveň hráče | 5 / 10 / 20 / 50 / 120 | 300 / 1 000 / 3 000 / 6 000 / 15 000 |
+| `dm` Mise dne | 3 / 7 / 15 / 30 / 75 | 200 / 600 / 1 500 / 4 000 / 10 000 |
+| `st` Série dní | 3 / 7 / 14 / 30 / 60 | 200 / 600 / 1 500 / 4 000 / 10 000 |
+| `gt` Dárky celkem | 4 000 / 15 000 / 50 000 / 180 000 / 600 000 | 150 / 800 / 3 000 / 8 000 / 20 000 |
+| `ch` Komíny celkem | 100 / 350 / 1 000 / 3 500 / 12 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
+| `nr` Těsné průlety celkem | 100 / 400 / 1 200 / 4 000 / 12 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
+| `rw` Celé řady celkem | 150 / 600 / 2 000 / 7 000 / 25 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
+| `g1` Dárky v jednom letu | 400 / 800 / 1 400 / 2 200 / 3 000 | 150 / 500 / 2 000 / 5 000 / 12 000 |
+| `fl` Počet letů | 50 / 200 / 700 / 2 200 / 7 000 | 100 / 500 / 2 000 / 5 000 / 12 000 |
+
+- Součet odměn **264 150** (dřív 55 850): příběh 2 200, stupně 1–3 42 950, 4. stupně 65 000, 5. stupně 154 000.
+- Měření (`kariera.js`, jeden běh na úroveň, 20 min denně, kupuje vylepšení): **good** 2 h = 15 315 dárků, 281 komínů, 323 těsně, 601 řad, 207 letů,
+  nejvíc v letu 463, úroveň 10; **pro** 3 h = 51 849 / 1 023 / 764 / 2 375 / 122, nejvíc v letu 2 553, úroveň 9. Pro dokončil rok 3 po 1,0 h a rok 5 po 2,9 h;
+  good za 2 h nedokončil ani rok 2. Celý rok jedním letem (nezranitelný bot, plná vylepšení, n = 2): rok 3 ≈ 3 250, rok 5 ≈ 2 900, rok 7 ≈ 2 400 dárků – proto
+  „Dárky v jednom letu“ končí na 3 000 a stupně nerostou 3–5×. Mise dne a Série dní omezuje kalendář. Stupně 4 a 5 jsou z tempa dopočítané, ne odehrané.
+- Vzhled (`K12MED`): stupně 1–3 kulaté, 4 = fialový šestihran na žluté stuze, 5 = diamant na zlaté záři. V kartě pět značek (`.k12d`, `t4` čtverec, `t5` kosočtverec).
+- **Kusy za výkon** (`MEDF`, texty `K17.ACH`): Zombík = domů v roce 3 (`yr2`, dřív konec roku 1), zlatý Santa = domů v roce 5 (`yr4`, dřív rok 2),
+  Zlatá kometa = 30 dní v sérii (`st4`, dřív 14), Korunky = 1. místo v týdnu (beze změny, příznak serveru). První tři server neověřuje (hlásí je hra), jen
+  v kolekci uzná nejvýš 4. Kdo kus odemkl podle dřívějších podmínek a má ho v `own`, tomu zůstává.
+- Server: ceník `med` má 54 klíčů (`yr1`…`yr5`), `nr_pen_json` hlásí `ms: 5`, `nr_profil_uloz` bere počet medailí do 54; tělo `nr_pen_med` je stejné. Starší server
+  `ms` nehlásí → hra nabídne k vyzvednutí jen stupně 1–3 (`PEN.medMax`, `medPay`), ametyst a diamant počkají. Titul Sběratel zůstává za 25 stupňů.
+- Uložená data: `medConv` (jednou, `M12.v` 2) odebere stupně, na které hráč podle nových prahů nemá; vyzvednutá odměna zůstává v `clm` a podruhé se nevyplatí.
+- Kontroly: `test12.js` (oddíl 2b a kusy za výkon), `test17.js` 4b0–4c, `test29.js` E1–E2 (starší a nový server), `penize.test.sql` + 4.
