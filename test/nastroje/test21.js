@@ -316,7 +316,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     let r = await card(C, 0);
     if (OUT) await page.screenshot({ path: `${OUT}/k21-karta-${n}.png` });
     ok(`G1 ${n}: karta se vejde, nic nepřetéká ani není pod křížkem`, r.fit && !r.out.length && !r.cut.length && !r.hit, r);
-    ok(`G2 ${n}: šest dlaždic (2 + 4 stejně široké), plamen série 9 u jména, medaile 12 / 34 u úrovně, modrá korunka dne, rámeček u avataru`, r.tiles === 6 && r.eq && r.fl === '9' && /12 \/ 34/.test(r.md) && r.wd && r.st && /n8f-venec_zlaty/.test(r.frame), r);
+    ok(`G2 ${n}: pět dlaždic (Nejdál přes celou šířku + 4 stejně široké), plamen série 9 u jména, medaile 12 / 34 u úrovně, modrá korunka dne, rámeček u avataru`, r.tiles === 5 && r.eq && r.fl === '9' && /12 \/ 34/.test(r.md) && r.wd && r.st && /n8f-venec_zlaty/.test(r.frame), r);
     ok(`G3 ${n}: úroveň s pruhem 62 %, Rudý měsíc 3. místo a 184 200`, r.bar === '62%' && /3\. místo/.test(r.rm) && /184.200/.test(r.rm) && !r.off, r);
     ok(`G4 ${n}: tři nejcennější cedulky a „+9 dalších“ v jednom řádku`, r.vis === 3 && /\+9/.test(r.more), r);
     r = await card(C, 1);
