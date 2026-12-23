@@ -949,3 +949,4 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
 - Nástroje: `test42.js` (paleta a míchání jen v roce 3, celý rok 3 bez chyb), `rok3shot.js` (snímky skutečného roku 3, 12 úseků a přechody),
   `trat.js` umí `ROKY='[0,2,4,6,-1]' LETU=3` (−1 = Rudý měsíc), `perf.js` umí `"yrs":[2,3]`.
+- Výkon (`node perf.js '{"yrs":[2,3],"secs":40}'`, bez grafické karty): rok 2 medián 11,6 ms, rok 3 10,7 ms na snímek (průměr 12,3 / 12,0).

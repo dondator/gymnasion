@@ -1,5 +1,5 @@
 // K42: snímky skutečného roku 3 „Svítání“ (paleta a cizí překážky přesně jako ve hře).
-// node rok3shot.js složka ['{"only":["les"],"yr":3,"low":0,"vp":[844,390]}'] ; cíl = snímek s co nejvíc cizími překážkami v záběru
+// node rok3shot.js složka ['{"only":["les"],"yr":3,"low":0,"vp":[844,390]}'] ; "cizi":1 = počká na cizí trám nebo visící věc; jinak snímek s co nejvíc cizími překážkami v záběru
 const { open } = require('./h.js');
 const OUT = process.argv[2] || '/tmp/rok3', A = JSON.parse(process.argv[3] || '{}');
 require('fs').mkdirSync(OUT, { recursive: true });
@@ -11,7 +11,7 @@ const C = [['les', 0, 8, 38], ['vesnice', 0, 44, 76], ['vanice', 0, 84, 108], ['
   const [w, h] = A.vp || [1280, 720];
   const { browser, page, errs } = await open({ width: w, height: h }, { touch: w < 1000, ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:lowfx': !!A.low } });
   for (const [name, p, a, b] of C) {
-    const r = await page.evaluate(([yr, p, a, b, sd]) => {
+    const r = await page.evaluate(([yr, p, a, b, sd, cz]) => {
       let s = sd; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       window.__god = true; window.__frz = true; const T = __t; T.sec(12); T.set('yr', yr); T.set('yOld', 0); T.set('ycU', 6); T.set('tut', 3); T.set('norev', 1); T.set('upl', {}); T.set('yPick', true);
       T.y16do.yStartSet(2 * p); T.start(); T.pause(false); T.setT(b ? a : a - 12);
@@ -26,10 +26,10 @@ const C = [['les', 0, 8, 38], ['vesnice', 0, 44, 76], ['vanice', 0, 84, 108], ['
       const sco = () => { const G = T.g(), V = G.obs.filter((o) => !o.gone && o.x > 200 && o.x < 900), al = new Set(V.map((o) => (o.pz == null ? p : o.mg ? 9 : o.pz) + o.k)); const fr = V.filter((o) => (o.pz != null && o.pz !== p) || (o.mg && p !== 3)).length; return fr ? fr * 2 + al.size : 0; };
       if (!b) { while (now() < a && n++ < 5000) { fly(); if (n % 6 === 0) T.draw(); } }
       else { const lc = () => (p === 0 && window.__k6.g().lcs.some((c) => c.st && c.x > 250 && c.x < 850) ? 3 : 0);
-        while (now() < b && n++ < 5000) { fly(); if (n % 10 === 0) T.draw(); if (n > 150 && sco() + lc() >= 5) break; } }
+        while (now() < b && n++ < 5000) { fly(); if (n % 10 === 0) T.draw(); if (n > 150 && (cz ? T.g().obs.some((o) => !o.mg && o.k !== 'ch' && o.pz != null && o.pz !== p && o.x > 380 && o.x < 760) || lc() : sco() + lc() >= 5)) break; } }
       for (let i = 0; i < 10; i++) T.draw(); T.post();
       const G = T.g(); return [now().toFixed(1), JSON.stringify(T.rok3().sky), G.obs.map((o) => o.k + (o.pz == null ? '' : o.pz) + (o.mg ? 'mg' : '') + '@' + Math.round(o.x)).join(' ')];
-    }, [A.yr || 3, p, a, b, (A.seed || 32) + p]);
+    }, [A.yr || 3, p, a, b, (A.seed || 32) + p, !!A.cizi]);
     await page.waitForTimeout(60); await page.screenshot({ path: `${OUT}/${name}.png` }); console.log(name, ...r);
   }
   console.log('chyby:', errs.slice(0, 5)); await browser.close();
