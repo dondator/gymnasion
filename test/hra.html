@@ -9177,6 +9177,21 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (m) rows[id] = { n: m, got: 0, dead: false };
   }
+  // K47: výjimka z „dárek nikdy v překážce“: v mezeře ledové brány je právě jeden dárek a jezdí s ní (p.mg, výšku dává mgGap).
+  // Patří do řady kolem brány; dva stojící dárky řady, které se do širší mezery (4.1, 4.2) vešly, nahradí. Barva bez rnd(),
+  // aby se nezměnila náhoda, a tím trať. Magnet ho z brány vytáhne (p.mg = null).
+  function mgGift(x, mg) {
+    for (const k of [-1, 0, 1]) {
+      const yy = mg.gc0 + k * mg.amp;
+      if (obs.some((o) => o.mg !== mg && Math.abs(o.x - x) < o.len / 2 + 60 && obBlocks(o, x, yy, 18)) || lcBad(x, yy, 18)) return;
+    }
+    const id = rowId;
+    prs = prs.filter((q) => q.r !== id || Math.abs(q.x - x) > 30);
+    const p = { x, y: mgGap(mg, t), c: Math.floor(mg.ph * 5) % 3, r: id, z: zi, mg },
+      i = prs.findIndex((q) => q.r === id && q.x > x);
+    prs.splice(i < 0 ? prs.length : i, 0, p);
+    rows[id] = { n: prs.filter((q) => q.r === id).length, got: 0, dead: false };
+  }
   // ---- SVĚTELNÉ ŘETĚZY: zhasnutý je neškodný, před rozsvícením problikává (varování), rozsvícený zabíjí
   // st: 0 zhasnutý, 1 problikává, 2 svítí. Řetěz pravidelně střídá: svítí (LC.tOn) → zhasnutý (LC.tOff) → problikává
   // (warn, aspoň 1 s) → svítí… Rytmus je načasovaný podle doby do příletu k hráči (lcState), takže je předem dané,
@@ -9272,6 +9287,7 @@ body.tight .sh-root .sh-grid.k17g {
       giftFix(o);
     }
     k6Gifts(x, mg.gc0, 6);
+    mgGift(x, mg);
     laneY = mg.gc0;
     nextObs = dist + baseV(t) * (dfv("gT") + 0.25 + (solo ? K6.calm : 0));
     lastK = "ig";
@@ -10736,11 +10752,13 @@ body.tight .sh-root .sh-grid.k17g {
     obs = obs.filter((o) => o.x > -200 && !o.gone);
     for (const p of prs) {
       p.x -= v * dt;
+      if (p.mg) p.y = mgGap(p.mg, t);
       const d = Math.hypot(p.x - PX, p.y - y);
       if ((magT > 0 || sledT > 0) && d < (sledT > 0 ? 300 : 230) && d > 1) {
         const a = (v + 640) * dt;
         p.x += ((PX - p.x) / d) * a;
         p.y += ((y - p.y) / d) * a;
+        p.mg = null;
       }
       if (!p.got && d < 40) {
         p.got = 1;
@@ -16612,7 +16630,7 @@ body.tight .sh-root .sh-grid.k17g {
     // zlatý dárek
     if (GG.goldZ === zi && t >= GG.goldAt && GG.goldAt > 0) {
       // jeden dárek z řady, která právě vjíždí, zezlátne
-      const c = prs.filter((p) => !p.got && !p.gold && p.r && p.x > VW + 20 && p.x < VW + 420);
+      const c = prs.filter((p) => !p.got && !p.gold && !p.mg && p.r && p.x > VW + 20 && p.x < VW + 420);
       if (c.length) {
         c[Math.floor(c.length / 2)].gold = 1;
         GG.goldAt = 0;
