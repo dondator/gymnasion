@@ -795,8 +795,13 @@ begin
     'postup', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_postup x),
     'stat',   (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_stat x),
     'odmena', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_odmena x),
-    'ohlas',  (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_ohlas x));
-  delete from nr_zalohy where poznamka is null and at < now() - interval '30 days';
+    'ohlas',  (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_ohlas x),
+    -- K52: peněženky, jména účtů a nejlepší let každého hráče (z nich jde obnovit konto i žebříček Celkem)
+    'penize', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_penize x),
+    'hraci',  (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'jmeno', x.display_name, 'slug', x.login_slug)), '[]') from profiles x),
+    'nej',    (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from nr_celkem() x));
+  -- noční zálohy 14 dní (dřív 30): databáze má v bezplatném tarifu jen 500 MB
+  delete from nr_zalohy where poznamka is null and at < now() - interval '14 days';
   delete from nr_let where t1 < now() - interval '400 days';
   return 'Záloha nových dat uložena.';
 end $$;
