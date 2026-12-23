@@ -85,6 +85,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 .tag{position:absolute;right:10px;bottom:6px;font-size:13px;background:#1a2550;color:#FFD21F;padding:3px 8px 1px;border-radius:6px;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>window.supabase = window.supabase || { createClient: () => undefined }; /* knihovna se nenačetla (bez připojení): sb = undefined, hra běží dál bez serveru */</script>
 <script src="../js/sb.js"></script>
 </head>
 <body>
@@ -120,6 +121,8 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
   <span class="tag">ZKUŠEBNÍ VERZE</span>
 </div></div>
 <script>
+// Zkušební verze = true (test/), ostrá hra = false. Přepíná jen test/nastroje/vydani.js, ručně neměnit.
+const ZKUS = true;
 const $ = (i) => document.getElementById(i);
 let me = null, reg = false;
 // --- rozložení: plocha naležato 1280×720, na výšku 600×1300 (cedulka „Otoč telefon“)
@@ -296,9 +299,10 @@ document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () 
   b.classList.toggle("on", sh);
   i.focus();
 }));
-// zkušební verze: oddělený postup (klíč gy-user-test, předpona T-)
+// oddělený postup: zkušební verze klíč gy-user-test a předpona T-, ostrá gy-user-vr a V- (stará hra měla gy-user bez předpony,
+// její postup v zařízení tak zůstane nedotčený pro případ návratu)
 function go(id, name) {
-  sessionStorage.setItem("gy-user-test", JSON.stringify({ sid: "T-" + id, name, cls: "Web", teach: false, web: true, test: true, t: new Date().toISOString() }));
+  sessionStorage.setItem(ZKUS ? "gy-user-test" : "gy-user-vr", JSON.stringify({ sid: (ZKUS ? "T-" : "V-") + id, name, cls: "Web", teach: false, web: true, test: ZKUS, t: new Date().toISOString() }));
   location.href = "hra.html";
 }
 $("play").addEventListener("click", () => go(me.id, me.display_name));

@@ -52,8 +52,8 @@ begin
   revoke execute on function public.submit_flight(text, int, int, int, int) from authenticated;
   revoke insert, update on public.game_progress from authenticated;
 
-  -- 6) postup ze zkušební doby se už nepřijme
-  update public.nr_cfg set v = '3' where k = 'postup_v';
+  -- 6) postup ze zkušební verze se už nepřijme (test/ posílá verzi 3, ostrá hra 4 – N8V v hra.html)
+  update public.nr_cfg set v = '4' where k = 'postup_v';
   insert into public.nr_cfg(k, v) values ('spusteno', to_jsonb(now()));
   raise notice 'Hotovo. Průkopníků: %, Legenda: %', n_pr, coalesce(leg, '–');
 end $$;

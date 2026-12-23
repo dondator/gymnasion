@@ -21,7 +21,11 @@ select pg_temp.ok((select jmeno from nr_sin_slavy where misto = 1) = 'Stará Leg
 select pg_temp.ok((select count(*) from nr_profil where pruekopnik) = 2, 'spuštění: 2 průkopníci');
 select pg_temp.ok((select legenda from nr_profil where user_id = '00000000-0000-0000-0000-000000000001'), 'spuštění: Legenda');
 select pg_temp.ok(not has_function_privilege('authenticated', 'public.submit_flight(text,int,int,int,int)', 'execute'), 'spuštění: stará hra nic neodešle');
-select pg_temp.ok((select v from nr_cfg where k = 'postup_v') = '3', 'spuštění: verze postupu 3');
+select pg_temp.ok((select v from nr_cfg where k = 'postup_v') = '4', 'spuštění: verze postupu 4');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+select pg_temp.ok((nr_info()->>'spusteno')::boolean, 'spuštění: nr_info hlásí spuštěno');
+select pg_temp.ok(not (nr_postup_uloz('{"fl":"9"}', 3, 99)->>'ok')::boolean and nr_postup_nacti() is null, 'spuštění: postup ze zkušební verze odmítnut');
+select pg_temp.ok((nr_postup_uloz('{"fl":"1"}', 4, 1)->>'ok')::boolean and nr_postup_nacti()->>'tot' = '1', 'spuštění: postup z ostré hry přijat');
 select pg_temp.ok((select count(*) from zalohy) >= 1, 'spuštění: záloha staré hry');
 select pg_temp.ok((select count(*) from nr_penize) = 0 and (select count(*) from nr_pen_pohyb) = 0, 'spuštění: peněženky od nuly');
 select pg_temp.ok((select count(*) from nr_ohlas) = 1, 'spuštění: zprávy hráčů zůstaly');

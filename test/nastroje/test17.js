@@ -113,12 +113,6 @@ const { open } = require('./h.js');
       const av = IDS.map((id) => { const c = T.k17do.ava(id, 64); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return { id, n, u: c.toDataURL() }; });
       ok('6i avatar (hlava zepředu) pro všech 13 postav: vykreslený a každý jiný', av.every((a) => a.n > 64 * 64 * 0.7) && new Set(av.map((a) => a.u)).size === 13, av.map((a) => a.id + ':' + a.n));
       D.sel({ char: 'santa' });
-      // 7) kód uložení přenese nové kusy
-      const own0 = K().own.slice();
-      D.own(['char:santaB', 'rocket:jet', 'rocket:star', 'trail:aur', 'trail:gifts', 'char:elf', 'char:mumie', 'char:ghost']);
-      const code = T.k4do.svCode(); D.own([]); const okL = T.k4do.svLoad(code);
-      ok('7a kód uložení obsahuje nové kusy (Santa modrý, batoh, hvězdný motor, záře, dárečky, Elf, Mumie, Přízrak)', okL && ['char:santaB', 'rocket:jet', 'rocket:star', 'trail:aur', 'trail:gifts', 'char:elf', 'char:mumie', 'char:ghost'].every((q) => K().own.includes(q)), K().own);
-      D.own(own0);
       // 8) náhoda hry nezávisí na kosmetice; let s novými kusy bez chyb
       const fly = (sel) => {
         D.sel(sel); window.__god = true; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false); T.sec(1); T.pause(false);

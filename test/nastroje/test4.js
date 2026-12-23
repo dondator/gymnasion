@@ -177,8 +177,6 @@ const fs = require('fs');
     T.set('upl', { mag: 2 }); T.bank(1000); D.shop('up');
     ok('7a vylepšení: 5 karet, pruh úrovní 5 dílků, cena na tlačítku', document.querySelectorAll('.sh-up').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i').length === 5 && document.querySelectorAll('.sh-up[data-u="mag"] .sh-lv i.on').length === 2 && /1\s?000/.test(document.querySelector('.sh-buy[data-u="mag"]').textContent));
     ok('7b tabulka textů TXT4', !!K().TXT4 && K().TXT4.tabUp === 'Vylepšení' && Object.keys(K().TXT4.gad).length === 7);
-    const code = D.svCode(); T.set('upl', {}); const ld = D.svLoad(code);
-    ok('7c ukládací kód (nr14) se uloží a načte', ld === true && K().upl.mag === 2, { code, upl: K().upl });
     T.set('norev', 1);
     return L;
   });

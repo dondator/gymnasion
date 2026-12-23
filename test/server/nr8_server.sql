@@ -582,6 +582,7 @@ begin
     'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
+    'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
     'ohlasy', true,   -- K34: server umí zpětnou vazbu (nr_ohlas_posli)
     'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
     'celkem', (select misto from nr_celkem() where user_id = u),
