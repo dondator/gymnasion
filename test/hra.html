@@ -5136,7 +5136,7 @@ body.tight .sh-root .sh-grid.k17g {
 .k8bc.on .k8bt span{color:var(--ak-blue-d)}
 .k8bc.on em{color:var(--ak-green-d)}
 .k8bc.on em .ak-ic{font-size:22px}
-/* ===== K12: medaile (34) a moje statistiky – okna Arkáda; písmo aspoň 24 px plochy (≈ 13 px na telefonu) ===== */
+/* ===== K12: medaile a moje statistiky – okna Arkáda; písmo aspoň 24 px plochy (≈ 13 px na telefonu) ===== */
 #ov .ak-st .k7p.k12w{width:1180px;height:660px;gap:16px;padding:26px 34px 30px;justify-content:flex-start}
 .k12h{display:flex;align-items:center;gap:16px;width:100%;height:64px;padding-right:84px;box-sizing:border-box;flex:none}
 .k12h>.ak-ic{font-size:56px}
@@ -5159,8 +5159,12 @@ body.tight .sh-root .sh-grid.k17g {
 .k12t{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
 .k12n{display:flex;align-items:center;gap:10px}
 .k12n b{font-size:27px;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.k12d{display:flex;gap:6px;flex:none}
-.k12d i{width:24px;height:24px;border-radius:12px;box-sizing:border-box;border:4px solid var(--ak-track)}
+.k12d{display:flex;gap:4px;flex:none}
+.k12d i{width:21px;height:21px;border-radius:11px;box-sizing:border-box;border:4px solid var(--ak-track)}
+.k12d i.t4,.k12d i.t5{border-radius:5px}
+.k12d i.t5{transform:rotate(45deg) scale(.86)}
+.k12d i.on.t4{background:#B05CFF;border-color:#6A1FB8}
+.k12d i.on.t5{background:#D4F5FF;border-color:#2B86CC}
 .k12d i.on.t1{background:#E0843A;border-color:#9C2A1B}
 .k12d i.on.t2{background:#D5E2FF;border-color:#7F9BE4}
 .k12d i.on.t3{background:#FFD21F;border-color:#C28400}
@@ -7239,7 +7243,7 @@ body.tight .sh-root .sh-grid.k17g {
     END: "2027-01-15", // poslední den prodeje vánočních limitovaných kusů (Vánoce 2026); kdo je koupil, má je napořád
     LIM: "Vánoce 2026",
     // podmínky kusů za výkon (text na kartě místo ceny)
-    ACH: { zombie: "Dohraj všechny 4 kapitoly", goldSanta: "Dokonči rok 2", legRocket: "Hraj 14 dní v sérii", korunky: "Za 1. místo v týdnu" },
+    ACH: { zombie: "Doleť domů v\u00a0roce\u00a03", goldSanta: "Doleť domů v\u00a0roce\u00a05", legRocket: "Hraj 30 dní v sérii", korunky: "Za 1. místo v týdnu" },
     cs: 99991, // vlastní náhoda kosmetiky (částice stop nemění náhodu hry)
     hide: false, // jen pro měření kontrastu: postava se nekreslí
   };
@@ -15096,7 +15100,7 @@ body.tight .sh-root .sh-grid.k17g {
         RM = c.rm && c.rm.misto ? c.rm : null;
       return { nn: nej.length, html:
           '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.serie > 0 ? '<span class="n8cfl">' + ai("flame") + "<b>" + c.serie + "</b></span>" : "") + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
-          '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + '</div><span class="n8cmd">' + IMED + (c.med || 0) + " / 34</span></div></div></div>" +
+          '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + '</div><span class="n8cmd">' + IMED + (c.med || 0) + " / " + MEDN + "</span></div></div></div>" +
           '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + "</div>" +
           '<div class="n8cg n8cg2">' + tile(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
           tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3s) + "</div>" +
@@ -16438,6 +16442,9 @@ body.tight .sh-root .sh-grid.k17g {
     const srv = () => N8.can() && S().pen !== false;
     const live = () => srv() && S().pen === true && !S().penErr && navigator.onLine !== false;
     const open = () => !srv() || live();
+    // K46: kolik stupňů medailí server zaplatí (starší server ms nehlásí = 3; místní ekonomika 5)
+    const medMax = () => (srv() ? (W && W.ms) || 3 : 5);
+    let mm = 0;
     const pend = () => Q.reduce((a, q) => a + (q.e || 0), 0);
     const saveQ = () => LS.set("xm-santa-penq", Q.map((q) => Object.assign({}, q, { live: undefined })));
     const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -16479,8 +16486,9 @@ body.tight .sh-root .sh-grid.k17g {
     }
     function apply(w) {
       if (!w || typeof w !== "object" || w.d == null) return;
-      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0 };
+      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0 };
       LS.set("xm-santa-pen", W);
+      if (medMax() !== mm) mm = medMax(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
       S().pen = true;
       S().penErr = false;
       sync();
@@ -16586,7 +16594,7 @@ body.tight .sh-root .sh-grid.k17g {
     // jednou po načtení: uložený stav serveru přebije konto v zařízení (i bez internetu)
     if (srv() && W) sync();
     addEventListener("online", () => flush());
-    return { srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
+    return { medMax, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
   })();
   // ceník pro server (test29.js ho porovná s nr_pen_cenik v nr8_server.sql)
   function penCenik() {
@@ -21199,39 +21207,41 @@ body.tight .sh-root .sh-grid.k17g {
     g.restore();
   }
 
-  // ===================== K12: MEDAILE (34) A MOJE STATISTIKY =====================
-  // Jeden seznam medailí: 4 příběhové (jeden stupeň) + 10 řad po třech stupních (bronz / stříbro / zlato) = 34.
+  // ===================== K12: MEDAILE A MOJE STATISTIKY =====================
+  // Jeden seznam medailí: 4 příběhové (jeden stupeň) + 10 řad po pěti stupních = 54 stupňů (K46).
   // Odměna v dárcích se připíše právě jednou (při získání stupně). Medaile se kontrolují na konci letu (featFin → medFin),
   // v menu (featMenu) a za letu jen kvůli hlášce (medFly z msCheck; připíše se až na konci letu).
   // Uložení: xm-santa-med = { got: { "id": datum }, seen: počet viděných, v }, xm-santa-stat = počítadla (stejná pro medaile
   // i okno Statistiky). Staré odznaky (xm-santa-bdg) a výkony (xm-santa-k7ach) se při prvním spuštění jednorázově smažou;
   // příběhové medaile, za které už hráč odměnu dostal, se jen označí bez odměny.
   // Rozhraní: achHas(id), medFlag(jméno) (zlatý Santa, titul, legendární pohon, Zombík), statPublic() pro server.
-  // Prahy změřené botem (test/nastroje/kariera.js, 20 min denně, 10 s mezi lety): bronz zhruba po 30–60 min hraní,
-  // zlato nejdřív po ~7 h (3 týdny po 20 min). Roky 2 / 3 / 5 bot nedohraje vůbec (nechané podle zadání).
-  const MEDT = ["", "Bronz", "Stříbro", "Zlato"];
+  // K46 (23. 12.): prahy podle bota (kariera.js, 20 min denně, 10 s mezi lety, kupuje vylepšení). Za hodinu hraní: dobrý hráč 7 600 dárků,
+  // 140 komínů, 160 těsně, 300 řad, 103 letů; výborný 17 000 / 340 / 255 / 790 / 41. Bronz = první den (ne první let), stříbro pár dní,
+  // zlato týden až dva, ametyst celý leden, diamant pro pár nejvytrvalejších. Změna odměn: přepsat i ceník nr_pen_cenik (hlídá test29 C1).
+  const MEDT = ["", "Bronz", "Stříbro", "Zlato", "Ametyst", "Diamant"];
   const MEDS = [
     { id: "p1", n: "Les za námi", d: "Dokonči Zasněžený les", t: [1], r: [200], v: () => (pasU >= 1 ? 1 : 0) },
     { id: "p2", n: "Světla města", d: "Dokonči Velkoměsto", t: [1], r: [400], v: () => (pasU >= 2 ? 1 : 0) },
     { id: "p3", n: "Nad oblaky", d: "Dokonči Nad mraky", t: [1], r: [600], v: () => (pasU >= 3 ? 1 : 0) },
     { id: "home", n: "Santa je doma", d: "Doveď Santu domů", t: [1], r: [1000], v: () => (pasU >= 4 ? 1 : 0) },
-    { id: "yr", n: "Další roky", d: (x) => "Dokonči rok " + x, t: [2, 3, 5], r: [2000, 5000, 15000], v: () => (pasU >= 4 ? Math.max(1, yr - 1) : 0) },
-    { id: "lv", n: "Úroveň hráče", d: (x) => "Dosáhni úrovně " + x, t: [5, 10, 25], r: [300, 1000, 3000], v: () => K7L.lvl },
-    { id: "dm", n: "Mise dne", d: (x) => "Splň " + x + " " + k7Pl(x, ["misi", "mise", "misí"]) + " dne", t: [3, 10, 30], r: [200, 800, 3000], v: () => K7M.dmN || 0 },
-    { id: "st", n: "Série dní", d: (x) => "Hraj " + x + " " + k7Pl(x, TXT7.days) + " v sérii", t: [3, 7, 14], r: [200, 600, 1500], v: () => Math.max(K7Y.best || 0, streakGet().n) },
-    { id: "gt", n: "Dárky celkem", d: (x) => "Seber " + akN(x) + " dárků", t: [4000, 15000, 50000], r: [150, 800, 3000], v: (L) => S12.g + (L ? L.g : 0), live: 1 },
-    { id: "ch", n: "Komíny celkem", d: (x) => "Doruč " + akN(x) + " dárků do komínů", t: [100, 400, 1200], r: [150, 800, 3000], v: (L) => S12.del + (L ? L.del : 0), live: 1 },
-    { id: "nr", n: "Těsné průlety celkem", d: (x) => "Proleť " + akN(x) + "× těsně", t: [100, 500, 2000], r: [150, 800, 3000], v: (L) => S12.near + (L ? L.near : 0), live: 1 },
-    { id: "rw", n: "Celé řady celkem", d: (x) => "Seber " + akN(x) + " celých řad", t: [150, 500, 1200], r: [150, 800, 3000], v: (L) => S12.row + (L ? L.row : 0), live: 1 },
-    { id: "g1", n: "Dárky v jednom letu", d: (x) => "Seber " + akN(x) + " dárků v jednom letu", t: [300, 500, 800], r: [150, 500, 2000], v: (L) => Math.max(S12.gMx, L ? L.g : 0), live: 1 },
-    { id: "fl", n: "Počet letů", d: (x) => "Odehraj " + akN(x) + " letů", t: [75, 300, 1500], r: [100, 500, 2000], v: () => S12.fl },
+    { id: "yr", n: "Další roky", d: (x) => "Doleť domů v roce " + x, t: [2, 3, 4, 5, 7], r: [2000, 4000, 7000, 15000, 30000], v: () => (pasU >= 4 ? Math.max(1, yr - 1) : 0) },
+    { id: "lv", n: "Úroveň hráče", d: (x) => "Dosáhni úrovně " + x, t: [5, 10, 20, 50, 120], r: [300, 1000, 3000, 6000, 15000], v: () => K7L.lvl },
+    { id: "dm", n: "Mise dne", d: (x) => "Splň " + x + " " + k7Pl(x, ["misi", "mise", "misí"]) + " dne", t: [3, 7, 15, 30, 75], r: [200, 600, 1500, 4000, 10000], v: () => K7M.dmN || 0 },
+    { id: "st", n: "Série dní", d: (x) => "Hraj " + x + " " + k7Pl(x, TXT7.days) + " v sérii", t: [3, 7, 14, 30, 60], r: [200, 600, 1500, 4000, 10000], v: () => Math.max(K7Y.best || 0, streakGet().n) },
+    { id: "gt", n: "Dárky celkem", d: (x) => "Seber " + akN(x) + " dárků", t: [4000, 15000, 50000, 180000, 600000], r: [150, 800, 3000, 8000, 20000], v: (L) => S12.g + (L ? L.g : 0), live: 1 },
+    { id: "ch", n: "Komíny celkem", d: (x) => "Doruč " + akN(x) + " dárků do komínů", t: [100, 350, 1000, 3500, 12000], r: [150, 800, 3000, 6000, 15000], v: (L) => S12.del + (L ? L.del : 0), live: 1 },
+    { id: "nr", n: "Těsné průlety celkem", d: (x) => "Proleť " + akN(x) + "× těsně", t: [100, 400, 1200, 4000, 12000], r: [150, 800, 3000, 6000, 15000], v: (L) => S12.near + (L ? L.near : 0), live: 1 },
+    { id: "rw", n: "Celé řady celkem", d: (x) => "Seber " + akN(x) + " celých řad", t: [150, 600, 2000, 7000, 25000], r: [150, 800, 3000, 6000, 15000], v: (L) => S12.row + (L ? L.row : 0), live: 1 },
+    // celý rok (480 s) jedním letem s plnými vylepšeními dá výbornému hráči asi 3 000 dárků – proto tu stupně nerostou násobně
+    { id: "g1", n: "Dárky v jednom letu", d: (x) => "Seber " + akN(x) + " dárků v jednom letu", t: [400, 800, 1400, 2200, 3000], r: [150, 500, 2000, 5000, 12000], v: (L) => Math.max(S12.gMx, L ? L.g : 0), live: 1 },
+    { id: "fl", n: "Počet letů", d: (x) => "Odehraj " + akN(x) + " letů", t: [50, 200, 700, 2200, 7000], r: [100, 500, 2000, 5000, 12000], v: () => S12.fl },
   ];
   // id stupně: příběh = id medaile, řada = id + číslo stupně (yr1, lv3…). Celkem stupňů:
   const MEDN = MEDS.reduce((a, m) => a + m.t.length, 0);
   const medKey = (m, i) => (m.t.length === 1 ? m.id : m.id + (i + 1));
   // příznaky pro kosmetiku (staví se jinde): jméno → id stupně
-  // legendární pohon = zlato Série dní (14 dní, K14)
-  const MEDF = { zombie: "home", goldSanta: "yr1", title: "yr3", legRocket: "st3" };
+  // K46: Zombík = domů v roce 3, zlatý Santa = domů v roce 5, Zlatá kometa = 30 dní v sérii (texty podmínek: K17.ACH)
+  const MEDF = { zombie: "yr2", goldSanta: "yr4", title: "yr4", legRocket: "st4" };
   // staré id výkonů z kroku 7 → nové stupně (achHas je zachované rozhraní)
   const ACHMAP = { ch1: "p1", ch2: "p2", ch3: "p3", home: "home", y2: "yr1", st3: "st1", st7: "st2", st14: "st3", lv5: "lv1", lv10: "lv2", lv20: "lv3", dm10: "dm2" };
   // --- počítadla (od nasazení; počet letů převzat z dřívějšího počítadla)
@@ -21293,7 +21303,7 @@ body.tight .sh-root .sh-grid.k17g {
   let M12 = LS.get("xm-santa-med", null);
   if (!M12 || typeof M12 !== "object" || !M12.got) {
     const old = LS.get("xm-santa-bdg", null) || {};
-    M12 = { v: 1, got: {}, clm: {} };
+    M12 = { v: 2, got: {}, clm: {} };
     // příběhová medaile, za kterou hráč odměnu už dostal (starý odznak), se rovnou označí jako vyzvednutá (bez nové odměny)
     for (const id of ["p1", "p2", "p3", "home"]) if (old[id]) M12.got[id] = M12.clm[id] = "old";
     try {
@@ -21310,9 +21320,17 @@ body.tight .sh-root .sh-grid.k17g {
   // got = splněno (kosmetika, achHas), clm = odměna vyzvednutá. Medaile se počítá jako získaná až po vyzvednutí.
   const medGot = (k) => !!M12.got[k];
   const medClm = (k) => !!M12.clm[k];
-  const medCnt = () => Object.keys(M12.clm).length;
-  const medWait = () => Object.keys(M12.got).filter((k) => !M12.clm[k]);
-  // kolik stupňů řady má hráč (0–3)
+  const medCnt = () => Object.keys(M12.clm).filter(medGot).length;
+  // stupně 4 a 5 umí zaplatit jen server s ceníkem K46 (peněženka hlásí ms = 5); starší je nechá čekat, nic nepropadne
+  const medPay = (m, i) => i < 3 || i < PEN.medMax();
+  const medWait = () => MEDS.reduce((a, m) => a.concat(m.t.map((x, i) => (medPay(m, i) ? medKey(m, i) : "")).filter((k) => k && medGot(k) && !medClm(k))), []);
+  // K46: nové prahy – stupeň, na který hráč podle nich ještě nemá, se odebere (jednou); vyzvednutá odměna zůstává (clm) a podruhé se neplatí
+  function medConv() {
+    if (M12.v >= 2) return;
+    M12.v = 2;
+    for (const m of MEDS) if (m.t.length > 1) m.t.forEach((x, i) => m.v(null) < x && delete M12.got[medKey(m, i)]);
+  }
+  // kolik stupňů řady má hráč (0–5)
   const medLv = (m) => m.t.filter((x, i) => medGot(medKey(m, i))).length;
   let medNew = [],
     medQ = {};
@@ -21320,12 +21338,14 @@ body.tight .sh-root .sh-grid.k17g {
   // v okně medailí – medClaim). Vrací součet odměn čekajících z této kontroly. silent = rovnou vyzvednuté bez odměny (načtený postup)
   function medCheck(L, silent) {
     let got = 0;
+    medConv();
     for (const m of MEDS) {
       const v = m.v(L);
       m.t.forEach((x, i) => {
         const k = medKey(m, i);
         if (medGot(k) || v < x) return;
         M12.got[k] = silent ? "old" : k7Today();
+        if (medClm(k)) return; // odměna už vyzvednutá podle dřívějších prahů
         if (silent) {
           M12.clm[k] = "old";
           return;
@@ -21345,7 +21365,7 @@ body.tight .sh-root .sh-grid.k17g {
     const ks = [];
     m.t.forEach((x, i) => {
       const k = medKey(m, i);
-      if (medGot(k) && !medClm(k)) {
+      if (medGot(k) && !medClm(k) && medPay(m, i)) {
         M12.clm[k] = k7Today();
         r += m.r[i];
         ks.push(k);
@@ -21358,7 +21378,7 @@ body.tight .sh-root .sh-grid.k17g {
     PEN.ev({ k: "med", keys: ks, e: r }); // K30: server zaplatí každý stupeň jednou (částky ze svého ceníku)
     return r;
   }
-  const medPend = (m) => m.t.reduce((a, x, i) => a + (medGot(medKey(m, i)) && !medClm(medKey(m, i)) ? m.r[i] : 0), 0);
+  const medPend = (m) => m.t.reduce((a, x, i) => a + (medGot(medKey(m, i)) && !medClm(medKey(m, i)) && medPay(m, i) ? m.r[i] : 0), 0);
   // načtený kód uložení: splněné příběhové medaile jen označit (odměna už byla v původním zařízení)
   function medSilent() {
     for (const m of MEDS.slice(0, 4)) if (m.v() >= 1 && !medClm(m.id)) M12.got[m.id] = M12.clm[m.id] = "old";
@@ -21469,15 +21489,30 @@ body.tight .sh-root .sh-grid.k17g {
     none: "Zatím nic",
     times: "×",
   };
-  // medaile v barvách palety podle stupně (0 = zamčená, 1 bronz, 2 stříbro, 3 zlato)
+  // medaile v barvách palety podle stupně (0 = zamčená, 1 bronz, 2 stříbro, 3 zlato, 4 ametyst, 5 diamant).
+  // Stupně 1–3 jsou kulaté; 4 = šestihranný fialový kámen, 5 = ledový krystal na zlaté záři (poznat i podle obrysu)
   const MEDC = [
     ["#27439A", "#1B3A96", "#16307F", "#2B5BE0", "#6E8CDB"],
     ["#F0303A", "#C81C28", "#9C2A1B", "#E0843A", "#FFFFFF"],
     ["#3D8BFF", "#2364D6", "#7F9BE4", "#D5E2FF", "#FFFFFF"],
     ["#F0303A", "#C81C28", "#C28400", "#FFD21F", "#FFFFFF"],
+    ["#FFD21F", "#E09A00", "#6A1FB8", "#B05CFF", "#FFFFFF"],
+    ["#3D8BFF", "#2364D6", "#2B86CC", "#D4F5FF", "#FFFFFF"],
   ];
+  const K46STAR = '<path d="M24 21.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#FFFFFF"/></svg>';
   const K12MED = (lv) => {
     const c = MEDC[lv];
+    if (lv > 3) {
+      const rb = '<svg class="ak-ic" viewBox="0 0 48 48"><path d="M13 2h9l3 14h-9z" fill="' + c[0] + '"/><path d="M35 2h-9l-3 14h9z" fill="' + c[1] + '"/>';
+      if (lv === 4)
+        return rb + '<path d="M24 17l13.5 7.2v14.6L24 47l-13.5-8.2V24.2z" fill="#6A1FB8"/><path d="M24 14l13.5 7.5v15L24 44l-13.5-7.5v-15z" fill="#B05CFF"/><path d="M24 14l13.5 7.5-4.2 2.6L24 19l-9.3 5.1-4.2-2.6z" fill="#DDB3FF"/><path d="M33.3 24.1l4.2-2.6v15l-4.2-2.6z" fill="#8E3BE6"/>' + K46STAR;
+      return (
+        rb +
+        '<path d="M24 11l4.6 6.8 8-1.6.2 8.2 7.2 4-5.2 6.3 2.2 7.9-8.2.4L24 48l-8.8-5-8.2-.4 2.2-7.9L4 28.4l7.2-4 .2-8.2 8 1.6z" fill="#FFD21F"/>' +
+        '<path d="M16 18h16l7 9.2L24 46 9 27.2z" fill="#2B86CC"/><path d="M16 16h16l7 9.2L24 43.5 9 25.2z" fill="#D4F5FF"/>' +
+        '<path d="M9 25.2h9.2L24 43.5z" fill="#6FCBF5"/><path d="M39 25.2h-9.2L24 43.5z" fill="#3D8BFF"/><path d="M18.2 25.2h11.6L24 43.5z" fill="#A8E4FF"/><path d="M16 16l2.2 9.2L24 16l5.8 9.2L32 16z" fill="#FFFFFF"/></svg>'
+      );
+    }
     return (
       '<svg class="ak-ic" viewBox="0 0 48 48"><path d="M13 3h9l3 15h-9z" fill="' + c[0] + '"/><path d="M35 3h-9l-3 15h9z" fill="' + c[1] + '"/>' +
       '<circle cx="24" cy="31" r="14" fill="' + c[2] + '"/><circle cx="24" cy="29.5" r="12.5" fill="' + c[3] + '"/>' +
@@ -21488,7 +21523,7 @@ body.tight .sh-root .sh-grid.k17g {
   const K8MED = (on) => K12MED(on ? 3 : 0);
   const BDI = K12MED(3);
   const TXT8 = { bdg: TXT12.med, lb: "Žebříček", all: "Celkem", day: "Dnes", load: "Načítám…", none: "Žebříček není dostupný.", err: "Žebříček se nepodařilo načíst.", empty: "Zatím nikdo. Buď první.", emptyDay: "Dnes ještě nikdo nehrál. Buď první." };
-  // karta jedné medaile: příběhová (jeden stupeň) nebo řada (tři kolečka, pruh postupu, odměna dalšího stupně)
+  // karta jedné medaile: příběhová (jeden stupeň) nebo řada (pět koleček, pruh postupu, odměna dalšího stupně)
   function medCard(m) {
     const lv = medLv(m),
       n = m.t.length,
@@ -21502,7 +21537,7 @@ body.tight .sh-root .sh-grid.k17g {
     let h = '<div class="k12c' + (done ? " on" : "") + (pend ? " cl" : "") + (n > 1 ? " ser" : "") + '" data-m="' + m.id + '">' + K12MED(n > 1 ? lv : lv ? 3 : 0) + '<div class="k12t"><div class="k12n"><b>' + m.n + "</b>";
     if (n > 1) {
       h += '<span class="k12d">';
-      for (let i = 0; i < 3; i++) h += '<i class="t' + (i + 1) + (i < lv ? " on" : "") + '"></i>';
+      for (let i = 0; i < n; i++) h += '<i class="t' + (i + 1) + (i < lv ? " on" : "") + '"></i>';
       h += "</span>";
     }
     h += '</div><span class="k12q">' + d + "</span>";
@@ -21556,12 +21591,12 @@ body.tight .sh-root .sh-grid.k17g {
     '<div class="k12h">' + ic + '<span class="k12hn">' + t + "</span>" + (extra || "") + '<span class="k12sp"></span><button class="k12pv k12arr" aria-label="Předchozí">' + ai("back") + '</button><span class="k12dots"></span><button class="k12nx k12arr" aria-label="Další">' + ai("back") + "</button></div>";
   // ===================== K14: vyzvednutí medaile – jiskry na kartě a dárky do počitadla konta v hlavičce okna =====================
   const k14BkH = () => '<span class="k14bk" id="k14bk">' + ai("bag") + "<b>" + akN(bank) + "</b></span>";
-  // nejvyšší stupeň, který právě čeká na vyzvednutí (1–3; příběhová medaile = 3 = zlatá)
+  // nejvyšší stupeň, který právě čeká na vyzvednutí (1–5; příběhová medaile = 3 = zlatá)
   function k14Tier(m) {
     if (m.t.length < 2) return 3;
     let t = 1;
     m.t.forEach((x, i) => {
-      if (medGot(medKey(m, i)) && !medClm(medKey(m, i))) t = i + 1;
+      if (medGot(medKey(m, i)) && !medClm(medKey(m, i)) && medPay(m, i)) t = i + 1;
     });
     return t;
   }
@@ -21612,7 +21647,7 @@ body.tight .sh-root .sh-grid.k17g {
       L = MEDS.map(medCard),
       w = k7Win(k12Head(K12MED(3), TXT12.med, '<b class="k12hk">' + n + "<i>/" + MEDN + "</i></b>" + k14BkH()) + '<div class="k12b"></div>', "k8bdg k12w k12m");
     if (!w) return;
-    // strana 1: příběh + 4 řady, strana 2: zbylých 6 řad (2 sloupce × 4 řádky). Otevře se strana s první medailí k vyzvednutí.
+    // strana 1: příběh + 4 řady (po pěti stupních), strana 2: zbylých 6 řad (2 sloupce × 4 řádky). Otevře se strana s první medailí k vyzvednutí.
     const P = [MEDS.slice(0, 8), MEDS.slice(8)];
     if (pg == null) pg = P[0].some((m) => medPend(m)) || !P[1].some((m) => medPend(m)) ? 0 : 1;
     const go = k12Pager(w, P.map((q) => '<div class="k12g">' + q.map(medCard).join("") + "</div>"), pg);
@@ -21648,7 +21683,7 @@ body.tight .sh-root .sh-grid.k17g {
       }, 700);
     });
   }
-  // tečka na tlačítku medailí = aspoň jedna medaile čeká na vyzvednutí; číslo = vyzvednuté / 34
+  // tečka na tlačítku medailí = aspoň jedna medaile čeká na vyzvednutí; číslo = vyzvednuté / 54 stupňů
   function featDot() {
     const b = document.getElementById("bdgB");
     if (!b) return;
@@ -21770,7 +21805,7 @@ body.tight .sh-root .sh-grid.k17g {
       });
     }
   }
-  // tlačítko Medaile v horní řadě (menu i po letu): získané stupně / 34, tečka = nová medaile, kterou hráč ještě neviděl
+  // tlačítko Medaile v horní řadě (menu i po letu): získané stupně / 54, tečka = nová medaile, kterou hráč ještě neviděl
   function featBdgB(scr) {
     const tl = scr.querySelector(".ak-top .tl2"),
       n = medCnt();

@@ -48,7 +48,7 @@ const { open } = require('./h.js');
       const RN = K().RAR.map((r) => r[0]);
       ok('2b každá karta má štítek vzácnosti podle dat', ['char', 'rocket', 'trail'].every((c) => cards[c].every((q) => q.r === RN[row(c, q.id).r])), cards.char.map((q) => q.r));
       ok('2c vánoční kusy mají štítek „Vánoce 2026“, ostatní ne', cards.char.filter((q) => q.x === 'Vánoce 2026').map((q) => q.id).join() === 'elf,snow', cards.char.map((q) => q.x));
-      ok('2d kusy za výkon mají místo ceny podmínku', /Dohraj všechny 4 kapitoly/.test(cards.char.find((q) => q.id === 'zomb').s) && /Dokonči rok 2/.test(cards.char.find((q) => q.id === 'santaZ').s) && /14 dní/.test(cards.rocket.find((q) => q.id === 'comet').s) && /1\. místo v týdnu/.test(cards.trail.find((q) => q.id === 'crown').s), [cards.char.find((q) => q.id === 'zomb').s, cards.trail.find((q) => q.id === 'crown').s]);
+      ok('2d kusy za výkon mají místo ceny podmínku', /Doleť domů v\sroce\s3/.test(cards.char.find((q) => q.id === 'zomb').s) && /Doleť domů v\sroce\s5/.test(cards.char.find((q) => q.id === 'santaZ').s) && /30 dní/.test(cards.rocket.find((q) => q.id === 'comet').s) && /1\. místo v týdnu/.test(cards.trail.find((q) => q.id === 'crown').s), [cards.char.find((q) => q.id === 'zomb').s, cards.trail.find((q) => q.id === 'crown').s]);
       ok('2e cena s mezerou po tisících', /1\s500/.test(cards.char.find((q) => q.id === 'santaB').s) && /36\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
       // 3) nákup: koupit → vybráno, peníze ubydou; drahé nejde
       T.bank(1500); T.k4do.shop('char');
@@ -60,11 +60,13 @@ const { open } = require('./h.js');
       // 4) kusy za výkon: nejdou koupit ani s penězi; odemknou se medailí / příznakem serveru
       T.bank(99999); T.k4do.shop('char'); document.querySelector('.sh-cd[data-i="zomb"]').click();
       a = document.getElementById('actB');
-      ok('4a Zombík nejde koupit (zámek s podmínkou), dárky zůstanou', !a && document.querySelector('.sh-act').disabled && /4 kapitoly/.test(document.querySelector('.sh-act').textContent) && T.econ().bank === 99999 && !row('char', 'zomb').has);
-      T.k12do.set({ got: { home: '2026-12-18' } });
-      ok('4b po medaili „Santa je doma“ (medFlag zombie, achHas home) je Zombík odemčený, zlatý Santa ještě ne', T.k12do.medFlag('zombie') && T.k12do.achHas('home') && row('char', 'zomb').has && !row('char', 'santaZ').has);
-      T.k12do.set({ got: { home: '2026-12-18', yr1: '2026-12-18', st3: '2026-12-18' } });
-      ok('4c rok 2 dokončený → Santa zlatý, série 14 dní → Zlatá kometa', row('char', 'santaZ').has && row('rocket', 'comet').has);
+      ok('4a Zombík nejde koupit (zámek s podmínkou), dárky zůstanou', !a && document.querySelector('.sh-act').disabled && /roce\s3/.test(document.querySelector('.sh-act').textContent) && T.econ().bank === 99999 && !row('char', 'zomb').has);
+      T.k12do.set({ got: { home: '2026-12-18', yr1: '2026-12-18' } });
+      ok('4b0 po roce 1 ani 2 Zombík ještě není (K46)', !row('char', 'zomb').has && !row('char', 'santaZ').has);
+      T.k12do.set({ got: { home: '2026-12-18', yr1: '2026-12-18', yr2: '2026-12-18' } });
+      ok('4b po dokončení roku 3 (medFlag zombie, medaile yr2) je Zombík odemčený, zlatý Santa ještě ne', T.k12do.medFlag('zombie') && T.k12do.achHas('home') && row('char', 'zomb').has && !row('char', 'santaZ').has);
+      T.k12do.set({ got: { home: '2026-12-18', yr1: '2026-12-18', yr2: '2026-12-18', yr4: '2026-12-18', st4: '2026-12-18' } });
+      ok('4c rok 5 dokončený → Santa zlatý, série 30 dní → Zlatá kometa', row('char', 'santaZ').has && row('rocket', 'comet').has);
       T.k4do.shop('char'); document.querySelector('.sh-cd[data-i="santaZ"]').click();
       ok('4d odemčený kus se dá vybrat zdarma a zapíše se mezi vlastněné', K().sel.char === 'santaZ' && K().own.includes('char:santaZ') && T.econ().bank === 99999);
       ok('4e korunky (1. místo v týdnu) zamčené, dokud server nenastaví příznak', !row('trail', 'crown').has);

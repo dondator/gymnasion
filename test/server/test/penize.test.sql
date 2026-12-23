@@ -109,10 +109,17 @@ begin
 
   -- medaile: každý stupeň jednou, částka ze serveru
   v := pg_temp.d();
-  r := nr_pen_med(array['p1', 'yr3', 'neni'], 'M1');
-  perform pg_temp.ok((r->>'pripsano')::int = 200 + 15000 and pg_temp.d() = v + 15200, 'pen: medaile p1 + yr3 podle ceníku');
+  r := nr_pen_med(array['p1', 'yr3', 'neni', 'yr6'], 'M1');
+  perform pg_temp.ok((r->>'pripsano')::int = 200 + 7000 and pg_temp.d() = v + 7200, 'pen: medaile p1 + yr3 podle ceníku');
   r := nr_pen_med(array['p1'], 'M2');
-  perform pg_temp.ok((r->>'pripsano')::int = 0 and pg_temp.d() = v + 15200, 'pen: medaile podruhé nic');
+  perform pg_temp.ok((r->>'pripsano')::int = 0 and pg_temp.d() = v + 7200, 'pen: medaile podruhé nic');
+  -- K46: pět stupňů (hra pozná podle ms), 4. a 5. stupeň jednou, součet všech 54 = 264 150, počet medailí v profilu do 54
+  perform pg_temp.ok((r->'pen'->>'ms')::int = 5, 'pen: peněženka hlásí 5 stupňů medailí');
+  r := nr_pen_med(array['g14', 'g15', 'g15'], 'M3');
+  perform pg_temp.ok((r->>'pripsano')::int = 5000 + 12000 and pg_temp.d() = v + 24200, 'pen: medaile 4. a 5. stupeň, dvakrát v jednom požadavku jen jednou');
+  perform pg_temp.ok((select count(*) = 54 and sum(value::int) = 264150 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 54 stupňů, součet 264 150');
+  perform nr_profil_uloz(null, null, null, 1, 99);
+  perform pg_temp.ok((select med from nr_profil where user_id = a::uuid) = 54, 'profil: počet medailí nejvýš 54');
 
   -- nákupy: vylepšení po úrovních, věci na let, gadget, kosmetika s kolekcí
   update nr_penize set darky = 20000 where user_id = a::uuid;
