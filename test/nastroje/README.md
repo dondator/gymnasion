@@ -960,10 +960,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Po přeletu bodu** hláška `TXTU.yCk` = „+1 pasáž“ ze `secCross` (rok 1) a `yCkpt` (rok 2+); procento jede od 0.
 - **Praporek ve světě** (`lisWorld`, `FLG`): místo se určí jednou, za pravým okrajem, z dráhy, kterou Santa za zbývající čas uletí (i s doběhem saní);
   pak jede se zemí (`dist`), takže neposkočí. Když hráč sebere saně až s praporkem na obrazovce, mine ho o chvíli dřív, než bod nastane.
-  Před domovem a v Rudém měsíci není.
+  Před domovem, na konci kapitoly roku 1 a v Rudém měsíci není.
 - **Značka nejdál** (lucerna se stuhou, `rmSet`): jen v roce 1 a jen v nejdál odemčeném úseku; v hotových pasážích a po dohraném příběhu není.
 - **Po letu** v klasické hře místo skóre „pasáž · NN %“ a „Nejdál: Rok N · pasáž · NN %“ (`k40Far`); stuha v roce 1 je „Rok 1 · kapitola“.
 - Skóre (`score()`, `yScAt`) i data pro server beze změny. Háček `__t.k40()`; kontroly `node test40.js` (OUT=složka → snímky).
+- **Dodatek 23. 12. večer** (větev `hud2`): levá část má dva pevné řádky (dárek, počet, ×N, +N / měřič, 2×, těsné průlety), souřadnice počítá `akHud` do `R`
+  a `k5Hud(R)` podle nich kreslí; poskočení čísla jde od jeho středu, takže nic nepřekryje ani s pěti číslicemi. Rudý měsíc: počet dárků 25 px (klasická 32),
+  pod řádkem tmavá pilulka, pohárek s výsledkem týdne vpravo od skóre (`hudCup`; bez výsledku se nekreslí, po překonání je žlutý, u dlouhého skóre se zmenší).
+  Název nad pruhem: `lpFont` zmenší písmo jen názvu širšímu než 150 bodů (dnes žádný není). Kontroly 9a (960 kombinací) a 9b (všechny názvy) běží i s písmem Poppins,
+  které je širší než Arial; skutečné Baloo 2 se tu nenačte. `TAB=1` vypíše šířky, `VP=844` pustí jen jedno rozlišení.
+- **Praporek** (`lisWorld`) není na konci kapitoly roku 1 (následuje scéna) ani na konci roku. **Po letu** (`akFlown`, `akStrip`) jsou jen pasáže, které let
+  proletěl: rok 1 od `secFrom`, rok 2+ od `yFromP`; do tří názvy, od čtyř obrázky. V roce 3+ se výplň poslední pasáže liší od čísla nahoře (to je podíl bloku).
+- **Dočasné návrhy k výběru, jen ze souboru:** `?pruh=1..5` (PRUH-NÁVRH), `?bod=1..4` (BOD-NÁVRH), `?polet=1..3` (POLET-NÁVRH, i styly `.pn*`). Po výběru smazat
+  bloky mezi `>>>` a `<<<` a řádky s komentářem stejného jména.
 ## K41: žebříček Celkem – rok, pasáž, procento (23. 12.)
 - Místo čísla skóre řádek „obrázek pasáže · Rok N · název pasáže · NN %“. **Pořadí se nemění**, řadí se dál podle skóre postupu na serveru.
 - Vzhled = varianta B ze `zebricek.png`: barva roku je tenký lem řádku (2 px), rámeček obrázku a písmo „Rok N“. Třídy `.rk1`–`.rk6` (`--rc` lem, `--rt` písmo): 1 šedomodrá,

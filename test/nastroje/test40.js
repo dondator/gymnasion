@@ -60,7 +60,7 @@ const helpers = () => {
       yr(2); T.start(); let f = flag(); ok('4a praporek přijede zprava a v bodě je u Santy (± 25 px)', f.first > 960 && Math.abs(f.at - 210) < 25 && f.end == null && f.jump < 0.01, f);
       yr(2, 4); T.start(); f = flag(1); ok('4b sebrané saně: praporek neposkočí', f.jump < 0.01 && f.end == null, f);
       // praporek není na konci kapitoly roku 1 (scéna), uvnitř kapitoly je
-      T.menu(); T.set('yr', 0); T.set('yPick', false); T.sec(12, 4); T.start(); T.setT(76.5); run(2); const fa = S().flag; T.menu(); T.set('yPick', false); T.sec(12, 5); T.start(); T.setT(116.5); let fb = null; run(3.3, () => { const q = S(); if (q.flag != null) fb = q.flag; });
+      T.menu(); T.set('yr', 0); T.set('yPick', false); T.sec(12, 4); T.start(); T.setT(76.5); run(3); const fa = S().flag; T.menu(); T.set('yPick', false); T.sec(12, 5); T.start(); T.setT(116.5); let fb = null; run(3.3, () => { const q = S(); if (q.flag != null) fb = q.flag; });
       ok('4c rok 1: praporek u úseku uvnitř kapitoly ano, na konci kapitoly před scénou ne', fa != null && fb == null, [fa, fb]);
       // Rudý měsíc
       T.menu(); T.k21do.go(); k = at(60); ok('5 Rudý měsíc: kapitola 50 %, bez praporku a hlášky', k.s === '50 %' && T.k21().hud.lab === 'KOLO 1', k);
@@ -171,7 +171,7 @@ const helpers = () => {
         T.menu(); T.set('yr', 0); T.set('yPick', false);
         const A = T.k40nm();
         for (let q = 0; q < 12; q++) { T.menu(); T.set('yPick', false); T.sec(12, q); T.start(); T.k13do.set({ toasts: [] }); T.step(1e-4); out.push([A[q], T.k40().name, go(A[q][1])]); }
-        for (const y of [2, 3, 4, 5, 6]) for (let q = 0; q < 8; q++) { T.menu(); yr(y, 7); const i = T.y16do.yBlOf(q, y); T.y16do.yStartSet(i); T.start(); T.k5set({ obs: [], prs: [], balls: [] }); const a = T.y16do.yBl(y)[i];
+        for (const y of [2, 3, 4, 5, 6]) for (let q = 0; q < 8; q++) { T.menu(); yr(y, 7); T.y16do.yStartSet(T.y16do.yBl(y)[T.y16do.yBlOf(q, y)]); T.start(); T.k5set({ obs: [], prs: [], balls: [] });
           for (let z = 0; z < 120 && T.k40().name !== A[12 + q][1]; z++) { T.setT(T.g().t + 4); T.k5set({ obs: [], prs: [], balls: [] }); T.step(1 / 60); }
           T.k13do.set({ toasts: [] }); out.push([['rok ' + y, A[12 + q][1]], T.k40().name, go(A[12 + q][1])]); }
         return out;
@@ -196,7 +196,7 @@ const helpers = () => {
       await page.evaluate(([yy, from, to, sec]) => {
         const T = __t, e = () => T.k5set({ obs: [], prs: [], balls: [] }); window.__god = true; T.menu();
         if (yy === 1) { T.set('yr', 0); T.set('yPick', false); T.sec(12, from); T.start(); for (let k = from % 3; k < to % 3; k++) { T.setT((k + 1) * 40 - 0.05); for (let i = 0; i < 12; i++) { e(); T.step(1 / 60); } } T.setT((to % 3) * 40 + sec); }
-        else { yr(yy, 7); T.y16do.yStartSet(T.y16do.yBlOf(from, yy)); T.start(); for (let k = from; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + sec); }
+        else { yr(yy, 7); T.y16do.yStartSet(from); T.start(); for (let k = from; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + sec); }
         e(); T.step(1e-4); T.draw(); window.__god = false; T.n8die(); T.end(); window.__god = true;
       }, [yy, from, to, sec]);
       await page.waitForTimeout(700);
