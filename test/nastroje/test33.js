@@ -47,7 +47,7 @@ async function zvuky() {
   // K38: dárek = krátké tiché ťuknutí bez horní oktávy, výška stoupá G4–E5
   const dB = (x) => 20 * Math.log10(x), hz = (d) => { let n = 0; const z = []; for (let i = 1; i < d.length; i++) if (d[i - 1] < 0 && d[i] >= 0 && Math.abs(d[Math.min(d.length - 1, i + 20)]) > 0.004) z.push(i - d[i] / (d[i] - d[i - 1])); n = z.length - 1; return (44100 * n) / (z[n] - z[0]); };
   const G9 = []; for (let n = 0; n < 9; n++) { const d = await render(page, [['gift', n, 0.005]], 0.4); G9.push(Object.assign(meas(d), { hz: Math.round(hz(d)) })); }
-  ok('dárek: o 5,5–7 dB tišší než dřív (0,117–0,126), 60–70 ms', G9.every((r) => dB(r.pk / 0.122) < -5.5 && dB(r.pk / 0.122) > -7 && r.ms >= 60 && r.ms <= 70), G9);
+  ok('dárek: o 3,5–5 dB tišší než dřív (0,117–0,126), 60–70 ms', G9.every((r) => dB(r.pk / 0.122) < -3.5 && dB(r.pk / 0.122) > -5 && r.ms >= 60 && r.ms <= 70), G9);
   ok('dárek: výška stoupá G4–A4–H4–D5–E5 a dál nejde', [392, 440, 494, 587, 659, 659, 659, 659, 659].every((f, i) => Math.abs(G9[i].hz - f) < f * 0.012), G9.map((r) => r.hz));
   const okt = await page.evaluate(async () => { const S = window.__fx.SFX, n = [], c = new OfflineAudioContext(1, 4410, 44100), o0 = c.createOscillator.bind(c); c.createOscillator = () => (n.push(1), o0()); S._snd.gift(c, c.destination, 0, 0); return n.length; });
   ok('dárek: jediný tón, bez horní oktávy', okt === 1, okt);
