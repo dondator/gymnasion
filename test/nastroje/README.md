@@ -1077,10 +1077,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Zvuky** `zap` (úder) a `thunder` (hrom, parametr = síla): jediné šumové zvuky (`hiss`), pro všechny blesky ve hře i blesk ve scéně konce mraků.
   Před vlnou jednou tiché zahřmění (0,3). `GAP`: úder 340 ms, hrom 1 500 ms. Vzdálený záblesk v kulisách je schválně bez zvuku.
 - Roky 2 a 3 a příběh: `trat.js` proti verzi před K43 shodné. Kontroly `test43.js`, snímky `rok4shot.js`, výkon proti roku 2 `rok4perf.js`.
-## K47: dárek v mezeře ledové brány (23. 12.)
-- Jediná výjimka z „dárek nikdy v překážce“: `mgGift` (volá ho jen `mgSpawn`, tedy všude, kde brána vznikne: pól všech roků, cizí brána v roce 3, Rudý měsíc)
-  dá do mezery **jeden** dárek s `p.mg` = pohyb brány; výšku mu každý snímek dává `mgGap`. Magnet a saně ho uvolní (`p.mg = null`). Zlatý dárek se z něj nevybírá.
-- Patří do řady kolem brány: řada má vždy 5 dárků (4 stojící kolem + 1 v mezeře). Kde se dřív do širší mezery vešly dva stojící dárky (rok 1 úseky 4.1
-  a 4.2, část bran v Rudém měsíci), nahradí je. Nespotřebuje `rnd()`, překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání
-  každého dárku náhodu posouvá i dřív, takže prostý `trat.js` se od pólu liší).
+## K47: řada dárků pokračuje i mezerou ledové brány (23. 12.)
+- Jediná výjimka z „dárek nikdy v překážce“: `mgRow` (volá ho jen `mgSpawn`) doplní do řady u pohyblivé ledové brány dva **stojící** dárky v mezeře, které
+  `k6Gifts` kvůli bráně vynechal. Řada má 6 dárků po 38 px. Týká se úseku 4.3 roku 1, pólu v dalších rocích a cizí brány v roce 3; v úsecích 4.1 a 4.2 roku 1 už celá byla.
+- Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
+  takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
