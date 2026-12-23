@@ -22,7 +22,7 @@ const VPS = { pc: [1280, 720], tl: [844, 390, 1], tp: [390, 844, 1], sm: [667, 3
           const p = G.prs.find((q) => q.x > G.PX - 10 && q.x < G.PX + 260); if (p) ty = p.y;
           const ch = G.obs.find((o) => o.k === 'ch' && o.x > G.PX - 40 && o.x < G.PX + 200); if (ch) ty = ch.y - ch.len / 2 - 40;
           const ic = G.obs.find((o) => o.k === 'ic' && o.x > G.PX - 60 && o.x < G.PX + 250); if (ic) ty = Math.max(ty, ic.y + ic.len / 2 + 60);
-          if (!nv.d.hold) hd = G.t > 1.2; else if (!nv.d.rel) hd = false; else hd = G.y + G.vy * 0.13 > ty;
+          window.__tw = (window.__tw || 0) + 1 / 60; if (!nv.d.hold) hd = window.__tw > 1.2; else if (!nv.d.rel) hd = false; else hd = G.y + G.vy * 0.13 > ty;
           T.hold(hd); T.step(1 / 60);
         }
         const nv = T.nv();

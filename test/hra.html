@@ -7548,8 +7548,11 @@ body.tight .sh-root .sh-grid.k17g {
     ck: "Příště začneš tady",
     skip: "Přeskočit návod",
   };
-  const NV = { off: LS.get("xm-santa-tut", 0) ? 1 : 0, d: Object.assign({}, LS.get("xm-santa-nav", null) || {}), hv: false, ha: 0, ra: 0, ft: 0, sp: {}, g0: 0, del0: 0, cp: 0, mt: -1, nb0: 0, ck: 0, ct: 0, la: 0, l0: 0, lk: "", anc: {}, last: null, gh: null, lr: null, sr: null, pr: null, cache: new Map() };
+  const NV = { dw: 0, hh: 0, ndg: 0, off: LS.get("xm-santa-tut", 0) ? 1 : 0, d: Object.assign({}, LS.get("xm-santa-nav", null) || {}), hv: false, ha: 0, ra: 0, ft: 0, sp: {}, g0: 0, del0: 0, cp: 0, mt: -1, nb0: 0, ck: 0, ct: 0, la: 0, l0: 0, lk: "", anc: {}, last: null, gh: null, lr: null, sr: null, pr: null, cache: new Map() };
   const nvAct = () => !NV.off && !yMode && pas === 0 && !tScn;
+  // K45: dokud hráč nesplní „Drž“ a „Pusť“, let ještě nezačal: čas úseku, body, mise ani vzdálenost neběží (jen ujíždí krajina)
+  const nvWait = () => nvAct() && (!NV.d.hold || !NV.d.rel);
+  const NVW = 6; // s držení bez puštění, po kterých štítek „Pusť“ znovu naběhne (a pak zase po stejné době)
   function nvDone(k) {
     if (NV.d[k]) return;
     NV.d[k] = 1;
@@ -7565,6 +7568,7 @@ body.tight .sh-root .sh-grid.k17g {
   function nvReset() {
     if (LS.get("xm-santa-tut", 0)) NV.off = 1;
     NV.hv = !NV.off && !NV.d.hold;
+    NV.dw = NV.hh = 0;
     NV.ha = NV.ra = NV.ft = NV.cp = NV.ck = NV.la = NV.l0 = 0;
     NV.sp = {};
     NV.g0 = 0;
@@ -7601,7 +7605,12 @@ body.tight .sh-root .sh-grid.k17g {
       // puštění se sčítá (kdo ťuká, pustí taky): celkem 0,5 s
       if (!hold) {
         NV.ra += dt;
+        NV.hh = 0;
         if (NV.ra > 0.5) nvDone("rel");
+      } else if ((NV.hh += dt) > NVW) {
+        NV.hh = 0;
+        NV.l0 = NV.ft;
+        NV.ndg = (NV.ndg || 0) + 1;
       }
       return dt;
     }
@@ -10081,8 +10090,8 @@ body.tight .sh-root .sh-grid.k17g {
       LS.set("xm-santa-best", best);
       hubBest(best);
     }
-    if (!yMode && !passDone && !won && dist > (bdp[pas] || 0)) {
-      bdp[pas] = dist;
+    if (!yMode && !passDone && !won && dist - NV.dw > (bdp[pas] || 0)) {
+      bdp[pas] = dist - NV.dw;
       LS.set("xm-santa-bdp", bdp);
     }
     const k11p = k11Pre();
@@ -10292,7 +10301,8 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     if (st !== "play" || paused) return;
-    msCheck(dt);
+    const wt = nvWait(); // K45: před „Drž“ a „Pusť“ se let nepočítá
+    msCheck(wt ? 0 : dt);
     dt = nvStep(dt);
     const bk = boostTo > 0 ? boostK : 1;
     if (boostTo > 0) {
@@ -10303,11 +10313,12 @@ body.tight .sh-root .sh-grid.k17g {
       balls = [];
       prs = [];
     }
-    t += dt * bk;
+    if (!wt) t += dt * bk;
     const v = speed();
     dist += v * dt * bk;
+    if (wt) NV.dw += v * dt * bk;
     flame += dt;
-    const dp = ((v * dt * bk) / 30) * mult();
+    const dp = wt ? 0 : ((v * dt * bk) / 30) * mult();
     pts += dp;
     S.dist += dp;
     if (boostTo > 0 && t >= boostTo) {
@@ -27396,7 +27407,7 @@ body.tight .sh-root .sh-grid.k17g {
     else drawGround();
     csWipeGround();
     if (!yMode && bdp[pas] > 0 && st !== "menu" && !menuBg()) {
-      const fxp = PX + (bdp[pas] - dist);
+      const fxp = PX + (bdp[pas] + NV.dw - dist);
       if (fxp > -60 && fxp < W + 80) {
         if (rmT0 < 0) rmT0 = flame;
         recMarker(fxp, flame - rmT0);
@@ -27824,7 +27835,7 @@ body.tight .sh-root .sh-grid.k17g {
       },
       loopDt: (raw) => loopDt(raw),
       // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
-      nv: () => ({ off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lo: NV.lo, la: NV.la, fs: NV.fs, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
+      nv: () => ({ wait: nvWait(), dw: NV.dw, ndg: NV.ndg, off: NV.off, d: Object.assign({}, NV.d), hv: NV.hv, lk: NV.lk, lo: NV.lo, la: NV.la, fs: NV.fs, lr: NV.lr, sr: NV.sr, pr: NV.pr, sp: Object.assign({}, NV.sp), mt: NV.mt, ck: NV.ck, act: nvAct(), skip: nvSk.classList.contains("on"), sc: (cv.clientWidth || 960) / 960 }),
       nvdo: { done: nvDone, off: nvOff, fresh: () => { NV.off = 0; NV.d = {}; LS.set("xm-santa-nav", {}); } },
       // K34: open / ask = okno a karta hned, due = má se ptát, q = uložený stav, ctx = údaje ke zprávě, P = prahy
       ohlas: { open: ohOpen, ask: ohAsk, due: ohDue, q: ohQ, ctx: ohCtx, P: OHP, fl: (n) => (S12.fl = n) },
