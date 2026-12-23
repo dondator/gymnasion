@@ -1077,3 +1077,16 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Zvuky** `zap` (úder) a `thunder` (hrom, parametr = síla): jediné šumové zvuky (`hiss`), pro všechny blesky ve hře i blesk ve scéně konce mraků.
   Před vlnou jednou tiché zahřmění (0,3). `GAP`: úder 340 ms, hrom 1 500 ms. Vzdálený záblesk v kulisách je schválně bez zvuku.
 - Roky 2 a 3 a příběh: `trat.js` proti verzi před K43 shodné. Kontroly `test43.js`, snímky `rok4shot.js`, výkon proti roku 2 `rok4perf.js`.
+## K48: rok 5 Cesta zpět – vzhled (24. 12.)
+- **Kdy**: jen klasická hra v roce 5 (i starší rok 5 z mapy). Menu, příběh, Rudý měsíc a ostatní roky beze změny. Jen vzhled: pořadí kapitol
+  ani trať se nemění (`trat.js` roky 2–5 shodné s verzí před K48). Přepínač prototypu `?rok5=1` neexistuje.
+- **Vzhled**: `R5` = zapnuto, nastavuje jen `rokPal()`. Sada `ROKPAL[5]` se dopočítá z noční sady při prvním použití (`r5Mk`, barvy převádí `r5Col`:
+  modré do modrozelené, teplé a sněhové zůstávají). `w` může být pole po úsecích (velký měsíc a záře všude, město a bouře tlumené).
+- **Pozor na `fog`**: řídí pohyb vloček a ty berou `Math.random`, takže změna `fog` v sadě roku posune náhodu a změní trať. Proto se v roce 5
+  nemění a měsíc ve vánici rozjasňuje výjimka v `mA`.
+- **Polární záře** `r5Aurora`: tři široké závěsy s paprsky. `r5Blit` ji překresluje do vlastního plátna každý třetí snímek; úsporný režim má stojící obrázek (`aurLow`).
+- **Čitelnost**: nerozsvícený drát řetězu je v roce 5 světlejší (na tmavých domech zanikal), kry u země jsou tlumeně modrozelené, ať z nich ledové brány
+  vystupují, mraky v popředí bouře nejsou syté.
+- **Výkon** (`node rok4perf.js '{"yr":5}'`, velmi vytížený stroj, medián ms rok 2 / rok 5): les 37,6 / 41,5, město 41,0 / 49,4, mraky 47,7 / 53,7, pól 50,1 / 50,3;
+  úsporný režim 18,6 / 23,3, 22,9 / 28,1, 32,0 / 32,7, 28,1 / 27,1. Před `r5Blit` bylo město 60,7. Na skutečném telefonu nezměřeno.
+- Nástroje: `test48.js` (kontroly), `rokshot.js` (snímky libovolného roku po kapitolách: překážky, blesk, řetěz, brána, přechod, konec roku).
