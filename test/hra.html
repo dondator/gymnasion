@@ -14151,7 +14151,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   const BKH = '<a class="ak-chip sq ak-back" href="index.html" aria-label="' + TXTU.back + '">' + ai("back") + "</a>";
   // náhled grafiky pro ladění (jen s ?art=1 v adrese; nic nemění)
-  if (/[?&]art=1/.test(location.search))
+  if (ZKUS && /[?&]art=1/.test(location.search))
     window.__gyArt = {
       figure: (c, L, o) => figure(c, L, o || {}),
       SHOP,

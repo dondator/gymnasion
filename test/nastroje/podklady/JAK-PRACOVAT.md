@@ -3,7 +3,8 @@
 Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/artifact/6ykn3YXuxdqpFGYrp3q8NZ
 
 ## Závazná pravidla od Dominika
-- Měnit se smí jen složka `test/` v repozitáři dondator/gymnasion. Ostrá hra (`rozvazka.html`, `js/sb.js`, kořen) se nemění až do spuštění.
+- Měnit se smí jen složka `test/` v repozitáři dondator/gymnasion. Ostrá hra v kořeni se nikdy neupravuje ručně: vyrábí ji `node test/nastroje/vydani.js`
+  (README, oddíl VYDÁNÍ). Do spuštění se výsledek nepushuje; po spuštění po každé změně: sady → vydani.js → vydani.test.js → commit → push.
 - Vzhled a rozložení: NEJDŘÍV obrázek návrhu (na požádání 2–3 varianty), stavět až po jeho ano. Nejlevnější návrh = snímek skutečné hry s dočasnou úpravou přes Playwright.
 - Šetřit limit: jeden subagent naráz (Opus), drobnosti dělat přímo, připomínky zpracovávat po dávkách (ne kolo po každé drobnosti), nezakládat dlouho žijící agenty s obřím kontextem – raději nový agent s krátkým zadáním.
 - Plné sady kontrol jen jednou, při sloučení do main.

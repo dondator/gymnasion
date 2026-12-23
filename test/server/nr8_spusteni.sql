@@ -13,6 +13,10 @@ begin
     raise notice 'Spuštění už proběhlo (%). Nic se nezměnilo.', (select v from public.nr_cfg where k = 'spusteno');
     return;
   end if;
+  -- pojistka: na serveru musí být poslední nr8_server.sql (jinak se nic nezmění a hlásí se chyba)
+  if not exists (select 1 from pg_proc where oid = to_regprocedure('public.nr_info()') and prosrc like '%spusteno%') then
+    raise exception 'Nejdřív spusť celý soubor nr8_server.sql (poslední verzi), pak znovu tenhle. Zatím se nic nezměnilo.';
+  end if;
 
   -- 1) zálohy
   perform public.zaloha('před spuštěním nové verze (nr8)');

@@ -31,3 +31,7 @@ select pg_temp.ok((select count(*) from zalohy) >= 1, 'spuštění: záloha star
 select pg_temp.ok((select count(*) from nr_penize) = 0 and (select count(*) from nr_pen_pohyb) = 0, 'spuštění: peněženky od nuly');
 select pg_temp.ok((select count(*) from nr_ohlas) = 1, 'spuštění: zprávy hráčů zůstaly');
 select pg_temp.ok((select radce is not null and zdroj = 'trida' from nr_profil where user_id = '00000000-0000-0000-0000-000000000002'), 'spuštění: odměna Rádce a značka zdroje zůstaly');
+-- návrat ke staré hře
+\ir ../nr8_navrat.sql
+select pg_temp.ok(has_function_privilege('authenticated', 'public.submit_flight(text,int,int,int,int)', 'execute') and has_column_privilege('authenticated', 'public.game_progress', 'data', 'update')
+  and has_column_privilege('authenticated', 'public.game_progress', 'data', 'insert') and not has_column_privilege('authenticated', 'public.game_progress', 'best_score', 'update'), 'návrat: stará hra smí ukládat, rekord přímo přepsat nesmí');

@@ -5,6 +5,8 @@ Všechno spouštíš ty v Supabase. Nikdy nepotřebuju heslo k databázi ani taj
 | Soubor | Kdy | Co udělá |
 |---|---|---|
 | `nr8_server.sql` | teď, jednou (opakovat jde bez škody) | Přidá nový server. Ostrá hra běží dál beze změny. |
+| `nr8_predkontrola.sql` | po `nr8_server.sql` | Jen se podívá, jestli je vše připravené. Nic nemění. |
+| `nr8_navrat.sql` | jen v nouzi | Povolí staré hře zase ukládat. |
 | `nr8_spusteni.sql` | až v den spuštění nové verze | Záloha, Síň slávy, Průkopník a Legenda, úplný restart, vypnutí staré verze. |
 
 ## 1. Teď: nainstalovat nový server
@@ -45,7 +47,7 @@ Stropy jsou v `nr_cfg` a jdou změnit jedním řádkem, např. denní strop dár
 **Zpětná vazba a značka zdroje (K34, 22. 12.):** stejný soubor přidá zprávy „Napsat autorovi“, známky „Baví tě to?“, odměnu za první zprávu
 (300 dárků a titul Rádce, jednou za účet) a nové části stránky pro učitele. Nic zvlášť nespouštíš. Spuštění (krok 3) zprávy, známky ani značky nemaže.
 - Limity: `update public.nr_cfg set v = '10' where k = 'ohl_den';` (zpráv za den, výchozí 5; celkem na účet `ohl_celkem` 30; dárky za první zprávu `ohl_darky` 300).
-- **Odkaz pro každou skupinu testu:** za adresu přihlašovací stránky přidej `?z=slovo`, např. `…/test/?z=trida-2a`. Jen malá písmena bez háčků, číslice
+- **Odkaz pro každou skupinu testu:** za adresu přihlašovací stránky přidej `?z=slovo`, např. `https://dondator.github.io/gymnasion/?z=trida-2a` (před spuštěním `…/gymnasion/test/?z=…`). Jen malá písmena bez háčků, číslice
   a pomlčka, nejvýš 16 znaků. Kdo si přes odkaz založí účet, je v přehledu učitele pod touhle značkou. Později ji nejde změnit, starší účty jsou „bez značky“.
 
 ## 2. Zkoušení (zkušební verze)
@@ -54,19 +56,18 @@ Zkušební verze začne nový server používat sama, jakmile ho najde. Než spu
 
 ## 3. Den spuštění
 
-1. Řeknu ti, kdy je nová verze připravená k nahrání.
-2. V SQL Editoru spusť nejdřív znovu celý `test/server/nr8_server.sql` (poslední verzi), pak celý `test/server/nr8_spusteni.sql` → **Run** → **Run query**.
-   Spuštění vynuluje i peněženky – všichni začnou s 0 dárky a bez koupených věcí.
-3. Výsledek musí být **„Hotovo. Spuštěno …“**. Pošli mi ho a já hned nahraju novou verzi hry.
-4. Řekni studentům, ať hru jednou znovu načtou.
+1. Kdykoliv předem (hráči nic nepoznají): celý `nr8_server.sql` (poslední verzi), pak `nr8_predkontrola.sql` – všude musí být **OK**.
+2. V domluvenou chvíli celý `nr8_spusteni.sql` → **Run** → **Run query**. Výsledek **„Hotovo. Spuštěno …“** mi hned pošli.
+   Od té chvíle stará hra neukládá. Všichni začínají s 0 dárky a bez koupených věcí, účty zůstávají.
+3. Já hned nahraju novou hru (`node test/nastroje/vydani.js`, commit, push). Na webu je do několika minut.
 
-Podruhé už soubor nic neudělá, má pojistku.
+Pořadí 2 → 3 se nesmí prohodit: kdo by novou hru hrál před bodem 2, přišel by o postup, nebo by si ho naopak nesl do ostré.
+Podruhé už `nr8_spusteni.sql` nic neudělá, má pojistku. Když chybí poslední `nr8_server.sql`, skončí chybou a nic nezmění.
 
-**Kdyby bylo potřeba vrátit starou verzi** (jen v nouzi):
-```
-grant execute on function public.submit_flight(text, int, int, int, int) to authenticated;
-grant insert (user_id, game, data), update (user_id, game, data) on public.game_progress to authenticated;
-```
+Po spuštění přestane zkušební verze (`test/`) server používat: pozná to z `nr_info` a hraje se v ní jen v zařízení.
+Účty, žebříčky a peněženky jsou totiž společné. Další změny serveru se zkoušejí na místním PostgreSQL (oddíl 5).
+
+**Návrat ke staré hře** (jen v nouzi): celý `nr8_navrat.sql` a já pustím `node test/nastroje/vydani.js --zpet` a nahraju.
 
 ## 4. Užitečné příkazy (SQL Editor, vždy jen jeden řádek)
 

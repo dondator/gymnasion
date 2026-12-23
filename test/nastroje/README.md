@@ -617,7 +617,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `TXTU.yHalf` = 8 názvů půlek (1. půlka kapitoly = 1. úsek + půl 2., 2. půlka = půl 2. + 3.): Lesem ke vsi, Vsí do vánice, Cesta do centra,
   Mezi mrakodrapy, Oblaky do bouře, Bouří ke hvězdám, Kry pod září, Domů do dílny. Mapa, `yBlName` (štítek „Rok 2 · Mezi mrakodrapy“), pruh po letu.
 - Odpočet: `k17LeftH()` – červená pilulka `.ak-xm` (bez náklonu) pod názvem hry („Vánoční kusy ještě N dní“, poslední den „jen dnes“), do `K17.END`.
-- Kód uložení zrušen: `SVBH()` vrací prázdno (kód šel padělat z kódu hry). Funkce `svCode`/`svLoad` zatím zůstaly kvůli test4/test17; smazat při úklidu.
+- Kód uložení zrušen: `SVBH()` vrací prázdno (kód šel padělat z kódu hry). Funkce `svCode`/`svLoad` a okno s kódem smazány při úklidu 23. 12.
 - Štítek místa v roce 2 (8 teček): třída `.d8` – menší tečky a písmo, posunutý o 50 px doleva, aby nenarazil do misí (pravý okraj ≤ 845 px).
 
 ## K30: dárky a nákupy přes server (21. 12.)
@@ -860,3 +860,17 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Zkouška zvuků má 25 tlačítek; „Řada dárků“ jde stejnou cestou jako ve hře, takže z 6 dárků po 80 ms zazní 3.
 - Kontroly: `node test38.js` (četnost, zeslabení, vyzvednutí na všech místech, průlet), `test33.js`, `test35.js`. Četnosti: `node zvuk38.js '{"n":20,"sec":3,"lvl":"good","pu":1}' vystup.json`
   (bot + zápis každého zvuku, `HRA=` jiná verze). Se stejným semínkem bývá u obou verzí totožný první let (ne vždy, ověřit podle `g`), další se rozejdou.
+
+## VYDÁNÍ: ostrá hra z test/ (23. 12.)
+- **Kořen repozitáře se neupravuje ručně.** `node vydani.js` vyrobí z `test/` ostrou hru do kořene (`index.html` přihlášení, `hra.html`, `ucitel.html`,
+  `sw.js`, manifest, obrázky, `hudba/`), `rozvazka.html` = přesměrování ze staré adresy (nese `?z=`, `v=2` obchází 10min mezipaměť Pages).
+  Opakovatelné; `--kontrola` porovná kořen s test/, `--zpet` vrátí starou hru ze `stara/`, `--do=složka` nanečisto. Když vzor k úpravě ve
+  zdroji chybí nebo je dvakrát, skript skončí chybou a nic nezapíše. `js/sb.js` je společný pro obě verze a skript ho nemění.
+- **Přepínač `ZKUS`** (začátek skriptu v `hra.html`, `index.html`): true = zkušební. Při false: `GU.test` false (bez „Začít od nuly“, měření, zkoušky zvuků),
+  přihlášení v `gy-user-vr` místo `gy-user-test`, postup `xm:V-<id>:` místo `xm:T-<id>:` (stará hra má `xm:<id>:`, zůstává netknutá kvůli návratu),
+  `N8V` 4 místo 3, žádné `?art=1`, `?mer=1` a žádný žebříček staré hry (`lb`).
+- **Po spuštění** (`nr_info.spusteno`) zkušební verze server nepoužívá (`S.ven`): účty, žebříčky a peněženky jsou společné a zkušební postup by se
+  přes zálohu dostal do ostré hry. Server navíc od spuštění bere jen postup verze 4.
+- Bez knihovny Supabase (bez připojení, blokovaná síť) je `sb` undefined místo chyby; dřív se hra vůbec neotevřela.
+- Kontroly: `node vydani.test.js` (http pod /gymnasion/, stará adresa, manifest, service worker, přihlášení, `?z=`, verze postupu, návrat);
+  `OSTRA=1 node <sada>.js` pustí sady proti ostré verzi v kořeni (test, click, ui, prihlaseni, test34, test29, test4, test5, test16, test17). `test35.js` (měření) jen proti test/.
