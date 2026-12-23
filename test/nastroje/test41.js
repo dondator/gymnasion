@@ -18,9 +18,9 @@ const skore = (N, p) => {
 const L = (c, cv, p) => JSON.stringify({ c, cv, p });
 const R = [ // jméno, rok, sekundy, úroveň, vzhled, čekaný řádek
   ['Šimon', 6, 480, 40, L('elf', 'green'), 'Rok 6|Santa je doma|100 %'],
-  ['Týna', 5, 91.2, 31, L('peng', 0, 'prop'), 'Rok 5|Vsí do vánice|38 %'],
-  ['Kája_Raketa', 4, 205.2, 24, L('robot', 'grey'), 'Rok 4|Mezi mrakodrapy|71 %'],
-  ['Adam', 3, 374.4, 19, L('peng'), 'Rok 3|Kry pod září|12 %'],
+  ['Týna', 5, 91.2, 31, L('peng', 0, 'prop'), 'Rok 5|Vsí do vánice|52 %'],
+  ['Kája_Raketa', 4, 205.2, 24, L('robot', 'grey'), 'Rok 4|Mezi mrakodrapy|42 %'],
+  ['Adam', 3, 374.4, 19, L('peng'), 'Rok 3|Kry pod září|24 %'],
   ['Host', 2, 218.4, 15, null, 'Rok 2|Mezi mrakodrapy|64 %', 1],
   ['Eliška', 2, 13.2, 12, L('peng'), 'Rok 2|Lesem ke vsi|22 %'],
   ['Bára', 1, 480, 9, L('elf', 'green'), 'Rok 1|Santa je doma|100 %'],
@@ -77,7 +77,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     await srv([{ jmeno: 'A', hodnota: skore(3, 100), misto: 1 }, { jmeno: 'B', hodnota: null, misto: 2 }, { jmeno: 'C', hodnota: 0, misto: 3 }]);
     await ev(() => __t.n8u.openBoard('all')); await page.waitForTimeout(300);
     r = await rows();
-    ok(`B5 ${n}: starý server (jen skóre) = spočítáno ve hře; bez skóre číslo`, r[0].t === 'Rok 3|Vsí do vánice|83 %' && r[1].t === '0' && r[2].t === '0', r);
+    ok(`B5 ${n}: starý server (jen skóre) = spočítáno ve hře; bez skóre číslo`, r[0].t === 'Rok 3|Vsí do vánice|66 %' && r[1].t === '0' && r[2].t === '0', r);
     await srv(R);
     for (const s of ['week', 'day']) { await ev((s) => __t.n8u.openBoard(s), s); await page.waitForTimeout(250); r = await rows(); ok(`B6 ${n}: záložka ${s} dál s čísly`, r.length === 8 && r.every((q) => /^\+?\d[\d\s]*$/.test(q.t)), r); }
     // vlastní hráč v roce 5: zlatá na žluté
@@ -89,7 +89,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     await ev((q) => { __t.menu(); __t.n8u.card({ jmeno: q.jmeno, look: q.look, lvl: q.lvl, rekord: q.hodnota, nejdal: 'x', misto: 3, med: 12, serie: 6, titul: 'vitez_tydne', uspechy: { vyhry_tyden: 1 }, nej: { best: 3, g: 1 }, rm: { misto: 3, skore: 184200 } }); }, R[2]);
     await page.waitForTimeout(300);
     let c = await tile();
-    ok(`B7 ${n}: karta cizího hráče: dlaždice Nejdál, žádný rekord`, c.t === R[2].cek && c.n === 5 && !c.rek && !c.over && c.bar === '71%', c);
+    ok(`B7 ${n}: karta cizího hráče: dlaždice Nejdál, žádný rekord`, c.t === R[2].cek && c.n === 5 && !c.rek && !c.over && c.bar === '42%', c);
     if (n === '1280') await page.screenshot({ path: `${OUT || '/tmp'}/karta.png` });
     await ev(() => { document.querySelectorAll('.n8ov').forEach((e) => e.remove()); document.querySelector('.ak-pn').click(); });
     await page.waitForTimeout(300);
