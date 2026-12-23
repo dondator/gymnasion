@@ -18,7 +18,7 @@ const job = async (m, tel) => {
   }, m);
   const shot = async (name, toast) => {
     for (let k = 0; k < 2; k++) {
-      await page.evaluate((toast) => { const T = __t; T.lisS({ s: 'S2' }); T.lista('E2'); T.k5set({ gifts: 23, obs: T.g().obs.filter((o) => o.x > 330 && o.x < 650 && o.y > 200) }); Object.assign(T.k5().k5, { chS: 3, nrS: 0, incT: 0 }); T.k13do.set({ ban: null, fxBan: 0, LT: { cur: null, ph: 0, dark: 0 }, toasts: toast ? [{ l: 2, txt: toast, z: 1, ck: 1 }] : [] }); T.k7().q.length = 0; T.draw(); T.post(); }, toast);
+      await page.evaluate((toast) => { const T = __t; T.k5set({ gifts: 23, obs: T.g().obs.filter((o) => o.x > 330 && o.x < 650 && o.y > 200) }); Object.assign(T.k5().k5, { chS: 3, nrS: 0, incT: 0 }); T.k13do.set({ ban: null, fxBan: 0, LT: { cur: null, ph: 0, dark: 0 }, toasts: toast ? [{ l: 2, txt: toast, z: 1, ck: 1 }] : [] }); T.k7().q.length = 0; T.draw(); T.post(); }, toast);
       await page.waitForTimeout(80);
     }
     await page.screenshot({ path: `${OUT}/${name}.png` });

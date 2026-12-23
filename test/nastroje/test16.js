@@ -28,7 +28,7 @@ const { open } = require('./h.js');
       let s = T.y16(); ok('2a rok 5: přes hranici les→město se letí dál, bod se neodemkne', T.g().st === 'play' && T.g().pas === 1 && s.ycU === 0, s);
       T.setT(118.5); run(3, mid); s = T.y16();
       ok('2b rok 5: na začátku nad mraky se odemkne 2. záchytný bod (půlka 4) a uloží', T.g().pas === 2 && s.ycU === 4 && JSON.stringify(JSON.parse(localStorage.getItem('xm:T-host:yck'))) === '[5,4]', s);
-      ok('2c hláška „Záchytný bod“', T.TXTU.yCk === 'Záchytný bod');
+      ok('2c hláška „+1 pasáž“ (K40)', T.TXTU.yCk === '+1 pasáž');
       yr(7); T.start(); for (let p = 0; p < 3; p++) { T.setT(118.5); run(3, mid); }
       s = T.y16(); ok('2d rok 7: celou cestou žádný záchytný bod', T.g().pas === 3 && s.ycU === 0 && T.g().st === 'play', s);
       yr(3); T.start(); T.setT(58.5); run(3, mid); const c3h = T.y16().ycU;
