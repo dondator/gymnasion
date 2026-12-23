@@ -5627,9 +5627,38 @@ body.tight .sh-root .sh-grid.k17g {
 .k11br .k11rk{color:var(--ak-ice);padding-top:4px;text-align:right}
 .k11br .k11nm{padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .k11br .k11sc{padding-top:4px}
+/* K41: rok, pasáž, procento místo čísla skóre Celkem (.pz = základ, rozměry podle místa: okno .n8dal, po letu .pzE, statistiky .pzS, menu .pzM, karta .n8far).
+   Barva roku: --rc = lem řádku a rámeček obrázku, --rt = písmo „Rok N“. Vlastní žlutý řádek má pod barvou ještě tmavou linku, ať nezanikne zlatá. */
+.rk1{--rc:#A9BEF0;--rt:#A9BEF0}.rk2{--rc:#1FBF74;--rt:#3FDB92}.rk3{--rc:#3D8BFF;--rt:#7FB2FF}.rk4{--rc:#B05CFF;--rt:#CF9BFF}.rk5{--rc:#FFD21F;--rt:#FFD21F}.rk6{--rc:#F0303A;--rt:#FF8A90}
+.pz{display:flex;align-items:center;gap:14px;font-size:22px;line-height:1.1;white-space:nowrap;letter-spacing:0;text-transform:none}
+.pz svg,.n8far>svg{width:36px;height:34px;flex:none;border-radius:9px;box-shadow:0 0 0 3px var(--rc)}
+.pzr{flex:none;font-style:normal;padding-top:4px;color:var(--rt)}
+.pzn{flex:1;min-width:0;padding-top:4px;text-align:left;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.pzp{flex:none;padding-top:4px;font-size:26px}
+.me .pzn,.me .pzr{color:var(--ak-deep)}
+.me .pz svg{box-shadow:0 0 0 3px var(--rc),0 0 0 5px #0B1B55}
+.pzE{display:grid;grid-template-columns:32px 54px;gap:0 10px;align-items:center;justify-items:center;margin-top:-5px}
+.pzE svg{width:32px;height:30px;grid-row:1/3;border-radius:8px;box-shadow:0 0 0 2.5px var(--rc)}
+.me .pzE svg{box-shadow:0 0 0 2.5px var(--rc),0 0 0 4px #0B1B55}
+.pzE .pzr{font-size:16px;line-height:18px;padding-top:3px}
+.pzE .pzn{display:none}
+.pzE .pzp{font-size:18px;line-height:18px;padding-top:2px;color:#fff}
+.me .pzE .pzp{color:var(--ak-deep)}
+.k11b3 .pzE{grid-template-columns:42px 72px}
+.k11b3 .pzE svg{width:42px;height:39px}
+.k11b3 .pzE .pzr{font-size:23px;line-height:24px}
+.k11b3 .pzE .pzp{font-size:24px;line-height:24px}
+.pzS svg{display:none}.k12sr .pzS{flex:none;padding-top:0;overflow:visible}.k12sr .pzS span{flex:none;color:#fff;font-weight:inherit;font-size:24.5px;padding-top:0;overflow:visible}.k12sr .pzS .pzr{font-size:24.5px;padding-top:0}.k12sr .pzS .pzp{font-size:27px}
+.pzM{gap:9px;font-size:18px}.pzM svg{width:24px;height:22px;border-radius:6px;box-shadow:0 0 0 2px var(--rc)}.pzM .pzr,.pzM .pzn{padding-top:2px}.pzM .pzp{font-size:19px;padding-top:2px;color:#fff}
 .k11br .k7lb{width:34px;height:34px}
 .k11br .k7lb b{font-size:14px;padding-top:4px}
 .k11br .k8nl{width:34px}
+.k11z .k11br{grid-template-columns:32px minmax(0,1fr) 34px auto;padding:0 12px 0 6px}
+.k11z.k11b3 .k11br{grid-template-columns:40px minmax(0,1fr) auto}
+.k11z .k11br{box-shadow:inset 0 0 0 2px var(--rc)}
+.k11z .k11br.me{box-shadow:inset 0 0 0 2.5px var(--rc),inset 0 0 0 4.5px #0B1B55,0 5px 0 var(--ak-yellow-d)}
+.k11z .k11br.me.up{box-shadow:inset 0 0 0 2.5px var(--rc),inset 0 0 0 4.5px #0B1B55,0 10px 0 var(--ak-yellow-d)}
+.k11z.k11b3 .k7lb,.k11z.k11b3 .k8nl{display:none}
 .k11br.me{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d);z-index:2}
 .k11br.me .k11rk{color:var(--ak-deep)}
 .k11br.me .k7lb{background:var(--ak-deep);border-radius:50%}
@@ -12247,7 +12276,7 @@ body.tight .sh-root .sh-grid.k17g {
       serie: streakGet().n,
       lvl: L.lvl,
       med: medCnt(),
-      rekord: Math.max(best, ybest),
+      rekord: postupMy(),
       nejdal: k12Far(),
     });
   }
@@ -12807,7 +12836,7 @@ body.tight .sh-root .sh-grid.k17g {
   const yP = () => (K21.fly ? K21.k : yOldOn() ? yOld : yr);
   const yK = () => Math.max(0, yP() - 2);
   const YH = PEND / 2;
-  const yBl = (N) => (K21.fly ? [0] : N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : N <= 6 ? [0, 4] : [0]);
+  const yBl = (N) => (K21.fly ? [0] : yBlK(N));
   // půlka, ve které je let (kapitola p, čas v kapitole tt)
   const yHalfAt = (p, tt) => Math.max(0, Math.min(7, 2 * p + (tt >= YH ? 1 : 0)));
   function yBlOf(h, N) {
@@ -12895,6 +12924,55 @@ body.tight .sh-root .sh-grid.k17g {
     return b;
   }
   const yScAt = (N, p, tt) => Math.floor(yBase(N) + yRate(N) * (p * PEND + Math.max(0, Math.min(PEND, tt))));
+  // >>> K41 – POSTUP → ROK, PASÁŽ, PROCENTO. Jediné místo, kde se skóre postupu (skóre C) převádí na to, co vidí hráč.
+  // postupAt(N, s) = místo s sekund od začátku roku N; postupSc(skóre) = totéž ze skóre (celé číslo ze serveru i ze hry).
+  // Vrací { N, i, nm, u, pc, home }: i = čtvereček pasáže (0–11, 12 = doma, obrázek lpSvg), nm = jméno pasáže, u = podíl bloku
+  // od záchytného bodu k dalšímu (stejně jako horní pruh za letu), pc = celá procenta. Nezávisí na právě hraném letu ani
+  // na Rudém měsíci. Bez skóre vrací null (kdo volá, ukáže číslo jako dřív).
+  const yBlK = (N) => (N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : N <= 6 ? [0, 4] : [0]);
+  function postupAt(N, s) {
+    if (s >= 4 * PEND) return { N, i: 12, nm: TXT7.home, u: 1, pc: 100, home: true };
+    s = Math.max(0, s);
+    let i, nm, a, b;
+    if (N <= 1) {
+      i = Math.floor(s / CHT);
+      nm = ZN[i];
+      a = i * CHT;
+      b = a + CHT;
+    } else {
+      const h = Math.floor(s / YH),
+        B = yBlK(N).concat(8),
+        k = B.findIndex((q) => q > h);
+      i = LPH[h];
+      nm = TXTU.yHalf[h];
+      a = B[k - 1] * YH;
+      b = B[k] * YH;
+    }
+    const u = (s - a) / (b - a);
+    return { N, i, nm, u, pc: Math.floor(u * 100), home: false };
+  }
+  function postupSc(sc) {
+    sc = Math.floor(+sc);
+    if (!(sc > 0) || sc > 1e9) return null;
+    // + 0,5: skóre je zaokrouhlené dolů, hranice pasáží jsou celá čísla (přesně na hranici = začátek další pasáže)
+    if (sc < SVC[12]) {
+      const k = SVC.findIndex((q) => q > sc) - 1;
+      return postupAt(1, (k + (sc - SVC[k]) / SV[k]) * CHT + 1e-6);
+    }
+    let N = 1;
+    while (sc > Math.round(yBase(N + 1))) N++;
+    return postupAt(N, sc >= Math.round(yBase(N + 1)) ? 4 * PEND : (sc + 0.5 - yBase(N)) / yRate(N));
+  }
+  // vlastní hráč: nejlepší skóre postupu, nejmíň odemčený záchytný bod
+  function postupMy() {
+    return Math.max(best, ybest, pasU < 4 ? SVC[Math.max(0, Math.min(11, secU))] : Math.round(yBase(Math.max(2, yr)) + yRate(Math.max(2, yr)) * ycU * YH));
+  }
+  // řádek „obrázek pasáže v rámečku barvy roku · Rok N · název · NN %“; o = výsledek postupSc, c = další třída (rozměry podle místa)
+  const pzB = (N) => "rk" + Math.max(1, Math.min(6, N)); // třída s barvou roku (--rc lem a rámeček, --rt písmo)
+  function pzH(o, c) {
+    return '<span class="pz ' + pzB(o.N) + (c ? " " + c : "") + '" title="Rok ' + o.N + " · " + o.nm + " · " + o.pc + ' %"><svg viewBox="0 0 64 60">' + lpSvg(o.i) + '</svg><i class="pzr">Rok ' + o.N + '</i><span class="pzn">' + o.nm + '</span><span class="pzp">' + o.pc + "\u00a0%</span></span>";
+  }
+  // <<< K41
   // Záchytné body roku: ycU = nejdál odemčený začátek bloku v aktuálním roce (půlka 0–7), ySel = odkud startuje další
   // let roku (půlka). Ve starším roce (yOld) je odemčené všechno.
   let ycU = 0,
@@ -14280,7 +14358,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (u < 1) requestAnimationFrame(f);
       })();
     }
-    // K11: žebříček na obrazovce po letu – natrvalo vpravo několik řádků kolem hráče (pořadí · jméno · úroveň · skóre),
+    // K11: žebříček na obrazovce po letu – natrvalo vpravo několik řádků kolem hráče (pořadí · jméno · úroveň · nejdál, K41),
     // vlastní řádek žlutý. Když hráč novým rekordem někoho přeskočil, jeho řádek povyskočí, vyjede nahoru nad přeskočené
     // a dosedne na nové místo, pořadí se přepíše (jako v Kahootu). Bez přeskočení jen stojí; bez dat klidný prázdný stav.
     // Data: odpověď letu (last, submit_flight) a stejné čtení žebříčku jako velké okno (rpc "lb"); háčky __t.lb / __t.lbBoard.
@@ -14332,11 +14410,14 @@ body.tight .sh-root .sh-grid.k17g {
           kk = Math.min(k, W.length - 1 - wi),
           H = N < 5 ? K11L.H3 : K11L.H;
         const em = over ? (d.rank_old == null ? TXTU.lbNew : TXTU.lbUp[k === 1 ? 0 : k < 5 ? 1 : 2].replace("{n}", k)) : d && d.total ? tx("lbOf", { n: akN(d.total) }) : "";
+        // K41: v Celkem místo čísla obrázek pasáže, štítek roku a procento (Rudý měsíc dál číslo)
+        const pz = rm ? [] : W.map((r) => postupSc(r.sc));
         el.classList.toggle("k11b3", N < 5);
+        el.classList.toggle("k11z", pz.some(Boolean));
         el.innerHTML =
           head(em, over) +
           '<span class="k11bl" style="height:' + W.length * H + 'px">' +
-          W.map((r) => '<span class="k11br' + (r.me ? " me" : "") + '"><span class="k11rk">' + r.pos + '.</span><span class="k11nm">' + esc(r.nm || "") + "</span>" + k8Lv(r.r || {}) + '<span class="k11sc">' + akN(r.sc) + "</span></span>").join("") +
+          W.map((r, i) => '<span class="k11br' + (r.me ? " me" : "") + (pz[i] ? " " + pzB(pz[i].N) : "") + '"><span class="k11rk">' + r.pos + '.</span><span class="k11nm">' + esc(r.nm || "") + "</span>" + k8Lv(r.r || {}) + '<span class="k11sc">' + (pz[i] ? pzH(pz[i], "pzE") : akN(r.sc)) + "</span></span>").join("") +
           "</span>";
         const R = [...el.querySelectorAll(".k11br")],
           me = R[wi],
@@ -14847,7 +14928,7 @@ body.tight .sh-root .sh-grid.k17g {
       setTimeout(() => e.remove(), ms || 2400);
     }
     // --- kolečko 1/2/3 u hodnoty ve statistikách (label → klíč souhrnu na serveru)
-    const SK = { "Počet letů": ["fl"], "Celkem ve vzduchu": ["air"], "Nejdelší let": ["lng"], Rekord: ["best"], Dárky: ["g", "gMx"], Komíny: ["del", "delMx"], "Těsné průlety": ["near", "nearMx"], "Celé řady": ["row", "rowMx"], "Zlaté dárky": ["gold", "goldMx"], "Sebrané bonusy": ["pu", "puMx"] };
+    const SK = { "Počet letů": ["fl"], "Celkem ve vzduchu": ["air"], "Nejdelší let": ["lng"], Nejdál: ["best"], Dárky: ["g", "gMx"], Komíny: ["del", "delMx"], "Těsné průlety": ["near", "nearMx"], "Celé řady": ["row", "rowMx"], "Zlaté dárky": ["gold", "goldMx"], "Sebrané bonusy": ["pu", "puMx"] };
     function mk(label, i) {
       if (!on()) return "";
       const k = (SK[label] || [])[i],
@@ -14922,7 +15003,7 @@ body.tight .sh-root .sh-grid.k17g {
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář" };
     const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce" };
-    const SN = { best: "Rekord", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
+    const SN = { best: "Nejdál", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
     const MER = {
       posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
       soucet: ["Uletěno tento týden", "součet bodů ze všech letů", "Uletěno dnes"],
@@ -14934,14 +15015,14 @@ body.tight .sh-root .sh-grid.k17g {
     const isRm = () => (N8.st().info || {}).meritko === "rm";
     const T = {
       lb: "Žebříček", week: "Týden", day: "Dnes", all: "Celkem", end: "Uzávěrka za", prizes: "Odměny týdne", prizesD: "Odměny dne", d3: "3 dny",
-      prev: "Minulý týden", back: "Tento týden", player: "Hráč", rec: "Rekord", need: "Do 10. místa ti chybí {n} bodů", empty: "Zatím nikdo. Buď první.",
-      note: "Za 3 dny hraní v týdnu dostane odměnu každý. Nejvyšší skóre najdeš v záložce Celkem.", noteD: "Vítěz dne nosí celý další den korunku u jména.",
-      noteA: "Celkem = nejvyšší skóre všech dob. Kdo je první, nosí rámeček Polárka.",
+      prev: "Minulý týden", back: "Tento týden", player: "Hráč", need: "Do 10. místa ti chybí {n} bodů", empty: "Zatím nikdo. Buď první.",
+      note: "Za 3 dny hraní v týdnu dostane odměnu každý. Kdo se dostal nejdál, najdeš v záložce Celkem.", noteD: "Vítěz dne nosí celý další den korunku u jména.",
+      frPol: "Rámeček Polárka nosí ten, kdo je právě první v žebříčku Celkem.",
       prevT: "Konečné pořadí", prevNone: "Zatím žádný uzavřený týden.", got: "Tvoje odměna", taken: "vyzvednuto", wait: "čeká v menu",
       res: "Výsledky týdne", place: "Tvoje místo", of: "z {n} hráčů", miss: "Do 10. místa chybělo {n} bodů", take: "Vyzvednout",
       gifts: "dárků", frameW: "rámeček na týden", podium: "na stupních celkem", d3l: "za 3 dny hraní", t10: "pro 4.–10. místo",
       ach: "Úspěchy mezi hráči", inAll: "v Celkem", wW: "vítěz týdne", wD: "vítěz dne", w3: "na stupních týdne", w3s: "na stupních", top: "Teď mezi nejlepšími ve statistikách",
-      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", lvl: "Úroveň {n}", recL: "rekord", farL: "nejdál", rmW: "Rudý měsíc · týden", rmP: "místo", rmNo: "tento týden neletěl", topNo: "Zatím nic.", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
+      more: "+{n} dalších", less: "Méně", streak: "Série dní", far: "Nejdál", lvl: "Úroveň {n}", farL: "nejdál", rmW: "Rudý měsíc · týden", rmP: "místo", rmNo: "tento týden neletěl", topNo: "Zatím nic.", frame: "Rámeček", title: "Titul", none: "Žádný", pick: "Vyber",
     };
     const tt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
     const md = (n, c) => '<span class="n8md n8md' + n + (c ? " " + c : "") + '">' + n + "</span>";
@@ -14990,7 +15071,7 @@ body.tight .sh-root .sh-grid.k17g {
     function leftCol() {
       const I = N8.st().info || {}, now = Date.now();
       if (scope === "all")
-        return '<div class="n8tile n8note">' + ai("trophy") + "<span>" + (LIS.z ? "Celkem = kam se kdo dostal nejdál. Kdo je první, nosí rámeček Polárka." : T.noteA) + "</span></div>";
+        return ""; // K41: v Celkem bez levého panelu, řádky přes celou šířku okna
       const end = new Date(scope === "week" ? I.konec_tydne : I.konec_dne).getTime() || now,
         len = scope === "week" ? 7 * 864e5 : 864e5,
         pr = Math.max(0, Math.min(1, 1 - (end - now) / len));
@@ -15016,13 +15097,14 @@ body.tight .sh-root .sh-grid.k17g {
         if (prevPos && r.pos > prevPos + 1) h += '<div class="n8gap"><i></i><i></i><i></i></div>';
         prevPos = r.pos;
         const top = r.pos <= 3,
-          prize = !opt.noPrize && sc !== "all" && top && P[r.pos - 1];
-        h += '<div class="n8r' + (top ? " p" : "") + (r.is_me ? " me" : "") + (LIS.z === "ZB" ? '" style="box-shadow:inset 0 0 0 3px ' + lyc(r.ly)[0] : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
+          prize = !opt.noPrize && sc !== "all" && top && P[r.pos - 1],
+          z = sc === "all" ? postupSc(r.score) : null; // K41
+        h += '<div class="n8r' + (top ? " p" : "") + (r.is_me ? " me" : "") + (z ? " n8rz " + pzB(z.N) : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
           (top ? md(r.pos) : '<span class="n8rk">' + r.pos + "</span>") + head(r.look, 40, r.frame) +
-          '<span class="n8nm"><b>' + esc(r.display_name || "") + "</b>" + (r.crown ? ai("crown") : "") + (r.is_me && r.title && TI[r.title] ? '<span class="n8ttl">' + TI[r.title] + "</span>" : "") + "</span>" +
+          '<span class="n8nm' + "" + '"><b>' + esc(r.display_name || "") + "</b>" + (r.crown ? ai("crown") : "") + (r.is_me && r.title && TI[r.title] ? '<span class="n8ttl">' + TI[r.title] + "</span>" : "") + "</span>" +
           (prize ? '<span class="n8chip">' + ai("gift") + akN(prize) + "</span>" : "") +
           (r.lvl ? k7Lb(r.lvl) : '<span class="n8nl"></span>') +
-          '<span class="n8sc"' + (LIS.z ? ' style="width:auto"' : "") + ">" + (sc === "all" && r.lp != null ? lisRow(r) : sc === "all" || isRm() ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
+          '<span class="n8sc' + (z ? " n8dal" : "") + '">' + (z ? pzH(z) : sc === "all" || isRm() ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
       });
       return h;
     }
@@ -15030,7 +15112,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (!W) return;
       const P = W.querySelector(".n8pn");
       const M = mer();
-      const sub = scope === "all" ? [LIS.z ? T.far : T.rec, ""] : scope === "week" ? [M[0], M[1]] : [M[2], M[1]];
+      const sub = scope === "all" ? [T.far, ""] : scope === "week" ? [M[0], M[1]] : [M[2], M[1]];
       let rt = '<div class="n8sub"><span>' + T.player + '</span><span class="n8c">' + sub[0] + (sub[1] ? "<small>" + sub[1] + "</small>" : "") + "</span></div>";
       if (!r) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.load + "</span></div>";
       else if (r.error) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.err + "</span></div>";
@@ -15126,11 +15208,14 @@ body.tight .sh-root .sh-grid.k17g {
       if (lp == null) try { lp = JSON.parse(c.look || "{}").lp; } catch (e) {}
       lp = typeof lp === "number" && lp >= 0 ? Math.min(100, lp) : null;
       const tile = (ic, v, l, cls) => '<div class="n8ct' + (cls ? " " + cls : "") + '">' + ic + "<div><b>" + v + "</b><span>" + l + "</span></div></div>",
-        RM = c.rm && c.rm.misto ? c.rm : null;
+        RM = c.rm && c.rm.misto ? c.rm : null,
+        PZ = postupSc(c.rekord); // K41: místo čísla rekordu rok, pasáž a procento
       return { nn: nej.length, html:
           '<div class="n8ch">' + head(c.look, 132, c.ramecek, "n8cav") + '<div class="n8chn"><div class="n8ch1"><div class="n8cn">' + esc(c.jmeno) + "</div>" + (c.serie > 0 ? '<span class="n8cfl">' + ai("flame") + "<b>" + c.serie + "</b></span>" : "") + (c.titul && TI[c.titul] ? '<span class="n8ttl n8ttlb">' + TI[c.titul] + "</span>" : "") + "</div>" +
           '<div class="n8clv">' + k7Lb(c.lvl || 1) + "<div><span>" + tt(T.lvl, { n: c.lvl || 1 }) + "</span>" + (lp != null ? '<div class="n8lbar"><i style="width:' + lp + '%"></i></div>' : "") + '</div><span class="n8cmd">' + IMED + (c.med || 0) + " / 34</span></div></div></div>" +
-          '<div class="n8cg n8cg1">' + tile(ai("trophy"), akN(c.rekord || 0), T.recL) + tile(ai("pin"), esc(c.nejdal || "–"), T.farL) + "</div>" +
+          '<div class="n8cg n8cg1">' + (PZ
+            ? '<div class="n8ct n8far ' + pzB(PZ.N) + '"><svg viewBox="0 0 64 60">' + lpSvg(PZ.i) + "</svg><div>" + pzH(PZ, "pzK") + '<div class="n8fb"><span>' + T.farL + '</span><p><i style="width:' + PZ.pc + '%"></i></p></div></div></div>'
+            : tile(ai("pin"), esc(c.nejdal || "–"), T.farL)) + "</div>" +
           '<div class="n8cg n8cg2">' + tile(c.misto ? '<span class="n8md ' + (c.misto <= 3 ? "n8md" + c.misto : "n8mx") + '">' + c.misto + "</span>" : ai("trophy"), c.misto ? c.misto + "." : "–", T.inAll) +
           tile(ai("crown"), (U.vyhry_tyden || 0) + "×", T.wW) + tile('<span class="n8cwd">' + ai("crown") + "</span>", (U.vyhry_den || 0) + "×", T.wD) + tile(IPOD, (U.top3_tyden || 0) + "×", T.w3s) + "</div>" +
           '<div class="n8cb"><div class="n8crm' + (RM ? "" : " off") + '"><i></i><div><span>' + T.rmW + "</span><b>" + (RM ? RM.misto + ". " + T.rmP : T.rmNo) + "</b>" + (RM ? "<em>" + akN(RM.skore || 0) + "</em>" : "") + "</div></div>" +
@@ -15176,7 +15261,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<div class="n8ov n8ov2"><div class="n8pn n8kp"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + (kind === "frame" ? T.frame : T.title) + '</span></div><div class="n8kl">' +
           '<button class="n8ko' + (!cur ? " on" : "") + '" data-v="">' + T.none + "</button>" +
           list.filter((v) => names[v]).map((v) => '<button class="n8ko' + (v === cur ? " on" : "") + '" data-v="' + v + '">' + (kind === "frame" ? '<i class="n8sq n8f-' + v + '"></i>' : "") + names[v] + "</button>").join("") +
-          "</div></div></div>",
+          "</div>" + (kind === "frame" ? '<div class="n8kn">' + T.frPol + "</div>" : "") + "</div></div>",
       );
       const w = host.lastElementChild;
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -15267,7 +15352,13 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8ttlb{flex:none;height:40px;font-size:22px;padding:6px 16px 0;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}" +
       ".n8clv{display:flex;align-items:center;gap:12px}.n8clv>div{max-width:354px}.n8cmd{display:flex;align-items:center;gap:6px;margin-left:14px;font-size:24px;white-space:nowrap;padding-top:4px}.n8cmd .ak-ic{font-size:34px;margin-top:-4px}.n8cfl{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:64px;height:70px;margin:-8px -4px 0}.n8cfl .ak-ic{position:absolute;left:-10px;top:-8px;font-size:84px;width:84px;height:84px}.n8cfl b{position:relative;font-size:27px;line-height:1;padding-bottom:6px;color:#fff;text-shadow:0 2px 0 #A3121E,0 0 6px #A3121E}.n8clv .k7lb{width:54px;height:54px;flex:none}.n8clv .k7lb b{font-size:22px}.n8clv>div{flex:1;display:flex;flex-direction:column;gap:6px}" +
       ".n8clv span{font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--ak-ice)}.n8lbar{height:14px;border-radius:7px;background:var(--ak-deep);overflow:hidden}.n8lbar i{display:block;height:100%;border-radius:7px;background:var(--ak-yellow)}" +
-      ".n8cg{display:grid;gap:14px}.n8cg1{grid-template-columns:1fr 1fr}.n8cg2{grid-template-columns:repeat(4,1fr)}" +
+      // K41: řádek Celkem a dlaždice Nejdál
+      ".n8sc.n8dal{width:540px;padding-top:0}.n8dal .pz{gap:18px;font-size:26px}.n8dal .pz svg{width:38px;height:36px}.n8dal .pzr{width:92px}.n8dal .pzp{font-size:29px;color:#fff}.n8r.me .n8dal .pzp{color:var(--ak-deep)}" +
+      ".n8r.n8rz{box-shadow:inset 0 0 0 2px var(--rc)}.n8r.n8rz.me{box-shadow:inset 0 0 0 3px var(--rc),inset 0 0 0 5px #0B1B55,0 5px 0 var(--ak-yellow-d)}" +
+      ".n8kn{font-size:20px;line-height:1.25;color:var(--ak-ice);margin-top:14px}" +
+      ".n8ct.n8far{gap:22px;padding:4px 26px 0 24px}.n8far>svg{width:72px;height:68px;border-radius:15px;box-shadow:0 0 0 4px var(--rc);margin-top:-5px}.n8far>div{flex:1;gap:8px}.n8far .pzK{gap:16px;font-size:30px;line-height:1}.n8far .pzK svg{display:none}.n8far .pzr{min-width:88px;margin-top:0}.n8far .pzn{color:#fff;font-size:30px}.n8far .pzp{color:#fff;font-size:34px}" +
+      ".n8ct .n8fb{flex-direction:row;align-items:center;gap:16px}.n8fb p{flex:1;margin:0;height:14px;border-radius:7px;background:#081236;overflow:hidden}.n8fb i{display:block;height:100%;border-radius:7px;background:var(--rc)}.n8fb span{width:88px;padding-top:3px}" +
+      ".n8cg{display:grid;gap:14px}.n8cg1{grid-template-columns:1fr}.n8cg2{grid-template-columns:repeat(4,1fr)}" +
       ".n8ct{background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;height:108px;display:flex;align-items:center;gap:14px;padding:6px 18px 0;box-sizing:border-box;min-width:0}.n8ct>.ak-ic,.n8cwd .ak-ic{font-size:44px;flex:none}.n8cwd{display:flex;flex:none}" +
       ".n8ct .n8md{width:44px;height:44px;font-size:22px}.n8ct .n8md.n8mx{color:#fff}.n8ct div{display:flex;flex-direction:column;min-width:0}.n8ct b{font-size:30px;line-height:1.05;white-space:nowrap}.n8ct span{font-size:18px;color:var(--ak-ice);white-space:nowrap}" +
       ".n8cwd .ak-ic{filter:hue-rotate(155deg) saturate(.75) brightness(1.15)}" +
@@ -15304,12 +15395,13 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // profil vlevo nahoře: obrázek postavy, jméno a rekord. Úroveň hráče (pfLvl), série dní (pfStreak)
   // a denní dárek (pfDaily) zatím neexistují: v rozložení na ně čekají prázdná skrytá místa.
-  function akProfile(rec) {
+  function akProfile(rec, menu) {
+    const PZ = menu ? postupSc(postupMy()) : null; // K41
     return (
       '<div class="ak-ava" id="akAva"><span id="pfLvl" class="ak-pf" hidden></span></div><div class="ak-pn"><div class="ak-name"><span>' +
       esc(GU.name || "") +
       '</span><span id="pfStreak" class="ak-pf" hidden></span></div>' +
-      (rec > 0 ? '<div class="ak-rec">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
+      (PZ ? '<div class="ak-rec">' + pzH(PZ, "pzM") + "</div>" : rec > 0 ? '<div class="ak-rec">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>" : "") +
       "</div>"
     );
   }
@@ -15348,7 +15440,7 @@ body.tight .sh-root .sh-grid.k17g {
       akScene("menu") +
       '<div class="ak-top">' +
       BKH +
-      akProfile(rec) +
+      akProfile(rec, 1) +
       '<div class="tl2">' +
       (GYW ? GYW.posH(rec) : '<span class="ak-old">' + rankH(R, R.pr) + "</span>") +
       '<span id="pfDaily" class="ak-pf" hidden></span>' +
@@ -21708,13 +21800,14 @@ body.tight .sh-root .sh-grid.k17g {
       grp = (t, body, cls) => '<div class="k12gr ' + (cls || "") + '"><div class="k12gt">' + t + "</div>" + body + "</div>";
     const ch = statTop(S.chr),
       chN = ch ? (item("char", ch[0]) || [0, ch[0]])[1] : "–",
-      dth = statTop(S.dth, DTHN);
+      dth = statTop(S.dth, DTHN),
+      PZ = postupSc(postupMy()); // K41
     const p1 =
       '<div class="k12sc">' +
       grp(TXT12.g.fly, row("Počet letů", akN(S.fl)) + row("Celkem ve vzduchu", fmtT(S.air)) + row("Nejdelší let", fmtT(S.lng)) + row("Průměrný let", fmtT(S.fl ? S.air / S.fl : 0))) +
       grp(
         TXT12.g.prog,
-        row("Rekord", akN(best)) + (ybest > 0 ? row("Rekord v roce", akN(ybest)) : "") + row("Nejdál", k12Far()) + row("Dohraná hra", akN(S.win) + TXT12.times) + row("Nejvyšší rok", pasU >= 4 ? tx2(TXT7.year, { n: Math.max(2, yr) }) : "–"),
+        row("Nejdál", PZ ? pzH(PZ, "pzS") : k12Far()) + row("Dohraná hra", akN(S.win) + TXT12.times) + row("Nejvyšší rok", pasU >= 4 ? tx2(TXT7.year, { n: Math.max(2, yr) }) : "–"),
       ) +
       "</div>" +
       '<div class="k12sc">' +
@@ -27600,26 +27693,6 @@ body.tight .sh-root .sh-grid.k17g {
     g.fill();
   }
   // <<< K40
-  // řádek žebříčku Celkem: r.ly = rok, r.lp = čtvereček pasáže, r.ln = její jméno, r.lu = procento
-  // barvy roků: 1 běžná, 2 zelená, 3 vzácná, 4 epická, 5 legendární (RAR z obchodu), 6+ červená; druhá = písmo na štítku
-  const LYC = [["#A9BEF0", "#0B1B55"], ["#1FBF74", "#0B1B55"], ["#3D8BFF", "#fff"], ["#B05CFF", "#fff"], ["#FFD21F", "#0B1B55"], ["#F0303A", "#fff"]],
-    lyc = (n) => LYC[Math.min(6, n) - 1],
-    lyChip = (n, me) => '<span style="box-sizing:border-box;width:78px;height:30px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;padding-top:2px;font:800 18px/1 \'Baloo 2\',Inter,Arial;letter-spacing:.03em;background:' + lyc(n)[0] + ";color:" + lyc(n)[1] + (me ? ";box-shadow:0 0 0 3px #0B1B55" : "") + '">ROK ' + n + "</span>";
-  function lisRow(r) {
-    if (LIS.z === "ZA" || LIS.z === "ZB") {
-      const A = LIS.z === "ZA", c = lyc(r.ly)[0];
-      return '<span style="display:flex;align-items:center;gap:12px;width:' + (A ? 452 : 444) + 'px;font-size:22px;white-space:nowrap"><svg viewBox="0 0 64 60" style="width:' + (A ? "42px;height:39px" : "38px;height:36px;border-radius:11px;box-shadow:0 0 0 4px " + c + (r.is_me ? ",0 0 0 6px #0B1B55" : "")) + ';flex:none">' + lpSvg(r.lp) + "</svg>" +
-        (A ? lyChip(r.ly, r.is_me) : '<span style="padding:4px 0 0 4px;width:70px;color:' + (r.is_me ? "#0B1B55" : r.ly === 3 ? "#7FB2FF" : r.ly === 4 ? "#CF9BFF" : c) + '">Rok ' + r.ly + "</span>") +
-        '<span style="padding-top:4px;flex:1;text-align:left;color:' + (r.is_me ? "#0B1B55" : "#fff") + '">' + r.ln + '</span><span style="padding-top:4px;font-size:26px">' + r.lu + " %</span></span>";
-    }
-    const pic = '<svg viewBox="0 0 64 60" style="width:42px;height:39px;flex:none">' + lpSvg(r.lp) + "</svg>",
-      me = r.is_me,
-      box = '<span style="display:flex;align-items:center;gap:12px;';
-    if (LIS.z === "Z1")
-      return box + 'width:430px;font-size:22px;white-space:nowrap">' + pic + '<span style="padding-top:4px;width:72px;color:' + (me ? "#0B1B55" : "#FFD21F") + '">Rok ' + r.ly + '</span><span style="padding-top:4px;flex:1;text-align:left">' + r.ln + '</span><span style="padding-top:4px;font-size:26px">' + r.lu + " %</span></span>";
-    return box + 'width:330px;margin-top:-4px"><span style="width:34px;height:34px;border-radius:10px;background:' + (me ? "#0B1B55" : "#FFD21F") + ";color:" + (me ? "#FFD21F" : "#0B1B55") + ';font-size:22px;display:flex;align-items:center;justify-content:center;padding-top:3px;box-sizing:border-box;flex:none">' + r.ly + "</span>" + pic +
-      '<span style="flex:1;height:16px;border-radius:8px;overflow:hidden;background:' + (me ? "#C28400" : "#081236") + '"><i style="display:block;height:100%;width:' + r.lu + "%;background:" + (me ? "#fff" : "#FFD21F") + '"></i></span><span style="padding-top:4px;width:66px;text-align:right;font-size:24px">' + r.lu + " %</span></span>";
-  }
   // <<< LISTA
   // K40: značka nejdelšího letu jen v pasáži, kde je hráč opravdu nejdál (nejdál odemčený úsek příběhu); v hotových
   // pasážích, kam se vrátil přes mapu, a po dohraném příběhu není. Počítá se na startu letu a na záchytném bodu.
@@ -28013,12 +28086,6 @@ body.tight .sh-root .sh-grid.k17g {
       // K40: horní pruh (stav, praporek, značka nejdál), kam nejdál
       k40: () => ({ u: lisU(), s: k40Pct(), name: lpName(), now: lpNow(), next: lpNext(lisBl()), a: lisBl().a, b: lisBl().b, flag: FLG.d == null ? null : PX + FLG.d - dist, fb: FLG.b, rm: rmOn, far: k40Far(), score: score(), dist, toasts: toasts.map((q) => q.txt) }),
       lisSvg: () => Array.from({ length: 13 }, (q, i) => lpSvg(i)),
-      lisChip: lyChip,
-      lisTopas: (z, rows) => {
-        LIS.z = z;
-        N8.board = () => Promise.resolve({ data: rows });
-        N8U.openBoard("all");
-      },
       buy: (pr) => {
         let n = 0;
         for (;;) {
@@ -28064,6 +28131,7 @@ body.tight .sh-root .sh-grid.k17g {
       k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
+      postup: { sc: postupSc, at: postupAt, my: postupMy },
       n8do: N8,
       n8u: N8U,
       // K35: režim měření

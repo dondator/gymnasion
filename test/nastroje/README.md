@@ -964,3 +964,22 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Značka nejdál** (lucerna se stuhou, `rmSet`): jen v roce 1 a jen v nejdál odemčeném úseku; v hotových pasážích a po dohraném příběhu není.
 - **Po letu** v klasické hře místo skóre „pasáž · NN %“ a „Nejdál: Rok N · pasáž · NN %“ (`k40Far`); stuha v roce 1 je „Rok 1 · kapitola“.
 - Skóre (`score()`, `yScAt`) i data pro server beze změny. Háček `__t.k40()`; kontroly `node test40.js` (OUT=složka → snímky).
+## K41: žebříček Celkem – rok, pasáž, procento (23. 12.)
+- Místo čísla skóre řádek „obrázek pasáže · Rok N · název pasáže · NN %“. **Pořadí se nemění**, řadí se dál podle skóre postupu na serveru.
+- Vzhled = varianta B ze `zebricek.png`: barva roku je tenký lem řádku (2 px), rámeček obrázku a písmo „Rok N“. Třídy `.rk1`–`.rk6` (`--rc` lem, `--rt` písmo): 1 šedomodrá,
+  2 zelená, 3 modrá, 4 fialová, 5 zlatá, 6 a dál červená. Vlastní žlutý řádek má pod barvou ještě tmavou linku, aby zlatá roku 5 nezanikla. Procenta jsou bílá.
+- Záložka Celkem nemá levý panel, řádky jsou přes celou šířku okna. Týden a Dnes levý panel mají (odpočet uzávěrky, odměny, minulý týden). Věta o rámečku Polárka je ve
+  výběru rámečku na vlastní kartě (`T.frPol`).
+- **Společná funkce** (blok K41 v `hra.html` před záchytnými body roku), jediné místo převodu:
+  `postupSc(skóre)` a `postupAt(rok, sekundy od začátku roku)` → `{ N, i, nm, u, pc, home }` (rok, čtvereček 0–12, název, podíl 0–1, celá procenta, doma).
+  `postupMy()` = nejlepší skóre vlastního hráče, nejmíň odemčený záchytný bod. `pzH(o, třída)` = hotové HTML řádku. Háček `__t.postup.{sc,at,my}`.
+- Procento = postup v bloku od záchytného bodu k dalšímu (`yBlK`, stejná tabulka jako `yBl`, ale nezávislá na Rudém měsíci); název = pasáž, kde hráč skončil.
+  V roce 3 jsou proto v jednom bloku „Lesem ke vsi 45 %“ i „Vsí do vánice 80 %“. Na hranici začíná další pasáž s 0 %; konec roku = „Santa je doma“, 100 %.
+- **SQL beze změny.** `nr_zebricek('celkem').hodnota`, `nr_karta().rekord` i `okoli` z `nr_let_konec` jsou skóre C (jen postup), ze kterého jde rok a místo spočítat
+  (`SV`/`SVC`, `yBase`, `yRate` = `sv`, `y_r0`, `y_rk` v `nr_cfg`). **Kdo změní tabulku na jednom místě, musí i na druhém**; hodnoty `sv` hlídá `test41.js` A1.
+  Bez skóre se ukáže číslo.
+- Kde: okno žebříčku Celkem, žebříček po letu (úzký sloupec: obrázek, rok a procento, bez názvu; na telefonu i bez hvězdy úrovně, aby se vešla jména), karta vlastní i cizí
+  (jedna dlaždice „nejdál“ s pruhem místo dvojice Rekord + Nejdál), statistiky (řádek „Nejdál“ bez obrázku místo Rekord, Rekord v roce a Nejdál) a řádek pod jménem v menu
+  při prvních letech. Cedulka a kolečko 1/2/3 „Rekord“ se jmenují „Nejdál“ (klíč `best` zůstal).
+- Čísla zůstávají: záložky Týden a Dnes (podle `meritko`: `rm` = nejlepší let Rudého měsíce, `posun` = o kolik bodů postupu se hráč posunul), Rudý měsíc a starý žebříček `lb`.
+- Kontroly: `node test41.js` (`OUT=složka` uloží snímky).
