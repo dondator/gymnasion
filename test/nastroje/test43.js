@@ -21,7 +21,7 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   for (const [N, old] of [[1], [2], [3], [5], [6], [7], [4], [4, 6], [3, 5]]) {
     const r = await page.evaluate(([N, old]) => { const r = __go(N, 0, old); return { R4: r.R4, on: r.on, sky: r.sky }; }, [N, old]), w = N === 4;
-    ok(r.R4 === w && r.on === w && same(r.sky, base) === !w, `vzhled roku ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${w ? 'bouře' : 'základní'}`, r);
+    ok(r.R4 === w && r.on === w && same(r.sky, base) === (N !== 3 && N !== 4), `vzhled roku ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${w ? 'bouře' : N === 3 ? 'svítání' : 'základní'}`, r);
   }
   {
     const r = await page.evaluate(() => { __go(4, 0); const a = __t.rok().R4; __t.n8die(); __t.step(1 / 60); const d = __t.rok().R4; __t.menu(); __t.step(1 / 60); __t.draw(); const b = __t.rok(); return [a && d, b.R4, b.sky]; });
@@ -30,6 +30,11 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
     ok(q[0] && !q[1] && !q[2] && !q[3] && !q[4], 'Rudý měsíc (i kolo 4): základní vzhled, v lese žádné blesky', q);
     const z = await page.evaluate(() => { __go(4, 6); __t.setT(119.9); const a = []; __t.set('yr', 5); for (let i = 0; i < 30; i++) { __t.step(1 / 60); __t.draw(); a.push(__t.rok().R4); } return [a.every((x) => x), __go(5, 0).R4]; });
     ok(z[0] && !z[1], 'vzhled se nezmění uprostřed letu, až startem dalšího roku', z);
+  }
+  { // K42 + K43: roky 2, 3 a 4 za sebou bez menu – každá sada je pokaždé celá stejná, nic nezůstane z předchozí
+    const q = await page.evaluate(() => { const st = (N) => { __t.set('yr', N); __t.set('yOld', 0); __t.set('ycU', 7); __t.set('yPick', true); __t.y16do.yStartSet(0); __t.start(); __t.draw(); return [__t.rok().pal, __t.rok3().on, __t.rok().R4]; }; __go(2, 0); return [2, 3, 4, 3, 2, 4, 2, 3].map((N) => [N, ...st(N)]); });
+    const P = {}; let good = true; for (const [N, pal, r3, r4] of q) { if (r3 !== (N === 3) || r4 !== (N === 4) || (P[N] && P[N] !== pal)) good = false; P[N] = pal; }
+    ok(good && new Set(Object.values(P)).size === 3, 'přepínání roků 2, 3 a 4 mezi sebou: barvy se nesmíchají', q.map((x) => [x[0], x[1].length, x[2], x[3]]));
   }
   // blesky
   const lw = await page.evaluate(() => { const o = {}; for (const N of [2, 3, 4, 5, 6, 7]) { o[N] = []; for (let p = 0; p < 4; p++) { __go(N, 0); for (let k = 0; k < p; k++) { __t.setT(119.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(60); const d = __t.rok().dv; o[N].push([__t.g().pas, ...['lw', 'ltN', 'ltW', 'lt2', 'lt3'].map((k) => +d(k).toFixed(3))]); } } return o; });

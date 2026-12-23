@@ -4,6 +4,7 @@
 //   node perf.js '{"puv":"/cesta/puvodni.html"}'   – navíc původní verze pro porovnání
 //       (např. git show HEAD:test/hra.html > test/_puv.html; soubor musí ležet ve složce test/)
 //   node perf.js '{"shot":"/tmp/po"}'      – jen uloží obrázky <shot>-k<kapitola>-<čas>[-low].png
+//   node perf.js '{"yrs":[2,3],"secs":40}' – K42: porovná roky mezi sebou (stejné kapitoly, běžně)
 //   další volby: "secs" délka letu v kapitole (110), "every" kreslit každý n-tý krok (3), "kcap" kvalita plátna
 // Sloupce: js = samotné volání draw() (zápis příkazů), vše = draw() + vynucené dokreslení plátna
 // (přečtení 1 bodu). Kreslí se bez grafické karty, tedy podobně jako na slabém počítači. Všechny verze
@@ -22,7 +23,7 @@ async function openPage(browser, file, low) {
   await ctx.addInitScript((o) => {
     sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: 'T-host', name: 'Host', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
     localStorage.setItem('xm:T-host:tv', '3'); for (const k in o.ls) localStorage.setItem(k, JSON.stringify(o.ls[k]));
-    if (o.kcap) localStorage.setItem('nr-kcap', String(o.kcap));
+    if (o.kcap) { localStorage.setItem('nr-kcap', String(o.kcap)); localStorage.setItem('nr-kv2', JSON.stringify({ u: o.kcap })); }
     // stejná „náhoda“ už od načtení (rozmístění hvězd a vloček), aby šly obrázky verzí porovnat
     window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // vlastní smyčka hry neběží: krokuje a kreslí jen měření
     let s0 = 4242; Math.random = () => ((s0 = (s0 * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -40,12 +41,13 @@ async function openPage(browser, file, low) {
   await page.waitForTimeout(700);
   return { page, errs };
 }
-const startFlight = (page, ch, seed) => page.evaluate(({ ch, seed }) => {
+const startFlight = (page, ch, seed, yr) => page.evaluate(({ ch, seed, yr }) => {
   const T = window.__t; let s = seed + ch; Math.random = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  T.set('tut', 3); window.__god = true; T.sec(ch * 3);
+  T.set('tut', 3); window.__god = true; T.sec(yr ? 12 : ch * 3);
+  if (yr) { T.set('yr', yr); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(2 * ch); }
   const dn = Date.now; Date.now = () => 1700000000000 + seed; T.start(); Date.now = dn; // hra bere semínko překážek z času
   T.pause(false); window.__i = 0;
-}, { ch, seed });
+}, { ch, seed, yr });
 const fly = (page, n, every) => page.evaluate(({ n, every }) => {
   const T = window.__t, g = document.getElementById('c').getContext('2d'), js = [], all = [];
   for (let k = 0; k < n; k++) {
@@ -79,10 +81,11 @@ const fly = (page, n, every) => page.evaluate(({ n, every }) => {
   }
   const V = [];
   if (A.puv) V.push({ n: 'původní', file: path.resolve(A.puv), low: null });
-  V.push({ n: 'nová, běžně', file: HRA, low: false }, { n: 'nová, méně efektů', file: HRA, low: true });
+  if (A.yrs) for (const yr of A.yrs) V.push({ n: 'rok ' + yr, file: HRA, low: false, yr });
+  else V.push({ n: 'nová, běžně', file: HRA, low: false }, { n: 'nová, méně efektů', file: HRA, low: true });
   for (const v of V) Object.assign(v, await openPage(browser, v.file, v.low), { js: [[], [], [], []], all: [[], [], [], []] });
   for (let ch = 0; ch < 4; ch++) {
-    for (const v of V) await startFlight(v.page, ch, 12345);
+    for (const v of V) await startFlight(v.page, ch, 12345, v.yr);
     for (let sg = 0; sg < SECS / SEG; sg++)
       for (const v of V) { const r = await fly(v.page, SEG * 60, EVERY); v.js[ch].push(...r.js); v.all[ch].push(...r.all); v.cw = r.cw; }
   }

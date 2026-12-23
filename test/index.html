@@ -36,7 +36,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03081C;col
 .st.reg .card{top:158px;gap:9px;padding-bottom:26px}
 .st.reg:not(.port) .logo{transform:rotate(-5deg) scale(.8);top:30px;left:430px}
 .st.reg .in{height:66px}.st.reg .btn{height:86px;background:var(--ak-green);box-shadow:0 10px 0 #12834E;color:#fff}
-.st.reg .hint{display:none}
+.st.reg #hint{display:none}
+/* K45: jen u nového hráče – co hra je a že heslo umí obnovit jen autor */
+.about,.note{display:none}
+.st.reg .about{display:block;margin:0 6px;font-size:21px;line-height:1.15;color:#fff;text-align:center}
+.st.reg .note{display:block;margin:11px 0 -8px;font-size:19px}
+.st.reg:not(.port) .btn{height:80px}.port .about{margin-bottom:6px}
 .st.reg #again{margin-top:4px;gap:8px}.st.reg .row2>div{gap:8px}
 .st.reg .msg{margin-top:7px}
 .port.reg .card{top:300px}
@@ -96,6 +101,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
     <section id="load" class="load"><div class="bar"><i></i></div><b>Načítám…</b></section>
     <form id="f" autocomplete="off" hidden>
       <div class="tabs"><button type="button" class="tab on" id="tLog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="currentColor"/></svg>Přihlásit se</button><button type="button" class="tab" id="tReg"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>Nový hráč</button></div>
+      <p class="about">Pomoz Santovi dohnat Krampuse. Vymysli si přezdívku a heslo, e-mail nepotřebuješ.</p>
       <div class="row2">
         <div><label for="nick">Přezdívka</label><div class="in" id="nickW"><input id="nick" maxlength="16" autocapitalize="words" spellcheck="false"><span class="cnt" id="cnt">0 / 16</span></div></div>
         <div><label for="pin">Heslo <small id="pinS" hidden>(aspoň 6 znaků)</small></label><div class="in" id="pinW"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div></div>
@@ -106,7 +112,8 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
       </div>
       <div class="msg" id="msg"></div>
       <button class="btn" id="goBtn"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg><span id="goT">Přihlásit</span></button>
-      <p class="hint" id="hint" style="margin:14px 0 0">Zapomenuté heslo obnoví pan učitel.</p>
+      <p class="hint" id="hint" style="margin:14px 0 0">Zapomenuté heslo? Napiš autorovi hry.</p>
+      <p class="hint note">Heslo si zapiš, obnovit ho umí jen autor hry.</p>
     </form>
     <section id="in" hidden style="display:flex;flex-direction:column;gap:14px">
       <div class="me"><span class="av"><img src="prihlaseni-santa.png" alt=""></span><div class="w"><span>Hraješ jako</span><b id="who"></b></div></div>
@@ -231,7 +238,7 @@ function tick() {
   if (!reg) { $("goBtn").disabled = w > 0; $("goT").textContent = w ? "Počkej " + w + " s" : "Přihlásit"; }
   if (w) wT = setTimeout(tick, 250);
 }
-function help() { helpOn = true; const h = $("hint"); h.classList.add("help"); h.textContent = "Nejde to? Řekni panu učiteli, nastaví ti nové heslo."; }
+function help() { helpOn = true; const h = $("hint"); h.classList.add("help"); h.textContent = "Nejde to? Napiš autorovi hry, nastaví ti nové heslo."; }
 function failed() {
   fails++;
   if (fails >= 3) help();
@@ -241,7 +248,14 @@ function failed() {
 async function nickKnown(nick) {
   try { const r = await sb.rpc("nr_ucet_je", { p_jmeno: nick }); return r.error || typeof r.data !== "boolean" ? null : r.data; } catch (e) { return null; }
 }
+// K45: zařízení, kde se ještě nikdo nepřihlásil, začne na záložce Nový hráč. Pozná se podle značky z přihlášení,
+// u dřívějších hráčů podle postupu uloženého pod jiným jménem než host.
+const BYL = "gy-byl";
+function nekdoByl() {
+  try { return !!localStorage.getItem(BYL) || Object.keys(localStorage).some((k) => /^xm:(?!([TV]-)?host:)/.test(k)); } catch (e) { return true; }
+}
 function openIn() {
+  try { localStorage.setItem(BYL, "1"); } catch (e) {}
   $("who").textContent = me.display_name || me.name;
   show("in");
 }
@@ -265,13 +279,13 @@ $("f").addEventListener("submit", async (ev) => {
         if (/already registered|already been registered|user_already_exists/i.test(error.message || "")) return setMsg("Tahle přezdívka už je zabraná. Vyber si jinou.", "e", "nick");
         throw error;
       }
-      if (!data.session) throw new Error("Účet čeká na potvrzení. Řekni to panu učiteli.");
+      if (!data.session) throw new Error("Účet čeká na potvrzení. Napiš autorovi hry.");
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
         if (/invalid login credentials/i.test(error.message || "")) {
           const k = await nickKnown(nick);
-          if (k === false) setMsg("Tuhle přezdívku neznám.", "e", "nick");
+          if (k === false) setMsg("Tuhle přezdívku neznám. Hraješ poprvé? Klepni na Nový hráč.", "e", "nick");
           else if (k === true) setMsg("Špatné heslo.", "e", "pin");
           else setMsg("Špatná přezdívka nebo heslo.");
           failed();
@@ -309,7 +323,7 @@ $("play").addEventListener("click", () => go(me.id, me.display_name));
 $("host").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
 $("out").addEventListener("click", async () => {
   try { await sb.auth.signOut(); } catch (e) {}
-  me = null; $("pin").value = ""; $("pin2").value = ""; show("f");
+  me = null; $("pin").value = ""; mode(false); show("f");
 });
 let dp = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; $("inst").hidden = false; });
@@ -318,6 +332,7 @@ const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standa
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $("ios").hidden = false;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
+  if (!nekdoByl()) mode(true);
   try {
     if (typeof sb === "undefined") throw new Error("Nejde se spojit se serverem. Zkontroluj internet.");
     me = await loadProfile();
