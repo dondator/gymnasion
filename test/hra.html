@@ -6908,7 +6908,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (!snd || !ac || ac.state !== "running" || document.hidden || !SND[name]) return;
         const now = performance.now();
         if (now - (lastAt[name] || -9999) < (GAP[name] || 40)) return;
-        if (GAPL[name] && now - lastAny < 120) return;
+        if (GAPL[name] && now - lastAny < 140) return; // K38: 140 (dřív 120), ať se nevejdou mezi dva dárky v řadě
         lastAt[name] = lastAny = now;
         SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
         return true;

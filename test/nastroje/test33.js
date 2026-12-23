@@ -77,7 +77,7 @@ async function zvuky() {
     const c1 = Object.assign({}, cnt);
     for (const n in cnt) delete cnt[n];
     await new Promise((r) => setTimeout(r, 1100));
-    for (const n in S._snd) { S.play(n); await new Promise((r) => setTimeout(r, 130)); }
+    for (const n in S._snd) { S.play(n); await new Promise((r) => setTimeout(r, 160)); }
     const c2 = Object.assign({}, cnt);
     T.start(); T.hold(true); await new Promise((r) => setTimeout(r, 300));
     return { c1, c2, n: Object.keys(S._snd).length, thr: S._thr(), st: T.state().st };

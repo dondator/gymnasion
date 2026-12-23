@@ -827,3 +827,36 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   jeho tónem, osm výšek řady: při 30 % 4,2–7,1 dB, při 25 % 5,8–8,7, **při 22 % 6,9–9,8**, při 18 % 8,6–11,6. Nejslabší je `warn` (asi 2 dB) a záměrně tichý `near`.
 - Kontroly: `testcs.js` část 9 (které zvuky a kdy, plné i krátké verze, úsporně, přeskočení), `test33.js` (vykreslení, ztlumení, skutečný výstup při
   opakování skladby s doznělým koncem, utnutí, ticho, začátek prolnutí na hranici kapitoly; `CAST=hudba` = jen hudba), `test35.js`.
+
+## K38: tišší sběr dárků, zvuk vyzvednutí, průlet střely (23. 12.)
+- **Dárek** (`gift`): krátké ťuknutí 66 ms (dřív 100), o 6 dB tišší, jeden tón bez horní oktávy, náběh 13 ms, řada stoupá jen G4–E5 (`SCALE`, dřív až H5).
+  `GAP.gift` 120 ms = nejvýš 8 za vteřinu (při 60 snímcích vychází 133 ms, tj. 7,5); výška stoupá jen po zvucích, které opravdu zazněly.
+  `giftO()`: náhodně ± 1 dB a ± 6 centů; po 2 s sbírání slábne o 1 dB za vteřinu, nejvýš o 4 dB. „Pauza“, která sílu vrátí, je delší než `GPAU` = 2,5 s:
+  řady trvají jen 0,2–0,5 s a mezi nimi bývají 1–2 s, takže s kratší pauzou by se zeslabení téměř nikdy neuplatnilo (změřeno botem).
+- **Vyzvednutí** (`claim`, 0,35 s, H4–D5–G5 a tiché cinknutí D6): denní dárek (`k7take`), medaile (`k12take`), odměna týdne a dne z okna výsledků (`resWin`, až server
+  potvrdí), odměna za první zprávu (`ohPost`), splněné mise po letu (`k9StarFx`, jednou za obrazovku), nová úroveň (`k7Burst`), starý denní dárek `dgb` (vypnutý `FEAT.daily`).
+  Tlačítka `.k7take, .k12take, .n8take, .dgb` proto nehrají klik (posluchač v SFX).
+- **Průlet střely** (`whoosh`, klouzavý tón G5–A5–D5, bez šumu): `SFX.frame()` ho pustí 0,13 s před minutím, když střela (koule, holub, kulový blesk) proletí 40–150 px
+  od hráče; čím blíž, tím silnější. Nejvýš jednou za 1,2 s. Zásah a daleké střely nic.
+- **Výstraha** (`warn`): A4 → H5, pípnutí 0,15 s (dřív 0,09), špička + 5 dB. Odstup od hudby (mesto.mp3, 22 %, RMS přes celý zvuk): v pásmu ± půl oktávy 1,3 → 8,9 dB
+  (tak ji měřil K37), v pásmu ± oktáva −0,9 → 5,6 dB.
+- Špička a RMS v dBFS na výstupu hry, četnost za minutu letu (bot good, 4 kapitoly, 80 letů, 45 a 53 min; lety obou verzí nejsou totožné):
+
+| zvuk | špička před → po | RMS před → po | za minutu před → po |
+|---|---|---|---|
+| `gift` | −18,4 → −24,5 (po 6 s sbírání −28,5) | −31,3 → −35,2 | 73 → 45 |
+| `row` | −19,3 → −21,7 | −31,3 → −33,6 | 5,8 → 6,5 |
+| `del` | −19,3 → −22,8 | −32,1 → −35,3 | 3,6 → 3,9 |
+| `near` | −33,9 → −37,2 | −43,4 → −46,3 | 3,0 → 3,0 |
+| `warn` | −23,6 → −18,6 | −37,0 → −31,9 | 3,1 → 3,4 |
+| `pu…` | −15,9 až −21,6 → −19,0 až −24,6 | −32,3 až −33,3 → −35,1 až −36,2 | 1,1 → 1,0 |
+| `hit` | −18,4 → −21,1 | −32,3 → −34,7 | 0,4 → 0,3 |
+| `whoosh` | – → −29,3 | – → −38,4 | – → 1,9 |
+| `claim` | – → −22,6 | – → −34,5 | menu |
+| beze změny: `crash` −15,3, `sec` −16,9, `rev` −18,2, `record` −17,2, `chapter` −13,3, `finale` −13,1 | | | 1,7 / 0,7 / – / 0,3 / – / – |
+
+- Stejná minuta letu ve městě bez hudby: celkové RMS −38,1 → −42,1 dBFS. Dárek je teď v pásmu ± oktáva jen asi 1 dB nad průměrem hudby (dřív 4,5–5): to je záměr.
+- Tiché zvuky (`GAPL`) ustoupí 140 ms po jiném zvuku (dřív 120), jinak by se vešly mezi dva dárky.
+- Zkouška zvuků má 25 tlačítek; „Řada dárků“ jde stejnou cestou jako ve hře, takže z 6 dárků po 80 ms zazní 3.
+- Kontroly: `node test38.js` (četnost, zeslabení, vyzvednutí na všech místech, průlet), `test33.js`, `test35.js`. Četnosti: `node zvuk38.js '{"n":20,"sec":3,"lvl":"good","pu":1}' vystup.json`
+  (bot + zápis každého zvuku, `HRA=` jiná verze). Se stejným semínkem bývá u obou verzí totožný první let (ne vždy, ověřit podle `g`), další se rozejdou.
