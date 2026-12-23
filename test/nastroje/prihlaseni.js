@@ -5,7 +5,7 @@
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const path = require('path'), OUT = process.argv[2] || '/tmp/prihlaseni';
 require('fs').mkdirSync(OUT, { recursive: true });
-const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const { INDEX: FILE, OSTRA } = require('./h.js');
 let nOk = 0, nBad = 0;
 const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' + t, x === undefined ? '' : JSON.stringify(x)); } };
 (async () => {
@@ -110,8 +110,8 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
     const nav = r.p.waitForURL(/hra\.html/, { timeout: 4000 }).then(() => true, () => false);
     await r.p.click('#host');
     ok(s + ' Hrát bez účtu otevře hru', await nav);
-    const u = await r.p.evaluate(() => JSON.parse(sessionStorage.getItem('gy-user-test') || 'null'));
-    ok(s + ' host má oddělený postup T-host', u && u.sid === 'T-host' && u.name === 'Host', u); await r.ctx.close();
+    const u = await r.p.evaluate(() => JSON.parse(sessionStorage.getItem('gy-user-test') || sessionStorage.getItem('gy-user-vr') || 'null'));
+    ok(s + ' host má oddělený postup ' + (OSTRA ? 'V-host' : 'T-host'), u && u.sid === (OSTRA ? 'V-host' : 'T-host') && u.name === 'Host', u); await r.ctx.close();
   }
   await b.close();
   ok('bez chyb na stránce', errs.filter((e) => !/prihlaseni-host/.test(e)).length === 0, errs);

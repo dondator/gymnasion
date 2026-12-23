@@ -25,7 +25,8 @@ select pg_temp.ok((select v from nr_cfg where k = 'postup_v') = '4', 'spuštěn�
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
 select pg_temp.ok((nr_info()->>'spusteno')::boolean, 'spuštění: nr_info hlásí spuštěno');
 select pg_temp.ok(not (nr_postup_uloz('{"fl":"9"}', 3, 99)->>'ok')::boolean and nr_postup_nacti() is null, 'spuštění: postup ze zkušební verze odmítnut');
-select pg_temp.ok((nr_postup_uloz('{"fl":"1"}', 4, 1)->>'ok')::boolean and nr_postup_nacti()->>'tot' = '1', 'spuštění: postup z ostré hry přijat');
+select pg_temp.ok((nr_postup_uloz('{"fl":"1"}', 4, 1)->>'ok')::boolean, 'spuštění: postup z ostré hry přijat');
+select pg_temp.ok(nr_postup_nacti()->>'tot' = '1', 'spuštění: postup z ostré hry se načte zpátky');
 select pg_temp.ok((select count(*) from zalohy) >= 1, 'spuštění: záloha staré hry');
 select pg_temp.ok((select count(*) from nr_penize) = 0 and (select count(*) from nr_pen_pohyb) = 0, 'spuštění: peněženky od nuly');
 select pg_temp.ok((select count(*) from nr_ohlas) = 1, 'spuštění: zprávy hráčů zůstaly');

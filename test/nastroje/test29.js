@@ -6,8 +6,7 @@
 //    denní dárek přes server. C) ceník ve hře = nr_pen_cenik v test/server/nr8_server.sql.
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const path = require('path'), fs = require('fs');
-const { open } = require('./h.js');
-const FILE = 'file://' + path.resolve(__dirname, '..', 'hra.html');
+const { open, FILE, klic } = require('./h.js');
 const SQL = fs.readFileSync(path.resolve(__dirname, '..', 'server', 'nr8_server.sql'), 'utf8');
 const OUT = process.env.OUT || '';
 const U = '00000000-0000-0000-0000-0000000000e9', SID = 'T-' + U;
@@ -88,6 +87,7 @@ function mock(sid) {
     const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
     await ctx.addInitScript(mock, SID);
     const page = await ctx.newPage();
     const errs = [];
@@ -118,9 +118,8 @@ function mock(sid) {
     ok('B6 nákup vylepšení online: odečteno a potvrzeno serverem', k1.bank === bk0 - 150 && k1.d === k1.bank && k1.up.x2 === 1 && k1.sup.x2 === 1, k1);
     // server nákup odmítne → hra se vrátí na stav serveru
     await ev(() => (window.__S.refuse = true));
-    await page.click('.sh-buy[data-u="mag"]');
-    await page.waitForTimeout(10);
-    const k2a = await ev(() => __t.econ().upl.mag);
+    // klepnutí a čtení v jednom kroku: server odpoví za chvilku, na vytíženém počítači by se to jinak nestihlo
+    const k2a = await ev(() => (document.querySelector('.sh-buy[data-u="mag"]').click(), __t.econ().upl.mag));
     await page.waitForTimeout(400);
     const k2 = await ev(() => ({ bank: __t.state().bank, d: window.__S.d, up: __t.econ().upl }));
     ok('B7 odmítnutý nákup: hra ho nejdřív ukáže, pak vrátí podle serveru', k2a === 2 && k2.up.mag === 1 && k2.bank === k2.d, { k2a, k2 });
@@ -168,6 +167,7 @@ function mock(sid) {
     if (OUT) {
       const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       await c2.route(/^https?:/, (r) => r.abort());
+      await klic(c2);
       await c2.addInitScript(mock, SID);
       const p2 = await c2.newPage();
       p2.on('pageerror', (e) => allErrs.push(String(e)));
@@ -184,6 +184,7 @@ function mock(sid) {
     const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
     await ctx.addInitScript(mock, SID + '-nofn');
     const page = await ctx.newPage();
     page.on('pageerror', (e) => allErrs.push(String(e)));

@@ -21,6 +21,15 @@ begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notic
 -- posune start letu do minulosti (napodobí uplynulý čas)
 create or replace function pg_temp.posun(i bigint, s int) returns void language sql as $$ update nr_let set t0 = t0 - make_interval(secs => s) where id = i $$;
 
+-- přesune všechny lety do minulého týdne: poslední začal ve středu v 18:00, ostatní se stejnými rozestupy před ním.
+-- (Dřív „o 8 dní zpět“: v pondělí to byl už předminulý týden a kontroly minulého týdne padaly.)
+create or replace function pg_temp.minuly_tyden() returns void language plpgsql as $$
+declare d interval;
+begin
+  select max(t0) - (nr_ts(nr_tyden(nr_dnes()) - 5) + interval '18 hours') into d from nr_let;
+  update nr_let set t0 = t0 - d, t1 = t1 - d;
+end $$;
+
 set client_min_messages = notice;
 do $$
 declare r jsonb; i bigint; a text := '00000000-0000-0000-0000-00000000000a'; b text := '00000000-0000-0000-0000-00000000000b';
@@ -118,7 +127,7 @@ begin
   perform pg_temp.ok((select count(*) from nr_u_ucty()) = 3, 'seznam účtů');
 
   -- uzávěrka: přesunout všechny lety o 8 dní zpět (minulý týden) a uzavřít
-  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  perform pg_temp.minuly_tyden();
   perform nr_uzaverka();
   perform pg_temp.ok(exists (select 1 from nr_uzaverka where druh = 'w'), 'týden uzavřen');
   perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 20000, 'Kuba 1. v týdnu = 20 000');
@@ -135,7 +144,7 @@ end $$;
 
 -- měřítko Týdne: posun / soucet / top10 (lety Báry: 0→95 a 0→40, 40→80; Kuby 0→120)
 do $$
-declare a uuid := '00000000-0000-0000-0000-00000000000a'; b uuid := '00000000-0000-0000-0000-00000000000b'; i bigint; v int; tb timestamptz := now() - interval '3 hours';
+declare a uuid := '00000000-0000-0000-0000-00000000000a'; b uuid := '00000000-0000-0000-0000-00000000000b'; i bigint; v int; tb timestamptz := greatest(now() - interval '3 hours', nr_ts(nr_dnes()));  -- dnes i krátce po půlnoci
 begin
   delete from nr_let;
   insert into nr_let(user_id, yr, p0, sc0, p1, sc1, stav, t0, t1) values
@@ -160,7 +169,7 @@ begin
   perform pg_temp.ok((select misto from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now(), false) where user_id = a) = 1, 'top 10: Bára před Kubou');
   -- minulý týden
   perform pg_temp.jako(a::text);
-  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  perform pg_temp.minuly_tyden();
   delete from nr_uzaverka; delete from nr_vysledek; delete from nr_odmena;
   perform nr_uzaverka();
   perform pg_temp.ok((nr_minuly_tyden()->'ja'->>'misto')::int = 1 and jsonb_array_length(nr_minuly_tyden()->'radky') = 2, 'minulý týden: pořadí a řádky');
@@ -241,7 +250,7 @@ begin
   perform pg_temp.jako(a);
   perform pg_temp.ok((select misto from nr_zebricek('tyden') where ja) = 2, 'rm: Bára 2. v týdnu');
   -- uzávěrka týdne podle Rudého měsíce: Kuba 4 000, Bára 2 500
-  update nr_let set t0 = t0 - interval '8 days', t1 = t1 - interval '8 days';
+  perform pg_temp.minuly_tyden();
   perform nr_uzaverka();
   perform pg_temp.ok((select darky from nr_odmena where user_id = b::uuid and druh = 'w') = 20000 and (select darky from nr_odmena where user_id = a::uuid and druh = 'w') = 12000, 'rm: odměny týdne z Rudého měsíce');
   update nr_cfg set v = '"posun"' where k = 'meritko';

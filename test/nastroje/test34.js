@@ -7,8 +7,7 @@
 // D) přihlašovací stránka: značka ?z=… se po registraci pošle jednou, neplatná vůbec, u přihlášení starého účtu nikdy.
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const path = require('path');
-const { open } = require('./h.js');
-const FILE = 'file://' + path.resolve(__dirname, '..', 'hra.html');
+const { open, FILE, INDEX, klic } = require('./h.js');
 const OUT = process.env.OUT || '';
 const SID = 'T-00000000-0000-0000-0000-0000000000ea';
 let bad = 0;
@@ -66,6 +65,7 @@ const TXT = 'Líbilo by se mi závodit s kamarádem ve stejném levelu.';
   const game = async (vp, touch) => {
     const ctx = await browser.newContext({ viewport: vp, hasTouch: !!touch, isMobile: !!touch });
     await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
     await ctx.addInitScript(mock, SID);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errs.push(String(e)));
@@ -192,7 +192,7 @@ const TXT = 'Líbilo by se mi závodit s kamarádem ve stejném levelu.';
           rpc: (f, a) => { __c.push([f, a]); if (f === 'register_player') prof = { id: 'u1', display_name: 'Dodo', blocked: false }; return Promise.resolve({ data: prof, error: null }); } }) };
       });
       const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push('index: ' + e));
-      const U = 'file://' + path.resolve(__dirname, '..', 'index.html');
+      const U = INDEX;
       await p.goto(U + search); await p.waitForTimeout(300);
       if (act.znovu) { await p.goto(U); await p.waitForTimeout(300); }
       if (act.reg) await p.click('#tReg');

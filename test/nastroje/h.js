@@ -3,11 +3,20 @@
 //   sid = jiný hráč než host, q = "?mer=1", once = uložená data nastavit jen při prvním otevření (ne po každém načtení),
 //   rpc = místo Supabase počítadlo: window.__rpc = jména funkcí, které hra na serveru volala
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
-const FILE = 'file://' + (process.env.HRA || require('path').resolve(__dirname, '..', 'hra.html'));
+// OSTRA=1 = sady běží proti vyrobené ostré verzi v kořeni repozitáře (vydani.js), OSTRA=složka = jinde
+const path = require('path'), OSTRA = process.env.OSTRA || '';
+const DIR = OSTRA ? (OSTRA === '1' ? path.resolve(__dirname, '..', '..') : path.resolve(OSTRA)) : path.resolve(__dirname, '..');
+const FILE = 'file://' + (process.env.HRA || path.join(DIR, 'hra.html')), INDEX = 'file://' + path.join(DIR, 'index.html');
+// ostrá hra čte přihlášení z jiného klíče: co sada zapíše do gy-user-test, zapíše se i tam
+const klic = (ctx) => OSTRA ? ctx.addInitScript(() => {
+  const s0 = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { s0.call(this, k, v); if (this === window.sessionStorage && k === 'gy-user-test') s0.call(this, 'gy-user-vr', v); };
+}) : Promise.resolve();
 async function open(vp, opts = {}) {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: opts.dsf || 1, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   await ctx.route(/^https?:/, (r) => r.abort());
+  await klic(ctx);
   await ctx.addInitScript((o) => {
     if (o.now) { const D0 = Date, d = new D0(o.now).getTime() - D0.now(); window.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + d); } static now() { return D0.now() + d; } }; }
     if (!o.once || !localStorage.getItem('__once')) {
@@ -39,4 +48,4 @@ async function open(vp, opts = {}) {
   await page.waitForTimeout(opts.wait || 900);
   return { browser, page, errs };
 }
-module.exports = { open };
+module.exports = { open, FILE, INDEX, DIR, OSTRA, klic };
