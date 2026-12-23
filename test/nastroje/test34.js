@@ -147,7 +147,9 @@ const TXT = 'Líbilo by se mi závodit s kamarádem ve stejném levelu.';
     // skutečný let: během letu karta není, po něm (za 3 dny) ano, potřetí a naposled
     await day(7);
     const fly = await ev(() => { __t.start(); for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); for (let i = 0; i < 60; i++) __t.step(1 / 60); const c = document.querySelector('.oh-q'), v = !!c && c.offsetParent !== null; __t.set('norev', 1); __t.n8die(); return v; });
-    await page.waitForTimeout(1500);
+    // čekat na obrazovku po letu, ne pevnou dobu: na vytíženém počítači tu dřív ještě ležela skrytá karta z menu
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 });
+    await page.waitForTimeout(700);
     const end = await ev(() => !!document.querySelector('.oh-q'));
     await ev(() => __t.menu()); await page.waitForTimeout(1150);
     ok('C9 skutečný let: za letu a na obrazovce po letu nic, v menu otázka', !fly && !end && (await ev(() => !!document.querySelector('.oh-q'))), { fly, end, q: await q() });
