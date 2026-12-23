@@ -345,7 +345,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   a časová značka dalšího snímku bývá starší → záporné dt → kroužky efektů (`akRings`) běžely pozpátku. Opraveno v `loopDt`
   (krok snímku nikdy záporný), kontrola 9j v test4.js (66). `h.js` teď ve všech testech hlásí záporný poloměr v arc/ellipse
   jako chybu na stránce i se zásobníkem (kde vznikl).
-- `node test19.js` – 68 kontrol (navíc pevné místo a tvar štítku, průhlednost přes Santu): 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
+- `node test19.js` – 75 kontrol (K45: oddíl E – bez hraní se nikam nedoletí) (navíc pevné místo a tvar štítku, průhlednost přes Santu): 8 kroků po řadě a jednou ve 3 oknech × 3 výškách letu, obdélníky štítku proti Santovi a dráze
   v každém 2. snímku, pokračování v dalším letu, přeskočení skutečným klepnutím, staří hráči, karta a ikona zámku (klepnutí, nové
   otevření, otočení na šířku, písmo aspoň 12,5 px, nezakrývá Hrát).
 - `node navod.js složka ['{"vps":["pc","tl","tp"],"ty":300}']` – obrázek každého štítku (`n-<okno>-<krok>.png`) a menu.
@@ -925,3 +925,23 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
   Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
   (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
+
+## K45: opravy prvních pěti minut
+
+- (1) První let začne počítat až po „Drž“ a „Pusť“ (`nvWait`): do té doby stojí čas úseku `t`, body, mise i zápis vzdálenosti
+  (`NV.dw` = co zatím ujela krajina, od `bdp` se odečítá). Na server tak bez hraní jde nejvýš let s pozicí 0. Když hráč jen drží,
+  štítek „Pusť“ po `NVW` = 6 s znovu naběhne (`NV.ndg` = kolikrát).
+- (2) Bez dotyku (`nvKb`) je první štítek `NVT.holdK` „Drž mezerník nebo myš = nahoru“ a stojí pod Santou (za něj se nevejde).
+- (3) Mezerník a šipka nahoru zmáčknou jen tlačítko, které je opravdu vidět (`btnFree`: střed `#go`, v pauze `#resB`, nesmí nic
+  zakrývat). Nové okno tedy není potřeba nikde vypisovat. V textovém poli se klávesy hry neberou.
+- (4) Host s připojením: `TXT8.guest`. (14) Pohár v menu otevře Celkem, dokud je Rudý měsíc zamčený.
+- (5) Lehká mise: `K7D.easyT` 15 s a nový cíl nejmíň jako poslední splněný stejného druhu (`K7M.eg`).
+- (6) Přihlášení: bez značky `gy-byl` (a bez postupu jiného hráče než hosta) začne stránka na „Nový hráč“; věta o hře `.about`,
+  poznámka k heslu `.note`; zapomenuté heslo řeší autor hry.
+- (8) Druhá šance se nenabízí v prvních `REVF` = 5 letech hráče. V kontrolách `__t.set("norev", 0)` nabídku zapne hned.
+- (9) Zámky podle míst: Doleť za Vesnici, Od Velkoměsta, Za Velkoměstem. (10) Popisy vylepšení a štítů pro nováčky.
+- (11) „Přeskočit návod“ jen v prvním letu do kroku „Vyhni se“. Karta Rudého měsíce se ukáže po návodu, nebo hned, jak je režim
+  odemčený (`k21Show`).
+- (12) Série dní: jeden vynechaný den ji nezruší (hra `streakGet` i server `nr_serie`: rozdíl nejvýš 2 dny).
+- `node test45.js [složka]` – kontroly bodů 3, 4, 5, 8, 9, 10 a 14 ve dvou oknech, se složkou uloží snímky. Bod 1 a 11 `test19.js` (E),
+  bod 6 `prihlaseni.js`.
