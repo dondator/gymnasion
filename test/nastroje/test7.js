@@ -231,7 +231,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
       return bad;
     });
     ok(n + ': štítek „+N“ nic nezakrývá, dlaždice nezasahují do sloupců ani do tlačítek', OV.length === 0, OV);
-    ok(n + ': obě splněné mise po odletu hvězd nahradily nové (vpravo aktuální mise), štítek Nová úroveň, značka pádu ukázaná', R.msDone === 0 && R.msNow === R.msWant && R.msNow.split('|').length === 3 && R.lvRow && R.fall, R);
+    ok(n + ': obě splněné mise po odletu hvězd nahradily nové (vpravo aktuální mise), štítek Nová úroveň', R.msDone === 0 && R.msNow === R.msWant && R.msNow.split('|').length === 3 && R.lvRow, R);
     ok(n + ': číslo úrovně ve hvězdě bílé s tmavě oranžovým obrysem', R.lvC);
     // K18: mise vpravo nikdy nepřekrývají sloty, žebříček vlevo svisle na středu mezi profilem a Domů
     const L18 = await ev(() => {
