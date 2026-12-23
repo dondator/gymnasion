@@ -27413,7 +27413,7 @@ body.tight .sh-root .sh-grid.k17g {
     k7Hud();
     lisHud();
     // hlášky pod pruhem
-    let ty = 61;
+    let ty = !K21.fly && (PRUHV === 2 || PRUHV === 3) ? 73 : 61; // PRUH-NÁVRH (jinak 61)
     g.font = AKF.t;
     for (const q of toasts) {
       if (q.tt == null) q.tt = q.txt.trim();
@@ -27612,6 +27612,7 @@ body.tight .sh-root .sh-grid.k17g {
       lisKolo(x0 - 41, yy);
       return;
     }
+    if (PRUHV) return pruhNavrh(u); // PRUH-NÁVRH
     const x0 = W / 2 - 90,
       yy = 42,
       nm = lpName(),
@@ -27645,6 +27646,127 @@ body.tight .sh-root .sh-grid.k17g {
       g.fillRect(x0 + bw * u - 2, yy - h / 2, 4, h);
     }
   }
+  // >>> PRUH-NÁVRH – pět podob střední části k výběru, jen ze souboru (?pruh=1..5). Po výběru celý blok i volání smazat.
+  const PRUHV = location.protocol === "file:" ? +(/[?&]pruh=([1-5])/.exec(location.search) || [])[1] || 0 : 0;
+  // text ve velikosti fs, zmenšený, aby se vešel do mw; vrátí šířku
+  function pruhT(s2, x, yy, fs, mw, c) {
+    let f = "800 " + fs + "px 'Baloo 2',Arial",
+      w = akTW(f, s2);
+    if (w > mw) {
+      fs = Math.floor((fs * mw * 2) / w) / 2;
+      f = "800 " + fs + "px 'Baloo 2',Arial";
+      w = akTW(f, s2);
+    }
+    if (c) {
+      g.font = f;
+      g.fillStyle = c;
+      g.fillText(s2, x, yy);
+    }
+    return w;
+  }
+  // zaoblený pruh mezi obrázky: x0..x0+bw je vidět, konce jsou schované pod obrázky
+  function pruhB(x0, yy, bw, h, r, u) {
+    akRR(AK.sh, x0 - 12, yy + 3, bw + 24, h, r);
+    akRR(AK.nv2, x0 - 12, yy, bw + 24, h, r);
+    const w = 12 + bw * u;
+    akRR(AK.y, x0 - 12, yy, u > 0.985 ? bw + 24 : w, h, [r, Math.min(r, 5), Math.min(r, 5), r]);
+  }
+  function pruhNavrh(u) {
+    const nm = lpName(),
+      pc = k40Pct(),
+      C = W / 2,
+      a = lpNow(),
+      b = lpNext(lisBl()),
+      pw = akNW(AKF.t, pc.replace(/\d/g, "8")); // šířka se mění jen s počtem číslic
+    g.textAlign = "left";
+    const pill = (w, yy, h) => {
+      akRR(AK.sh, C - w / 2, yy + 3, w, h, h / 2);
+      akRR(AK.nv, C - w / 2, yy, w, h, h / 2);
+    };
+    if (PRUHV === 1) {
+      pruhB(C - 90, 34, 180, 16, 4, u);
+      lpTile(a, C - 110, 33, 40);
+      lpTile(b, C + 110, 33, 40);
+      const mw = 172 - 20 - 14 - pw,
+        nw = pruhT(nm, 0, 0, 15, mw),
+        w = nw + 14 + pw + 20,
+        x = C - w / 2 + 10;
+      akRR(AK.nv, C - w / 2, 5, w, 23, 11.5);
+      pruhT(nm, x, 21.5, 15, mw, AK.w);
+      akDot(AK.sm, x + nw + 7, 16.5, 2);
+      g.font = AKF.t;
+      g.fillStyle = AK.y;
+      g.fillText(pc, x + nw + 14, 21.5);
+    } else if (PRUHV === 2) {
+      pruhB(C - 90, 32, 180, 12, 4, u);
+      lpTile(a, C - 110, 33, 40);
+      lpTile(b, C + 110, 33, 40);
+      const nw = pruhT(nm, 0, 0, 15, 154);
+      akRR(AK.nv, C - nw / 2 - 11, 5, nw + 22, 22, 11);
+      pruhT(nm, C - nw / 2, 21.5, 15, 154, AK.w);
+      pill(pw + 20, 48, 20);
+      g.font = AKF.t;
+      g.fillStyle = AK.y;
+      g.fillText(pc, C - akNW(AKF.t, pc) / 2, 63.5);
+    } else if (PRUHV === 3) {
+      pruhB(C - 90, 32, 180, 12, 4, u);
+      lpTile(a, C - 110, 33, 40);
+      lpTile(b, C + 110, 33, 40);
+      const nw = pruhT(nm, 0, 0, 15, 154);
+      akRR(AK.nv, C - nw / 2 - 11, 5, nw + 22, 22, 11);
+      pruhT(nm, C - nw / 2, 21.5, 15, 154, AK.w);
+      // cedulka jede s koncem výplně; u krajů se zastaví o obrázek, špička ukazuje dál přesně
+      const w = pw + 14,
+        ex = Math.max(C - 75, Math.min(C + 75, C - 90 + 180 * u)),
+        x = Math.max(C - 86, Math.min(C + 86 - w, ex - w / 2));
+      akRR(AK.sh, x, 52, w, 20, 7);
+      akPoly(AK.w, [ex - 6, 51, ex, 42, ex + 6, 51]);
+      akRR(AK.w, x, 49, w, 20, 7);
+      g.font = AKF.t;
+      g.fillStyle = AK.nv;
+      g.fillText(pc, x + w / 2 - akNW(AKF.t, pc) / 2, 64.5);
+    } else if (PRUHV === 4) {
+      const h = 25,
+        y0 = 29,
+        x0 = C - 90,
+        w = 180 * u;
+      akRR(AK.sh, x0 - 12, y0 + 4, 204, h, 8);
+      akRR("#1A2F7E", x0 - 12, y0, 204, h, 8);
+      akRR(AK.nv2, x0 - 12, y0, 204, h - 4, 8);
+      // výplň: tmavší spodní okraj a světlý lesk nahoře
+      const we = u > 0.985 ? 204 : 12 + w;
+      akRR(AK.ydd, x0 - 12, y0, we, h, [8, 4, 4, 8]);
+      akRR(AK.y, x0 - 12, y0, we, h - 4, [8, 4, 4, 8]);
+      if (w > 12) akRR("#FFEB8A", x0 + 5, y0 + 3, w - 9, 3, 1.5);
+      lpTile(a, C - 110, 33, 40);
+      lpTile(b, C + 110, 33, 40);
+      const nw = pruhT(nm, 0, 0, 15, 154);
+      akRR(AK.nv, C - nw / 2 - 11, 3, nw + 22, 22, 11);
+      pruhT(nm, C - nw / 2, 19.5, 15, 154, AK.w);
+      const inn = w > akNW(AKF.p, pc) + 14;
+      g.font = AKF.p;
+      g.fillStyle = inn ? AK.nv : AK.w;
+      g.fillText(pc, inn ? x0 + 8 : x0 + w + 7, y0 + 18);
+    } else {
+      // 5: jeden štítek jako mise vpravo – název vlevo, procento vpravo, pod nimi pruh; obrázky sedí na koncích
+      const x0 = C - 94,
+        bw = 188;
+      akRR(AK.sh, x0 - 20, 14, bw + 40, 41, 12);
+      akRR(AK.nv, x0 - 20, 11, bw + 40, 41, 12);
+      lpTile(a, x0 - 18, 31.5, 40);
+      lpTile(b, x0 + bw + 18, 31.5, 40);
+      const xa = x0 + 13,
+        tw = bw - 26;
+      pruhT(nm, xa, 28, 15, tw - pw - 8, AK.w);
+      g.font = AKF.t;
+      g.fillStyle = AK.y;
+      g.fillText(pc, xa + tw - akNW(AKF.t, pc), 28);
+      akRR(AK.nv2, xa, 35, tw, 10, 5);
+      akRR(AK.y, xa, 35, Math.max(10, tw * u), 10, 5);
+      if (tw * u > 16) akRR("#FFEB8A", xa + 5, 37, tw * u - 10, 2, 1);
+    }
+  }
+  // <<< PRUH-NÁVRH
   // Praporek ve sněhu tam, kde záchytný bod nastane. Místo se určí jednou, ještě za pravým okrajem (dráha, kterou Santa za
   // zbývající čas uletí, i s doběhem saní), a pak jede se zemí jako každá kulisa: sebrané saně s ním nepohnou.
   // d = místo v ujeté dráze, b = záchytný bod (s roku), ke kterému patří (podruhé už se nestaví).
