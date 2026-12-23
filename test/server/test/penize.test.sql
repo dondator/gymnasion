@@ -6,9 +6,9 @@ delete from profiles; delete from auth.users;
 insert into auth.users(id, email) values
  ('00000000-0000-0000-0000-0000000000a1', 'pena@hrac.gymnasion.app'),
  ('00000000-0000-0000-0000-0000000000a2', 'penb@hrac.gymnasion.app');
-insert into profiles(id, role, display_name, login_slug) values
- ('00000000-0000-0000-0000-0000000000a1', 'guest', 'Penka', 'penka'),
- ('00000000-0000-0000-0000-0000000000a2', 'guest', 'Chudák', 'chudak');
+insert into profiles(id, role, display_name, login_slug, created_at) values
+ ('00000000-0000-0000-0000-0000000000a1', 'guest', 'Penka', 'penka', now() - interval '30 days'),
+ ('00000000-0000-0000-0000-0000000000a2', 'guest', 'Chudák', 'chudak', now() - interval '30 days');
 create or replace function pg_temp.jako(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', u, false) $$;
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;

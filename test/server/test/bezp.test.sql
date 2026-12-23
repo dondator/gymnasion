@@ -71,8 +71,8 @@ do $$ begin
   perform nr_u_smazat_skore('BezpB');
   perform pg_temp.ok(not exists (select 1 from nr_stat where user_id = '00000000-0000-0000-0000-0000000000b2'), 'bezp: smazané skóre smaže i statistiky');
 end $$;
-select pg_temp.ok((select data ? 'penize' and jsonb_array_length(data->'penize') = 2 and data ? 'nej' and jsonb_array_length(data->'hraci') = 3 from nr_zalohy order by id desc limit 1), 'bezp: záloha obsahuje peněženky, jména a nejlepší lety')
-  from (select nr_zaloha('zkouška')) q;
+select nr_zaloha('zkouška');
+select pg_temp.ok((select data ? 'penize' and jsonb_array_length(data->'penize') = 2 and data ? 'nej' and jsonb_array_length(data->'hraci') = 3 from nr_zalohy order by id desc limit 1), 'bezp: záloha obsahuje peněženky, jména a nejlepší lety');
 -- pojistka účtů: s děravými právy hráč roli nezmění, učitel a SQL Editor ano
 begin;
 grant select, insert, update on profiles to authenticated;
