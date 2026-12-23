@@ -462,6 +462,8 @@ begin
   if l.stav <> 'run' then return jsonb_build_object('ok', false, 'duvod', 'Let už je uzavřený.'); end if;
   el := extract(epoch from now() - l.t0);
   p_sum := coalesce(p_sum, '{}'::jsonb);
+  -- K52: souhrn od hry má do 400 bajtů; přerostlý se zahodí (jinak by šla databáze zaplnit jedním účtem)
+  if jsonb_typeof(p_sum) <> 'object' or pg_column_size(p_sum) > 4000 then p_sum := '{}'::jsonb; end if;
   if p_pos is null or p_pos < l.p0 or (l.rezim = 'k' and p_pos > 480) or p_pos > 480 * 99
      or (l.rezim = 'k' and l.yr = 1 and p_pos > (floor(l.p0 / 120) + 1) * 120) then
     v_stav := 'x'; v_duvod := 'Neplatný cíl letu';
@@ -1083,6 +1085,7 @@ create or replace function public.nr_pen_denni(p_d int, p_den date default null,
 language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); dn date := coalesce(p_den, nr_dnes()); s int; dd int; d int; amt int;
 begin
+  p_cid := left(p_cid, 40);
   if dn > nr_dnes() or dn < nr_dnes() - 1 then dn := nr_dnes(); end if;
   if p_cid is not null and exists (select 1 from nr_pen_pohyb where user_id = u and cid = p_cid) then
     return jsonb_build_object('ok', true, 'dup', true, 'pripsano', 0, 'pen', nr_pen_json(u));
@@ -1105,6 +1108,8 @@ create or replace function public.nr_pen_med(p_k text[], p_cid text default null
 language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); p nr_penize := nr_pen_radek(u); c jsonb := nr_pen_cenik()->'med'; k text; s int := 0; m jsonb := p.med;
 begin
+  p_cid := left(p_cid, 40);
+  if pg_column_size(p_k) > 4000 then return jsonb_build_object('ok', false, 'duvod', 'Neplatné medaile.', 'pripsano', 0, 'pen', nr_pen_json(u)); end if;  -- K52
   if p_cid is not null and exists (select 1 from nr_pen_pohyb where user_id = u and cid = p_cid) then
     return jsonb_build_object('ok', true, 'dup', true, 'pripsano', 0, 'pen', nr_pen_json(u));
   end if;

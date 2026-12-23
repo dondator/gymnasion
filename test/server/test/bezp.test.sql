@@ -31,3 +31,11 @@ do $$ declare r jsonb; begin
   r := pg_temp.let(false, 5, 5, '{"st":5,"cid":"z2","ear":{"g":60,"gold":50}}');
   perform pg_temp.ok((r->>'pripsano')::int = 110, 'bezp: poctivý krátký let připsán celý');
 end $$;
+do $$ declare r jsonb; begin
+  perform pg_temp.jako('b1');
+  r := pg_temp.let(false, 20, 20, jsonb_build_object('st', 9, 'x', repeat('abc', 100000)));
+  perform pg_temp.ok((r->>'ok')::boolean and (select max(pg_column_size(sum)) from nr_let) < 4000, 'bezp: přerostlý souhrn letu se neuloží');
+  r := nr_pen_med(array[repeat('p1', 100000)], 'mv');
+  perform pg_temp.ok(not (r->>'ok')::boolean and not exists (select 1 from nr_pen_pohyb where cid = 'mv'), 'bezp: přerostlý seznam medailí odmítnut');
+  r := nr_pen_med(array['p1', 'p2'], 'm1'); perform pg_temp.ok((r->>'pripsano')::int = 600, 'bezp: běžné medaile dál platí');
+end $$;
