@@ -6,6 +6,7 @@ Všechno spouštíš ty v Supabase. Nikdy nepotřebuju heslo k databázi ani taj
 |---|---|---|
 | `nr8_server.sql` | teď, jednou (opakovat jde bez škody) | Přidá nový server. Ostrá hra běží dál beze změny. |
 | `nr8_predkontrola.sql` | po `nr8_server.sql` | Jen se podívá, jestli je vše připravené. Nic nemění. |
+| `nr8_pojistka_role.sql` | jen když předkontrola v řádku 8 nehlásí OK | Zakáže hráči změnit si roli, jméno a zablokování. |
 | `nr8_navrat.sql` | jen v nouzi | Povolí staré hře zase ukládat. |
 | `nr8_spusteni.sql` | až v den spuštění nové verze | Záloha, Síň slávy, Průkopník a Legenda, úplný restart, vypnutí staré verze. |
 
@@ -56,7 +57,8 @@ Zkušební verze začne nový server používat sama, jakmile ho najde. Než spu
 
 ## 3. Den spuštění
 
-1. Kdykoliv předem (hráči nic nepoznají): celý `nr8_server.sql` (poslední verzi), pak `nr8_predkontrola.sql` – všude musí být **OK**.
+1. Kdykoliv předem (hráči nic nepoznají): celý `nr8_server.sql` (poslední verzi), pak `nr8_predkontrola.sql` – 12 řádků, všude má být **OK** (řádek 7 může být „není“).
+   Když je v řádcích 8–12 „ZKONTROLOVAT“, pošli obrázek a **nespouštěj bod 2**, dokud se neozvu.
 2. V domluvenou chvíli celý `nr8_spusteni.sql` → **Run** → **Run query**. Výsledek **„Hotovo. Spuštěno …“** mi hned pošli.
    Od té chvíle stará hra neukládá. Všichni začínají s 0 dárky a bez koupených věcí, účty zůstávají.
 3. Já hned nahraju novou hru (`node test/nastroje/vydani.js`, commit, push). Na webu je do několika minut.

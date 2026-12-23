@@ -92,3 +92,9 @@ do $$ begin
   perform pg_temp.ok((select display_name = 'BezpX' from profiles where login_slug = 'bezpb'), 'pojistka: SQL Editor smí všechno');
 end $$;
 rollback;
+-- 1. místo v nr_kosm (Polárka) sedí s pořadím Celkem u každého hráče
+insert into nr_let(user_id, yr, p0, p1, sc1, stav, t1) values ('00000000-0000-0000-0000-0000000000b1', 1, 0, 100, 25000, 'ok', now()), ('00000000-0000-0000-0000-0000000000b2', 1, 0, 110, 28000, 'ok', now());
+select pg_temp.ok((select bool_and((nr_kosm(p.id)->'ramecky' ? 'polarka') = exists (select 1 from nr_celkem() c where c.user_id = p.id and c.misto = 1)) and count(*) = 3 from profiles p), 'bezp: Polárka = 1. místo v Celkem');
+update profiles set blocked = true where login_slug = 'bezpb';
+select pg_temp.ok((select bool_and((nr_kosm(p.id)->'ramecky' ? 'polarka') = exists (select 1 from nr_celkem() c where c.user_id = p.id and c.misto = 1)) from profiles p), 'bezp: Polárka po zablokování prvního');
+update profiles set blocked = false where login_slug = 'bezpb';

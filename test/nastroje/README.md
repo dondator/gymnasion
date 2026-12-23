@@ -1099,3 +1099,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
   takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
+
+## K52: bezpečnostní prověrka serveru (24. 12.)
+- `nr8_server.sql`: rezerva stropu dárků (`pen_let_k`) nabíhá za prvních 10 s letu; souhrn letu nad 4 kB se zahodí, seznam medailí nad 4 kB odmítne;
+  offline lety jen za dny od založení účtu a od spuštění; nové heslo od učitele (min. 6 znaků) smaže `auth.sessions` hráče;
+  „Smazat skóre“ smaže i `nr_stat`; noční záloha navíc `penize`, `hraci`, `nej`, drží se 14 dní.
+- Karanténa (`nr_cfg`, přepsáno jednou, značka `k52_karantena`): `k_letu_hod` 40 → 240, `k_mezera_ms` 40 → 5, nové `k_rm_s` 1 440 s
+  (delší let Rudého měsíce čeká na učitele).
+- Rychlost: indexy `nr_let_nej`, `nr_let_sc`; `nr_kosm` nepočítá celé pořadí pro každý řádek. 500 hráčů a 200 000 letů na vytíženém
+  stroji: žebříček Celkem 18–26 s → 0,7–1,2 s, konec letu 8,1 s → 2,3 s.
+- `nr8_predkontrola.sql` má 12 řádků; 8–12 čtou práva tabulek a funkcí (i těch, které nejsou v repozitáři). `server_at` = kdy se SQL spustilo.
+- `nr8_pojistka_role.sql`: spouštěč, který hráči zakáže měnit si roli a jméno; spustit jen když řádek 8 nehlásí OK.
+- Kontroly: `test/server/test/bezp.test.sql` (spouští `spust.sh`).

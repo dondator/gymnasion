@@ -109,6 +109,9 @@ end $$;
 create index if not exists nr_let_user_t on public.nr_let(user_id, t1);
 create index if not exists nr_let_rezim_t on public.nr_let(rezim, t1);
 create index if not exists nr_let_stav_t on public.nr_let(stav, t1);
+-- K52: žebříček Celkem s desítkami tisíc letů (nejlepší let hráče a nejvyšší skóre bez čtení celé tabulky)
+create index if not exists nr_let_nej on public.nr_let(user_id, sc1 desc, t1) include (yr, p1) where stav = 'ok' and rezim = 'k';
+create index if not exists nr_let_sc on public.nr_let(sc1) where stav = 'ok' and rezim = 'k';
 create table if not exists public.nr_stat (user_id uuid primary key references public.profiles(id) on delete cascade, s jsonb not null default '{}');
 create table if not exists public.nr_uzaverka (druh text not null check (druh in ('d', 'w')), obdobi date not null, at timestamptz not null default now(), primary key (druh, obdobi));
 create table if not exists public.nr_vysledek (
@@ -355,7 +358,7 @@ end $$;
 create or replace function public.nr_kosm(p_uid uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
-  pr nr_profil; my int; mp numeric; sn int; sb int; tw int; td int; t3 int; lw int; ld int; prvni boolean;
+  pr nr_profil; my int; mp numeric; sn int; sb int; tw int; td int; t3 int; lw int; ld int; sk int; prvni boolean;
   fr text[] := array[]::text[]; ti text[] := array['novacek'];
   wk date := (select max(obdobi) from nr_uzaverka where druh = 'w');
   dy date := (select max(obdobi) from nr_uzaverka where druh = 'd');
@@ -367,7 +370,10 @@ begin
          count(*) filter (where misto <= 3 and druh = 'w') into tw, td, t3 from nr_vysledek where user_id = p_uid;
   select misto into lw from nr_vysledek where user_id = p_uid and druh = 'w' and obdobi = wk;
   select misto into ld from nr_vysledek where user_id = p_uid and druh = 'd' and obdobi = dy;
-  prvni := exists (select 1 from nr_celkem() c where c.user_id = p_uid and c.misto = 1);
+  -- K52: 1. místo v Celkem = nikdo nezablokovaný nemá víc (dřív se pro každý řádek žebříčku počítalo celé pořadí)
+  sk := (select max(l.sc1) from nr_let l where l.user_id = p_uid and l.stav = 'ok' and l.rezim = 'k');
+  prvni := coalesce(sk, 0) > 0 and not exists (select 1 from profiles where id = p_uid and blocked)
+    and not exists (select 1 from nr_let l join profiles p on p.id = l.user_id where l.stav = 'ok' and l.rezim = 'k' and l.sc1 > sk and not p.blocked);
   my := coalesce(my, 0); mp := coalesce(mp, 0);
   if coalesce(pr.pruekopnik, false) then fr := array_append(fr, 'pruekopnik'::text); ti := array_append(ti, 'pruekopnik'::text); end if;
   if sb >= 3 then fr := array_append(fr, 'jiskra'::text); end if;
