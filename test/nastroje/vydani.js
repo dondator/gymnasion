@@ -54,6 +54,7 @@ function vyrob() {
   V.set('rozvazka.html', presmeruj('Vánoční rozvážka', 2));
   for (const f of fs.readdirSync(T).sort()) if (/\.(png|jpg)$/.test(f)) V.set(f, fs.readFileSync(path.join(T, f)));
   for (const f of fs.readdirSync(path.join(T, 'hudba')).sort()) if (/\.mp3$/.test(f)) V.set('hudba/' + f, fs.readFileSync(path.join(T, 'hudba', f)));
+  for (const f of fs.readdirSync(path.join(T, 'zvuky')).sort()) if (/\.mp3$/.test(f)) V.set('zvuky/' + f, fs.readFileSync(path.join(T, 'zvuky', f)));
   for (const [f, d] of V) if (typeof d === 'string' && /\.html$/.test(f) && /zkušební verze<|ZKUŠEBNÍ VERZE<|\.\.\/js\//.test(d)) konec(f + ': zůstal text nebo cesta zkušební verze');
   return V;
 }
@@ -64,7 +65,7 @@ function zapis(f, d) {
   log('  ' + st.padEnd(11) + f + '  (' + Math.round(Buffer.byteLength(d) / 1024) + ' kB)');
 }
 // soubory, které v kořeni zbyly z minulého vydání a v test/ už nejsou
-const navic = (V) => ['', 'hudba'].flatMap((d) => (je(p(d)) ? fs.readdirSync(p(d)).map((f) => (d ? d + '/' : '') + f) : [])).filter((f) => /\.(png|jpg|mp3)$/.test(f) && !V.has(f));
+const navic = (V) => ['', 'hudba', 'zvuky'].flatMap((d) => (je(p(d)) ? fs.readdirSync(p(d)).map((f) => (d ? d + '/' : '') + f) : [])).filter((f) => /\.(png|jpg|mp3)$/.test(f) && !V.has(f));
 const jeNova = () => je(p('rozvazka.html')) && fs.readFileSync(p('rozvazka.html'), 'utf8').includes(ZNAK);
 
 if (arg.includes('--zpet')) {

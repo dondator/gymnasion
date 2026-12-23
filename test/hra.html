@@ -5372,6 +5372,19 @@ body.tight .sh-root .sh-grid.k17g {
 .k35e .r i{display:block;font-style:normal;color:var(--ak-ice);font-size:24px}
 .k35z{width:1180px;box-sizing:border-box;padding:26px 34px 34px;gap:22px}
 .k35z .ak-tgs{width:100%;flex-direction:row}
+.k48t{display:flex;gap:16px;align-self:flex-start}
+#ov .k35z .k48t .ak-chip{padding:4px 22px 0}
+#ov .k35z .ak-chip.on{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d)}
+.k48g{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;width:100%}
+.k48r{display:grid;grid-template-columns:1fr 112px 70px 70px;gap:10px;align-items:center}
+.k48r b{font-size:24px;white-space:nowrap;text-align:left}
+#ov .k35z .k48r .ak-chip{width:100%;padding:4px 4px 0}
+.k48n{font-size:22px;font-weight:700;color:var(--ak-ice);line-height:1.2}
+.k48a{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;width:100%}
+#ov .k35z .k48a .ak-chip{width:100%;padding:4px 6px 0}
+#ov .k35z .k48a [data-ao]{grid-column:1/-1}
+.k48a p{grid-column:1/-1;margin:0;font-size:24px;line-height:1.35;font-weight:700;color:var(--ak-ice)}
+.k35z:not(.all) .k35zg,.k35z:not(.amb) .k48a,.k35z.all .k48g,.k35z.amb .k48g,.k35z.all .k48n,.k35z.amb .k48n{display:none}
 .k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px;width:100%}
 #ov .k35z .k35zg .ak-chip{width:100%;padding:4px 6px 0}
 
@@ -6604,11 +6617,12 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // ---------- konec bloku VÝKON
   // =====================================================================================================
-  // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu, žádné soubory)
+  // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu; nahrané varianty K48 jsou volitelné)
   // Použití odjinud:  SFX.play("jméno")  — gift (2. parametr = pořadí v řadě), row, del, pu (2. parametr
   //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn,
   //   claim (vyzvednutá odměna), whoosh (průlet střely; 2. parametr 0–1 = jak blízko).
   //   zap (úder blesku), thunder (hrom; 2. parametr = síla, 0.3 = z dálky).
+  //   Nahrané přírodní zvuky (K48): SFX.rec, soubory test/zvuky/, přehled v README K48.
   //   Zvuky scén (K37): SFX.cs("kfly" | "kfall" | "klaugh" | "finale", parametr); SFX.csCut() je měkce utne.
   // Nastavení: SFX.setSound(bool), SFX.setMusic(bool); stav SFX.sound(), SFX.musicOn(). Pamatuje se
   //   v xm-santa-snd a xm-santa-mus, výchozí zapnuto. Hudba (K33): soubory test/hudba/*.mp3 (viz MUS), skladbu
@@ -6856,6 +6870,142 @@ body.tight .sh-root .sh-grid.k17g {
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
     const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500 },
       GAPL = { near: 1, click: 1 };
+    // ----- K48: nahrané přírodní zvuky (test/zvuky/<role>-a|b.mp3). Role = zvuk v SND, jen vzdálený hrom ("far"), pták ("bird",
+    // průlet holuba) a saně-bonus ("sled") jsou zvlášť. Číslo = zesílení [A, B], aby špička ve hře odpovídala dnešnímu
+    // zvuku (spočítá test48.js; po výměně souboru přepsat). Bez načteného souboru hraje dnešní zvuk z SND.
+    const REC = {
+        zap: [0.232, 0.22], thunder: [0.179, 0.179], far: [0.0534, 0.0538], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
+        sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.269, 0.269], hit: [0.127, 0.127],
+      },
+      RSEL = {}, // <<< výchozí volba pro všechny hráče, např. { zap: "a", bird: "b" }; prázdné = všude dnešní zvuky
+      RSYN = { far: ["thunder", 0.3], bird: ["whoosh"], sled: ["pu", "sled"] }, // dnešní zvuk role, když se jmenuje jinak
+      rbuf = {}; // { "zap-a": AudioBuffer | "ceka" | "chyba" }
+    let rcb = null, // zkouška zvuků: co udělat po načtení
+      rtst = null;
+    if (ZKUS && GU && GU.test) Object.assign(RSEL, LS.get("xm-santa-zvuky", null) || {});
+    const recRole = (name, arg, role) => role || (name === "thunder" && arg && arg < 1 ? "far" : name === "pu" ? (arg === "sled" ? "sled" : "") : name);
+    // načte a rovnou rozbalí jeden soubor (jde to i před prvním dotykem, kdy zvukový výstup ještě není)
+    function recLoad(k) {
+      if (rbuf[k] && rbuf[k] !== "chyba") return;
+      const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext,
+        end = (v) => {
+          rbuf[k] = v;
+          if (rcb) rcb(k);
+        };
+      if (!OC) return end("chyba");
+      rbuf[k] = "ceka";
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", "zvuky/" + k + ".mp3");
+        x.responseType = "arraybuffer";
+        x.onerror = () => end("chyba");
+        x.onload = () => {
+          if ((x.status && x.status !== 200) || !x.response || !x.response.byteLength) return end("chyba");
+          try {
+            const q = new OC(1, 1, 44100).decodeAudioData(x.response, end, () => end("chyba"));
+            if (q && q.catch) q.catch(() => {});
+          } catch (e) {
+            end("chyba");
+          }
+        };
+        x.send();
+      } catch (e) {
+        end("chyba");
+      }
+    }
+    // předem jen to, co se opravdu hraje; všechno až při otevření zkoušky zvuků
+    const recPre = (all) => {
+      for (const n in REC) for (const v of ["a", "b"]) if (all || RSEL[n] === v) recLoad(n + "-" + v);
+    };
+    // zahraje nahrávku; false = není zvolená nebo načtená (hraje se dnešní zvuk)
+    function rec(c, d, t, role, src, arg) {
+      const b = REC[role] && (src === "a" || src === "b") && rbuf[role + "-" + src];
+      if (!b || !b.duration) return false;
+      const s = c.createBufferSource(),
+        gn = c.createGain();
+      s.buffer = b;
+      gn.gain.value = REC[role][src === "a" ? 0 : 1] * (role === "whoosh" || role === "bird" ? 0.6 + 0.4 * (arg == null ? 1 : arg) : 1);
+      s.connect(gn);
+      gn.connect(d._hi || d);
+      s.start(t);
+      return true;
+    }
+    function recSet(role, src) {
+      if (!REC[role]) return;
+      if (src) RSEL[role] = src;
+      else delete RSEL[role];
+      if (src) recLoad(role + "-" + src);
+      if (ZKUS && GU && GU.test) LS.set("xm-santa-zvuky", RSEL);
+    }
+    // zkouška zvuků: hned zahraje danou verzi (bez omezení četnosti) a utne předchozí; vrací "a" | "b" | "" = co opravdu hraje
+    function recTest(role, src) {
+      if (!snd || !ac || ac.state !== "running" || !REC[role]) return null;
+      const t = ac.currentTime + 0.02,
+        y = RSYN[role] || [role];
+      if (rtst) for (const g of [rtst, rtst._hi]) g.gain.setTargetAtTime(0, ac.currentTime, 0.01);
+      rtst = sub(ac, out);
+      if (rec(ac, rtst, t, role, src)) return src;
+      SND[y[0]](ac, rtst, t, y[1]);
+      return "";
+    }
+    // mezistupeň se dvěma cestami jako chain(): běžnou a bez stropu výšek
+    function sub(c, o) {
+      const a = c.createGain();
+      a._hi = c.createGain();
+      a.connect(o);
+      a._hi.connect(o._hi || o);
+      return a;
+    }
+    // ----- K48: zvuky prostředí (NÁVRH, výchozí stav vypnuto): tiché smyčky zvuky/amb-*.mp3 za letu, asi 12 dB pod hudbou.
+    // Soubor má na konci 0,4 s navíc = opakovaný začátek, smyčka se točí uvnitř něj, takže zpoždění mp3 na švu nevadí.
+    const AMB = { on: false, g: 0.174, L: 348390 / 44100, k: "", s: null, tm: 0, t1: 0 }; // <<< on: true = zapnuto pro všechny
+    if (ZKUS && GU && GU.test && LS.get("xm-santa-prostredi", false) === true) AMB.on = true;
+    const ambWant = () => (!AMB.on || !snd || st !== "play" ? "" : rokLook() === 4 ? "boure" : ["", "mesto", "mraky", "pol"][pas] || "");
+    function ambTick() {
+      try {
+        if (!ac || ac.state !== "running") return;
+        const k = performance.now() < AMB.t1 ? AMB.k : ambWant(),
+          b = k && rbuf["amb-" + k];
+        if (k && !b) recLoad("amb-" + k);
+        if (AMB.s) AMB.s.g.gain.setTargetAtTime(AMB.s.k === k ? AMB.g * (st === "play" && paused ? 0.35 : 1) : 0, ac.currentTime, 0.4);
+        if (AMB.s && AMB.s.k !== k) {
+          AMB.s.s.stop(ac.currentTime + 2.5);
+          AMB.s = null;
+        }
+        if (k && !AMB.s && b && b.duration) {
+          const s = ac.createBufferSource(),
+            g = ac.createGain();
+          s.buffer = b;
+          s.loop = true;
+          s.loopStart = 0.15;
+          s.loopEnd = 0.15 + AMB.L;
+          g.gain.value = 0;
+          s.connect(g);
+          g.connect(ac.destination);
+          s.start(ac.currentTime, 0.15);
+          AMB.s = { k, s, g };
+        }
+        if (!AMB.on && !AMB.s && !k) {
+          clearInterval(AMB.tm);
+          AMB.tm = 0;
+        }
+      } catch (e) {}
+    }
+    const ambRun = () => {
+      if (!AMB.tm) AMB.tm = setInterval(ambTick, 150);
+    };
+    if (AMB.on) ambRun();
+    function ambSet(v) {
+      AMB.on = !!v;
+      if (ZKUS && GU && GU.test) LS.set("xm-santa-prostredi", AMB.on);
+      ambRun();
+    }
+    // poslech ve zkoušce zvuků: 8 s (k = "" utne)
+    function ambPlay(k) {
+      AMB.k = k;
+      AMB.t1 = k ? performance.now() + 8000 : 0;
+      ambRun();
+    }
     // společná cesta efektů ven: hlasitost, strop výšek a pojistka proti přebuzení při souběhu
     function chain(c) {
       const o = c.createGain(),
@@ -6870,14 +7020,24 @@ body.tight .sh-root .sh-grid.k17g {
       o.connect(lp);
       lp.connect(cmp);
       cmp.connect(c.destination);
+      // K48: nahrávky jdou mimo strop výšek (rolničky, ptáka a prásknutí by ztlumil), ale přes stejnou hlasitost a pojistku
+      o._hi = c.createGain();
+      o._hi.gain.value = VOL;
+      o._hi.connect(cmp);
       return o;
     }
+    let acT = -1,
+      acN = 0;
     // první dotyk / klávesa: založí a odemkne AudioContext
     function unlock(ev) {
       gest = true;
       try {
         if (!ac && AC) {
           ac = new AC();
+          // K48: když výstup přeruší systém (hovor, Siri, sluchátka), zkusí se probudit sám; jinak to udělá první dotyk
+          ac.onstatechange = () => {
+            if (ac.state !== "running" && !document.hidden) setTimeout(() => ac.state !== "running" && !document.hidden && unlock(), 300);
+          };
           out = chain(ac);
           if (THR_ON) {
             // tah rakety: stále běžící tichý šum, mění se jen jeho hlasitost (plynule)
@@ -6896,6 +7056,18 @@ body.tight .sh-root .sh-grid.k17g {
             s.start();
           }
         }
+        // K48: iPhone po hovoru, Siri nebo zamknutí občas hlásí „running“, ale čas stojí: s dotykem se výstup uspí a znovu probudí
+        if (ac && ev && ac.state === "running" && !document.hidden) {
+          const n = performance.now();
+          if (ac.currentTime !== acT) (acT = ac.currentTime), (acN = n);
+          else if (n - acN > 400 && ac.suspend) {
+            acN = n;
+            const q = ac.suspend(),
+              go = () => ac.resume();
+            if (q && q.then) q.then(go, go);
+            go(); // hned v dotyku, jinak ho Safari neuzná
+          }
+        }
         if (ac && ac.state !== "running" && !document.hidden) {
           const p = ac.resume();
           if (p && p.catch) p.catch(() => {});
@@ -6910,8 +7082,7 @@ body.tight .sh-root .sh-grid.k17g {
       try {
         if (!ac || !out) return;
         if (!csG) {
-          csG = ac.createGain();
-          csG.connect(out);
+          csG = sub(ac, out);
         }
         play(name, arg, csG);
       } catch (e) {}
@@ -6922,8 +7093,10 @@ body.tight .sh-root .sh-grid.k17g {
       csG = null;
       for (const k of ["kfly", "kfall", "klaugh", "finale", "zap", "thunder"]) delete lastAt[k];
       try {
-        o.gain.setTargetAtTime(0, ac.currentTime, 0.04);
-        setTimeout(() => o.disconnect(), 400);
+        for (const g of [o, o._hi]) {
+          g.gain.setTargetAtTime(0, ac.currentTime, 0.04);
+          setTimeout(() => g.disconnect(), 400);
+        }
       } catch (e) {}
     }
     // K38: hlasitost a rozladění dalšího dárku. Po 2 s sbírání slábne o 1 dB za vteřinu, nejvýš o 4 dB; delší pauza
@@ -6945,7 +7118,7 @@ body.tight .sh-root .sh-grid.k17g {
       SND.claim(c, b, t, n);
       return b;
     }
-    function play(name, arg, bus) {
+    function play(name, arg, bus, role) {
       try {
         if (!snd || !ac || ac.state !== "running" || document.hidden || !SND[name]) return;
         const now = performance.now();
@@ -6958,6 +7131,8 @@ body.tight .sh-root .sh-grid.k17g {
           clG = claimAt(ac, bus || out, ac.currentTime + 0.005, clN, clG);
           return true;
         }
+        const rl = recRole(name, arg, role);
+        if (RSEL[rl] && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K48
         SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
         return true;
       } catch (e) {}
@@ -6993,7 +7168,7 @@ body.tight .sh-root .sh-grid.k17g {
             if (!b.fired || b.wh || b.gone || b.x - PX > (speed() + 520) * 0.13) continue;
             b.wh = 1;
             const q = Math.abs(b.y - y);
-            if (q > 40 && q < 150) play("whoosh", (150 - q) / 110);
+            if (q > 40 && q < 150) play("whoosh", (150 - q) / 110, null, b.pz === 1 ? "bird" : ""); // K48: holub (město) má vlastní nahrávku
           }
           const rb = K21.fly ? K21.wb0 : yMode ? ybest : best,
             rec = rb > 0 && score() > rb;
@@ -7017,12 +7192,15 @@ body.tight .sh-root .sh-grid.k17g {
         XCH = 3, // prolnutí mezi kapitolami (s)
         XIN = 1.5, // nástup skladby na začátku letu
         XMENU = 2.5, // nástup hudby v menu
-        XOUT = 1.2, // ztlumení po pádu; menu začne až potom, takže rychlé „Znovu“ skladbu nepřeruší
-        XSTOP = 0.4, // pauza, vypnutí
+        XOUT = 1.2, // tolik po pádu hraje skladba kapitoly dál (tišeji), pak se prolne do menu; rychlé „Znovu“ ji nepřeruší
+        XSTOP = 0.4, // vypnutí a zapnutí hudby
         XLOOP = 2, // prolnutí konce skladby do jejího začátku
         XEND = 1.5, // K37: poslední vteřina a půl souboru se nehraje: skladby tam doznívají do ticha a prolnutí by mělo díru
         DUCK = 0.5, // K37: hlasitost skladby kapitoly ve scéně na jejím konci (−6 dB)
-        DUCKT = 0.8, // za jak dlouho se ztlumí a vrátí (s)
+        DUCKP = 0.35, // K48: v pauze hudba nezmizí, jen se ztlumí (−9 dB)
+        DUCKV = 0.625, // rychlost ztlumení a návratu za s (na polovinu za 0,8 s)
+        WAITN = 30000, // nejdéle tolik ms čeká stará skladba na načtení nové (pomalá síť); dřív 4 s a pak ticho
+        AGAIN = 15000, // nenačtená skladba se po této době zkusí znovu (výpadek sítě), nejvýš 3×
         PRE = 10, // tolik s předem se chystá další kapitola nebo druhé kolo skladby
         KEEP = 60000, // do minuty se skladba vrátí tam, kde přestala (opakované pokusy nezačínají stále stejně)
         TICK = 60,
@@ -7031,15 +7209,19 @@ body.tight .sh-root .sh-grid.k17g {
         cur = null,
         tm = 0,
         lt = 0;
-      const bad = {},
+      const bad = {}, // skladba → kdy se nenačetla
+        badN = {},
         pos = {};
+      const isBad = (k) => bad[k] && (badN[k] > 3 || performance.now() - bad[k] < AGAIN);
       // co má právě hrát: "" = ticho
       function want() {
         if (st === "play" || st === "rev") return KAP[pas] || "";
         if (st === "pdone") return KAP[pas] || ""; // scéna na konci kapitoly: hraje dál, jen tišeji (DUCK)
-        if (st === "dead" && deadT < XOUT) return "";
+        if (st === "dead" && deadT < XOUT) return KAP[pas] || "menu";
         return "menu";
       }
+      // K48: kolikrát tišeji: scéna na konci kapitoly, pauza, chvíle po pádu
+      const duck = () => (st === "pdone" || (st === "dead" && deadT < XOUT) ? DUCK : st === "play" && paused ? DUCKP : 1);
       const allowed = () => mus && gest && !document.hidden;
       // první dotyk: prvky vzniknou a hned se v něm přehraje ticho, od té chvíle smí hrát kdykoli
       function prime(ges) {
@@ -7048,7 +7230,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (!E) {
             if (!ges) return;
             E = [0, 1].map(() => {
-              const e = { a: new Audio(), g: null, k: "", v: 0, dk: 1, to: 0, r: 1, tp: 0, tp0: 0, ok: false, gl: 0 };
+              const e = { a: new Audio(), g: null, k: "", v: 0, dk: 1, to: 0, r: 1, tp: 0, tp0: 0, ok: false, gl: 0, at: 0 };
               if (ac) {
                 const n = ac.createMediaElementSource(e.a);
                 e.g = ac.createGain();
@@ -7059,10 +7241,16 @@ body.tight .sh-root .sh-grid.k17g {
               e.a.preload = "auto";
               e.a.addEventListener("error", () => {
                 if (!e.a.error || !e.k) return;
-                bad[e.k] = 1;
+                bad[e.k] = performance.now();
+                badN[e.k] = (badN[e.k] || 0) + 1;
                 e.k = "";
                 e.v = e.to = 0;
                 if (cur === e) cur = null;
+              });
+              // Safari umí nastavení času před načtením zahodit a skladba by začala od začátku
+              e.a.addEventListener("loadedmetadata", () => {
+                if (e.k && e.at > 0.5 && e.a.currentTime < e.at - 1 && e.at < e.a.duration - XEND - XLOOP) e.a.currentTime = e.at;
+                e.at = 0;
               });
               e.a.addEventListener("ended", () => {
                 if (e.k) delete pos[e.k];
@@ -7101,6 +7289,7 @@ body.tight .sh-root .sh-grid.k17g {
         e.v = e.to = 0;
         e.a.src = DIR + k + ".mp3";
         e.dk = 1;
+        e.at = at || 0;
         if (at > 0.5) e.a.currentTime = at;
       }
       const other = () => (E[0] === cur ? E[1] : E[0]);
@@ -7132,19 +7321,22 @@ body.tight .sh-root .sh-grid.k17g {
           const now = performance.now(),
             dt = Math.min(0.25, (now - lt) / 1000);
           lt = now;
-          const on = allowed() && !(st === "play" && paused),
-            k = want(),
+          let k = want();
+          const on = allowed(),
             ply = st === "play" || st === "rev" || st === "pdone";
-          if (cur && cur.k && cur.k !== k && on) {
+          if (cur && !cur.k) cur = null;
+          // K48: skladbu nejde načíst → místo ticha hraje dál ta, co hraje, jinak kterákoli načtená (menu)
+          if (isBad(k)) k = cur && !isBad(cur.k) ? cur.k : isBad("menu") ? "" : "menu";
+          if (cur && cur.k !== k && on) {
             // nová skladba; stará zní dál, dokud se nová opravdu nerozehraje
             const from = cur,
               x = !k ? XOUT : ply && from.k !== "menu" ? XCH : ply ? XIN : XMENU;
-            if (!k || bad[k]) cur = null;
+            if (!k) cur = null;
             if (!cur || start(k, x, false, ply && from.k !== "menu" && from.v > 0)) {
               from.to = 0;
               from.r = 1 / x;
             }
-          } else if (on && k && !cur && !bad[k]) start(k, ply ? XIN : XMENU, false);
+          } else if (on && k && !cur) start(k, ply ? XIN : XMENU, false);
           if (cur && on) {
             const a = cur.a,
               o = other(),
@@ -7167,7 +7359,7 @@ body.tight .sh-root .sh-grid.k17g {
             else if (o.v === 0 && o.to === 0) {
               // chystání dopředu: další kapitola, nebo druhé kolo téže skladby
               const nx = st === "play" && t > PEND - PRE && (K21.fly || (yMode && pas < 3)) ? KAP[(pas + 1) % 4] : left < PRE ? cur.k : "";
-              if (nx && !bad[nx] && (o.k !== nx || o.a.currentTime > 0.05)) load(o, nx, 0);
+              if (nx && !isBad(nx) && (o.k !== nx || o.a.currentTime > 0.05)) load(o, nx, 0);
             }
           }
           let busy = false;
@@ -7178,11 +7370,11 @@ body.tight .sh-root .sh-grid.k17g {
             }
             // nová skladba nabíhá, až když opravdu hraje; stará na ni nejdéle 4 s počká
             const run = !e.a.paused && e.a.readyState > 2,
-              wait = cur && e !== cur && e.to === 0 && cur.to === 1 && cur.v === 0 && !(cur.a.readyState > 2 && !cur.a.paused) && now - cur.tp0 < 4000;
+              wait = cur && e !== cur && e.to === 0 && cur.to === 1 && cur.v === 0 && !(cur.a.readyState > 2 && !cur.a.paused) && now - cur.tp0 < WAITN;
             // ztlumení ve scéně na konci kapitoly; dohrávající skladba si své ztlumení nechá
-            const dk = st === "pdone" ? DUCK : 1;
+            const dk = duck();
             if (e.v === 0) e.dk = dk;
-            else if (e.to) e.dk += Math.max((-dt * (1 - DUCK)) / DUCKT, Math.min((dt * (1 - DUCK)) / DUCKT, dk - e.dk));
+            else if (e.to) e.dk += Math.max(-dt * DUCKV, Math.min(dt * DUCKV, dk - e.dk));
             if (e.to > e.v ? run : !wait) e.v = e.to > e.v ? Math.min(e.to, e.v + dt * e.r) : Math.max(e.to, e.v - dt * e.r);
             // dohrávající skladba, které dřív dojde soubor, stihne doznít
             if (!e.to && e.v > 0 && e.k && e.a.duration - e.a.currentTime < e.v / e.r) e.r = Math.min(20, e.v / Math.max(0.05, e.a.duration - e.a.currentTime));
@@ -7219,9 +7411,9 @@ body.tight .sh-root .sh-grid.k17g {
       }
       // po návratu připojení se nenačtené soubory zkusí znovu
       window.addEventListener("online", () => {
-        for (const k in bad) delete bad[k];
+        for (const k in bad) delete bad[k], delete badN[k];
       });
-      return { prime, hide, info: () => ({ on: !!tm, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
+      return { prime, hide, info: () => ({ on: !!tm, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad).filter(isBad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
     })();
     function setSound(v) {
       snd = !!v;
@@ -7246,6 +7438,10 @@ body.tight .sh-root .sh-grid.k17g {
           } else if (gest) unlock();
         } catch (e) {}
       });
+      // návrat tlačítkem Zpět z paměti prohlížeče
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted && gest && !document.hidden) unlock();
+      });
       // klepnutí na tlačítka: jeden posluchač na dokumentu; když klepnutí ubralo dárky z pytle, zní nákup
       document.addEventListener(
         "click",
@@ -7260,7 +7456,9 @@ body.tight .sh-root .sh-grid.k17g {
         true,
       );
     } catch (e) {}
-    return { play, cs, csCut, juice, frame, setSound, setMusic, sound: () => snd, musicOn: () => mus, unlock, _claim: claimAt, _snd: SND, _chain: chain, _mu: MU.info, _thr: () => !!thrG };
+    if (document.readyState === "complete") recPre();
+    else window.addEventListener("load", () => recPre());
+    return { play, cs, csCut, juice, frame, rec: { REC, sel: RSEL, set: recSet, test: recTest, pre: recPre, buf: rbuf, on: (f) => (rcb = f) }, amb: { set: ambSet, play: ambPlay, on: () => AMB.on, info: () => ({ want: ambWant(), k: AMB.s ? AMB.s.k : "", g: AMB.s ? AMB.s.g.gain.value : 0 }), A: AMB }, _rec: rec, setSound, setMusic, sound: () => snd, musicOn: () => mus, unlock, _claim: claimAt, _snd: SND, _chain: chain, _mu: MU.info, _thr: () => !!thrG };
   })();
   if (location.protocol === "file:") window.__fx = { SFX, setLowFx, isLowFx, PF };
   // ---------- konec bloku ZVUK
@@ -11299,6 +11497,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // >>> K35: režim měření (MER, viz úplný začátek skriptu) a zkouška zvuků. Popis v test/nastroje/README.md, oddíl K35.
   const TXT35 = {
+    amb: "Prostředí", ambT: "Zvuky prostředí za letu: ", ambN: "Tlačítko s místem přehraje 8 s ukázky, potichu pod hudbou, tak jak by hrála za letu. V Lese (kromě roku 4) nehraje nic.",
+    cmp: "Srovnat nové zvuky", all: "Všechny zvuky", now: "Dnešní", pick: "Žlutá verze hraje i ve hře (jen u tebe).", wait: "Načítám nahrávku…", miss: "Nahrávka se nenačetla, hraje dnešní zvuk.",
     mer: "Měření obtížnosti", snd: "Zkouška zvuků", end: "Ukončit měření", res: "Výsledky měření", list: "Seznam", bare: "Holý let", sh: "Se štítem",
     note: "Klepni na blok a leť, skončíš pádem nebo na konci bloku. Tvůj postup a dárky se nemění.",
     copy: "Zkopírovat výsledky", copied: "Zkopírováno", del: "Smazat měření", del2: "Opravdu smazat?", empty: "Zatím žádný pokus.", manual: "Zkopírovat to samo nešlo. Označ text a zkopíruj ho ručně.",
@@ -11542,23 +11742,72 @@ body.tight .sh-root .sh-grid.k17g {
     ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],
     ["Úder blesku", "zap"], ["Hrom", "thunder"],
   ];
+  // K48: srovnání přírodních zvuků [role, popis]; pořadí = čísla, kterými majitel odpovídá („1A, 2B…“), neměnit
+  const SND48 = [["zap", "Úder blesku"], ["thunder", "Hrom"], ["far", "Hrom z dálky"], ["bird", "Pták (holub)"], ["whoosh", "Průlet střely"],
+    ["sled", "Saně"], ["kfly", "Krampusovy saně"], ["klaugh", "Krampusův smích"], ["crash", "Pád"], ["hit", "Náraz do štítu"]];
   function k35Sounds() {
     const stg = ov.querySelector(".ak-st");
     if (!stg) return;
     ov.querySelectorAll(".ak-pz.ovl").forEach((e) => e.remove());
-    const tg = (id, on, lab) => '<button class="ak-tg' + (on ? " on" : "") + '" data-tg="' + id + '" role="switch" aria-checked="' + !!on + '"><span>' + lab + "</span><i></i></button>";
+    const R = SFX.rec,
+      tg = (id, on, lab) => '<button class="ak-tg' + (on ? " on" : "") + '" data-tg="' + id + '" role="switch" aria-checked="' + !!on + '"><span>' + lab + "</span><i></i></button>",
+      bt = (n, v, l) => '<button class="ak-chip" data-r="' + n + '" data-v="' + v + '" aria-label="' + l + '">' + l + "</button>";
     stg.insertAdjacentHTML(
       "beforeend",
-      '<div class="ak-pz ovl"><div class="ak-pzp k35z"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXT35.snd + '</div><div class="k35zg">' +
+      '<div class="ak-pz ovl"><div class="ak-pzp k35z"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXT35.snd + '</div><div class="k48t"><button class="ak-chip" data-p="0">' + TXT35.cmp + '</button><button class="ak-chip" data-p="1">' + TXT35.all + '</button><button class="ak-chip" data-p="2">' + TXT35.amb +
+        '</button></div><div class="k48g">' + SND48.map(([n, l], i) => '<div class="k48r"><b>' + (i + 1) + ". " + l + "</b>" + bt(n, "", TXT35.now) + bt(n, "a", "A") + bt(n, "b", "B") + "</div>").join("") + '</div><div class="k48a"><button class="ak-chip" data-ao></button>' + [["mesto", "Město"], ["mraky", "Nad mraky"], ["pol", "Pól"], ["boure", "Bouře (rok 4)"]].map(([k, l]) => '<button class="ak-chip" data-a="' + k + '">' + l + "</button>").join("") + "<p>" + TXT35.ambN + '</p></div><div class="k48n"></div><div class="k35zg">' +
         SND35.map((q, i) => '<button class="ak-chip" data-z="' + i + '">' + q[0] + "</button>").join("") + '</div><div class="ak-tgs">' + tg("snd", SFX.sound(), TXTU.snd) + tg("mus", SFX.musicOn(), TXTU.mus) + "</div></div></div>",
     );
     const w = stg.lastElementChild;
-    let tm = [];
-    const stop = () => (tm.forEach(clearTimeout), (tm = []));
+    let tm = [], wait = "";
+    const stop = () => (tm.forEach(clearTimeout), (tm = []), (wait = "")),
+      note = (t) => (w.querySelector(".k48n").textContent = t),
+      page = (p) => {
+        w.firstElementChild.classList.toggle("all", p === 1);
+        w.firstElementChild.classList.toggle("amb", p === 2);
+        SFX.amb.play("");
+        w.querySelectorAll("[data-p]").forEach((e) => e.classList.toggle("on", +e.dataset.p === p));
+      },
+      mark = () => w.querySelectorAll("[data-r]").forEach((e) => e.classList.toggle("on", (R.sel[e.dataset.r] || "") === e.dataset.v)),
+      aon = () => {
+        const b = w.querySelector("[data-ao]");
+        b.classList.toggle("on", SFX.amb.on());
+        b.textContent = TXT35.ambT + (SFX.amb.on() ? "zapnuto" : "vypnuto");
+      },
+      bye = () => (stop(), SFX.amb.play(""), R.on(null), w.remove()),
+      cmp = (n, v) => {
+        const b = v && R.buf[n + "-" + v];
+        if (b === "ceka") return (wait = n + "-" + v), note(TXT35.wait);
+        R.test(n, v);
+        note(b === "chyba" ? TXT35.miss : TXT35.pick);
+      };
+    // nahrávka, na kterou se čekalo, zahraje hned po načtení
+    R.on((k) => {
+      if (!w.isConnected) return R.on(null);
+      if (k !== wait) return;
+      wait = "";
+      cmp(k.slice(0, -2), k.slice(-1));
+    });
+    R.pre(true);
+    page(0);
+    aon();
+    mark();
+    note(TXT35.pick);
     w.addEventListener("pointerdown", (e) => e.stopPropagation());
     w.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (e.target === w || e.target.closest(".svx")) return stop(), w.remove();
+      if (e.target === w || e.target.closest(".svx")) return bye();
+      const am = e.target.closest("[data-a]");
+      if (am) return SFX.amb.play(am.dataset.a);
+      if (e.target.closest("[data-ao]")) return SFX.amb.set(!SFX.amb.on()), aon();
+      const pg = e.target.closest("[data-p]"), rb = e.target.closest("[data-r]");
+      if (pg) return stop(), page(+pg.dataset.p);
+      if (rb) {
+        stop();
+        R.set(rb.dataset.r, rb.dataset.v);
+        mark();
+        return cmp(rb.dataset.r, rb.dataset.v);
+      }
       const b = e.target.closest("[data-z]");
       if (!b) return;
       stop();

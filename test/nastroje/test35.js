@@ -117,7 +117,22 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     await page.click('#akSetB'); let q = await out('.ak-pzp, .ak-pzp button'); await shot('nastaveni');
     ok(n + ': Nastavení s novými tlačítky se vejde', q[0] >= 8 && !q[1].length, q);
     await page.click('#pzSnd'); await page.waitForTimeout(150); q = await out('.k35z, .k35z button'); await shot('zvuky');
-    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', q[0] === 31 && !q[1].length, q);
+    ok(n + ': srovnání zvuků – 10 řádků po 3 tlačítkách se vejde', (await page.$$('.k48r')).length === 10 && (await page.$$('[data-r]')).length === 30 && !q[1].filter((x) => x).length && (await page.evaluate(() => [...document.querySelectorAll('.k48r')].every((e) => { const a = [...e.children].map((c) => { const R = document.createRange(); R.selectNodeContents(c); return R.getBoundingClientRect(); }), b = [...e.children].map((c) => c.getBoundingClientRect()); return a[0].right <= b[1].left && b[1].right <= b[2].left && b[2].right <= b[3].left; }) && document.querySelector('.k35z').scrollHeight <= document.querySelector('.k35z').clientHeight + 1)), q);
+    if (n === 'pc' || n === 'tl') { // K48: každé ze 30 tlačítek přehraje svou verzi a zůstane vybrané
+      const r = await page.evaluate(async () => {
+        const S = window.__fx.SFX, R = S.rec, W = (t) => new Promise((r) => setTimeout(r, t)), syn = [], re = [], s0 = AudioBufferSourceNode.prototype.start, f0 = Object.assign({}, S._snd);
+        for (let i = 0; i < 200 && (Object.keys(R.buf).length < 20 || Object.values(R.buf).includes('ceka')); i++) await W(50);
+        for (const k in S._snd) S._snd[k] = (c, d, t, a) => { syn.push(k + (a != null ? ':' + a : '')); };
+        AudioBufferSourceNode.prototype.start = function (...a) { const k = Object.keys(R.buf).find((k) => R.buf[k] === this.buffer); if (k) re.push(k); return s0.apply(this, a); };
+        const o = [], order = ['a', 'b', ''];
+        for (const row of document.querySelectorAll('.k48r')) for (const v of order) { syn.length = re.length = 0; const b = row.querySelector(`[data-v="${v}"]`); b.click(); await W(30); o.push([b.dataset.r, v, syn.join(), re.join(), b.classList.contains('on') && row.querySelectorAll('.on').length === 1 && (R.sel[b.dataset.r] || '') === v]); }
+        AudioBufferSourceNode.prototype.start = s0; Object.assign(S._snd, f0); return o;
+      });
+      const Y = { far: 'thunder:0.3', bird: 'whoosh', sled: 'pu:sled' };
+      ok(n + ': každé z 30 tlačítek přehraje svou verzi (i hned po sobě) a označí se', r.length === 30 && r.every(([k, v, s, e, on]) => on && (v ? s === '' && e === k + '-' + v : e === '' && s === (Y[k] || k))), r.filter(([k, v, s, e, on]) => !(on && (v ? s === '' && e === k + '-' + v : e === '' && s === (Y[k] || k)))));
+    }
+    await page.click('[data-p="1"]'); q = await out('.k35z, .k35z button:not([data-r])'); await shot('zvuky-vse');
+    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', (await page.$$('[data-z]')).length === 27 && q[0] === 33 && !q[1].length, q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
