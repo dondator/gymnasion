@@ -33,7 +33,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     await page.evaluate(() => { window.__frz = true; });
     const S0 = await (async () => { await page.waitForTimeout(300); return snap(page); })();
     await page.click('#akSetB'); await page.click('#pzMer'); await page.waitForFunction(() => window.__t && __t.mer().on && document.querySelector('[data-m]'));
-    ok('tlačítko v Nastavení otevře seznam bloků', page.url().endsWith('?mer=1') && (await page.$$('[data-m]')).length === 18, page.url());
+    ok('tlačítko v Nastavení otevře seznam bloků', page.url().endsWith('?mer=1') && (await page.$$('[data-m]')).length === 20, page.url());
     ok('štítek REŽIM MĚŘENÍ', (await page.textContent('#tstB')) === 'REŽIM MĚŘENÍ');
     const S1 = await snap(page);
     ok('zapnutí stav nezmění', S1 === S0, [S0, S1]);
@@ -47,13 +47,13 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     ok('pád: zápis pokusu', a.scr === 'merEnd' && a.last[0] === 3 && a.last[1] === 0 && a.last[2] === 'h' && a.last[3] === 0 && Math.abs(a.last[4] - a.sim) < 0.2 && a.last[5] === 1 && !!a.last[7] && /^\d{10}$/.test(a.last[8]) && a.last[9] === 'star' && a.last[10] === '20010' && a.last[11] === v3[1], [a.last, a.sim]);
     ok('okno Pád s příčinou a tlačítky', /Pád/.test(a.tx) && /Znovu/.test(a.tx) && /Seznam/.test(a.tx) && !/neznámá/.test(a.tx), a.tx);
     const all = []; // začátek každého bloku: rok, kapitola, čas, rychlost, hustota podle tabulek
-    for (let i = 0; i < 18; i++) { const q = await fly(page, i, 1, 0, 0.1); all.push(q); await page.evaluate(() => __t.n8die()); }
+    for (let i = 0; i < 20; i++) { const q = await fly(page, i, 1, 0, 0.1); all.push(q); await page.evaluate(() => __t.n8die()); }
     const want = await page.evaluate(() => { const D = __t.y16do, Y = __t.y16().Y16; return __t.mer().B.map(([N, i, h]) => [N, h >> 1, (h & 1) * 60, D.yVAt(N, h >> 1, (h & 1) * 60), N < 3 ? 1 : Y.dN[N][h >> 1]]); });
-    ok('všech 18 bloků začíná na svém místě se svou rychlostí a hustotou', all.every((q, i) => q.yr === want[i][0] && q.pas === want[i][1] && q.t === want[i][2] && Math.abs(q.v - want[i][3]) < 0.5 && q.dn === want[i][4]), all.map((q, i) => [q.yr, q.pas, q.t, q.v, q.dn, want[i]]));
+    ok('všech 20 bloků začíná na svém místě se svou rychlostí a hustotou', all.every((q, i) => q.yr === want[i][0] && q.pas === want[i][1] && q.t === want[i][2] && Math.abs(q.v - want[i][3]) < 0.5 && q.dn === want[i][4]), all.map((q, i) => [q.yr, q.pas, q.t, q.v, q.dn, want[i]]));
     ok('se štítem: právě jeden štít na začátku', all.every((q) => q.sh === 1 && q.boost === 0 && !q.hhOn), all.map((q) => q.sh));
     // ---------- 3) dolet: konec bloku přesně, okno Dolet
     const n0 = await page.evaluate(() => __t.mer().log.length);
-    for (const [i, len, nm] of [[1, 60, 'rok 2 · Les 2/2'], [9, 120, 'rok 3 · Velkoměsto'], [13, 120, 'rok 4 · Velkoměsto'], [17, 240, 'rok 6 · Nad mraky + Pól (až domů)']]) {
+    for (const [i, len, nm] of [[1, 60, 'rok 2 · Les 2/2'], [9, 120, 'rok 3 · Velkoměsto'], [13, 120, 'rok 4 · Velkoměsto'], [19, 240, 'rok 6 · Nad mraky + Pól (až domů)']]) {
       a = await fly(page, i, 1, 1, 600);
       ok(nm + ': dolet na konci bloku, žádná cutscéna', a.scr === 'merEnd' && a.last[3] === 1 && a.last[4] === len && Math.abs(a.sim - len) < 0.3 && /Dolet!/.test(a.tx), [a.last, a.sim, a.scr]);
     }
@@ -67,7 +67,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     ok('mezerník v seznamu nic nespustí', (await page.evaluate(() => __t.g().st)) === 'menu');
     ok('nic neodešlo na server ani nebylo co zadržet', await page.evaluate(() => __rpc.length === 0 && __t.mer().blk === 0), await page.evaluate(() => [__rpc, __t.mer().blk]));
     ok('pojistka: přímé volání serveru v měření nikam nejde', await page.evaluate(async () => { const r = await sb.rpc('nr_let_konec', {}); return __rpc.length === 0 && __t.mer().blk === 1 && !!r.error; }));
-    ok('stav hráče po 24 letech bajt po bajtu stejný', (await snap(page)) === S0);
+    ok('stav hráče po 26 letech bajt po bajtu stejný', (await snap(page)) === S0);
     // ---------- 4) text výsledků a srovnání s botem
     const tx = await page.evaluate(() => __t.mer().text), log = await page.evaluate(() => __t.mer().log), P = M35.parse(tx);
     ok('text: řádky po blocích, podrobný seznam jde přečíst zpátky', /Rok 3 · Zasněžený les \| holý \| pokusů 1, doletů 0 \(0 %\), medián [\d,]+ s, nejčastěji /.test(tx) && /Rok 6 · Nad mraky \+ Severní pól \| štít \| pokusů 2, doletů 1 \(50 %\)/.test(tx) && new Set(log.map((x) => JSON.stringify(x))).size === P.length, tx);
@@ -130,7 +130,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     }
     await page.click('.k35z .svx'); await page.click('#akSetB'); await page.click('#pzMer'); await page.waitForFunction(() => window.__t && __t.mer().on); await page.waitForTimeout(300);
     q = await out('.k35h button, .k35b, .k35h b'); await shot('seznam');
-    ok(n + ': seznam bloků se vejde', q[0] === 23 && !q[1].length, q);
+    ok(n + ': seznam bloků se vejde', q[0] === 25 && !q[1].length, q);
     await page.click('#merR'); q = await out('.k35t table, .k35h button'); await shot('vysledky');
     ok(n + ': výsledky (plná tabulka) se vejdou', q[0] === 4 && !q[1].length, q);
     ok(n + ': bez chyb na stránce', !errs.length, errs);

@@ -116,7 +116,7 @@ const { open } = require('./h.js');
       K6.yStartSet(0); T.start(); ok('rok: jde vybrat i start od lesa', T.g().pas === 0 && T.state().score === SVC[12], T.g().pas);
       ok('rok: zamčený záchytný bod nejde vybrat', K6.yStartSet(5) === 2, K6.yStartGet());
       T.set('yr', 2); K6.yStartSet(0); T.start(); const v2 = T.vel(); T.set('yr', 3); T.start(); const v3 = T.vel(); T.set('yr', 12); T.start(); T.setT(119); const v12 = T.vel();
-      ok('rok: každý další rok +3,5 % rychlosti, strop 880', Math.abs(v3 / v2 - 1.035) < 0.005 && v12 <= 880.01 && Math.abs(v2 - 612) < 0.5, { v2, v3, v12 });
+      ok('rok: rok 3 + 5 % rychlosti (K39), strop 880', Math.abs(v3 / v2 - 1.05) < 0.005 && v12 <= 880.01 && Math.abs(v2 - 612) < 0.5, { v2, v3, v12 });
       let lc = 0; K6.set('yck', 2); T.set('yr', 2); T.start(); for (let i = 0; i < 60 * 30; i++) { mid(); T.step(1 / 60); if (kg().lcs.length) lc++; } ok('rok: nové mechaniky kapitol se objevují také', lc > 0, lc);
       K6.set('yck', 0); T.set('yPick', false); T.set('yr', 2); window.__god = false; }
     return L;
