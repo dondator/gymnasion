@@ -925,3 +925,21 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
   Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
   (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
+
+## K44: rozlišení se nesnižuje po jednom zadrhnutí (23. 12.)
+- Příčina „kostičkovaného“ obrazu: hra měřila okna po 45 snímcích a jediné špatné okno (7 snímků nad 30 ms) hned snížilo rozlišení
+  o stupeň, uložilo ho natrvalo (`nr-kcap`, `nr-kbad`) a zakázalo návrat. Změna rozlišení navíc zahodí předkreslené vrstvy, takže další okno mohlo být
+  špatné kvůli ní. Zpět nahoru smí jen displej rychlejší než 60 Hz (snímek pod 12 ms). Ve zkoušce (844×390, dotyk, hustota 3, nezpomalený
+  procesor, vytížený stroj) spadla stará verze v prvním letu 1,34 → 1 → 0,67, i když medián snímku byl 16,7 ms a 95 % snímků do 16,8 ms.
+- Teď: snižuje se až při 3 špatných oknech z posledních 5. Neměří se prvních 5 s letu po načtení, 2,5 s po začátku letu, pauze a návratu
+  z pozadí, předkreslení a přelet hranice kapitoly, 1 s po načítání skladby a po snímku nad 200 ms, 1,5 s po změně rozlišení (`PERF`).
+- Dno: hustota displeje ≥ 2 → 1 bod plátna na 1 CSS pixel (telefon 844×390: 0,72), nejvýš ale 960×540; jinak 0,67 jako dřív.
+- Když ani dno nepomůže (snímek se nezkrátí aspoň o 12 %, typicky strop 30 snímků/s v úsporném režimu telefonu), vrátí se původní
+  rozlišení a do načtení stránky se nesnižuje.
+- Úložiště `nr-kv2`: `u` = úroveň, na kterou hra stoupla, `n`/`k`/`t` = spuštění se snížením po sobě, kam, kdy. Každé spuštění začíná na plném;
+  nižší hned od startu až po 3 takových spuštěních a jen 7 dní. Klidné hraní (60 dobrých oken) záznam smaže. Staré klíče se zahazují.
+- Zkušební verze: v nastavení a pauze řádek „Rozlišení: 100 % (1286×724)“; 100 % = výchozí, víc = hra ho sama zvýšila, méně = „sníženo“.
+- Trvalé zpomalení proti ed60d3b (21. 12.) se nenašlo: rok 1 má ve všech kapitolách prakticky stejný počet kreslicích příkazů na snímek (fill 105,7 vs. 105,8;
+  114,4 vs. 114; 108 vs. 108,1; 114,9 vs. 115,1). Čas `perf.js` na vytíženém stroji 23,4 vs. 21,6 ms, po kapitolách od −4 do +21 % (šum).
+  Dočasně dražší je jen přelet hranice kapitoly v roce 2+ (K32), proto se do měření rozlišení nepočítá.
+- `node test44.js` podstrkuje délky snímků rovnou do `perfTick` (háčky `__t.k44()`, `__t.k44do.tick`), nezávisí tedy na rychlosti počítače.
