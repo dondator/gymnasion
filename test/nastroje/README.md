@@ -929,7 +929,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 ## K42: rok 3 Svítání – paleta a míchání překážek
 - **Kdy**: jen klasická hra v roce 3 (i starší rok 3 z mapy a režim měření). Rok 1, 2, 4+ a Rudý měsíc beze změny. Menu a mapa jsou noční.
 - **Vzhled**: `ROKPAL[rok]` = sada barev roku (12 úseků `t`, `city`, `ice`, hvězdy, polární záře, země a kouř `gr`). Další rok = další řádek.
-  `rokPal(rok)` sadu přepne a zahodí předkreslené vrstvy (0 = noc, stejná sada = nic). `rokSync()` ji vybírá podle `yFl`; volá se jen v `reset()`
+  `rokPal(rok)` sadu přepne a zahodí předkreslené vrstvy (0 = noc, stejná sada = nic). `rokVzhled()` ji vybírá podle `yFl`; volá se jen v `reset()`
   (start letu) a `menuScene()` (menu), nikdy za letu. Konec roku 3 (domov, Nový rok) proto zůstává ve svítání až do dalšího startu nebo menu.
   Natvrdo psané modré barvy blízkých kulis převádí `r3Col` při předkreslení (`R3.sc`), za snímek nic navíc. Místo měsíce je slunce (`r3Sun`).
   Polární záře v roce 3 vypnutá; hory na pólu sahají o 10 px níž (jinak mezi nimi a mořem svítil oranžový proužek).
@@ -1067,3 +1067,17 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Zvuk vyzvednutí (`SFX.claimAt`): víc odměn rychle za sebou – nový zvuk ztlumí doznívající předchozí (0,01 s) a je o stupeň výš (nejvýš 4), po 1,2 s pauzy zase
   od základu; nejkratší odstup 90 ms (dřív 500 ms, druhý zvuk se zahodil). Špička 2× po 90–500 ms i 5× po 100 ms nejvýš + 0,7 dB (`test33.js`).
 - Kontroly: `test12.js` (oddíl 2b a kusy za výkon), `test17.js` 4b0–4c, `test29.js` E1–E2 (starší a nový server), `penize.test.sql` + 4.
+## K43: rok 4 Bouře – vzhled a blesky všude (23. 12.)
+- **Vzhled**: `R4` = zapnuto. Vzhled všech roků přepíná jen `rokVzhled()` → `rokPal(rok)` (společné s rokem 3, K42): v `reset()` (začátek letu) a v `menuScene()` (menu má vždy základní vzhled), nikdy uprostřed
+  letu. `rokLook()` = rok klasické hry (i starší rok přes mapu), 0 v příběhu a v Rudém měsíci. `rokPal()` nejdřív vrátí noční sadu a přes ni zapíše `ROKPAL[rok]` (rok 4 dopočítá `r4Mk()`): přepíše palety `BGT`, `WL`, `BGCITY`, `BGNEAR`,
+  `BGICE` na místě a zahodí předkreslené vrstvy (`BGC`, `SPR`, `BG.zc`, `PF`); ukládají se podle úseku, ne podle roku.
+- Mraky `r4Sky` (tři řady ve dvou pruzích, v přechodu kapitol se prolínají), šikmý sníh `r4Snow` **za herní vrstvou**, blízké domky, kry a iglú tlumí
+  `r4Tint`, led u země je tmavší, třetina visících překážek v lese a ve městě je bouřkový mrak (stejný zásah). Úsporný režim: jeden pruh, bez sněhu a záblesku.
+- **Blesky ve všech kapitolách**: tabulka `K43LT` u `ydv` (jen `k43On()` = klasický rok 4) přepíše `lw`, `ltN`, `ltW`, `lt2`, `lt3`. Les jen jednoduché,
+  město občas dvojité, nad mraky beze změny, pól delší varování a méně vícenásobných. V lese a ve městě nový úsek pauzu mezi vlnami nezkrátí (`k6Sec`).
+- **Obtížnost**: `dN` roku 4 `[1.3, 1.3, 1.3, 1.2]`, `lN` `[0, 0.5, 1, 0.75]`. Bot pro, n = 120: Les 6,6, Velkoměsto 8,7, Nad mraky 11, Pól 9,4,
+  **celý rok E 35** (před K43 37 při n = 200; cíl 38–48 nesplněn). Vyšší hustota (1,38 / 1,36 / 1,3 / 1,25) dala 34, tedy totéž v mezích šumu. Bot pro na
+  jednoduché blesky neumírá a během vlny nepřibývají překážky, takže pro něj je vlna oddech; pro člověka bude rok 4 nejspíš těžší, než bot ukazuje.
+- **Zvuky** `zap` (úder) a `thunder` (hrom, parametr = síla): jediné šumové zvuky (`hiss`), pro všechny blesky ve hře i blesk ve scéně konce mraků.
+  Před vlnou jednou tiché zahřmění (0,3). `GAP`: úder 340 ms, hrom 1 500 ms. Vzdálený záblesk v kulisách je schválně bez zvuku.
+- Roky 2 a 3 a příběh: `trat.js` proti verzi před K43 shodné. Kontroly `test43.js`, snímky `rok4shot.js`, výkon proti roku 2 `rok4perf.js`.

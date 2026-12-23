@@ -20,7 +20,7 @@ const ok = (t, c, x) => { if (!c) bad++; console.log((c ? 'OK ' : 'FAIL ') + t +
   });
   const N = (await page.evaluate(() => { go(2, 0); return { yr: __t.rok3().yr, sky: __t.rok3().sky.join() }; }));
   ok('rok 2: noční paleta', N.yr === 0, N);
-  for (const [n, a] of [['rok 1', [1, 0]], ['rok 4', [4, 0]], ['rok 7', [7, 0]], ['Rudý měsíc (hráč v roce 3)', [-1, 0]]]) { const p = await page.evaluate((a) => { const r = go(...a); return r.yr; }, a); ok(n + ': noční paleta', p === 0, p); }
+  for (const [n, a] of [['rok 1', [1, 0]], ['rok 7', [7, 0]], ['Rudý měsíc (hráč v roce 3)', [-1, 0]]]) { const p = await page.evaluate((a) => { const r = go(...a); return r.yr; }, a); ok(n + ': noční paleta', p === 0, p); }
   const P = await page.evaluate(() => { const r = go(3, 0), a = [r.yr, r.sky.join(), r.aur]; __t.pause(true); const mb = document.getElementById("pzM"); if (mb) mb.click(); __t.step(1 / 60); const m = [__t.rok3().yr, __t.rok3().sky.join()]; const o = go(3, 2, { max: 5 }).yr, z = go(2, 0); return { a, m, o, z: [z.yr, z.sky.join()], au: z.aur }; });
   ok('rok 3: svítání, polární záře vypnutá', P.a[0] === 3 && P.a[1] !== N.sky && P.a[2] === 0, P);
   ok('menu po roce 3 je noční', P.m[0] === 0 && P.m[1] === N.sky, P);
@@ -34,7 +34,7 @@ const ok = (t, c, x) => { if (!c) bad++; console.log((c ? 'OK ' : 'FAIL ') + t +
   ok('rok 3: barvy nebe plynule (nejvýš 8 z 255 za snímek)', Y.sky <= 8, Y.sky);
   ok('rok 3: podíl cizích překážek 18–40 %', Y.fz / Y.n > 0.18 && Y.fz / Y.n < 0.4, [Y.fz, Y.n]);
   for (let h = 0; h < 4; h++) ok('rok 3: cizí překážky v kapitole ' + (h + 1), Object.keys(Y.kinds).some((k) => +k[0] === h), Y.kinds);
-  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === '0', r); }
+  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === (n === 'rok 4' ? '4' : '0'), r); }
   // příčina pádu a úlomky podle vzhledu překážky
   ok('bez chyb na stránce', !errs.length, errs);
   await browser.close(); console.log(bad ? bad + ' CHYB' : 'vše v pořádku'); process.exit(bad ? 1 : 0);
