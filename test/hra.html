@@ -5277,9 +5277,6 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-chap{width:348px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:36px}
 .ak-chap.y4{grid-template-columns:repeat(4,1fr)}
 .ak-chap.yb2{grid-template-columns:repeat(2,1fr)}
-.ak-chap.yb1{grid-template-columns:1fr}
-.ak-chap.yb1 .ak-cn,.ak-chap.yb2 .ak-cn{display:flex;justify-content:space-around}
-.ak-chap .ak-tk{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;background:var(--ak-deep);border-radius:2px;z-index:1}
 .ak-chap>div{color:var(--ak-dim)}
 .ak-chap>div.ok{color:var(--ak-yellow)}
 .ak-chap>div.now{color:#fff}
@@ -5733,9 +5730,10 @@ body.tight .sh-root .sh-grid.k17g {
 .gyb:not(.gyy) svg{width:100%;height:100%;transform:scale(1.08)}
 /* K18: číslo úrovně ve hvězdě světlé s tmavě oranžovým obrysem (na žluté hvězdě bylo tmavé / bílé nečitelné) */
 .k7lb b,.k7ub b,#ov .k7lb b,#ov .k7ub b{color:#fff;text-shadow:-.1em 0 #a85d00,.1em 0 #a85d00,0 -.1em #a85d00,0 .1em #a85d00,-.075em -.075em #a85d00,.075em .075em #a85d00,-.075em .075em #a85d00,.075em -.075em #a85d00}
-/* K27: pruh po letu v roce 2 – ikona kapitoly a „1. půlka / 2. půlka“ */
-.ak-chap .k27s{display:inline-flex;align-items:center;gap:8px}
-#ov .ak-chap .k27s b{font-size:15px;letter-spacing:.04em;margin-top:-14px;color:inherit}
+/* po letu jen proletěné pasáže: do tří názvy, od čtyř obrázky pasáží */
+#ov .ak-end .ak-chap.fl .ak-cn{letter-spacing:.01em;text-transform:none;font-size:14px;white-space:nowrap;text-align:center}
+#ov .ak-end .ak-chap.fl.im{gap:6px}
+#ov .ak-end .ak-chap.fl.im .ak-cn svg{width:32px;height:30px;margin-top:-11px;border-radius:7px;box-shadow:0 0 0 2px #fff}
 /* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: půlky, roky 3–4: 4, roky 5–6: 2 po dvou kapitolách, rok 7+: jedna s pruhem) */
 .ak-st .ak-yt{display:flex;align-items:center;justify-content:center;width:56px;padding:4px 0 0;text-align:center;letter-spacing:0}
 .ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}
@@ -16134,42 +16132,37 @@ body.tight .sh-root .sh-grid.k17g {
     showEnd(true);
   };
   let endQuiet = false;
-  // pruh úseků kapitoly se značkou pádu a vlaječkou nejdelšího letu; v roce (K16) pruh bloků roku: rok 2 čtyři dílky,
-  // roky 3–4 čtyři, 5–6 dva, rok 7+ jeden s jemnými značkami kapitol; tt = čas od začátku roku
+  // řada pasáží po letu: JEN ty, které let opravdu proletěl (od místa startu po místo pádu), dokončené celé, poslední vyplněná
+  // podle toho, kam doletěl. Značka pádu, v roce 1 vlaječka nejdelšího letu. tt = čas od začátku roku (rok 1: kapitoly).
+  // Pasáž = úsek roku 1 nebo půlka kapitoly (rok 2+). Do tří názvy, od čtyř jen obrázky pasáží.
+  function akFlown(tt) {
+    const from = yMode ? yFromP : secFrom % 3,
+      L = yMode ? YH : CHT,
+      max = yMode ? 7 : 2,
+      P = [];
+    for (let k = from; k <= max && (k === from || tt > k * L); k++)
+      P.push({ k, a: k * L, L, u: Math.max(0, Math.min(1, (tt - k * L) / L)), nm: yMode ? lpNm(1, k) : lpNm(0, pas * 3 + k), im: yMode ? LPH[k] : pas * 3 + k });
+    return P;
+  }
   function akStrip(tt, crash, bt) {
-    const YB = yMode ? yBl(yFl) : null,
-      n = yMode ? YB.length : 3,
-      a0 = (k) => (yMode ? YB[k] * YH : k * CHT),
-      len = (k) => (yMode ? (yBlEnd(k, yFl) - YB[k]) * YH : CHT);
-    // 21. 12.: v roce 2+ jen blok, ve kterém let skončil (od záchytného bodu k dalšímu) – jeden pruh, ne celý rok
-    let kb = 0;
-    if (yMode) for (let k = 0; k < n; k++) if (tt >= a0(k)) kb = k;
-    let h = '<div class="ak-chap' + (yMode ? " y4 yb1" : "") + '">';
-    for (let k = yMode ? kb : 0; k < (yMode ? kb + 1 : n); k++) {
-      const L = len(k),
-        u = Math.max(0, Math.min(1, (tt - a0(k)) / L)),
-        here = crash && tt >= a0(k) && tt < a0(k) + L,
-        fl = !yMode && bt > tt + 0.5 && bt < PEND && bt >= a0(k) && bt < a0(k) + L;
-      let ic = "";
-      // K27: ikony kapitol, kterými blok vede (půlka = ikona své kapitoly), značky na hranicích kapitol
-      if (yMode) for (let q = YB[k] >> 1; q < (yBlEnd(k, yFl) + 1) >> 1; q++) ic += '<svg viewBox="0 0 64 60">' + PIC[q] + "</svg>";
-      // půlka kapitoly (rok 2): vedle ikony „1. půlka“ / „2. půlka“
-      if (yMode && yBlEnd(k, yFl) - YB[k] === 1) ic = '<span class="k27s">' + ic + "<b>" + TXTU.yHalf[YB[k]] + "</b></span>";
-      let tk = "";
-      if (yMode) for (let q = YB[k] + 1; q < yBlEnd(k, yFl); q++) if (!(q & 1)) tk += '<b class="ak-tk" style="left:' + Math.round(((q - YB[k]) * YH * 100) / L) + '%"></b>';
+    const P = akFlown(tt),
+      n = P.length;
+    let h = '<div class="ak-chap fl' + (n > 3 ? " im" : "") + '" style="grid-template-columns:repeat(' + n + ',1fr)">';
+    P.forEach((p, i) => {
+      const here = crash && i === n - 1,
+        fl = !yMode && bt > tt + 0.5 && bt < PEND && bt >= p.a && bt < p.a + p.L;
       h +=
         '<div class="' +
-        (u >= 1 ? "ok" : here ? "now" : "") +
+        (here ? "now" : p.u >= 1 ? "ok" : "") +
         '"><span class="ak-cn">' +
-        (yMode ? ic : ZN[pas * 3 + k]) +
+        (n > 3 ? '<svg viewBox="0 0 64 60" aria-label="' + p.nm + '">' + lpSvg(p.im) + "</svg>" : p.nm) +
         '</span><span class="ak-bar"><i data-w="' +
-        Math.round(u * 100) +
+        Math.round(p.u * 100) +
         '"></i>' +
-        tk +
-        (fl ? '<svg class="ak-bflag" style="left:' + Math.round(((bt - a0(k)) / L) * 100) + '%" viewBox="0 0 24 24">' + AKP.flag + "</svg>" : "") +
-        (here ? '<svg class="ak-fall" style="left:clamp(21px,' + Math.round(u * 100) + '%,calc(100% - 21px))" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
+        (fl ? '<svg class="ak-bflag" style="left:' + Math.round(((bt - p.a) / p.L) * 100) + '%" viewBox="0 0 24 24">' + AKP.flag + "</svg>" : "") +
+        (here ? '<svg class="ak-fall" style="left:clamp(21px,' + Math.round(p.u * 100) + '%,calc(100% - 21px))" viewBox="0 0 24 24">' + AKP.fall + "</svg>" : "") +
         "</span></div>";
-    }
+    });
     return h + "</div>";
   }
   function showEnd(quiet) {
@@ -27924,6 +27917,7 @@ body.tight .sh-root .sh-grid.k17g {
   // Praporek ve sněhu tam, kde záchytný bod nastane. Místo se určí jednou, ještě za pravým okrajem (dráha, kterou Santa za
   // zbývající čas uletí, i s doběhem saní), a pak jede se zemí jako každá kulisa: sebrané saně s ním nepohnou.
   // d = místo v ujeté dráze, b = záchytný bod (s roku), ke kterému patří (podruhé už se nestaví).
+  // Jen u bodů, přes které let plynule pokračuje: na konci kapitoly roku 1 (scéna) a na konci roku se nestaví.
   const FLG = { d: null, b: -1 };
   function lisWorld() {
     if (K21.fly || (st !== "play" && st !== "dead" && st !== "rev" && st !== "pdone")) return;
@@ -27931,7 +27925,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (st !== "play") return;
       const b = lisBl().b,
         left = b - pas * PEND - t;
-      if (left > 6 || left <= 0 || b === FLG.b || b >= 4 * PEND) return;
+      if (left > 6 || left <= 0 || b === FLG.b || b >= 4 * PEND || (!yMode && b % PEND === 0)) return;
       let x = baseV(t) * 0.6 * Math.min(sledT, left);
       for (let i = 0; i < 8; i++) x += (baseV(t + ((i + 0.5) * left) / 8) * left) / 8;
       if (x > VW + 90 - PX) return;

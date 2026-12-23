@@ -59,6 +59,9 @@ const helpers = () => {
         return Object.assign(st, { first: r[0], n: r.length, end: S().flag }); };
       yr(2); T.start(); let f = flag(); ok('4a praporek přijede zprava a v bodě je u Santy (± 25 px)', f.first > 960 && Math.abs(f.at - 210) < 25 && f.end == null && f.jump < 0.01, f);
       yr(2, 4); T.start(); f = flag(1); ok('4b sebrané saně: praporek neposkočí', f.jump < 0.01 && f.end == null, f);
+      // praporek není na konci kapitoly roku 1 (scéna), uvnitř kapitoly je
+      T.menu(); T.set('yr', 0); T.set('yPick', false); T.sec(12, 4); T.start(); T.setT(76.5); run(2); const fa = S().flag; T.menu(); T.set('yPick', false); T.sec(12, 5); T.start(); T.setT(116.5); let fb = null; run(3.3, () => { const q = S(); if (q.flag != null) fb = q.flag; });
+      ok('4c rok 1: praporek u úseku uvnitř kapitoly ano, na konci kapitoly před scénou ne', fa != null && fb == null, [fa, fb]);
       // Rudý měsíc
       T.menu(); T.k21do.go(); k = at(60); ok('5 Rudý měsíc: kapitola 50 %, bez praporku a hlášky', k.s === '50 %' && T.k21().hud.lab === 'KOLO 1', k);
       T.setT(118); run(3); k = S(); ok('5b přelet kapitoly bez „+1 pasáž“ a praporku', !k.toasts.length && k.flag == null, k);
@@ -169,7 +172,7 @@ const helpers = () => {
         const A = T.k40nm();
         for (let q = 0; q < 12; q++) { T.menu(); T.set('yPick', false); T.sec(12, q); T.start(); T.k13do.set({ toasts: [] }); T.step(1e-4); out.push([A[q], T.k40().name, go(A[q][1])]); }
         for (const y of [2, 3, 4, 5, 6]) for (let q = 0; q < 8; q++) { T.menu(); yr(y, 7); const i = T.y16do.yBlOf(q, y); T.y16do.yStartSet(i); T.start(); T.k5set({ obs: [], prs: [], balls: [] }); const a = T.y16do.yBl(y)[i];
-          for (let z = 0; z < 700 && T.k40().name !== A[12 + q][1]; z++) { T.setT(T.g().t + 1); T.k5set({ obs: [], prs: [], balls: [] }); run(0.06); }
+          for (let z = 0; z < 120 && T.k40().name !== A[12 + q][1]; z++) { T.setT(T.g().t + 4); T.k5set({ obs: [], prs: [], balls: [] }); T.step(1 / 60); }
           T.k13do.set({ toasts: [] }); out.push([['rok ' + y, A[12 + q][1]], T.k40().name, go(A[12 + q][1])]); }
         return out;
       });
@@ -186,6 +189,22 @@ const helpers = () => {
       const e = await page.evaluate(() => { const c = document.getElementById('cnt'), k = document.querySelector('.k11rec'), b = c.parentElement.getBoundingClientRect(), w = (e) => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return [q.left - b.left, b.right - q.right]; }; return { s: c.textContent, r: k && k.textContent, cw: w(c), kw: k && w(k) }; });
       ok(`8 ${nm} po letu rok ${y}: „${sc}“${rec ? ', „' + rec + '“' : ', nový rekord'}, vejde se`, e.s === sc && (rec ? e.r === rec : e.r === 'Nový rekord') && e.cw.every((v) => v >= -2) && e.kw.every((v) => v >= -2), e);
       if (OUT) await page.screenshot({ path: `${OUT}/k40-${nm}-konec${y}.png` });
+    }
+    // 10: řada po letu ukazuje jen pasáže, které let opravdu proletěl
+    const N2 = ['Lesem ke vsi', 'Vsí do vánice', 'Cesta do centra', 'Mezi mrakodrapy', 'Oblaky do bouře', 'Bouří ke hvězdám', 'Kry pod září', 'Domů do dílny'];
+    for (const [yy, from, to, sec, want] of [[1, 6, 6, 20, ['Oblaka']], [1, 6, 8, 18, ['Oblaka', 'Bouře', 'Hvězdná noc']], [1, 7, 8, 18, ['Bouře', 'Hvězdná noc']], [2, 4, 4, 30, N2.slice(4, 5)], [2, 4, 5, 30, N2.slice(4, 6)], [2, 3, 5, 27, N2.slice(3, 6)], [3, 2, 3, 30, N2.slice(2, 4)], [7, 0, 7, 38, N2]]) {
+      await page.evaluate(([yy, from, to, sec]) => {
+        const T = __t, e = () => T.k5set({ obs: [], prs: [], balls: [] }); window.__god = true; T.menu();
+        if (yy === 1) { T.set('yr', 0); T.set('yPick', false); T.sec(12, from); T.start(); for (let k = from % 3; k < to % 3; k++) { T.setT((k + 1) * 40 - 0.05); for (let i = 0; i < 12; i++) { e(); T.step(1 / 60); } } T.setT((to % 3) * 40 + sec); }
+        else { yr(yy, 7); T.y16do.yStartSet(T.y16do.yBlOf(from, yy)); T.start(); for (let k = from; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + sec); }
+        e(); T.step(1e-4); T.draw(); window.__god = false; T.n8die(); T.end(); window.__god = true;
+      }, [yy, from, to, sec]);
+      await page.waitForTimeout(700);
+      const e = await page.evaluate(() => { const q = [...document.querySelectorAll('.ak-end .ak-chap > div')], R = (x) => x.getBoundingClientRect(), box = R(document.querySelector('.k11c')), rec = document.querySelector('.k11rec'), tw = (x) => { const r = document.createRange(); r.selectNodeContents(x); return R(r); };
+        const c = q.map((d) => { const n = d.querySelector('.ak-cn'), v = n.querySelector('svg'), b = v ? R(v) : tw(n), w = R(d); return { s: v ? v.getAttribute('aria-label') : n.textContent, w: +d.querySelector('i').dataset.w, cl: d.className, x0: b.left, x1: b.right, y0: b.top, y1: b.bottom, bar: R(d.querySelector('.ak-bar')).top, over: Math.max(w.left - b.left, b.right - w.right) }; });
+        return { c, pr: q.filter((d) => d.querySelector('.ak-fall')).length, top: rec ? tw(rec).bottom : 0, bx: [box.left, box.right], tab: Math.min(...[...document.querySelectorAll('.k11c > *')].filter((x) => x.previousElementSibling && x.previousElementSibling.classList.contains('ak-chap')).map((x) => R(x).top)), bot: q.length ? Math.max(...q.map((d) => R(d).bottom)) : 0, rib: document.querySelector('.ak-rib').textContent }; });
+      const C = e.c, L = C.length - 1, u = Math.round((sec / (yy === 1 ? 40 : 60)) * 100);
+      ok(`10 ${nm} rok ${yy}: proletěno ${want.length} (${want.length > 3 ? '…' : want.join(', ')} ${u} %)`, C.map((q) => q.s).join() === want.join() && C.every((q, i) => (i < L ? q.w === 100 && q.cl === 'ok' : Math.abs(q.w - u) <= 1 && q.cl === 'now')) && e.pr === 1 && C.every((q, i) => q.over < 4 && q.y1 <= q.bar + 1 && q.x0 >= e.bx[0] - 1 && q.x1 <= e.bx[1] + 1 && (!i || q.x0 > C[i - 1].x1 + 2)) && C[0].y0 > e.top - 2 && e.bot <= e.tab + 1, e);
     }
     ok(`chyby stránky ${nm}`, !errs.length, errs);
     await browser.close();
