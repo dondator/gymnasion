@@ -391,6 +391,8 @@ begin
   foreach k in array array['g','del','near','row','gold','pu'] loop
     v := greatest(0, least(coalesce((p_sum->>k)::numeric, 0), 100000));
     js := jsonb_set(js, array[k], to_jsonb(coalesce((js->>k)::numeric, 0) + v));
+    -- K46: nejvíc dárků v letu bez zdvojnásobení Pytlem navíc (g1); starší hra g1 neposílá = platí g
+    if k = 'g' then v := greatest(0, least(coalesce((p_sum->>'g1')::numeric, v), v)); end if;
     js := jsonb_set(js, array[k || 'Mx'], to_jsonb(greatest(coalesce((js->>(k || 'Mx'))::numeric, 0), v)));
   end loop;
   update nr_stat set s = js where user_id = p_uid;

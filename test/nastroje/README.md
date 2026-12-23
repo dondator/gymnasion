@@ -1062,8 +1062,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Server: ceník `med` má 54 klíčů (`yr1`…`yr5`), `nr_pen_json` hlásí `ms: 5`, `nr_profil_uloz` bere počet medailí do 54; tělo `nr_pen_med` je stejné. Starší server
   `ms` nehlásí → hra nabídne k vyzvednutí jen stupně 1–3 (`PEN.medMax`, `medPay`), ametyst a diamant počkají. Titul Sběratel zůstává za 25 stupňů.
 - Uložená data: `medConv` (jednou, `M12.v` 2) odebere stupně, na které hráč podle nových prahů nemá; vyzvednutá odměna zůstává v `clm` a podruhé se nevyplatí.
-- „Dárky v jednom letu“ počítá `die.gEarn` = i Rudý měsíc a i zdvojnásobení gadgetem Pytel navíc (`GB.bag`). Rudý měsíc (bez vylepšení, nezranitelný bot, n = 1):
-  1 336 po 1. kole (8 min), 2 931 po dvou, 4 509 po třech; hrající bot pro s Pytlem (n = 40) nejvýš 3 790, bez zdvojnásobení 1 895. Zdvojnásobí i let v klasice.
+- „Dárky v jednom letu“ (a „nejvíc v letu“ ve statistikách) počítá i Rudý měsíc, ale **bez zdvojnásobení Pytlem navíc** (`die.gEarn − GB.bag`). Na server jde totéž
+  číslo jako `sum.g1`, `nr_stat_pridej` z něj bere `gMx` (starší hra `g1` neposílá = platí `g`). Dárky celkem a konto dál s pytlem. Rudý měsíc (bez vylepšení,
+  nezranitelný bot, n = 1): 1 336 po 1. kole (8 min), 2 931 po dvou, 4 509 po třech; hrající bot pro (n = 40) nejvýš 1 895.
 - Zvuk vyzvednutí (`SFX.claimAt`): víc odměn rychle za sebou – nový zvuk ztlumí doznívající předchozí (0,01 s) a je o stupeň výš (nejvýš 4), po 1,2 s pauzy zase
   od základu; nejkratší odstup 90 ms (dřív 500 ms, druhý zvuk se zahodil). Špička 2× po 90–500 ms i 5× po 100 ms nejvýš + 0,7 dB (`test33.js`).
 - Kontroly: `test12.js` (oddíl 2b a kusy za výkon), `test17.js` 4b0–4c, `test29.js` E1–E2 (starší a nový server), `penize.test.sql` + 4.
