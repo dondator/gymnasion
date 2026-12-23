@@ -17,8 +17,8 @@ function wav(d, sr) {
 const tonWav = (hz, s) => wav(Float32Array.from({ length: s * 22050 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / 22050)), 22050);
 
 // ---------- A) zvuky
-const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale']],
-  VAR = [['gift', 7], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield']], FAN = ['chapter', 'record', 'finale'];
+const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale'], ['claim'], ['whoosh']],
+  VAR = [['gift', 4], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield']], FAN = ['chapter', 'record', 'finale'];
 // Pojistka proti přebuzení v novém kontextu začíná přivřená a otevírá se asi 1 s; ve hře běží pořád. Proto se vykresluje
 // s 1,5 s rozběhu (neslyšitelný stálý signál, ať smyčka nespí) a rozběh se ustřihne.
 // vykreslí seznam [jméno, parametr, čas] stejnou cestou jako ve hře (hlasitost, strop výšek, pojistka)
@@ -38,33 +38,23 @@ async function zvuky() {
   const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 }, wait: 600 });
   const R = {}, D = {};
   for (const [n, a] of [...NAMES, ...VAR]) { const k = n + (a ? '-' + a : ''); D[k] = await render(page, [[n, a, 0.005]], 2.8); R[k] = meas(D[k]); }
-  const g = Math.max(R.gift.pk, R['gift-7'].pk);
+  const g = 0.126; // špička dárku do K37; hlasitosti ostatních se dál poměřují s ní (nový dárek je o 6 dB tišší)
   for (const k in R) {
     const r = R[k], fan = FAN.includes(k);
-    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : fan ? 1700 : 850), r);
+    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× původní dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : fan ? 1700 : 850), r);
   }
   ok('finále: slavnostní fanfára 2–2,5 s', R.finale.ms >= 2000 && R.finale.ms <= 2500, R.finale);
-  // dárek se nesmí změnit: předpis zapsaný tady, vykreslený stejnou cestou, musí vyjít na vzorek stejně
-  const dg = await page.evaluate(async () => {
-    const S = window.__fx.SFX, mk = () => new OfflineAudioContext(1, 22050, 44100);
-    let mx = 0;
-    for (let n = 0; n < 9; n++) {
-      const a = mk(), b = mk(), oa = S._chain(a), ob = b.createGain(), lp = b.createBiquadFilter(), cm = b.createDynamicsCompressor();
-      ob.gain.value = 0.55; lp.type = 'lowpass'; lp.frequency.value = 5000; cm.threshold.value = -10; cm.knee.value = 6; cm.ratio.value = 4;
-      ob.connect(lp); lp.connect(cm); cm.connect(b.destination);
-      S._snd.gift(a, oa, 0.005, n);
-      const f = 392 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, n)] / 12);
-      for (const [fr, du, v] of [[f, 0.15, 0.13], [f * 2, 0.09, 0.03]]) {
-        const os = b.createOscillator(), gn = b.createGain(), t = 0.005;
-        os.frequency.setValueAtTime(fr, t); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(v, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + du);
-        os.connect(gn); gn.connect(ob); os.start(t); os.stop(t + du + 0.03);
-      }
-      const x = (await a.startRendering()).getChannelData(0), y = (await b.startRendering()).getChannelData(0);
-      for (let i = 0; i < x.length; i++) mx = Math.max(mx, Math.abs(x[i] - y[i]));
-    }
-    return mx;
-  });
-  ok('dárek beze změny (rozdíl proti původnímu předpisu 0)', dg < 1e-6, dg);
+  // K38: dárek = krátké tiché ťuknutí bez horní oktávy, výška stoupá G4–E5
+  const dB = (x) => 20 * Math.log10(x), hz = (d) => { let n = 0; const z = []; for (let i = 1; i < d.length; i++) if (d[i - 1] < 0 && d[i] >= 0 && Math.abs(d[Math.min(d.length - 1, i + 20)]) > 0.004) z.push(i - d[i] / (d[i] - d[i - 1])); n = z.length - 1; return (44100 * n) / (z[n] - z[0]); };
+  const G9 = []; for (let n = 0; n < 9; n++) { const d = await render(page, [['gift', n, 0.005]], 0.4); G9.push(Object.assign(meas(d), { hz: Math.round(hz(d)) })); }
+  ok('dárek: o 5,5–7 dB tišší než dřív (0,117–0,126), 60–70 ms', G9.every((r) => dB(r.pk / 0.122) < -5.5 && dB(r.pk / 0.122) > -7 && r.ms >= 60 && r.ms <= 70), G9);
+  ok('dárek: výška stoupá G4–A4–H4–D5–E5 a dál nejde', [392, 440, 494, 587, 659, 659, 659, 659, 659].every((f, i) => Math.abs(G9[i].hz - f) < f * 0.012), G9.map((r) => r.hz));
+  const okt = await page.evaluate(async () => { const S = window.__fx.SFX, n = [], c = new OfflineAudioContext(1, 4410, 44100), o0 = c.createOscillator.bind(c); c.createOscillator = () => (n.push(1), o0()); S._snd.gift(c, c.destination, 0, 0); return n.length; });
+  ok('dárek: jediný tón, bez horní oktávy', okt === 1, okt);
+  ok('vyzvednutí: do 0,45 s, tišší než fanfáry i nákup', R.claim.ms <= 450 && R.claim.ms > 250 && R.claim.pk < R.buy.pk, R.claim);
+  ok('průlet střely: velmi tichý (aspoň 4 dB pod novým dárkem), do 0,35 s', dB(R.whoosh.pk / R.gift.pk) < -4 && R.whoosh.ms <= 350, R.whoosh);
+  ok('časté zvuky (dárek, řada, komín, bonusy, štít, těsně) tišší než úsek, rekord, kapitola a finále', Math.max(...['gift', 'row', 'del', 'pu', 'pu-mag', 'pu-x2', 'pu-sled', 'pu-shield', 'hit', 'near', 'whoosh', 'claim'].map((k) => R[k].pk)) < Math.min(...['sec', 'record', 'chapter', 'finale'].map((k) => R[k].pk)), R);
+  ok('výstraha: špička 4–5,2 dB nad původní (0,066)', dB(R.warn.pk / 0.066) > 4 && dB(R.warn.pk / 0.066) < 5.2, R.warn);
   // vše za sebou
   const len = {}; for (const k in R) len[k] = R[k].ms / 1000;
   const L = []; let t = 0.1;
@@ -87,13 +77,13 @@ async function zvuky() {
     const c1 = Object.assign({}, cnt);
     for (const n in cnt) delete cnt[n];
     await new Promise((r) => setTimeout(r, 1100));
-    for (const n in S._snd) { S.play(n); await new Promise((r) => setTimeout(r, 130)); }
+    for (const n in S._snd) { S.play(n); await new Promise((r) => setTimeout(r, 160)); }
     const c2 = Object.assign({}, cnt);
     T.start(); T.hold(true); await new Promise((r) => setTimeout(r, 300));
     return { c1, c2, n: Object.keys(S._snd).length, thr: S._thr(), st: T.state().st };
   });
-  ok('každý z 18 zvuků jde ve hře přehrát', q.n === 18 && Object.keys(q.c2).length === 18, q.c2);
-  ok('omezení četnosti (řada ≤ 4/s, varování ≤ 3/s, tiché zvuky ustoupí)', q.c1.row <= 4 && q.c1.warn <= 3 && !q.c1.near && !q.c1.click, q.c1);
+  ok('každý z 20 zvuků jde ve hře přehrát', q.n === 20 && Object.keys(q.c2).length === 20, q.c2);
+  ok('omezení četnosti (dárek ≤ 9/s, řada ≤ 4/s, varování ≤ 3/s, tiché zvuky ustoupí)', q.c1.gift >= 6 && q.c1.gift <= 9 && q.c1.row <= 4 && q.c1.warn <= 3 && !q.c1.near && !q.c1.click, q.c1);
   ok('raketa nehučí', q.thr === false && q.st === 'play', q);
   ok('zvuky: bez chyb na stránce', !errs.length, errs);
   await browser.close();

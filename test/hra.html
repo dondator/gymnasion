@@ -6614,7 +6614,8 @@ body.tight .sh-root .sh-grid.k17g {
   // =====================================================================================================
   // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu, žádné soubory)
   // Použití odjinud:  SFX.play("jméno")  — gift (2. parametr = pořadí v řadě), row, del, pu (2. parametr
-  //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn.
+  //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn,
+  //   claim (vyzvednutá odměna), whoosh (průlet střely; 2. parametr 0–1 = jak blízko).
   //   Zvuky scén (K37): SFX.cs("kfly" | "kfall" | "klaugh" | "finale", parametr); SFX.csCut() je měkce utne.
   // Nastavení: SFX.setSound(bool), SFX.setMusic(bool); stav SFX.sound(), SFX.musicOn(). Pamatuje se
   //   v xm-santa-snd a xm-santa-mus, výchozí zapnuto. Hudba (K33): soubory test/hudba/*.mp3 (viz MUS), skladbu
@@ -6635,6 +6636,8 @@ body.tight .sh-root .sh-grid.k17g {
       mus = LS.get("xm-santa-mus", true) !== false,
       gN = 0,
       gAt = 0,
+      gT0 = 0, // K38: kdy začal nepřetržitý sběr
+      gT1 = -9999, // a kdy byl sebraný poslední dárek
       lastAny = 0;
     const lastAt = {},
       seen = { st: "", row: 0, near: 0, balls: 0, rec: false, arm: false };
@@ -6671,7 +6674,7 @@ body.tight .sh-root .sh-grid.k17g {
       os.stop(t + dur + 0.03);
     }
     const semi = (f, n) => f * Math.pow(2, n / 12),
-      SCALE = [0, 2, 4, 7, 9, 12, 14, 16],
+      SCALE = [0, 2, 4, 7, 9], // K38: řada dárků stoupá jen G4–E5 (dřív až H5)
       // G dur pentatonika v Hz (H = české h)
       NT = { G3: 196, A3: 220, H3: 246.94, D4: 293.66, E4: 329.63, G4: 392, A4: 440, H4: 493.88, D5: 587.33, E5: 659.26, G5: 783.99, A5: 880, H5: 987.77, D6: 1174.66, G6: 1567.98 },
       // akordy bonusů: n tóny, s rozklad v s, d délka, v hlasitost, a náběh
@@ -6689,34 +6692,34 @@ body.tight .sh-root .sh-grid.k17g {
     }
     // jednotlivé zvuky: (kontext, výstup, čas začátku, parametr)
     const SND = {
-      // sebraný dárek: výška stoupá s pořadím v řadě (pentatonika od G4, strop H5)
-      gift(c, d, t, n) {
-        const f = semi(392, SCALE[Math.max(0, Math.min(SCALE.length - 1, n | 0))]);
-        tone(c, d, t, f, 0.15, { v: 0.13 });
-        tone(c, d, t, f * 2, 0.09, { v: 0.03 });
+      // sebraný dárek (K38): krátké tiché ťuknutí, výška stoupá s pořadím v řadě (pentatonika G4–E5);
+      // o = { v: násobek hlasitosti, c: rozladění v centech } počítá giftO()
+      gift(c, d, t, n, o) {
+        const f = semi(392, SCALE[Math.max(0, Math.min(SCALE.length - 1, n | 0))] + (o ? o.c / 100 : 0));
+        tone(c, d, t, f, 0.1, { v: 0.074 * (o ? o.v : 1), a: 0.013 });
       },
       // ----- K33: ostatní zvuky jsou „rodina“ dárku: stejný tón (nt), stupnice G A H D E, dobré stoupá, špatné klesá
       // celá řada: rychlé arpeggio nahoru (o chlup za posledním dárkem, ať se nesčítá jeho náběh)
       row(c, d, t) {
-        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.105));
+        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.079));
       },
       // dárek do komína: dva klidné tóny nahoru, níž než řada
       del(c, d, t) {
-        nt(c, d, t, NT.G4, 0.16, 0.12);
-        nt(c, d, t + 0.1, NT.D5, 0.3, 0.12);
+        nt(c, d, t, NT.G4, 0.16, 0.08);
+        nt(c, d, t + 0.1, NT.D5, 0.3, 0.08);
       },
       // bonus: jemný akord, každý druh má jiný
       pu(c, d, t, k) {
         const P = PUC[k] || PUC._;
-        P.n.forEach((f, i) => nt(c, d, t + i * P.s, f, P.d, P.v, P.a));
+        P.n.forEach((f, i) => nt(c, d, t + i * P.s, f, P.d, P.v * 0.7, P.a));
       },
       // těsný průlet: skoro neslyšné ťuknutí
       near(c, d, t) {
-        tone(c, d, t, NT.A5, 0.09, { v: 0.025, a: 0.015 });
+        tone(c, d, t, NT.A5, 0.09, { v: 0.017, a: 0.015 });
       },
       // zásah do štítu: krátký měkký tón dolů
       hit(c, d, t) {
-        tone(c, d, t, NT.E4, 0.2, { v: 0.15, to: NT.A3, w: "triangle" });
+        tone(c, d, t, NT.E4, 0.2, { v: 0.11, to: NT.A3, w: "triangle" });
       },
       // náraz: hluboký krátký sestup D–H–G
       crash(c, d, t) {
@@ -6755,10 +6758,30 @@ body.tight .sh-root .sh-grid.k17g {
         nt(c, d, t + 0.08, NT.D5, 0.14, 0.11);
         tone(c, d, t + 0.17, NT.G6, 0.38, { v: 0.05 });
       },
-      // varování před hrozbou: nenápadné dvojí pípnutí na jedné výšce
+      // varování před hrozbou: dvojí pípnutí na jedné výšce (K38: o víc než oktávu výš, delší a o 5 dB silnější, ať je slyšet přes hudbu)
       warn(c, d, t) {
-        tone(c, d, t, NT.A4, 0.09, { v: 0.085 });
-        tone(c, d, t + 0.15, NT.A4, 0.09, { v: 0.085 });
+        tone(c, d, t, NT.H5, 0.15, { v: 0.143 });
+        tone(c, d, t + 0.17, NT.H5, 0.15, { v: 0.143 });
+      },
+      // K38: vyzvednutá odměna: tři měkké tóny nahoru a tiché cinknutí
+      claim(c, d, t) {
+        [NT.H4, NT.D5, NT.G5].forEach((f, i) => nt(c, d, t + i * 0.07, f, 0.2, 0.075, 0.018));
+        tone(c, d, t + 0.21, NT.D6, 0.23, { v: 0.032 });
+      },
+      // K38: průlet střely: tichý klouzavý tón, nejsilnější ve chvíli míjení (0,13 s); q = 0–1 jak blízko (nic = nejblíž)
+      whoosh(c, d, t, q) {
+        const os = c.createOscillator(),
+          gn = c.createGain();
+        os.frequency.setValueAtTime(NT.G5, t);
+        os.frequency.exponentialRampToValueAtTime(NT.A5, t + 0.12);
+        os.frequency.exponentialRampToValueAtTime(NT.D5, t + 0.34);
+        gn.gain.setValueAtTime(0.0001, t);
+        gn.gain.linearRampToValueAtTime(0.042 * (0.6 + 0.4 * (q == null ? 1 : q)), t + 0.13);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+        os.connect(gn);
+        gn.connect(d);
+        os.start(t);
+        os.stop(t + 0.37);
       },
     };
     // ----- K37: zvuky scén (stejná rodina: sinus / trojúhelník, G A H D E)
@@ -6801,7 +6824,7 @@ body.tight .sh-root .sh-grid.k17g {
       [NT.D6, NT.G6].forEach((f, i) => tone(c, d, t + 1.3 + i * 0.13, f, 0.7, { v: 0.035 }));
     };
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
-    const GAP = { row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000 },
+    const GAP = { gift: 120, claim: 500, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000 },
       GAPL = { near: 1, click: 1 };
     // společná cesta efektů ven: hlasitost, strop výšek a pojistka proti přebuzení při souběhu
     function chain(c) {
@@ -6873,23 +6896,33 @@ body.tight .sh-root .sh-grid.k17g {
         setTimeout(() => o.disconnect(), 400);
       } catch (e) {}
     }
+    // K38: hlasitost a rozladění dalšího dárku. Po 2 s sbírání slábne o 1 dB za vteřinu, nejvýš o 4 dB; delší pauza
+    // než GPAU ho vrátí. (Řady trvají jen 0,2–0,5 s a mezi nimi bývají 1–2 s, proto se krátká mezera za pauzu nepočítá.)
+    const GPAU = 2500;
+    function giftO() {
+      const s = (performance.now() - gT0) / 1000;
+      return { v: Math.pow(10, (Math.random() * 2 - 1 - Math.max(0, Math.min(4, s - 2))) / 20), c: Math.random() * 12 - 6 };
+    }
     function play(name, arg, bus) {
       try {
         if (!snd || !ac || ac.state !== "running" || document.hidden || !SND[name]) return;
         const now = performance.now();
         if (now - (lastAt[name] || -9999) < (GAP[name] || 40)) return;
-        if (GAPL[name] && now - lastAny < 120) return;
+        if (GAPL[name] && now - lastAny < 140) return; // K38: 140 (dřív 120), ať se nevejdou mezi dva dárky v řadě
         lastAt[name] = lastAny = now;
-        SND[name](ac, bus || out, ac.currentTime + 0.005, arg);
+        SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
+        return true;
       } catch (e) {}
     }
     // napojení na juice(k, x, yy, c)
     function juice(k, c) {
       if (k === "gift") {
         const now = performance.now();
-        gN = now - gAt < 700 ? gN + 1 : 0;
+        if (now - gAt >= 700) gN = 0;
         gAt = now;
-        play("gift", gN);
+        if (now - gT1 > GPAU) gT0 = now;
+        gT1 = now;
+        if (play("gift", gN)) gN++; // K38: výška stoupá jen po zvucích, které opravdu zazněly
       } else if (k === "miss") gAt = 0;
       else if (k === "pu") play("pu", c);
       else if (k === "del" || k === "hit" || k === "rev") play(k);
@@ -6907,6 +6940,13 @@ body.tight .sh-root .sh-grid.k17g {
           if (N.row > seen.row) play("row");
           if (N.near > seen.near) play("near");
           if (balls.length > seen.balls) play("warn");
+          // K38: střela proletí blízko hráče (ne zásah, ten má svůj zvuk); začne 0,13 s předem
+          for (const b of balls) {
+            if (!b.fired || b.wh || b.gone || b.x - PX > (speed() + 520) * 0.13) continue;
+            b.wh = 1;
+            const q = Math.abs(b.y - y);
+            if (q > 40 && q < 150) play("whoosh", (150 - q) / 110);
+          }
           const rb = K21.fly ? K21.wb0 : yMode ? ybest : best,
             rec = rb > 0 && score() > rb;
           if (rec && !seen.rec && seen.arm) play("record");
@@ -7164,6 +7204,8 @@ body.tight .sh-root .sh-grid.k17g {
           const b = e.target && e.target.closest && e.target.closest("button,a,[role=button]");
           if (!b) return;
           const b0 = bank;
+          // K38: vyzvednutí odměny má vlastní zvuk (claim), klik by zněl zároveň s ním
+          if (b.matches(".k7take,.k12take,.n8take,.dgb")) return;
           setTimeout(() => play(bank < b0 ? "buy" : "click"), 0);
         },
         true,
@@ -11348,13 +11390,13 @@ body.tight .sh-root .sh-grid.k17g {
       hand();
     }
   }
-  // --- zkouška zvuků: [popis, jméno v SFX, parametr, počet, odstup v ms]; „Řada dárků“ = 6 dárků po 80 ms jako ve hře
+  // --- zkouška zvuků: [popis, jméno v SFX, parametr, počet, odstup v ms]; „Řada dárků“ = 6 dárků po 80 ms stejnou cestou jako ve hře
   const SND35 = [
     ["Dárek", "gift", 0], ["Řada dárků", "gift", 0, 6, 80], ["Celá řada", "row"], ["Dárek do komína", "del"],
     ["Bonus (obecný)", "pu"], ["Magnet", "pu", "mag"], ["Dvojnásobné dárky", "pu", "x2"], ["Saně", "pu", "sled"],
     ["Štít sebrán", "pu", "shield"], ["Těsný průlet", "near"], ["Náraz do štítu", "hit"], ["Pád", "crash"],
     ["Druhá šance", "rev"], ["Konec úseku", "sec"], ["Konec kapitoly", "chapter"], ["Rekord", "record"],
-    ["Klik", "click"], ["Nákup", "buy"], ["Výstraha", "warn"],
+    ["Klik", "click"], ["Nákup", "buy"], ["Vyzvednutí odměny", "claim"], ["Výstraha", "warn"], ["Průlet střely", "whoosh"],
     ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],
   ];
   function k35Sounds() {
@@ -11378,8 +11420,9 @@ body.tight .sh-root .sh-grid.k17g {
       if (!b) return;
       stop();
       const q = SND35[+b.dataset.z];
-      SFX.play(q[1], q[2]);
-      for (let i = 1; i < (q[3] || 1); i++) tm.push(setTimeout(() => SFX.play(q[1], i), i * q[4]));
+      const go = (i) => (q[1] === "gift" && q[3] ? SFX.juice("gift") : SFX.play(q[1], i || q[2]));
+      go(0);
+      for (let i = 1; i < (q[3] || 1); i++) tm.push(setTimeout(() => go(i), i * q[4]));
     });
     akSetBind(w);
   }
@@ -11475,6 +11518,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (!d || !d.ok) return { ok: false, dup: !!(d && d.dup), msg: (d && d.duvod) || OHT.no };
         if (d.pen) PEN.apply(d.pen);
         if (d.odmena) {
+          SFX.play("claim");
           const S = N8.st();
           if (S.kosm && S.kosm.tituly && S.kosm.tituly.indexOf(d.odmena.titul) < 0) S.kosm.tituly.push(d.odmena.titul);
         }
@@ -12368,6 +12412,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (b.disabled) return;
       const amt = k7GiftTake();
       if (!amt) return;
+      SFX.play("claim");
       b.disabled = true;
       b.innerHTML = TXT7.taken;
       const now = w.querySelector(".k7day.now");
@@ -12414,6 +12459,7 @@ body.tight .sh-root .sh-grid.k17g {
     b.className = "k7up";
     b.innerHTML = '<div class="k7ub">' + ai("star") + "<b>" + u.lvl + '</b></div><div class="k7ut">' + TXT7.lvlUp + '</div><div class="k7ug">+' + akN(u.gifts) + ai("giftw") + "</div>";
     root.appendChild(b);
+    SFX.play("claim");
     setTimeout(() => {
       if (b.isConnected) flyTo(root, b.querySelector(".k7ug"), 0.5, 0.5, 8, u.gifts, 0, addN || (() => {}));
     }, 700);
@@ -12477,6 +12523,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (!el.isConnected) return;
         el.classList.remove("k9pre");
         el.classList.add("k9ck");
+        if (t === d0) SFX.play("claim"); // K38: jednou za obrazovku, i když je splněných misí víc
       }, t);
       // hvězdy vyletí z odměny mise (číslo s hvězdou vpravo), odměna potom zešedne
       const mr = el.querySelector(".ak-mr") || el;
@@ -15255,6 +15302,7 @@ body.tight .sh-root .sh-grid.k17g {
         rpc("nr_vyzvednout", { p_id: o.id })
           .then((d) => {
             if (d && d.ok) {
+              SFX.play("claim");
               // K30: odměnu připsal server do peněženky (stav přijde s odpovědí); starší SQL bez peněženky = jako dřív
               if (d.pen) PEN.apply(d.pen);
               else bank += d.darky || 0;
@@ -22110,6 +22158,7 @@ body.tight .sh-root .sh-grid.k17g {
         tr = m0 ? k14Tier(m0) : 3,
         r = medClaim(id);
       if (!r) return;
+      SFX.play("claim");
       const m = MEDS.find((q) => q.id === id),
         c = b.closest(".k12c"),
         root = ov.querySelector(".ak-st");
@@ -22229,6 +22278,7 @@ body.tight .sh-root .sh-grid.k17g {
         const o = dayGet(),
           s2 = o.d === dayPrev() ? Math.min(7, (o.s || 0) + 1) : 1,
           amt = 100 + 50 * (s2 - 1);
+        SFX.play("claim");
         LS.set("xm-santa-daily", { d: TD, s: s2 });
         const sn = document.getElementById("sackN");
         let shown = bank;
