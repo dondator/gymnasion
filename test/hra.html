@@ -5891,6 +5891,34 @@ body.tight .sh-root .sh-grid.k17g {
 .k21off span{display:block;font-size:16px;line-height:1.2;color:#A9BEF0;margin-top:3px}
 .k11b .k21off{margin:6px 0 0;padding:10px 12px 7px}
 /* K30: obchod bez připojení */
+/* K51: nabídka dne – pruh nahoře v obchodě (panel jako karty, pruh vzácnosti nahoře), štítek slevy v mřížce */
+.sh-root .nabS{flex:0 0 46px;height:46px;margin:-2px 0 11px;padding:5px 12px 0 8px;display:flex;align-items:center;gap:9px;border-radius:14px;background:#1f3f9e;box-shadow:0 4px 0 #0c1b4d,inset 0 5px 0 var(--rc);color:#fff;text-align:left;line-height:1.05}
+.sh-root .nabS.got{background:#12276a;box-shadow:0 4px 0 #050d2e,inset 0 5px 0 var(--rc)}
+.sh-root .n8say{bottom:16px;font-size:14px;font-weight:800;padding:9px 16px 7px;border-radius:15px;color:#050d2e;box-shadow:0 4px 0 #a9bef0}
+.nabOn .sh-up{min-height:272px;padding-top:12px}
+.nabOn .sh-gg{gap:9px}
+.nabOn .sh-gad{height:136px;padding-top:7px}
+.nabOn .sh-gad .sh-ic{width:40px;height:40px}
+.nabOn .sh-gad .sh-ds{margin-top:4px}
+.nabOn .sh-one{padding-top:12px}
+.nabS canvas{width:46px;height:40px;flex:0 0 auto}
+.nabS .sh-ic{width:34px;height:34px;margin:0 4px}
+.nabS .sh-ic svg{width:23px;height:23px}
+.nabT{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.nabS small{font-size:12px;font-weight:700;color:#a9bef0}
+#ov .nabT b{font-size:15.5px;color:#fff;white-space:nowrap}
+.nabX{font-style:normal;font-size:13px;font-weight:800;line-height:20px;padding:0 8px;border-radius:10px;background:#ffd21f;color:#050d2e;white-space:nowrap}
+.nabP{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:700}
+.nabP .gi{width:16px;height:16px}
+#ov .nabP b{font-size:17px;color:#ffd21f}
+.sh-root s{color:#a9bef0;text-decoration-thickness:1.5px}
+.sh-root .sh-buy s{color:inherit;opacity:.62;font-size:.8em}
+.nabG{display:flex;align-items:center;gap:5px;color:#1fbf74;font-size:15px;font-weight:800}
+.nabG svg{width:17px;height:17px}
+.nabC{flex:0 0 92px;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+#ov .nabC b{font-size:13.5px;color:#fff}
+.k17x.nabK{background:#ffd21f;color:#050d2e;box-shadow:0 2px 0 #c28400;transform:translateX(-50%)}
+#ov .sh-cd small.k17s s{font-size:11px;font-weight:700}
 .sh-off{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
 .sh-off .k21off{max-width:600px;margin:0;padding:16px 18px 12px}
 .sh-off .k21off b{font-size:24px}
@@ -14853,6 +14881,7 @@ body.tight .sh-root .sh-grid.k17g {
           rpc("nr_pen_stav")
             .then((r) => PEN.apply(r && r.pen))
             .then(() => PEN.flush())
+            .then(() => NAB.load()) // K51: nabídka dne
             .catch((e) => {
               if (/function|does not exist|schema cache|PGRST202/i.test(String((e && (e.message || e.code)) || e))) S.pen = false;
               else S.penErr = true;
@@ -15131,7 +15160,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     // krátká hláška dole na obrazovce (klepnutí, které nemůže nic otevřít, nesmí zůstat bez odezvy)
     function say(t, ms) {
-      const h = [...document.querySelectorAll(".ak-st")].pop();
+      const h = [...document.querySelectorAll(".ak-st")].pop() || document.querySelector(".sh-root"); // K51: i v obchodě
       if (!h) return;
       h.querySelectorAll(".n8say").forEach((e) => e.remove());
       const e = document.createElement("div");
@@ -16481,13 +16510,15 @@ body.tight .sh-root .sh-grid.k17g {
   const gadHas = (id) => gadSel[0] === id;
   function gadBuy(id) {
     const x = GAD.find((q) => q.id === id);
-    if (!x || !unl().gad || gadOwn.indexOf(id) >= 0 || bank < x.p) return false;
-    bank -= x.p;
-    statSpend(x.p);
+    if (!x || !unl().gad || gadOwn.indexOf(id) >= 0) return false;
+    const c = NAB.cena("gad:" + id, x.p); // K51: nabídka dne
+    if (bank < c) return false;
+    bank -= c;
+    statSpend(c);
     gadOwn.push(id);
     LS.set("xm-santa-gad", gadOwn);
     LS.set("xm-santa-bank", bank);
-    PEN.buy("gad", id);
+    c < x.p ? NAB.buy() : PEN.buy("gad", id);
     if (!gadSel.length) gadToggle(id);
     return true;
   }
@@ -16909,11 +16940,13 @@ body.tight .sh-root .sh-grid.k17g {
           busy--;
           if (r && r.ok === false && r.duvod) N8.say(r.duvod);
           if (r && r.pen) apply(r.pen);
+          if (r && r.ok === false && druh === "nab") NAB.load(true); // K51: co dnes platí doopravdy
           if (r && r.ok === false && screen === "shop" && !busy) showShop();
         })
         .catch(() => {
           busy--;
           S().penErr = true;
+          if (druh === "nab") setTimeout(() => PEN.flush().then(() => NAB.load(true)), 3000);
         });
     }
     // jednou po načtení: uložený stav serveru přebije konto v zařízení (i bez internetu)
@@ -16921,6 +16954,112 @@ body.tight .sh-root .sh-grid.k17g {
     addEventListener("online", () => flush());
     return { medMax, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
   })();
+  // >>> K51 – NABÍDKA DNE. Každý den (v Praze) jedna věc z obchodu se slevou, každému hráči jiná. Vybírá i účtuje ji server
+  // (nr_nabidka, nr_pen_kup 'nab'; pravidla v nr_cfg 'nab'). Hra ji jen ukazuje: nabidkaDne() → {kus: "char:peng" | "rocket:jet" |
+  // "trail:aur" | "gad:bomb", cena, puvodni, sleva (%), konec (ms, čas zařízení), koupeno} nebo null (host, bez připojení, starší
+  // server, zamčená část obchodu, hráč už má všechno). Volat ji jde kdykoliv, sama si řekne serveru; po změně přijde na document
+  // událost "nabidka" (obrazovka, která nabídku ukazuje, se má překreslit).
+  const TXT51 = { h: "Nabídka dne", got: "Koupeno", left: "Ještě ", next: "Další za " };
+  const NAB = (() => {
+    let N = null,
+      P = null,
+      t1 = -1e9, // poslední dotaz
+      no = false, // server nabídku neumí
+      gen = 0;
+    const okKus = (k) => {
+      const p = String(k || "").split(":");
+      return p[0] === "gad" ? GAD.some((g) => g.id === p[1]) : !!SHOP[p[0]] && SHOP[p[0]][1].some((x) => x[0] === p[1]);
+    };
+    const sig = () => (N ? N.kus + N.cena + N.koupeno : "");
+    function set(n) {
+      const a = sig();
+      N = n && okKus(n.kus) && n.cena > 0 && n.zbyva > 0 ? { kus: n.kus, cena: n.cena, puvodni: n.puvodni, sleva: n.sleva, konec: Date.now() + n.zbyva * 1000, koupeno: !!n.koupeno } : null;
+      if (sig() === a) return;
+      document.dispatchEvent(new Event("nabidka"));
+      if (screen === "shop") showShop();
+    }
+    const old = () => !N || Date.now() >= N.konec;
+    function load(force) {
+      if (P || no || !PEN.live() || PEN.st().busy) return;
+      if (!force && performance.now() - t1 < (N && !old() ? 6e5 : N ? 5e3 : 6e4)) return;
+      t1 = performance.now();
+      const g = gen;
+      P = N8.rpc("nr_nabidka")
+        .then((r) => {
+          P = null;
+          if (g === gen) set(r && r.nab);
+        })
+        .catch((e) => {
+          P = null;
+          if (/function|does not exist|schema cache|PGRST202/i.test(String((e && (e.message || e.code)) || e))) no = true;
+        });
+    }
+    function get() {
+      load();
+      if (old() || !PEN.live() || shLock(N.kus.slice(0, 4) === "gad:" ? "gad" : "char")) return null;
+      return Object.assign({}, N);
+    }
+    // cena kusu dnes: u nabízeného cena po slevě, jinak p
+    const cena = (kus, p) => {
+      const n = get();
+      return n && n.kus === kus && !n.koupeno ? n.cena : p;
+    };
+    // nákup (hra už ho provedla): server ověří, že nabídka platí
+    function buy(ach) {
+      gen++;
+      N.koupeno = true;
+      PEN.buy("nab", N.kus, ach);
+      document.dispatchEvent(new Event("nabidka"));
+    }
+    const left = () => {
+      const m = N ? Math.max(1, Math.ceil((N.konec - Date.now()) / 6e4)) : 0;
+      return m >= 60 ? Math.floor(m / 60) + "\u00a0h" + (m % 60 ? " " + (m % 60) + "\u00a0min" : "") : m + "\u00a0min";
+    };
+    return { load, get, cena, buy, left };
+  })();
+  const nabidkaDne = () => NAB.get();
+  // pruh nahoře v obchodě: klepnutí ukáže věc v její záložce, koupí se tam (jediná cesta k nákupu)
+  function nabH() {
+    const n = nabidkaDne();
+    if (!n) return "";
+    const [c, i] = n.kus.split(":"),
+      g = c === "gad" ? GAD.find((x) => x.id === i) : null,
+      it = g ? null : item(c, i);
+    return (
+      '<button class="nabS' + (n.koupeno ? " got" : "") + '" id="nabS" style="--rc:' + (g ? "#ffd21f" : RAR[it[2]][1]) + '">' +
+      (g ? '<span class="sh-ic">' + shSvg(GIC[i]) + "</span>" : '<canvas width="96" height="84" data-c="' + c + '" data-i="' + i + '"></canvas>') +
+      '<span class="nabT"><small>' + TXT51.h + "</small><b>" + (g ? g.n : it[1]) + "</b></span>" +
+      (n.koupeno
+        ? '<span class="nabG">' + shSvg(SHI.ok) + TXT51.got + "</span>"
+        : '<em class="nabX">−' + n.sleva + "\u00a0%</em><span class=\"nabP\"><s>" + akN(n.puvodni) + "</s>" + gi() + "<b>" + akN(n.cena) + "</b></span>") +
+      '<span class="nabC"><small>' + (n.koupeno ? TXT51.next : TXT51.left) + '</small><b id="nabL">' + NAB.left() + "</b></span></button>"
+    );
+  }
+  let nabTm = 0;
+  function nabBind() {
+    clearInterval(nabTm);
+    const b = document.getElementById("nabS");
+    if (!b) return;
+    const n = nabidkaDne(),
+      [c, i] = n.kus.split(":");
+    const cv = b.querySelector("canvas");
+    if (cv) thumb(cv, c, i);
+    b.addEventListener("click", () => {
+      tab = c;
+      pick = c === "gad" ? null : [c, i];
+      pickV = c === "gad" ? null : curV(c, i);
+      showShop(c === "gad" ? i : undefined);
+      const cd = ov.querySelector('.sh-cd[data-i="' + i + '"]');
+      if (cd) cd.scrollIntoView({ block: "nearest" });
+    });
+    nabTm = setInterval(() => {
+      const e = document.getElementById("nabL");
+      if (!e || screen !== "shop") return clearInterval(nabTm);
+      if (!nabidkaDne()) return showShop(); // půlnoc nebo výpadek; nová nabídka překreslí obchod sama
+      e.textContent = NAB.left();
+    }, 5000);
+  }
+  // <<< K51
   // ceník pro server (test29.js ho porovná s nr_pen_cenik v nr8_server.sql)
   function penCenik() {
     const up = {},
@@ -17377,6 +17516,7 @@ body.tight .sh-root .sh-grid.k17g {
       o.attr +
       (can ? "" : ' aria-disabled="true"') +
       "><span>" +
+      (o.old > o.price ? "<s>" + o.old + "</s> " : "") +
       gi() +
       " " +
       o.price +
@@ -17474,7 +17614,8 @@ body.tight .sh-root .sh-grid.k17g {
         "</span>" +
         shBtn({
           attr: ' data-g="' + x.id + '"',
-          price: x.p,
+          price: o ? x.p : NAB.cena("gad:" + x.id, x.p),
+          old: x.p,
           lock: lk,
           done: on ? shSvg(SHI.ok) + TXT4.gadOn : o ? TXT4.gadUse : "",
           cls: on ? "ok" : "use",
@@ -17533,7 +17674,9 @@ body.tight .sh-root .sh-grid.k17g {
   function shCard(cat, it) {
     const m = it[5] || {},
       s = k17State(cat, it[0]),
-      pk = pick && pick[0] === cat && pick[1] === it[0];
+      pk = pick && pick[0] === cat && pick[1] === it[0],
+      cn = s === "buy" ? NAB.cena(cat + ":" + it[0], it[3]) : it[3], // K51
+      nb = cn < it[3];
     const foot =
       s === "on"
         ? '<small class="k17s on">' + shSvg(SHI.ok) + TXT17.sel + "</small>"
@@ -17543,7 +17686,7 @@ body.tight .sh-root .sh-grid.k17g {
             ? '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>"
             : s === "gone"
               ? '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>"
-              : '<small class="k17s buy' + (it[3] > bank ? " no" : "") + '">' + gi() + " " + akN(it[3]) + "</small>";
+              : '<small class="k17s buy' + (cn > bank ? " no" : "") + '">' + (nb ? "<s>" + akN(it[3]) + "</s>" : "") + gi() + " " + akN(cn) + "</small>";
     return (
       '<button class="sh-cd k17c' +
       (s === "on" ? " on" : "") +
@@ -17554,7 +17697,7 @@ body.tight .sh-root .sh-grid.k17g {
       '" style="--rc:' +
       RAR[it[2]][1] +
       '">' +
-      (m.lim ? '<em class="k17x">' + TXT17.lim + "</em>" : m.old ? '<em class="k17x old">' + TXT17.old + "</em>" : "") +
+      (nb ? '<em class="k17x nabK">−' + nabidkaDne().sleva + "\u00a0%</em>" : m.lim ? '<em class="k17x">' + TXT17.lim + "</em>" : m.old ? '<em class="k17x old">' + TXT17.old + "</em>" : "") +
       '<canvas width="96" height="84" data-c="' +
       cat +
       '" data-i="' +
@@ -17810,7 +17953,9 @@ body.tight .sh-root .sh-grid.k17g {
       sw += '</div><div class="sh-vn">' + vv[1] + "</div>";
     }
     const st = on ? "on" : o ? "own" : m.ach ? "lk" : k17Sale(cat, id) ? "buy" : "gone",
-      miss = it[3] - bank,
+      cn = o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
+      pr = (cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
+      miss = cn - bank,
       note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat !== "char" && !m.leg ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas></div><b class="sh-pn">' +
@@ -17830,8 +17975,8 @@ body.tight .sh-root .sh-grid.k17g {
             : st === "gone"
               ? '<button class="sh-buy lk sh-act" disabled><span>' + TXT17.gone + "</span></button>"
               : miss > 0
-                ? '<button class="sh-buy no sh-act" disabled><span>' + gi() + " " + akN(it[3]) + "</span><small>" + TXT4.miss + " " + akN(miss) + "</small></button>"
-                : '<button class="sh-buy sh-act" id="actB"><span>' + gi() + " " + akN(it[3]) + "</span></button>") +
+                ? '<button class="sh-buy no sh-act" disabled><span>' + pr + "</span><small>" + TXT4.miss + " " + akN(miss) + "</small></button>"
+                : '<button class="sh-buy sh-act" id="actB"><span>' + pr + "</span></button>") +
       '</div><div class="sh-sr"><div class="sh-sub">';
     for (const [c, n] of [
       ["char", TXT4.subChar],
@@ -17862,10 +18007,13 @@ body.tight .sh-root .sh-grid.k17g {
     showShop.tab = tab;
     ov.className = "shopOn";
     // K30: bez připojení je obchod zavřený (nákupy drží server); záložky a Zpět fungují dál
-    const shut = !PEN.open();
+    const shut = !PEN.open(),
+      nab = shut ? "" : nabH(), // K51
+      say0 = ov.querySelector(".sh-root .n8say"); // hláška (odmítnutý nákup) přežije překreslení
     ov.innerHTML =
-      '<div class="sh-root">' +
+      '<div class="sh-root' + (nab ? " nabOn" : "") + '">' +
       shHead() +
+      nab +
       (shut ? '<div class="sh-off"><div class="k21off">' + ai("nowifi") + "<div><b>" + TXT30.shopH + "</b><span>" + TXT30.shopL + "</span></div></div></div>" : top === "up" ? shUp(fx) : top === "one" ? shOne(fx) : top === "gad" ? shGad(fx) : shSkin()) +
       "</div>";
     ov.style.display = "flex";
@@ -17883,6 +18031,8 @@ body.tight .sh-root .sh-grid.k17g {
         showShop();
       }),
     );
+    if (say0) ov.querySelector(".sh-root").appendChild(say0);
+    nabBind();
     // nákup úrovně vylepšení
     ov.querySelectorAll(".sh-buy[data-u]").forEach((b) =>
       b.addEventListener("click", (e) => {
@@ -17994,13 +18144,15 @@ body.tight .sh-root .sh-grid.k17g {
     if (a)
       a.addEventListener("click", () => {
         if (!has(cat, id)) {
-          if (!k17Sale(cat, id) || bank < it[3]) return shShake(a);
-          bank -= it[3];
-          statSpend(it[3]);
+          const c = NAB.cena(cat + ":" + id, it[3]); // K51: nabídka dne
+          if (!k17Sale(cat, id) || bank < c) return shShake(a);
+          bank -= c;
+          statSpend(c);
           own.push(cat + ":" + id);
           colCheck();
           // K30: server ověří cenu a konto; kusy za výkon v kolekci posílá hra (server jich uzná nejvýš tolik, kolik jich je)
-          PEN.buy("kos", cat + ":" + id, own.filter((e) => { const q = e.split(":"); return q[0] !== "v" && k17M(q[0], q[1]).ach; }).length);
+          const ac = own.filter((e) => { const q = e.split(":"); return q[0] !== "v" && k17M(q[0], q[1]).ach; }).length;
+          c < it[3] ? NAB.buy(ac) : PEN.buy("kos", cat + ":" + id, ac);
         }
         choose(cat, id);
         if (vs && hasV(cat, id, vv[0])) sel.v[cat + ":" + id] = vv[0];
@@ -28742,6 +28894,7 @@ body.tight .sh-root .sh-grid.k17g {
         }
         if (k === "one") ONE = Object.assign({ head: 0, sh: 0 }, v);
         if (k === "nFl") nFl = v;
+        if (k === "secU") secU = v; // K51: odemčené části obchodu
         if (k === "passDone") passDone = !!v;
         if (k === "gad") {
           gadOwn = v ? [v] : [];
@@ -28883,6 +29036,8 @@ body.tight .sh-root .sh-grid.k17g {
       },
       // K30: peněženka na serveru (stav W, fronta Q) a přímá volání
       pen: () => Object.assign(PEN.st(), { srv: PEN.srv(), live: PEN.live(), open: PEN.open(), bank }),
+      nab: nabidkaDne, // K51
+      nabdo: NAB,
       pendo: { cenik: penCenik, apply: PEN.apply, flush: PEN.flush, sync: PEN.sync, reset: PEN.reset },
     };
   lay();
