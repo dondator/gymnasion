@@ -9,6 +9,22 @@ const helpers = () => {
   window.__god = true; window.__frz = true;
   const T = window.__t; T.set('tut', 3); T.set('norev', 1);
   window.run = (s, f) => { for (let i = 0; i < Math.round(s * 60); i++) { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 280); T.step(1 / 60); T.draw(); if (f) f(); } };
+  // zápis všeho, co HUD nakreslí (souřadnice návrhu 960 × 540); t0, t1 = skutečná výška písma
+  window.rec = () => {
+    const C = CanvasRenderingContext2D.prototype, o = {}, B = [], cv = document.getElementById('c'), K = cv.width / 960;
+    const box = (c, x, y, w, h) => { const m = c.getTransform(), X = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map((p) => [(m.a * p[0] + m.c * p[1] + m.e) / K, (m.b * p[0] + m.d * p[1] + m.f) / K]);
+      return { x0: Math.min(...X.map((p) => p[0])), x1: Math.max(...X.map((p) => p[0])), y0: Math.min(...X.map((p) => p[1])), y1: Math.max(...X.map((p) => p[1])) }; };
+    const put = (c, k, x, y, w, h, s) => { if (c.canvas === cv) B.push(Object.assign({ k, s, a: c.globalAlpha }, box(c, x, y, w, h))); };
+    for (const f of ['fillText', 'roundRect', 'arc']) o[f] = C[f];
+    C.fillText = function (s, x, y, ...q) { const m = this.measureText(s), w = m.width, x0 = this.textAlign === 'center' ? x - w / 2 : x; put(this, 't', x0, y - 14, w, 14, String(s));
+      if (this.canvas === cv) { const b = box(this, x0, y - m.actualBoundingBoxAscent, w, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent); Object.assign(B[B.length - 1], { t0: b.y0, t1: b.y1, f: this.font }); }
+      return o.fillText.call(this, s, x, y, ...q); };
+    C.roundRect = function (x, y, w, h, ...q) { put(this, 'r', x, y, w, h, w + 'x' + h); return o.roundRect.call(this, x, y, w, h, ...q); };
+    C.arc = function (x, y, r, ...q) { put(this, 'a', x - r, y - r, 2 * r, 2 * r, 'r' + r); return o.arc.call(this, x, y, r, ...q); };
+    __t.draw();
+    for (const f in o) C[f] = o[f];
+    return B;
+  };
   window.yr = (n, c) => { T.sec(12); T.set('yr', n); T.set('yOld', 0); T.set('ycU', c || 0); T.set('yPick', true); };
 };
 (async () => {
@@ -72,6 +88,7 @@ const helpers = () => {
   }
   // rozložení a obrazovka po letu
   for (const [nm, vp, touch] of [['1280', { width: 1280, height: 720 }], ['844', { width: 844, height: 390 }, 1], ['667', { width: 667, height: 375 }, 1]]) {
+    if (process.env.VP && process.env.VP !== nm) continue; // jen jedno rozlišení (VP=844)
     const { browser, page, errs } = await open(vp, Object.assign({}, BASE, { touch }));
     await page.evaluate(helpers);
     for (const m of ['rok 2', 'Rudý měsíc']) {
@@ -80,16 +97,7 @@ const helpers = () => {
         if (m === 'rok 2') { yr(2, 5); T.set('gad', 'bomb'); T.start(); } else { T.menu(); T.k21do.go(); }
         T.setT(T.g().t + 20); run(0.5); T.k5set({ obs: [], prs: [], balls: [], gifts: 1234, magT: 5, x2T: 5, sledT: 5, shield: 2 }); Object.assign(T.k5().k5, { chS: 3, nrS: 3, incT: 0.8, inc: 12, shT: 5 });
         T.k13do.set({ fxBan: 0, toasts: [{ l: 2, txt: '+1 pasáž', z: 1, ck: 1 }] });
-        // zápis všeho, co HUD nakreslí (souřadnice návrhu 960 × 540)
-        const C = CanvasRenderingContext2D.prototype, o = {}, B = [], cv = document.getElementById('c'), K = cv.width / 960;
-        const put = (c, k, x, y, w, h, s) => { if (c.canvas !== cv) return; const m = c.getTransform(), X = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map((p) => [(m.a * p[0] + m.c * p[1] + m.e) / K, (m.b * p[0] + m.d * p[1] + m.f) / K]);
-          const x0 = Math.min(...X.map((p) => p[0])), x1 = Math.max(...X.map((p) => p[0])), y0 = Math.min(...X.map((p) => p[1])), y1 = Math.max(...X.map((p) => p[1])); B.push({ k, s, x0, x1, y0, y1 }); };
-        for (const f of ['fillText', 'roundRect', 'arc']) o[f] = C[f];
-        C.fillText = function (s, x, y, ...q) { const w = this.measureText(s).width; put(this, 't', this.textAlign === 'center' ? x - w / 2 : x, y - 14, w, 14, String(s)); return o.fillText.call(this, s, x, y, ...q); };
-        C.roundRect = function (x, y, w, h, ...q) { put(this, 'r', x, y, w, h, w + 'x' + h); return o.roundRect.call(this, x, y, w, h, ...q); };
-        C.arc = function (x, y, r, ...q) { put(this, 'a', x - r, y - r, 2 * r, 2 * r, 'r' + r); return o.arc.call(this, x, y, r, ...q); };
-        T.draw();
-        for (const f in o) C[f] = o[f];
+        const B = rec();
         return { B };
       }, m);
       const f = (k, s) => r.B.filter((b) => b.k === k && (s instanceof RegExp ? s.test(b.s) : b.s === s));
@@ -103,15 +111,74 @@ const helpers = () => {
       ok(`7d ${nm} ${m}: hláška pod pruhem`, to && to.y0 > Math.max(...tiles.map((b) => b.y1)), to);
       ok(`7e ${nm} ${m}: měřič a blesk nad pilulkami bonusů`, pills.length >= 6 && Math.max(...bolt.map((b) => b.y1)) < Math.min(...pills.map((b) => b.y0)), { pills: pills[0], bolt });
       if (m === 'rok 2') {
-        const nm2 = f('t', 'Bouří ke hvězdám')[0], pc = f('t', /^\d+ %$/), g2 = f('t', '1234')[0], inc = f('t', '+12')[0];
+        const nm2 = f('t', 'Bouří ke hvězdám')[0], pc = f('t', /^\d+ %$/), g2 = f('t', '1\u00a0234')[0], inc = f('t', '+12')[0];
         ok(`7g ${nm}: název nad pruhem a procento v pruhu, obojí mezi obrázky, vlevo žádné číslo postupu`, nm2 && pc.length === 1 && nm2.y1 < pc[0].y0 + 3 && [nm2, pc[0]].every((b) => tiles.every((t) => !hit(b, t))) && Math.abs((pc[0].x0 + pc[0].x1) / 2 - 480) < 3, { nm2, pc });
         ok(`7h ${nm}: „+12“ v řádku dárků za násobičem`, inc && g2 && inc.x0 > mul[0].x1 && Math.abs(inc.y1 - g2.y1) < 12 && inc.x0 - mul[0].x1 < 20 && inc.x1 < tiles[0].x0, { inc, g2 });
       }
       const T = left.filter((b) => b.y0 < 130), col = [];
       T.forEach((a, i) => T.forEach((b, j) => { if (j > i && a.s !== b.s && hit(a, b)) col.push([a.s, b.s]); }));
       ok(`7f ${nm} ${m}: texty vlevo se nepřekrývají`, !col.length, col);
+      if (m !== 'rok 2') {
+        const g2 = f('t', '1\u00a0234')[0], inc = f('t', '+12')[0];
+        ok(`7i ${nm} Rudý měsíc: pořadí dárek, počet, ×N, +N; počet 75–80 % velikosti z klasické hry; podklad pod řádkem; bez slova TÝDEN`, g2 && inc && g2.x1 < mul[0].x0 && mul[0].x1 < inc.x0 && inc.x0 - mul[0].x1 < 20 && Math.abs(g2.y1 - inc.y1) < 12 && / 25px/.test(g2.f) && r.B.some((b) => b.k === 'r' && b.a < 0.9 && b.x0 < g2.x0 - 30 && b.x1 > inc.x1 && b.y0 < g2.t0 && b.y1 > g2.t1) && !r.B.some((b) => /TÝDEN/i.test(b.s)), { g2, inc, mul });
+      }
       if (OUT) await page.screenshot({ path: `${OUT}/k40-${nm}-${m === 'rok 2' ? 'r2' : 'rm'}.png` });
     }
+    // 9: levá část a názvy pasáží, náhradní písmo (Arial) a pak širší Poppins místo Baloo 2 (skutečné Baloo 2 se tu nenačte)
+    for (const pis of ['Arial', 'Poppins']) {
+      if (pis === 'Poppins') {
+        await page.addStyleTag({ content: "@font-face{font-family:'Baloo 2';src:local('Poppins Bold'),local('Poppins-Bold');font-weight:100 900}" });
+        if (!(await page.evaluate(() => document.fonts.load("800 15px 'Baloo 2'").then((q) => q.length, () => 0)))) { console.log('     Poppins tu není, druhé písmo vynecháno'); continue; }
+        await page.waitForTimeout(100);
+      }
+      const L = await page.evaluate(() => {
+        const T = __t, bad = [], mx0 = T.k5().K5.CHMAX, hit = (a, b) => a.x0 < b.x1 - 0.1 && a.x1 > b.x0 + 0.1 && a.y0 < b.y1 - 0.1 && a.y1 > b.y0 + 0.1; let n = 0, xm = 0;
+        for (const rm of [0, 1]) {
+          if (rm) { T.menu(); T.k21do.set({ S: Object.assign(T.k21().S, { wb: 1285000 }) }); T.k21do.go(); } else { yr(2, 5); T.start(); }
+          T.setT(T.g().t + 20); run(0.3); if (rm) T.k21do.set({ k: 5 });
+          for (const G of [7, 88, 888, 8888, 88888]) for (const ch of [0, 3, 9, 12]) for (const inc of [0, 3, 12, 888]) for (const x2 of [0, 5]) for (const nr of [0, 3, 12]) {
+            const bump = (n++ % 2); T.k5().K5.CHMAX = Math.max(5, ch);
+            T.k5set({ obs: [], prs: [], balls: [], gifts: G, magT: 5, x2T: x2, sledT: 0, shield: 0 }); Object.assign(T.k5().k5, { chS: ch, nrS: nr, incT: inc ? 0.5 : 0, inc, bump });
+            T.k13do.set({ toasts: [] });
+            const B = rec().filter((b) => b.x0 < 420 && b.y0 < 150), E = [], add = (nm, b, t) => b && E.push({ nm, x0: b.x0, x1: b.x1, y0: t ? b.t0 : b.y0, y1: t ? b.t1 : b.y1 });
+            const tx = (s) => B.filter((b) => b.k === 't' && b.s === s).pop(), rr = (q) => B.filter((b) => b.k === 'r' && q.test(b.s));
+            const gs = String(G).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+            add('dárky', tx(gs), 1); if (inc) add('+N', tx('+' + inc), 1);
+            if (ch) for (const b of rr(/^(66|78)x30$/)) add('×N', b);
+            if (x2) for (const b of rr(/^34x19$/)) add('2×', b);
+            if (nr) for (const b of rr(/^[\d.]+x20$/).filter((b) => b.x0 > 110 && b.x0 < 330)) add('průlety', b);
+            add('blesk', B.find((b) => b.s === 'r7.5' && b.x0 > 80 && b.x0 < 100)); add('měřič', rr(/^56x6$/)[0]); add('bonus', rr(/^92x28$/)[1]);
+            if (rm) { add('skóre', B.filter((b) => b.k === 't' && / 42px/.test(b.f)).pop(), 1); add('týden', tx('1\u00a0285\u00a0000'), 1); }
+            const want = 4 + (inc ? 1 : 0) + (ch ? 2 : 0) + (x2 ? 2 : 0) + (nr ? 2 : 0) + (rm ? 2 : 0), cb = [rm ? 'RM' : 'kl', G, '×' + ch, '+' + inc, x2 && '2×', nr && 'p' + nr].join(' ');
+            if (E.length !== want) bad.push([cb, 'chybí prvek', E.map((q) => q.nm).join()]);
+            const lim = rm ? 356 : 348;
+            for (const q of E) { xm = Math.max(xm, q.x1); if (q.x1 > lim - 4) bad.push([cb, q.nm, 'moc vpravo', q.x1]); }
+            E.forEach((a, i) => E.forEach((b, j) => { if (j > i && a.nm !== b.nm && hit(a, b)) bad.push([cb, a.nm, b.nm]); }));
+          }
+        }
+        T.k5().K5.CHMAX = mx0;
+        return { n, xm, bad: bad.length, ex: bad.slice(0, 6) };
+      });
+      ok(`9a ${nm} ${pis}: levá část bez překryvu ve všech ${L.n} kombinacích (nejdál x = ${L.xm.toFixed(0)})`, L.n === 960 && !L.bad, L);
+      const Z = await page.evaluate(() => {
+        const T = __t, out = [];
+        const go = (nmW) => { const B = rec(), b = B.filter((q) => q.k === 't' && q.s === nmW).pop(), pl = B.find((q) => q.k === 'r' && /x22$/.test(q.s) && b && q.x0 < b.x0 && q.x1 > b.x1 && q.y0 < 8), tl = B.filter((q) => q.k === 'r' && q.s === '44x41.5'), ms = B.filter((q) => q.k === 'r' && q.s === '62x24');
+          const K = document.getElementById('c').getBoundingClientRect().width / 960;
+          return b && { s: nmW, w: b.x1 - b.x0, px: (b.x1 - b.x0) * K, f: +/([\d.]+)px/.exec(b.f)[1], in: !!pl && tl.length === 4 && ms.length > 2 && pl.x0 >= Math.max(...tl.filter((q) => q.x0 < 480).map((q) => q.x1)) && pl.x1 <= Math.min(...tl.filter((q) => q.x0 > 480).map((q) => q.x0)) && pl.x1 < Math.min(...ms.map((q) => q.x0)) && pl.y0 >= 0 }; };
+        T.menu(); T.set('yr', 0); T.set('yPick', false);
+        const A = T.k40nm();
+        for (let q = 0; q < 12; q++) { T.menu(); T.set('yPick', false); T.sec(12, q); T.start(); T.k13do.set({ toasts: [] }); T.step(1e-4); out.push([A[q], T.k40().name, go(A[q][1])]); }
+        for (const y of [2, 3, 4, 5, 6]) for (let q = 0; q < 8; q++) { T.menu(); yr(y, 7); const i = T.y16do.yBlOf(q, y); T.y16do.yStartSet(i); T.start(); T.k5set({ obs: [], prs: [], balls: [] }); const a = T.y16do.yBl(y)[i];
+          for (let z = 0; z < 700 && T.k40().name !== A[12 + q][1]; z++) { T.setT(T.g().t + 1); T.k5set({ obs: [], prs: [], balls: [] }); run(0.06); }
+          T.k13do.set({ toasts: [] }); out.push([['rok ' + y, A[12 + q][1]], T.k40().name, go(A[12 + q][1])]); }
+        return out;
+      });
+      const zl = Z.filter(([a, n, q]) => a[1] !== n || !q || !q.in);
+      ok(`9b ${nm} ${pis}: všechny názvy pasáží (12 + 5 × 8) mezi obrázky, mimo mise`, Z.length === 52 && !zl.length, zl);
+      const u = new Map(Z.filter((z) => z[2]).map((z) => [z[2].s, z[2]]));
+      if (process.env.TAB) for (const q of [...u.values()].sort((a, b) => b.w - a.w)) console.log(`     ${q.s} | ${q.w.toFixed(1)} | ${q.px.toFixed(0)} px | písmo ${q.f} | ${q.in ? 'vejde se' : 'NE'}`);
+    }
+    await page.evaluate(() => { __t.menu(); });
     // po letu: pád v roce 2 pod rekordem
     for (const [y, c, yb, t, sc, rec] of [[2, 3, 50, 20, 'Lesem ke vsi · 33 %', 'Nejdál: Rok 2 · Mezi mrakodrapy · 0 %'], [4, 2, 0, 70, 'Mezi mrakodrapy · 58 %', '']]) {
       await page.evaluate(([y, c, yb, t]) => { const T = __t; T.menu(); yr(y, c); T.set('ybest', yb ? 1e7 : 0); if (yb) T.set('ybest', T.y16do.yScAt(y, c >> 1, (c & 1) * 60)); T.y16do.yStartSet(y === 2 ? 0 : c); T.start(); T.setT(t); run(0.05); window.__god = false; T.n8die(); T.end(); window.__god = true; }, [y, c, yb, t]);
