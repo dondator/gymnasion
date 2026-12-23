@@ -925,3 +925,17 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 
   Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
   (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
+## K43: rok 4 Bouře – vzhled a blesky všude (23. 12.)
+- **Vzhled**: `R4` = zapnuto. Přepíná jen `rokVzhled()`: v `reset()` (začátek letu) a v `menuScene()` (menu má vždy základní vzhled), nikdy uprostřed
+  letu. `rokLook()` = rok klasické hry (i starší rok přes mapu), 0 v příběhu a v Rudém měsíci. `r4Pal()` přepíše palety `BGT`, `WL`, `BGCITY`, `BGNEAR`,
+  `BGICE` na místě a zahodí předkreslené vrstvy (`BGC`, `SPR`, `BG.zc`, `PF`); ukládají se podle úseku, ne podle roku.
+- Mraky `r4Sky` (tři řady ve dvou pruzích, v přechodu kapitol se prolínají), šikmý sníh `r4Snow` **za herní vrstvou**, blízké domky, kry a iglú tlumí
+  `r4Tint`, led u země je tmavší, třetina visících překážek v lese a ve městě je bouřkový mrak (stejný zásah). Úsporný režim: jeden pruh, bez sněhu a záblesku.
+- **Blesky ve všech kapitolách**: tabulka `K43LT` u `ydv` (jen `k43On()` = klasický rok 4) přepíše `lw`, `ltN`, `ltW`, `lt2`, `lt3`. Les jen jednoduché,
+  město občas dvojité, nad mraky beze změny, pól delší varování a méně vícenásobných. V lese a ve městě nový úsek pauzu mezi vlnami nezkrátí (`k6Sec`).
+- **Obtížnost**: `dN` roku 4 `[1.3, 1.3, 1.3, 1.2]`, `lN` `[0, 0.5, 1, 0.75]`. Bot pro, n = 120: Les 6,6, Velkoměsto 8,7, Nad mraky 11, Pól 9,4,
+  **celý rok E 35** (před K43 37 při n = 200; cíl 38–48 nesplněn). Vyšší hustota (1,38 / 1,36 / 1,3 / 1,25) dala 34, tedy totéž v mezích šumu. Bot pro na
+  jednoduché blesky neumírá a během vlny nepřibývají překážky, takže pro něj je vlna oddech; pro člověka bude rok 4 nejspíš těžší, než bot ukazuje.
+- **Zvuky** `zap` (úder) a `thunder` (hrom, parametr = síla): jediné šumové zvuky (`hiss`), pro všechny blesky ve hře i blesk ve scéně konce mraků.
+  Před vlnou jednou tiché zahřmění (0,3). `GAP`: úder 340 ms, hrom 1 500 ms. Vzdálený záblesk v kulisách je schválně bez zvuku.
+- Roky 2 a 3 a příběh: `trat.js` proti verzi před K43 shodné. Kontroly `test43.js`, snímky `rok4shot.js`, výkon proti roku 2 `rok4perf.js`.
