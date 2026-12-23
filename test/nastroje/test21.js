@@ -174,9 +174,9 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.click('#go');
     await page.waitForTimeout(300);
     ok(`B7 ${n}: Letět spustí Rudý měsíc`, await ev(() => __t.g().st === 'play' && __t.k21().fly && __t.g().pas === 0));
-    // 19. 12.: za letu místo pruhu krajin jen štítek „KOLO 1 · LES“ uprostřed nahoře (mezi skóre a misemi)
+    // 19. 12.: za letu nahoře uprostřed štítek „KOLO 1“ a krátký pruh kapitoly (K40), mezi skóre a misemi
     const hud = await ev(() => { __t.draw(); return __t.k21().hud; });
-    ok(`B7b ${n}: za letu štítek „KOLO 1 · LES“ vystředěný, mimo skóre a mise`, hud && hud.lab === 'KOLO 1 · LES' && Math.abs(hud.x + hud.w / 2 - 480) < 1 && hud.x > 330 && hud.x + hud.w < 640, hud);
+    ok(`B7b ${n}: za letu štítek „KOLO 1“ s pruhem kapitoly vystředěný, mimo skóre a mise`, hud && hud.lab === 'KOLO 1' && Math.abs(hud.x + hud.w / 2 - 480) < 1 && hud.x > 330 && hud.x + hud.w < 640, hud);
     await ev(() => { window.__frz = true; window.__god = true; for (let i = 0; i < 60 * 3; i++) __t.step(1 / 60); window.__god = false; __t.lb({ rank: 2, rank_old: 4, new_best: true, best: 58240, total: 24, passed: [], passed_n: 2 }); __t.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k21if'), null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(3600);

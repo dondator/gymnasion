@@ -5553,6 +5553,8 @@ body.tight .sh-root .sh-grid.k17g {
 .k11e .k11c .ak-score{margin-top:14px}
 .k11rec{display:flex;align-items:center;gap:8px;margin-top:14px;height:26px;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--ak-ice);white-space:nowrap}
 .k11rec .ak-ic{font-size:25px;margin-top:-6px}
+.ak-end .ak-score.k40s{letter-spacing:0;text-shadow:0 5px 0 var(--ak-blue)}
+.k11rec.k40r{text-transform:none;letter-spacing:.02em;font-size:21px}
 .k11rec.nw{color:var(--ak-yellow);font-size:24px}
 .k11e:not(.qk) .k11rec.nw{animation:akPop .35s .8s cubic-bezier(.2,.9,.3,1.5) both}
 #ov .k11e .k11c .ak-chap{width:400px;margin-top:26px}
@@ -7646,7 +7648,7 @@ body.tight .sh-root .sh-grid.k17g {
     vy = 0;
     y += (300 + Math.sin(flame * 3) * 6 - y) * Math.min(1, dt * 4);
   }
-  // záchytný bod: po prvním dokončeném úseku 1.1 (štítek až po zmizení hlášky „Úsek dokončen“)
+  // záchytný bod: po prvním dokončeném úseku 1.1 (štítek až po zmizení hlášky „+1 pasáž“)
   function nvCk(k) {
     if (nvAct() && !NV.d.ck && k === 1) NV.ck = 1;
   }
@@ -7857,9 +7859,9 @@ body.tight .sh-root .sh-grid.k17g {
       }
     }
     // měřič: vždy pod ním, dva řádky (vejde se vlevo od Santy)
-    if (!D.met && NV.mt >= 0) return { k: "met", c: { ax: 58, ay: 106, dir: "u", fx: 8 }, P: null, two: true };
-    // záchytný bod: pod pruhem úseků
-    if (NV.ck === 2 && !toasts.length) return { k: "ck", c: { ax: W / 2 - 132 + Math.max(1, zi % 3) * 90 - 3, ay: 36, dir: "u" }, P: null };
+    if (!D.met && NV.mt >= 0) return { k: "met", c: { ax: 58, ay: 80, dir: "u", fx: 8 }, P: null, two: true };
+    // záchytný bod: pod obrázkem letěné pasáže (odsud se příště letí)
+    if (NV.ck === 2 && !toasts.length) return { k: "ck", c: { ax: W / 2 - 110, ay: 57, dir: "u" }, P: null };
     return null;
   }
   // který štítek je na řadě (počítá se v kroku hry, aby náběh štítku běžel podle času letu)
@@ -8444,7 +8446,8 @@ body.tight .sh-root .sh-grid.k17g {
     const v = baseV(t);
     nextObs = Math.max(nextObs, dist + v * 2.4);
     nextBall = Math.max(nextBall, t + 4);
-    toasts.push({ l: 2.4, txt: "Úsek dokončen", z: 1 });
+    toasts.push({ l: 2.4, txt: TXTU.yCk, z: 1, ck: 1 });
+    rmSet();
     FX.rings.push({ x: PX, y, r: 46, l: 0, c: "#fde68a" });
   }
   function add(n, key, txt, px, py) {
@@ -8455,6 +8458,8 @@ body.tight .sh-root .sh-grid.k17g {
   function reset() {
     rmT0 = -1;
     rmHit = false;
+    FLG.d = null;
+    FLG.b = -1;
     SPK.length = 0;
     k5Reset();
     seed = (Date.now() % 100000) + 7;
@@ -8519,6 +8524,10 @@ body.tight .sh-root .sh-grid.k17g {
       scN = zi;
       secFrom = zi;
     }
+    rmSet();
+    // K40: obrázky pruhu předem, ať při přeletu bodu neproblikne prázdný čtvereček
+    if (K21.fly) for (let i = 0; i < 4; i++) lisPic(i);
+    else for (let i = 0; i < 13; i++) lpImg(i);
     if (K21.fly) N8.rmStart();
     else N8.start(yMode ? yFl : 1, yMode ? ySel * YH : zi * CHT);
     zoneT = 0;
@@ -9977,9 +9986,10 @@ body.tight .sh-root .sh-grid.k17g {
     g.translate(-x, -yy);
     return true;
   }
-  // --- HUD u skóre: odznak násobiče komínů za číslem skóre, počítadlo těsných průletů za rekordem,
-  // přírůstek „+120“ krátce vpravo od skóre. x1 = za skóre, x2 = za rekordem (obrazovkové souřadnice).
-  function k5Hud(x1, x2) {
+  // --- HUD: odznak násobiče komínů hned za počtem dárků (gx, měřítko bk), počítadlo těsných průletů a přírůstek „+3“ za ním (xi).
+  // x2 = místo počítadla těsných průletů, q2 = o kolik je níž než řádek dárků.
+  // K40: patří k dárkům (trefený komín v řadě dává víc dárků, postup nemění).
+  function k5Hud(x2, gx, bk, q2, xi) {
     if (st !== "play") return;
     g.textAlign = "left";
     const m = k5ChM(),
@@ -9988,7 +9998,8 @@ body.tight .sh-root .sh-grid.k17g {
       const mx = m >= K5.CHMAX,
         tx = TXT5.mul + m;
       g.save();
-      g.translate(x1 + 33, 40);
+      g.translate(gx + 33 * bk, 77);
+      g.scale(bk, bk);
       g.rotate(-0.07);
       akRR(mx ? AK.ydd : AK.rdd, -33, -11, 66, 30, 10);
       akRR(mx ? AK.y : AK.r, -33, -15, 66, 30, 10);
@@ -10009,22 +10020,22 @@ body.tight .sh-root .sh-grid.k17g {
     if (k5.nrS >= 2) {
       const tx = TXT5.mul + k5.nrS,
         w = akNW(AKF.t, tx) + 34;
-      akRR(AK.i3, x2, 74, w, 20, 10);
-      akRR(AK.i1, x2, 72, w, 20, 10);
+      akRR(AK.i3, x2, 74 + q2, w, 20, 10);
+      akRR(AK.i1, x2, 72 + q2, w, 20, 10);
       // letící čárky = těsný průlet
       g.fillStyle = AK.nv;
-      g.fillRect(x2 + 8, 77, 12, 2.5);
-      g.fillRect(x2 + 12, 81, 12, 2.5);
-      g.fillRect(x2 + 8, 85, 9, 2.5);
+      g.fillRect(x2 + 8, 77 + q2, 12, 2.5);
+      g.fillRect(x2 + 12, 81 + q2, 12, 2.5);
+      g.fillRect(x2 + 8, 85 + q2, 9, 2.5);
       g.font = AKF.t;
-      g.fillText(tx, x2 + 28, 87);
+      g.fillText(tx, x2 + 28, 87 + q2);
     }
     if (k5.incT > 0) {
       const up = (0.9 - k5.incT) * 9,
-        x3 = x1 + (on ? 78 : 0);
+        x3 = xi || x2 + (k5.nrS >= 2 ? 66 : 0);
       g.globalAlpha = Math.min(1, k5.incT / 0.3);
       g.font = "800 22px 'Baloo 2',Arial";
-      akTxt(TXT5.plus + k5.inc, x3, 46 - up, AK.y, AK.sh, 3);
+      akTxt(TXT5.plus + k5.inc, x3, 89 - up, AK.y, AK.sh, 3);
       g.globalAlpha = 1;
     }
   }
@@ -10854,7 +10865,7 @@ body.tight .sh-root .sh-grid.k17g {
     yNext: "Další rok",
     home: "Domů",
     // K16: roky (mapa, štítek, hlášky)
-    yCk: "Záchytný bod",
+    yCk: "+1 pasáž",
     yGo: "Start",
     yEnd: "Cíl",
     yAll: "Celá cesta",
@@ -12056,7 +12067,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   function k7Hud() {
     if (!k7F || !unl().mise) return;
-    let mx = W - 118 - 3 * 66 + 4;
+    let mx = W - 90 - 3 * 66 + 4; // K40: konec 5 bodů před tlačítkem pauzy na nejmenším telefonu
     for (const m of K7M.m) {
       if (!m) continue;
       const pr = Math.min(1, k7Prog(m, k7F) / m.n),
@@ -12500,7 +12511,6 @@ body.tight .sh-root .sh-grid.k17g {
   const TRP =
     '<svg class="trp" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0z" fill="#fbbf24"/><path d="M6 5H3v2a4 4 0 0 0 4 4M18 5h3v2a4 4 0 0 1-4 4" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M10.5 14h3v3h-3zM7 19h10v2.5H7z" fill="#fbbf24"/></svg>';
   // nejlepší dosažený čas v každé pasáži (PEND = dokončeno)
-  let hudBT = null;
   function pbtGet() {
     let a = LS.get("xm-santa-pbt", null);
     if (!Array.isArray(a) || a.length !== 4) {
@@ -13460,26 +13470,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (sl && top + c.offsetHeight > lim) c.classList.add("nr");
     c.hidden = top + c.offsetHeight > bot;
   }
-  // HUD za letu: 19. 12. jen fialový štítek „KOLO N · LES“ (název aktuální krajiny) na místě pruhu, vystředěný jako pruh
-  // v klasice (pruh čtyř krajin Dominikovi připadal zbytečný; klasika má svůj žlutý pruh dál)
   const K21C = { p: "#7A3CF0", pd: "#45199C", pl: "#A77BFF", lab: "#B79BFF" };
-  const k21HudLab = () => (t21("kolo", { n: K21.k }) + " · " + TXT21.route[Math.max(0, Math.min(3, pas))]).toUpperCase();
-  function k21HudBar() {
-    const yy = 26,
-      lab = k21HudLab(),
-      ff = "800 15px 'Baloo 2',Arial",
-      cw = akTW(ff, lab) + 30,
-      ch = 28,
-      cx = W / 2 - cw / 2;
-    akRR(K21C.pd, cx, yy - ch / 2 + 4, cw, ch, 10);
-    akRR(K21C.p, cx, yy - ch / 2, cw, ch, 10);
-    g.font = ff;
-    g.textAlign = "center";
-    g.fillStyle = AK.w;
-    g.fillText(lab, W / 2, yy + 5);
-    g.textAlign = "left";
-    K21.hud = { x: cx, y: yy - ch / 2, w: cw, h: ch + 4, lab };
-  }
   // stuha „KOLO N“ s podtitulkem po přeletu pólu (K21.kT ubývá za letu)
   function k21Rib() {
     if (!(K21.kT > 0) || st !== "play" || paused) return;
@@ -14999,7 +14990,7 @@ body.tight .sh-root .sh-grid.k17g {
     function leftCol() {
       const I = N8.st().info || {}, now = Date.now();
       if (scope === "all")
-        return '<div class="n8tile n8note">' + ai("trophy") + "<span>" + T.noteA + "</span></div>";
+        return '<div class="n8tile n8note">' + ai("trophy") + "<span>" + (LIS.z ? "Celkem = kam se kdo dostal nejdál. Kdo je první, nosí rámeček Polárka." : T.noteA) + "</span></div>";
       const end = new Date(scope === "week" ? I.konec_tydne : I.konec_dne).getTime() || now,
         len = scope === "week" ? 7 * 864e5 : 864e5,
         pr = Math.max(0, Math.min(1, 1 - (end - now) / len));
@@ -15026,12 +15017,12 @@ body.tight .sh-root .sh-grid.k17g {
         prevPos = r.pos;
         const top = r.pos <= 3,
           prize = !opt.noPrize && sc !== "all" && top && P[r.pos - 1];
-        h += '<div class="n8r' + (top ? " p" : "") + (r.is_me ? " me" : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
+        h += '<div class="n8r' + (top ? " p" : "") + (r.is_me ? " me" : "") + (LIS.z === "ZB" ? '" style="box-shadow:inset 0 0 0 3px ' + lyc(r.ly)[0] : "") + '" data-nm="' + esc(r.display_name || "") + '">' +
           (top ? md(r.pos) : '<span class="n8rk">' + r.pos + "</span>") + head(r.look, 40, r.frame) +
           '<span class="n8nm"><b>' + esc(r.display_name || "") + "</b>" + (r.crown ? ai("crown") : "") + (r.is_me && r.title && TI[r.title] ? '<span class="n8ttl">' + TI[r.title] + "</span>" : "") + "</span>" +
           (prize ? '<span class="n8chip">' + ai("gift") + akN(prize) + "</span>" : "") +
           (r.lvl ? k7Lb(r.lvl) : '<span class="n8nl"></span>') +
-          '<span class="n8sc">' + (sc === "all" || isRm() ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
+          '<span class="n8sc"' + (LIS.z ? ' style="width:auto"' : "") + ">" + (sc === "all" && r.lp != null ? lisRow(r) : sc === "all" || isRm() ? akN(r.score) : isForma() ? akN(r.score) + " %" : "+" + akN(r.score)) + "</span></div>";
       });
       return h;
     }
@@ -15039,7 +15030,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (!W) return;
       const P = W.querySelector(".n8pn");
       const M = mer();
-      const sub = scope === "all" ? [T.rec, ""] : scope === "week" ? [M[0], M[1]] : [M[2], M[1]];
+      const sub = scope === "all" ? [LIS.z ? T.far : T.rec, ""] : scope === "week" ? [M[0], M[1]] : [M[2], M[1]];
       let rt = '<div class="n8sub"><span>' + T.player + '</span><span class="n8c">' + sub[0] + (sub[1] ? "<small>" + sub[1] + "</small>" : "") + "</span></div>";
       if (!r) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.load + "</span></div>";
       else if (r.error) rt += '<div class="n8em">' + ai("trophy") + "<span>" + TXT8.err + "</span></div>";
@@ -15992,7 +15983,7 @@ body.tight .sh-root .sh-grid.k17g {
     const R21 = K21.fly && K21.res,
       sc = R21 ? K21.res.sc : score(),
       rec = R21 ? K21.res.wb : yMode ? ybest : best,
-      isBest = R21 ? K21.res.nw : sc >= rec && sc > 0,
+      isBest = R21 ? K21.res.nw : sc >= rec && sc > 0 && (yMode || !(ybest > 0)),
       tt = passDone || won ? PEND : t;
     // nejlepší čas v kapitole (pro vlaječku); pruh kreslíme ještě se starým nejlepším
     const bt0 = pbtGet(),
@@ -16001,7 +15992,6 @@ body.tight .sh-root .sh-grid.k17g {
     if (!quiet && !yMode && tt > bt0[pas]) {
       bt0[pas] = tt;
       LS.set("xm-santa-pbt", bt0);
-      hudBT = null;
     }
     // K11: místo rozpisu jeden řádek „+N dárků“ (sebrané za let); co přišlo navíc (nová úroveň, kapitola, zlatý dárek,
     // medaile), má vlastní krátký řádek. Součet řádků = přírůstek konta = číslo na Obchodu.
@@ -16024,8 +16014,11 @@ body.tight .sh-root .sh-grid.k17g {
       ? ["green", yMode && !yOldOn() ? tx("ribYear", { n: yr }) : TXTU.ribHome]
       : passDone
         ? ["green", TXTU.ribChap]
-        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yFl }) + " · " + PAS[pas].n : ZN[Math.min(11, zi)]];
-    const scT = akN(sc),
+        : [isBest ? "gold" : far ? "blue" : "plain", yMode ? tx("year", { n: yFl }) + " · " + PAS[pas].n : tx("year", { n: 1 }) + " · " + PAS[pas].n];
+    // K40: v klasické hře místo skóre „pasáž · NN %“ (kam let doletěl), rekord „Nejdál: Rok N · pasáž · NN %“
+    const pNm = R21 ? "" : lpName() + " · ",
+      pPc = R21 ? 0 : won || passDone ? 100 : Math.floor(lisU() * 100 + 1e-6),
+      scT = R21 ? akN(sc) : pNm + pPc + " %",
       BT = (cls, id, ic, lab) => '<button class="ak-btn ' + cls + '" id="' + id + '">' + ai(ic) + lab + "</button>";
     // K9/K11: nahoře jen profil; vlevo sloty na příští let; uprostřed výsledek; vpravo jen mise, které se letem pohnuly;
     // dole Domů · Mapa · Znovu · Obchod (se stavem konta)
@@ -16047,15 +16040,15 @@ body.tight .sh-root .sh-grid.k17g {
       (rib[1].length > 14 ? " lg" : "") +
       '"><span>' +
       rib[1] +
-      '</span></div><div class="ak-score s' +
-      scT.length +
-      '" id="cnt">0</div>' +
+      '</span></div><div class="ak-score ' +
+      (R21 ? "s" + scT.length : 'k40s" style="font-size:' + Math.min(60, Math.floor(820 / scT.length)) + "px") +
+      '" id="cnt">' + (R21 ? 0 : pNm + "0 %") + "</div>" +
       (R21
         ? '<div class="k11rec' + (isBest ? " nw" : "") + '">' + ai("trophy") + (isBest ? t21("recNew", { k: K21.res.k }) : t21("rec", { n: akN(rec), k: K21.res.k })) + "</div>"
         : isBest
         ? '<div class="k11rec nw">' + ai("trophy") + TXTU.ribBest + "</div>"
         : rec > 0
-          ? '<div class="k11rec">' + ai("trophy") + tx("rec", { n: akN(rec) }) + "</div>"
+          ? '<div class="k11rec k40r">' + ai("trophy") + TXTU.ribFar + ": " + k40Far() + "</div>"
           : "") +
       strip +
       k18Tab(gifts, N, GB, { lvG, gold, chp, bdg, won, pu: F7.pu || 0, goldN: Math.round((GG.goldG || 0) / 50), st: (K7 && K7.stars) || 0 }, quiet) +
@@ -16134,7 +16127,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (screen !== "end" || !cn.isConnected) return;
         const u = quiet ? 1 : Math.min(1, (performance.now() - t0) / 900),
           e = 1 - Math.pow(1 - u, 3);
-        cn.textContent = akN(sc * e);
+        cn.textContent = R21 ? akN(sc * e) : pNm + Math.round(pPc * e) + " %";
         if (u < 1) setTimeout(an, 33);
       })();
     };
@@ -27152,8 +27145,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // ===================== konec bloku ARKÁDA – herní vrstva =====================
   // ===================== ARKÁDA – HUD ZA LETU (obrazovkové souřadnice 960 × 540) =====================
-  // Vlevo nahoře velké skóre, pod ním dárky a rekord, pod tím aktivní bonusy. Nahoře uprostřed ukazatel kapitoly
-  // (3 úseky a vlaječka), pod ním hlášky. Vpravo nahoře je volno pro tlačítko pauzy (x > 850), vlevo od něj úkoly.
+  // Vlevo nahoře dárky s násobičem komínů, měřič a aktivní bonusy (v Rudém měsíci nad nimi skóre). Nahoře uprostřed pruh
+  // k dalšímu záchytnému bodu s procentem a názvem pasáže (K40), pod ním hlášky. Vpravo nahoře je volno pro tlačítko pauzy (x > 850), vlevo od něj úkoly.
   const AKW = new Map(); // šířky textů: měří se jednou, ne každý snímek
   function akTW(font, s2) {
     const k = font + "|" + s2;
@@ -27181,8 +27174,10 @@ body.tight .sh-root .sh-grid.k17g {
   const AKF = {
     sc: "800 42px 'Baloo 2',Arial",
     b: "800 20px 'Baloo 2',Arial",
+    g: "800 32px 'Baloo 2',Arial",
     s: "800 16px 'Baloo 2',Arial",
     t: "800 15px 'Baloo 2',Arial",
+    p: "800 18px 'Baloo 2',Arial",
     k1: "800 23px 'Baloo 2',Arial",
     k2: "700 15px 'Baloo 2',Arial",
   };
@@ -27194,38 +27189,48 @@ body.tight .sh-root .sh-grid.k17g {
     g.fillText(s2, x, yy);
   }
   function akHud() {
-    if (!hudBT) hudBT = pbtGet();
-    const scv = score(),
-      scs = akNum(scv),
-      rb = K21.fly ? K21.wb0 : yMode ? ybest : best,
-      nb = scv > rb && rb > 0,
+    // K40: klasická hra má vlevo jen dárky a násobiče (postup je na pruhu uprostřed); Rudý měsíc skóre a rekord týdne
+    const rm = K21.fly,
       gs = String(gifts),
-      rs = nb ? "rekord" : akNum(rb),
-      sw = akNW(AKF.sc, scs),
-      gw = akNW(AKF.b, gs),
-      rw = nb ? akTW(AKF.s, rs) : akNW(AKF.s, rs);
+      nb = rm && score() > K21.wb0 && K21.wb0 > 0,
+      gx = rm ? 66 + akNW(AKF.b, gs) : 76 + akNW(AKF.g, gs),
+      bk = rm ? 0.68 : 0.85;
     g.textAlign = "left";
-    // skóre
-    g.font = AKF.sc;
-    const kb = k5Bump(28, 54);
-    g.fillStyle = AK.sh;
-    g.fillText(scs, 30, 60);
-    akTxt(scs, 28, 54, AK.w, "#2B5BE0", 4);
-    if (kb) g.restore();
-    // dárky a rekord
-    akSpr("hgift", 38, 80, 30, 32, 13, 16, () => akGiftPic(AKGP[0][0], 7.5, -0.08), 2);
-    g.font = AKF.b;
-    akTxt(gs, 54, 87, AK.w, AK.sh, 2);
-    let rx = 54 + gw + 12;
+    if (rm) {
+      const scs = akNum(score());
+      g.font = AKF.sc;
+      const kb = k5Bump(28, 54);
+      g.fillStyle = AK.sh;
+      g.fillText(scs, 30, 60);
+      akTxt(scs, 28, 54, AK.w, "#2B5BE0", 4);
+      if (kb) g.restore();
+      akSpr("hgift", 38, 80, 30, 32, 13, 16, () => akGiftPic(AKGP[0][0], 7.5, -0.08), 2);
+      g.font = AKF.b;
+      akTxt(gs, 54, 87, AK.w, AK.sh, 2);
+    } else {
+      akSpr("hgiftL", 44, 44, 46, 50, 20, 25, () => akGiftPic(AKGP[0][0], 11.5, -0.08), 3);
+      g.font = AKF.g;
+      const kb = k5Bump(66, 52);
+      akTxt(gs, 66, 52, AK.w, AK.sh, 3);
+      if (kb) g.restore();
+    }
+    // zbytek řádku dárků: násobič komínů (k5Hud), 2×, v Rudém měsíci rekord týdne
+    g.save();
+    if (!rm) g.translate(0, -37);
+    const xi = gx + (st === "play" && k5.chS >= 2 ? 66 * bk + 10 : 0),
+      q2 = rm ? 0 : 24;
+    // klasická hra: 2× a těsné průlety o řádek níž vedle měřiče, ať řádek dárků nedosáhne k pruhu
+    let rx = rm ? xi : 114;
     if (x2T > 0) {
       // dvojnásobné dárky právě běží
-      akRR(AK.ydd, rx, 73, 34, 19, 9.5);
-      akRR(AK.y, rx, 71, 34, 19, 9.5);
+      akRR(AK.ydd, rx, 73 + q2, 34, 19, 9.5);
+      akRR(AK.y, rx, 71 + q2, 34, 19, 9.5);
       g.font = AKF.t;
       g.fillStyle = AK.sh;
-      g.fillText("2×", rx + 8, 86);
+      g.fillText("2×", rx + 8, 86 + q2);
       rx += 44;
     }
+    if (rm) {
     akSpr(
       "htro" + (nb ? 1 : 0),
       rx + 9,
@@ -27254,21 +27259,26 @@ body.tight .sh-root .sh-grid.k17g {
       },
       2,
     );
+    const rs = nb ? "rekord" : akNum(K21.wb0),
+      rw = nb ? akTW(AKF.s, rs) : akNW(AKF.s, rs);
     g.font = AKF.s;
     akTxt(rs, rx + 23, 86, nb ? AK.y : AK.wl, AK.sh, 2);
+    rx += 23 + rw + 12;
     // K21: u poháru rekord týdne z Rudého měsíce (fialový popisek TÝDEN)
-    let rw2 = rw;
-    if (K21.fly && !nb) {
+    if (!nb) {
       g.font = "800 11px 'Baloo 2',Arial";
       g.fillStyle = "#B79BFF";
       const lt = TXT21.wk.toUpperCase();
-      g.fillText(lt, rx + 23 + rw + 6, 85);
-      rw2 += 6 + akTW("800 11px 'Baloo 2',Arial", lt);
-      g.font = AKF.s;
+      g.fillText(lt, rx - 6, 85);
+      rx += 6 + akTW("800 11px 'Baloo 2',Arial", lt);
     }
-    k5Hud(28 + sw + 14, rx + 23 + rw2 + 12, 0);
+    }
+    k5Hud(rx, gx, bk, q2, rm ? 0 : xi);
+    g.restore();
+    g.save();
+    if (!rm) g.translate(0, -24);
     // aktivní bonusy: bílá pilulka, ikona, ubývající pruh
-    k4Hud(30, 96);
+    k4Hud(30, rm ? 98 : 90);
     let bx = 28;
     const by = 112;
     for (const [k, v, m] of [
@@ -27305,80 +27315,16 @@ body.tight .sh-root .sh-grid.k17g {
         akTxt(shield + "×", bx + 38, by + 20, AK.w, AK.sh, 2);
       }
     }
+    g.restore();
     // mise letu (vlevo od tlačítka pauzy): krok 7
     k7Hud();
-    // ukazatel kapitoly: 3 úseky, vlaječka (na pólu domek), značka nejlepšího pokusu.
-    // K16: v roce 2+ celý rok: tolik dílků, kolik má rok bloků (8 / 4 / 2 / 1 se značkami kapitol), na konci domek, vlevo „Rok N“
-    if (K21.fly) k21HudBar();
-    else {
-    const YB = yMode ? yBl(yP()) : null,
-      nS = yMode ? YB.length : 3,
-      sg = (3 * 84 + 12 - 6 * (nS - 1)) / nS,
-      x0 = W / 2 - 132,
-      yy = 26,
-      tt = yMode ? (st === "home" ? 4 * PEND : pas * PEND + t) : st === "pdone" || st === "home" ? PEND : t,
-      sA = (k) => (yMode ? YB[k] * YH : k * CHT),
-      sL = (k) => (yMode ? (yBlEnd(k, yP()) - YB[k]) * YH : CHT);
-    for (let k = 0; k < nS; k++) {
-      const sx = x0 + k * (sg + 6),
-        u = Math.max(0, Math.min(1, (tt - sA(k)) / sL(k)));
-      akRR(AK.sh, sx, yy - 3, sg, 10, 5);
-      akRR(AK.nv2, sx, yy - 5, sg, 10, 5);
-      if (u > 0) akRR(AK.y, sx, yy - 5, Math.max(10, sg * u), 10, 5);
-      // tenké značky kapitol uvnitř bloku (K27: bloky jsou v půlkách, značka jen na hranici kapitol)
-      if (yMode) for (let q = YB[k] + 1; q < yBlEnd(k, yP()); q++) if (!(q & 1)) {
-        g.fillStyle = AK.sh;
-        g.fillRect(sx + (sg * (q - YB[k]) * YH) / sL(k) - 1, yy - 5, 2, 10);
-      }
-    }
-    if (yMode) {
-      // rok jako hvězda s číslem (stejně jako v žebříčku) na začátku pruhu
-      const scx = x0 - 17,
-        sp = [];
-      for (let i = 0; i < 10; i++) {
-        const an = -Math.PI / 2 + (i * Math.PI) / 5,
-          rr = i % 2 ? 6.5 : 14;
-        sp.push(scx + Math.cos(an) * rr, yy + 1 + Math.sin(an) * rr);
-      }
-      akPoly(AK.sh, sp.map((v, i) => (i % 2 ? v + 2 : v)));
-      akPoly(AK.y, sp);
-      g.font = "800 13px 'Baloo 2',Arial";
-      g.textAlign = "center";
-      g.fillStyle = AK.sh;
-      g.fillText(String(yP()), scx, yy + 6);
-      g.textAlign = "left";
-    }
-    const fx2 = x0 + 3 * 84 + 12 + 14,
-      fc = tt >= (yMode ? 4 * PEND : PEND) ? AK.y : AK.r;
-    if (pas === 3 || yMode) {
-      akPoly(AK.w, [fx2 - 7, yy + 8, fx2 - 7, yy - 1, fx2 + 7, yy - 1, fx2 + 7, yy + 8]);
-      akPoly(fc, [fx2 - 10, yy, fx2, yy - 10, fx2 + 10, yy]);
-    } else {
-      g.fillStyle = AK.w;
-      g.fillRect(fx2 - 6, yy - 12, 3, 23);
-      akPoly(fc, [fx2 - 3, yy - 12, fx2 + 12, yy - 6.5, fx2 - 3, yy - 1]);
-    }
-    const bt = yMode ? 0 : hudBT[pas] || 0;
-    if (bt > tt + 0.3 && bt < PEND) {
-      const k = Math.min(2, Math.floor(bt / CHT)),
-        x = x0 + k * (sg + 6) + sg * ((bt - k * CHT) / CHT);
-      akPoly(AK.w, [x - 5, yy - 15, x + 5, yy - 15, x, yy - 7]);
-    }
-    {
-      let k = 0;
-      while (k + 1 < nS && tt >= sA(k + 1)) k++;
-      const px = x0 + k * (sg + 6) + sg * Math.min(1, (tt - sA(k)) / sL(k));
-      akDot(AK.sh, px + 1, yy + 2, 9);
-      akDot(AK.w, px, yy, 9);
-      akDot(AK.r, px, yy, 5);
-    }
-    }
-    // hlášky pod ukazatelem kapitoly (v Rudém měsíci pod štítkem kola)
-    let ty = 48;
+    lisHud();
+    // hlášky pod pruhem
+    let ty = 61;
     g.font = AKF.t;
     for (const q of toasts) {
       if (q.tt == null) q.tt = q.txt.trim();
-      const done = q.tt === "Úsek dokončen" || !!q.ck,
+      const done = !!q.ck,
         w = akTW(AKF.t, q.tt) + (q.z ? 30 : 66),
         x = W / 2 - w / 2;
       g.globalAlpha = Math.max(0, Math.min(1, q.l * 2.5));
@@ -27404,6 +27350,284 @@ body.tight .sh-root .sh-grid.k17g {
     k7Toast(ty);
   }
   // ===================== konec bloku ARKÁDA – HUD =====================
+  // >>> K40 – HORNÍ PRUH, PROCENTO PASÁŽE, PRAPOREK U ZÁCHYTNÉHO BODU (schváleno 23. 12., návrh /home/claude/out/hud/let.png)
+  // Pruh = cesta od posledního záchytného bodu k dalšímu (blok): vlevo obrázek právě letěné pasáže, vpravo té, do které se
+  // letí (domeček = konec roku), nad pruhem název letěné pasáže, v pruhu procento cesty. Skóre (score, yScAt) se tím nemění.
+  // LIS.im = načtené obrázky, LIS.z = prototyp řádku žebříčku Celkem.
+  const LIS = { im: {}, z: "" };
+  // čtverečky pasáží: 12 úseků roku 1; pozadí = kapitola, motiv = pasáž. Půlky roku 2 si berou ten, kterým jejich jméno začíná.
+  const LPC = ["#138A6B", "#F2992E", "#3D8BFF", "#4B3A9E"],
+    LPH = [0, 1, 3, 5, 6, 7, 9, 11],
+    LPS = '<path d="M0 50Q16 45 32 49T64 48V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#fff"/>',
+    LPW = (a) => a.map((q) => '<rect x="' + q[0] + '" y="' + q[1] + '" width="5" height="6" fill="#FFD21F"/>').join(""),
+    LPM = [
+      // les: stromek, chalupa, vločka
+      LPS + '<rect x="28" y="44" width="8" height="9" fill="#5B2A12"/><path d="M32 5L46 23H40L51 36H44L54 48H10L20 36H13L24 23H18Z" fill="#0A3550"/><path d="M32 5L41 17Q36 21 32 17T23 17ZM20 31L16 36H48L44 31Q38 37 32 32T20 31Z" fill="#fff"/>',
+      LPS + '<rect x="42" y="9" width="8" height="16" fill="#7C1F14"/><rect x="14" y="28" width="36" height="24" fill="#C9432B"/><path d="M5 32L32 8L59 32L53 36L32 18L11 36Z" fill="#fff"/><rect x="20" y="34" width="11" height="11" fill="#FFD21F"/><rect x="36" y="34" width="9" height="18" fill="#5B2A12"/>',
+      '<g stroke="#fff" stroke-width="5.5" stroke-linecap="round" fill="none"><path id="a" d="M32 7V53M25 11L32 18L39 11M25 49L32 42L39 49"/><path d="M32 7V53M25 11L32 18L39 11M25 49L32 42L39 49" transform="rotate(60 32 30)"/><path d="M32 7V53M25 11L32 18L39 11M25 49L32 42L39 49" transform="rotate(120 32 30)"/></g>',
+      // město: lampa v ulici, radnice s hodinami, mrakodrapy
+      LPS + '<circle cx="40" cy="20" r="14" fill="#FFE27A"/><path d="M18 54V19Q18 9 28 9H40V15" stroke="#0B1B55" stroke-width="6" fill="none"/><path d="M31 21L35 13H45L49 21Z" fill="#0B1B55"/><rect x="12" y="46" width="12" height="8" fill="#0B1B55"/><circle cx="40" cy="23" r="4.5" fill="#fff"/>',
+      LPS + '<rect x="7" y="32" width="50" height="20" fill="#0B1B55"/><rect x="22" y="17" width="20" height="35" fill="#173A9C"/><path d="M19 18L32 3L45 18Z" fill="#0B1B55"/><circle cx="32" cy="26" r="7" fill="#fff"/><path d="M32 22V26H36" stroke="#0B1B55" stroke-width="2.2" fill="none"/>' + LPW([[12, 38], [47, 38]]) + '<rect x="28" y="40" width="8" height="12" fill="#FFD21F"/>',
+      LPS + '<rect x="6" y="24" width="16" height="28" fill="#173A9C"/><rect x="42" y="17" width="16" height="35" fill="#173A9C"/><rect x="21" y="8" width="22" height="44" fill="#0B1B55"/><rect x="30.5" y="1" width="3" height="8" fill="#0B1B55"/>' + LPW([[25, 13], [34, 13], [25, 23], [34, 23], [25, 33], [34, 33], [11, 30], [11, 40], [48, 24], [48, 34]]),
+      // mraky: oblak s měsícem, blesk, hvězdy
+      '<circle cx="43" cy="19" r="12" fill="#FFE27A"/><path d="M14 47a11 11 0 0 1 1-22 14 14 0 0 1 26-3 12.5 12.5 0 0 1 9 25Z" fill="#fff"/>',
+      '<path d="M15 34a10 10 0 0 1 0-20 14 14 0 0 1 26-5 12.5 12.5 0 0 1 8 25Z" fill="#0B1B55"/><path d="M36 20L20 41H30L25 57L45 33H34L41 20Z" fill="#FFD21F" stroke="#3D8BFF" stroke-width="2"/>',
+      '<path d="M27 9L33 24L49 25L37 35L41 51L27 42L13 51L17 35L5 25L21 24Z" fill="#FFD21F"/><path d="M50 5L52.500 11.500L59 14L52.500 16.500L50 23L47.500 16.500L41 14L47.500 11.500Z" fill="#fff"/><circle cx="54" cy="45" r="3.500" fill="#fff"/>',
+      // pól: kra, polární záře, dílna
+      '<path d="M0 41Q8 37 16 41T32 41T48 41T64 41V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#2B86CC"/><path d="M8 41L20 20L29 26L38 7L56 41Z" fill="#fff"/><path d="M38 7L56 41H38L33 28Z" fill="#8FD9FF"/>',
+      LPS + '<path d="M9 46V22Q20 8 31 20T55 12V36Q43 46 31 36T9 46Z" fill="#1FBF74"/><path d="M9 30V20Q20 6 31 18T55 10V20Q43 30 31 26T9 30Z" fill="#8FF5D9"/>',
+      LPS + '<rect x="8" y="26" width="34" height="26" fill="#F0303A"/><path d="M3 28L25 9L47 28Z" fill="#fff"/><rect x="14" y="32" width="9" height="9" fill="#FFD21F"/><rect x="28" y="32" width="9" height="20" fill="#5B2A12"/><path d="M50 53V26Q50 20 55 20T60 26" stroke="#fff" stroke-width="5.500" fill="none"/><path d="M50 53V26Q50 20 55 20T60 26" stroke="#F0303A" stroke-width="5.500" stroke-dasharray="5 5" fill="none"/>',
+    ],
+    lpSvg = (i) => '<rect width="64" height="60" rx="12" fill="' + (i === 12 ? "#FFD21F" : LPC[(i / 3) | 0]) + '"/>' + (i === 12 ? '<path d="M14 30H50V52H14Z" fill="#fff"/><path d="M5 32L32 8L59 32Z" fill="#F0303A"/><path d="M27 37h10V52H27Z" fill="#0B1B55"/>' : LPM[i]);
+  // právě letěná pasáž: rok 1 úsek 0–11, rok 2+ půlka kapitoly 0–7
+  const lpQ = () => (yMode ? yHalfAt(pas, Math.min(t, PEND - 0.01)) : pas * 3 + Math.min(2, Math.floor(t / CHT)));
+  // její obrázek a obrázek pasáže za záchytným bodem (12 = domov)
+  const lpNow = () => (yMode ? LPH[lpQ()] : lpQ());
+  const lpNext = (B) => (B.b >= 4 * PEND ? 12 : yMode ? LPH[B.b / YH] : B.b / CHT);
+  const lpNm = (y, q) => (y ? TXTU.yHalf[q] : ZN[q]);
+  const lpName = () => lpNm(yMode, lpQ());
+  function lpImg(i) {
+    const k = "p" + i;
+    if (!LIS.im[k]) {
+      const im = new Image();
+      im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="240" viewBox="0 0 64 60">' + lpSvg(i) + "</svg>");
+      LIS.im[k] = im;
+    }
+    return LIS.im[k];
+  }
+  function lpDraw(i, x, yy, w) {
+    const im = lpImg(i),
+      h = (w * 60) / 64;
+    if (im.complete && im.width) g.drawImage(im, x - w / 2, yy - h / 2, w, h);
+  }
+  function lpTile(i, x, yy, w) {
+    const h = (w * 60) / 64;
+    akRR(AK.sh, x - w / 2 - 2, yy - h / 2 + 1, w + 4, h + 4, 10);
+    akRR(AK.w, x - w / 2 - 2, yy - h / 2 - 2, w + 4, h + 4, 10);
+    lpDraw(i, x, yy, w);
+  }
+  // právě letěný blok (s od začátku roku): a, b = začátek a konec. Přepočítá se jen při změně pasáže.
+  const BLK = { k: -1, a: 0, b: 1 };
+  function lisBl() {
+    const q = lpQ(),
+      k = q + 100 * (K21.fly ? 99 : yMode ? yP() : 0);
+    if (k === BLK.k) return BLK;
+    BLK.k = k;
+    if (K21.fly) {
+      // Rudý měsíc nemá záchytné body: blok = kapitola
+      BLK.a = pas * PEND;
+      BLK.b = BLK.a + PEND;
+    } else if (yMode) {
+      const N = yP(),
+        i = yBlOf(q, N);
+      BLK.a = yBl(N)[i] * YH;
+      BLK.b = yBlEnd(i, N) * YH;
+    } else {
+      BLK.a = q * CHT;
+      BLK.b = BLK.a + CHT;
+    }
+    return BLK;
+  }
+  // podíl cesty k dalšímu záchytnému bodu 0–1
+  function lisU() {
+    const B = lisBl();
+    return Math.max(0, Math.min(1, (pas * PEND + Math.min(t, PEND) - B.a) / (B.b - B.a)));
+  }
+  const PCT = { n: -1, s: "" };
+  function k40Pct() {
+    const n = Math.floor(lisU() * 100 + 1e-6);
+    if (n !== PCT.n) {
+      PCT.n = n;
+      PCT.s = n + " %";
+    }
+    return PCT.s;
+  }
+  // kam se hráč dostal nejdál (obrazovka po letu): „Rok 2 · Cesta do centra · 59 %“
+  function k40Far() {
+    let N = 1,
+      q = 0,
+      u = 0;
+    if (yr >= 2) {
+      N = yr;
+      const p = Math.min(4 * PEND - 0.01, Math.max(ycU * YH, (ybest - yBase(N)) / yRate(N)));
+      if (p > 0) {
+        q = Math.floor(p / YH);
+        const i = yBlOf(q, N),
+          a = yBl(N)[i] * YH;
+        u = (p - a) / (yBlEnd(i, N) * YH - a);
+      } else {
+        // v novém roce ještě neletěl: konec toho předchozího
+        N--;
+        q = N > 1 ? 7 : 11;
+        u = 1;
+      }
+    } else {
+      q = Math.min(11, secU);
+      u = secU > 11 ? 1 : Math.max(0, Math.min(0.99, (best - SVC[q]) / SV[q]));
+    }
+    return tx("year", { n: N }) + " · " + lpNm(N > 1, q) + " · " + Math.floor(u * 100 + 1e-6) + " %";
+  }
+  function lisPic(p) {
+    if (!LIS.im[p]) {
+      const im = new Image();
+      im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="240" viewBox="0 0 64 60">' + PIC[p] + "</svg>");
+      LIS.im[p] = im;
+    }
+    return LIS.im[p];
+  }
+  // Rudý měsíc: dlaždice s obrázkem kapitoly, na konci pólu rudý měsíc (další kolo)
+  function lisTile(x, yy, p) {
+    const w = 36,
+      h = 34;
+    akRR(AK.sh, x - w / 2, yy - h / 2 + 3, w, h, 9);
+    akRR(AK.w, x - w / 2, yy - h / 2, w, h, 9);
+    if (p < 4) {
+      const im = lisPic(p);
+      if (im.complete && im.width) g.drawImage(im, x - 16, yy - 15, 32, 30);
+    } else {
+      akRR(AK.sh, x - 16, yy - 15, 32, 30, 7);
+      akDot(AK.r, x, yy, 10);
+      akDot(AK.rdd, x - 3, yy - 3, 2.4);
+      akDot(AK.rdd, x + 4, yy + 2, 3);
+      akDot(AK.rdd, x - 3, yy + 5, 1.6);
+    }
+  }
+  // Rudý měsíc: štítek „KOLO N“, pravý okraj v x; bez x vrátí jen šířku
+  const k40Kolo = () => t21("kolo", { n: K21.k }).toUpperCase();
+  function lisKolo(x, yy) {
+    const lab = k40Kolo(),
+      w = akTW(AKF.t, lab) + 20;
+    if (x == null) return w;
+    akRR(K21C.pd, x - w, yy - 12 + 3, w, 24, 9);
+    akRR(K21C.p, x - w, yy - 12, w, 24, 9);
+    g.font = AKF.t;
+    g.textAlign = "left";
+    g.fillStyle = AK.w;
+    g.fillText(lab, x - w + 10, yy + 5.5);
+  }
+  // pruh nahoře uprostřed
+  function lisHud() {
+    const u = lisU();
+    if (K21.fly) {
+      const kw = lisKolo() + 7,
+        bw = 180 - kw,
+        x0 = W / 2 - 90 + kw,
+        yy = 26;
+      lisBar(x0, yy, bw, 14, u, K21C.pl);
+      lisTile(x0 - 16, yy, pas);
+      lisTile(x0 + bw + 16, yy, pas + 1);
+      lisKolo(x0 - 41, yy);
+      return;
+    }
+    const x0 = W / 2 - 90,
+      yy = 42,
+      nm = lpName(),
+      w = akTW(AKF.t, nm) + 22,
+      pc = k40Pct();
+    lisBar(x0, yy, 180, 20, u, AK.y);
+    lpTile(lpNow(), x0 - 20, 33, 40);
+    lpTile(lpNext(lisBl()), x0 + 200, 33, 40);
+    // název letěné pasáže nad pruhem, na tmavě modré pilulce (barva misí)
+    akRR(AK.nv, W / 2 - w / 2, 5, w, 22, 11);
+    g.font = AKF.t;
+    g.fillStyle = AK.w;
+    g.fillText(nm, W / 2 - w / 2 + 11, 21.5);
+    // procento uprostřed pruhu: bílé s tmavým obrysem, čitelné na žluté i modré
+    const px = W / 2 - akNW(AKF.p, pc) / 2;
+    g.font = AKF.p;
+    g.lineJoin = "round";
+    g.lineWidth = 4.5;
+    g.strokeStyle = AK.sh;
+    g.strokeText(pc, px, yy + 6.5);
+    g.fillStyle = AK.w;
+    g.fillText(pc, px, yy + 6.5);
+  }
+  function lisBar(x0, yy, bw, h, u, c) {
+    akRR(AK.sh, x0 - 6, yy - h / 2 + 3, bw + 12, h, 4);
+    akRR(AK.nv2, x0 - 6, yy - h / 2, bw + 12, h, 4);
+    g.fillStyle = c;
+    g.fillRect(x0 - 6, yy - h / 2, 6 + bw * u, h);
+    if (u < 0.985) {
+      g.fillStyle = AK.w;
+      g.fillRect(x0 + bw * u - 2, yy - h / 2, 4, h);
+    }
+  }
+  // Praporek ve sněhu tam, kde záchytný bod nastane. Místo se určí jednou, ještě za pravým okrajem (dráha, kterou Santa za
+  // zbývající čas uletí, i s doběhem saní), a pak jede se zemí jako každá kulisa: sebrané saně s ním nepohnou.
+  // d = místo v ujeté dráze, b = záchytný bod (s roku), ke kterému patří (podruhé už se nestaví).
+  const FLG = { d: null, b: -1 };
+  function lisWorld() {
+    if (K21.fly || (st !== "play" && st !== "dead" && st !== "rev" && st !== "pdone")) return;
+    if (FLG.d == null) {
+      if (st !== "play") return;
+      const b = lisBl().b,
+        left = b - pas * PEND - t;
+      if (left > 6 || left <= 0 || b === FLG.b || b >= 4 * PEND) return;
+      let x = baseV(t) * 0.6 * Math.min(sledT, left);
+      for (let i = 0; i < 8; i++) x += (baseV(t + ((i + 0.5) * left) / 8) * left) / 8;
+      if (x > VW + 90 - PX) return;
+      FLG.d = dist + x;
+      FLG.b = b;
+    }
+    const x = PX + FLG.d - dist;
+    if (x < -90) FLG.d = null;
+    else lisPole(x);
+  }
+  function lisPole(x) {
+    if (x < -90 || x > VW + 60) return;
+    const gy = GROUND + 2,
+      top = gy - 128,
+      wv = Math.sin(flame * 5) * 3;
+    // čára přes zem: červenobílé pole
+    for (let k = 0; k < 5; k++)
+      for (let q = 0; q < 2; q++) {
+        g.fillStyle = (k + q) % 2 ? AK.r : AK.w;
+        g.fillRect(x - 12 + q * 12, gy + 4 + k * 12, 12, 12);
+      }
+    // slabá přerušovaná čára do výšky letu
+    g.fillStyle = AK.wl;
+    for (let yy = CEIL + 6; yy < top - 14; yy += 26) g.fillRect(x - 1.5, yy, 3, 11);
+    // žerď a prapor
+    akRR(AK.sh, x - 1, top + 3, 7, gy - top + 2, 3);
+    akRR(AK.w, x - 3.5, top, 7, gy - top + 4, 3);
+    akPoly(AK.sh, [x + 6, top + 9, x + 65, top + 28 + wv, x + 6, top + 47]);
+    akPoly(AK.r, [x + 3.5, top + 5, x + 62, top + 24 + wv, x + 3.5, top + 43]);
+    akPoly(AK.rd, [x + 3.5, top + 24, x + 62, top + 24 + wv, x + 3.5, top + 43]);
+    akDot(AK.y, x, top - 2, 6);
+    g.fillStyle = AK.w;
+    g.beginPath();
+    g.ellipse(x, gy + 3, 22, 7, 0, Math.PI, 0);
+    g.fill();
+  }
+  // <<< K40
+  // řádek žebříčku Celkem: r.ly = rok, r.lp = čtvereček pasáže, r.ln = její jméno, r.lu = procento
+  // barvy roků: 1 běžná, 2 zelená, 3 vzácná, 4 epická, 5 legendární (RAR z obchodu), 6+ červená; druhá = písmo na štítku
+  const LYC = [["#A9BEF0", "#0B1B55"], ["#1FBF74", "#0B1B55"], ["#3D8BFF", "#fff"], ["#B05CFF", "#fff"], ["#FFD21F", "#0B1B55"], ["#F0303A", "#fff"]],
+    lyc = (n) => LYC[Math.min(6, n) - 1],
+    lyChip = (n, me) => '<span style="box-sizing:border-box;width:78px;height:30px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;padding-top:2px;font:800 18px/1 \'Baloo 2\',Inter,Arial;letter-spacing:.03em;background:' + lyc(n)[0] + ";color:" + lyc(n)[1] + (me ? ";box-shadow:0 0 0 3px #0B1B55" : "") + '">ROK ' + n + "</span>";
+  function lisRow(r) {
+    if (LIS.z === "ZA" || LIS.z === "ZB") {
+      const A = LIS.z === "ZA", c = lyc(r.ly)[0];
+      return '<span style="display:flex;align-items:center;gap:12px;width:' + (A ? 452 : 444) + 'px;font-size:22px;white-space:nowrap"><svg viewBox="0 0 64 60" style="width:' + (A ? "42px;height:39px" : "38px;height:36px;border-radius:11px;box-shadow:0 0 0 4px " + c + (r.is_me ? ",0 0 0 6px #0B1B55" : "")) + ';flex:none">' + lpSvg(r.lp) + "</svg>" +
+        (A ? lyChip(r.ly, r.is_me) : '<span style="padding:4px 0 0 4px;width:70px;color:' + (r.is_me ? "#0B1B55" : r.ly === 3 ? "#7FB2FF" : r.ly === 4 ? "#CF9BFF" : c) + '">Rok ' + r.ly + "</span>") +
+        '<span style="padding-top:4px;flex:1;text-align:left;color:' + (r.is_me ? "#0B1B55" : "#fff") + '">' + r.ln + '</span><span style="padding-top:4px;font-size:26px">' + r.lu + " %</span></span>";
+    }
+    const pic = '<svg viewBox="0 0 64 60" style="width:42px;height:39px;flex:none">' + lpSvg(r.lp) + "</svg>",
+      me = r.is_me,
+      box = '<span style="display:flex;align-items:center;gap:12px;';
+    if (LIS.z === "Z1")
+      return box + 'width:430px;font-size:22px;white-space:nowrap">' + pic + '<span style="padding-top:4px;width:72px;color:' + (me ? "#0B1B55" : "#FFD21F") + '">Rok ' + r.ly + '</span><span style="padding-top:4px;flex:1;text-align:left">' + r.ln + '</span><span style="padding-top:4px;font-size:26px">' + r.lu + " %</span></span>";
+    return box + 'width:330px;margin-top:-4px"><span style="width:34px;height:34px;border-radius:10px;background:' + (me ? "#0B1B55" : "#FFD21F") + ";color:" + (me ? "#FFD21F" : "#0B1B55") + ';font-size:22px;display:flex;align-items:center;justify-content:center;padding-top:3px;box-sizing:border-box;flex:none">' + r.ly + "</span>" + pic +
+      '<span style="flex:1;height:16px;border-radius:8px;overflow:hidden;background:' + (me ? "#C28400" : "#081236") + '"><i style="display:block;height:100%;width:' + r.lu + "%;background:" + (me ? "#fff" : "#FFD21F") + '"></i></span><span style="padding-top:4px;width:66px;text-align:right;font-size:24px">' + r.lu + " %</span></span>";
+  }
+  // <<< LISTA
+  // K40: značka nejdelšího letu jen v pasáži, kde je hráč opravdu nejdál (nejdál odemčený úsek příběhu); v hotových
+  // pasážích, kam se vrátil přes mapu, a po dohraném příběhu není. Počítá se na startu letu a na záchytném bodu.
+  let rmOn = false;
+  function rmSet() {
+    const p = pbtGet()[pas];
+    rmOn = !yMode && yr < 2 && secU < 12 && pas === Math.floor(secU / 3) && bdp[pas] > 0 && p > 0 && Math.floor(p / CHT) === secU % 3;
+  }
   // Značka nejdelšího letu v pasáži: kůl ve sněhu se slavnostní stuhou, lucernou a pohárem.
   const RMC = [
     ["#b91c1c", "#7f1d1d"],
@@ -27541,13 +27765,14 @@ body.tight .sh-root .sh-grid.k17g {
     if (PR.on) prGround();
     else drawGround();
     csWipeGround();
-    if (!yMode && bdp[pas] > 0 && st !== "menu" && !menuBg()) {
+    if (rmOn && st !== "menu" && !menuBg()) {
       const fxp = PX + (bdp[pas] - dist);
       if (fxp > -60 && fxp < W + 80) {
         if (rmT0 < 0) rmT0 = flame;
         recMarker(fxp, flame - rmT0);
       }
     }
+    lisWorld();
     for (const p of prs) present(p);
     for (const o of obs) drawOb(o);
     drawCloudSea();
@@ -27785,6 +28010,15 @@ body.tight .sh-root .sh-grid.k17g {
   }
   if (location.protocol === "file:")
     window.__t = {
+      // K40: horní pruh (stav, praporek, značka nejdál), kam nejdál
+      k40: () => ({ u: lisU(), s: k40Pct(), name: lpName(), now: lpNow(), next: lpNext(lisBl()), a: lisBl().a, b: lisBl().b, flag: FLG.d == null ? null : PX + FLG.d - dist, fb: FLG.b, rm: rmOn, far: k40Far(), score: score(), dist, toasts: toasts.map((q) => q.txt) }),
+      lisSvg: () => Array.from({ length: 13 }, (q, i) => lpSvg(i)),
+      lisChip: lyChip,
+      lisTopas: (z, rows) => {
+        LIS.z = z;
+        N8.board = () => Promise.resolve({ data: rows });
+        N8U.openBoard("all");
+      },
       buy: (pr) => {
         let n = 0;
         for (;;) {
@@ -27821,7 +28055,7 @@ body.tight .sh-root .sh-grid.k17g {
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),
       // K21: Rudý měsíc – stav (on, fly, kolo k, stuha kT, uložený týden S, rekord týdne před letem wb0, výsledek res)
-      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: K21.hud || null, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
+      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: { x: W / 2 - 124, y: 9, w: 248, h: 37, lab: k40Kolo() }, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
       // K32: přechod mezi kapitolami (stav, PR = konstanty, kind = barvy úlomků, pz = kapitola pod Santou, f = podíl nové krajiny)
       rok3: (n) => (n == null ? { yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
@@ -27963,11 +28197,16 @@ body.tight .sh-root .sh-grid.k17g {
         if (o.nextBall != null) nextBall = o.nextBall;
         if (o.nextPU != null) nextPU = o.nextPU;
         if (o.magT != null) magT = o.magT;
+        if (o.x2T != null) x2T = o.x2T;
+        if (o.sledT != null) sledT = o.sledT;
+        if (o.shield != null) shield = o.shield;
         if (o.goldAt != null) GG.goldAt = o.goldAt;
         if (o.gb) Object.assign(GB, o.gb);
       },
       setT: (v) => {
         t = v;
+        FLG.d = null;
+        FLG.b = -1;
       },
       loopDt: (raw) => loopDt(raw),
       // K19: návod prvního letu (d = hotové kroky, lk = právě ukázaný štítek, lr/sr/pr = obdélník štítku / Santy / dráhy)
