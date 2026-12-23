@@ -119,7 +119,8 @@ begin
   perform pg_temp.ok((r->0->>'den')::int = (nr_u_prehled()->>'navrat_den')::int and (r->0->>'tyden')::int = (nr_u_prehled()->>'navrat_tyden')::int, 'učitel: návrat sedí s horními čísly');
   perform pg_temp.ok((select count(*) from nr_u_konce_dal(7) where druh = 'rok' and rok = 2) = 8 and (select letu from nr_u_konce_dal(7) where druh = 'rok' and rok = 2 and blok = 2) = 1
     and (select letu from nr_u_konce_dal(7) where druh = 'rok' and rok = 2 and blok = 8) = 1 and (select letu from nr_u_konce_dal(7) where druh = 'rok' and rok = 3 and blok = 2) = 1
-    and (select letu from nr_u_konce_dal(7) where druh = 'rok' and rok = 5) = 1, 'učitel: konce letů v rocích 2+ po blocích');
+    and (select count(*) from nr_u_konce_dal(7) where druh = 'rok' and rok = 4) = 4 and (select count(*) from nr_u_konce_dal(7) where druh = 'rok' and rok = 5) = 2
+    and (select letu from nr_u_konce_dal(7) where druh = 'rok' and rok = 5 and blok = 1) = 1, 'učitel: konce letů v rocích 2+ po blocích');
   perform pg_temp.ok((select array_agg(letu order by rok) from nr_u_konce_dal(7) where druh = 'rm') = array[1, 1]::bigint[], 'učitel: konce letů Rudého měsíce po kolech');
   perform pg_temp.ok((select jmeno from nr_u_ohlasy(30) limit 1) in ('Píše', 'Mlčí') and (select count(*) from nr_u_ohlasy(30)) = 33
     and (select bool_and(kdy <= pred) from (select kdy, lag(kdy) over () as pred from nr_u_ohlasy(30)) q where pred is not null), 'učitel: seznam zpráv, novější první');

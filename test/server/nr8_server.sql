@@ -226,12 +226,12 @@ language sql stable security definer set search_path = public as $$
   order by l.yr desc, l.p1 desc limit 1 $$;
 
 -- záchytné body roku N (sekundy od začátku roku). K27 (21. 12.): rok 2 = každá půlka kapitoly (po 60 s),
--- rok 3 = každá kapitola, rok 4 = [0, 240], rok 5+ = [0]
+-- roky 3 a 4 = každá kapitola, roky 5 a 6 = [0, 240], rok 7+ = [0] (K39, 23. 12.; stejné jako yBl ve hře)
 create or replace function public.nr_body(p_yr int) returns int[]
 language sql immutable as $$
   select case when p_yr <= 1 then array[0,40,80,120,160,200,240,280,320,360,400,440]
-              when p_yr = 2 then array[0,60,120,180,240,300,360,420] when p_yr = 3 then array[0,120,240,360]
-              when p_yr = 4 then array[0,240] else array[0] end $$;
+              when p_yr = 2 then array[0,60,120,180,240,300,360,420] when p_yr <= 4 then array[0,120,240,360]
+              when p_yr <= 6 then array[0,240] else array[0] end $$;
 -- K27: struktura roků se posunula (nový rok 2 po půlkách), takže lety v roce N ≥ 2 z doby před K27 patří do roku N + 1
 -- (stejné místo cesty, skóre se přepočte). Jen jednou (značka k27_roky); na čistém serveru nic nedělá.
 do $$ begin
@@ -1289,8 +1289,8 @@ begin
   return j;
 end $$;
 
--- kde lety končí dál než v roce 1: druh 'rok' = roky 2+ po blocích (nr_body: rok 2 půlky kapitol, rok 3 kapitoly, rok 4 dvě
--- části, rok 5+ celý; blok od 1, roky 2–4 i s nulami), druh 'rm' = Rudý měsíc po kolech (rok = kolo, blok 1)
+-- kde lety končí dál než v roce 1: druh 'rok' = roky 2+ po blocích (nr_body: rok 2 půlky kapitol, roky 3 a 4 kapitoly, roky 5
+-- a 6 dvě části, rok 7+ celý; blok od 1, roky 2–4 i s nulami), druh 'rm' = Rudý měsíc po kolech (rok = kolo, blok 1)
 create or replace function public.nr_u_konce_dal(p_dni int default 7) returns table(druh text, rok int, blok int, letu bigint)
 language plpgsql stable security definer set search_path = public as $$
 begin

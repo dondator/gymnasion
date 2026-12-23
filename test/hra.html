@@ -5479,7 +5479,7 @@ body.tight .sh-root .sh-grid.k17g {
 .k35n{font-size:22px;color:var(--ak-ice);font-weight:700;flex:none;line-height:1.2}
 #ov .k35 .ak-chip,#ov .k35z .ak-chip{font-size:24px;height:56px;box-sizing:border-box;width:auto;margin:0}
 #ov .k35 .ak-chip.on{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d)}
-.k35g{flex:1;min-height:0;display:grid;grid-template-columns:104px repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:14px 12px;padding-bottom:6px}
+.k35g{flex:1;min-height:0;display:grid;grid-template-columns:104px repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:12px;padding-bottom:6px}
 .k35y{font-size:26px;display:flex;align-items:center;white-space:nowrap}
 #ov .k35b{border:0;font:inherit;color:var(--ak-deep);background:#fff;border-radius:20px;box-shadow:0 6px 0 var(--ak-ice);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0;padding:4px 8px 0}
 #ov .k35b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-ice)}
@@ -5830,7 +5830,7 @@ body.tight .sh-root .sh-grid.k17g {
 /* K27: pruh po letu v roce 2 – ikona kapitoly a „1. půlka / 2. půlka“ */
 .ak-chap .k27s{display:inline-flex;align-items:center;gap:8px}
 #ov .ak-chap .k27s b{font-size:15px;letter-spacing:.04em;margin-top:-14px;color:inherit}
-/* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: 4, rok 3: 2 po dvou kapitolách, rok 4+: jedna s pruhem) */
+/* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: půlky, roky 3–4: 4, roky 5–6: 2 po dvou kapitolách, rok 7+: jedna s pruhem) */
 .ak-st .ak-yt{display:flex;align-items:center;justify-content:center;width:56px;padding:4px 0 0;text-align:center;letter-spacing:0}
 .ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}
 .ak-st .mpk>i{position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;padding-top:3px;box-sizing:border-box}
@@ -9160,7 +9160,7 @@ body.tight .sh-root .sh-grid.k17g {
   const k15Cap = () => Math.max(1, Math.round(dfv("ltM") || 1));
   function k15LtN() {
     if (yMode) {
-      const kl = yLtK(), // K31: roky 3+ podle tabulky Y16.lN
+      const kl = yLtK(), // K39: roky 3+ podle tabulky Y16.lN
         p3 = Math.min(0.45, dfv("lt3") + 0.03 * Math.min(5, yK())) * kl,
         r = rnd();
       return r < p3 ? 3 : r < p3 + dfv("lt2") * kl ? 2 : 1;
@@ -11129,7 +11129,8 @@ body.tight .sh-root .sh-grid.k17g {
     fly: "Dolet!", crash: "Pád", again: "Znovu",
   };
   // bloky: [rok, pořadí bloku]; stejné jako mer16.js (yBl)
-  const MERB = [2, 3, 4, 5].flatMap((N) => (N === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N === 3 ? [0, 2, 4, 6] : N === 4 ? [0, 4] : [0]).map((h, i) => [N, i, h]));
+  // (K39: rok 4 po kapitolách, roky 5 a 6 po dvou kapitolách; vypsáno tady, protože yBl vzniká až níž)
+  const MERB = [2, 3, 4, 5, 6].flatMap((N) => (N === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : [0, 4]).map((h, i) => [N, i, h]));
   if (MER.on) {
     try {
       const L = JSON.parse(window.localStorage.getItem(MER.key));
@@ -12605,7 +12606,7 @@ body.tight .sh-root .sh-grid.k17g {
     );
   }
   // K16: mapa ukazuje jeden rok (mapYr). Rok 1 = 4 kapitoly × 3 úseky; rok 2 = 4 kapitoly, každá jedním záchytným bodem;
-  // rok 3 = dva bloky po dvou kapitolách; rok 4+ = jedna cesta se startem a cílem. Přepínač roků (šipky + záložky) v hlavičce,
+  // roky 3 a 4 = 4 kapitoly, roky 5 a 6 = dva bloky po dvou kapitolách; rok 7+ = jedna cesta se startem a cílem. Přepínač roků (šipky + záložky) v hlavičce,
   // výchozí je nejvyšší odemčený rok.
   let mapYr = 1;
   function mapYrSw(N) {
@@ -12676,8 +12677,8 @@ body.tight .sh-root .sh-grid.k17g {
     return h + "</div></div>";
   }
   // ===================== K18: mapa roku 2+ – velké dlaždice kapitol jsou samy tlačítka =====================
-  // K27: rok 2 = 4 sloupce kapitol po dvou půlkách (jako mapa roku 1). Rok 3: 4 dlaždice (číslo vlevo nahoře, stav vpravo
-  // nahoře, ikona a název pod ní). Rok 4: 2 dlaždice, v každé dvě kapitoly vedle sebe s „+“. Rok 5+: jedna dlaždice přes celou šířku, nad každým dílem
+  // K27: rok 2 = 4 sloupce kapitol po dvou půlkách (jako mapa roku 1). Roky 3 a 4: 4 dlaždice (číslo vlevo nahoře, stav vpravo
+  // nahoře, ikona a název pod ní). Roky 5 a 6: 2 dlaždice, v každé dvě kapitoly vedle sebe s „+“. Rok 7+: jedna dlaždice přes celou šířku, nad každým dílem
   // pruhu ikona a název, pruh vyplněný tam, kam hráč v roce nejdál doletěl (ybest → čas roku), vlaječka přesně na konci výplně.
   const k18Pic = (p) => '<span class="k18i"><svg viewBox="0 0 64 60">' + PIC[p] + "</svg></span>";
   function k18Far(N) {
@@ -12737,7 +12738,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<svg viewBox="0 0 20 16"><path d="M0 0H20L14 8L20 16H0Z" fill="#F0303A"/><path d="M0 11H17L20 16H0Z" fill="#C81C28"/></svg></em></span></button>';
       return h;
     }
-    // rok 3 (bloky po kapitole) a rok 4 (po dvou kapitolách): q, L v půlkách, dlaždice přes L / 2 kapitol
+    // roky 3, 4 (bloky po kapitole) a 5, 6 (po dvou kapitolách): q, L v půlkách, dlaždice přes L / 2 kapitol
     for (let i = 0; i < B.length; i++) {
       const q = B[i],
         c0 = q >> 1,
@@ -12829,8 +12830,8 @@ body.tight .sh-root .sh-grid.k17g {
   // >>> K16 – STRUKTURA ROKŮ (rozhodnuto 18. 12. 2026; K27 21. 12.: půlky kapitol, stlačené pásmo rychlostí)
   // Rok 1 = příběh: 4 kapitoly × 3 úseky, 12 záchytných bodů. Rok 2 a dál („Další rok“, yMode): obtížnost dělá hlavně
   // délka bez záchytného bodu. K27: body roku se vedou v PŮLKÁCH kapitol (h = 0–7, půlka = YH = 60 s, 8 = domov):
-  // bloky yBl(N) = začátky v půlkách: rok 2 [0…7] (každá půlka kapitoly), rok 3 [0,2,4,6] (každá kapitola),
-  // rok 4 [0,4] (Les+Velkoměsto, Nad mraky+Severní pól), rok 5 a dál [0] (celá cesta). Záchytný bod = začátek bloku,
+  // bloky yBl(N) = začátky v půlkách: rok 2 [0…7] (každá půlka kapitoly), roky 3 a 4 [0,2,4,6] (každá kapitola),
+  // roky 5 a 6 [0,4] (Les+Velkoměsto, Nad mraky+Severní pól), rok 7 a dál [0] (celá cesta; K39). Záchytný bod = začátek bloku,
   // odemkne se doletem na něj (yCkpt; v půlce kapitoly hlídá yHalfStep); let pokračuje bez zastavení až domů.
   // yOld = hraný starší rok (2 ≤ yOld < yr) z přepínače roků v mapě; 0 = aktuální (nejvyšší odemčený) rok.
   let yOld = 0,
@@ -12843,7 +12844,7 @@ body.tight .sh-root .sh-grid.k17g {
   const yP = () => (K21.fly ? K21.k : yOldOn() ? yOld : yr);
   const yK = () => Math.max(0, yP() - 2);
   const YH = PEND / 2;
-  const yBl = (N) => (K21.fly ? [0] : N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N === 3 ? [0, 2, 4, 6] : N === 4 ? [0, 4] : [0]);
+  const yBl = (N) => (K21.fly ? [0] : N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : N <= 6 ? [0, 4] : [0]);
   // půlka, ve které je let (kapitola p, čas v kapitole tt)
   const yHalfAt = (p, tt) => Math.max(0, Math.min(7, 2 * p + (tt >= YH ? 1 : 0)));
   function yBlOf(h, N) {
@@ -12858,29 +12859,33 @@ body.tight .sh-root .sh-grid.k17g {
   // klíč pomocné ruky v roce: rok a blok (čísla nad 100, úseky roku 1 mají 0–11); h = půlka
   const yHK = (h) => 100 * yP() + yBlStart(h, yP());
   // Obtížnost roku N (k = N − 2). Rok 2 v kapitole p = 3. úsek kapitoly p v roce 1 roztažený přes celou kapitolu
-  // (hustota a nové mechaniky plynule od začátku do konce 3. úseku, žádné tři schody). Roky 3+ (K31): vlastní tabulky
-  // Y16.dN / sN / lN, delší blok = řidší překážky. Kola Rudého měsíce (K21.fly) po staru: každé kolo hustota +4 %
+  // (hustota a nové mechaniky plynule od začátku do konce 3. úseku, žádné tři schody). Roky 3+ (K39): vlastní tabulky
+  // Y16.vN / dN / sN / lN / cN, v každém roce roste jen jedna věc (délka bloku, nebo hustota s rychlostí). Kola Rudého měsíce (K21.fly) po staru: každé kolo hustota +4 %
   // (rozestupy překážek a koulí kratší, strop × 1,3); podíl zvláštních překážek (točení, houpání, brány, řetězy,
   // pohyblivé brány) +1,5 bodu za kolo, nejvýš +9. Blesky podle roku řeší blok K13 (yK).
   // K27 rychlost (stlačené pásmo): V = konec pólu v roce 1 (DF.v[3][1]); rok 2 plynule přes kapitoly
   // les 85→90 % V, velkoměsto 90→95 %, nad mraky 95→100 %, pól 100→103 % (konec jedné = začátek další, žádný skok);
-  // rok N × 1,035^(N − 2), absolutní strop 880.
+  // rok 3 a dál × Y16.vN (K39), kola Rudého měsíce × 1,035^(kolo − 2), absolutní strop 880.
   const Y16 = { vB: [0.85, 0.9, 0.95, 1.0, 1.03], vK: 1.035, VMAX: 880, dK: 0.04, dCap: 1.3, pK: 0.015, pCap: 0.09, carry: 4, r0: 1100, rK: 0.05,
-    // K31: roky 3+ mají delší bloky, proto řidší překážky (ladí se jen tady): dN = hustota podle kapitol (1 = rok 2),
-    // sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých a trojitých blesků.
-    // Rok 6 a dál = řádek 5 × (1 + dK5 × (N − 5)), nejvýš × dMx.
-    dN: { 3: [1.05, 0.88, 0.7, 0.68], 4: [0.93, 0.88, 0.63, 0.62], 5: [0.7, 0.68, 0.6, 0.6] },
-    sN: { 3: 1, 4: 0.7, 5: 0.5 },
-    lN: { 3: 1, 4: 0.7, 5: 0.4 },
-    dK5: 0.02, dMx: 1.1 };
+    // K39 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2):
+    // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
+    // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
+    vN: { 3: 1.05, 4: 1.1, 5: 1.1, 6: 1.155, 7: 1.155 },
+    dN: { 3: [1, 1, 1, 1], 4: [1.1, 1.1, 1.1, 1.1], 5: [1.1, 1.1, 1.1, 1.1], 6: [1.2, 1.2, 1.2, 1.2], 7: [1.2, 1.2, 1.2, 1.2] },
+    sN: { 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
+    lN: { 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
+    cN: { 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+    dK7: 0.02, dMx: 1.1 };
   const YVMAX = Y16.VMAX;
-  const ySpK = () => Math.pow(Y16.vK, yK()),
-    // K31: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
-    yL = () => (K21.fly || yP() < 3 ? 0 : Math.min(5, yP())),
-    yL5 = () => Math.min(Y16.dMx, 1 + Y16.dK5 * Math.max(0, yP() - 5)),
-    yDnK = () => (yL() ? Y16.dN[yL()][pas] * yL5() : Math.min(Y16.dCap, 1 + Y16.dK * yK())),
-    ySpc = (v) => (yL() ? v * Y16.sN[yL()] * yL5() : v + Math.min(Y16.pCap, Y16.pK * yK())),
-    yLtK = () => (yL() ? Y16.lN[yL()] * yL5() : 1),
+  const yVK = (N) => (K21.fly || N < 3 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
+    ySpK = () => yVK(yP()),
+    // K39: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
+    yL = () => (K21.fly || yP() < 3 ? 0 : Math.min(7, yP())),
+    yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
+    yDnK = () => (yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())),
+    ySpc = (v) => (yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
+    yLtK = () => (yL() ? Y16.lN[yL()][pas] : 1),
+    yCalm = () => (yL() ? Y16.cN[yL()] : 0),
     // K21: kolo 1 Rudého měsíce = rok 1 v čase kapitoly (tt), od kola 2 jako rok N
     yTe = (tt) => (K21.fly && K21.k < 2 ? Math.max(0, Math.min(PEND, tt)) : 2 * CHT + Math.max(0, Math.min(PEND, tt)) / 3);
   // hodnota roku 1 v kapitole p v čase tt (stejně jako dfv mimo rok)
@@ -12902,7 +12907,7 @@ body.tight .sh-root .sh-grid.k17g {
     const u = Math.max(0, Math.min(1, tt / PEND)),
       B = Y16.vB,
       f = B[p] + (B[p + 1] - B[p]) * u;
-    return Math.min(Y16.VMAX, DF.v[3][1] * f * Math.pow(Y16.vK, Math.max(0, N - 2)));
+    return Math.min(Y16.VMAX, DF.v[3][1] * f * yVK(N));
   }
   function yV(tt) {
     const u = Math.max(0, Math.min(1, tt / PEND));
@@ -13620,7 +13625,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   // klid na hranici: poslední překážka staré kapitoly doletí k Santovi nejpozději PR.cA s před hranicí, další nejdřív
-  // PR.cB s za ní a zároveň PR.cT s po ní (měřeno od okraje překážky). Rozhoduje se jednou, při první překážce, která by do
+  // PR.cB (+ Y16.cN roku, K39) s za ní a zároveň PR.cT s po ní (měřeno od okraje překážky). Rozhoduje se jednou, při první překážce, která by do
   // klidu spadla. Dárky a bonusy v klidu být smějí. Vrací true = teď překážku netvořit.
   function prHold() {
     if (!PR.on || PR.hd || PR.m <= PX) return false;
@@ -13630,7 +13635,7 @@ body.tight .sh-root .sh-grid.k17g {
     let e = Math.max(PR.m - PR.cA * bv, PX + PR.lt - dist);
     for (const o of obs.concat(lcs)) if (!o.gone) e = Math.max(e, o.x + (o.spin ? o.len / 2 : (Math.abs(Math.cos(o.a)) * o.len) / 2));
     PR.hd = true;
-    nextObs = dist + Math.max(PR.m + PR.cB * bv, e + PR.cT * bv + 100) - x; // 100 = polovina delší ležaté překážky
+    nextObs = dist + Math.max(PR.m + (PR.cB + yCalm()) * bv, e + PR.cT * bv + 100) - x; // 100 = polovina delší ležaté překážky
     return nextObs > dist;
   }
   // koule, holubi, kulové blesky: žádná, která by k Santovi doletěla v klidu (varování 1,1–1,5 s + let asi 0,7 s)
@@ -13639,7 +13644,7 @@ body.tight .sh-root .sh-grid.k17g {
   const prNoK6 = (x) => PR.on && (PR.m > PX ? x + 300 > PR.m - PR.cA * baseV(t) : false);
   // přelet hranice (yNextPas, k21Round)
   function prCross() {
-    nextBall = Math.max(nextBall, t + 1.5);
+    nextBall = Math.max(nextBall, t + 1.5 + yCalm());
     if (!PR.on) nextObs = Math.max(nextObs, dist + baseV(t) * PR.cT);
   }
   // předkreslení: PR.pre s před hranicí se začnou chystat vrstvy další kapitoly, každý snímek nejvýš jedna věc, takže
@@ -16387,7 +16392,7 @@ body.tight .sh-root .sh-grid.k17g {
   };
   let endQuiet = false;
   // pruh úseků kapitoly se značkou pádu a vlaječkou nejdelšího letu; v roce (K16) pruh bloků roku: rok 2 čtyři dílky,
-  // rok 3 dva, rok 4+ jeden s jemnými značkami kapitol; tt = čas od začátku roku
+  // roky 3–4 čtyři, 5–6 dva, rok 7+ jeden s jemnými značkami kapitol; tt = čas od začátku roku
   function akStrip(tt, crash, bt) {
     const YB = yMode ? yBl(yFl) : null,
       n = yMode ? YB.length : 3,
@@ -27649,7 +27654,7 @@ body.tight .sh-root .sh-grid.k17g {
     // mise letu (vlevo od tlačítka pauzy): krok 7
     k7Hud();
     // ukazatel kapitoly: 3 úseky, vlaječka (na pólu domek), značka nejlepšího pokusu.
-    // K16: v roce 2+ celý rok: tolik dílků, kolik má rok bloků (4 / 2 / 1 se značkami kapitol), na konci domek, vlevo „Rok N“
+    // K16: v roce 2+ celý rok: tolik dílků, kolik má rok bloků (8 / 4 / 2 / 1 se značkami kapitol), na konci domek, vlevo „Rok N“
     if (K21.fly) k21HudBar();
     else {
     const YB = yMode ? yBl(yP()) : null,
@@ -28152,7 +28157,7 @@ body.tight .sh-root .sh-grid.k17g {
       SV: () => ({ SV, SVC }),
       // K16: roky (stav a přímá volání)
       y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(yHalfAt(pas, t)) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
-      y16do: { yBl, yBlOf, yBlStart, yBlEnd, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, yStartMax, yHK, yHalfAt, yVAt, y1v, ydv, yLtK, ySelBack, yV: (tt) => baseV(tt) },
+      y16do: { yBl, yBlOf, yBlStart, yBlEnd, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, yStartMax, yHK, yHalfAt, yVAt, y1v, ydv, yLtK, yCalm, ySelBack, yV: (tt) => baseV(tt) },
       gb: () => Object.assign({ gEarn: die.gEarn }, GB),
       // krok 4: stav ekonomiky a přímé volání (jen pro zkoušky)
       k4: () => ({ K4S, ONE, ONEP, REVC, GADK, nFl, unl: unl(), usedRev, bank, gifts, gb: gbSum(), nextPU, shield, boostTo, magT, x2T, sledT, invT, vy, GG, gadSel, gadOwn, upl, tab, UPG: UPG.map((u) => ({ id: u.id, max: u.max, c: u.c })), GAD: GAD.map((q) => ({ id: q.id, p: q.p })), TXT4, EF: { met: EF.met(lvF("met")), gval: EF.gval(lvF("gval")), mag: magD(), x2: x2D(), sled: sledD() } }),

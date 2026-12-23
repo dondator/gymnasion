@@ -36,6 +36,8 @@ begin
   perform pg_temp.ok(nr_skore(1, 480) = 285000, 'konec roku 1 = 285 000');
   perform pg_temp.ok(nr_skore(2, 0) = 285000, 'start roku 2 navazuje');
   perform pg_temp.ok(nr_skore(3, 0) = 285000 + 480 * 1100, 'start roku 3 = konec roku 2');
+  perform pg_temp.ok(array_length(nr_body(2), 1) = 8 and nr_body(3) = array[0,120,240,360] and nr_body(4) = nr_body(3) and nr_body(5) = array[0,240] and nr_body(6) = nr_body(5)
+    and nr_body(7) = array[0] and nr_body(31) = array[0], 'záchytné body roků (K39)');
 
   -- Bára: start od nuly smí, z úseku 2 ne
   perform pg_temp.jako(a);
