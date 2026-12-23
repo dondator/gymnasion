@@ -10,7 +10,7 @@ const L = [], ok = (n, c, x) => { L.push((c ? 'OK   ' : 'FAIL ') + n + (c || x =
 
 function mock(o) {
   sessionStorage.setItem('gy-user-test', JSON.stringify({ sid: o.sid, name: 'Testík', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
-  const p = 'xm:' + o.sid + ':', ls = { tv: '3', fl: '5', intro: '1', tut: '3', sec: String(o.sec), pas: '2' };
+  const p = 'xm:' + o.sid + ':', ls = { tv: '3', fl: '5', intro: '1', tut: '3', sec: String(o.sec), pas: o.sec > 5 ? '2' : '0' };
   for (const k in ls) localStorage.setItem(p + k, ls[k]);
   window.__on = true;
   Object.defineProperty(Navigator.prototype, 'onLine', { get: () => window.__on, configurable: true });
@@ -58,7 +58,7 @@ function mock(o) {
     return page;
   };
   const cekej = (p, f) => p.waitForFunction(f, null, { timeout: 8000 }).then(() => true, () => false);
-  const snim = async (p, n) => { if (OUT) { await p.waitForTimeout(500); await p.screenshot({ path: OUT + '/k51-' + n + '.png' }); } };
+  const snim = async (p, n) => { if (OUT) { await p.waitForTimeout(n === 'odmitnuto' ? 0 : 500); await p.screenshot({ path: OUT + '/k51-' + n + '.png' }); } };
   // ---------- B) počítač
   {
     const p = await hra(), ev = (f, a) => p.evaluate(f, a);
@@ -79,7 +79,8 @@ function mock(o) {
     await p.click('#actB');
     await cekej(p, () => __t.pen().busy === 0 && __t.state().bank === 21450);
     await cekej(p, () => __t.nab() && !__t.nab().koupeno);
-    ok('B5 odmítnutá koupě: dárky zpět, nabídka znovu ze serveru, hláška', await ev(() => __t.state().bank === 21450 && !__t.nab().koupeno && /skončila/.test((document.querySelector('.n8say') || {}).textContent || '') && !!document.querySelector('#actB s')));
+    ok('B5 odmítnutá koupě: dárky zpět, nabídka znovu ze serveru, hláška', await ev(() => __t.state().bank === 21450 && !__t.nab().koupeno && /skončila/.test((document.querySelector('.n8say') || {}).textContent || '') && !!document.querySelector('#actB s')), await ev(() => ({ b: __t.state().bank, n: __t.nab(), say: (document.querySelector('.n8say') || {}).textContent, act: (document.querySelector('#actB') || {}).textContent, calls: __S.calls.slice(-4).map((c) => c[0]) })));
+    await snim(p, 'odmitnuto');
     await ev(() => (__S.refuse = false));
     await p.click('#actB');
     const hned = await ev(() => ({ b: __t.state().bank, t: document.querySelector('.nabS').textContent, k: document.querySelectorAll('.nabK').length }));
@@ -126,7 +127,7 @@ function mock(o) {
   }
   {
     const p = await hra({ sid: SID + '-z', sec: 1 });
-    ok('L1 postavy ještě zamčené: nabídka se neukazuje', await p.evaluate(() => { __t.k4do.shop('up'); return __t.nab() === null && !document.querySelector('.nabS'); }));
+    ok('L1 postavy ještě zamčené: nabídka se neukazuje', await p.evaluate(() => { __t.k4do.shop('up'); return __t.nab() === null && !document.querySelector('.nabS'); }), await p.evaluate(() => ({ n: __t.nab(), u: __t.k4().unl })));
     await p.context().close();
   }
   {
