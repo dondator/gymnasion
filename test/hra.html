@@ -27560,7 +27560,16 @@ body.tight .sh-root .sh-grid.k17g {
     },
     { passive: false },
   );
+  // K45: klávesa smí zmáčknout jen tlačítko, které je opravdu vidět: když jeho střed zakrývá jakékoli okno, nestane se nic
+  function btnFree(id) {
+    const b = document.getElementById(id);
+    if (!b) return false;
+    const r = b.getBoundingClientRect(),
+      h = r.width > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!h && (h === b || b.contains(h));
+  }
   window.addEventListener("keydown", (e) => {
+    if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
     if ((e.code === "Escape" || e.code === "KeyP") && st === "play") {
       setPause(!paused);
       return;
@@ -27569,14 +27578,13 @@ body.tight .sh-root .sh-grid.k17g {
       e.preventDefault();
       if (e.repeat) return;
       if (paused) {
-        setPause(false);
+        if (btnFree("resB")) setPause(false);
         return;
       }
       if (csKey()) csTap();
       else if (st === "play") hold = true;
       else if (
-        screen !== "shop" &&
-        !ov.querySelector(".k7w") &&
+        (screen === "merEnd" || btnFree("go")) &&
         ((st === "menu" && (!MER.on || (screen === "merEnd" && performance.now() - finAt > 900))) || (st === "dead" && deadT > 1.6 && performance.now() - finAt > 900))
       ) {
         start();
