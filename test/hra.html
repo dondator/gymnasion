@@ -4827,6 +4827,12 @@ body.tight .sh-root .sh-grid.k17g {
   font-size: 30px;
   font-weight: 800;
 }
+.rv-s {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .rv-pc {
   margin-top: 7px;
   font-size: 26px;
@@ -7464,7 +7470,7 @@ body.tight .sh-root .sh-grid.k17g {
     gadOne: "Do letu jde jen jeden gadget.", gadOn: "Vybráno", gadUse: "Vzít", gadNone: "Gadget",
     lockFly: "Po prvním letu", lockSec: "Dokonči úsek 1.2", lockCh2: "Od 2. kapitoly", lockCh3: "Od 3. kapitoly",
     sel: "Vybráno", use: "Použít", have: "Máš", colors: " barev", afterBuy: " po koupi",
-    rev: "Druhá šance", revNo: "Ne, díky", revHave: "Máš",
+    rev: "Druhá šance", revS: "Poletíš dál z místa pádu", revNo: "Ne, díky", revHave: "Máš",
     head: "Náskok", shield: "Štít",
   };
   const EF = {
@@ -16782,12 +16788,14 @@ body.tight .sh-root .sh-grid.k17g {
   // --- druhá šance: nabídka ve chvíli nárazu. Hra stojí (st = "rev"), 3 s ubíhá kroužek.
   const REVC = [150, 450, 1350]; // K25: dřív [120, 360, 1080] // cena oživení v jednom letu: každé další je trojnásobné, nejvýš tři
   const REVT = 3,
+    REVF = 5, // K45: v prvních pěti letech hráče se nenabízí (nFl = počet letů i s tímto)
     REVG = 0.45; // prvních 0,45 s tlačítko nereaguje (hráč právě mačká let)
   const revCost = () => REVC[Math.min(REVC.length - 1, usedRev)];
   const HRT = '<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z" fill="#F0303A"/><path d="M12 9v6M9 12h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+  let revAll = false; // jen kontroly: __t.set("norev", 0) = nabízet i v prvních letech
   function k4RevOffer() {
     if (st === "rev") return true;
-    if (st !== "play" || K4S.norev || K21.fly || tJump || tScn || usedRev >= REVC.length || bank < revCost()) return false;
+    if (st !== "play" || K4S.norev || (nFl <= REVF && !revAll) || K21.fly || tJump || tScn || usedRev >= REVC.length || bank < revCost()) return false;
     st = "rev";
     hold = false;
     K4S.rev = { T: REVT, c: revCost() };
@@ -16798,7 +16806,9 @@ body.tight .sh-root .sh-grid.k17g {
       HRT +
       '</svg></span><span class="rv-tx"><b>' +
       TXT4.rev +
-      '</b><span class="rv-pc">' +
+      '</b><span class="rv-s">' +
+      TXT4.revS +
+      '</span><span class="rv-pc">' +
       gi() +
       " " +
       K4S.rev.c +
@@ -27732,7 +27742,10 @@ body.tight .sh-root .sh-grid.k17g {
       g: () => ({ obs, prs, pus, balls, y, vy, PX, GROUND, CEIL, sledT, invT, boostTo, st, zone, zi, pas, t, hold, shield, usedRev, thr }),
       set: (k, v) => {
         if (k === "upl") upl = v;
-        if (k === "norev") K4S.norev = !!v;
+        if (k === "norev") {
+          K4S.norev = !!v;
+          revAll = !v;
+        }
         if (k === "one") ONE = Object.assign({ head: 0, sh: 0 }, v);
         if (k === "nFl") nFl = v;
         if (k === "passDone") passDone = !!v;
