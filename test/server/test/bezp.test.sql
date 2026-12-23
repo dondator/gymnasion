@@ -58,3 +58,16 @@ do $$ declare r jsonb; begin
   r := pg_temp.let(true, 3500, 3500, '{"st":3000,"sd":120,"mz":60}');
   perform pg_temp.ok(r->>'stav' = 'k' and (r->>'skore')::int > (r->>'rekord')::int, 'bezp: Rudý měsíc 3 500 s čeká na učitele a nepočítá se');
 end $$;
+do $$ begin
+  insert into auth.sessions(user_id) values ('00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000b2');
+  perform pg_temp.jako('b2');
+  begin perform nr_u_heslo('BezpA', 'ukradeno1'); perform pg_temp.ok(false, 'bezp: hráč nesmí měnit cizí heslo');
+  exception when others then perform pg_temp.ok(sqlerrm like 'Jen pro učitele%', 'bezp: hráč nesmí měnit cizí heslo'); end;
+  perform pg_temp.jako('bf');
+  perform pg_temp.ok(nr_u_heslo('BezpA', 'abcd') like 'Heslo má mít%', 'bezp: krátké heslo ani od učitele');
+  perform pg_temp.ok(nr_u_heslo('BezpA', 'nove-heslo') like 'Hotovo%', 'bezp: učitel nastaví heslo');
+  perform pg_temp.ok((select encrypted_password = extensions.crypt('gy:nove-heslo:bezpa', encrypted_password) from auth.users where email like 'bezpa@%'), 'bezp: heslo uložené jen jako otisk');
+  perform pg_temp.ok((select count(*) from auth.sessions) = 1, 'bezp: nové heslo odhlásí jen toho hráče');
+  perform nr_u_smazat_skore('BezpB');
+  perform pg_temp.ok(not exists (select 1 from nr_stat where user_id = '00000000-0000-0000-0000-0000000000b2'), 'bezp: smazané skóre smaže i statistiky');
+end $$;

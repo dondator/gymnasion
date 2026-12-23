@@ -925,11 +925,16 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare v_slug text := regexp_replace(translate(lower(trim(p_jmeno)), 'áäčďéěëíňóöřšťúůüýž', 'aacdeeeinoorstuuuyz'), '[^a-z0-9]', '', 'g'); n int;
 begin
   perform nr_u();
-  if char_length(p_heslo) < 4 then return 'Heslo má mít aspoň 4 znaky.'; end if;
+  if char_length(coalesce(p_heslo, '')) < 6 then return 'Heslo má mít aspoň 6 znaků.'; end if;  -- stejně jako při registraci
   update auth.users set encrypted_password = extensions.crypt('gy:' || p_heslo || ':' || v_slug, extensions.gen_salt('bf')), updated_at = now()
    where email = v_slug || '@hrac.gymnasion.app';
   get diagnostics n = row_count;
   if n = 0 then return 'Hráč neexistuje.'; end if;
+  -- K52: odhlásit všechna zařízení (kdo se do účtu dostal cizím heslem, do hodiny v něm skončí)
+  begin
+    delete from auth.sessions where user_id = (select id from auth.users where email = v_slug || '@hrac.gymnasion.app');
+  exception when undefined_table or insufficient_privilege then null;
+  end;
   return 'Hotovo. Nové heslo hráče ' || p_jmeno || ': ' || p_heslo;
 end $$;
 
@@ -952,6 +957,8 @@ begin
   update nr_let l set stav = 'x', duvod = 'skóre smazal učitel' from profiles p
    where p.id = l.user_id and (p.display_name = p_jmeno or p.login_slug = lower(p_jmeno)) and l.stav in ('ok', 'k');
   get diagnostics n = row_count;
+  -- K52: i součty pro „nej“ ve statistikách (jinak by podvodník zůstal na kartě mezi nejlepšími)
+  delete from nr_stat s using profiles p where p.id = s.user_id and (p.display_name = p_jmeno or p.login_slug = lower(p_jmeno));
   return 'Smazáno letů: ' || n;
 end $$;
 
