@@ -648,6 +648,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   Snímky `OUT=složka node test29.js` → `k30-obchod-offline-1280.png`, `-390.png`.
 
 ## K31: hustota roků 3+ podle délky bloku (21. 12.)
+**Tento oddíl nahrazuje K39 (konec souboru): struktura roků 4+ i tabulky `Y16` jsou nové.**
+
 - Bloky se s rokem prodlužují (60 → 120 → 240 → 480 s), hustota proto neroste s číslem roku, ale **klesá podle délky bloku**. Rychlost
   (`yVAt`), zásahy, skóre a dárky beze změny. Vše se ladí v tabulkách v `Y16` (jeden řádek na rok):
   - `dN` = hustota podle kapitol (Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2; dělí `gT` a rozestupy koulí):
@@ -874,3 +876,52 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Bez knihovny Supabase (bez připojení, blokovaná síť) je `sb` undefined místo chyby; dřív se hra vůbec neotevřela.
 - Kontroly: `node vydani.test.js` (http pod /gymnasion/, stará adresa, manifest, service worker, přihlášení, `?z=`, verze postupu, návrat);
   `OSTRA=1 node <sada>.js` pustí sady proti ostré verzi v kořeni (test, click, ui, prihlaseni, test34, test29, test4, test5, test16, test17). `test35.js` (měření) jen proti test/.
+## K39: obtížnost roků – střídání délky a náročnosti (23. 12.)
+- Proč: po K31 byl rok 3 řidší než rok 2 a rychlost rostla jen o 3,5 % za rok, takže další rok nebyl znát. Pravidlo: roste vždycky buď délka bloku,
+  nebo náročnost (hustota a rychlost), ne všechno naráz.
+- **Struktura** (`yBl`): rok 2 `[0…7]` po 60 s, roky 3 a 4 `[0,2,4,6]` po 120 s, roky 5 a 6 `[0,4]` po 240 s, rok 7+ `[0]` 480 s. Stejně na serveru
+  `nr_body` (`nr8_server.sql`), v měření `MERB` (20 bloků: roky 2–6) a v `mer16.js` `BL`. Mapa, názvy, pruh po letu, HUD a pomocná ruka se řídí
+  `yBl`: rok 4 vypadá jako rok 3, roky 5–6 jako dřívější rok 4, rok 7+ jako dřívější rok 5+.
+- Uložená data: žádný převod. Záchytný bod se při načtení zaokrouhlí dolů na začátek bloku (`yBlStart`); staré body jsou platné i dál.
+- **Ladí se jedním řádkem v `Y16`** (řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2):
+  - `vN` rychlost: 3 × 1,05, 4 a 5 × 1,10, 6 a dál × 1,155 (strop `VMAX` 880),
+  - `dN` hustota: rok 3 `[1.15, 1.05, 1.08, 1.05]`, rok 4 `[1.25, 1.2, 1.2, 1.15]`, rok 5 `[1.07, 1, 0.75, 0.75]`, rok 6 `[1.1, 1.03, 0.76, 0.76]`,
+    rok 7 `[0.8, 0.8, 0.66, 0.66]`; rok 8 a dál řádek 7 × (1 + `dK7` 0,02 × (N − 7)), nejvýš × `dMx` 1,06 (od roku 10),
+  - `sN` podíl zvláštních překážek a `lN` podíl dvojitých a trojitých blesků: všude 1 (na dolet skoro nepůsobí, viz níž),
+  - `cN` klid navíc po hranici kapitoly: roky 5+ 2 s (přičítá se k `PR.cB`, koule také o 2 s později).
+- **Rok 1, rok 2 a Rudý měsíc beze změny**: tabulky platí jen pro roky 3+ mimo `K21.fly`; kola dál × 1,035 a + 4 %. Ověřeno porovnáním se starou verzí:
+  hodnoty `ydv`, rychlost, blesky a hustota ve 4 kapitolách × 8 časech × 14 kolech a v roce 2 shodné. Hlídá i `test16.js` 10g3 a 10g4.
+- `dN` je dělitel základního rozestupu, ne přímo počet překážek: rozestup má i pevnou část (zatáčka, řetězy, bouřky). Skutečný počet překážek a řetězů za
+  minutu proti roku 2 (nezranitelný let, 40 letů na kapitolu): rok 3 + 16 / 5 / 5 / 7 % (celkem + 8 %), rok 4 + 24 / 15 / 14 / 14 % (celkem + 17 %).
+- **Roky 5+ hustotu roku 4 neudrží**: při 1,1 všude doletěl bot se štítem 240 s v roce 5 v 1 % (E 230), při 1,2 v roce 6 vůbec. `sN`, `lN` ani klid to
+  nezměnily (při `sN` 0,1 je dolet pořád 0 %). Nad mraky a na pólu dolet mezi hustotou 1,1 a 0,8 skoro neroste, láme se až kolem 0,75 (0,78 ~ 0,5 %,
+  0,75 ~ 3 %, 0,72 ~ 4–9 %). Změna o 0,02 tam mění E o desítky procent: měřit s n aspoň 400.
+- Měření: `node mer16.js '{"lvls":["pro"],"y1":false,"n":200,"yrs":[3,4]}'`; nově `"only":{"4":[2]}` (jen některé bloky) a `"b2":[0,3,5]` (totéž pro rok 2);
+  zkušební tabulky dál `"y16":{"dN":{"5":[1,1,0.8,0.8]}}`. Bot pro, bez vylepšení, 23. 12. 2026:
+
+| blok | v začátek → konec (px/s) | hustota `dN` | p (bez / se štítem) | E | medián letu bez štítu (s) |
+|---|---|---|---|---|---|
+| rok 2 · Les 1/2 (kontrola, n = 100) | 612 → 630 | 1 | 53 % / 89 % | 1,9 | 60 |
+| rok 2 · Velkoměsto 2/2 (kontrola) | 666 → 684 | 1 | 25 % / 58 % | 3,5 | 33 |
+| rok 2 · Nad mraky 2/2 (kontrola) | 702 → 720 | 1 | 29 % / 56 % | 3,1 | 35 |
+| **rok 2 celý** (z K27/K31, beze změny) |  | 1 |  | **22** |  |
+| rok 3 · Les | 643 → 680 | 1,15 | 12 % / 29 % | 5,8 | 50 |
+| rok 3 · Velkoměsto | 680 → 718 | 1,05 | 4 % / 18 % | 9,4 | 29 |
+| rok 3 · Nad mraky | 718 → 756 | 1,08 | 4 % / 23 % | 8,2 | 38 |
+| rok 3 · Pól | 756 → 779 | 1,05 | 6 % / 30 % | 6,9 | 36 |
+| **rok 3 celý** (n = 200) |  |  |  | **30** |  |
+| rok 4 · Les | 673 → 713 | 1,25 | 5 % / 20 % | 8,6 | 38 |
+| rok 4 · Velkoměsto | 713 → 752 | 1,2 | 4 % / 16 % | 10 | 27 |
+| rok 4 · Nad mraky | 752 → 792 | 1,2 | 4 % / 14 % | 10 | 35 |
+| rok 4 · Pól | 792 → 816 | 1,15 | 8 % / 17 % | 8,3 | 37 |
+| **rok 4 celý** (n = 200) |  |  |  | **37** |  |
+| rok 5 · Les+Velkoměsto | 673 → 752 | 1,07 / 1 | 0 % / 3 % | 38 | 62 |
+| rok 5 · Nad mraky+Pól | 752 → 816 | 0,75 / 0,75 | 0 % / 5 % | 25 | 41 |
+| **rok 5 celý** (n = 400) |  |  |  | **62** |  |
+| rok 6 · Les+Velkoměsto | 707 → 790 | 1,1 / 1,03 | 0 % / 3 % | 41 | 53 |
+| rok 6 · Nad mraky+Pól | 790 → 857 | 0,76 / 0,76 | 0 % / 2 % | 60 | 43 |
+| **rok 6 celý** (n = 400) |  |  |  | **100** |  |
+| rok 7 · celá cesta (n = 400) | 707 → 857 | 0,8 / 0,8 / 0,66 / 0,66 | 0 % / 4 % | **32** | 128 |
+
+  Rok 7 má méně pokusů než rok 6, protože je to jediný blok, ale každý pokus je dvakrát až třikrát delší. Rok 10 (hustota × 1,06): se štítem asi 1 %
+  (n = 200). Bot good (n = 100): rok 2 E 373, rok 3 0 % / 0 % (E ∞).
