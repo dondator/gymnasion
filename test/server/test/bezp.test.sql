@@ -49,3 +49,12 @@ do $$ declare r jsonb; n int := 0; begin
   r := nr_pen_let_off(jsonb_build_object('cid', 'oa', 'den', nr_dnes() - 2, 'dur', 600, 'ear', '{"g":3000}'::jsonb));
   perform pg_temp.ok((r->>'pripsano')::int = 3000, 'bezp: starší účet dostane offline let z předvčerejška');
 end $$;
+do $$ declare r jsonb; begin
+  perform pg_temp.jako('b2');
+  for i in 1..60 loop r := pg_temp.let(false, 12, 12, '{"st":9,"sd":120,"mz":17}'); end loop;
+  perform pg_temp.ok(not exists (select 1 from nr_let where user_id = auth.uid() and stav <> 'ok'), 'bezp: 60 krátkých letů za hodinu bez karantény');
+  r := pg_temp.let(true, 1000, 1000, '{"st":900,"sd":120,"mz":60}');
+  perform pg_temp.ok(r->>'stav' = 'ok', 'bezp: Rudý měsíc 1 000 s v pořádku');
+  r := pg_temp.let(true, 3500, 3500, '{"st":3000,"sd":120,"mz":60}');
+  perform pg_temp.ok(r->>'stav' = 'k' and (r->>'skore')::int > (r->>'rekord')::int, 'bezp: Rudý měsíc 3 500 s čeká na učitele a nepočítá se');
+end $$;

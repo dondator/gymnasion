@@ -54,6 +54,19 @@ do $$ begin
   end if;
 end $$;
 
+-- K52 (24. 12., prověrka): karanténa nesmí chytat poctivé hráče a má chytit let, který by člověk sotva dal. Přepíše se jen jednou.
+--  k_letu_hod 40 → 240: začátečník s lety po 15 s má víc než 40 letů za hodinu běžně (pak by čekaly na učitele)
+--  k_mezera_ms 40 → 5: hra měří po snímcích (1 snímek = 8–17 ms) a stačila by jediná krátká mezera za celý let
+--  k_rm_s: Rudý měsíc delší než 3 celá kola (1 440 s) čeká na kontrolu
+insert into public.nr_cfg(k, v) values ('k_rm_s', '1440') on conflict (k) do nothing;
+do $$ begin
+  if not exists (select 1 from public.nr_cfg where k = 'k52_karantena') then
+    update public.nr_cfg set v = '240' where k = 'k_letu_hod' and v = '40';
+    update public.nr_cfg set v = '5' where k = 'k_mezera_ms' and v = '40';
+    insert into public.nr_cfg(k, v) values ('k52_karantena', 'true');
+  end if;
+end $$;
+
 create or replace function public.nr_c(p_k text) returns jsonb
 language sql stable security definer set search_path = public as $$ select v from nr_cfg where k = p_k $$;
 
@@ -485,6 +498,8 @@ begin
       v_stav := 'k'; v_duvod := 'Nelidsky rychlé mačkání';
     elsif (select count(*) from nr_let where user_id = u and t0 > now() - interval '1 hour') > (nr_c('k_letu_hod'))::int then
       v_stav := 'k'; v_duvod := 'Moc letů za hodinu';
+    elsif l.rezim = 'rm' and fl > (nr_c('k_rm_s'))::numeric then
+      v_stav := 'k'; v_duvod := 'Neobvykle dlouhý let (' || round(fl / 60) || ' min)';
     elsif l.rezim = 'k' and l.sc0 > coalesce((select max(sc1) from nr_let where user_id = u and stav = 'ok' and rezim = 'k'), 0)
           and l.p0 > 0 and not exists (select 1 from nr_let where user_id = u and stav = 'ok' and rezim = 'k' and yr = l.yr and p1 >= l.p0) and l.yr = coalesce((select max(yr) from nr_let where user_id = u and stav in ('ok','k') and rezim = 'k'), 1) then
       v_stav := 'k'; v_duvod := 'Navazuje na let v karanténě';
