@@ -27643,7 +27643,8 @@ body.tight .sh-root .sh-grid.k17g {
     k7Hud();
     // ukazatel kapitoly: 3 úseky, vlaječka (na pólu domek), značka nejlepšího pokusu.
     // K16: v roce 2+ celý rok: tolik dílků, kolik má rok bloků (4 / 2 / 1 se značkami kapitol), na konci domek, vlevo „Rok N“
-    if (K21.fly) k21HudBar();
+    if (LIS.v) lisHud();
+    else if (K21.fly) k21HudBar();
     else {
     const YB = yMode ? yBl(yP()) : null,
       nS = yMode ? YB.length : 3,
@@ -27708,7 +27709,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     }
     // hlášky pod ukazatelem kapitoly (v Rudém měsíci pod štítkem kola)
-    let ty = 48;
+    let ty = LIS.v === "B" ? 67 : 48;
     g.font = AKF.t;
     for (const q of toasts) {
       if (q.tt == null) q.tt = q.txt.trim();
@@ -27738,6 +27739,211 @@ body.tight .sh-root .sh-grid.k17g {
     k7Toast(ty);
   }
   // ===================== konec bloku ARKÁDA – HUD =====================
+  // >>> LISTA – PROTOTYP nové lišty postupu (23. 12.), jen při otevření ze souboru: adresa ?lista=A až E nebo __t.lista("A").
+  // A = pruh jednoho bloku, B = pruh + tečky všech záchytných bodů, C = malý štítek s kroužkem, D = nic nahoře, jen praporek
+  // ve světě, E = A + praporek ve světě. Prázdné = dnešní lišta.
+  const LIS = { v: (location.protocol === "file:" && (/[?&]lista=([A-E])/.exec(location.search) || [])[1]) || "", im: {} };
+  // právě letěný blok: u = podíl 0–1, left = s do konce, since = s od začátku, e = co je na konci:
+  // f = záchytný bod uvnitř kapitoly, c = další kapitola np (ck = je tam i záchytný bod), h = domov, m = další kolo Rudého měsíce
+  function lisBl() {
+    let a, b, e, ck = true, np = 0;
+    const now = pas * PEND + (st === "pdone" || st === "home" ? PEND : Math.min(t, PEND));
+    if (K21.fly) {
+      // Rudý měsíc nemá záchytné body: blok = kapitola
+      a = pas * PEND;
+      b = a + PEND;
+      ck = false;
+    } else if (yMode) {
+      const N = yP(),
+        i = yBlOf(yHalfAt(pas, Math.min(t, PEND - 0.01)), N);
+      a = yBl(N)[i] * YH;
+      b = yBlEnd(i, N) * YH;
+    } else {
+      a = pas * PEND + Math.min(2, Math.floor(t / CHT)) * CHT;
+      b = a + CHT;
+    }
+    if (b >= 4 * PEND) e = K21.fly ? "m" : "h";
+    else if (b % PEND) e = "f";
+    else {
+      e = "c";
+      np = b / PEND;
+    }
+    return { u: Math.max(0, Math.min(1, (now - a) / (b - a))), left: b - now, since: now - a, a, b, e, ck, np };
+  }
+  function lisPic(p) {
+    if (!LIS.im[p]) {
+      const im = new Image();
+      im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="240" viewBox="0 0 64 60">' + PIC[p] + "</svg>");
+      LIS.im[p] = im;
+    }
+    return LIS.im[p];
+  }
+  // vlaječka: (x, y) = střed, s = měřítko
+  function lisFlag(x, yy, s, c, cp) {
+    g.fillStyle = cp || AK.w;
+    g.fillRect(x - 6 * s, yy - 10 * s, 3 * s, 20 * s);
+    akPoly(c || AK.r, [x - 3 * s, yy - 10 * s, x + 9 * s, yy - 4.5 * s, x - 3 * s, yy + 1 * s]);
+  }
+  // dlaždice s bílým rámečkem: obrázek kapitoly, nebo značka konce bloku
+  function lisTile(x, yy, q, B) {
+    const w = 36,
+      h = 34;
+    akRR(AK.sh, x - w / 2, yy - h / 2 + 3, w, h, 9);
+    akRR(AK.w, x - w / 2, yy - h / 2, w, h, 9);
+    if (q === "p" || q === "c") {
+      const im = lisPic(q === "p" ? pas : B.np);
+      if (im.complete) g.drawImage(im, x - 16, yy - 15, 32, 30);
+      if (q === "c" && B.ck) {
+        // na začátku další kapitoly je i záchytný bod
+        akDot(AK.sh, x + 16, yy - 9, 11);
+        akDot(AK.w, x + 16, yy - 11, 11);
+        lisFlag(x + 15.5, yy - 11, 0.72, AK.r, AK.nv);
+      }
+      return;
+    }
+    akRR(q === "m" ? AK.sh : AK.nv2, x - 16, yy - 15, 32, 30, 7);
+    if (q === "f") lisFlag(x - 0.5, yy, 1.05);
+    else lisEnd(x, yy, q, 1);
+  }
+  function lisEnd(x, yy, q, s) {
+    if (q === "h") {
+      akPoly(AK.w, [x - 8 * s, yy + 10 * s, x - 8 * s, yy - 1 * s, x + 8 * s, yy - 1 * s, x + 8 * s, yy + 10 * s]);
+      akPoly(AK.r, [x - 12 * s, yy + 1 * s, x, yy - 11 * s, x + 12 * s, yy + 1 * s]);
+      g.fillStyle = AK.yd;
+      g.fillRect(x - 2.5 * s, yy + 3 * s, 5 * s, 7 * s);
+    } else if (q === "m") {
+      akDot(AK.r, x, yy, 10 * s);
+      akDot(AK.rdd, x - 3 * s, yy - 3 * s, 2.4 * s);
+      akDot(AK.rdd, x + 4 * s, yy + 2 * s, 3 * s);
+      akDot(AK.rdd, x - 3 * s, yy + 5 * s, 1.6 * s);
+    }
+  }
+  // Rudý měsíc: štítek „KOLO N“, pravý okraj v x; bez x vrátí jen šířku
+  function lisKolo(x, yy) {
+    const lab = t21("kolo", { n: K21.k }).toUpperCase(),
+      w = akTW(AKF.t, lab) + 20;
+    if (x == null) return w;
+    akRR(K21C.pd, x - w, yy - 12 + 3, w, 24, 9);
+    akRR(K21C.p, x - w, yy - 12, w, 24, 9);
+    g.font = AKF.t;
+    g.textAlign = "left";
+    g.fillStyle = AK.w;
+    g.fillText(lab, x - w + 10, yy + 5.5);
+  }
+  function lisHud() {
+    if (LIS.v === "D") return;
+    const B = lisBl(),
+      yy = 26,
+      c = K21.fly ? K21C.pl : AK.y,
+      kw = K21.fly ? lisKolo() + 7 : 0;
+    let cx = W / 2;
+    if (LIS.v === "C") {
+      // štítek: kapitola + kroužek, uvnitř co je na konci
+      const w = 78;
+      cx += kw / 2;
+      akRR(AK.sh, cx - w / 2, yy - 17 + 3, w, 34, 17);
+      akRR(AK.nv, cx - w / 2, yy - 17, w, 34, 17);
+      const im = lisPic(pas),
+        rx = cx + w / 2 - 17;
+      if (im.complete) g.drawImage(im, cx - w / 2 + 9, yy - 12, 25.6, 24);
+      g.lineWidth = 4;
+      g.strokeStyle = AK.nv2;
+      g.beginPath();
+      g.arc(rx, yy, 13, 0, 7);
+      g.stroke();
+      if (B.u > 0.01) {
+        g.strokeStyle = c;
+        g.lineCap = "round";
+        g.beginPath();
+        g.arc(rx, yy, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * B.u);
+        g.stroke();
+        g.lineCap = "butt";
+      }
+      if (B.e === "c" && !B.ck) {
+        // bez záchytného bodu: šipka dál
+        g.strokeStyle = AK.w;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(rx - 2.5, yy - 5);
+        g.lineTo(rx + 2.5, yy);
+        g.lineTo(rx - 2.5, yy + 5);
+        g.stroke();
+      } else if (B.e === "h" || B.e === "m") lisEnd(rx, yy, B.e, 0.68);
+      else lisFlag(rx, yy, 0.72);
+      if (K21.fly) lisKolo(cx - w / 2 - 7, yy);
+      return;
+    }
+    // A, B, E: pruh jednoho bloku mezi dvěma dlaždicemi
+    // (v Rudém měsíci je pruh o štítek kola kratší, celek drží stejné místo: nesrazí se se skóre ani s misemi)
+    const bw = 180 - kw,
+      x0 = cx - 90 + kw;
+    akRR(AK.sh, x0 - 8, yy - 7 + 3, bw + 16, 14, 4);
+    akRR(AK.nv2, x0 - 8, yy - 7, bw + 16, 14, 4);
+    g.fillStyle = c;
+    g.fillRect(x0 - 8, yy - 7, 8 + bw * B.u, 14);
+    if (B.u < 0.985) {
+      g.fillStyle = AK.w;
+      g.fillRect(x0 + bw * B.u - 2, yy - 7, 4, 14);
+    }
+    lisTile(x0 - 16, yy, "p", B);
+    lisTile(x0 + bw + 16, yy, B.e, B);
+    if (K21.fly) lisKolo(x0 - 16 - 18 - 7, yy);
+    if (LIS.v === "B") {
+      // tečky = úseky mezi záchytnými body celého roku, po kapitolách odsazené; v Rudém měsíci čtyři kapitoly kola
+      const S = K21.fly ? [0, 1, 2, 3].map((k) => k * PEND) : yMode ? yBl(yP()).map((h) => h * YH) : Array.from({ length: 12 }, (q, k) => k * CHT),
+        X = [];
+      let x = 0;
+      S.forEach((a, k) => {
+        if (k) x += Math.floor(a / PEND) !== Math.floor(S[k - 1] / PEND) && S.length > 4 ? 17 : 11;
+        if (a === B.a) x += 5;
+        X.push(x);
+        if (a === B.a) x += 5;
+      });
+      const w = x + 22,
+        dx = cx - x / 2,
+        dy = 54;
+      akRR(AK.sh, cx - w / 2, dy - 7, w, 14, 7);
+      S.forEach((a, k) => {
+        if (a === B.a) akRR(AK.w, dx + X[k] - 8, dy - 4, 16, 8, 4);
+        else akDot(a < B.a ? c : AK.sm, dx + X[k], dy, a < B.a ? 3.8 : 3);
+      });
+    }
+  }
+  // D, E: praporek ve sněhu a čára přes zem přesně tam, kde záchytný bod nastane (jede se světem, bez zásahů)
+  function lisWorld() {
+    if (st !== "play" && st !== "dead" && st !== "pdone") return;
+    const B = lisBl(),
+      v = speed();
+    if (B.ck && B.e !== "h") lisPole(PX + B.left * v);
+    if (!K21.fly && B.a > 0) lisPole(PX - B.since * v);
+  }
+  function lisPole(x) {
+    if (x < -90 || x > VW + 60) return;
+    const gy = GROUND + 2,
+      top = gy - 128,
+      wv = Math.sin(flame * 5) * 3;
+    // čára přes zem: červenobílé pole
+    for (let k = 0; k < 5; k++)
+      for (let q = 0; q < 2; q++) {
+        g.fillStyle = (k + q) % 2 ? AK.r : AK.w;
+        g.fillRect(x - 12 + q * 12, gy + 4 + k * 12, 12, 12);
+      }
+    // slabá přerušovaná čára do výšky letu
+    g.fillStyle = AK.wl;
+    for (let yy = CEIL + 6; yy < top - 14; yy += 26) g.fillRect(x - 1.5, yy, 3, 11);
+    // žerď a prapor
+    akRR(AK.sh, x - 1, top + 3, 7, gy - top + 2, 3);
+    akRR(AK.w, x - 3.5, top, 7, gy - top + 4, 3);
+    akPoly(AK.sh, [x + 6, top + 9, x + 65, top + 28 + wv, x + 6, top + 47]);
+    akPoly(AK.r, [x + 3.5, top + 5, x + 62, top + 24 + wv, x + 3.5, top + 43]);
+    akPoly(AK.rd, [x + 3.5, top + 24, x + 62, top + 24 + wv, x + 3.5, top + 43]);
+    akDot(AK.y, x, top - 2, 6);
+    g.fillStyle = AK.w;
+    g.beginPath();
+    g.ellipse(x, gy + 3, 22, 7, 0, Math.PI, 0);
+    g.fill();
+  }
+  // <<< LISTA
   // Značka nejdelšího letu v pasáži: kůl ve sněhu se slavnostní stuhou, lucernou a pohárem.
   const RMC = [
     ["#b91c1c", "#7f1d1d"],
@@ -27882,6 +28088,7 @@ body.tight .sh-root .sh-grid.k17g {
         recMarker(fxp, flame - rmT0);
       }
     }
+    if (LIS.v === "D" || LIS.v === "E") lisWorld();
     for (const p of prs) present(p);
     for (const o of obs) drawOb(o);
     drawCloudSea();
@@ -28121,6 +28328,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   if (location.protocol === "file:")
     window.__t = {
+      // prototyp lišty: lista("A"…"E"), lista("") = dnešní; bez parametru vrátí stav bloku
+      lista: (v) => (v == null ? Object.assign({ v: LIS.v }, lisBl()) : (LIS.v = v)),
       buy: (pr) => {
         let n = 0;
         for (;;) {
