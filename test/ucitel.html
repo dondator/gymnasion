@@ -45,6 +45,7 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
 .mm{color:var(--ice);font-size:15px}
 .zn{display:flex;gap:10px;flex-wrap:wrap}.zn div{flex:1;min-width:210px;background:var(--deep);border-radius:12px;padding:8px 14px 6px;font-size:16px;color:var(--ice)}.zn b{color:#fff;font-size:22px;margin:0 12px 0 5px}
 .oh{background:var(--deep);border-radius:12px;padding:8px 14px 6px;margin-bottom:8px}.oh p{margin:4px 0 2px;font-size:18px;font-weight:600;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}.oh small{font-size:14px;color:var(--dim)}
+.od{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}.od button{font-size:14px;padding:4px 10px 2px}.tools.od{margin-top:8px}
 .oh .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:17px}.oh .hd small{margin-left:auto}.oh .tag.g{background:var(--panel)}.bx h2{flex-wrap:wrap}
 @media (max-width:900px){.fn div{grid-template-columns:110px 1fr 90px}.bx{overflow-x:auto}.kp{grid-template-columns:repeat(2,1fr)}.gd{grid-template-columns:1fr}}
 </style>
@@ -73,6 +74,7 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
     <div class="bx"><h2>Účty <small>nové nahoře</small></h2><div style="max-height:320px;overflow:auto"><table id="ut"></table></div></div>
     <div class="bx"><h2>Hráč</h2>
       <div class="tools"><input id="hj" placeholder="Přezdívka"><input id="hh" placeholder="Nové heslo"><button class="bt" id="bH">Nové heslo</button><button class="bl" id="bB">Zablokovat</button><button class="del" id="bO">Odblokovat</button><button class="del" id="bS">Smazat skóre</button><button class="bt" id="bL">Historie letů</button></div>
+      <div class="tools od"><span>Odměna za chybu (nahlášenou mimo hru):</span><button class="ok" data-t="mala">Malá · 300</button><button class="ok" data-t="stredni">Střední · 1 000</button><button class="ok" data-t="velka">Velká · titul</button></div>
       <div class="msg" id="hm"></div><div style="max-height:260px;overflow:auto"><table id="ht"></table></div></div>
     <div class="bx"><h2>Nastavení a Síň slávy</h2>
       <div class="tools"><button class="bl" id="bRoff">Vypnout registraci</button><button class="ok" id="bRon">Zapnout registraci</button><button class="bt" id="bZ">Záloha teď</button></div>
@@ -104,11 +106,14 @@ function trychtyr() {
   tabs("fT", tst.map(ZDR), fI, (i) => { fI = i; trychtyr(); });
   $("fn").innerHTML = L.map(([l, n]) => "<div><span>" + l + '</span><i style="width:' + (100 * (n || 0)) / Math.max(1, q.reg) + '%"></i><span>' + (n || 0) + "<em>" + Math.round((100 * (n || 0)) / Math.max(1, q.reg)) + " %</em></span></div>").join("");
 }
+// --- K72: odměna za nahlášenou chybu (malá 300 dárků, střední 1 000 dárků, velká = titul); u zprávy jen jednou
+const OT = { mala: "Malá · 300", stredni: "Střední · 1 000", velka: "Velká · titul" };
+const odmH = (o) => o.druh === "bavi" || o.odmena === undefined ? "" : '<div class="od">' + (o.odmena ? '<span class="tag g">odměněno: ' + E((OT[o.odmena] || o.odmena).toLowerCase()) + "</span>" : "<span>Odměna za chybu:</span>" + Object.keys(OT).map((t) => '<button class="ok" data-t="' + t + '" data-o="' + o.id + '">' + OT[t] + "</button>").join("")) + "</div>";
 function zpravy() {
   const k = DRK[oI], L = ohl.filter((o) => (k ? o.druh === k : o.druh !== "bavi" || o.zprava));
   tabs("oT", ["Vše", "Nápady", "Chyby", "Pochvaly", "Baví?"], oI, (i) => { oI = i; zpravy(); });
   const X = (o) => { const c = o.ctx || {}; return [c.rok && "rok " + c.rok + ", kapitola " + c.kap + (c.pul ? ", " + c.pul + ". půlka" : ""), c.let != null && c.let + " letů", c.w && c.w + " × " + c.h + (c.dotyk ? " dotyk" : ""), c.verze].filter(Boolean).join(" · "); };
-  $("ol").innerHTML = L.length ? L.map((o) => '<div class="oh"><div class="hd"><span class="tag' + (o.druh === "chyba" ? "" : " g") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span>" + E(o.jmeno) + (o.zdroj ? ' <span class="tag g">' + E(o.zdroj) + "</span>" : "") + "<small>" + D(o.kdy) + "</small></div>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<small title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</small></div>").join("") : '<div class="empty">Zatím nic.</div>';
+  $("ol").innerHTML = L.length ? L.map((o) => '<div class="oh"><div class="hd"><span class="tag' + (o.druh === "chyba" ? "" : " g") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span>" + E(o.jmeno) + (o.zdroj ? ' <span class="tag g">' + E(o.zdroj) + "</span>" : "") + "<small>" + D(o.kdy) + "</small></div>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<small title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</small>" + odmH(o) + "</div>").join("") : '<div class="empty">Zatím nic.</div>';
 }
 async function test() {
   tst = await R("nr_u_test", { p_dni: 30 });
@@ -148,6 +153,15 @@ async function load() {
   $("st").innerHTML = S.length ? "<tr><th colspan=4>Síň slávy 1. verze</th></tr>" + S.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="r">' + N(q.skore) + '</td><td class="m">' + E(q.nejdal) + "</td></tr>").join("") : "";
 }
 document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-t]");
+  if (t) {
+    const o = t.dataset.o, jm = o ? null : hj();
+    if (!o && !jm) return void ($("hm").textContent = "Napiš přezdívku hráče.");
+    if (!confirm("Dát odměnu „" + OT[t.dataset.t] + "“" + (jm ? " hráči " + jm : "") + "?")) return;
+    const m = await R("nr_u_odmena_chyba", { p_jmeno: jm, p_typ: t.dataset.t, p_ohlas: o ? +o : null }).catch(errCz);
+    if (o) { alert(m); load(); } else $("hm").textContent = m;
+    return;
+  }
   const b = e.target.closest("[data-a]");
   if (b) {
     if (b.dataset.a === "blokovat" && !confirm("Opravdu zablokovat hráče?")) return;

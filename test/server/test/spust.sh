@@ -26,6 +26,7 @@ psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]
 psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/vanoce.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/bezp.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
+psql -U postgres -d nr8_test -q -f "$D/chyba.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 # předkontrola nesmí na čisté databázi nic hlásit (kromě plánovače, ten tu není)
 psql -U postgres -d nr8_test -At -f "$S/nr8_predkontrola.sql" | grep -vE '\|OK\||^7\|' | sed 's/^/SELHALO: předkontrola /' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"

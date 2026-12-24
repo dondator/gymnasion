@@ -186,3 +186,14 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - Fronta po spuštění je v plánu (Claude Docs, oddíl „Stav 24. 12. večer“): obchod návrh 3, denní karty A, zásobní postavy po týdnu, úrovně gadgetů,
   obnova hesla, posuvník Prostředí, sledovat rok 3, únorový update = stejná hra v novém kabátě (doručování ve městečku), ne nová hra.
 - Supabase: limity přihlášení 600 / registrace 200 vrátit asi po týdnu na 300 / 60. Reset hesla e-mailem vede na localhost – heslo měnit přes SQL.
+
+## Stav 25. 12. 2026 (po spuštění, první update se chystá v test/)
+- V `test/` hotovo, v ostré hře NENÍ: K72 odměny za nahlášenou chybu (malá 300, střední 1 000, velká titul Santa's Little Helper), K73 okno „Co je nového“ (texty v `NOVE`).
+  Vzhled obou oken čeká na Dominikovo ano. Update = Dominik pustí celý `nr8_server.sql` v Supabase → `vydani.js` → `OSTRA=1 git commit` → push; verze číslovat (první update = 1.1, značka `v1.1`).
+- Zapomenutá hesla: učitelská stránka → Hráč → Nové heslo. Měnit jen ověřeným (žák z Teams, známý z vlastního kanálu), cizím až se záchranným kódem.
+- Tlačítko „nejde se mi zaregistrovat“ se nestaví, dokud data neukážou, že se někdo zasekl.
+- OBCHOD NÁVRH 3: obrázek ani skript návrhu NEJSOU v repu ani v plánu (zůstaly v /home/claude/out minulého chatu). Před stavbou buď Dominik pošle obrázek
+  ze starého chatu, nebo návrh znovu nakreslit a nechat schválit. Od teď každý schválený návrh ukládat do `test/nastroje/podklady/navrhy/`.
+- Úklid: plán v Claude Docs má 180 tisíc znaků a nejde přečíst naráz → zkrátit na aktuální stav + archiv. Rozdělení `hra.html` na části a balíček vzhledu
+  pro únorový kabát až v lednu, ne v prvním týdnu po spuštění. Přepis od nuly ne.
+- Čerstvý klon nemá pre-commit hook (pojistka ostré hry): před commitem vždy `git status`, mimo `test/` jen s vědomým `OSTRA=1`.

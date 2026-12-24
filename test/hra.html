@@ -16865,6 +16865,8 @@ body.tight .sh-root .sh-grid.k17g {
           S.nej = (d && d.nej) || {};
           setTimeout(akAvaFr, 0);
           setTimeout(vanCheck, 900); // K58: menu už stojí, když server odpoví
+          setTimeout(chyCheck, 1100);
+          setTimeout(novCheck, 1300);
           // K71: první menu po načtení vzniká dřív, než server odpoví, a pull() se tehdy přeskočí → postup z jiného zařízení dotáhnout teď
           setTimeout(() => { if (st === "menu" && screen === "menu") pull(); }, 0);
           // K30: peněženka na serveru (chybějící nr_pen_stav = starší SQL → místní ekonomika)
@@ -17063,7 +17065,7 @@ body.tight .sh-root .sh-grid.k17g {
       rpc("nr_profil_uloz", { p_look: look, p_ramecek: null, p_titul: null, p_lvl: lvlGet().lvl, p_med: medCnt() })
         .then((d) => { if (d && d.kosm) S.kosm = d.kosm; })
         .catch(() => {});
-      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; vanCheck(); akAvaFr(); }).catch(() => {});
+      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; vanCheck(); chyCheck(); novT = setTimeout(novCheck, 400); akAvaFr(); }).catch(() => {});
     }
     // --- záloha celého postupu (vyhrává verze s víc lety)
     const pre = () => "xm:" + SID + ":";
@@ -17141,6 +17143,8 @@ body.tight .sh-root .sh-grid.k17g {
       PEN.note();
       pull();
       setTimeout(vanCheck, 350);
+      setTimeout(chyCheck, 500);
+      setTimeout(novCheck, 700);
       if (performance.now() - S.odmT < 60000 && S.odmT) return;
       S.odmT = performance.now();
       rpc("nr_odmeny").then((L) => {
@@ -17179,6 +17183,65 @@ body.tight .sh-root .sh-grid.k17g {
             .catch(() => say(VAN26.err)),
         () => (S.vanX = true),
       );
+    }
+    // K72: odměna za nahlášenou chybu čeká na serveru → stejné okno jako vánoční dárek (ten má přednost). Po vyzvednutí se zeptá na další.
+    let chyT = 0;
+    function chyCheck() {
+      clearTimeout(chyT);
+      const o = S.info && S.info.chyba;
+      if (!o || S.chyX || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
+      if ((S.info.vanoce && !S.vanX) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (chyT = setTimeout(chyCheck, 1500));
+      const C = CHYBA, t = o.titul && N8U.TI[o.titul] ? o.titul : null;
+      N8U.vanoce(
+        o,
+        (done) =>
+          rpc("nr_vyzvednout", { p_id: o.id })
+            .then((d) => {
+              S.info.chyba = null;
+              if (d && d.ok) {
+                SFX.play("claim");
+                if (d.pen) PEN.apply(d.pen);
+                const sn = document.getElementById("sackN");
+                if (sn) sn.textContent = bank;
+              }
+              if (t && S.kosm && S.kosm.tituly && S.kosm.tituly.indexOf(t) < 0) S.kosm.tituly.push(t);
+              done(true);
+              return rpc("nr_info").then((i) => { S.info = i; S.kosm = (i && i.kosm) || S.kosm; }).catch(() => {});
+            })
+            .catch(() => done(false)),
+        () => {
+          if (t)
+            rpc("nr_profil_uloz", { p_look: null, p_ramecek: null, p_titul: t, p_lvl: lvlGet().lvl, p_med: medCnt() })
+              .then(() => { if (S.info) S.info.titul = t; say(C.later, 3200); })
+              .catch(() => say(C.err));
+          chyT = setTimeout(chyCheck, 1200);
+        },
+        () => (S.chyX = true),
+        { h1: C.h1, p1: C.p1, open: C.open, h2: C.h2, p2: t ? C.pT : C.pG, wear: t ? C.wear : C.ok, title: t, titleN: t && N8U.TI[t], ti: C.ti, gi: C.gi, err: C.err },
+      );
+    }
+    // K73: okno „Co je nového“ – po updatu jednou každému, kdo už hrál (nový hráč ho nevidí). Texty v NOVE; prázdné it = vypnuto.
+    let novT = 0;
+    function novCheck() {
+      clearTimeout(novT);
+      const k = "xm:" + SID + ":nove";
+      let seen = "", fl = 0;
+      try { seen = localStorage.getItem(k) || ""; fl = +localStorage.getItem("xm:" + SID + ":fl") || 0; } catch (e) {}
+      // sady kontrol (Playwright) okno nevidí, aby jim nepřekáželo; test73.js si ho zapne klíčem nove-ukaz
+      try { if (navigator.webdriver && !localStorage.getItem("nove-ukaz")) return; } catch (e) {}
+      if (!NOVE.it.length || seen === NOVE.v || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
+      if (!fl) { try { localStorage.setItem(k, NOVE.v); } catch (e) {} return; }
+      if ((S.info && ((S.info.vanoce && !S.vanX) || (S.info.chyba && !S.chyX))) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (novT = setTimeout(novCheck, 1500));
+      const host = ov.querySelector(".ak-st");
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + NOVE.h + '</span><em class="n8nv">' + NOVE.v + '</em></div><div class="n8nl">' + NOVE.it.map((t) => "<div>" + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
+      const w = host.lastElementChild;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target !== w && !e.target.closest(".n8x,.n8nb")) return;
+        try { localStorage.setItem(k, NOVE.v); } catch (x) {}
+        w.remove();
+      });
     }
     function resWin(o) {
       N8U.results(o, (w) => {
@@ -17315,9 +17378,17 @@ body.tight .sh-root .sh-grid.k17g {
     h2: "Dárek za první dny", p2: "Rámeček a titul máš napořád. Později už je nikdo nezíská.", wear: "Nasadit", later: "Najdeš je na své kartě hráče.",
     fr: "rámeček", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
   };
+  // K72: odměna za nahlášenou chybu (dává učitel; nr_info pošle chyba = { id, darky, titul }). Stejné okno jako vánoční dárek.
+  const CHYBA = {
+    h1: "Díky za nahlášenou chybu!", p1: "Pomáháš hru vylepšit. Tady je odměna.", open: "Rozbalit",
+    h2: "Odměna za chybu", pG: "Dárky už máš v pytli.", pT: "Titul uvidí ostatní na tvé kartě hráče.", wear: "Nasadit", ok: "Super",
+    later: "Titul máš nasazený.", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
+  };
+  // K73: novinky posledního updatu (v = číslo verze). Při každém updatu přepsat; it prázdné = okno se neukáže.
+  const NOVE = { v: "1.1", h: "Co je nového", ok: "Jdu hrát", it: ["Za nahlášenou chybu můžeš dostat odměnu: dárky nebo vzácný titul.", "Chybu nahlásíš v Nastavení přes Napsat autorovi."] };
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář", [VAN26.frame]: VAN26.frameN };
-    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", [VAN26.title]: VAN26.titleN };
+    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", helper: "Santa's Little Helper", [VAN26.title]: VAN26.titleN };
     const SN = { best: "Nejdál", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
     const MER = {
       posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
@@ -17591,10 +17662,10 @@ body.tight .sh-root .sh-grid.k17g {
       });
     }
     // --- K58: vánoční dárek. onOpen(hotovo(ano/ne)) vyzvedne dárek na serveru, onWear() nasadí rámeček a titul
-    function vanoce(o, onOpen, onWear, onX) {
+    function vanoce(o, onOpen, onWear, onX, V) {
       const host = ov.querySelector(".ak-st");
       if (!host) return null;
-      const V = VAN26;
+      V = V || VAN26;
       host.insertAdjacentHTML(
         "beforeend",
         '<div class="n8ov n8van' + (isLowFx() ? " lf" : "") + '"><div class="n8pn n8vp"><button class="n8x">' + ai("x") + "</button>" + VANSVG +
@@ -17627,8 +17698,8 @@ body.tight .sh-root .sh-grid.k17g {
           step = 2;
           w.classList.add("op");
           w.querySelector(".n8vt").innerHTML =
-            "<h3>" + V.h2 + '</h3><div class="n8vi"><div>' + head(null, 92, V.frame) + "<b>" + V.frameN + "</b><span>" + V.fr + '</span></div><div><span class="n8ttl n8ttlb">' + V.titleN + "</span><span>" + V.ti + "</span></div><div>" + ai("gift") + "<b>+" + akN(o.darky || 0) + "</b><span>" + V.gi +
-            "</span></div></div><div class=\"n8vq\">" + V.p2 + '</div><button class="n8btn n8vb">' + V.wear + "</button>";
+            "<h3>" + V.h2 + '</h3><div class="n8vi">' + (V.frame ? "<div>" + head(null, 92, V.frame) + "<b>" + V.frameN + "</b><span>" + V.fr + "</span></div>" : "") + (V.title ? '<div><span class="n8ttl n8ttlb">' + V.titleN + "</span><span>" + V.ti + "</span></div>" : "") + (o.darky > 0 || V.frame ? "<div>" + ai("gift") + "<b>+" + akN(o.darky || 0) + "</b><span>" + V.gi + "</span></div>" : "") +
+            "</div><div class=\"n8vq\">" + V.p2 + '</div><button class="n8btn n8vb">' + V.wear + "</button>";
         });
       });
       return w;
@@ -17742,6 +17813,8 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8vt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px 34px 34px;text-align:center}" +
       ".n8vt h3{margin:0;font-weight:inherit;font-size:50px;line-height:1.05}.n8van.op .n8vt h3{font-size:42px;align-self:flex-start}.n8vq{font-size:26px;line-height:1.25;text-wrap:balance;color:var(--ak-ice)}.n8van.op .n8vq{font-size:22px}.n8vt .n8btn{margin-bottom:10px}.n8vt .n8btn[disabled]{opacity:.6}.n8ve{font-style:normal;font-size:21px;color:#FFD21F;min-height:24px}" +
       ".n8vi{display:flex;gap:14px;align-self:stretch}.n8vi>div{flex:1 1 0;min-width:0;height:172px;background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 6px 12px;box-sizing:border-box}.n8vi>div:nth-child(2){gap:22px}" +
+      ".n8np{width:820px;max-width:calc(100% - 40px);padding:24px 30px 30px;gap:18px;align-items:stretch}.n8nv{font-style:normal;font-size:24px;color:var(--ak-deep);background:var(--ak-yellow);border-radius:10px;padding:6px 12px 1px;margin-top:6px}.n8np .n8hh{justify-content:flex-start}.n8nl{display:flex;flex-direction:column;gap:10px;width:100%}.n8nl>div{box-sizing:border-box;width:100%;text-align:left;background:var(--ak-bg);border-radius:18px;box-shadow:0 5px 0 #081236;padding:14px 20px 10px;font-size:25px;line-height:1.25;color:#fff}.n8np .n8btn{align-self:center;margin-top:4px;height:72px;font-size:36px;flex:none}" +
+      ".n8vi>div:only-child{justify-content:center;gap:10px;padding-bottom:0}" +
       ".n8vi b{font-size:22px;line-height:1.1;padding-top:10px;white-space:nowrap}.n8vi>div>span:last-child{font-size:18px;color:var(--ak-ice);line-height:1.1}.n8vi .ak-ic{font-size:66px}.n8vi .n8ttlb{margin:0;height:auto;white-space:normal;font-size:20px;line-height:1.1;padding:9px 10px 5px;text-align:center}.n8vi .n8hd.n8f-vanoce26::before{inset:-8px;border-radius:28px;background:repeating-linear-gradient(45deg,#F0303A 0 9px,#fff 9px 18px)}" +
       ".n8tree .vg{transform-box:fill-box;transform-origin:50% 100%}.n8van:not(.op) .n8tree .vg{animation:n8vg 1.5s ease-in-out infinite}@keyframes n8vg{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}.n8van.lf:not(.op) .n8tree .vg{animation:none}.n8van.op .n8tree .vl{display:none}.n8van:not(.op) .n8tree .vs{display:none}" +
       /* výběr rámečku a titulu */

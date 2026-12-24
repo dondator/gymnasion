@@ -173,6 +173,8 @@ create unique index if not exists nr_ohlas_kolo on public.nr_ohlas(user_id, kolo
 create index if not exists nr_ohlas_user on public.nr_ohlas(user_id, at);
 create index if not exists nr_ohlas_at on public.nr_ohlas(at);
 alter table public.nr_profil add column if not exists radce timestamptz;
+-- K72: odměna za nahlášenou chybu u zprávy (mala / stredni / velka), aby ji učitel nedal dvakrát
+alter table public.nr_ohlas add column if not exists odmena text;
 alter table public.nr_profil add column if not exists zdroj text;
 
 -- k tabulkám se jde jen přes funkce níže (žádné politiky = z prohlížeče nic přímo)
@@ -410,6 +412,8 @@ begin
   if exists (select 1 from nr_odmena where user_id = p_uid and druh = 'v26') then   -- K58: vánoční dárek za první dny
     fr := array_append(fr, 'vanoce26'::text); ti := array_append(ti, 'odzacatku'::text);
   end if;
+  -- K72: velká odměna za nahlášenou chybu = titul Santa's Little Helper
+  if exists (select 1 from nr_odmena where user_id = p_uid and druh like 'ch%' and veci ? 'titul') then ti := array_append(ti, 'helper'::text); end if;
   return jsonb_build_object('ramecky', to_jsonb(fr), 'tituly', to_jsonb(ti), 'korunky', tw >= 1,
     'korunka', ld = 1 and dy = nr_dnes() - 1, 'serie', sn, 'serie_nej', sb,
     'vyhry_tyden', tw, 'vyhry_den', td, 'top3_tyden', t3, 'nej_celkem', pr.nej_celkem);
@@ -650,6 +654,8 @@ begin
     'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null and druh in ('d', 'w')),
     -- K58: nevyzvednutý vánoční dárek (vyzvedne se přes nr_vyzvednout); null = není
     'vanoce', (select jsonb_build_object('id', id, 'darky', darky) from nr_odmena where user_id = u and druh = 'v26' and vyzvednuto is null),
+    -- K72: nejstarší nevyzvednutá odměna za nahlášenou chybu (hra ukáže okno; další přijde po vyzvednutí)
+    'chyba', (select jsonb_build_object('id', id, 'darky', darky, 'titul', veci->>'titul') from nr_odmena where user_id = u and druh like 'ch%' and vyzvednuto is null order by id limit 1),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
     'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
@@ -1503,14 +1509,42 @@ begin
 end $$;
 
 -- učitel: zprávy a známky za posledních p_dni dní, novější první
-create or replace function public.nr_u_ohlasy(p_dni int default 30)
-returns table(id bigint, kdy timestamptz, jmeno text, zdroj text, druh text, znamka int, kolo int, zprava text, ctx jsonb)
+drop function if exists public.nr_u_ohlasy(int);   -- K72: přibyl sloupec odmena (jiný návratový typ nejde jen přepsat)
+create function public.nr_u_ohlasy(p_dni int default 30)
+returns table(id bigint, kdy timestamptz, jmeno text, zdroj text, druh text, znamka int, kolo int, zprava text, ctx jsonb, odmena text)
 language plpgsql stable security definer set search_path = public as $$
 begin
   perform nr_u();
-  return query select o.id, o.at, p.display_name, pr.zdroj, o.druh, o.znamka, o.kolo, o.text, o.ctx
+  return query select o.id, o.at, p.display_name, pr.zdroj, o.druh, o.znamka, o.kolo, o.text, o.ctx, o.odmena
   from nr_ohlas o join profiles p on p.id = o.user_id left join nr_profil pr on pr.user_id = o.user_id
   where o.at > now() - make_interval(days => p_dni) order by o.at desc, o.id desc limit 1000;
+end $$;
+
+-- K72: učitel odmění hráče za nahlášenou chybu. p_typ: mala = 300 dárků, stredni = 1000 dárků, velka = titul Santa's Little Helper.
+-- p_ohlas = id zprávy ze hry (hráč se vezme z ní a zpráva se označí; podruhé nejde), nebo null a p_jmeno (chyba nahlášená jinde, třeba v Teams).
+-- Odměna čeká v nr_odmena (druh 'ch' + číslo), hráč ji uvidí v menu (nr_info.chyba) a vyzvedne přes nr_vyzvednout.
+create or replace function public.nr_u_odmena_chyba(p_jmeno text, p_typ text, p_ohlas bigint default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare u uuid; jm text; dar int; vec jsonb := '{}'; oh nr_ohlas;
+begin
+  perform nr_u();
+  if p_typ = 'mala' then dar := 300; elsif p_typ = 'stredni' then dar := 1000; elsif p_typ = 'velka' then dar := 0; vec := '{"titul":"helper"}';
+  else return 'Neznámý typ odměny.'; end if;
+  if p_ohlas is not null then
+    select * into oh from nr_ohlas where id = p_ohlas for update;
+    if not found then return 'Zpráva neexistuje.'; end if;
+    if oh.odmena is not null then return 'Tahle zpráva už odměnu má.'; end if;
+    u := oh.user_id;
+  else
+    select id into u from profiles where (lower(display_name) = lower(trim(p_jmeno)) or login_slug = lower(trim(p_jmeno))) and role <> 'teacher' order by display_name = trim(p_jmeno) desc limit 1;
+  end if;
+  select display_name into jm from profiles where id = u;
+  if jm is null then return 'Hráč neexistuje.'; end if;
+  if p_typ = 'velka' and exists (select 1 from nr_odmena where user_id = u and druh like 'ch%' and veci ? 'titul') then return jm || ' už titul má.'; end if;
+  insert into nr_odmena(user_id, druh, obdobi, darky, veci, popis)
+  values (u, 'ch' || nextval(pg_get_serial_sequence('public.nr_odmena', 'id')), nr_dnes(), dar, vec, 'Nahlášená chyba');
+  if p_ohlas is not null then update nr_ohlas set odmena = p_typ where id = p_ohlas; end if;
+  return 'Odměna pro ' || jm || ': ' || case p_typ when 'velka' then 'titul Santa''s Little Helper' else dar || ' dárků' end || '. Uvidí ji v menu.';
 end $$;
 
 -- učitel: kolik hráčů dalo kterou známku „Baví tě to?“ (po kolech otázky)
@@ -1591,7 +1625,7 @@ grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int
   public.nr_ucitel(),
   public.nr_pen_stav(), public.nr_pen_let_off(jsonb), public.nr_pen_denni(int, date, text), public.nr_pen_med(text[], text),
   public.nr_pen_kup(text, text, int), public.nr_nabidka(),
-  public.nr_ohlas_posli(text, text, int, jsonb), public.nr_zdroj(text), public.nr_u_ohlasy(int), public.nr_u_znamky(int),
+  public.nr_ohlas_posli(text, text, int, jsonb), public.nr_zdroj(text), public.nr_u_ohlasy(int), public.nr_u_znamky(int), public.nr_u_odmena_chyba(text, text, bigint),
   public.nr_u_test(int), public.nr_u_konce_dal(int),
   public.nr_u_prehled(), public.nr_u_karantena(), public.nr_u_rozhodni(bigint, text), public.nr_u_konce(int),
   public.nr_u_vysledky(text, date), public.nr_u_ucty(), public.nr_u_hrac(text), public.nr_u_heslo(text, text),

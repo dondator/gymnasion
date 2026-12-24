@@ -1414,3 +1414,16 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - `probe()` po odpovědi serveru volá `pull()`, když hráč stojí v menu. Dřív se `pull()` volal jen z `N8.menu()`, a první menu po načtení
   vzniká dřív, než server odpoví (`on()` je ještě false) → na novém zařízení se postup ze serveru dotáhl až po prvním letu.
 - `inMenu()`: bublina „Na ploše se hraje nejlíp“ už nečeká na 3. let (test64 upraven).
+
+## K72 (25. 12.) – odměna za nahlášenou chybu
+- Učitel (`ucitel.html`): u každé zprávy tři tlačítka (Malá 300 dárků, Střední 1 000 dárků, Velká = titul `helper` „Santa's Little Helper“), u zprávy jen jednou
+  (`nr_ohlas.odmena`); v bloku Hráč totéž podle přezdívky (chyba nahlášená mimo hru). Server: `nr_u_odmena_chyba(p_jmeno, p_typ, p_ohlas)` založí řádek
+  v `nr_odmena` (druh `ch<číslo>`), `nr_u_ohlasy` vrací navíc `odmena`, `nr_kosm` přidá titul, `nr_info.chyba` = nejstarší nevyzvednutá `{id, darky, titul}`.
+- Hra: `chyCheck()` ukáže v menu okno vánočního dárku s texty `CHYBA` (`N8U.vanoce(..., V)` má nově volitelné texty a dlaždice), vyzvednutí přes `nr_vyzvednout`,
+  po zavření přijde další čekající. Vánoční dárek má přednost. Kontroly: `node test72.js` (27), `test/server/test/chyba.test.sql` (ve `spust.sh`).
+- OSTRÁ HRA: až při updatu. Pořadí: Dominik pustí v Supabase celý `nr8_server.sql` (jde pouštět opakovaně), teprve potom `vydani.js` a push.
+  Nová hra se starým serverem nic neukáže; nová učitelská stránka se starým serverem tlačítka u zpráv schová.
+
+## K73 (25. 12.) – okno „Co je nového“
+- `NOVE = { v, h, ok, it }` (nad `N8U`): při každém updatu přepsat `v` a `it`; prázdné `it` = vypnuto. `novCheck()` ho v menu ukáže jednou (klíč `xm:<sid>:nove`),
+  jen hráči s aspoň jedním letem, až po vánočním dárku a odměnách. Sady kontrol (Playwright, `navigator.webdriver`) ho nevidí; `test73.js` (11) si ho zapne klíčem `nove-ukaz`.
