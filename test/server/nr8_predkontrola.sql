@@ -31,7 +31,7 @@ select i, kontrola, case when ok then 'OK' when i = 7 then 'není – nevadí, j
 from (values
   (1, 'na serveru je poslední verze nr8_server.sql', exists (select 1 from pg_proc where oid = to_regprocedure('public.nr_info()') and prosrc like '%spusteno%')
       and exists (select 1 from pg_proc where oid = to_regprocedure('public.nr_let_konec(bigint,numeric,jsonb)') and prosrc like '%k_rm_s%')
-      and to_regprocedure('public.nr_nabidka()') is not null,
+      and to_regprocedure('public.nr_nabidka()') is not null and to_regprocedure('public.nr_med_ma(uuid)') is not null,
       (select 'nainstalováno ' || to_char((v #>> '{}')::timestamptz at time zone 'Europe/Prague', 'DD.MM. HH24:MI') from public.nr_cfg where k = 'server_at')),
   (2, 'peněženka, zprávy autorovi a značka zdroje', to_regclass('public.nr_penize') is not null and to_regclass('public.nr_ohlas') is not null and to_regprocedure('public.nr_zdroj(text)') is not null, null),
   (3, 'funkce staré hry, kterou spuštění vypíná', to_regprocedure('public.submit_flight(text,integer,integer,integer,integer)') is not null, null),

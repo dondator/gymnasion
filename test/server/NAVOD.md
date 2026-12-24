@@ -51,6 +51,9 @@ Stropy jsou v `nr_cfg` a jdou změnit jedním řádkem, např. denní strop dár
 - Vypnout: `update public.nr_cfg set v = jsonb_set(v, '{zap}', 'false') where k = 'nab';` (zapnout: `'true'`).
 - Slevy: `update public.nr_cfg set v = jsonb_set(v, '{slevy}', '[[5000,30,35],[15000,25,30],[null,20,25]]') where k = 'nab';` (cena do, dvě možné slevy v %).
 
+**Medaile (K53, 24. 12.):** server zaplatí medaili, jen když na ni hráč podle uložených letů má. Když ne, hra napíše, že medaile čeká, a nic se neodečte.
+Rezervu a strop letů bez připojení jde změnit: `update public.nr_cfg set v = '0.1' where k = 'med_rez';` (10 % místo 5), `med_off_s` (sekund za den, výchozí 7200).
+
 **Zpětná vazba a značka zdroje (K34, 22. 12.):** stejný soubor přidá zprávy „Napsat autorovi“, známky „Baví tě to?“, odměnu za první zprávu
 (300 dárků a titul Rádce, jednou za účet) a nové části stránky pro učitele. Nic zvlášť nespouštíš. Spuštění (krok 3) zprávy, známky ani značky nemaže.
 - Limity: `update public.nr_cfg set v = '10' where k = 'ohl_den';` (zpráv za den, výchozí 5; celkem na účet `ohl_celkem` 30; dárky za první zprávu `ohl_darky` 300).

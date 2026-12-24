@@ -1124,3 +1124,14 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `nr8_predkontrola.sql` má 12 řádků; 8–12 čtou práva tabulek a funkcí (i těch, které nejsou v repozitáři). `server_at` = kdy se SQL spustilo.
 - `nr8_pojistka_role.sql`: spouštěč, který hráči zakáže měnit si roli a jméno; spustit jen když řádek 8 nehlásí OK.
 - Kontroly: `test/server/test/bezp.test.sql` (spouští `spust.sh`).
+
+## K53: server ověřuje medaile (24. 12.)
+- `nr_pen_med` zaplatí stupeň jen když na něj hráč podle serveru má (`nr_med_ma`). Prahy `nr_med_prahy()` = `MEDS` ve hře – po změně prahů
+  přepsat i SQL (test29 C3). Nesplněné vrátí v `ne` [{k, ma, chce}], neúčtuje je a stupeň ve hře zase čeká; hláška `TXT30.medN / med0 / medK`.
+- Zdroje: příběh a roky = nejdál z letů ve stavu `ok`; součty, nejvíc v letu a počet letů = `nr_stat.s` + `nr_stat.off` (rezerva `med_rez` 5 %);
+  série = dny s letem; mise dne = nejvýš jedna za den s letem; úroveň = nejvýš tolik, kolik dovolí 6 hvězd za let a 5 za den.
+- `nr_stat.off` = lety bez připojení (hra k nim posílá `sum`, `yr`, `p0`, `p1`), nejvýš `med_off_s` 7 200 s za den a ne víc času, než je věk účtu.
+  Do žebříčků ani do „nej“ nejde. Počty v letu nad `strop` × (délka + 5 s) se nezapočítají.
+- `pen.med` = vyplacené stupně; `PEN.onMed` podle nich srovná `M12.clm` (jiné zařízení, upravený prohlížeč). Medaile čeká ve frontě na zápis letu.
+- Převod starších hráčů: jednou (`k53_prevod`) ze zálohy `nr_postup` na serveru se stropem; spuštění ho smaže.
+- **Opravená chyba**: `n8pos` v příběhu nepočítal kapitolu, server proto od 2. kapitoly lety odmítal („Neplatný cíl letu“). Hlídá `n8e2e.js`.

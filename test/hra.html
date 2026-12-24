@@ -10356,7 +10356,8 @@ body.tight .sh-root .sh-grid.k17g {
         LS.set("xm-santa-tlog", L.slice(-300));
       } catch (e) {}
     // K20: GYW.flight se volá až na konci fin() (souhrn letu die.k7 a dárky die.gEarn už jsou spočítané)
-    const n8pos = K21.fly ? k21Pos() : (yMode ? pas * PEND : 0) + (passDone || won ? PEND : t);
+    // K53: t běží v každé kapitole od nuly i v příběhu; bez pas × PEND server od 2. kapitoly lety odmítal (cíl před startem)
+    const n8pos = K21.fly ? k21Pos() : pas * PEND + (passDone || won ? PEND : t);
     maxTg();
     fin.pm = maxT;
     if (!yMode && t > maxT) {
@@ -14926,6 +14927,7 @@ body.tight .sh-root .sh-grid.k17g {
     function start(yr1, pos) {
       PEN.begin();
       S.p0 = Math.round(pos);
+      S.yr = yr1;
       P = { st: 0, n: 0, s: 0, s2: 0, mz: 1e9, t0: 0 };
       ph = hold;
       pt = 0;
@@ -14979,14 +14981,20 @@ body.tight .sh-root .sh-grid.k17g {
         pe = die.pen; // K30: položka fronty peněženky s dárky z tohoto letu
       S.run = null;
       die.pen = null;
-      if (!run) {
-        PEN.flush();
-        return Promise.resolve(null);
-      }
       const sum = Object.assign(
         { g: (die.gEarn || 0) | 0, g1: ((die.gEarn || 0) - (GB.bag || 0)) | 0, del: (F && F.del) || 0, near: (F && F.near) || 0, row: (F && F.row) || 0, gold: Math.round((GG.goldG || 0) / 50), pu: (F && F.pu) || 0 },
         pressSum(),
       );
+      if (pe) {
+        // K53: souhrn a místo letu zůstanou i ve frontě – let bez připojení se tak na serveru počítá do medailí
+        pe.sum = Object.assign({}, sum);
+        if (!rm) pe.pos = [S.yr, S.p0, Math.round(pos * 10) / 10];
+        PEN.saveQ();
+      }
+      if (!run) {
+        PEN.flush();
+        return Promise.resolve(null);
+      }
       if (pe) {
         sum.cid = pe.cid;
         sum.ear = pe.ear;
@@ -16781,6 +16789,10 @@ body.tight .sh-root .sh-grid.k17g {
     shopL: "Nákupy a vylepšení jdou jen s připojením. Létat můžeš dál – dárky z letů se připíšou, až budeš zase online.",
     slot: "Náskok a štít jdou koupit jen s připojením.",
     cap: "Z letů bez připojení se za den připíše nejvýš {n} dárků. Zbylých {m} se nepřipsalo.",
+    // K53: server medaili (zatím) neuznal; odměna se vrátí mezi čekající
+    medN: "Medaile „{n}“ čeká: server zatím zná jen {ma} z {ch}. Nic nepropadá.",
+    med0: "Medaile „{n}“ čeká: server zatím nemá všechny tvoje lety. Nic nepropadá.",
+    medK: "Medaile „{n}“ čeká, než učitel zkontroluje tvoje lety. Nic nepropadá.",
   };
   // pevné odměny konce kapitoly / cesty / roku (fin); server je zná ze svého ceníku (nr_pen_cenik → cil)
   const PENC = { kap: 250, domov: 1000, rok: 1500 };
@@ -16792,6 +16804,7 @@ body.tight .sh-root .sh-grid.k17g {
       fP = null,
       chain = Promise.resolve(),
       msg = "",
+      medSync = null,
       stT = 0;
     for (const q of Q) q.live = false;
     const S = () => N8.st();
@@ -16809,6 +16822,7 @@ body.tight .sh-root .sh-grid.k17g {
     // zapíše stav serveru do hry (za letu a během nákupu počká)
     function sync() {
       if (!W || !srv() || busy || fl) return;
+      if (medSync && W.med) medSync(W.med, Q.reduce((a, q) => a.concat(q.k === "med" ? q.keys : []), []));
       const b0 = bank;
       bank = Math.max(0, W.d + pend());
       upl = Object.assign({}, W.up || {});
@@ -16843,7 +16857,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     function apply(w) {
       if (!w || typeof w !== "object" || w.d == null) return;
-      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0 };
+      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, med: Array.isArray(w.med) ? w.med : null };
       LS.set("xm-santa-pen", W);
       if (medMax() !== mm) mm = medMax(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
       S().pen = true;
@@ -16856,9 +16870,16 @@ body.tight .sh-root .sh-grid.k17g {
       Q = Q.filter((x) => x.cid !== cid);
       saveQ();
       if (r && q && q.k === "let" && r.odmitnuto > 0 && r.off) msg = TXT30.cap.replace("{n}", akN(r.strop || 0)).replace("{m}", akN(r.odmitnuto));
+      // K53: nesplněné stupně medailí server neproplatí, vrátí se mezi čekající (srovná je medSync ve sync)
+      if (r && r.ne && r.ne.length) {
+        const n = r.ne[r.ne.length - 1],
+          m = MEDS.find((x) => x.id === n.k || x.id === n.k.slice(0, -1)) || {};
+        msg = (r.kar > 0 ? TXT30.medK : /^(gt|ch|nr|rw|g1|fl)\d$/.test(n.k) ? TXT30.medN : TXT30.med0).replace("{n}", m.n || "").replace("{ma}", akN(n.ma || 0)).replace("{ch}", akN(n.chce || 0));
+      }
       if (r && r.pen) apply(r.pen);
       else sync();
       note();
+      if (q && q.k === "let" && Q.length) setTimeout(flush, 0); // medaile čekala na konec letu
     }
     function note() {
       if (!msg || !document.querySelector(".ak-st")) return;
@@ -16881,7 +16902,8 @@ body.tight .sh-root .sh-grid.k17g {
           .catch(() => (fP = null));
         return fP;
       }
-      const q = Q.find((x) => !x.live);
+      // K53: medaile až po letu, který se právě zapisuje (server ho k ověření potřebuje)
+      const q = Q.find((x) => !x.live && !(x.k === "med" && Q.some((y) => y.live)));
       if (!q) {
         // stav jednou za minutu (vyčistí i penErr po výpadku)
         if (performance.now() - stT > 60000 || !stT) {
@@ -16892,7 +16914,7 @@ body.tight .sh-root .sh-grid.k17g {
       }
       const a =
         q.k === "let"
-          ? N8.rpc("nr_pen_let_off", { p_e: { cid: q.cid, let: q.id || null, den: q.den, dur: q.dur, rm: !!q.rm, ear: q.ear } })
+          ? N8.rpc("nr_pen_let_off", { p_e: Object.assign({ cid: q.cid, let: q.id || null, den: q.den, dur: q.dur, rm: !!q.rm, ear: q.ear }, q.sum ? { sum: q.sum } : {}, q.pos ? { yr: q.pos[0], p0: q.pos[1], p1: q.pos[2] } : {}) })
           : q.k === "denni"
           ? N8.rpc("nr_pen_denni", { p_d: q.d, p_den: q.den, p_cid: q.cid })
           : N8.rpc("nr_pen_med", { p_k: q.keys, p_cid: q.cid });
@@ -16953,7 +16975,7 @@ body.tight .sh-root .sh-grid.k17g {
     // jednou po načtení: uložený stav serveru přebije konto v zařízení (i bez internetu)
     if (srv() && W) sync();
     addEventListener("online", () => flush());
-    return { medMax, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
+    return { onMed: (f) => ((medSync = f), sync()), saveQ, medMax, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
   })();
   // >>> K51 – NABÍDKA DNE. Každý den (v Praze) jedna věc z obchodu se slevou, každému hráči jiná. Vybírá i účtuje ji server
   // (nr_nabidka, nr_pen_kup 'nab'; pravidla v nr_cfg 'nab'). Hra ji jen ukazuje: nabidkaDne() → {kus: "char:peng" | "rocket:jet" |
@@ -17062,6 +17084,13 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // <<< K51
   // ceník pro server (test29.js ho porovná s nr_pen_cenik v nr8_server.sql)
+  // K53: prahy medailí pro server (test29.js C3 je porovná s nr_med_prahy)
+  function medPrahy() {
+    const o = {};
+    for (const m of MEDS) o[m.id] = m.t.slice();
+    o.hv = { z: lvlNeed(1), k: lvlNeed(2) - lvlNeed(1), max: lvlNeed(999), let: 6, dm: K7D.dmStars };
+    return o;
+  }
   function penCenik() {
     const up = {},
       gad = {},
@@ -21799,6 +21828,16 @@ body.tight .sh-root .sh-grid.k17g {
     for (const k in M12.got) M12.clm[k] = M12.got[k];
   }
   const medSave = () => LS.set("xm-santa-med", M12);
+  // K53: vyplacené stupně drží server. Co server nezaplatil a nečeká ve frontě, jde znovu vyzvednout; co zaplatil (třeba na jiném
+  // zařízení), je vyzvednuté. "old" = převzaté bez odměny, to se nevrací.
+  PEN.onMed((paid, wait) => {
+    let ch = false;
+    for (const k in M12.clm) if (M12.clm[k] !== "old" && paid.indexOf(k) < 0 && wait.indexOf(k) < 0) delete M12.clm[k], (ch = true);
+    for (const k of paid) if (!M12.clm[k]) (M12.clm[k] = k7Today()), (ch = true);
+    if (!ch) return;
+    medSave();
+    setTimeout(featDot, 0);
+  });
   // got = splněno (kosmetika, achHas), clm = odměna vyzvednutá. Medaile se počítá jako získaná až po vyzvednutí.
   const medGot = (k) => !!M12.got[k];
   const medClm = (k) => !!M12.clm[k];
@@ -29039,7 +29078,7 @@ body.tight .sh-root .sh-grid.k17g {
       pen: () => Object.assign(PEN.st(), { srv: PEN.srv(), live: PEN.live(), open: PEN.open(), bank }),
       nab: nabidkaDne, // K51
       nabdo: NAB,
-      pendo: { cenik: penCenik, apply: PEN.apply, flush: PEN.flush, sync: PEN.sync, reset: PEN.reset },
+      pendo: { cenik: penCenik, prahy: medPrahy, apply: PEN.apply, flush: PEN.flush, sync: PEN.sync, reset: PEN.reset },
     };
   lay();
   showMenu();

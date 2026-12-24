@@ -37,7 +37,8 @@ do $$ declare r jsonb; begin
   perform pg_temp.ok((r->>'ok')::boolean and (select max(pg_column_size(sum)) from nr_let) < 4000, 'bezp: přerostlý souhrn letu se neuloží');
   r := nr_pen_med(array[repeat('p1', 100000)], 'mv');
   perform pg_temp.ok(not (r->>'ok')::boolean and not exists (select 1 from nr_pen_pohyb where cid = 'mv'), 'bezp: přerostlý seznam medailí odmítnut');
-  r := nr_pen_med(array['p1', 'p2'], 'm1'); perform pg_temp.ok((r->>'pripsano')::int = 600, 'bezp: běžné medaile dál platí');
+  r := pg_temp.let(false, 120, 120, '{"st":60,"sd":120}');
+  r := nr_pen_med(array['p1', 'p2'], 'm1'); perform pg_temp.ok((r->>'pripsano')::int = 200, 'bezp: běžné medaile dál platí');
 end $$;
 do $$ declare r jsonb; n int := 0; begin
   perform pg_temp.jako('b2');
@@ -112,3 +113,27 @@ do $$ declare r jsonb; n jsonb; v bigint; begin
   r := nr_pen_kup('nab', n->>'kus');
   perform pg_temp.ok(not (r->>'ok')::boolean, 'bezp × nab: podruhé nejde');
 end $$;
+-- K53 převod hráčů z doby před ověřováním medailí (jednou, ze zálohy postupu na serveru, se stropem)
+delete from nr_let; delete from nr_stat; delete from nr_pen_pohyb; delete from nr_postup; delete from nr_cfg where k = 'k53_prevod';
+insert into nr_postup(user_id, v, tot, data) values
+ ('00000000-0000-0000-0000-0000000000b1', 2, 300, '{"stat":"{\"fl\":300,\"air\":9000,\"lng\":130,\"g\":16000,\"gMx\":700,\"del\":400,\"near\":500,\"row\":650}","pas":"4","yr":"3","k7day":"{\"best\":8}","k7ms":"{\"dmN\":7}"}'),
+ ('00000000-0000-0000-0000-0000000000b2', 2, 1, '{"stat":"{\"fl\":99999,\"air\":9999999,\"lng\":99999,\"g\":9999999,\"gMx\":9999,\"del\":99999,\"near\":99999,\"row\":99999}","pas":"4","yr":"50","k7day":"{\"best\":99}","k7ms":"{\"dmN\":99}"}');
+insert into nr_stat(user_id, s) values ('00000000-0000-0000-0000-0000000000b1', '{"fl":200,"air":6000,"g":10000,"gMx":500,"del":300,"near":300,"row":400}');
+set client_min_messages = warning;
+\ir ../nr8_server.sql
+set client_min_messages = notice;
+do $$ declare r jsonb; n int; begin
+  perform pg_temp.jako('b1');
+  r := nr_med_ma(auth.uid());
+  perform pg_temp.ok((r->>'fl')::int = 300 and (r->>'gt')::int = 16000 and (r->>'ch')::int = 400 and (r->>'rw')::int = 650 and (r->>'yr')::int = 2 and (r->>'st')::int = 8 and (r->>'dm')::int = 7, 'převod: poctivý starší hráč má na serveru totéž co ve hře');
+  r := nr_pen_med(array['fl2','gt2','yr1','st2','dm2'], 'P1');
+  perform pg_temp.ok(r->'ne' = '[]', 'převod: starší hráč o odměny nepřijde');
+  perform pg_temp.jako('b2');
+  r := nr_pen_med((select array_agg(k) from jsonb_object_keys(nr_pen_cenik()->'med') k), 'P2'); n := (r->>'pripsano')::int;
+  perform pg_temp.ok(n <= 500 and exists (select 1 from jsonb_array_elements(r->'ne') x where x->>'k' = 'gt4') and exists (select 1 from jsonb_array_elements(r->'ne') x where x->>'k' = 'st1'), 'převod: upravený postup nového účtu nevynese skoro nic (' || n || ')');
+  update nr_postup set data = data || '{"stat":"{\"fl\":9999,\"air\":999999,\"near\":99999}"}' where user_id = '00000000-0000-0000-0000-0000000000b1';
+end $$;
+set client_min_messages = warning;
+\ir ../nr8_server.sql
+set client_min_messages = notice;
+select pg_temp.ok((nr_med_ma('00000000-0000-0000-0000-0000000000b1')->>'fl')::int = 300, 'převod: podruhé se nic nepřevezme');
