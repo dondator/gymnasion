@@ -5,7 +5,7 @@
 const { open: open0 } = require('./h.js');
 const NOW = '2026-12-20T10:00:00', open = (vp, o) => open0(vp, Object.assign({ now: NOW }, o));
 const OUT = process.env.OUT || require('os').tmpdir();
-const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000 };
+const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000, 'xm:T-host:fl': 9 };
 let nOk = 0, nBad = 0;
 const ok = (t, c, x) => { if (c) nOk++; else nBad++; console.log((c ? 'OK ' : 'FAIL ') + t + (c ? '' : ' ' + JSON.stringify(x))); };
 // let s pevnými misemi: f(M) upraví mise před letem, do = co se stane za letu (v kontextu stránky)

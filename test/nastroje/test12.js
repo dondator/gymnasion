@@ -171,6 +171,8 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     });
     // a) prázdné medaile (nic získáno)
     await ev(() => { __t.k12do.set({ got: {}, clm: {} }); __t.menu(); });
+    ok(n + ': bez medaile tlačítko není (K63)', await ev(() => !document.getElementById('bdgB')));
+    await ev(() => __t.mn.ukaz('med', true));
     const B0 = await ev(() => document.getElementById('bdgB').textContent);
     ok(n + ': tlačítko medailí 0/54', B0 === '0/54', B0);
     for (const [st, js] of [

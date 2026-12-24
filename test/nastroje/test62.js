@@ -61,9 +61,9 @@ const okno = ([box, items]) => {
       }
     }
     // pauza s misemi a karta splněné mise za letu
-    const z = await page.evaluate(() => { const T = __t; T.menu(); T.set('nFl', 30); T.start(); T.setT(5); T.step(.01); const M = T.k7().M; M.m[0].k = 'del'; M.m[0].n = 40; M.m[0].s = 1; M.m[0].fd = 1; T.pause ? T.pause(true) : dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); return [T.econ().screen, document.querySelectorAll('.pzm').length, document.querySelectorAll('.pzm.ok').length]; });
-    await page.waitForTimeout(200); const pz = z[0] === 'pause' ? await page.evaluate(okno, ['.ak-pzp', '.ak-pzt,.ak-btn,.ak-vl,.ak-gf,.ak-tg,.oh-in,.pzm,#pzK']) : z;
-    ok(`${vn} pauza: čtyři mise, splněná s fajfkou, vše se vejde`, z[1] === 4 && z[2] >= 1 && pz.hit && !pz.hit.length && !pz.out.length && !pz.cut.length, [z, pz]); if (OUT) await page.screenshot({ path: `${OUT}/pauza-${vn}.png` });
+    const z = await page.evaluate(() => { const T = __t; T.menu(); T.set('nFl', 30); T.start(); T.setT(5); T.step(.01); const M = T.k7().M; M.m[0].k = 'del'; M.m[0].n = 40; M.m[0].s = 1; M.m[0].fd = 1; T.pause ? T.pause(true) : dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); return [T.econ().screen, document.querySelectorAll('.pzm').length, document.querySelectorAll('.pzm.ok').length, ((a, b) => a.querySelectorAll('.pzm').length === 4 && !a.querySelector('.ak-vl,.ak-gf,.ak-tg,.oh-in') && b.querySelectorAll('.ak-vl,.ak-gf,.ak-tg,.oh-in').length === 5)(...document.querySelectorAll('.pz2b section'))]; });
+    await page.waitForTimeout(200); const pz = z[0] === 'pause' ? await page.evaluate(okno, ['.ak-pzp', '.ak-pzt,.ak-btn,.ak-vl,.ak-gf,.ak-tg,.oh-in,.pzm,.pz2b h3,#pzK']) : z;
+    ok(`${vn} pauza: čtyři mise, splněná s fajfkou, vše se vejde`, z[1] === 4 && z[2] >= 1 && z[3] && pz.hit && !pz.hit.length && !pz.out.length && !pz.cut.length, [z, pz]); if (OUT) await page.screenshot({ path: `${OUT}/pauza-${vn}.png` });
     ok(`${vn} chyby stránky`, !errs.length, errs.slice(0, 2)); await browser.close();
   }
   console.log(bad ? bad + ' chyb' : 'VŠE OK'); process.exit(bad ? 1 : 0);
