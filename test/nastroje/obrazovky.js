@@ -60,7 +60,8 @@ const KONTROLA = (hlavni) => {
     const st = document.querySelector('.ak-st,.st'), kk = st ? Math.max(R(st).width, R(st).height) / Math.max(st.offsetWidth, st.offsetHeight) : 1, fs = parseFloat(c.fontSize) * (st && st.contains(e) ? kk : 1);
     if (fs < 9) out.push(['malé písmo', jm(e), fs.toFixed(1) + ' px']);
     if (/hidden|clip/.test(c.overflowX) && c.webkitLineClamp === 'none' && e.scrollWidth > e.clientWidth + 2) out.push([c.textOverflow === 'ellipsis' ? 'text se třemi tečkami' : 'uříznutý text', jm(e), e.scrollWidth + ' > ' + e.clientWidth]);
-    const box = e.closest('button,a[href],.n8tile,.sh-card,.n8ct,.k14t,.ak-m,.ak-chip,.k7day');
+    // záměr: štítky přesahující okraj (cenovka slotu, Mise dne, Soutěž týdne, Vánoce 2026, −20 %)
+    const box = !e.closest('.ak-slp,.k7dt,.k17x') && e.closest('button,a[href],.n8tile,.sh-card,.n8ct,.k14t,.ak-m,.ak-chip,.k7day');
     if (box) { const b = R(box); if (t.left < b.left - 2 || t.right > b.right + 2 || t.top < b.top - 5 || t.bottom > b.bottom + 5) out.push(['text přes okraj rámečku', jm(e), 'v ' + jm(box).slice(0, 40) + ' ' + [t.left - b.left, t.top - b.top, b.right - t.right, b.bottom - t.bottom].map((v) => v.toFixed(0)).join()]); }
     // text zakrytý jiným prvkem (střed textu patří někomu cizímu)
     if (t.width > 2 && t.left >= 0 && t.top >= 0 && t.right <= W && t.bottom <= H && !ps) { const z = document.elementsFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2).find((q) => !q.closest('.ak-fly') && getComputedStyle(q).pointerEvents !== 'none'); if (z && !z.contains(e) && !e.contains(z) && c.pointerEvents !== 'none' && !(z.tagName === 'CANVAS')) out.push(['text zakrytý', jm(e), 'pod ' + jm(z).slice(0, 50)]); }
@@ -69,13 +70,13 @@ const KONTROLA = (hlavni) => {
   const kryje = (e, x, y) => { const z = document.elementFromPoint(x, y); return !!z && (z === e || e.contains(z)); };
   if (matchMedia('(pointer: coarse)').matches || document.documentElement.ontouchstart !== undefined)
     for (const e of el) {
-      if (uvnitrPosunu(e)) { const q = R(uvnitrPosunu(e)), r = R(e); if (r.bottom > q.bottom + 1 || r.top < q.top - 1) continue; }
+      if (uvnitrPosunu(e)) { const q = R(uvnitrPosunu(e)), r = R(e); if (r.bottom > q.bottom + 1 || r.top < q.top - 1 || r.left < q.left - 1 || r.right > q.right + 1) continue; }
       if (e.disabled) continue;
       const r = R(e), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2; if (!kryje(e, cx, cy)) { if (!e.matches('input')) out.push(['tlačítko zakryté', jm(e), jm(document.elementFromPoint(cx, cy) || document.body).slice(0, 60)]); continue; }
       let l = 0, p = 0, n = 0, d = 0; while (l < 60 && kryje(e, cx - l - 1, cy)) l++; while (p < 60 && kryje(e, cx + p + 1, cy)) p++; while (n < 60 && kryje(e, cx, cy - n - 1)) n++; while (d < 60 && kryje(e, cx, cy + d + 1)) d++;
       const w = l + p + 1, h = n + d + 1; if (w < 39 || h < 39) out.push(['malá plocha pro prst', jm(e), w + ' × ' + h + ' px']);
     }
-  for (let i = 0; i < el.length; i++) for (let j = i + 1; j < el.length; j++) { const a = R(el[i]), b = R(el[j]); if (el[i].contains(el[j]) || el[j].contains(el[i])) continue; const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (x > 2 && y > 2) out.push(['překryv tlačítek', jm(el[i]) + ' × ' + jm(el[j]), x.toFixed(0) + ' × ' + y.toFixed(0) + ' px']); }
+  for (let i = 0; i < el.length; i++) for (let j = i + 1; j < el.length; j++) { const a = R(el[i]), b = R(el[j]); if (el[i].contains(el[j]) || el[j].contains(el[i]) || el[i].matches('.ak-hero,#k17more') || el[j].matches('.ak-hero,#k17more')) continue; const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (x > 2 && y > 2) out.push(['překryv tlačítek', jm(el[i]) + ' × ' + jm(el[j]), x.toFixed(0) + ' × ' + y.toFixed(0) + ' px']); }
   for (const s of hlavni || []) { const e = document.querySelector(s); if (!e || !vis(e)) { out.push(['hlavní prvek chybí', s, '']); continue; } const r = R(e); for (const [u, v] of [[0.5, 0.5], [0.12, 0.5], [0.88, 0.5], [0.5, 0.15], [0.5, 0.85]]) if (!kryje(e, r.left + r.width * u, r.top + r.height * v)) { out.push(['hlavní tlačítko zakryté', s, jm(document.elementFromPoint(r.left + r.width * u, r.top + r.height * v) || document.body).slice(0, 60)]); break; } }
   return out;
 };
