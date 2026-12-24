@@ -197,7 +197,7 @@ const TXT = 'Líbilo by se mi závodit s kamarádem ve stejném levelu.';
       const U = INDEX;
       await p.goto(U + search); await p.waitForTimeout(300);
       if (act.znovu) { await p.goto(U); await p.waitForTimeout(300); }
-      if (act.reg) await p.click('#tReg');
+      await p.click(act.reg ? '#tReg' : '#tLog'); // K45: nové zařízení začíná na Nový hráč
       await p.fill('#nick', 'Dodo'); await p.fill('#pin', 'zkouska'); if (act.reg) await p.fill('#pin2', 'zkouska');
       await p.evaluate(() => document.getElementById('f').requestSubmit()); await p.waitForTimeout(300);
       const r = await p.evaluate(() => ({ z: __c.filter((x) => x[0] === 'nr_zdroj').map((x) => x[1].p_z), inn: !document.getElementById('in').hidden, ls: localStorage.getItem('gy-zdroj') }));

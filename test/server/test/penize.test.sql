@@ -162,7 +162,10 @@ begin
   r := nr_pen_med(array['p1','p2','g11','ch1','fl1'], 'X3');
   perform pg_temp.ok((r->>'pripsano')::int = 200 + 150 + 150, 'med: medaile z letů bez připojení zaplacené');
   for q in 1..20 loop r := nr_pen_let_off(jsonb_build_object('cid', 'Y' || q, 'dur', 3600, 'ear', '{"g":0}'::jsonb, 'sum', '{"g":99999,"row":9999}'::jsonb)); end loop;
-  perform pg_temp.ok((select (off->>'air')::int = 7200 from nr_stat where user_id = b::uuid), 'med: bez připojení nejvýš 2 hodiny letů za den');
+  perform pg_temp.ok((select (off->>'air')::int = 3600 from nr_stat where user_id = b::uuid), 'med: bez připojení nejvýš hodina letů za den');
+  update nr_stat set off = '{"dal":480}' where user_id = b::uuid; delete from nr_pen_pohyb where user_id = b::uuid;
+  r := nr_pen_let_off('{"cid":"R2","dur":490,"yr":2,"p0":0,"p1":480,"ear":{"g":0}}'); r := nr_pen_med(array['home','yr1'], 'R3');
+  perform pg_temp.ok((r->>'pripsano')::int = 1000, 'med: dokončený rok 2 jen z letu s připojením');
   delete from nr_let where user_id = b::uuid; delete from nr_stat where user_id = b::uuid; delete from nr_pen_pohyb where user_id = b::uuid; update nr_penize set med = '{}', darky = 0 where user_id = b::uuid;
   perform pg_temp.jako(a);
   delete from nr_stat where user_id = a::uuid;

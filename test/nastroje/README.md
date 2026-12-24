@@ -1130,7 +1130,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   přepsat i SQL (test29 C3). Nesplněné vrátí v `ne` [{k, ma, chce}], neúčtuje je a stupeň ve hře zase čeká; hláška `TXT30.medN / med0 / medK`.
 - Zdroje: příběh a roky = nejdál z letů ve stavu `ok`; součty, nejvíc v letu a počet letů = `nr_stat.s` + `nr_stat.off` (rezerva `med_rez` 5 %);
   série = dny s letem; mise dne = nejvýš jedna za den s letem; úroveň = nejvýš tolik, kolik dovolí 6 hvězd za let a 5 za den.
-- `nr_stat.off` = lety bez připojení (hra k nim posílá `sum`, `yr`, `p0`, `p1`), nejvýš `med_off_s` 7 200 s za den a ne víc času, než je věk účtu.
+- `nr_stat.off` = lety bez připojení (hra k nim posílá `sum`, `yr`, `p0`, `p1`), nejvýš `med_off_s` 3 600 s za den a ne víc času, než je věk účtu; postup jen v příběhu, roky 2+ jen s připojením.
   Do žebříčků ani do „nej“ nejde. Počty v letu nad `strop` × (délka + 5 s) se nezapočítají.
 - `pen.med` = vyplacené stupně; `PEN.onMed` podle nich srovná `M12.clm` (jiné zařízení, upravený prohlížeč). Medaile čeká ve frontě na zápis letu.
 - Převod starších hráčů: jednou (`k53_prevod`) ze zálohy `nr_postup` na serveru se stropem; spuštění ho smaže.

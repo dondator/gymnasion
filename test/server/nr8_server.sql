@@ -65,7 +65,7 @@ end $$;
 insert into public.nr_cfg(k, v) values ('k_rm_s', '1440') on conflict (k) do nothing;
 -- K53 ověření medailí: med_rez = o kolik smí být součet na serveru menší než práh (ztracené lety), med_off_s = kolik sekund letů bez
 -- připojení se za den započítá do medailí
-insert into public.nr_cfg(k, v) values ('med_rez', '0.05'), ('med_off_s', '7200') on conflict (k) do nothing;
+insert into public.nr_cfg(k, v) values ('med_rez', '0.05'), ('med_off_s', '3600') on conflict (k) do nothing;
 do $$ begin
   if not exists (select 1 from public.nr_cfg where k = 'k52_karantena') then
     update public.nr_cfg set v = '240' where k = 'k_letu_hod' and v = '40';
@@ -1215,12 +1215,13 @@ begin
   insert into nr_stat(user_id) values (p_uid) on conflict do nothing;
   select nr_stat.off into js from nr_stat where user_id = p_uid for update;
   js := nr_stat_soucet(js, d, sm);
-  -- postup: jen navazující let klasické hry a jen tak daleko, kolik dovolí čas
+  -- postup: jen navazující let příběhu a jen tak daleko, kolik dovolí čas. Roky 2+ se uznávají jen s připojením (velké odměny,
+  -- a další rok server stejně odemkne jen podle letů, které viděl)
   yr := (p_e->>'yr')::int; p0 := (p_e->>'p0')::numeric; p1 := (p_e->>'p1')::numeric;
-  if not coalesce((p_e->>'rm')::boolean, false) and yr between 1 and 99 and p0 >= 0 and p1 >= p0 and p1 <= (case when yr = 1 then (floor(p0 / 120) + 1) * 120 else 480 end)
+  if not coalesce((p_e->>'rm')::boolean, false) and yr = 1 and p0 >= 0 and p1 >= p0 and p1 <= least(480, (floor(p0 / 120) + 1) * 120)
      and p1 - p0 <= d * (1 + (nr_c('rez_k'))::numeric) + (nr_c('rez_s'))::numeric + (nr_c('naskok'))::numeric
-     and (yr - 1) * 480 + p0 <= nr_med_dal(p_uid) then
-    js := jsonb_set(js, '{dal}', to_jsonb(greatest(coalesce((js->>'dal')::numeric, 0), (yr - 1) * 480 + p1)));
+     and p0 <= nr_med_dal(p_uid) then
+    js := jsonb_set(js, '{dal}', to_jsonb(greatest(coalesce((js->>'dal')::numeric, 0), p1)));
   end if;
   update nr_stat set off = js where user_id = p_uid;
 end $$;
