@@ -5372,19 +5372,19 @@ body.tight .sh-root .sh-grid.k17g {
 .k35e .r i{display:block;font-style:normal;color:var(--ak-ice);font-size:24px}
 .k35z{width:1180px;box-sizing:border-box;padding:26px 34px 34px;gap:22px}
 .k35z .ak-tgs{width:100%;flex-direction:row}
-.k48t{display:flex;gap:16px;align-self:flex-start}
-#ov .k35z .k48t .ak-chip{padding:4px 22px 0}
+.k55t{display:flex;gap:16px;align-self:flex-start}
+#ov .k35z .k55t .ak-chip{padding:4px 22px 0}
 #ov .k35z .ak-chip.on{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d)}
-.k48g{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;width:100%}
-.k48r{display:grid;grid-template-columns:1fr 112px 70px 70px;gap:10px;align-items:center}
-.k48r b{font-size:24px;white-space:nowrap;text-align:left}
-#ov .k35z .k48r .ak-chip{width:100%;padding:4px 4px 0}
-.k48n{font-size:22px;font-weight:700;color:var(--ak-ice);line-height:1.2}
-.k48a{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;width:100%}
-#ov .k35z .k48a .ak-chip{width:100%;padding:4px 6px 0}
-#ov .k35z .k48a [data-ao]{grid-column:1/-1}
-.k48a p{grid-column:1/-1;margin:0;font-size:24px;line-height:1.35;font-weight:700;color:var(--ak-ice)}
-.k35z:not(.all) .k35zg,.k35z:not(.amb) .k48a,.k35z.all .k48g,.k35z.amb .k48g,.k35z.all .k48n,.k35z.amb .k48n{display:none}
+.k55g{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;width:100%}
+.k55r{display:grid;grid-template-columns:1fr 112px 70px 70px;gap:10px;align-items:center}
+.k55r b{font-size:24px;white-space:nowrap;text-align:left}
+#ov .k35z .k55r .ak-chip{width:100%;padding:4px 4px 0}
+.k55n{font-size:22px;font-weight:700;color:var(--ak-ice);line-height:1.2}
+.k55a{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;width:100%}
+#ov .k35z .k55a .ak-chip{width:100%;padding:4px 6px 0}
+#ov .k35z .k55a [data-ao]{grid-column:1/-1}
+.k55a p{grid-column:1/-1;margin:0;font-size:24px;line-height:1.35;font-weight:700;color:var(--ak-ice)}
+.k35z:not(.all) .k35zg,.k35z:not(.amb) .k55a,.k35z.all .k55g,.k35z.amb .k55g,.k35z.all .k55n,.k35z.amb .k55n{display:none}
 .k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;width:100%}
 .k35z.all{gap:16px}
 #ov .k35z .k35zg .ak-chip{width:100%;padding:4px 6px 0;height:46px}
@@ -6618,12 +6618,12 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // ---------- konec bloku VÝKON
   // =====================================================================================================
-  // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu; nahrané varianty K48 jsou volitelné)
+  // ---------- ZVUK (samostatný blok; Web Audio, zvuky se vyrábějí v kódu; nahrané varianty K55 jsou volitelné)
   // Použití odjinud:  SFX.play("jméno")  — gift (2. parametr = pořadí v řadě), row, del, pu (2. parametr
   //   "mag" | "x2" | "sled" | "shield"), near, hit, crash, rev, sec, chapter, record, click, buy, warn,
   //   claim (vyzvednutá odměna), whoosh (průlet střely; 2. parametr 0–1 = jak blízko).
   //   zap (úder blesku), thunder (hrom; 2. parametr = síla, 0.3 = z dálky).
-  //   Nahrané přírodní zvuky (K48): SFX.rec, soubory test/zvuky/, přehled v README K48.
+  //   Nahrané přírodní zvuky (K55): SFX.rec, soubory test/zvuky/, přehled v README K55.
   //   Zvuky scén (K37): SFX.cs("kfly" | "kfall" | "klaugh" | "finale", parametr); SFX.csCut() je měkce utne.
   // Nastavení: SFX.setSound(bool), SFX.setMusic(bool); stav SFX.sound(), SFX.musicOn(). Pamatuje se
   //   v xm-santa-snd a xm-santa-mus, výchozí zapnuto. Hudba (K33): soubory test/hudba/*.mp3 (viz MUS), skladbu
@@ -6871,9 +6871,9 @@ body.tight .sh-root .sh-grid.k17g {
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
     const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500 },
       GAPL = { near: 1, click: 1 };
-    // ----- K48: nahrané přírodní zvuky (test/zvuky/<role>-a|b.mp3). Role = zvuk v SND, jen vzdálený hrom ("far"), pták ("bird",
+    // ----- K55: nahrané přírodní zvuky (test/zvuky/<role>-a|b.mp3). Role = zvuk v SND, jen vzdálený hrom ("far"), pták ("bird",
     // průlet holuba) a saně-bonus ("sled") jsou zvlášť. Číslo = zesílení [A, B], aby špička ve hře odpovídala dnešnímu
-    // zvuku (spočítá test48.js; po výměně souboru přepsat). Bez načteného souboru hraje dnešní zvuk z SND.
+    // zvuku (spočítá test55.js; po výměně souboru přepsat). Bez načteného souboru hraje dnešní zvuk z SND.
     const REC = {
         zap: [0.232, 0.22], thunder: [0.179, 0.179], far: [0.0534, 0.0538], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
         sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.269, 0.269], hit: [0.127, 0.127],
@@ -6957,7 +6957,7 @@ body.tight .sh-root .sh-grid.k17g {
       a._hi.connect(o._hi || o);
       return a;
     }
-    // ----- K48: zvuky prostředí (NÁVRH, výchozí stav vypnuto): tiché smyčky zvuky/amb-*.mp3 za letu, asi 12 dB pod hudbou.
+    // ----- K55: zvuky prostředí (NÁVRH, výchozí stav vypnuto): tiché smyčky zvuky/amb-*.mp3 za letu, asi 12 dB pod hudbou.
     // Soubor má na konci 0,4 s navíc = opakovaný začátek, smyčka se točí uvnitř něj, takže zpoždění mp3 na švu nevadí.
     const AMB = { on: false, g: 0.174, L: 348390 / 44100, k: "", s: null, tm: 0, t1: 0 }; // <<< on: true = zapnuto pro všechny
     if (ZKUS && GU && GU.test && LS.get("xm-santa-prostredi", false) === true) AMB.on = true;
@@ -7021,7 +7021,7 @@ body.tight .sh-root .sh-grid.k17g {
       o.connect(lp);
       lp.connect(cmp);
       cmp.connect(c.destination);
-      // K48: nahrávky jdou mimo strop výšek (rolničky, ptáka a prásknutí by ztlumil), ale přes stejnou hlasitost a pojistku
+      // K55: nahrávky jdou mimo strop výšek (rolničky, ptáka a prásknutí by ztlumil), ale přes stejnou hlasitost a pojistku
       o._hi = c.createGain();
       o._hi.gain.value = VOL;
       o._hi.connect(cmp);
@@ -7035,7 +7035,7 @@ body.tight .sh-root .sh-grid.k17g {
       try {
         if (!ac && AC) {
           ac = new AC();
-          // K48: když výstup přeruší systém (hovor, Siri, sluchátka), zkusí se probudit sám; jinak to udělá první dotyk
+          // K55: když výstup přeruší systém (hovor, Siri, sluchátka), zkusí se probudit sám; jinak to udělá první dotyk
           ac.onstatechange = () => {
             if (ac.state !== "running" && !document.hidden) setTimeout(() => ac.state !== "running" && !document.hidden && unlock(), 300);
           };
@@ -7057,7 +7057,7 @@ body.tight .sh-root .sh-grid.k17g {
             s.start();
           }
         }
-        // K48: iPhone po hovoru, Siri nebo zamknutí občas hlásí „running“, ale čas stojí: s dotykem se výstup uspí a znovu probudí
+        // K55: iPhone po hovoru, Siri nebo zamknutí občas hlásí „running“, ale čas stojí: s dotykem se výstup uspí a znovu probudí
         if (ac && ev && ac.state === "running" && !document.hidden) {
           const n = performance.now();
           if (ac.currentTime !== acT) (acT = ac.currentTime), (acN = n);
@@ -7133,7 +7133,7 @@ body.tight .sh-root .sh-grid.k17g {
           return true;
         }
         const rl = recRole(name, arg, role);
-        if (RSEL[rl] && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K48
+        if (RSEL[rl] && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K55
         SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
         return true;
       } catch (e) {}
@@ -7169,7 +7169,7 @@ body.tight .sh-root .sh-grid.k17g {
             if (!b.fired || b.wh || b.gone || b.x - PX > (speed() + 520) * 0.13) continue;
             b.wh = 1;
             const q = Math.abs(b.y - y);
-            if (q > 40 && q < 150) play("whoosh", (150 - q) / 110, null, b.pz === 1 ? "bird" : ""); // K48: holub (město) má vlastní nahrávku
+            if (q > 40 && q < 150) play("whoosh", (150 - q) / 110, null, b.pz === 1 ? "bird" : ""); // K55: holub (město) má vlastní nahrávku
           }
           const rb = K21.fly ? K21.wb0 : yMode ? ybest : best,
             rec = rb > 0 && score() > rb;
@@ -7198,7 +7198,7 @@ body.tight .sh-root .sh-grid.k17g {
         XLOOP = 2, // prolnutí konce skladby do jejího začátku
         XEND = 1.5, // K37: poslední vteřina a půl souboru se nehraje: skladby tam doznívají do ticha a prolnutí by mělo díru
         DUCK = 0.5, // K37: hlasitost skladby kapitoly ve scéně na jejím konci (−6 dB)
-        DUCKP = 0.35, // K48: v pauze hudba nezmizí, jen se ztlumí (−9 dB)
+        DUCKP = 0.35, // K55: v pauze hudba nezmizí, jen se ztlumí (−9 dB)
         DUCKV = 0.625, // rychlost ztlumení a návratu za s (na polovinu za 0,8 s)
         WAITN = 30000, // nejdéle tolik ms čeká stará skladba na načtení nové (pomalá síť); dřív 4 s a pak ticho
         AGAIN = 15000, // nenačtená skladba se po této době zkusí znovu (výpadek sítě), nejvýš 3×
@@ -7222,7 +7222,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (st === "dead" && deadT < XOUT) return KAP[pas] || "menu";
         return "menu";
       }
-      // K48: kolikrát tišeji: scéna na konci kapitoly, pauza, chvíle po pádu
+      // K55: kolikrát tišeji: scéna na konci kapitoly, pauza, chvíle po pádu
       const duck = () => (st === "pdone" || (st === "dead" && deadT < XOUT) ? DUCK : st === "play" && paused ? DUCKP : 1);
       const allowed = () => mus && gest && !document.hidden;
       // první dotyk: prvky vzniknou a hned se v něm přehraje ticho, od té chvíle smí hrát kdykoli
@@ -7328,7 +7328,7 @@ body.tight .sh-root .sh-grid.k17g {
           const on = allowed(),
             ply = st === "play" || st === "rev" || st === "pdone";
           if (cur && !cur.k) cur = null;
-          // K48: skladbu nejde načíst → místo ticha hraje dál ta, co hraje, jinak kterákoli načtená (menu)
+          // K55: skladbu nejde načíst → místo ticha hraje dál ta, co hraje, jinak kterákoli načtená (menu)
           if (isBad(k)) k = cur && !isBad(cur.k) ? cur.k : isBad("menu") ? "" : "menu";
           if (cur && cur.k !== k && on) {
             // nová skladba; stará zní dál, dokud se nová opravdu nerozehraje
@@ -7453,7 +7453,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (!b) return;
           const b0 = bank;
           // K38: vyzvednutí odměny má vlastní zvuk (claim), klik by zněl zároveň s ním
-          if (b.matches(".k7take,.k12take,.n8take,.dgb,.k35z [data-r],.k35z [data-a],.k35z [data-z]")) return; // K48: ani ve zkoušce zvuků
+          if (b.matches(".k7take,.k12take,.n8take,.dgb,.k35z [data-r],.k35z [data-a],.k35z [data-z]")) return; // K55: ani ve zkoušce zvuků
           setTimeout(() => play(bank < b0 ? "buy" : "click"), 0);
         },
         true,
@@ -11745,8 +11745,8 @@ body.tight .sh-root .sh-grid.k17g {
     ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],
     ["Úder blesku", "zap"], ["Hrom", "thunder"],
   ];
-  // K48: srovnání přírodních zvuků [role, popis]; pořadí = čísla, kterými majitel odpovídá („1A, 2B…“), neměnit
-  const SND48 = [["zap", "Úder blesku"], ["thunder", "Hrom"], ["far", "Hrom z dálky"], ["bird", "Pták (holub)"], ["whoosh", "Průlet střely"],
+  // K55: srovnání přírodních zvuků [role, popis]; pořadí = čísla, kterými majitel odpovídá („1A, 2B…“), neměnit
+  const SND55 = [["zap", "Úder blesku"], ["thunder", "Hrom"], ["far", "Hrom z dálky"], ["bird", "Pták (holub)"], ["whoosh", "Průlet střely"],
     ["sled", "Saně"], ["kfly", "Krampusovy saně"], ["klaugh", "Krampusův smích"], ["crash", "Pád"], ["hit", "Náraz do štítu"]];
   function k35Sounds() {
     const stg = ov.querySelector(".ak-st");
@@ -11757,14 +11757,14 @@ body.tight .sh-root .sh-grid.k17g {
       bt = (n, v, l) => '<button class="ak-chip" data-r="' + n + '" data-v="' + v + '" aria-label="' + l + '">' + l + "</button>";
     stg.insertAdjacentHTML(
       "beforeend",
-      '<div class="ak-pz ovl"><div class="ak-pzp k35z"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXT35.snd + '</div><div class="k48t"><button class="ak-chip" data-p="0">' + TXT35.cmp + '</button><button class="ak-chip" data-p="1">' + TXT35.all + '</button><button class="ak-chip" data-p="2">' + TXT35.amb +
-        '</button></div><div class="k48g">' + SND48.map(([n, l], i) => '<div class="k48r"><b>' + (i + 1) + ". " + l + "</b>" + bt(n, "", TXT35.now) + bt(n, "a", "A") + bt(n, "b", "B") + "</div>").join("") + '</div><div class="k48a"><button class="ak-chip" data-ao></button>' + [["mesto", "Město"], ["mraky", "Nad mraky"], ["pol", "Pól"], ["boure", "Bouře (rok 4)"]].map(([k, l]) => '<button class="ak-chip" data-a="' + k + '">' + l + "</button>").join("") + "<p>" + TXT35.ambN + '</p></div><div class="k48n"></div><div class="k35zg">' +
+      '<div class="ak-pz ovl"><div class="ak-pzp k35z"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXT35.snd + '</div><div class="k55t"><button class="ak-chip" data-p="0">' + TXT35.cmp + '</button><button class="ak-chip" data-p="1">' + TXT35.all + '</button><button class="ak-chip" data-p="2">' + TXT35.amb +
+        '</button></div><div class="k55g">' + SND55.map(([n, l], i) => '<div class="k55r"><b>' + (i + 1) + ". " + l + "</b>" + bt(n, "", TXT35.now) + bt(n, "a", "A") + bt(n, "b", "B") + "</div>").join("") + '</div><div class="k55a"><button class="ak-chip" data-ao></button>' + [["mesto", "Město"], ["mraky", "Nad mraky"], ["pol", "Pól"], ["boure", "Bouře (rok 4)"]].map(([k, l]) => '<button class="ak-chip" data-a="' + k + '">' + l + "</button>").join("") + "<p>" + TXT35.ambN + '</p></div><div class="k55n"></div><div class="k35zg">' +
         SND35.map((q, i) => '<button class="ak-chip" data-z="' + i + '">' + q[0] + "</button>").join("") + '</div><div class="ak-tgs">' + tg("snd", SFX.sound(), TXTU.snd) + tg("mus", SFX.musicOn(), TXTU.mus) + "</div></div></div>",
     );
     const w = stg.lastElementChild;
     let tm = [], wait = "";
     const stop = () => (tm.forEach(clearTimeout), (tm = []), (wait = "")),
-      note = (t) => (w.querySelector(".k48n").textContent = t),
+      note = (t) => (w.querySelector(".k55n").textContent = t),
       page = (p) => {
         w.firstElementChild.classList.toggle("all", p === 1);
         w.firstElementChild.classList.toggle("amb", p === 2);

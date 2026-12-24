@@ -164,7 +164,7 @@ async function hudba() {
   const naMenu = (p) => p.waitForFunction(() => window.__fx.SFX._mu().want === 'menu', null, { polling: 20, timeout: 60000 }); // čas po pádu běží v čase hry
   const sil = (m) => m.els.every((e) => !e.playing || e.v === 0);
 
-  // K48: každý přechod hry. Po kliknutí se 30× za s čte hlasitost; hudba nesmí nikde zmizet a do 1,5 s musí hrát správná skladba
+  // K55: každý přechod hry. Po kliknutí se 30× za s čte hlasitost; hudba nesmí nikde zmizet a do 1,5 s musí hrát správná skladba
   async function prechody() {
     const G = await game({ sec: 12, pas: 4, yr: 2, bank: 5000, fl: 30 }), p = G.page;
     await p.mouse.click(5, 5); await p.waitForTimeout(50); await W(p, 3200);
@@ -176,7 +176,7 @@ async function hudba() {
       ok(`přechod ${nm}: hraje ${k}, nikdy ticho`, m.want === k && on(m, k) && m.els.find((e) => e.k === k).gl > 0.02 && lo >= min, { lo, want: m.want, els: m.els, r: r.filter((_, i) => i % 6 === 0).map((x) => [+x[1].toFixed(2), x[2]]) }); return r;
     };
     // všechna tlačítka menu, která nespouštějí let ani neopouštějí stránku
-    const S = await p.evaluate(() => [...document.querySelectorAll('.ak-st button, .ak-st [role=button]')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#go, #akFs, [data-tg]')).map((b, i) => { b.dataset.k48 = i; return b.id ? '#' + b.id : (b.getAttribute('aria-label') || b.textContent || b.className).trim().slice(0, 24); }));
+    const S = await p.evaluate(() => [...document.querySelectorAll('.ak-st button, .ak-st [role=button]')].filter((b) => b.offsetParent && !b.disabled && !b.matches('#go, #akFs, [data-tg]')).map((b, i) => { b.dataset.k55 = i; return b.id ? '#' + b.id : (b.getAttribute('aria-label') || b.textContent || b.className).trim().slice(0, 24); }));
     let seen = 0, bad = [], url = p.url();
     for (let i = 0; i < S.length; i++) {
       await p.evaluate(() => { window.__R.length = 0; });

@@ -1,4 +1,4 @@
-// K48: nahrané přírodní zvuky. node test48.js   (ZISK=1 → jen vypíše tabulku zesílení REC pro hra.html)
+// K55: nahrané přírodní zvuky. node test55.js   (ZISK=1 → jen vypíše tabulku zesílení REC pro hra.html)
 const fs = require('fs'), path = require('path'), http = require('http');
 const { open } = require('./h.js');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();

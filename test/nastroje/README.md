@@ -737,7 +737,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Hudba (`MU` uvnitř SFX): soubory `test/hudba/{menu,les,mesto,mraky,pol}.mp3` (co kam patří: `test/hudba/README.md`). `want()` vybírá skladbu
   podle `st` a `pas`; let = kapitola, po pádu 1,2 s ztlumení a pak menu, jinak menu. Dva prvky `<audio>` přes Web Audio: kapitola → kapitola
   3 s prolnutí, konec skladby → její začátek 2 s, 10 s předem se chystá další. Opakovaný pokus do minuty pokračuje tam, kde skladba přestala;
-  po přeletu do další kapitoly začíná od začátku. Vypnutí a skrytá karta = ticho a zastavení (pauza jen ztlumí, K48).
+  po přeletu do další kapitoly začíná od začátku. Vypnutí a skrytá karta = ticho a zastavení (pauza jen ztlumí, K55).
 - Chybějící nebo nenačtený soubor: ticho, zkusí se až po události `online` nebo novém načtení. Prohlížeč k němu sám vypíše jeden řádek 404.
 - `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
 - Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
@@ -1099,12 +1099,12 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
   takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
-## K48: nahrané varianty přírodních zvuků, přechody hudby, zvuky prostředí (24. 12.)
+## K55: nahrané varianty přírodních zvuků, přechody hudby, zvuky prostředí (24. 12.)
 - **Nahrávky** `test/zvuky/<role>-a|b.mp3` (ElevenLabs, flow 5WF0CTdWep1Fnx8HpTSt; mono 44,1 kHz, 96 kb/s, 210 kB). Role: `zap`, `thunder`, `far` (hrom 0,3), `bird` (průlet
   holuba ve městě, dnes stejný tón jako `whoosh`), `whoosh`, `sled` (bonus Saně), `kfly`, `klaugh`, `crash`, `hit`. Ostatní zvuky jsou tónové a nemají se měnit.
 - **Výchozí stav = dnešní zvuky.** Po výběru majitele zapsat do `RSEL` v bloku ZVUK, např. `{ zap: "a", bird: "b" }`; nepoužité soubory pak smazat. Ve zkušební verzi
   si volbu pamatuje `xm-santa-zvuky` (jen v daném zařízení, ostrá hra ji nečte). Předem se stahují jen zvolené soubory, všech 20 až po otevření Zkoušky zvuků.
-- `REC` = zesílení, se kterým má nahrávka ve hře stejnou špičku jako dnešní zvuk. Po výměně souboru: `ZISK=1 node test48.js` a čísla přepsat. Stejná špička neznamená stejný
+- `REC` = zesílení, se kterým má nahrávka ve hře stejnou špičku jako dnešní zvuk. Po výměně souboru: `ZISK=1 node test55.js` a čísla přepsat. Stejná špička neznamená stejný
   dojem hlasitosti; doladit podle poslechu.
 - Nahrávky jdou přes `_hi` (hlasitost a pojistka, bez stropu 5 kHz, který by ztlumil rolničky). Nenačtený soubor = dnešní zvuk. Četnost (`GAP`) platí dál, obchází ji jen `SFX.rec.test`.
 - `zap-a` a `whoosh-b` se nepovedly (téměř ticho, resp. dutý úder), místo nich jsou výřezy: `zap-a` = začátek hromu A bez basů, `whoosh-b` = střed Krampusových saní A.
@@ -1113,4 +1113,4 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   znovu po načtení hlavičky; výstup přerušený hovorem / Siri se zkusí probudit sám, zaseklý probudí dotyk. Ruší to „pauza = ticho“ z K33.
 - **Zvuky prostředí** (`AMB`, `zvuky/amb-*.mp3`, 230 kB): návrh, **výchozí vypnuto**; `AMB.on = true` zapne všem. Smyčka 7,9 s se točí uvnitř souboru, který má na konci 0,4 s
   zopakovaného začátku. −26 LUFS × 0,174 = asi 12 dB pod hudbou.
-- Kontroly: `test48.js` (délky, špičky, volba, záloha, bez připojení, prostředí), `test35.js` (okno), `test33.js` část `prechody` (každý přechod hry, hlasitost po celou dobu).
+- Kontroly: `test55.js` (délky, špičky, volba, záloha, bez připojení, prostředí), `test35.js` (okno), `test33.js` část `prechody` (každý přechod hry, hlasitost po celou dobu).
