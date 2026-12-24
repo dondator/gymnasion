@@ -5960,7 +5960,7 @@ body.tight .sh-root .sh-grid.k17g {
 .p3o u .gi{width:21px;height:21px;margin-top:-4px}
 .p3o.no u{background:var(--ak-track);color:var(--ak-ice)}.p3o.no>svg,.p3o.no b{opacity:.75}
 .p3o.on{box-shadow:inset 0 0 0 4px var(--ak-green),0 6px 0 var(--ak-deep)}
-.p3o u.ok{background:var(--ak-green);color:#fff;padding:0 8px}
+.p3o u.vr{background:#fff}
 .p3sq{position:absolute;left:40px;bottom:24px;display:flex;gap:16px}
 #ov .p3sq .ak-btn.sec.sq{width:78px;height:76px;margin:0}
 #ov .ak-st .p3sq .ak-btn.sec::after{inset:-6px -5px}
@@ -18623,14 +18623,15 @@ body.tight .sh-root .sh-grid.k17g {
     return u ? '<img src="' + u + '" alt="" width="' + sz + '" height="' + sz + '">' : '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '">' + AKP.trophy + "</svg>";
   };
   const p3Tile = (im, c) => '<span class="p3t' + c + '"><svg viewBox="0 0 64 60">' + lpSvg(im) + "</svg></span>";
-  // Náskok a Štít u Znovu: klepnutí koupí jeden kus na příští let, druhé klepnutí ho vrátí (druhý štít jen v obchodě)
+  // Náskok a Štít u Znovu: klepnutí dělá to samé co v menu (oneNx, K66): Náskok 0 ↔ 1, Štít 0 → 1 → 2 → 0
   function p3One(k) {
     const i = oneInfo(k),
-      no = !i.n && (i.lock || bank < i.price),
+      nx = oneNx(k),
+      no = !i.n && (nx === "lock" || bank < i.price),
       nm = k === "head" ? TXT4.head : TXT4.shield;
     return (
-      '<button class="p3o' + (i.n ? " on" : "") + (no ? " no" : "") + '" data-p3="' + k + '" aria-pressed="' + !!i.n + '"><svg viewBox="0 0 24 24">' + SHI[k] + "</svg><b>" + nm + "</b>" +
-      (i.n ? '<u class="ok">' + ai("check") + "</u>" : i.lock ? "<u>" + ai("lock") + "</u>" : "<u>" + gi() + i.price + "</u>") + "</button>"
+      '<button class="p3o' + (i.n ? " on" : "") + (no ? " no" : "") + '" data-p3="' + k + '" data-nx="' + nx + '"><svg viewBox="0 0 24 24">' + SHI[k] + "</svg><b>" + nm + (k === "sh" && i.n ? " " + i.n + "×" : "") + "</b>" +
+      (nx === "back" ? '<u class="vr">' + TXT4.giveBack + "</u>" : nx === "lock" ? "<u>" + ai("lock") + "</u>" : "<u>" + (i.n ? "+" : "") + gi() + i.price + "</u>") + "</button>"
     );
   }
   // oslavy: naskočí (dvě vedle sebe, jen když se obě vejdou), 2,8 s stojí, zmizí. Místo pro ně je v rozložení pořád volné.
@@ -18842,8 +18843,9 @@ body.tight .sh-root .sh-grid.k17g {
           const k = b.dataset.p3,
             i = oneInfo(k);
           if (!PEN.open()) return N8.say(TXT30.slot), shShake(b);
-          if (i.n) while (ONE[k] > 0) oneBack(k);
-          else if (i.lock) return N8.say(i.lock), shShake(b);
+          const nx = oneNx(k);
+          if (nx === "back") while (ONE[k] > 0) oneBack(k);
+          else if (nx === "lock") return N8.say(i.lock), shShake(b);
           else if (!oneBuy(k)) return shShake(b);
           SK.set(bank);
           if (!canUp() && $("#shopO")) $("#shopO").remove();

@@ -1289,7 +1289,7 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - Kontrola `test59.js`.
 ## K62: po letu „Cesta“, mise za letu jen kartou, poloha pasáže v roce (24. 12.)
 - **Po letu** (`showEnd`, blok K62, styly `.p3*`): nadpis „Rok 2 · 4/8 · název · procento“, řada všech pasáží roku `.p3st` (hotové zelené, tahle žlutá, další tmavé; právě
-  proletěné naskočí), cesta `.p3p` (já nad pruhem, soupeř pod ním), `+N` dárků, Znovu a u něj Náskok a Štít (`p3One`: druhé klepnutí věc vrátí). Obchod jen když `canUp()`.
+  proletěné naskočí), cesta `.p3p` (já nad pruhem, soupeř pod ním), `+N` dárků, Znovu a u něj Náskok a Štít (`p3One`, klepnutí jako v menu: `oneNx`). Obchod jen když `canUp()`.
   Rudý měsíc má místo cesty pruh krajin a řádek „4. místo +3 000 · do 3. místa chybí …“ (`.p3wk`).
 - **Oslavy** (`p3Run`): kapitola, mise, mise dne, úroveň, medaile, posun v žebříčku naskočí vedle dárků (dvě, když se vejdou), 2,8 s stojí a zmizí. Červená hláška
   „Nová medaile“ po letu není (`medNew` si vezme `showEnd`). Hvězdy a dárky už po letu nikam nelétají (`k9StarFx`, `k14Go`, `k7Burst` pryč).
