@@ -162,10 +162,10 @@ const { open } = require('./h.js');
             if (ex < 0.6 - 1e-9 || ex > 1.3) bad2.push([n, p, 'mimo 0,6–1,3', ex]); } }
         ok('10g2 roky 3+: hustota, zvláštní překážky a blesky podle tabulek K31, hustota 0,6–1,3', !bad2.length, bad2.slice(0, 4));
         yr(5); T.menu(); T.k21do.go(); const bad3 = [];
-        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== 1) bad3.push([k, T.y16().dnK]); }
+        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== (k < 4 ? 1 : T.y16().Y16.lN[4][0])) bad3.push([k, T.y16().dnK]); }
         { let b4 = []; for (let k = 1; k <= 14; k++) for (let p = 0; p < 4; p++) { const e = Math.min(cap, V * bands[p][0] * Math.pow(1.035, Math.max(0, k - 2))); if (Math.abs(Y.yVAt(k, p, 0) - e) > 1e-9) b4.push([k, p]); }
           ok('10g4 Rudý měsíc: rychlost kol dál × 1,035 za kolo (tabulka vN se ho netýká)', !b4.length && Y.yCalm() === 0, b4); }
-        ok('10g3 Rudý měsíc: hustota kola 1 + 4 % za kolo, strop 1,3 (tabulky roků se ho netýkají)', !bad3.length, bad3);
+        ok('10g3 Rudý měsíc: hustota kola 1 + 4 % za kolo, strop 1,3 (tabulky hustoty se ho netýkají; K60: podíl vícenásobných blesků od kola 4 jako rok 4)', !bad3.length, bad3);
         T.menu(); }
       // přes hranici kapitol i půlek v jednom letu bez cuknutí
       // (základní rychlost bez saní / bonusů: Y.yV = baseV)

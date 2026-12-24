@@ -6750,15 +6750,15 @@ body.tight .sh-root .sh-grid.k17g {
   function skyFill() {
     const m = g.getTransform(),
       q = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v / 4) * 4))),
-      a = q(skyC[0]),
-      b = q(skyC[1]);
+      a = q(rmSky(skyC[0], 0)),
+      b = q(rmSky(skyC[1], 1));
     if (lowFx) {
-      g.fillStyle = hx(a.map((v, i) => v + (b[i] - v) * 0.62 + (R3.on ? [19, -24, 32][i] : 0)));
+      g.fillStyle = hx(a.map((v, i) => v + (b[i] - v) * 0.62 + [19, -24, 32][i] * R3.a));
       g.fillRect(0, 0, W, GROUND + 18);
       return;
     }
     const sa = fx.star > 0.02 ? Math.round(Math.min(1.5, fx.star) * 8) : 0,
-      key = hx(a) + hx(b) + sa + "|" + cv.width + "|" + cv.height;
+      key = hx(a) + hx(b) + sa + "|" + Math.round(R3.a * 32) + "|" + cv.width + "|" + cv.height;
     if (key === PF.key) PF.n++;
     else {
       PF.key = key;
@@ -6783,15 +6783,20 @@ body.tight .sh-root .sh-grid.k17g {
     g.setTransform(m);
   }
   // Měsíc jako předkreslený obrázek: kotouč s krátery a dvojitým kotoučem záře (při méně efektů bez záře).
-  function moonSpr(L, mA) {
-    if (R3.on && !K21.fly) return r3Sun(mA);
-    const R = L.big ? 66 : 46,
-      R2 = Math.ceil(R * (lowFx ? 1 : 1.74)) + 2,
-      // K21: v Rudém měsíci je měsíc červený s červenou září (barvy z návrhu), v klasické hře žlutý
-      rd = K21.fly,
-      MC = rd ? ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"] : ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"];
+  // lk = vzhled, pod kterým se kreslí (0 = noc): rok 3 má místo měsíce slunce, Rudý měsíc ve vzhledu roku 3 a 4 viz rmMoon (K60)
+  function moonSpr(L, mA, lk = R3.yr) {
+    if (lk === 3 || lk === 4) {
+      if (K21.fly) return rmMoon(lk, mA);
+      if (lk === 3) return r3Sun(mA);
+    }
+    // K21: v Rudém měsíci je měsíc červený s červenou září (barvy z návrhu), v klasické hře žlutý
+    return moonDr((L.big ? 1 : 0) + "" + (lowFx ? 1 : 0) + (K21.fly ? "r" : ""), 800, 112, L.big ? 66 : 46, mA, K21.fly ? MOONC.r : MOONC.y);
+  }
+  const MOONC = { r: ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"], y: ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"] };
+  function moonDr(key, mx, my, R, mA, MC) {
+    const R2 = Math.ceil(R * (lowFx ? 1 : 1.74)) + 2;
     g.globalAlpha = mA;
-    spr("moon" + (L.big ? 1 : 0) + (lowFx ? 1 : 0) + (rd ? "r" : ""), 800, 112, R2 * 2, R2 * 2, R2, R2, () => {
+    spr("moon" + key, mx, my, R2 * 2, R2 * 2, R2, R2, () => {
       if (!lowFx) {
         g.fillStyle = MC[0] + ".2)";
         g.beginPath();
@@ -6840,7 +6845,8 @@ body.tight .sh-root .sh-grid.k17g {
   // Sníh (při „méně efektů“ se nekreslí). Jedna cesta se všemi vločkami vyšla v měření nejlevněji.
   function flakesDraw() {
     if (lowFx) return;
-    if (R4) return; // K43: v roce 4 padá sníh za herní vrstvou (r4Snow)
+    if (R3.b > 0.98) return; // K43: v roce 4 padá sníh za herní vrstvou (r4Snow)
+    g.globalAlpha = 1 - R3.b;
     g.fillStyle = fx.cl > 0.5 && fx.storm < 0.5 ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.8)";
     g.beginPath();
     for (const f of flakes) {
@@ -6848,6 +6854,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.arc(f[0], f[1], f[2], 0, 7);
     }
     g.fill();
+    g.globalAlpha = 1;
   }
   // Postava v letu z předkresleného obrázku (jen při „méně efektů“). Kreslení postavy po částech je
   // nejdražší jednotlivá věc snímku (desítky malých tvarů). Plamen bliká ve 4 uložených fázích, nohy při
@@ -9407,7 +9414,7 @@ body.tight .sh-root .sh-grid.k17g {
       [[6, "", 2], [2, "", 1], [1, "lc", 1]],
     ],
   };
-  const r3Is = () => yMode && !K21.fly && yFl === 3;
+  const r3Is = () => yMode && (K21.fly ? K21.k >= 3 : yFl === 3); // K60: v Rudém měsíci od kola 3
   function r3Mix(x) {
     R3M.fz = -1;
     if (!r3Is()) return -1;
@@ -10206,7 +10213,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   function ltDraw() {
     if (LT.dark > 0.01) {
-      g.fillStyle = "rgba(4,6,24," + (R4 ? 0.28 : 0.42) * LT.dark + ")";
+      g.fillStyle = "rgba(4,6,24," + (0.42 - 0.14 * R3.b) * LT.dark + ")";
       g.fillRect(0, VT, VW, VB - VT);
     }
     const b = LT.cur;
@@ -10962,9 +10969,11 @@ body.tight .sh-root .sh-grid.k17g {
   function step(dt) {
     if (menuBg()) menuScene();
     csStep(dt);
-    const wind = R4 ? 260 : 20 + 120 * fx.fog;
+    const wn0 = 20 + 120 * fx.fog,
+      wind = wn0 + (260 - wn0) * R3.b,
+      fl4 = 1 + 0.6 * fx.fog + (3.4 - 0.6 * fx.fog) * R3.b;
     for (const f of flakes) {
-      f[1] += f[3] * dt * (R4 ? 4.4 : 1 + 0.6 * fx.fog);
+      f[1] += f[3] * dt * fl4;
       f[0] -= (st === "play" ? speed() * 0.12 + wind : 20) * dt;
       if (f[1] > VB) {
         f[1] = VT - 4;
@@ -13737,7 +13746,7 @@ body.tight .sh-root .sh-grid.k17g {
     yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
     yDnK = () => (yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())),
     ySpc = (v) => (yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
-    yLtK = () => (yL() ? Y16.lN[yL()][pas] : 1),
+    yLtK = () => (yL() ? Y16.lN[yL()][pas] : k43On() ? Y16.lN[4][pas] : 1), // K60: blesky od kola 4 jako v roce 4
     yCalm = () => (yL() ? Y16.cN[yL()] : 0),
     // K21: kolo 1 Rudého měsíce = rok 1 v čase kapitoly (tt), od kola 2 jako rok N
     yTe = (tt) => (K21.fly && K21.k < 2 ? Math.max(0, Math.min(PEND, tt)) : 2 * CHT + Math.max(0, Math.min(PEND, tt)) / 3);
@@ -13780,7 +13789,7 @@ body.tight .sh-root .sh-grid.k17g {
     null,
     { ltW: [1.15, 1.1], lt2: [0.3, 0.35], lt3: [0, 0] },
   ];
-  const k43On = () => yMode && !K21.fly && yP() === 4;
+  const k43On = () => yMode && (K21.fly ? K21.k >= 4 : yP() === 4); // K60: v Rudém měsíci od kola 4
   function ydv(k) {
     const q4 = k43On() && K43LT[pas] && K43LT[pas][k];
     if (q4) return q4[0] + (q4[1] - q4[0]) * Math.max(0, Math.min(1, t / PEND));
@@ -14054,6 +14063,7 @@ body.tight .sh-root .sh-grid.k17g {
     msCheck();
     yVc = baseV(t);
     K21.k++;
+    if (R3.z[0] !== rokN(K21.k)) rokPal(rokN(K21.k)); // jen při skoku bez předchozího kroku (zkoušky); jinak vzhled připravil rokStep
     pas = 0;
     t -= PEND;
     nextBall -= PEND;
@@ -14488,6 +14498,7 @@ body.tight .sh-root .sh-grid.k17g {
   // projde Santou přesně v t = PEND i když mezitím přibudou nebo skončí saně (1,6× rychlost); žádný skok, jen se pás
   // proti zemi nepatrně posune. Za hranicí už jede se zemí.
   function prStep(dt, v) {
+    if (K21.fly) rokStep();
     if (!PR.on) {
       if (!yMode || !(pas < 3 || K21.fly) || t >= PEND) return;
       const m = PX + baseV(t) * (PEND - t + 0.6 * Math.min(sledT, PEND - t)),
@@ -14514,6 +14525,7 @@ body.tight .sh-root .sh-grid.k17g {
       PR.on = false;
       BG.z = zi;
       BG.p = -1;
+      if (K21.fly) rokStep(); // K60: hned v tomtéž kroku, jinak by jeden snímek problikl starý vzhled
     }
   }
   // klid na hranici: poslední překážka staré kapitoly doletí k Santovi nejpozději PR.cA s před hranicí, další nejdřív
@@ -14551,9 +14563,10 @@ body.tight .sh-root .sh-grid.k17g {
     if (!PR.q) {
       const Z = bgZone(z);
       PR.q = Z.L.filter((l) => l.lo || !lowFx).map((l) => () => bgTouch(l));
-      if (R4) for (const l of r4Str(z)) PR.q.push(() => bgTouch(l)); // K43
+      if (R3.z[z] === 4) for (const l of r4Str(z)) PR.q.push(() => bgTouch(l)); // K43
       if (!lowFx) for (const k of new Set((BGDL[WL[z].gr] || []).filter((q) => typeof q === "string"))) PR.q.push(() => ((R3.sc = 1), spr("gd" + k, -4000, 0, ...BGDS[k], BGD[k]), (R3.sc = 0), undefined));
       if (lowFx && WL[z].aur) PR.q.push(() => aurLow(-4000));
+      PR.q = PR.q.map((f) => () => rokAs(R3.z[z], f)); // K60: vrstvy ve vzhledu své kapitoly
       PR.qi = 0;
     }
     // (změna velikosti okna nebo úsporného režimu: chybějící vrstva se nakreslí znovu, zase po jedné)
@@ -14654,7 +14667,15 @@ body.tight .sh-root .sh-grid.k17g {
     BG.fr++;
     BG.z = zi;
     BG.p = -1;
-    if (R3.on || !!La.big === !!Lb.big) moonSpr(La, mA);
+    const l0 = R3.z[PR.z0],
+      l1 = R3.z[PR.z1],
+      ml = (l) => (l === 4 ? r4Moon() : mA);
+    if (l0 !== l1) {
+      // K60: jiný vzhled v dalším kole Rudého měsíce: měsíce se prolnou
+      const u = ease(q);
+      if (u < 0.99) moonSpr(La, ml(l0) * (1 - u), l0);
+      if (u > 0.01) moonSpr(Lb, ml(l1) * u, l1);
+    } else if (R3.on || !!La.big === !!Lb.big) moonSpr(La, ml(l0));
     else {
       // velký měsíc hvězdné noci se plynule zmenší: uložený obrázek velkého měsíce se jen kreslí menší
       const c = SPR.get("moon1" + (lowFx ? 1 : 0) + (K21.fly ? "r" : ""));
@@ -14666,11 +14687,13 @@ body.tight .sh-root .sh-grid.k17g {
         g.globalAlpha = 1;
       }
     }
-    if (R4) r4Sky();
+    if (R3.b > 0) r4Sky();
     const xs = (f) => PR.m + (f - 0.5) * PR.L, // místo na obrazovce, kde prF = f
       ok = (l) => l.lo || !lowFx,
       mt = (Z) => Z.T.k === "hills" || Z.T.k === "ice";
-    const old = (i) => {
+    const old = (i) => rokAs(l0, () => old0(i)),
+      nw = (i) => rokAs(l1, () => nw0(i));
+    const old0 = (i) => {
       const l = A.L[i];
       if (!ok(l)) return;
       if (up) {
@@ -14682,7 +14705,7 @@ body.tight .sh-root .sh-grid.k17g {
       } else if (!i && mt(A)) prHaze(l, 1 - ease(q * 1.6 - 0.1), PR_MC(A.T));
       else prSkew(l, xs(0.15), xs(1), 492 - l.top);
     };
-    const nw = (i) => {
+    const nw0 = (i) => {
       const l = N.L[i];
       if (!ok(l)) return;
       if (!i && mt(N)) prHaze(l, ease(q * 1.8 - 0.5), PR_MC(N.T));
@@ -25944,6 +25967,7 @@ body.tight .sh-root .sh-grid.k17g {
       SPR.clear();
       sprK = S;
     }
+    if (R3.sc && R3.yr) key += "@" + R3.yr; // K60: kulisy dvou vzhledů vedle sebe
     let c = SPR.get(key);
     if (!c) {
       if (SPR.size > 500) SPR.clear();
@@ -26034,7 +26058,9 @@ body.tight .sh-root .sh-grid.k17g {
   // předkreslené pruhy a kulisy (0 = noc), rokVzhled() vybere sadu podle letu; volá se jen v reset() a v menu, nikdy za letu.
   // GR0 = barvy země v noci: led, sníh [vršek, stín, proužky], ulice [stín chodníku, obrubník, silnice, stín ostrůvků], stín postavy.
   const GR0 = { ice: ["#D4F5FF", "#8AD4F4", "#FFFFFF"], snow: ["#FFFFFF", "#D5E2FF", "#FFFFFF"], str: ["#D5E2FF", "#3D4F9E", "#0B1650", "#A9BEF0"], sm: ["#5676CC", "#6E8CDB"] };
-  const R3 = { on: false, yr: 0, N: null, mc: {}, G: GR0 };
+  // K60: z = vzhled každého z 12 úseků (v přechodu mezi koly Rudého měsíce má pól jiný než les), yr / on / R4 = vzhled, pod kterým se
+  // právě kreslí (rokAs ho přepne jen na chvíli), a / b / c / G = podíl vzhledu roku 3 / 4 / 5 a barvy země v tomto snímku (rokFr)
+  const R3 = { on: false, yr: 0, N: null, mc: {}, G: GR0, z: Array(12).fill(0), a: 0, b: 0, c: 0 };
   const R3P = (() => {
     const hl = (sky, m, h, ft, tp) => ({ sky, m, h, ft, tp: tp.concat(["#3A1C3E", "#54305A"]) }),
       tA = ["#4A2468", "#381A54", "#B878A8", "#985E94"];
@@ -26083,30 +26109,55 @@ body.tight .sh-root .sh-grid.k17g {
     R2 = 0, // ROK2-NÁVRH: 1 mrazivá noc, 2 soumrak, 3 sněžení
     R5 = false; // K48 rok 5 „Cesta zpět“ (r5Mk)
   const ROKW = ["star", "aur", "storm", "sun", "big", "fog", "city"];
-  function rokPal(n) {
-    n = n === 4 || n === 5 || ROKPAL[n] || typeof n === "string" ? n : 0;
-    if (R3.yr === n) return;
-    if (!R3.N) R3.N = { t: BGT.map((t) => ({ ...t })), w: WL.map((w) => Object.fromEntries(ROKW.map((q) => [q, w[q]]))), c: { l1: undefined, l2: undefined, ...BGCITY }, n: { ...BGNEAR }, i: { ...BGICE } };
-    if (n === 4 && !ROKPAL[4]) ROKPAL[4] = r4Mk();
-    if (n === 5 && !ROKPAL[5]) ROKPAL[5] = r5Mk();
-    if (typeof n === "string" && !ROKPAL[n]) ROKPAL[n] = r2Mk(+n[1]); // ROK2-NÁVRH
-    const Q = ROKPAL[n];
+  const rokN = (n) => (n === 4 || n === 5 || ROKPAL[n] || typeof n === "string" ? n : 0); // rok (kolo) bez vlastní sady = noc
+  const rokQ = (n) => ROKPAL[n] || (n === 4 ? (ROKPAL[4] = r4Mk()) : n === 5 ? (ROKPAL[5] = r5Mk()) : typeof n === "string" ? (ROKPAL[n] = r2Mk(+n[1])) : null);
+  // společné barvy (město, blízké domy, led) a přepínače pro vzhled n; za letu se smí volat i vícekrát za snímek
+  function rokGl(n) {
+    const Q = rokQ(n);
     R3.yr = n;
     R3.on = n === 3;
     R4 = n === 4;
     R5 = n === 5;
-    R5A.c = null;
     R2 = typeof n === "string" ? +n[1] : 0; // ROK2-NÁVRH
-    R3.G = Q ? Q.gr : GR0;
     // vždy nejdřív základní (noční) hodnoty, přes ně sada roku: při přímém přepnutí roků se barvy nesmíchají
-    BGT.forEach((t, i) => {
-      Object.assign(t, R3.N.t[i], Q ? Q.t[i] : null);
-      const w = R3.N.w[i];
-      Object.assign(WL[i], w, { sky: t.sky.map(bgRgb) }, Q ? (Q.w && Q.w[i]) || Q.w || { star: Math.min(Q.star, w.star || 0), aur: Q.aur } : null);
-    });
     Object.assign(BGCITY, R3.N.c, Q ? Q.city : null);
     Object.assign(BGNEAR, R3.N.n, Q ? Q.near : null);
     Object.assign(BGICE, R3.N.i, Q ? Q.ice : null);
+  }
+  // nakreslí fn ve vzhledu n a vrátí se k původnímu
+  function rokAs(n, fn) {
+    const o = R3.yr;
+    if (o === n) return fn();
+    rokGl(n);
+    try {
+      return fn();
+    } finally {
+      rokGl(o);
+    }
+  }
+  // úseky a … b − 1 dostanou vzhled n (jen když nejsou vidět, nebo z rokPal)
+  function rokZ(n, a, b) {
+    const Q = rokQ(n);
+    for (let i = a; i < b; i++) {
+      const t = BGT[i],
+        w = R3.N.w[i];
+      Object.assign(t, R3.N.t[i], Q ? Q.t[i] : null);
+      Object.assign(WL[i], w, { sky: t.sky.map(bgRgb) }, Q ? (Q.w && Q.w[i]) || Q.w || { star: Math.min(Q.star, w.star || 0), aur: Q.aur } : null);
+      R3.z[i] = n;
+      BG.zc[i] = undefined;
+    }
+  }
+  // uloží noční hodnoty před prvním přepnutím
+  function rokBase() {
+    if (!R3.N) R3.N = { t: BGT.map((t) => ({ ...t })), w: WL.map((w) => Object.fromEntries(ROKW.map((q) => [q, w[q]]))), c: { l1: undefined, l2: undefined, ...BGCITY }, n: { ...BGNEAR }, i: { ...BGICE } };
+  }
+  function rokPal(n) {
+    n = rokN(n);
+    if (R3.yr === n && R3.z.every((q) => q === n)) return;
+    rokBase();
+    rokGl(n);
+    R5A.c = null;
+    rokZ(n, 0, 12);
     BGC.clear();
     SPR.clear();
     BG.zc = [];
@@ -26115,11 +26166,50 @@ body.tight .sh-root .sh-grid.k17g {
     PR.q = null;
     skyC = wl().sky.map((c) => c.slice());
     for (const q of ["aur", "fog", "star", "cl", "city", "ice", "storm"]) fx[q] = wl()[q] || 0;
+    rokFr();
   }
-  // rok, jehož vzhled má tento let mít (0 = noc): jen klasická hra, ne Rudý měsíc ani příběh. Jediné místo přepínání vzhledu:
-  // reset() = začátek letu, menuScene() = menu (vždy noc)
-  const rokLook = () => (yMode && !K21.fly ? yP() : 0),
-    rokVzhled = (menu) => rokPal(menu ? 0 : N2 && rokLook() === 2 ? "n" + N2 : rokLook());
+  // K60: podíly vzhledů v tomto snímku (jen čísla a barvy země; mimo přechod mezi koly 0 nebo 1)
+  function rokFr() {
+    const l0 = PR.on ? R3.z[PR.z0] : R3.yr,
+      l1 = PR.on ? R3.z[PR.z1] : l0,
+      gr = (n) => (ROKPAL[n] ? ROKPAL[n].gr : GR0);
+    if (l0 === l1) {
+      R3.a = +(l0 === 3);
+      R3.b = +(l0 === 4);
+      R3.c = +(l0 === 5);
+      R3.G = gr(l0);
+      return;
+    }
+    const u = ease(prQ()),
+      A = gr(l0),
+      B = gr(l1),
+      G = {};
+    R3.a = (l0 === 3) * (1 - u) + (l1 === 3) * u;
+    R3.b = (l0 === 4) * (1 - u) + (l1 === 4) * u;
+    R3.c = (l0 === 5) * (1 - u) + (l1 === 5) * u;
+    for (const k in A) G[k] = A[k].map((c, i) => (c === B[k][i] ? c : hx(bgRgb(c).map((v, j) => v + (bgRgb(B[k][i])[j] - v) * u))));
+    R3.G = G;
+  }
+  // K60: vzhled dalšího kola Rudého měsíce bez záseku. Kousek před předkreslením (PR.pre) ho dostanou jen úseky lesa, po přechodu
+  // společné barvy, a až z obrazu odjedou poslední kulisy pólu, i zbytek úseků. Volá prStep, tedy každý krok letu.
+  function rokStep() {
+    const n = rokN(K21.k);
+    if (n || R3.yr || rokN(K21.k + 1)) rokBase();
+    if (pas === 3) {
+      const m = rokN(K21.k + 1);
+      if (t > PEND - PR.pre - 0.5 && R3.z[0] !== m) {
+        rokZ(m, 0, 3);
+        PR.q = null;
+      }
+    } else if (!PR.on || pas) {
+      if (R3.yr !== n) rokGl(n);
+      if (R3.z[11] !== n && (pas || !sc.some((o) => o.z > 2))) rokZ(n, 3, 12);
+    }
+  }
+  // rok, jehož vzhled má tento let mít (0 = noc): v klasické hře rok, v Rudém měsíci kolo (K60), v příběhu noc. Přepíná se v
+  // reset() = začátek letu, menuScene() = menu (vždy noc) a v Rudém měsíci plynule mezi koly (rokStep)
+  const rokLook = () => (yMode ? yP() : 0),
+    rokVzhled = (menu) => rokPal(menu ? 0 : N2 && !K21.fly && rokLook() === 2 ? "n" + N2 : rokLook());
   // slunce nízko nad obzorem: měkký kotouč ze tří plných kruhů, předkreslený
   function r3Sun(a) {
     const R = 84;
@@ -26136,6 +26226,15 @@ body.tight .sh-root .sh-grid.k17g {
     return true;
   }
   // <<< K42 vzhled
+  // >>> K60 – RUDÝ MĚSÍC VE VZHLEDU ROKU 3 A 4 (schváleno 24. 12.): místo slunce velký rudý měsíc nízko nad obzorem a rudější obloha.
+  // V obou kolech na stejném místě, při přechodu z kola 3 do 4 se jen přebarví.
+  const RMMC = { 3: ["rgba(226,58,74,", "#E2504F", "#D44548", "#B8343F", "#C83D45"], 4: ["rgba(214,60,66,", "#D9544B", "#C94842", "#A83538", "#BA3F3E"] };
+  const RMT = { 3: [[0, -14, -34], [-34, -46, -24]], 4: [[16, -4, -6], [44, -10, -26]] }; // nádech oblohy nahoře / dole
+  const rmSky = (c, i) => (K21.fly && (R3.a || R3.b) ? c.map((v, j) => v + RMT[3][i][j] * R3.a + RMT[4][i][j] * R3.b) : c);
+  // síla měsíce ve vzhledu bouře: v klasice 0,34, v Rudém měsíci plná
+  const r4Moon = () => (K21.fly ? 1 : 0.34);
+  const rmMoon = (lk, a) => moonDr("rm" + lk + (lowFx ? 1 : 0), 660, 288, 90, a, RMMC[lk]);
+  // <<< K60
   // >>> K43 – ROK 4 „BOUŘE“: vlastní vzhled kulis (herní vrstva zůstává). R4 = zapnuto; nastavuje jen rokPal(), sada barev = ROKPAL[4]
   // barvu kulisy stáhne k ocelové šedi (k = síla) a ztmaví (d)
   function r4Mx(h, k, d) {
@@ -26230,11 +26329,14 @@ body.tight .sh-root .sh-grid.k17g {
       A = r4Str(PR.on ? PR.z0 : zi),
       B = PR.on ? r4Str(PR.z1) : null,
       u = B ? ease(prQ()) : 0,
-      f = lowFx ? 0 : Math.max(0, Math.sin(flame * 1.7) * Math.sin(flame * 5.3) - 0.82) * 5;
+      f = lowFx ? 0 : Math.max(0, Math.sin(flame * 1.7) * Math.sin(flame * 5.3) - 0.82) * 5,
+      // K60: v přechodu kol Rudého měsíce má mraky jen jedna strana: přibývají / ubývají s podílem R3.b
+      a4 = !B || R3.z[PR.z0] === 4,
+      b4 = B && R3.z[PR.z1] === 4;
     for (let i = 0; i < A.length; i++) {
-      if (u < 0.99) put(A[i], 1);
-      if (u > 0.01) put(B[i], u < 0.99 ? u : 1);
-      if (i || f <= 0.15) continue;
+      if (a4 && u < 0.99) put(A[i], B && !b4 ? 1 - u : 1);
+      if (b4 && u > 0.01) put(B[i], u < 0.99 ? u : 1);
+      if (i || f * R3.b <= 0.15) continue;
       const bx = 160 + ((Math.floor(flame / 3.7) * 337) % 640);
       for (const [c, m] of [["#4C4A78", 1], ["#67659A", 0.62]]) {
         g.fillStyle = c;
@@ -26250,6 +26352,7 @@ body.tight .sh-root .sh-grid.k17g {
   // šikmý sníh: hustá tlumená vrstva a řidší světlá, obě za herní vrstvou (přes překážky, dárky a výstrahy se nekreslí nic)
   function r4Snow() {
     if (lowFx) return;
+    g.globalAlpha = R3.b;
     g.lineCap = "butt";
     g.strokeStyle = "#8E9AC2";
     g.lineWidth = 1.6;
@@ -26272,6 +26375,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.lineTo(f[0] + l, f[1] - l * 0.58);
     }
     g.stroke();
+    g.globalAlpha = 1;
   }
   // <<< K43 (vzhled; blesky roku 4 = K43LT u ydv)
   // >>> K48 – ROK 5 „CESTA ZPĚT“: hluboká modrozelená noc, velký měsíc a polární záře ve všech úsecích. Zapíná jen rokPal() (R5),
@@ -26849,7 +26953,8 @@ body.tight .sh-root .sh-grid.k17g {
     if (BG.zc[z]) return BG.zc[z];
     const T = BGT[z] || BGT[0],
       L = [],
-      add = (id, par, top, bot, P, fn, lo) => L.push({ id: "z" + z + id, par, top, h: bot - top, P, fn, lo });
+      lk = R3.z[z],
+      add = (id, par, top, bot, P, fn, lo) => L.push({ id: "z" + z + id + (lk ? "k" + lk : ""), par, top, h: bot - top, P, fn, lo });
     if (T.k === "hills") {
       add("m", 0.03, 176, 406, 1500, (w, P) => bgMount(w, P, 384, 406, T.m, 11 + z * 7, 1));
       add("a", 0.07, 326, 444, 1320, (w, P) => bgRow(w, P, bgHill(w, P, T.h[0], 386, 13, 6, 2, 5, 0.6 + z, 444), 21 + z, 22, 40, T.ft, T.vil));
@@ -26864,7 +26969,7 @@ body.tight .sh-root .sh-grid.k17g {
       add("b", 0.08, 336, 462, 1260, (w, P) => bgBank(w, P, T.c[1], 408, 462, 81 + z, 34, 70), 1);
       add("c", 0.18, 390, 492, 1120, (w, P) => bgBank(w, P, T.c[2], 448, 492, 91 + z, 28, 56), 1);
     } else {
-      const mb = R3.on ? 420 : 410; // K42: na světlé obloze by mezi horami a mořem svítil proužek
+      const mb = lk === 3 ? 420 : 410; // K42: na světlé obloze by mezi horami a mořem svítil proužek
       add("m", 0.03, 196, mb, 1500, (w, P) => bgMount(w, P, 392, mb, BGICE.m, 101 + z, 0.85));
       add("b", 0.09, 316, 470, 1380, (w, P) => bgBergs(w, P, 418, 470, 111 + z, BGICE.b, 36, 96, BGICE.sea, BGICE.fl), 1);
       add("c", 0.24, 446, 488, 1080, (w, P) => bgHill(w, P, BGICE.sh, 459, 5, 3, 2, 5, 4 + z, 488), 1);
@@ -26872,6 +26977,7 @@ body.tight .sh-root .sh-grid.k17g {
     return (BG.zc[z] = { T, L });
   }
   function bgLayers(z, a) {
+    if (R3.z[z] !== R3.yr) return rokAs(R3.z[z], () => bgLayers(z, a)); // K60
     const Z = bgZone(z);
     if (a < 1) g.globalAlpha = a;
     for (const l of Z.L) {
@@ -26915,7 +27021,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   function bgSkyPaint(c, a, b, st) {
     // rok 3: prostřední pásy do růžova (jinak by fialová s oranžovou daly šedou)
-    const col = (u) => hx(a.map((v, i) => Math.max(0, Math.min(255, Math.round(v + (b[i] - v) * u + (R3.on ? [20, -26, 34][i] * 4 * u * (1 - u) : 0)))))),
+    const col = (u) => hx(a.map((v, i) => Math.max(0, Math.min(255, Math.round(v + (b[i] - v) * u + R3.a * [20, -26, 34][i] * 4 * u * (1 - u)))))),
       bot = GROUND + 18;
     c.fillStyle = col(0.62);
     c.fillRect(0, 0, VW + 2, bot);
@@ -26981,9 +27087,12 @@ body.tight .sh-root .sh-grid.k17g {
       g.fill();
       g.globalAlpha = 1;
     }
-    if (R4) return; // rok 4: mraky a záblesk kreslí r4Sky
+    const kb = 1 - R3.b; // rok 4: mraky a záblesk kreslí r4Sky (v přechodu kol se prolínají)
+    if (kb < 0.02) return;
     // pruhy mraků
-    g.fillStyle = R3.on ? hx([0, 1, 2].map((i) => Math.round((skyC[0][i] * 0.4 + skyC[1][i] * 0.6 + [250, 112, 205][i]) / 2))) : col(1.22);
+    const c3 = col(1.22);
+    g.fillStyle = R3.a ? hx(bgRgb(c3).map((v, i) => v + ((skyC[0][i] * 0.4 + skyC[1][i] * 0.6 + [250, 112, 205][i]) / 2 - v) * R3.a)) : c3;
+    if (kb < 1) g.globalAlpha = kb;
     g.beginPath();
     const CS = [90, 188, 150, 15, 128, 201, 172, 13, 420, 72, 128, 13, 450, 84, 150, 12, 720, 196, 105, 15, 742, 210, 98, 13, 1010, 240, 128, 12, 1200, 128, 150, 14, 1228, 141, 110, 12];
     for (let i = 0; i < CS.length; i += 4) {
@@ -26995,7 +27104,7 @@ body.tight .sh-root .sh-grid.k17g {
       const fl = Math.max(0, Math.sin(flame * 1.7) * Math.sin(flame * 5.3) - 0.82) * 5;
       if (fl > 0.15) {
         const bx = 120 + ((Math.floor(flame / 3.7) * 337) % 640);
-        g.globalAlpha = Math.min(1, fx.storm);
+        g.globalAlpha = Math.min(1, fx.storm) * kb;
         g.fillStyle = "#5A6AA6";
         g.beginPath();
         g.arc(bx - 70, 372, 62, 0, 7);
@@ -27009,9 +27118,10 @@ body.tight .sh-root .sh-grid.k17g {
         g.globalAlpha = 1;
       }
     }
+    g.globalAlpha = 1;
   }
   // úsporný režim: polární záře jako jeden stojící obrázek (rok 5 ji má přes větší kus oblohy)
-  const aurLow = (x) => spr("aurS", x, R5 ? 0 : 40, VW, R5 ? 330 : 210, 0, R5 ? 0 : -40, () => bgAurora(0));
+  const aurLow = (x) => spr("aurS" + (R5 ? 5 : ""), x, R5 ? 0 : 40, VW, R5 ? 330 : 210, 0, R5 ? 0 : -40, () => bgAurora(0));
   function bgAurora(tm) {
     if (R5) return lowFx ? r5Aurora(tm) : r5Blit(tm);
     const A = R2 // ROK2-NÁVRH: mrazivá záře světle modrá a fialová, ne zelená (ta patří roku 5)
@@ -27278,7 +27388,7 @@ body.tight .sh-root .sh-grid.k17g {
   function drawSc(o, x) {
     R3.sc = 1;
     try {
-      drawSc0(o, x);
+      rokAs(R3.z[o.z || 0], () => drawSc0(o, x));
     } finally {
       R3.sc = 0;
     }
@@ -27344,25 +27454,25 @@ body.tight .sh-root .sh-grid.k17g {
     const L = wl(),
       bgx = dist * 0.35;
     BG.fr++;
+    rokFr();
     skyFill();
     if (!lowFx) bgSkyFx(L);
     if (fx.aur > 0.02) {
       g.globalAlpha = Math.min(1, fx.aur);
-      if (lowFx) aurLow(0);
-      else bgAurora(flame);
+      rokAs(R3.c > 0 ? 5 : R3.yr, () => (lowFx ? aurLow(0) : bgAurora(flame))); // K60: i v přechodu do kola 5 a z něj záře roku 5
       g.globalAlpha = 1;
     }
     if (BOD2 === 2) bod2Sky(); // BOD2-NÁVRH
-    const mA = (1 - (R5 ? 0.2 : 0.7) * fx.fog - fx.storm * 0.85) * (R2 === 3 ? 0.5 : 1);
+    const mA = (1 - (0.7 - 0.5 * R3.c) * fx.fog - fx.storm * 0.85) * (R2 === 3 ? 0.5 : 1);
     if (R2) r2Sky();
     if (PR.on) {
-      prBack(R4 ? 0.34 : mA);
-      if (R4) r4Snow();
+      prBack(mA);
+      if (R3.b > 0) r4Snow();
       if (R2) r2Snow();
       return;
     }
     prPre();
-    if (mA > 0.05) moonSpr(L, R4 ? 0.34 : mA);
+    if (R4 || mA > 0.05) moonSpr(L, R4 ? r4Moon() : mA);
     if (R4) r4Sky();
     // vrstvy úseku; při změně úseku se stará a nová sada 2,5 s prolínají
     if (BG.z !== zi) {
@@ -27588,7 +27698,7 @@ body.tight .sh-root .sh-grid.k17g {
           const d = BGDS[D[i]],
             yy = GROUND + 7 + Math.sin((x + d[0] / 2 - d[2] + dist) / 70) * 4;
           R3.sc = 1;
-          spr("gd" + D[i], x, yy, d[0], d[1], d[2], d[3], BGD[D[i]]);
+          rokAs(PR.on ? R3.z[x > PR.m ? PR.z1 : PR.z0] : R3.yr, () => spr("gd" + D[i], x, yy, d[0], d[1], d[2], d[3], BGD[D[i]]));
           R3.sc = 0;
         }
       }
@@ -28555,11 +28665,12 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     const hh = CEIL + L2 + 22;
-    const r4s = R4 && pas < 2 && o.v % 3 === 0; // K43 rok 4: část visících překážek = bouřkový mrak (stejný zásah)
+    if (o.lk == null) o.lk = PR.on ? R3.z[o.x > PR.m ? PR.z1 : PR.z0] : R3.yr; // K60: vzhled území, na kterém stojí
+    const r4s = o.lk === 4 && pas < 2 && o.v % 3 === 0; // K43 rok 4: část visících překážek = bouřkový mrak (stejný zásah)
     if (pas === 1 && !r4s) ckDraw(o, L2, hh);
     else if (pas === 2 || r4s) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
-      akSpr("st" + (R4 ? 4 : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => akStorm(L2, 0, hot), 6);
+      akSpr("st" + (o.lk === 4 ? 4 : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => rokAs(o.lk, () => akStorm(L2, 0, hot)), 6);
     } else akSpr("ic" + pas + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akIcicles(pas, L2, o.v % 24), 6);
   }
   // ukázka v nápovědě (cukrová hůl) – dřívější jméno funkce zůstává
@@ -29866,7 +29977,7 @@ body.tight .sh-root .sh-grid.k17g {
       k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: { x: W / 2 - 124, y: 9, w: 248, h: 37, lab: k40Kolo() }, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
       // K32: přechod mezi kapitolami (stav, PR = konstanty, kind = barvy úlomků, pz = kapitola pod Santou, f = podíl nové krajiny)
-      rok3: (n) => (n == null ? { yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
+      rok3: (n) => (n == null ? { z: R3.z.slice(), a: R3.a, b: R3.b, G: R3.G, sck: sc.map((o) => o.z), yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
       k32: () => ({ kind: slKind, lcs, fx, sky: skyC, on: PR.on, lo: PR.lo, hd: PR.hd, qi: PR.qi, qn: PR.q ? PR.q.length : 0, pz: prPas(PX), f: prF(PX), m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, PR }),
       
       k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
