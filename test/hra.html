@@ -5892,7 +5892,8 @@ body.tight .sh-root .sh-grid.k17g {
 .mn .ak-logo span{text-shadow:0 6px 0 var(--ak-red)}
 .mn .ak-logo .l2{text-shadow:0 6px 0 var(--ak-red-d)}
 #ov .mn .ak-hero{top:131px}
-#ov .mn.sl .ak-hero{top:117px}
+#ov .mn.sl .ak-hero{top:101px;scale:.92}
+#ov .mn.sl .mnHt{top:392px}
 /* nenápadná nápověda na měsíci: klepnutím na Santu se převléká */
 #ov .mn .mnHt{position:absolute;left:50%;top:426px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:32px;padding:3px 13px 0;box-sizing:border-box;border:0;border-radius:var(--ak-r-s);background:#F5DF9E;color:#7A5A12;font:inherit;font-size:17px;white-space:nowrap;pointer-events:none}
 #ov .mn:not(.sl) .mnHt{top:438px}
@@ -5900,7 +5901,7 @@ body.tight .sh-root .sh-grid.k17g {
 /* Hrát: rok a pasáž, ze které se poletí */
 .mn .ak-row{display:contents}
 #ov .mn .go{position:absolute;left:420px;top:498px;width:440px;height:168px;margin:0;border-radius:28px;padding:8px 0 10px;flex-direction:column;gap:7px}
-#ov .mn.sl .go{top:470px;height:160px}
+#ov .mn.sl .go{top:510px;height:156px;padding:6px 0 8px}
 .mnG{display:flex;align-items:center;gap:14px;font-size:54px;line-height:62px}
 #ov .mnG .ak-ic{font-size:44px}
 .mnY{display:inline-flex;align-items:center;height:42px;padding:4px 15px 0;margin-left:6px;box-sizing:border-box;border-radius:13px;background:var(--rc);color:#fff;box-shadow:0 4px 0 var(--ak-yellow-d);font-size:26px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
@@ -5942,8 +5943,9 @@ body.tight .sh-root .sh-grid.k17g {
 .mnN.lk .k21k{position:static;font-size:46px;height:50px;display:flex;align-items:center;width:auto;background:none}
 .mnN.lk .k21h{color:var(--ak-ice)}
 #ov .mnN.lk u.k21l{position:static;transform:none;height:auto;padding:0;background:none;box-shadow:none;color:var(--ak-ice);font-size:17px;line-height:18px}
-/* výbava pod Hrát */
-#ov .mn .ak-slots{left:420px;top:645px;width:440px;gap:8px;display:flex}
+/* K66: výbava nad Hrát, Hrát dole (dolní okraj obrazovky patří domovské liště iPhonu); měsíc se Santou je kvůli tomu o kousek menší a výš */
+.mn.sl .ak-mo{transform:translate(640px,284px) scale(.92) translate(-640px,-300px)}
+#ov .mn .ak-slots{left:420px;top:444px;width:440px;gap:8px;display:flex}
 .mn .ak-sl1{flex:1;position:relative;display:block}
 .mn .ak-slot{width:100%;height:54px;border-radius:16px;justify-content:flex-start;padding:0 0 0 10px;box-sizing:border-box;background:var(--ak-blue);box-shadow:0 5px 0 var(--ak-blue-d);color:#fff}
 .mn .ak-slot.em{background:var(--ak-blue);box-shadow:0 5px 0 var(--ak-blue-d);color:#fff}
@@ -5953,7 +5955,11 @@ body.tight .sh-root .sh-grid.k17g {
 .mn .ak-slp{left:47px;bottom:4px;transform:none;height:22px;padding:2px 7px 0;box-sizing:border-box;border-radius:11px;font-size:18px;line-height:20px;box-shadow:none}
 #ov .mn .ak-slp svg,.mn .ak-slp .gi{width:17px;height:17px}
 /* klepací plocha na telefonu aspoň 44 px */
-.mn .ak-slot::after{content:"";position:absolute;inset:-11px -4px -21px}
+.mn .ak-slot::after{content:"";position:absolute;inset:-22px -4px -7px}
+.ak-slp.vr{display:none}
+#ov .mn .ak-slot:has(.vr){background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d)}
+.mn .ak-slp.vr{display:flex;background:#fff;color:var(--ak-deep)}
+.mn .ak-slot .ak-sln{display:none}
 .mnB::after{content:"";position:absolute;inset:-14px 0 -16px}
 /* postranní karty: stejný panel jako pasáž za letu, uvnitř obrázek v rámečku jako karty roků v mapě a políčka obchodu */
 #ov .mn .mnC{position:absolute;top:150px;width:320px;box-sizing:border-box;border:0;border-radius:24px;background:var(--ak-panel);box-shadow:0 7px 0 var(--ak-deep),inset 0 8px 0 var(--rc,var(--ak-panel));color:#fff;font:inherit;padding:30px 14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:13px;transition:transform .06s,box-shadow .06s}
@@ -12997,7 +13003,7 @@ body.tight .sh-root .sh-grid.k17g {
         akStars([[593, 43, 7], [550, 120, 5], [849, 99, 7], [454, 402, 5], [1255, 303, 6], [27, 323, 6], [838, 442, 5], [300, 150, 5], [1100, 110, 5]], "#fff") +
         akStars([[612, 72, 5], [302, 472, 5], [842, 238, 5], [332, 422, 4], [420, 250, 4], [860, 520, 4]], "#A9BEF0") +
         // K21: na obrazovce Rudého měsíce menší rudý měsíc pod postavou
-        (kind === "rm" ? '<g transform="translate(640 318) scale(.575) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g>" : mo) +
+        (kind === "rm" ? '<g transform="translate(640 318) scale(.575) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g>" : '<g class="ak-mo">' + mo + "</g>") +
         '<path d="M0 548 Q170 470 340 520 T660 500 T980 486 T1280 520 V720 H0Z" fill="#142C74"/><path d="M0 600 Q210 540 430 586 T870 572 T1280 566 V720H0Z" fill="#1B3A96"/>' +
         akTree(168, 528, 56, 90) +
         akTree(1068, 530, 62, 100) +
@@ -18224,7 +18230,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<div class="ak-sl1"><button class="ak-slot' +
         (i.n ? "" : " em") +
         (i.lock && !i.n ? " lk" : "") +
-        (!i.lock && i.n < i.max && bank < i.price ? " no" : "") +
+        (!i.lock && !i.n && bank < i.price ? " no" : "") +
         '" data-one="' +
         k +
         '" title="' +
@@ -18236,7 +18242,7 @@ body.tight .sh-root .sh-grid.k17g {
         "</svg>" +
         (i.n ? '<i class="ak-sln">' + i.n + "</i>" : "") +
         // 19. 12.: cenovka podle konta (dřív svítila žlutě i bez dárků – chyběla kontrola bank >= cena)
-        (!i.lock && i.n < i.max ? '<span class="ak-slp' + (bank < i.price ? " no" : "") + '" data-p="' + i.price + '">' + gi() + i.price + "</span>" : "") +
+        (i.n ? '<span class="ak-slp vr">' + TXT4.giveBack + "</span>" : !i.lock ? '<span class="ak-slp' + (bank < i.price ? " no" : "") + '" data-p="' + i.price + '">' + gi() + i.price + "</span>" : "") +
         '</button><span class="ak-slab">' +
         nm +
         "</span></div>";
@@ -18252,7 +18258,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (b) b.classList.toggle("no", no);
     });
   }
-  // klepnutí na slot věci na let: koupí další kus; když už víc nejde, vrátí všechny (omyl)
+  // K66: klepnutí na slot věci na let koupí, druhé klepnutí vrátí všechno (oneBack jako v obchodě). Druhý štít se kupuje jen v obchodě.
   function k4SlotBind() {
     ov.querySelectorAll("[data-one]").forEach((b) =>
       b.addEventListener("click", (e) => {
@@ -18265,7 +18271,7 @@ body.tight .sh-root .sh-grid.k17g {
           N8.say(TXT30.slot);
           return shShake(b);
         }
-        if (i.n >= i.max || (i.n && i.lock)) while (ONE[k] > 0) oneBack(k);
+        if (i.n) while (ONE[k] > 0) oneBack(k);
         else if (i.lock) {
           tab = "one";
           pick = null;
