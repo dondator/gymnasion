@@ -26,8 +26,8 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   {
     const r = await page.evaluate(() => { __go(4, 0); const a = __t.rok().R4; __t.n8die(); __t.step(1 / 60); const d = __t.rok().R4; __t.menu(); __t.step(1 / 60); __t.draw(); const b = __t.rok(); return [a && d, b.R4, b.sky]; });
     ok(r[0] && !r[1] && same(r[2], base), 'návrat do menu vrátí základní vzhled');
-    const q = await page.evaluate(() => { __go(4, 0); __t.menu(); __t.set('yr', 4); __t.k21do.go(); __t.k21do.set({ k: 4 }); __t.draw(); const o = [__t.k21().fly, __t.rok().R4, __t.rok().on, __t.rok().dv('lw')]; __t.k21do.round(); __t.step(1 / 60); return o.concat(__t.rok().R4); });
-    ok(q[0] && !q[1] && !q[2] && !q[3] && !q[4], 'Rudý měsíc (i kolo 4): základní vzhled, v lese žádné blesky', q);
+    const q = await page.evaluate(() => { __go(4, 0); __t.menu(); __t.set('yr', 4); __t.k21do.go(); const r1 = [__t.rok().R4, __t.rok().on]; __t.k21do.set({ k: 4 }); __t.step(1 / 60); __t.draw(); const o = [__t.k21().fly, __t.rok().R4, __t.rok().on, __t.rok().dv('lw')].concat(r1); __t.k21do.round(); __t.step(1 / 60); return o.concat(__t.rok().R4, __t.rok().on); });
+    ok(q[0] && q[1] && q[2] && q[3] === 42 && !q[4] && !q[5] && !q[6] && q[7], 'Rudý měsíc (K60): kolo 1 bez bouře, kolo 4 bouře a blesky v lese, kolo 5 základní vzhled a blesky dál', q);
     const z = await page.evaluate(() => { __go(4, 6); __t.setT(119.9); const a = []; __t.set('yr', 5); for (let i = 0; i < 30; i++) { __t.step(1 / 60); __t.draw(); a.push(__t.rok().R4); } return [a.every((x) => x), __go(5, 0).R4]; });
     ok(z[0] && !z[1], 'vzhled se nezmění uprostřed letu, až startem dalšího roku', z);
   }
