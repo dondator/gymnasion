@@ -1304,3 +1304,13 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   (snímky variant a přechodů), `bot.js` umí `"rm":1,"rk":3,"rp":2,"stopAtPas":true`, `prechodperf.js` umí `"fly":1,"ps":[3],"k":2`.
 - **Měření** (bot pro, n = 200 na kapitolu, start na začátku kapitoly; úmrtí na 100 s letu): kolo 3 1,54 → 1,51, kolo 4 1,66 → 1,50, tedy ne těžší. Od začátku
   soutěže nedoletěl bot do kola 3 ani jednou ze 400 letů. Čas snímku kola 3 stejný, kolo 4 asi o 2–12 % víc podle kapitoly (mraky), přechody ve stejném rozmezí.
+
+## K67: zvuk blesku – náběh, slyšitelný hrom, ztišení hudby (24. 12.)
+- Proč: hrom byl na reproduktoru telefonu (nad 250 Hz) asi 5 dB **pod** hudbou a před úderem nebylo nic slyšet.
+- **Náběh** `SND.charge` (sykot, tón a houstnoucí praskání, stoupá výška i hlasitost): hraje přesně po dobu varování `LT.cur.w`. Řídí ho `charge()` v `SFX.frame`
+  podle stavu blesku, herní kód se neměnil: pauza ho utne a potom naváže zbytkem, zrušený blesk (bomba, pád, menu) ho utne. Víc blesků = jeden po druhém.
+- **Úder** `zap` a **hrom** `thunder` o 8–10 dB hlasitější, hrom má hlavní díl v pásmu 300–700 Hz a dozvuk 2,2 s (`rumble`). Nahraný hrom je jen prásknutí, proto se
+  k němu přidá `rumble` 0,6. Zesílení nahrávek `REC` `zap`, `thunder`, `far` přepočtené (`ZISK=1 node test55.js`), výběr `RSEL` beze změny.
+- **Ztišení hudby** `BD` v `MU`: náběh 70 %, úder 38 % na 0,2 s, návrat 1,2 s; násobí se se ztlumením scén a pauzy i s posuvníkem Hudba. Úder hlásí `SFX.play("thunder")`.
+- `node test67.js` měří hlasitost proti čtyřem skladbám (nad 250 Hz) a chování ve hře. Hudba −32,5 až −35 dBFS, konec náběhu −25, úder −23, hrom 0,3–1,2 s −26 (nahraný −29).
+  Poslech na skutečném telefonu neověřen.
