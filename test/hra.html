@@ -5997,6 +5997,16 @@ body.tight .sh-root .sh-grid.k17g {
 .mnD i.la{background:var(--ak-yellow);color:var(--ak-deep)}
 #ov .mn .mnGf{--rc:var(--ak-red)}
 .mnGf .mnI{height:132px}
+/* K69: vyzvednutí denního dárku */
+#ov .mn .mnN.sh.bump{animation:akBump .22s}
+.mnGf.vzat .mnI>.ak-ic{animation:mnVzat .45s ease-in forwards}
+@keyframes mnVzat{30%{transform:translateX(-50%) scale(1.25)}to{transform:translateX(-50%) scale(0);opacity:0}}
+.mnGf.vzat .mnR b{color:var(--ak-yellow)}
+.mnD i.pop{animation:akPop .35s cubic-bezier(.2,.9,.3,1.5)}
+#ov .mn .mnC.r{transition:transform .06s,box-shadow .06s,opacity .25s}
+#ov .mn .mnC.r.pryc{opacity:0;pointer-events:none}
+.mn .nova{animation:mnNova .35s ease-out}
+@keyframes mnNova{from{opacity:0}}
 .mnGf .mnI>.ak-ic{width:84px;height:84px;bottom:10px}
 /* Tvůj týden a mise dne (po vyzvednutí dárku): menší a tišší */
 #ov .mn .mnC.sm{width:290px;gap:7px;padding:24px 12px 12px;border-radius:22px}
@@ -8017,7 +8027,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (!b) return;
           const b0 = bank;
           // K38: vyzvednutí odměny má vlastní zvuk (claim), klik by zněl zároveň s ním
-          if (b.matches(".k7take,.k12take,.n8take,.dgb,.k35z [data-r],.k35z [data-a],.k35z [data-z]")) return; // K55: ani ve zkoušce zvuků
+          if (b.matches("#dgGo,.k7take,.k12take,.n8take,.dgb,.k35z [data-r],.k35z [data-a],.k35z [data-z]")) return; // K55: ani ve zkoušce zvuků
           setTimeout(() => play(bank < b0 ? "buy" : "click"), 0);
         },
         true,
@@ -14626,11 +14636,11 @@ body.tight .sh-root .sh-grid.k17g {
       document.querySelectorAll("#pfDaily").forEach((e) => e.classList.remove("rdy"));
       if (dot) dot.remove();
       const root = ov.querySelector(".ak-st");
-      flyTo(root, now || b, 0.5, 0.5, 10, amt, 250, (a) => SK.add(a));
+      flyTo(root, now || b, 0.5, 0.5, lowFx ? 4 : 10, amt, 250, (a) => SK.add(a), "k14mf"); // K69: nad oknem
       setTimeout(() => {
         SK.set(bank);
         if (w.isConnected) w.remove();
-        if (screen === "menu") mnRight(); // K50: na místě dárku se ukáže Tvůj týden
+        if (screen === "menu") mnRight(1); // K50: na místě dárku se ukáže Tvůj týden
       }, 2300);
     });
   }
@@ -17878,7 +17888,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (screen === "menu") showMenu();
   }
   // Nabídka dne je z K51 (nabidkaDne(), událost "nabidka"); NABT = podstrčená nabídka pro zkoušky (__t.nabidka).
-  const TXT50 = { tom: "Zítra ", week: "Tvůj týden", rew: "Odměna", look: "Převléknout", done: "Splněno" };
+  const TXT50 = { tom: "Zítra ", week: "Tvůj týden", rew: "Odměna", look: "Převléknout", done: "Splněno", vzat: "Vyzvednuto" };
   // malá zimní krajina do karet: stejné barvy jako pozadí menu
   const mnSc = (m, my = 46) =>
       '<svg viewBox="0 0 312 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="250" cy="' + my + '" r="27" fill="#FFF1C2"/>' +
@@ -17987,13 +17997,16 @@ body.tight .sh-root .sh-grid.k17g {
   }
   document.addEventListener("nabidka", () => screen === "menu" && mnOffer());
   // --- vpravo: denní dárek, po vyzvednutí Tvůj týden nebo mise dne
-  function mnRight() {
+  const MNCK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // an = nová karta se objeví plynule (po vyzvednutí denního dárku)
+  function mnRight(an) {
     const s = ov.querySelector(".ak-menu.mn");
     if (!s) return;
     s.querySelectorAll(".mnC.r, .mnMd").forEach((e) => e.remove());
     const add = (h, f) => {
       s.insertAdjacentHTML("beforeend", h);
       const e = s.lastElementChild;
+      if (an) e.classList.add("nova");
       e.addEventListener("click", (ev) => (ev.stopPropagation(), f(ev)));
       return e;
     };
@@ -18002,7 +18015,7 @@ body.tight .sh-root .sh-grid.k17g {
       const e = add(
         '<div class="mnC r mnGf rdy" id="pfDaily" role="button" aria-label="' + TXT7.daily + '"><span class="k7dt">' + TXT7.daily + '</span><span class="mnI">' + mnSc(150, 66) + ai("gift") + "</span>" +
           '<span class="mnR">' + tx2(TXT7.dayN, { n: d }) + "<small>" + TXT50.tom + akN(K7D.gift[d % 7]) + "</small></span>" +
-          '<span class="mnD">' + K7D.gift.map((q, i) => '<i class="' + (i + 1 < d ? "got" : i + 1 === d ? "now" : i === 6 ? "la" : "") + '">' + (i + 1 < d ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : i + 1) + "</i>").join("") + "</span>" +
+          '<span class="mnD">' + K7D.gift.map((q, i) => '<i class="' + (i + 1 < d ? "got" : i + 1 === d ? "now" : i === 6 ? "la" : "") + '">' + (i + 1 < d ? MNCK : i + 1) + "</i>").join("") + "</span>" +
           '<button class="mnB red" id="dgGo">' + TXT7.take + " " + akN(K7D.gift[d - 1]) + ai("giftw") + "</button></div>",
         k7DailyOpen,
       );
@@ -18012,13 +18025,24 @@ body.tight .sh-root .sh-grid.k17g {
         const amt = k7GiftTake();
         if (!amt) return;
         SFX.play("claim");
-        flyTo(s, e.querySelector(".mnI>.ak-ic"), 0.5, 0.5, 10, amt, 0, (a) => SK.add(a));
-        b.classList.replace("red", "no");
-        b.innerHTML = ai("check") + TXT7.taken;
+        // K69: dárek z obrázku se rozletí do Obchodu, karta ukáže zítřek a pak se prolne do další
+        const n = lowFx ? 4 : 10;
+        flyTo(s, e.querySelector(".mnI"), 0.5, 0.6, n, amt, 0, (a) => SK.add(a));
+        e.classList.add("vzat");
+        b.classList.replace("red", "ok");
+        b.innerHTML = ai("check") + TXT50.vzat;
+        e.querySelector(".mnR").innerHTML = "<span>" + TXT50.tom + "</span><b>+" + akN(K7D.gift[d % 7]) + "</b>";
+        const nw = e.querySelector(".mnD .now");
+        if (nw) {
+          nw.className = "got pop";
+          nw.innerHTML = MNCK;
+        }
         setTimeout(() => {
           SK.set(bank);
-          if (e.isConnected) mnRight();
-        }, 1700);
+          if (!e.isConnected || (!mnVidi("tyden") && !mnVidi("mise"))) return; // nic dalšího není: karta zůstane na zítřku
+          e.classList.add("pryc");
+          setTimeout(() => e.isConnected && mnRight(1), 260);
+        }, lowFx ? 2300 : 2900);
       });
       return;
     }
@@ -18488,6 +18512,7 @@ body.tight .sh-root .sh-grid.k17g {
   function flyTo(root, src, fx, fy, n, amount, delay, onAdd, cls) {
     const sk = root.querySelector("#shopO");
     if (!sk || !src || amount <= 0) return;
+    if (src.offsetWidth == null) src = src.parentElement; // K69: ikona (SVG) nezná svou polohu, dárky by letěly z „NaN“ a nebyly vidět
     const k = Math.max(1, n <= 10 ? Math.round(n) : Math.min(28, Math.round(10 + (n - 10) * 0.3)));
     let given = 0,
       arr = 0;
@@ -18499,7 +18524,8 @@ body.tight .sh-root .sh-grid.k17g {
       sk.classList.remove("bump");
       void sk.offsetWidth;
       sk.classList.add("bump");
-    });
+    }, cls);
+    SK.let = performance.now() + (delay || 0) + 2600; // do té doby číslo nepřepisuje odpověď serveru
   }
   // k ikon (ai(ic)) přeletí po oblouku ze src do dst; land() se zavolá při každém doletu; všechny ikony hýbe jedna smyčka
   function flyIc(root, src, fx, fy, dst, k, delay, ic, land, cls) {
@@ -19295,7 +19321,7 @@ body.tight .sh-root .sh-grid.k17g {
       LS.set("xm-santa-col", colC);
       if (bank !== b0) {
         const sn = document.getElementById("sackN");
-        if (sn) sn.textContent = bank;
+        if (sn && performance.now() > (SK.let || 0)) SK.set(bank); // K69: během letu dárků počítá SK
         const sb2 = document.querySelector("#shBal b");
         if (sb2) sb2.textContent = bank;
         try { akSlpNo(); } catch (e) {}

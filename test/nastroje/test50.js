@@ -50,7 +50,7 @@ const BW = ['Ondra', 'Ema', 'Ty', 'Jan', 'Bára'].map((n, i) => ({ pos: i + 9, d
     ok(`${n} 8 klepnutí: ${K.length} prvků menu dělá, co má`, !kb.length, kb);
     await menu({ got: 1, week: 1 }); await tap('#wkC'); const k1 = await ev(() => __t.econ().screen); await menu({ got: 1 }); await tap('#dmC');
     ok(`${n} 9 Tvůj týden otevře Rudý měsíc, mise dne okno misí`, k1 === 'rm' && (await ev(() => !!document.querySelector('.mnMw'))), k1);
-    await menu({ week: 1 }); await tap('#dgGo'); await W(1900);
+    await menu({ week: 1 }); await tap('#dgGo'); await page.waitForSelector('#wkC', { timeout: 8000 }).catch(() => {}); await W(100);
     const dg = await ev(() => ({ b: __t.econ().bank, s: +document.getElementById('sackN').textContent.replace(/\D/g, ''), g: !!document.querySelector('#pfDaily'), w: document.querySelectorAll('#wkC .k21r').length, me: (document.querySelector('#wkC .me') || {}).textContent, r: __t.k7().ready }));
     ok(`${n} 10 Vyzvednout: +300 na konto, na místě karty Tvůj týden (já a dva sousedé)`, dg.b === 7760 && dg.s === 7760 && !dg.g && dg.w === 3 && /^11\.Ty/.test(dg.me) && !dg.r, dg);
     await menu({}); await tap('.mn [data-one=head]');
