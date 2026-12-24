@@ -85,6 +85,7 @@ async function zvuky() {
   await page.mouse.click(5, 5); await page.waitForTimeout(300);
   const q = await page.evaluate(async () => {
     const S = window.__fx.SFX, T = window.__t, cnt = {};
+    for (const k in S.rec.REC) S.rec.sel[k] = ''; // počítají se tónové zvuky, vybrané nahrávky (K64) vypnout
     for (const n in S._snd) { const f = S._snd[n]; S._snd[n] = (...a) => { cnt[n] = (cnt[n] || 0) + 1; return f(...a); }; }
     const t0 = performance.now();
     while (performance.now() - t0 < 1000) { for (const n of ['row', 'near', 'warn', 'click', 'hit', 'gift', 'zap', 'thunder']) S.play(n); await new Promise((r) => setTimeout(r, 5)); }
@@ -307,7 +308,7 @@ async function hudba() {
   }
   // K37: scéna na konci kapitoly – ztlumení, fanfára, přechod do menu; přeskočení zvuky utne
   G = await game(); await G.page.mouse.click(5, 5); await start(); await W(G.page, 2000);
-  await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
+  await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; for (const k in window.__fx.SFX.rec.REC) window.__fx.SFX.rec.sel[k] = ''; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
   await G.page.waitForFunction(() => window.__t.scT().st === 'pdone', null, { polling: 20, timeout: 180000 }); await W(G.page, 1400); m = await G.mu();
   const les = (m) => m.els.find((e) => e.k === 'les') || {}, g0 = 0.22;
   ok('scéna: skladba kapitoly hraje dál, ztlumená na polovinu', m.want === 'les' && full(m, 'les') && Math.abs(les(m).dk - 0.5) < 0.01 && Math.abs(les(m).gl - g0 / 2) < 0.002 && !on(m, 'menu'), m);
