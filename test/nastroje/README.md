@@ -1338,3 +1338,21 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - Dárky nebyly vidět, protože zdrojem letu byla ikona SVG bez `offsetWidth` (poloha NaN); `flyTo` teď vezme její rámeček. Z okna Denní dárek letí nad oknem.
 - Po klepnutí: dárek z obrázku praskne, 10 dárků (Nízká 4) letí do Obchodu a číslo naskakuje, zní jen `claim`. Karta ukáže zítřek a pak se prolne do Tvého týdne nebo Mise dne; když nic z toho není, zůstane.
 - Během letu dárků číslo u Obchodu nepřepisuje odpověď serveru (`SK.let`). Kontroly: `node test69.js`.
+
+## K70: přihlášení – automaticky vyplněná přezdívka a heslo; test24 po K57 (24. 12.)
+- Chyba (Chrome, Edge i aplikace z plochy s uloženým heslem): prohlížeč vyplněnému políčku vnutí světle modré pozadí (jeho pravidlo je `!important`). `<input>` v `test/index.html`
+  neměl vlastní rohy a po `all:unset` byl o 8 px vyšší než obal `.in`, takže modrá byla hranatá, přesahovala obal nahoře i dole a končila před počítadlem / okem.
+- Oprava v `test/index.html` (jen styl a počítadlo): `.in input` má `box-sizing:border-box` a levé rohy 20 px (text zůstal ve stejné výšce); pro `:-webkit-autofill` a `:autofill`
+  vnitřní stín v barvách obalu (bílá + horní proužek, u chyby růžový), `-webkit-text-fill-color`, dlouhý `transition` barvy pozadí, výřez 2 px od kraje a herní písmo přes `::first-line`.
+- Počítadlo `cntUp()`: přepočítá se při `input`, `change`, při začátku / konci vyplnění (`animationstart` klíčových snímků `af-on` / `af-off`), prvních 6 s po načtení každých 250 ms
+  a při každém dotyku stránky. **Chrome uloženou přezdívku po načtení jen ukáže a stránce ji vydá až po prvním klepnutí nebo klávese** – do té doby délku zjistit nejde,
+  proto se počítadlo na tu chvíli schová (místo lživého „0 / 16“). Ze stejného důvodu může být text do prvního klepnutí malým systémovým písmem: to prohlížeč stránce měnit nedovolí.
+- Ve hře (`test/hra.html`) žádný `<input>` není (jen `textarea` u Napsat autorovi a pomocné kopírování; heslo se mění jen přes autora), tam se nic neměnilo. `ucitel.html` beze změny.
+- `node test70.js [složka]` (50 kontrol, se složkou i snímek `prihlaseni.png` vzor / před / po): skutečné vyplnění bezhlavý Chrome neumí, proto se napodobuje – pravidla stránky pro
+  `:-webkit-autofill` se přepíšou na třídu `.af-t` a přidá se modré pozadí prohlížeče. Kontroluje, že vyplněné políčko je bod po bodu stejné jako ručně napsané (tři velikosti okna,
+  obě záložky, i červené chybné políčko, s přechodem i bez), a počítadlo. Proti `index.html` z doby před K70 sada hlásí 39 chyb.
+  **Neověřeno:** skutečné automatické vyplnění v Chromu / Edge a v aplikaci nainstalované na plochu (zkusit na počítači s uloženým heslem).
+- **test24 (sáně a komín) hlásil od K57 jedenáct chyb – hra v pořádku, zastaralá byla kontrola.** Bot v ní letěl jen po řadách dárků (jinak ve výšce 300) a do úzkého okna výšek
+  u komína se trefoval náhodou. K57 (lehčí začátek roku 1, `E57`) zkrátil komíny a rampouchy na začátku roku 1 na 65 % a řady dárků odsunul od země a stropu: komín končí pod botem
+  (vršek kolem 345, okno 375–430), rampouch nad ním, takže kontrola žádnou překážku nenašla (`found:false`) a zbylé zkoušky spadly s ní. Teď bot míří do výšky nejbližší
+  překážky hledaného druhu. Chování saní ověřeno: komín rozbije sob daleko před Santou, zůstane pahýl, jeden dárek, štít bez saní rozbije komín. `SEEDS=3 node test24.js` = 29 OK.
