@@ -15,7 +15,7 @@ const fly = (page, sec, js) => page.evaluate(([sec, js]) => {
   if (js) new Function(js)();
   for (let i = 0; i < 6; i++) __t.step(1 / 60);
 }, [sec, js || '']);
-const crash = async (page) => { await page.evaluate(() => { __t.set('norev', true); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); }); };
+const crash = async (page) => { await page.evaluate(() => { __t.set('norev', true); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); if (__t.g().st === 'play') __t.n8die(); }); };
 (async () => {
   const errsAll = [];
   // ---------------- 1) mise
@@ -106,7 +106,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     // denní dárek a série
     const S = await ev(() => {
       const D = __t.k7do, o = [], R = { L: o };
-      const play = () => { __t.set('norev', true); window.__god = false; __t.start(); for (let i = 0; i < 60 * 30 && __t.g().st === 'play'; i++) __t.step(1 / 60); };
+      const play = () => { __t.set('norev', true); window.__god = false; __t.start(); for (let i = 0; i < 60 * 30 && __t.g().st === 'play'; i++) __t.step(1 / 60); if (__t.g().st === 'play') __t.n8die(); /* lehčí začátek (K57): let bez řízení občas vydrží i 30 s */ };
       __t.k7day('2027-01-04');
       o.push(['den1 připraven', __t.k7().ready, __t.k7().gday]);
       const b0 = __t.econ().bank, a1 = D.k7GiftTake(), a2 = D.k7GiftTake();
