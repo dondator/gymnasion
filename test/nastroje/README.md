@@ -1386,3 +1386,26 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   dárek o 6,7 dB (dřív 2,2), komín 7,4 (2,9), bonus 7,3 (2,8), štít 5,4 (0,9), celá řada 5,2 (−1,1; sama o 1,9 dB hlasitější), náraz 14,7.
 - Ztišení hudby při blesku (K67) je poměr, takže platí dál: úder −8,4 dB, náběh −3,1 dB pod novou hlasitostí.
 - `node test68.js` měří poměry a kontroluje, že pád hraje právě zvolenou podobu.
+
+## K61: vlna blesků = událost, kterou je potřeba přežít (24. 12.)
+- **Postup stojí** (`LT.frz`): od chvíle, kdy z obrazu odletí poslední překážka, do konce vlny neběží čas kapitoly `t`. Stojí tedy skóre, procento, pruh, záchytné body, konec kapitoly,
+  mise počítané z času i rekord vzdálenosti (`NV.dw`), v Rudém měsíci i pozice pro server. Krajina letí dál, nic nepřilétá, ani dárky. Panel: pruh ztmavne a na konci bliká
+  odznak s bleskem (`lpStop`). Let je delší při stejné pozici, to server od začátku připouští; SQL ani uložená data se neměnily.
+- **Blesk**: vždycky dvě čáry, v 4.3 a v rocích občas tři (`k15LtN`), aspoň 156 px od sebe, jedna vede hráčem; volné místo se střídá nad a pod ním (`k15Lay`, `LT.dir`). Vždy zbude
+  místo aspoň 104 px, u dvou čar v příběhu 200 a v rocích 180. Vlna má v rocích aspoň 3 blesky, v příběhu 2–3 a o 0,4 s delší varování (`ltCnt`, `LT.wy`).
+- **Klid po vlně** (`LT.kr` podle kapitol, příběh `LT.ky`) a v něm 2–3 řady dárků (`ltGift`). Není to úleva navíc: dřív byla skoro polovina kapitoly s blesky let bez překážek a počítala
+  se do postupu. Bez klidu vyšla kapitola 1,5–1,9× těžší. **Ladí se tady**: `kr` / `ky` klid, `pz` / `py` pauza mezi vlnami. Hustota `Y16` se neměnila, po její změně přeměřit.
+- Značky blesku nahoře (`by < 175`) jsou posunuté dovnitř a níž, ať je nekryje počet dárků, mise ani pauza.
+- Měření (`mer57.js` režim `zivoty`, n = 100, nárazy na blok, před → po; výbava podle roku):
+
+| kapitola | před | po | |
+|---|---|---|---|
+| příběh 3.2 / 3.3 / 4.2 / 4.3, good | 1,9 / 2,6 / 3,0 / 3,6 | 1,7 / 2,8 / 2,8 / 3,5 | −11 / +8 / −6 / −3 % |
+| příběh 3.2, nováček | 6,2 | 6,7 | +9 % |
+| rok 2 Nad mraky 1 / 2, Pól 1 / 2, pro | 1,8 / 2,1 / 2,1 / 2,4 | 1,9 / 2,4 / 2,2 / 2,6 | +7 / +11 / +4 / +11 % |
+| rok 2 Nad mraky 2, good | 7,3 | 8,1 | +12 % |
+| rok 3 Nad mraky / Pól, pro | 4,7 / 4,7 | 5,1 / 5,0 | +10 / +5 % |
+| rok 4 Les / Velkoměsto / Nad mraky / Pól, pro | 6,4 / 6,7 / 6,7 / 6,2 | 6,5 / 7,1 / 7,7 / 7,4 | +2 / +6 / +15 / +20 % |
+| Rudý měsíc kolo 1 Nad mraky, good / pro (pády na 100 s postupu, `bot.js`) | 4,3 / 1,2 | 4,8 / 1,3 | +12 / +8 % |
+
+- Skutečný čas letu kapitolou s blesky je o 15–40 % delší. Průletnost (`prulet.js`, roky 2 a 4, 4 600 s letu): 0 míst bez cesty. Kontrola `test61.js`.

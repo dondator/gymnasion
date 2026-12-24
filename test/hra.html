@@ -11750,8 +11750,9 @@ body.tight .sh-root .sh-grid.k17g {
         if (on || u < 0.5) {
           // K61: nahoře jsou skóre, dárky, mise a pauza: značky se posunou dovnitř, ať jsou vždycky vidět
           const up = by < 175;
-          akWarn(up ? 268 : 52, by, 0);
-          akWarn(VW - (up ? 128 : 36), by, 0);
+          const dy = by < 100 ? 14 : 0; // pod kartu splněné mise
+          akWarn(up ? 268 : 52, by + dy, 0);
+          akWarn(VW - (up ? 128 : 36), by + dy, 0);
         }
       } else {
         // úder: klikatý blesk přes celou obrazovku, pruh ukazuje, kde zasáhne
