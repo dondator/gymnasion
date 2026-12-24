@@ -16865,6 +16865,8 @@ body.tight .sh-root .sh-grid.k17g {
           S.nej = (d && d.nej) || {};
           setTimeout(akAvaFr, 0);
           setTimeout(vanCheck, 900); // K58: menu už stojí, když server odpoví
+          // K71: první menu po načtení vzniká dřív, než server odpoví, a pull() se tehdy přeskočí → postup z jiného zařízení dotáhnout teď
+          setTimeout(() => { if (st === "menu" && screen === "menu") pull(); }, 0);
           // K30: peněženka na serveru (chybějící nr_pen_stav = starší SQL → místní ekonomika)
           rpc("nr_pen_stav")
             .then((r) => PEN.apply(r && r.pen))
@@ -18120,7 +18122,7 @@ body.tight .sh-root .sh-grid.k17g {
       off = localStorage.getItem(inKey);
     } catch (e) {}
     const m = ov.querySelector(".ak-menu.mn");
-    if (off || !m || !inCan() || S12.fl < 3 || rotOn()) return;
+    if (off || !m || !inCan() || rotOn()) return; // K71: hned od prvního menu (dřív až od 3. letu)
     setTimeout(() => {
       if (!m.isConnected || !inCan() || rotOn() || m.querySelector(".odb, .oh-q, .in-q, .ak-pz, .mapw, .n8ov, .k19rc")) return;
       m.insertAdjacentHTML("beforeend", '<div class="oh-q in-q"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + "</button><p>" + INT.t + '</p><button class="oh-in" data-in><i>' + (INIO ? INSH : INPL) + "</i>" + INT.b + "</button></div>");
