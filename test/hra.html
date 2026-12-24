@@ -7208,6 +7208,7 @@ body.tight .sh-root .sh-grid.k17g {
       let E = null, // [{ a prvek, g zesílení, k skladba, v hlasitost 0–1, to cíl, r změna za s }]
         cur = null,
         tm = 0,
+        clk = 0, // čas přehrávače v s (jen pro kontroly)
         lt = 0;
       const bad = {}, // skladba → kdy se nenačetla
         badN = {},
@@ -7321,6 +7322,7 @@ body.tight .sh-root .sh-grid.k17g {
           const now = performance.now(),
             dt = Math.min(0.25, (now - lt) / 1000);
           lt = now;
+          clk += dt;
           let k = want();
           const on = allowed(),
             ply = st === "play" || st === "rev" || st === "pdone";
@@ -7413,7 +7415,7 @@ body.tight .sh-root .sh-grid.k17g {
       window.addEventListener("online", () => {
         for (const k in bad) delete bad[k], delete badN[k];
       });
-      return { prime, hide, info: () => ({ on: !!tm, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad).filter(isBad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
+      return { prime, hide, info: () => ({ on: !!tm, clk, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad).filter(isBad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
     })();
     function setSound(v) {
       snd = !!v;
