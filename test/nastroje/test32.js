@@ -94,7 +94,7 @@ const boot = async (low) => {
       return { big, first, qi, qn, J, jS, jG };
     }, c);
     ok('2a ' + cn(c) + ': vrstvy předkreslené po jedné na snímek, první snímek přechodu už žádnou nekreslí', r.first === 0 && r.big === 1 && r.qn > 2 && r.qi === r.qn, { first: r.first, big: r.big, q: [r.qi, r.qn] });
-    ok('2b ' + cn(c) + ': obraz neskočí na začátku, na hranici ani na konci přechodu (podíl změněných bodů pod 2,5 %)', ['zacatek', 'hranice', 'konec'].every((k) => r.J[k] != null && r.J[k] < 2.5), r.J);
+    ok('2b ' + cn(c) + ': obraz neskočí na začátku, na hranici ani na konci přechodu (podíl změněných bodů pod 2,7 %, K57: město letí o 4 % rychleji)', ['zacatek', 'hranice', 'konec'].every((k) => r.J[k] != null && r.J[k] < 2.7), r.J);
     ok('2c ' + cn(c) + ': barva nebe a země se snímek od snímku mění jen po malých krocích', r.jS <= 14 && r.jG <= 14, { nebe: r.jS, zeme: +r.jG.toFixed(1) });
   }
   // 3) pauza, pád, druhá šance, restart, menu
