@@ -76,10 +76,11 @@ function mock(sid) {
   // splněné mise a nová úroveň po letu
   for (const up of [1, 0]) {
     await ev((up) => { __t.k7do.set({ L: { lvl: 2, st: up ? 24 : 0 } }); __t.set('norev', true); __t.set('yPick', false); __t.sec(0); window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; for (let i = 0; i < 300; i++) __t.step(1 / 60); __t.k5set({ gifts: 40 }); window.__god = false; __t.n8die(); }, up);
-    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 30000 }); await ev(() => (__log.length = 0)); await W(8000);
-    const q = await ev(() => ({ l: __log.map((x) => [x.n, Math.round(x.t)]), k: __t.k7().last, lb: !!document.querySelector('.n8ov') }));
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 30000 }); await ev(() => { __log.length = 0; window.__sk = []; if (window.__mo) __mo.disconnect(); (window.__mo = new MutationObserver((L) => L.forEach((x) => { const c = [...x.addedNodes].filter((e) => e.classList && e.classList.contains('p3c')); if (c.length) __sk.push(c.map((e) => e.textContent)); }))).observe(document.body, { childList: true, subtree: true }); }); await W(10000);
+    const q = await ev(() => ({ l: __log.map((x) => [x.n, Math.round(x.t)]), k: __t.k7().last, sk: __sk, lb: !!document.querySelector('.n8ov') }));
     const c = q.l.filter((x) => x[0] === 'claim').map((x) => x[1]);
-    ok(up ? 'splněné mise jednou, nová úroveň podruhé (aspoň 1 s po sobě)' : 'splněné mise bez nové úrovně: jednou', q.k.ups.length === up && q.k.done.length >= 2 && c.length === 1 + up && (!up || c[1] - c[0] > 1000) && q.l.every((x) => x[0] === 'claim'), q);
+    // K62: odměny po letu chodí po skupinkách (1–2 štítky), každá skupinka cinkne právě jednou
+    ok(up ? 'splněné mise a nová úroveň: každá skupinka štítků cinkne jednou, aspoň 1 s po sobě' : 'splněné mise bez nové úrovně: každá skupinka štítků cinkne jednou', q.k.ups.length === up && q.k.done.length >= 2 && q.sk.length > 0 && c.length === q.sk.length && c.every((t, i) => !i || t - c[i - 1] > 1000) && q.l.every((x) => x[0] === 'claim'), [q.sk, q]);
   }
   ok('nákup dál hraje buy a klik click', await ev(async () => { const r = []; const b = document.createElement('button'); document.body.appendChild(b); __log.length = 0; b.click(); await new Promise((q) => setTimeout(q, 80)); r.push(__log.map((x) => x.n).join()); await new Promise((q) => setTimeout(q, 300)); __log.length = 0; b.onclick = () => __t.bank(__t.econ().bank - 1); b.click(); await new Promise((q) => setTimeout(q, 80)); r.push(__log.map((x) => x.n).join()); b.remove(); return r.join() === 'click,buy'; }));
 
