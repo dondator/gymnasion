@@ -1205,3 +1205,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
+## K65: barvy Santy v jedné kartě (24. 12.)
+- Santa červený, modrý a zelený jsou v obchodě jedna karta „Santa“ (`K65G`, tři tečky) a barva se přepíná kolečky v náhledu (`.k65b`, 44 px; nevlastněná má zámek a kupuje se
+  dole jako dřív). Jen zobrazení: `santa`, `santaB`, `santaG` zůstávají třemi kusy (vlastnictví, server, ceník, sbírka „n/24“, nabídka dne, jména v kartě hráče), SQL beze změny.
+  Zlatý Santa zůstává zvlášť (kus za výkon). Další postava s barvami = řádek v `K65G`; mřížka hledá kartu kusu přes `k65Card(cat, id)`.
+- Kontroly: `test65.js` (barvy, nákup, telefon), `test51.js` G1–G2 (nabídka dne na barvu); `test17.js` jen upravené klepání.

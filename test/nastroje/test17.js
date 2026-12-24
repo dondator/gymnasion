@@ -33,7 +33,7 @@ const { open } = require('./h.js');
       ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (13 postav, 7 pohonů, 7 stop)', badRows.length === 0, badRows);
       const vis = K().vis;
       ok('1b v obchodě jen nový seznam (starší kusy nikdo nevlastní → nejsou vidět), pořadí podle vzácnosti a ceny, za výkon na konci vzácnosti',
-        JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]), rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
+        JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]).filter((i) => i !== 'santaB' && i !== 'santaG'), /* K65: barvy Santy v jedné kartě */ rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
       ok('1c pohony 2 běžné po 1 500, 2 vzácné po 8 000, 1 epický 24 000, 1 legendární za výkon (+ základní raketa zdarma); stopy stejně',
         ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[2,24000],[3,0]]'));
       ok('1d staré postavy, pohony a stopy jsou „starší kusy“ (neprodávají se)', ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'].every((id) => row('char', id).m.old && !row('char', id).sale) && ['sack', 'ufo', 'duck'].every((id) => row('rocket', id).m.old) && ['bub', 'pizza', 'gold'].every((id) => row('trail', id).m.old));
@@ -49,10 +49,11 @@ const { open } = require('./h.js');
       ok('2b každá karta má štítek vzácnosti podle dat', ['char', 'rocket', 'trail'].every((c) => cards[c].every((q) => q.r === RN[row(c, q.id).r])), cards.char.map((q) => q.r));
       ok('2c vánoční kusy mají štítek „Vánoce 2026“, ostatní ne', cards.char.filter((q) => q.x === 'Vánoce 2026').map((q) => q.id).join() === 'elf,snow', cards.char.map((q) => q.x));
       ok('2d kusy za výkon mají místo ceny podmínku', /Doleť domů v\sroce\s3/.test(cards.char.find((q) => q.id === 'zomb').s) && /Doleť domů v\sroce\s5/.test(cards.char.find((q) => q.id === 'santaZ').s) && /30 dní/.test(cards.rocket.find((q) => q.id === 'comet').s) && /1\. místo v týdnu/.test(cards.trail.find((q) => q.id === 'crown').s), [cards.char.find((q) => q.id === 'zomb').s, cards.trail.find((q) => q.id === 'crown').s]);
-      ok('2e cena s mezerou po tisících', /1\s500/.test(cards.char.find((q) => q.id === 'santaB').s) && /36\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
+      ok('2e cena s mezerou po tisících', /1\s500/.test(cards.rocket.find((q) => q.id === 'jet').s) && /36\s000/.test(cards.char.find((q) => q.id === 'ninja').s));
       // 3) nákup: koupit → vybráno, peníze ubydou; drahé nejde
       T.bank(1500); T.k4do.shop('char');
-      document.querySelector('.sh-cd[data-i="santaB"]').click();
+      // K65: tři barvy Santy = jedna karta; modrá se vybere kolečkem v náhledu
+      document.querySelector('.k65b[data-i="santaB"]').click();
       let a = document.getElementById('actB'); if (a) a.click();
       ok('3a koupě Santy modrého za 1 500: konto 0, vlastní, vybraný', T.econ().bank === 0 && K().own.includes('char:santaB') && K().sel.char === 'santaB', { bank: T.econ().bank, sel: K().sel.char });
       document.querySelector('.sh-cd[data-i="peng"]').click();
@@ -156,7 +157,7 @@ const { open } = require('./h.js');
       const old = [...document.querySelectorAll('.sh-grid .sh-cd')].filter((b) => b.querySelector('.k17x.old')).map((b) => b.dataset.i);
       ok('10d starší kusy ve sbírce: Perníček se štítkem „Starší kus“ pod nadpisem „Starší kusy“', old.join() === 'pern' && /Starší kusy/.test(document.querySelector('.k17h').textContent), old);
       ok('10e Santa zlatý (koupený dřív) je vidět jako vlastní, i bez medaile', K().list.char.find((q) => q.id === 'santaZ').has);
-      document.querySelector('.sh-cd[data-i="santa"]').click();
+      document.querySelector('.k65b[data-i="santa"]').click();
       ok('10f u Santy červeného přepínač jen dřív koupené fialové (2 barvy), ne modrá/zlatá', document.querySelectorAll('.sh-vb').length === 2, document.querySelectorAll('.sh-vb').length);
       T.k4do.shop('rocket');
       ok('10g starý pohon Létající talíř vidět a vybraný', [...document.querySelectorAll('.sh-cd.on')].map((b) => b.dataset.i).join() === 'ufo');
@@ -194,7 +195,7 @@ const { open } = require('./h.js');
           const a = cs[i].getBoundingClientRect(), b = cs[j].getBoundingClientRect();
           if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push([cs[i].dataset.i, cs[j].dataset.i, 'překryv']);
         }
-        for (const id of c === 'char' ? ['zomb', 'elf', 'santaG'] : c === 'rocket' ? ['comet', 'wing'] : ['crown', 'aur']) {
+        for (const id of c === 'char' ? ['zomb', 'elf', 'santa'] : c === 'rocket' ? ['comet', 'wing'] : ['crown', 'aur']) {
           document.querySelector('.sh-cd[data-i="' + id + '"]').click();
           const p = document.querySelector('.sh-pv').getBoundingClientRect();
           for (const e of document.querySelectorAll('.sh-pv > *, .sh-pv .k17tg > *, .sh-act span')) {
