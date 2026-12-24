@@ -28797,7 +28797,7 @@ body.tight .sh-root .sh-grid.k17g {
     return LIS.im[k];
   }
   // K56: obrázky se chystají už v menu; dřív v prvních snímcích prvního letu svítily bílé čtverečky
-  setTimeout(() => { for (let i = 0; i < 13; i++) lpImg(i); }, 600);
+  setTimeout(() => { for (let i = 0; i < 13; i++) lpImg(i); for (let i = 0; i < 4; i++) lisPic(i); for (const k in K7T) k7Img(K7T[k].ic); }, 600);
   function lpDraw(i, x, yy, w) {
     const im = lpImg(i),
       h = (w * 60) / 64;
