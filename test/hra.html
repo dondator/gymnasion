@@ -29494,10 +29494,19 @@ body.tight .sh-root .sh-grid.k17g {
     const p = pbtGet()[pas];
     rmOn = !yMode && yr < 2 && secU < 12 && pas === Math.floor(secU / 3) && bdp[pas] > 0 && p > 0 && Math.floor(p / CHT) === secU % 3;
   }
-  // značka nejdelšího letu (K50): tenká zlatá tyč s hvězdou; spadne z nebe, zabodne se do sněhu, zakmitá a rozsvítí se
+  // Značka nejdelšího letu v pasáži: lucerna na tyči se stuhou v barvě kapitoly (žádná červená vlaječka; v lese oranžová).
+  const RMC = [
+    ["#e8730c", "#9a4205"],
+    ["#7c3aed", "#4c1d95"],
+    ["#0e7490", "#164e63"],
+    ["#1d4ed8", "#1e3a8a"],
+  ];
+  // značka rekordu: spadne z nebe, zabodne se do sněhu, zakmitá a rozsvítí se
   function recMarker(x, at = 9) {
     const gy = GROUND + 4,
       top = gy - 150,
+      c = RMC[pas] || RMC[0],
+      w = Math.sin(flame * 3) * 4,
       FALL = 0.5,
       u = Math.min(1, at / FALL),
       sA = at - FALL;
@@ -29517,44 +29526,100 @@ body.tight .sh-root .sh-grid.k17g {
         });
       FX.sh = Math.max(FX.sh, 2.5);
     }
-    // pád se zrychlením, po dopadu tlumené kmitání kolem paty tyče
+    // pád se zrychlením, po dopadu tlumené kmitání kolem paty kůlu
     const dy = sA < 0 ? -560 * (1 - u * u) : 0,
-      rot = sA < 0 ? -0.18 * (1 - u) : 0.2 * Math.exp(-4.5 * sA) * Math.sin(17 * sA);
-    // jemný světelný pruh přes celou výšku, aby značka byla vidět i ve výšce letu
-    if (sA >= 0) {
-      g.globalAlpha = (0.1 + 0.04 * Math.sin(flame * 2)) * Math.min(1, sA * 2);
-      g.fillStyle = "#FFE27A";
-      g.fillRect(x - 3, CEIL, 6, gy - CEIL);
-      g.globalAlpha = 1;
-    }
+      rot = sA < 0 ? -0.18 * (1 - u) : 0.2 * Math.exp(-4.5 * sA) * Math.sin(17 * sA),
+      lit = sA < 0 ? 0.25 : Math.min(1, 0.25 + sA * 1.5);
     g.save();
     g.translate(x, gy);
     g.rotate(rot);
-    g.translate(0, dy);
-    const sy = top - gy;
-    // záblesk hvězdy při dopadu
+    g.translate(-x, -gy + dy);
+    // záblesk lucerny při dopadu
     if (sA >= 0 && sA < 0.6) {
       g.globalAlpha = (1 - sA / 0.6) * 0.5;
-      akDot("#FFE27A", 0, sy, 22 + sA * 70);
-      g.globalAlpha = 1;
-    }
-    g.fillStyle = AK.sh;
-    g.fillRect(-3.5, sy, 8, -sy);
-    g.fillStyle = "#C28400";
-    g.fillRect(-2, sy, 5, -sy);
-    g.fillStyle = AK.y;
-    g.fillRect(-2, sy, 3, -sy);
-    k7Star(1, sy + 3, 23, AK.sh);
-    k7Star(0, sy, 21, "#C28400");
-    k7Star(0, sy - 1.5, 18, AK.y);
-    k7Star(-1, sy - 2.5, 8, sA < 0 ? AK.y : "#FFF1C2");
-    // hromádka sněhu u paty
-    if (sA >= 0) {
-      g.fillStyle = "#fff";
+      g.fillStyle = "#fde68a";
       g.beginPath();
-      g.ellipse(0, 2, 17, 6, 0, Math.PI, 0);
+      g.arc(x, top - 14, 22 + sA * 70, 0, 7);
       g.fill();
     }
+    // jemný světelný pruh přes celou výšku, aby značka byla vidět i ve výšce letu
+    g.globalAlpha = (0.1 + 0.04 * Math.sin(flame * 2)) * (sA < 0 ? 0 : Math.min(1, sA * 2));
+    g.fillStyle = "#fde68a";
+    g.fillRect(x - 3, CEIL, 6, gy - CEIL);
+    g.globalAlpha = 1;
+    // kůl se sněhovou čepičkou
+    g.fillStyle = "#5b3a24";
+    g.fillRect(x - 4, top, 8, gy - top);
+    g.fillStyle = "rgba(0,0,0,.25)";
+    g.fillRect(x + 1, top, 3, gy - top);
+    g.fillStyle = "#f8fafc";
+    g.beginPath();
+    g.ellipse(x, top, 8, 4, 0, 0, 7);
+    g.fill();
+    // lucerna
+    g.globalAlpha = lit;
+    g.fillStyle = "rgba(253,224,71,.22)";
+    g.beginPath();
+    g.arc(x, top - 14, 17 + Math.sin(flame * 5) * 1.5, 0, 7);
+    g.fill();
+    g.globalAlpha = 1;
+    g.fillStyle = "#1f2937";
+    g.fillRect(x - 6, top - 24, 12, 3);
+    g.fillRect(x - 5, top - 4, 10, 3);
+    g.fillStyle = "#fde68a";
+    g.fillRect(x - 4, top - 21, 8, 17);
+    g.fillStyle = "#fff7d6";
+    g.fillRect(x - 2, top - 17, 4, 9);
+    // stuha (vlaštovčí ocas), vlní se
+    const bx = x + 4,
+      by = top + 10;
+    g.fillStyle = c[1];
+    g.beginPath();
+    g.moveTo(bx, by + 2);
+    g.lineTo(bx + 62, by + 4 + w);
+    g.lineTo(bx + 52, by + 20 + w);
+    g.lineTo(bx + 62, by + 36 + w);
+    g.lineTo(bx, by + 34);
+    g.fill();
+    g.fillStyle = c[0];
+    g.beginPath();
+    g.moveTo(bx, by);
+    g.quadraticCurveTo(bx + 30, by - 2 + w, bx + 60, by + 2 + w);
+    g.lineTo(bx + 50, by + 17 + w);
+    g.lineTo(bx + 60, by + 32 + w);
+    g.quadraticCurveTo(bx + 30, by + 30 + w, bx, by + 32);
+    g.fill();
+    g.strokeStyle = "#fbbf24";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(bx, by + 3);
+    g.quadraticCurveTo(bx + 30, by + 1 + w, bx + 57, by + 5 + w);
+    g.moveTo(bx, by + 29);
+    g.quadraticCurveTo(bx + 30, by + 27 + w, bx + 57, by + 29 + w);
+    g.stroke();
+    // pohár na stuze
+    const tx = bx + 26,
+      ty = by + 16 + w * 0.6;
+    g.fillStyle = "#fbbf24";
+    g.beginPath();
+    g.moveTo(tx - 8, ty - 8);
+    g.lineTo(tx + 8, ty - 8);
+    g.quadraticCurveTo(tx + 8, ty + 2, tx, ty + 3);
+    g.quadraticCurveTo(tx - 8, ty + 2, tx - 8, ty - 8);
+    g.fill();
+    g.fillRect(tx - 1.5, ty + 3, 3, 4);
+    g.fillRect(tx - 5, ty + 7, 10, 2.5);
+    g.strokeStyle = "#fbbf24";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(tx - 8, ty - 4, 3.2, Math.PI / 2, (Math.PI * 3) / 2);
+    g.arc(tx + 8, ty - 4, 3.2, -Math.PI / 2, Math.PI / 2);
+    g.stroke();
+    // závěj u paty
+    g.fillStyle = "#eef3fa";
+    g.beginPath();
+    g.ellipse(x, gy - 1, 20, 6, 0, 0, 7);
+    g.fill();
     g.restore();
   }
   // ===== konec SVĚT =====
