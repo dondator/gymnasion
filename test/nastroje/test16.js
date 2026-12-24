@@ -143,26 +143,29 @@ const { open } = require('./h.js');
       const bands = [[0.85, 0.9], [0.9, 0.95], [0.95, 1], [1, 1.03]];
       { let bad2 = [];
         for (const N of [2, 3, 4, 6, 9]) for (let p = 0; p < 4; p++) for (const u of [0, 0.5, 1]) {
-          const ex = Math.min(cap, V * (bands[p][0] + (bands[p][1] - bands[p][0]) * u) * ({ 2: 1, 3: 1.05, 4: 1.1 }[N] || 1.155)), v = Y.yVAt(N, p, u * 120);
+          const ex = Math.min(cap, V * (bands[p][0] + (bands[p][1] - bands[p][0]) * u) * ({ 2: 1.04, 3: 1.08, 4: 1.11, 6: 1.155 }[N] || 1.175)), v = Y.yVAt(N, p, u * 120);
           if (Math.abs(v - ex) > 1e-6) bad2.push([N, p, u, v, ex]); }
-        ok('10b rychlost roku N: les 85→90 %, město 90→95 %, mraky 95→100 %, pól 100→103 % V; rok 3 × 1,05, rok 4 × 1,1, rok 6+ × 1,155, strop 880', !bad2.length, bad2.slice(0, 4)); }
+        ok('10b rychlost roku N: pásmo 85→103 % V × Y16.vN (K57: rok 2 1,04, 3 1,08, 4 1,11, 6 1,155, 7+ 1,175), strop 880', !bad2.length, bad2.slice(0, 4)); }
       ok('10c pásmo bez skoku na hranicích kapitol (konec = začátek další)', [2, 3, 5].every((N) => [0, 1, 2].every((p) => Math.abs(Y.yVAt(N, p, 120) - Y.yVAt(N, p + 1, 0)) < 1e-9)));
       ok('10d strop 880 platí ve všech rocích', [2, 5, 12, 31].every((N) => [0, 1, 2, 3].every((p) => Y.yVAt(N, p, 120) <= cap)));
       yr(2); Y.yStartSet(0); T.start(); const v2s = T.vel(); T.setT(119.9); const v2e = T.vel();
-      ok('10e rok 2 ve hře: start 612 px/s (85 % V = 720), konec lesa 648 (90 %)', Math.abs(v2s - 612) < 0.5 && Math.abs(v2e - 648) < 0.5, { v2s, v2e });
+      ok('10e rok 2 ve hře: start 636 px/s (85 % V = 720 × 1,04), konec lesa 674 (90 %)', Math.abs(v2s - 636.5) < 0.5 && Math.abs(v2e - 673.9) < 0.5, { v2s, v2e });
       const gT = (n, p, tt) => { yr(n, p); Y.yStartSet(p); T.start(); T.setT(tt); return K6.g ? Y.y1v('gT', p >> 1, 80 + tt / 3) / T.y16().dnK : 0; };
-      ok('10f hustota: rozestupy v prvních 40 s roku 2 ≥ konec úseku 1.3 (nehustší)', gT(2, 0, 0) >= 1.25 && gT(2, 0, 40) >= 1.25, [gT(2, 0, 0), gT(2, 0, 40)]);
+      ok('10f hustota roku 2 (K57): základní rozestup v lese 0,45–0,7 s', gT(2, 0, 0) >= 0.45 && gT(2, 0, 40) <= 0.7, [gT(2, 0, 0), gT(2, 0, 40)]);
       // K39: hustota roků 3+ podle tabulek Y16.dN / sN / lN (řádek 7 platí dál × dK7), rok 2 = 1, Rudý měsíc po staru
       { const Q = T.y16().Y16, at = (n, h) => { yr(n, h); Y.yStartSet(h); T.start(); return T.y16(); }, bad2 = [];
         const k2 = at(2, 0), k3 = at(3, 0);
-        ok('10g rychlost roku 3 × 1,05, rok 2 hustota 1', Math.abs(k3.spK - 1.05) < 1e-9 && k2.spK === 1 && k2.dnK === 1, [k2.dnK, k3.spK]);
-        for (const n of [3, 4, 5, 6, 7, 15]) { at(n, 0); const g = Math.min(Q.dMx, 1 + Q.dK7 * Math.max(0, n - 7)), q = Math.min(7, n);
+        ok('10g rychlost roku 2 × 1,04 a roku 3 × 1,08, hustota roku 2 z tabulky', Math.abs(k3.spK - 1.08) < 1e-9 && k2.spK === 1.04 && k2.dnK === Q.dN[2][0], [k2.dnK, k3.spK]);
+        for (const n of [2, 3, 4, 5, 6, 7, 15]) { at(n, 0); const g = Math.min(Q.dMx, 1 + Q.dK7 * Math.max(0, n - 7)), q = Math.min(7, n);
           for (let p = 0; p < 4; p++) { if (p) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } if (T.g().pas !== p) bad2.push([n, p, 'kapitola', T.g().pas]); T.setT(60); const ex = Q.dN[q][p] * g;
             if (Math.abs(T.y16().dnK - ex) > 1e-9 || Math.abs(Y.ydv('gT') - Y.y1v('gT', p, 100) / ex) > 1e-9 || Math.abs(Y.ydv('bb') - Y.y1v('bb', p, 100) * Q.sN[q][p]) > 1e-9 || Math.abs(Y.yLtK() - Q.lN[q][p]) > 1e-9) bad2.push([n, p, T.y16().dnK, ex]);
-            if (ex < 0.6 - 1e-9 || ex > 1.3) bad2.push([n, p, 'mimo 0,6–1,3', ex]); } }
-        ok('10g2 roky 3+: hustota, zvláštní překážky a blesky podle tabulek K31, hustota 0,6–1,3', !bad2.length, bad2.slice(0, 4));
+            if (ex < 0.8 || ex > 3) bad2.push([n, p, 'mimo 0,8–3', ex]); } }
+        ok('10g2 roky 2+: hustota, zvláštní překážky a blesky podle tabulek Y16, hustota 0,8–3 (K57)', !bad2.length, bad2.slice(0, 4));
+        { const D = T.e57(), b5 = [], f = (z, k) => { yr(0); T.set('yPick', false); T.sec(z, z); T.start(); return K6.g && T.e57v(k, 1); };
+          for (const k of ['gT', 'v', 'bl', 'gh', 'len', 'gy', 'sN']) if (D[k].length !== 13) b5.push(k);
+          ok('10g5 rok 1 (K57): zmírnění má 13 hodnot, končí na 1 a rozestupy od 1.3 jen klesají', !b5.length && D.gT[12] === 1 && D.gT[11] === 1 && D.gT.slice(2).every((x, i, a) => !i || x <= a[i - 1]) && Math.abs(f(2, 'gT') - D.gT[2]) < 1e-9, b5); }
         yr(5); T.menu(); T.k21do.go(); const bad3 = [];
-        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== 1) bad3.push([k, T.y16().dnK]); }
+        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (T.vel() !== Y.yV(0) || Y.ydv('gT') !== Y.y1v('gT', 0, k < 2 ? 0 : 80) / T.y16().dnK || (k === 1 && T.vel() !== 300) || Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== 1) bad3.push([k, T.y16().dnK]); }
         { let b4 = []; for (let k = 1; k <= 14; k++) for (let p = 0; p < 4; p++) { const e = Math.min(cap, V * bands[p][0] * Math.pow(1.035, Math.max(0, k - 2))); if (Math.abs(Y.yVAt(k, p, 0) - e) > 1e-9) b4.push([k, p]); }
           ok('10g4 Rudý měsíc: rychlost kol dál × 1,035 za kolo (tabulka vN se ho netýká)', !b4.length && Y.yCalm() === 0, b4); }
         ok('10g3 Rudý měsíc: hustota kola 1 + 4 % za kolo, strop 1,3 (tabulky roků se ho netýkají)', !bad3.length, bad3);

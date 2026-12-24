@@ -41,14 +41,14 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     // ---------- 2) správná obtížnost
     let a = await fly(page, 8, 0, 0, 300);
     const v3 = await page.evaluate(() => { const D = __t.y16do; return [D.yVAt(3, 0, 0), __t.y16().Y16.dN[3][0]]; });
-    ok('rok 3 · Les: rychlost a hustota roku 3', a.st === 'play' && a.yr === 3 && a.pas === 0 && a.t === 0 && Math.abs(a.v - v3[0]) < 0.5 && Math.round(a.v) === 643 && a.dn === v3[1], [a, v3]);
+    ok('rok 3 · Les: rychlost a hustota roku 3', a.st === 'play' && a.yr === 3 && a.pas === 0 && a.t === 0 && Math.abs(a.v - v3[0]) < 0.5 && Math.round(a.v) === 661 && a.dn === v3[1], [a, v3]);
     ok('holý let: bez štítu, náskoku, druhé šance a pomocné ruky', a.sh === 0 && a.boost === 0 && a.rev === true && !a.hhOn, a);
     ok('gadget a vylepšení podle skutečného stavu', a.gad.join() === 'star' && a.upl.mag === 2 && a.upl.gval === 1, a);
     ok('pád: zápis pokusu', a.scr === 'merEnd' && a.last[0] === 3 && a.last[1] === 0 && a.last[2] === 'h' && a.last[3] === 0 && Math.abs(a.last[4] - a.sim) < 0.2 && a.last[5] === 1 && !!a.last[7] && /^\d{10}$/.test(a.last[8]) && a.last[9] === 'star' && a.last[10] === '20010' && a.last[11] === v3[1], [a.last, a.sim]);
     ok('okno Pád s příčinou a tlačítky', /Pád/.test(a.tx) && /Znovu/.test(a.tx) && /Seznam/.test(a.tx) && !/neznámá/.test(a.tx), a.tx);
     const all = []; // začátek každého bloku: rok, kapitola, čas, rychlost, hustota podle tabulek
     for (let i = 0; i < 20; i++) { const q = await fly(page, i, 1, 0, 0.1); all.push(q); await page.evaluate(() => __t.n8die()); }
-    const want = await page.evaluate(() => { const D = __t.y16do, Y = __t.y16().Y16; return __t.mer().B.map(([N, i, h]) => [N, h >> 1, (h & 1) * 60, D.yVAt(N, h >> 1, (h & 1) * 60), N < 3 ? 1 : Y.dN[N][h >> 1]]); });
+    const want = await page.evaluate(() => { const D = __t.y16do, Y = __t.y16().Y16; return __t.mer().B.map(([N, i, h]) => [N, h >> 1, (h & 1) * 60, D.yVAt(N, h >> 1, (h & 1) * 60), N < 2 ? 1 : Y.dN[N][h >> 1]]); });
     ok('všech 20 bloků začíná na svém místě se svou rychlostí a hustotou', all.every((q, i) => q.yr === want[i][0] && q.pas === want[i][1] && q.t === want[i][2] && Math.abs(q.v - want[i][3]) < 0.5 && q.dn === want[i][4]), all.map((q, i) => [q.yr, q.pas, q.t, q.v, q.dn, want[i]]));
     ok('se štítem: právě jeden štít na začátku', all.every((q) => q.sh === 1 && q.boost === 0 && !q.hhOn), all.map((q) => q.sh));
     // ---------- 3) dolet: konec bloku přesně, okno Dolet
