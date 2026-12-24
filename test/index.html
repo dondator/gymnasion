@@ -19,9 +19,10 @@
 :root{--ak-bg:#0C1B4D;--ak-deep:#050D2E;--ak-panel:#12276A;--ak-blue:#2B5BE0;--ak-dim:#6E8CDB;--ak-ice:#A9BEF0;--ak-snow-d:#D5E2FF;--ak-red:#F0303A;--ak-red-d:#A3121E;--ak-yellow:#FFD21F;--ak-yellow-d:#C28400;--ak-green:#1FBF74;
   --ak-font:"Baloo 2","Arial Rounded MT Bold","Segoe UI Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03081C;color:#fff;font-family:var(--ak-font);font-weight:800;-webkit-font-smoothing:antialiased}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0C1B4D;color:#fff;font-family:var(--ak-font);font-weight:800;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 #wrap{position:fixed;inset:0;overflow:hidden}
+#bgx{position:fixed;left:0;top:0;pointer-events:none}/* K64: pokračování pozadí do pruhů kolem plochy */
 .st{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#0C1B4D url(prihlaseni-bg.jpg) 0 0/1280px 718px no-repeat}
 .st.port{width:600px;height:1300px;background-position:-560px 0;background-size:2318px 1300px}
 .logo{position:absolute;left:400px;top:52px;transform:rotate(-5deg);transform-origin:0 50%;text-transform:uppercase;font-size:104px;line-height:.86;letter-spacing:.01em;pointer-events:none;white-space:nowrap}
@@ -100,6 +101,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 <script src="../js/sb.js"></script>
 </head>
 <body>
+<canvas id="bgx" width="320" height="180" aria-hidden="true"></canvas>
 <div id="wrap"><div class="st" id="st">
   <div class="logo"><span class="l1">Vánoční</span><span class="l2">Rozvážka</span></div>
   <img class="santa" src="prihlaseni-santa.png" alt="">
@@ -126,10 +128,10 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
       <div class="msg" id="msg2"></div>
       <button class="btn" id="play"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg>Pokračovat</button>
       <button class="chg" id="out"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="#6E8CDB"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="#6E8CDB"/></svg>Jiný hráč</button>
-      <div id="ios" hidden><b>iPhone:</b> dole klepni na Sdílet a vyber „Přidat na plochu“. Hra se pak spouští přes celou obrazovku.</div>
+      <div id="ios" hidden><b>Na ploše se hraje nejlíp – přes celou obrazovku.</b> Klepni na Sdílet a vyber „Přidat na plochu“.</div>
     </section>
   </div>
-  <div class="top"><button class="chip" id="inst" hidden>Nainstalovat</button><span class="chip dk" id="rot" hidden><svg width="26" height="26" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="2.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 21a9 9 0 0 0 15 0" fill="none" stroke="#FFD21F" stroke-width="2.2" stroke-linecap="round"/></svg>Otoč telefon naležato</span></div>
+  <div class="top"><button class="chip" id="inst" hidden>Přidat na plochu</button><span class="chip dk" id="rot" hidden><svg width="26" height="26" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="2.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 21a9 9 0 0 0 15 0" fill="none" stroke="#FFD21F" stroke-width="2.2" stroke-linecap="round"/></svg>Otoč telefon naležato</span></div>
   <button type="button" class="guest" id="host" hidden>Hrát bez účtu</button>
   <span class="tag">ZKUŠEBNÍ VERZE</span>
 </div></div>
@@ -165,6 +167,22 @@ function fit() {
   $("rot").hidden = !port;
   st.style.transform = "translate(" + (W - bw * k) / 2 + "px," + (H - bh * k) / 2 + "px) scale(" + k + ")";
   fitOk = true;
+  okraj(W, H, (W - bw * k) / 2, (H - bh * k) / 2, port, bw * k, bh * k);
+}
+// K64: okraje obrázku pozadí zmenšené na pár bodů a roztažené přes celé okno (jako ve hře bgxTick)
+const BG = new Image();
+BG.onload = () => fitS();
+function okraj(W, H, x, y, port, w, h) {
+  const c = $("bgx"), g = c.getContext("2d"), a = document.createElement("canvas");
+  c.style.width = W + "px"; c.style.height = H + "px";
+  if (!BG.naturalWidth || (x < 1 && y < 1)) return;
+  const iw = BG.naturalWidth, ih = BG.naturalHeight, [sx, sy, sw, sh] = port ? [iw * 560 / 2318, 0, iw * 600 / 2318, ih] : [0, 0, iw, ih], kx = 320 / W, ky = 180 / H;
+  a.width = a.height = 100;
+  const q = a.getContext("2d");
+  q.drawImage(BG, sx, sy, sw * 0.04, sh, 0, 0, 4, 54); q.drawImage(BG, sx + sw * 0.96, sy, sw * 0.04, sh, 8, 0, 4, 54);
+  q.drawImage(BG, sx, sy, sw, sh * 0.03, 0, 70, 96, 4); q.drawImage(BG, sx, sy + sh * 0.97, sw, sh * 0.03, 0, 80, 96, 4);
+  g.drawImage(a, 0.5, 71, 95, 2, 0, 0, 320, y * ky + 1); g.drawImage(a, 0.5, 81, 95, 2, 0, (y + h) * ky - 1, 320, 180);
+  if (x > 1) { g.drawImage(a, 1, 0.5, 2, 53, 0, y * ky, x * kx + 1, h * ky); g.drawImage(a, 9, 0.5, 2, 53, 319 - x * kx, y * ky, x * kx + 1, h * ky); }
 }
 const fitS = () => { fit(); setTimeout(fit, 120); setTimeout(fit, 450); };
 addEventListener("resize", fitS);
@@ -174,6 +192,7 @@ if (window.visualViewport) { visualViewport.addEventListener("resize", fitS); vi
 // po zavření klávesnice (opuštění políčka bez přechodu do jiného) vrátit odrolování a znovu změřit
 document.addEventListener("focusout", () => setTimeout(() => { if (!typing()) fitS(); }, 50));
 fit();
+BG.src = "prihlaseni-bg.jpg";
 function show(id) {
   // po přihlášení zavřít klávesnici (políčko zmizí) a srovnat odrolování a velikost (iPhone)
   if (id !== "f" && typing()) document.activeElement.blur();
@@ -335,7 +354,7 @@ let dp = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; $("inst").hidden = false; });
 $("inst").addEventListener("click", async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $("inst").hidden = true; });
 const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
-if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $("ios").hidden = false;
+if ((/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !standalone) $("ios").hidden = false;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
   if (!nekdoByl()) mode(true);
