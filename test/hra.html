@@ -7336,27 +7336,59 @@ body.tight .sh-root .sh-grid.k17g {
     }
     // úder blesku: krátké prásknutí (šum, jehož strop rychle padá) a klesající tón pod ním
     SND.zap = (c, d, t) => {
-      hiss(c, d, t, 0.2, "lowpass", 4800, 500, [[0.003, 0.17], [0.04, 0.1], [0.1, 0.035], [0.2, 0]], 0.3);
-      tone(c, d, t, 620, 0.16, { v: 0.06, to: 130, w: "triangle", a: 0.003 });
+      hiss(c, d, t, 0.22, "lowpass", 5000, 900, [[0.002, 0.42], [0.03, 0.26], [0.055, 0.34], [0.12, 0.09], [0.22, 0]], 0.3);
+      tone(c, d, t, 900, 0.16, { v: 0.1, to: 150, w: "triangle", a: 0.002 });
     };
-    // hrom: hluboké dunění ve třech valech; q = síla (nic = úder, 0,3 = vzdálené zahřmění před vlnou). Pásmo kolem
-    // 300 Hz je tišší přídavek, aby bylo dunění znát i na reproduktoru telefonu.
+    // hrom: hluboké dunění ve třech valech s dozvukem; q = síla (nic = úder, 0,3 = vzdálené zahřmění před vlnou). K67: hlavní díl je
+    // kolem 300–700 Hz, protože hluboké dunění reproduktor telefonu nezahraje a přes hudbu nebylo hrom slyšet.
     let thN = 0;
-    SND.thunder = (c, d, t, q) => {
-      const v = q || 1,
-        E = [[0.09, 0.62], [0.24, 0.3], [0.42, 1], [0.66, 0.38], [0.86, 0.64], [1.15, 0.24], [1.65, 0]],
+    SND.thunder = (c, d, t, q) => rumble(c, d, t, q || 1);
+    function rumble(c, d, t, v) {
+      const E = [[0.05, 0.9], [0.2, 0.5], [0.42, 1], [0.66, 0.5], [0.88, 0.7], [1.25, 0.32], [1.6, 0.2], [2.2, 0]],
         off = (thN++ % 4) * 0.45;
-      hiss(c, d, t, 1.65, "lowpass", 190, 80, E.map(([u, g]) => [u, g * 0.66 * v]), off);
-      hiss(c, d, t, 1.3, "bandpass", 330, 170, E.slice(0, 5).map(([u, g]) => [u, g * 0.2 * v]).concat([[1.3, 0]]), off);
+      hiss(c, d, t, 2.2, "lowpass", 190, 80, E.map(([u, g]) => [u, g * 0.56 * v]), off);
+      hiss(c, d, t, 2.2, "bandpass", 420, 230, E.map(([u, g]) => [u, g * 0.68 * v]), off);
+      hiss(c, d, t, 0.9, "bandpass", 1100, 420, [[0.03, 0.32 * v], [0.2, 0.12 * v], [0.42, 0.19 * v], [0.9, 0]], off + 0.2);
+    }
+    // K67: nabíjení blesku = náběh po celou dobu varování: stoupající sykot a tón a praskání, které houstne. q = [zbývá, celé varování] (s),
+    // takže po pauze pokračuje odtud, kde bylo. Končí přesně úderem.
+    SND.charge = (c, d, t, q) => {
+      const [w, w0] = q || [1.3, 1.3],
+        u0 = Math.max(0, 1 - w / w0),
+        lv = (u) => 0.2 + 0.8 * u * u, // hlasitost 0,2 → 1
+        f = (a, b, u) => a * Math.pow(b / a, u),
+        pts = [0.25, 0.5, 0.75, 0.97].map((x) => u0 + (1 - u0) * x);
+      hiss(c, d, t, w, "bandpass", f(500, 3400, u0), 3400, [[0.03, 0.34 * lv(u0)], ...pts.map((u) => [(u - u0) * w0, 0.34 * lv(u)]), [w, 0]], 0.7);
+      for (const [m, v] of [[1, 0.05], [2.01, 0.022]]) {
+        const os = c.createOscillator(),
+          gn = c.createGain();
+        os.type = "triangle";
+        os.frequency.setValueAtTime(f(170, 760, u0) * m, t);
+        os.frequency.exponentialRampToValueAtTime(760 * m, t + w);
+        gn.gain.setValueAtTime(0.0001, t);
+        gn.gain.linearRampToValueAtTime(v * lv(u0), t + 0.03);
+        for (const u of pts) gn.gain.linearRampToValueAtTime(v * lv(u), t + (u - u0) * w0);
+        gn.gain.linearRampToValueAtTime(0.0001, t + w);
+        os.connect(gn);
+        gn.connect(d);
+        os.start(t);
+        os.stop(t + w + 0.02);
+      }
+      // praskání: od 6 do 26 za sekundu
+      for (let x = u0 * w0 + 0.05, k = 1; x < w0 - 0.03 && k < 60; k++) {
+        const u = x / w0;
+        hiss(c, d, t + x - u0 * w0, 0.022, "highpass", 1800, 1800, [[0.002, 0.5 * (0.35 + 0.65 * u) * (k % 3 ? 0.7 : 1)], [0.022, 0]], (k * 0.137) % 1.7);
+        x += (1 / (6 + 20 * u)) * (0.7 + 0.6 * ((k * 0.618) % 1));
+      }
     };
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
-    const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500 },
+    const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500, charge: 60 },
       GAPL = { near: 1, click: 1 };
     // ----- K55: nahrané přírodní zvuky (test/zvuky/<role>-a|b.mp3). Role = zvuk v SND, jen vzdálený hrom ("far"), pták ("bird",
     // průlet holuba) a saně-bonus ("sled") jsou zvlášť. Číslo = zesílení [A, B], aby špička ve hře odpovídala dnešnímu
     // zvuku (spočítá test55.js; po výměně souboru přepsat). Bez načteného souboru hraje dnešní zvuk z SND.
     const REC = {
-        zap: [0.232, 0.22], thunder: [0.179, 0.179], far: [0.0534, 0.0538], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
+        zap: [0.477, 0.452], thunder: [0.225, 0.335], far: [0.11, 0.111], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
         sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.269, 0.269], hit: [0.127, 0.127],
       },
       // výchozí volba pro všechny hráče = výběr majitele 24. 12.; "" = tónový zvuk z SND
@@ -7411,6 +7443,7 @@ body.tight .sh-root .sh-grid.k17g {
       s.connect(gn);
       gn.connect(d._hi || d);
       s.start(t);
+      if (role === "thunder") rumble(c, d, t, 0.6); // K67: nahraný hrom je jen prásknutí, dunivý dozvuk mu přidá syntéza
       return true;
     }
     function recSet(role, src) {
@@ -7611,6 +7644,7 @@ body.tight .sh-root .sh-grid.k17g {
           clG = claimAt(ac, bus || out, ac.currentTime + 0.005, clN, clG);
           return true;
         }
+        if (name === "thunder" && !(arg < 1)) MU.bolt(); // K67: při úderu se hudba na chvíli stáhne
         const rl = recRole(name, arg, role);
         if (RSEL[rl] && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K55
         SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
@@ -7635,10 +7669,30 @@ body.tight .sh-root .sh-grid.k17g {
       thrOn = on;
       thrG.gain.setTargetAtTime(on ? THR : 0, ac.currentTime, on ? 0.15 : 0.2);
     }
+    // K67: nabíjení blesku hraje, dokud běží varování (LT.cur.w); po pauze naváže, zrušený blesk (bomba, pád, menu) ho utne
+    let chB = null, // blesk, ke kterému nabíjení zní
+      chG = null;
+    function charge() {
+      const b = snd && st === "play" && !paused && !document.hidden && LT.cur && LT.cur.w > 0.06 ? LT.cur : null;
+      if (b === chB) return;
+      if (chG) {
+        const g = chG;
+        for (const x of [g, g._hi]) x.gain.setTargetAtTime(0, ac.currentTime, 0.015);
+        setTimeout(() => (g.disconnect(), g._hi.disconnect()), 300);
+        chG = null;
+      }
+      chB = null;
+      if (!b || !ac || ac.state !== "running") return;
+      const g = sub(ac, out);
+      if (!play("charge", [b.w, b.w0], g)) return void (g.disconnect(), g._hi.disconnect());
+      chB = b;
+      chG = g;
+    }
     // jednou za snímek (volá loop): tah rakety a události, které hra nehlásí přes juice
     function frame() {
       try {
         const fly = st === "play" && !paused;
+        charge();
         if (fly) {
           if (N.row > seen.row) play("row");
           if (N.near > seen.near) play("near");
@@ -7703,6 +7757,20 @@ body.tight .sh-root .sh-grid.k17g {
       }
       // K55: kolikrát tišeji: scéna na konci kapitoly, pauza, chvíle po pádu
       const duck = () => (st === "pdone" || (st === "dead" && deadT < XOUT) ? DUCK : st === "play" && paused && performance.now() >= preT ? DUCKP : 1); // ukázka při tažení posuvníku v pauze (K49) hraje naplno
+      // K67: blesk. Při nabíjení hudba mírně ustoupí (BD.c), při úderu se stáhne na BD.h, BD.t ms tak zůstane a za BD.r s se vrátí.
+      // Násobí se s ostatním ztlumením (scéna, pauza) i s posuvníkem Hudba.
+      const BD = { c: 0.7, h: 0.38, t: 200, r: 1.2 };
+      let bv = 1,
+        bh = -1e9;
+      function boltV(now, dt) {
+        const to = now - bh < BD.t ? BD.h : chG ? BD.c : 1;
+        bv = to === BD.h ? BD.h : to < bv ? Math.max(to, bv - dt) : Math.min(to, bv + (dt * (1 - BD.h)) / BD.r);
+        return bv;
+      }
+      function bolt() {
+        bh = performance.now();
+        if (tm) tick();
+      }
       const allowed = () => mus && gest && !document.hidden;
       // první dotyk: prvky vzniknou a hned se v něm přehraje ticho, od té chvíle smí hrát kdykoli
       function prime(ges) {
@@ -7845,6 +7913,7 @@ body.tight .sh-root .sh-grid.k17g {
             }
           }
           let busy = false;
+          const bk = boltV(now, dt);
           for (const e of E) {
             if (!on && e.to) {
               e.to = 0;
@@ -7860,7 +7929,7 @@ body.tight .sh-root .sh-grid.k17g {
             if (e.to > e.v ? run : !wait) e.v = e.to > e.v ? Math.min(e.to, e.v + dt * e.r) : Math.max(e.to, e.v - dt * e.r);
             // dohrávající skladba, které dřív dojde soubor, stihne doznít
             if (!e.to && e.v > 0 && e.k && e.a.duration - e.a.currentTime < e.v / e.r) e.r = Math.min(20, e.v / Math.max(0.05, e.a.duration - e.a.currentTime));
-            const g = Math.sin((e.v * Math.PI) / 2) * MVOL * vg("m") * e.dk, // stejná síla po celou dobu prolnutí
+            const g = Math.sin((e.v * Math.PI) / 2) * MVOL * vg("m") * e.dk * bk, // stejná síla po celou dobu prolnutí
               g0 = e.gl;
             if (g !== e.gl) {
               e.gl = g;
@@ -7895,7 +7964,7 @@ body.tight .sh-root .sh-grid.k17g {
       window.addEventListener("online", () => {
         for (const k in bad) delete bad[k], delete badN[k];
       });
-      return { prime, hide, info: () => ({ on: !!tm, clk, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad).filter(isBad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, g: e.g ? e.g.gain.value : e.a.volume, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
+      return { prime, hide, bolt, info: () => ({ bv, on: !!tm, clk, cur: cur ? cur.k : "", want: want(), bad: Object.keys(bad).filter(isBad), els: (E || []).map((e) => ({ k: e.k, v: e.v, dk: e.dk, gl: e.gl, g: e.g ? e.g.gain.value : e.a.volume, to: e.to, playing: !e.a.paused, t: e.a.currentTime, d: e.a.duration })) }) };
     })();
     // K49: k = "m" hudba / "s" zvuky, p = 0–100 %; účinek hned
     function setVol(k, p) {
@@ -13439,7 +13508,7 @@ body.tight .sh-root .sh-grid.k17g {
     ["Druhá šance", "rev"], ["Konec úseku", "sec"], ["Konec kapitoly", "chapter"], ["Rekord", "record"],
     ["Klik", "click"], ["Nákup", "buy"], ["Vyzvednutí odměny", "claim"], ["Výstraha", "warn"], ["Průlet střely", "whoosh"],
     ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],
-    ["Úder blesku", "zap"], ["Hrom", "thunder"],
+    ["Nabíjení blesku", "charge"], ["Úder blesku", "zap"], ["Hrom", "thunder"],
   ];
   // K55: srovnání přírodních zvuků [role, popis]; pořadí = čísla, kterými majitel odpovídá („1A, 2B…“), neměnit
   const SND55 = [["zap", "Úder blesku"], ["thunder", "Hrom"], ["far", "Hrom z dálky"], ["bird", "Pták (holub)"], ["whoosh", "Průlet střely"],
