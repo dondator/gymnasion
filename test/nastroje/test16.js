@@ -91,7 +91,7 @@ const { open } = require('./h.js');
       // 8) žádný „Start od kapitoly“, štítek místa a mapa
       yr(2, 3); Y.yStartSet(3); T.menu();
       const chip = document.querySelector('.mnY').textContent + ' · ' + document.querySelector('.mnP em').textContent;
-      ok('8a tlačítko Hrát ukazuje „Rok 2 · Mezi mrakodrapy“ (K50)', /Rok 2\s*·\s*Mezi mrakodrapy/i.test(chip), chip);
+      ok('8a tlačítko Hrát ukazuje „Rok 2 · Mezi mrakodrapy“ (K50)', /Rok 2 · 4\/8\s*·\s*Mezi mrakodrapy/i.test(chip), chip);
       ok('8b nikde „Start od kapitoly“ ani „od kapitoly“', !/od kapitoly/i.test(document.body.innerHTML) && T.TXTU.yStart === undefined && T.TXTU.yearFrom === undefined);
       T.map(); const hb = () => [...document.querySelectorAll('.mapw [data-k]')];
       ok('8c mapa roku 2: karta Rok 2, 4 sloupce kapitol po dvou půlkách (8 tlačítek)', /Rok 2/.test(document.querySelector('.mpy.on').textContent) && document.querySelectorAll('.k27c').length === 4 && hb().length === 8 && document.querySelectorAll('.k27c .k27h').length === 8 && !document.querySelector('.mapw [data-s]'));

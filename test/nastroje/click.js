@@ -5,6 +5,7 @@ const { open } = require('./h.js');
     const { browser, page, errs } = await open(vp, { touch });
     const L = [];
     const tap = async (sel) => { const el = await page.$(sel); const b = await el.boundingBox(); if (touch) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250); };
+    await page.evaluate(() => __t.mn.ukaz('mapa', true)); // K63: mapa je v menu až od prvního hotového úseku
     await tap('#mapB'); L.push('tlačítko Mapa otevře: ' + !!(await page.$('.mapw')));
     await tap('.mapw .svx'); L.push('křížek zavře: ' + !(await page.$('.mapw')));
     await tap('#mapB');

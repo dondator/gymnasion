@@ -137,7 +137,7 @@ function mock(o) {
     await p.context().close();
   }
   {
-    const p = await hra({ sid: SID + '-z', sec: 1 });
+    const p = await hra({ sid: SID + '-z', sec: 0 });
     ok('L1 postavy ještě zamčené: nabídka se neukazuje', await p.evaluate(() => { __t.k4do.shop('up'); return __t.nab() === null && !document.querySelector('.nabS'); }), await p.evaluate(() => ({ n: __t.nab(), u: __t.k4().unl })));
     await p.context().close();
   }

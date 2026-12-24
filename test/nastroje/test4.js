@@ -147,16 +147,17 @@ const fs = require('fs');
     T.set('nFl', 0); T.sec(0); const best0 = T.econ().best;
     const u0 = K().unl;
     if (best0 === 0) ok('6a první let: všechno zamčené', !u0.shop && !u0.mise && !u0.chars && !u0.gad, u0); else ok('6a (přeskočeno, hráč už má rekord)', true);
-    T.set('nFl', 1); let u = K().unl; ok('6b po prvním letu: vylepšení a mise', u.shop && u.mise && !u.chars && !u.gad, u);
-    T.sec(1); u = K().unl; ok('6c po úseku 1.1 ještě ne postavy', !u.chars, u);
-    T.sec(2); u = K().unl; ok('6d po úseku 1.2: postavy a pohony', u.chars && !u.gad, u);
-    T.sec(3); u = K().unl; ok('6e od 2. kapitoly: gadgety, štít na start, náskok', u.gad, u);
+    T.set('nFl', 1); let u = K().unl; ok('6b po prvním letu jen obchod, po třetím mise', u.shop && !u.mise && !u.chars && (T.set('nFl', 3), K().unl.mise), u);
+    T.set('nFl', 1);
+    T.sec(1); u = K().unl; ok('6c po úseku 1.1 postavy, Rudý měsíc ne', u.chars && !u.rm, u);
+    T.sec(2); u = K().unl; ok('6d po úseku 1.2: Rudý měsíc', u.rm && !u.one, u);
+    T.sec(3); u = K().unl; ok('6e od 2. kapitoly štít na start a náskok, o úsek dál gadgety', u.one && !u.gad && (T.sec(4), K().unl.gad), u);
     T.sec(2); D.shop('up');
     const tabs = [...document.querySelectorAll('.sh-tab')].map((b) => b.dataset.t + (b.classList.contains('lk') ? ':zamčeno' : ''));
-    ok('6f obchod: čtyři záložky, zamčené podle postupu', tabs.join() === 'up,one:zamčeno,gad:zamčeno,char', tabs);
-    D.shop('gad'); ok('6g zamčený gadget ukazuje podmínku', [...document.querySelectorAll('.sh-buy.lk')].length === 7 && /Od Velkoměsta/.test(document.querySelector('.sh-buy.lk').textContent), document.querySelector('.sh-buy.lk') && document.querySelector('.sh-buy.lk').textContent);
-    T.set('gad', null); T.sec(0); T.menu(); const s0 = document.querySelectorAll('.ak-slot').length; T.sec(3); T.menu(); const s1 = document.querySelectorAll('.ak-slot').length;
-    ok('6h sloty v menu: před 2. kapitolou žádné, pak gadget + náskok + štít', s0 === 0 && s1 === 3, { s0, s1 });
+    ok('6f obchod: odemčené záložky a jen nejbližší zamčená', tabs.join() === 'up,one:zamčeno,char', tabs);
+    D.shop('gad'); ok('6g zamčený gadget ukazuje podmínku', [...document.querySelectorAll('.sh-buy.lk')].length === 7 && /za Předměstím/.test(document.querySelector('.sh-buy.lk').textContent), document.querySelector('.sh-buy.lk') && document.querySelector('.sh-buy.lk').textContent);
+    T.set('gad', null); T.sec(0); T.menu(); const s0 = document.querySelectorAll('.ak-slot').length; T.sec(4); T.menu(); const s1 = document.querySelectorAll('.ak-slot').length;
+    ok('6h sloty v menu: na začátku žádné, pak gadget + náskok + štít', s0 === 0 && s1 === 3, { s0, s1 });
 
     // ---- obchod: karty a texty
     T.set('upl', { mag: 2 }); T.bank(1000); D.shop('up');

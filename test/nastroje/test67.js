@@ -10,7 +10,7 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'FAIL '
     const get = (u) => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', u); x.responseType = 'arraybuffer'; x.onload = () => new O(1, 1, SR).decodeAudioData(x.response, res, rej); x.onerror = rej; x.send(); });
     const hp = async (d) => { const c = new O(1, d.length, SR), b = c.createBuffer(1, d.length, SR), s = c.createBufferSource(), h = c.createBiquadFilter(); b.copyToChannel(d, 0); h.type = 'highpass'; h.frequency.value = 250; s.buffer = b; s.connect(h); h.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); };
     const win = (d) => { const o = []; for (let i = 0; i + 4410 <= d.length; i += 4410) { let q = 0; for (let k = i; k < i + 4410; k++) q += d[k] * d[k]; o.push(+(10 * Math.log10(q / 4410 + 1e-12)).toFixed(1)); } return o; };
-    for (const k of ['les', 'mesto', 'mraky', 'pol']) { const b = await get('hudba/' + k + '.mp3'), w = win(await hp(b.getChannelData(0).slice(30 * SR, 60 * SR).map((x) => x * 0.22))).sort((a, b) => a - b); R[k] = w[w.length >> 1]; }
+    for (const k of ['les', 'mesto', 'mraky', 'pol']) { const b = await get('hudba/' + k + '.mp3'), w = win(await hp(b.getChannelData(0).slice(30 * SR, 60 * SR).map((x) => x * 0.131))).sort((a, b) => a - b); R[k] = w[w.length >> 1]; }
     S.rec.pre(true); for (let i = 0; i < 100 && (Object.keys(S.rec.buf).length < 20 || Object.values(S.rec.buf).includes('ceka')); i++) await new Promise((r) => setTimeout(r, 50));
     const ren = async (f) => { const c = new O(1, SR * 5, SR), o = S._chain(c), z = c.createConstantSource(); z.offset.value = 1e-6; z.connect(o); z.start(); f(c, o); const d = (await c.startRendering()).getChannelData(0).slice(1.5 * SR); return { pk: +d.reduce((q, v) => Math.max(q, Math.abs(v)), 0).toFixed(3), ph: win(await hp(d)) }; };
     R.charge = await ren((c, o) => S._snd.charge(c, o, 1.5, [1.5, 1.5])); R.naraz = await ren((c, o) => { S._snd.zap(c, o, 1.5); S._snd.thunder(c, o, 1.5); }); R.far = await ren((c, o) => S._snd.thunder(c, o, 1.5, 0.3));
@@ -29,7 +29,7 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'FAIL '
   const g = await page.evaluate(async () => {
     const T = __t, S = __fx.SFX, W = (ms) => new Promise((r) => setTimeout(r, ms)), L = [], t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
     for (const k of ['charge', 'zap', 'thunder']) { const f = S._snd[k]; S._snd[k] = (c, d, t, a) => (L.push([k, +now().toFixed(2), k === 'charge' ? +a[0].toFixed(2) : a || 1]), f(c, d, t, a)); }
-    window.__god = true; T.sec(12, 7); T.set('yPick', false); T.set('tut', 3); T.set('norev', 1); T.start(); await W(2500); const LT = () => __k6.g().LT, mu = () => S._mu(), o = {};
+    S.rec.set('zap', ''); S.rec.set('thunder', ''); window.__god = true; T.sec(12, 7); T.set('yPick', false); T.set('tut', 3); T.set('norev', 1); T.start(); await W(2500); const LT = () => __k6.g().LT, mu = () => S._mu(), o = {};
     __k6.wave(); const wait = async (f, s) => { const a = performance.now(); while (!f() && performance.now() - a < s * 1000) { T.hold(T.g().y > 250); await W(16); } return f(); };
     await wait(() => LT().cur, 15); await W(700); o.nab = mu().bv; await wait(() => LT().cur && LT().cur.w <= 0, 4); const a = performance.now(); await W(100); o.uder = mu().bv; o.gl = mu().els.map((e) => +e.gl.toFixed(3)); await wait(() => 0, 0.5); o.pul = mu().bv; o.L = L.slice(); o.cur = mu().cur;
     // pauza uprostřed náběhu: utne ho, po pauze naváže zbytkem

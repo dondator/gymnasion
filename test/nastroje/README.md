@@ -1287,7 +1287,28 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   přečnívají nahoře o 4–6 jednotek víc než čepice Santy.
 - Sob a Perníček mají nová id (`sob2`, `pernik2`), aby se nepletly se staršími kusy `deer` a `pern`. Nabídka dne je bere z ceníku sama (`nr_nab_vyber`).
 - Kontrola `test59.js`.
-
+## K62: po letu „Cesta“, mise za letu jen kartou, poloha pasáže v roce (24. 12.)
+- **Po letu** (`showEnd`, blok K62, styly `.p3*`): nadpis „Rok 2 · 4/8 · název · procento“, řada všech pasáží roku `.p3st` (hotové zelené, tahle žlutá, další tmavé; právě
+  proletěné naskočí), cesta `.p3p` (já nad pruhem, soupeř pod ním), `+N` dárků, Znovu a u něj Náskok a Štít (`p3One`, klepnutí jako v menu: `oneNx`). Obchod jen když `canUp()`.
+  Rudý měsíc má místo cesty pruh krajin a řádek „4. místo +3 000 · do 3. místa chybí …“ (`.p3wk`).
+- **Oslavy** (`p3Run`): kapitola, mise, mise dne, úroveň, medaile, posun v žebříčku naskočí vedle dárků (dvě, když se vejdou), 2,8 s stojí a zmizí. Červená hláška
+  „Nová medaile“ po letu není (`medNew` si vezme `showEnd`). Hvězdy a dárky už po letu nikam nelétají (`k9StarFx`, `k14Go`, `k7Burst` pryč).
+- **Podrobnosti** `.p3d`: osm čísel (`p3Nums`, součet `data-g` = přírůstek konta), Nejdál, mise, žebříček na tři řádky (`endBoard`, řádky jdou přes `onRows` i na cestu).
+- **Za letu** nejsou ukazatele misí. `mskDraw` = karta vlevo od pauzy (`MSC`), 2,4 s, jen při splnění mise / mise dne / medaili. Mise jsou v pauze (`pzMs`):
+  vlevo blok Mise, vpravo všechna nastavení (`.pz2b`), dole Menu, Znovu a přes pravý sloupec Pokračovat; bez misí (první lety, Rudý měsíc) je nastavení přes oba sloupce.
+- **Poloha v roce** `postupAt()` vrací navíc `k` (1–12 / 1–8) a `n`; `posT(o)` = „3/8“. Je po letu, za letu vedle pruhu (`lpPos`), na Hrát, v žebříčku, na kartách, ve statistikách a v „Nejdál“.
+- `node test62.js` (OUT=, VP=, BALOO=): 7 stavů × 3 velikosti, překryvy, Podrobnosti, pauza.
+## K63: postupné odemykání (24. 12.)
+- `ODK` = šest kroků v pevném pořadí: Obchod + denní dárek (po 1. letu), Mise (po 3.), Postavy + Nabídka dne (za Lesem / 8. let), Rudý měsíc + žebříček (za Vesnicí / 15.),
+  Náskok a Štít (za Vánicí / 20.), Gadgety (za Předměstím / 30.). `sec` = hotové úseky příběhu, `fl` = pojistka na počet letů. Změna podmínek = jen tahle tabulka.
+- `unl()` → `{shop, mise, chars, rm, one, gad}`; ptá se ho menu (`MNP`), obchod (`shLock`), výbava (`oneInfo`) i Rudý měsíc (`k21Open`). Mapa je od prvního hotového úseku,
+  medaile od první získané. Dokud mise nejsou odemčené, neplní se.
+- Uloženo `xm-santa-odk` = `{l, f, b, n}`. Když `f` nesedí s počtem letů (starý hráč, záloha z jiného zařízení), odemkne se podle postupu bez bublin a teček. Kdo už má kus
+  postavy nebo gadget, má je odemčené.
+- `odStep()` na konci letu odemkne všechno, na co hráč dosáhl, najednou: oslava „Odemčeno: …“, v menu bublina (`odBub`) jen u nejnovější věci, ostatní tečka `.odt`, která zmizí
+  prvním klepnutím na danou věc. Náskok a Štít mají bublinu po letu u Znovu. Bublině v menu ustoupí postranní karta, takže nic nezakryje.
+- Nejbližší zamčený krok (`odNx`, prvek `#odN`) stojí v menu na svém budoucím místě se zámkem; další jsou skryté. V obchodě je ze zamčených záložek vidět jen ta na řadě.
+- Háčky: `__t.od()`; `__t.sec()` a `__t.set('nFl' | 'secU' | 'yr')` přepočítají odemčení bez bublin. `node test63.js` (OUT=, VP=, BALOO=).
 ## K60: Rudý měsíc – vzhled podle kola, míchání překážek, blesky všude (24. 12.)
 - Dominik 23. 12. zrušil pravidlo „Rudý měsíc se nemění“. **Kolo N má vzhled roku N**, jakmile je v `ROKPAL` (`rokLook` = `yP()`, `rokN` vrací 0 = noc
   pro rok bez sady). Teď tedy kolo 3 Svítání, kolo 4 Bouře, kolo 5 Cesta zpět, ostatní noc. Nový rok nic dalšího nepotřebuje, jen vlastní „měsíc“ v `moonSpr`, pokud nemá být noční.
@@ -1356,3 +1377,12 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   u komína se trefoval náhodou. K57 (lehčí začátek roku 1, `E57`) zkrátil komíny a rampouchy na začátku roku 1 na 65 % a řady dárků odsunul od země a stropu: komín končí pod botem
   (vršek kolem 345, okno 375–430), rampouch nad ním, takže kontrola žádnou překážku nenašla (`found:false`) a zbylé zkoušky spadly s ní. Teď bot míří do výšky nejbližší
   překážky hledaného druhu. Chování saní ověřeno: komín rozbije sob daleko před Santou, zůstane pahýl, jeden dárek, štít bez saní rozbije komín. `SEEDS=3 node test24.js` = 29 OK.
+
+## K68: tři podoby nárazu, tišší hudba (24. 12.)
+- **Náraz (pád)**: `CRASH = 1` v `SFX` = která podoba hraje, změna jedním číslem. 1 = měkké „bonk“, hvízdnutí dolů a dvě rolničky, 2 = dřevěné ťuk-ťuk a cinknutí,
+  3 = sněhové „puf“ a smutná fanfárka. Všechny do 0,75 s, ve Zkoušce zvuků jako Náraz 1–3 (`play("crash", 1…3)`). Nahrávky A / B zůstaly jen k výběru ve zkoušce.
+  Uložená volba zkoušky má nový klíč `xm-santa-zvuky3`, jinak by zařízení, kde byl dřív zvolený nahraný pád, hrálo dál ten starý.
+- **Hudba** `MVOL` 0,22 → 0,131 (−4,5 dB). Posuvníky i výchozích 80 % beze změny. Nad 250 Hz: hudba −32,5 až −34,8 → −37 až −39,3 dBFS; nad nejhlasitější skladbou je
+  dárek o 6,7 dB (dřív 2,2), komín 7,4 (2,9), bonus 7,3 (2,8), štít 5,4 (0,9), celá řada 5,2 (−1,1; sama o 1,9 dB hlasitější), náraz 14,7.
+- Ztišení hudby při blesku (K67) je poměr, takže platí dál: úder −8,4 dB, náběh −3,1 dB pod novou hlasitostí.
+- `node test68.js` měří poměry a kontroluje, že pád hraje právě zvolenou podobu.

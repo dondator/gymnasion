@@ -140,8 +140,8 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     const s2 = await sk();
     ok('E5 „Přeskočit návod“ v prvním letu je, po „Vyhni se“ zmizí', s1 && !s2, [s1, s2]);
     // nedokončený návod: karta Rudého měsíce se ukáže, jakmile je režim odemčený
-    const cd = await page.evaluate(() => { const T = __t, q = () => { T.menu(); const c = document.getElementById('k21C'); return c ? (c.classList.contains('lk') ? 'zámek' : 'jde') : 'není'; }; T.sec(1); const a = q(); T.sec(2); const b = q(); T.sec(1); T.nvdo.off(); return [a, b, q()]; });
-    ok('E6 karta Rudého měsíce: nedokončený návod a odemčeno → jde; dokončený návod a zamčeno → zámek', cd.join() === 'není,jde,zámek', cd);
+    const cd = await page.evaluate(() => { const T = __t, q = () => { T.menu(); const c = document.getElementById('k21C'), z = document.getElementById('odN'); return c ? 'jde' : z && /Rudý/.test(z.textContent) ? 'zámek' : 'není'; }; T.set('nFl', 1); T.sec(1); const a = q(); T.sec(2); const b = q(); T.sec(1); T.nvdo.off(); return [a, b, q()]; });
+    ok('E6 Rudý měsíc: za Lesem zámek, za Vesnicí jde, na návodu nezáleží', cd.join() === 'zámek,jde,zámek', cd);
     allErrs.push(...errs);
     await browser.close();
   }
@@ -176,6 +176,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     await page.evaluate(() => __t.menu());
     s = await card(page);
     ok('D5 návrat do menu v tomtéž otevření: karta už ne', !s.c && s.b, s);
+    await page.waitForTimeout(500); // ikona leží blízko Rozumím: dva rychlé dotyky by prohlížeč vzal jako dvojklep
     await tap('rotB');
     s = await card(page);
     ok('D6 klepnutí na ikonu kartu znovu otevře', !!s.c, s);

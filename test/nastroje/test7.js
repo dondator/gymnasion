@@ -5,7 +5,7 @@
 const { open: open0 } = require('./h.js');
 const NOW = '2026-12-20T10:00:00', open = (vp, o) => open0(vp, Object.assign({ now: NOW }, o));
 const OUT = process.env.OUT || require('os').tmpdir();
-const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000 };
+const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:best': 5000, 'xm:T-host:bank': 1000, 'xm:T-host:fl': 9 };
 let nOk = 0, nBad = 0;
 const ok = (t, c, x) => { if (c) nOk++; else nBad++; console.log((c ? 'OK ' : 'FAIL ') + t + (c ? '' : ' ' + JSON.stringify(x))); };
 // let s pevnými misemi: f(M) upraví mise před letem, do = co se stane za letu (v kontextu stránky)
@@ -15,7 +15,7 @@ const fly = (page, sec, js) => page.evaluate(([sec, js]) => {
   if (js) new Function(js)();
   for (let i = 0; i < 6; i++) __t.step(1 / 60);
 }, [sec, js || '']);
-const crash = async (page) => { await page.evaluate(() => { __t.set('norev', true); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); }); };
+const crash = async (page) => { await page.evaluate(() => { __t.set('norev', true); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); if (__t.g().st === 'play') __t.n8die(); }); };
 (async () => {
   const errsAll = [];
   // ---------------- 1) mise
@@ -106,7 +106,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     // denní dárek a série
     const S = await ev(() => {
       const D = __t.k7do, o = [], R = { L: o };
-      const play = () => { __t.set('norev', true); window.__god = false; __t.start(); for (let i = 0; i < 60 * 30 && __t.g().st === 'play'; i++) __t.step(1 / 60); };
+      const play = () => { __t.set('norev', true); window.__god = false; __t.start(); for (let i = 0; i < 60 * 30 && __t.g().st === 'play'; i++) __t.step(1 / 60); if (__t.g().st === 'play') __t.n8die(); /* lehčí začátek (K57): let bez řízení občas vydrží i 30 s */ };
       __t.k7day('2027-01-04');
       o.push(['den1 připraven', __t.k7().ready, __t.k7().gday]);
       const b0 = __t.econ().bank, a1 = D.k7GiftTake(), a2 = D.k7GiftTake();
@@ -205,68 +205,32 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
     const E0 = await ev(() => ({ k: __t.k7().last, bank: __t.econ().bank }));
     ok(n + ': nová úroveň po letu (3 hvězdy přes hranici)', E0.k && E0.k.ups.length === 1 && E0.k.lv1.lvl === 3, E0.k);
-    // K40: panel po letu má jeden pruh (poslední pasáž), plní se plynule
-    const S18 = await ev(() => { const b = [...document.querySelectorAll('.ak-end .ak-chap .ppb i[data-w]')].filter((f) => +f.dataset.w > 0).map((f) => { const m = f.style.transition.match(/([\d.]+)s linear ([\d.]+)ms/); return m ? [+m[1] * 1000, +m[2]] : null; }); return { b }; });
-    ok(n + ': panel po letu: pruh poslední pasáže se plní postupně', S18.b.length === 1 && !!S18.b[0], S18);
-    await page.waitForTimeout(touch ? 3600 : 3600);
-    ok(n + ': oslava nové úrovně na obrazovce', await ev(() => !!document.querySelector('.k7up') && /3/.test(document.querySelector('.k7up .k7ub').textContent)));
-    await page.screenshot({ path: OUT + `/k7-endup-${n}.png` });
-    await page.waitForTimeout(6000);
+    // K62: oslavy naskočí a zmizí (dvě mise, úroveň), nic nestojí natrvalo; součet dlaždic v Podrobnostech = přírůstek konta = velké „+N“
+    const videl = async (ms) => { const S = new Set(); for (let i = 0; i < ms / 150; i++) { for (const t of await ev(() => [...document.querySelectorAll('.p3c')].map((e) => e.className.split(' ')[1] + ':' + e.textContent))) S.add(t); await page.waitForTimeout(150); } return [...S]; };
+    const C1 = await videl(9000);
+    ok(n + ': oslavy: dvě splněné mise s hvězdami a nová úroveň 3 s dárky', C1.filter((t) => /^pmi:Mise splněna/.test(t)).length >= 2 && C1.some((t) => /^plv:.*Úroveň 3\+\d/.test(t)), C1);
+    await page.waitForFunction(() => !document.querySelector('.p3c'), null, { timeout: 12000 }).catch(() => 0);
     const R = await ev(() => {
-      const num = (s) => +String(s).replace(/\D/g, '');
-      // K14: výsledky letu jako dlaždice (data-g = dárky za řádek); součet = štítek „+N“ na rohu Obchodu = přírůstek konta
-      const T = [...document.querySelectorAll('.k14t')], pills = T.reduce((a, e) => a + +e.dataset.g, 0), lab = document.getElementById('k14p');
-      const plus = pills, rows = document.querySelectorAll('.k14l').length, n8 = document.querySelectorAll('.k14l .k14t').length;
-      return { plus, pills, rows, nT: T.length, lab: lab && !lab.hidden ? num(lab.textContent) : null, n8, oldRows: document.querySelectorAll('.ak-rows, .ak-plus, #k11gN, .k11xr').length, lvRow: T.some((e) => /úroveň/i.test(e.getAttribute('aria-label'))), msDone: document.querySelectorAll('.k11rc .ak-m.done').length, msNow: [...document.querySelectorAll('.k11rc .ak-m .ak-mt')].map((e) => e.textContent).join('|'), msWant: __t.k7().txt.filter(Boolean).join('|'), fall: !!document.querySelector('.ak-chap .ak-fall.in'),
-        lvC: (() => { const b = document.querySelector('.ak-end #pfLvl .k7lb b'), c = getComputedStyle(b); return c.color === 'rgb(255, 255, 255)' && /168, 93, 0/.test(c.textShadow); })(), eb: document.querySelector('.ak-end #pfLvl .k7lb').textContent, mid: !!document.querySelector('#k7eb, .k7eb'), sack: num(document.getElementById('sackN').textContent), bank: __t.econ().bank };
+      const num = (s) => +String(s).replace(/\D/g, ''), T = [...document.querySelectorAll('.p3d [data-g]')], d = document.querySelector('.p3d');
+      document.getElementById('p3M').click();
+      const o = { left: document.querySelectorAll('.p3c').length, sum: T.reduce((a, e) => a + +e.dataset.g, 0), plus: num(document.querySelector('.p3sum').textContent), n8: document.querySelectorAll('.p3v').length, lvRow: T.some((e) => /úroveň/i.test(e.textContent)), msNow: [...document.querySelectorAll('.p3d .ak-m .ak-mt')].map((e) => e.textContent).join('|'), msWant: __t.k7().txt.filter(Boolean).join('|'), done: document.querySelectorAll('.p3d .ak-m.done').length, open: !d.hidden, bank: __t.econ().bank };
+      document.querySelector('.p3d .svx').click();
+      return o;
     });
-    // K18: stálá tabulka 2 × 4 (8 políček i s nulou) + štítky mimořádných odměn; součet = štítek „+N“ = přírůstek konta
-    ok(n + ': tabulka výsledků 2×4 + štítky = štítek „+N“ u Obchodu = přírůstek konta (bez starého rozpisu)', R.plus === R.bank - bank0 && R.lab === R.plus && R.rows === 2 && R.n8 === 8 && R.oldRows === 0, R);
-    // K14: štítek „+N“ nezakrývá text, číslo, ikonu ani tečku Obchodu ani jiná tlačítka; dlaždice nezasahují do sloupců vlevo/vpravo
-    const OV = await ev(() => {
-      const R = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-      const lab = document.getElementById('k14p'), L = R(lab), bad = [];
-      for (const e of document.querySelectorAll('#shopO .ak-sht, #sackN, #shopO .ak-shn, #shopO .ak-dot, #shopO > .ak-ic, .ak-slots, .ak-row button:not(#shopO), .k11b')) if (e.getClientRects().length && hit(L, R(e))) bad.push(['štítek', e.id || e.className.baseVal || e.className]);
-      const tr = document.getElementById('k14r');
-      for (const e of document.querySelectorAll('.k11rc, .k11b, .ak-slots, .ak-row button')) if (e.getClientRects().length && hit(R(tr), R(e))) bad.push(['dlaždice', e.id || e.className]);
-      return bad;
-    });
-    ok(n + ': štítek „+N“ nic nezakrývá, dlaždice nezasahují do sloupců ani do tlačítek', OV.length === 0, OV);
-    ok(n + ': obě splněné mise po odletu hvězd nahradily nové (vpravo aktuální mise), štítek Nová úroveň', R.msDone === 0 && R.msNow === R.msWant && R.msNow.split('|').length === 3 && R.lvRow, R);
-    ok(n + ': číslo úrovně ve hvězdě bílé s tmavě oranžovým obrysem', R.lvC);
-    // K18: mise vpravo nikdy nepřekrývají sloty, žebříček vlevo svisle na středu mezi profilem a Domů
-    const L18 = await ev(() => {
-      const st = document.querySelector('.ak-st'), top = (e) => { let y = 0, x = e; while (x && x !== st) { y += x.offsetTop; x = x.offsetParent; } return y; }, lf = (e) => { let v = 0, x = e; while (x && x !== st) { v += x.offsetLeft; x = x.offsetParent; } return v; };
-      const rc = document.querySelector('.k11rc'), sl = document.querySelector('.ak-end .ak-slots'), b = document.querySelector('.k11b'), pf = document.querySelector('.ak-end .ak-top'), hm = document.getElementById('akHome');
-      // žebříček má posun translateY(-50 %), offsetTop ho nezná
-      const tf = getComputedStyle(b).transform, by = top(b) + (tf && tf !== 'none' ? new DOMMatrix(tf).m42 : 0), mid = (top(pf) + pf.offsetHeight + top(hm)) / 2;
-      return { msBot: top(rc) + rc.offsetHeight, slTop: top(sl), msR: lf(rc) + rc.offsetWidth, slL: lf(sl), bMid: by + b.offsetHeight / 2, mid, bL: lf(b), fit: [...rc.querySelectorAll('.ak-mt')].every((e) => e.scrollWidth <= e.clientWidth + 1) };
-    });
-    ok(n + ': mise končí nad sloty (nepřekrývají GADGET / NÁSKOK / ŠTÍT), texty na jeden řádek', L18.msBot <= L18.slTop - 6 && L18.fit, L18);
-    ok(n + ': žebříček vlevo, svisle na středu mezi profilem a Domů', L18.bL < 100 && Math.abs(L18.bMid - L18.mid) < 14, L18);
-    ok(n + ': úroveň v profilu ukazuje novou úroveň, číslo na Obchodu = konto, uprostřed žádný druhý pruh', R.eb === '3' && R.sack === R.bank && !R.mid, R);
-    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .ak-st .ak-m, .k14t, #k14p, .k11rec, .k7pb, .k7dm')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .k14t, #k14p, .k11rec, .k7pb, .k7dm'));
+    ok(n + ': +N = součet dlaždic a štítků v Podrobnostech = přírůstek konta, 8 dlaždic, štítek Nová úroveň', R.plus === R.bank - bank0 && R.sum === R.plus && R.n8 === 8 && R.lvRow && R.open, R);
+    ok(n + ': oslavy zmizely, v Podrobnostech tři aktuální mise', !R.left && !R.done && R.msNow === R.msWant && R.msNow.split('|').length === 3, R);
+    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .p3h, .p3st, .p3n, .p3sum')).length === 0, await inside('.ak-st button, .p3h, .p3st, .p3n, .p3sum'));
     await page.screenshot({ path: OUT + `/k7-end-${n}.png` });
-    // let bez nové úrovně
-    // (dřív se čekalo jen na screen === 'end', které po minulém letu ještě platilo: kontrola pak četla starou obrazovku)
-    await ev(() => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; for (let i = 0; i < 60 * 5; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; });
-    await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last && __t.k7().last !== window.__k7p && ((e) => !!e && e !== window.__oe && !!e.querySelector('.k7pb'))(document.querySelector('.ak-end')), null, { timeout: 60000 });
-    // K9: hvězdy z misí letí do pruhu úrovně v profilu
-    await page.waitForTimeout(1700);
-    const nSt = await ev(() => document.querySelectorAll('.ak-fly.k9st').length);
-    ok(n + ': ze splněné mise letí hvězdy do profilu', nSt > 0, nSt);
-    // počkat, až pruh dojede na konečnou šířku (animace), nejvýš 9 s
-    await page.waitForFunction(() => { const K = __t.k7().last, i = document.querySelector('.ak-end .k7pb .ak-bar i'); return i && i.style.width === Math.round((K.lv1.stars / K.lv1.need) * 100) + '%' && Math.abs(i.getBoundingClientRect().width - i.parentNode.getBoundingClientRect().width * K.lv1.stars / K.lv1.need) < 2; }, null, { timeout: 9000 }).catch(() => {});
-    const R2 = await ev(() => { const K = __t.k7().last, i = document.querySelector('.ak-end .k7pb .ak-bar i'); return { up: !!document.querySelector('.k7up'), ru: [...document.querySelectorAll('.k14t')].some((e) => /úroveň/i.test(e.getAttribute('aria-label'))), w: i.style.width, want: Math.round((K.lv1.stars / K.lv1.need) * 100) + '%', k: K }; });
-    ok(n + ': bez nové úrovně jen doplněný pruh', !R2.up && !R2.ru && R2.k.ups.length === 0 && R2.k.stars > 0 && R2.w === R2.want && parseFloat(R2.w) > 0, R2);
-    await page.screenshot({ path: OUT + `/k7-end0-${n}.png` });
-    // K9: let bez splněné mise – nic neletí, pruh stojí, žádný řádek „Mise 0“
-    await ev(() => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); window.__w0 = document.querySelector('.ak-end .k7pb .ak-bar i').style.width; window.__god = true; __t.start(); const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5000, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6000, d: 2, p: 0 }; M[2] = { k: 'g', s: 1, n: 7000, d: 3, p: 0 }; for (let i = 0; i < 60 * 2; i++) __t.step(1 / 60); window.__god = false; });
-    await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last && __t.k7().last !== window.__k7p && ((e) => !!e && e !== window.__oe && !!e.querySelector('.k7pb'))(document.querySelector('.ak-end')), null, { timeout: 60000 });
-    let fl0 = 0;
-    for (let i = 0; i < 12; i++) { fl0 += await ev(() => document.querySelectorAll('.ak-fly.k9st').length); await page.waitForTimeout(250); }
-    const R3 = await ev(() => ({ st: __t.k7().last.stars, row: document.querySelectorAll('.k11rc .ak-m:not(.done)').length, dn: document.querySelectorAll('.k11rc .ak-m.done').length, w: document.querySelector('.ak-end .k7pb .ak-bar i').style.width, w0: window.__w0, ck: document.querySelectorAll('.k9ck').length }));
-    ok(n + ': bez splněné mise nic neletí, pruh stojí, vpravo 3 aktuální mise bez fajfky', R3.st === 0 && fl0 === 0 && R3.row === 3 && !R3.dn && R3.w === R3.w0 && R3.ck === 0, [fl0, R3]);
+    const let2 = async (N) => {
+      await ev((N) => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); window.__god = true; __t.start(); const M = __t.k7().M.m; [1, 2, 3].forEach((d, i) => (M[i] = { k: 'g', s: 1, n: N[i], d, p: 0 })); for (let i = 0; i < 60 * 3; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; }, N);
+      await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k7().last && __t.k7().last !== window.__k7p && ((e) => !!e && e !== window.__oe)(document.querySelector('.ak-end')), null, { timeout: 60000 });
+    };
+    await let2([5, 5000, 6000]);
+    const C2 = await videl(5000);
+    ok(n + ': bez nové úrovně jen karta mise', C2.some((t) => /^pmi:Mise splněna/.test(t)) && !C2.some((t) => /^plv/.test(t)) && (await ev(() => __t.k7().last.ups.length === 0 && __t.k7().last.stars > 0)), C2);
+    await let2([5000, 6000, 7000]);
+    const C3 = await videl(4000);
+    ok(n + ': bez splněné mise žádná karta mise ani úrovně', !C3.some((t) => /^(pmi:Mise splněna|plv)/.test(t)) && (await ev(() => __t.k7().last.stars === 0)), C3);
     await browser.close();
   }
   // ---------------- 9) obrazovka po letu dotykem: každé tlačítko reaguje na PRVNÍ klepnutí, i během doplňování
@@ -306,19 +270,17 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
       ['Znovu', '#go', () => __t.g().st === 'play'],
       ['Mapa', '#mapB', () => !!document.querySelector('.mapw')],
       ['Obchod (se stavem konta)', '#shopO', () => __t.econ().screen === 'shop'],
-      ['slot Náskok koupí na příští let', '[data-one=head]', () => !!document.querySelector('[data-one=head] .ak-sln') && +document.getElementById('sackN').textContent.replace(/\D/g, '') <= __t.econ().bank && document.querySelectorAll('.ak-end .ak-slot').length === 3],
-      ['slot Gadget otevře obchod', '[data-gs]', () => __t.econ().screen === 'shop'],
-      ['profil otevře kartu hráče', '.ak-end .ak-pn', () => !!document.querySelector('.k7card')],
+      ['slot Náskok koupí na příští let', '[data-p3=head]', () => !!document.querySelector('[data-p3=head].on') && document.querySelectorAll('.ak-end .p3o').length === 2],
+      ['Podrobnosti', '#p3M', () => !document.querySelector('.p3d').hidden],
       // K11: pohár, denní dárek a medaile po letu nahoře nejsou (jsou v menu); místo nich tlačítka při okně žebříčku
       ['přeskakování v žebříčku – Znovu', '#go', () => __t.g().st === 'play', 1],
       ['přeskakování v žebříčku – Obchod', '#shopO', () => __t.econ().screen === 'shop', 1],
-      ['žebříček vpravo otevře velký žebříček', '#k11B', () => !!document.querySelector('.gybd'), 1],
     ];
     for (const [lab, sel, f, lb] of T)
       for (const [kdy, ms] of lb ? [['hned', 150], ['během přeskakování', 1100]] : [['hned', 150], ['při oslavě', 2700]]) {
         await endUp(lb ? LBD : null);
         await page.waitForTimeout(ms);
-        const st = await ev(() => ({ up: !!document.querySelector('.k7up'), fly: document.querySelectorAll('.ak-fly').length, lb: __t.k11().lb }));
+        const st = await ev(() => ({ up: !!document.querySelector('.p3c'), lb: __t.k11().lb }));
         const b = await tapSel(sel);
         const res = await ev('(' + f.toString() + ')()').catch(() => false);
         ok(n + ': po letu ' + kdy + ' – ' + lab + ' na první klepnutí', !!b && b.top && res && (!lb || (st.lb && st.lb.anim)), { b, st, url: page.url().split('/').pop(), scr: await ev(() => __t.econ().screen).catch(() => '?') });
@@ -346,22 +308,16 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
       const A1 = await pos();
       ok(n + ': při přeskočení začne můj řádek pod přeskočenými se starým pořadím a vyjede nahoru', A0.lb.anim && A0.rk === '6.' && A0.y > A1.y && A0.lb.from > A0.lb.me, [A0, A1]);
       ok(n + ': po dosednutí 3. místo, přeskočení pod ním ve správném pořadí (na telefonu 3 řádky), štítek „+3 příčky“', A1.rk === '3.' && A1.lb.done && A1.below.join() === ['Tomáš', 'Bára', 'Ondra'].slice(0, A1.n - 2).join() && /\+3/.test(A1.em), A1);
-      // nic nezasahuje do spodní řady tlačítek (žebříček, sloty, mise, výsledek)
-      const O = await ev(() => {
-        const st = document.querySelector('.ak-st'), m = st.style.transform || getComputedStyle(st).transform;
-        // porovnává se v souřadnicích plochy 1280×720 (offsetTop/Height), aby to platilo i otočeně
-        const top = (e) => { let y = 0, x = e; while (x && x !== st) { y += x.offsetTop; x = x.offsetParent; } return y; };
-        const rowTop = Math.min(...[...document.querySelectorAll('.ak-row button')].map(top));
-        // K18: žebříček je svisle vystředěný posunem translateY(-50 %), offsetTop posun nezná
-        const ty = (e) => { const t = getComputedStyle(e).transform; return t && t !== 'none' ? new DOMMatrix(t).m42 : 0; };
-        return [...document.querySelectorAll('.k11b, .ak-slots, .k11rc, .k11c')].map((e) => [e.className, Math.round(top(e) + ty(e) + e.offsetHeight), rowTop]).filter((q) => q[1] > q[2] - 8);
-      });
-      ok(n + ': žebříček, sloty, mise ani výsledek nezasahují do spodní řady', O.length === 0, O);
+      // žebříček v Podrobnostech otevře velký
+      await ev(() => document.getElementById('p3M').click()); await page.waitForTimeout(200);
+      const bb = await tapSel('#k11B');
+      ok(n + ': žebříček v Podrobnostech otevře velký žebříček', bb && bb.top && (await ev(() => !!document.querySelector('.gybd'))), bb);
+      await ev(() => { const g = document.querySelector('.gybd'); if (g) g.remove(); });
       await ev(() => { __t.lbBoard(null); __t.menu(); });
     }
     // K9: po letu není šipka zpět ani pytel nahoře; Domů a Mapa jsou malé čtverce vlevo od Znovu, Obchod vpravo
     await endUp();
-    const L9 = await ev(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const g = r('#go'), h = r('#akHome'), m = r('#mapB'), o = r('#shopO'), y = g.height > g.width, c = (b) => (y ? b.y + b.height / 2 : b.x + b.width / 2), L = (b) => Math.max(b.width, b.height); return { back: !!document.querySelector('.ak-end .ak-back'), bag: !!document.querySelector('#shopB, .ak-bag'), sq: Math.abs(h.width - h.height) < 2 && Math.abs(m.width - m.height) < 2, ord: c(h) < c(m) && c(m) < c(g) && c(g) < c(o), num: /\d/.test(document.getElementById('sackN').textContent) && L(o) > L(m) }; });
+    const L9 = await ev(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const g = r('#go'), h = r('#akHome'), m = r('#mapB'), o = r('#shopO'), y = g.height > g.width, c = (b) => (y ? b.y + b.height / 2 : b.x + b.width / 2), L = (b) => Math.max(b.width, b.height); return { back: !!document.querySelector('.ak-end .ak-back'), bag: !!document.querySelector('#shopB, .ak-bag'), sq: Math.abs(L(h) - L(m)) < 2, ord: c(h) < c(m) && c(m) < c(g) && c(g) < c(o), num: /\d/.test(document.getElementById('sackN').textContent) && L(o) > L(m) }; });
     ok(n + ': po letu bez šipky a pytle; Domů · Mapa · Znovu · Obchod s číslem', !L9.back && !L9.bag && L9.sq && L9.ord && L9.num, L9);
     await ev(() => __t.menu());
     // K50: šipka zpět v menu není, ze hry ven vede Úvodní stránka v Nastavení

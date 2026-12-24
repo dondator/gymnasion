@@ -18,7 +18,7 @@ const mer = (page, role, src, g) => page.evaluate(async ([role, src, g, syn]) =>
   const L = []; for (let i = 0; i < (src ? 1 : 4); i++) L.push(await one()); return [Math.min(...L), Math.max(...L)];
 }, [role, src, g, SYN[role] || [role]]);
 // výběr majitele 24. 12. (RSEL ve hře)
-const VYB = { zap: 'b', thunder: 'b', far: 'b', bird: 'a', whoosh: 'b', sled: 'b', kfly: 'b', klaugh: 'b', crash: 'a', hit: 'b' }, SOUB = Object.entries(VYB).map(([k, v]) => k + '-' + v).sort().join();
+const VYB = { zap: 'b', thunder: 'b', far: 'b', bird: 'a', whoosh: 'b', sled: 'b', kfly: 'b', klaugh: 'b', hit: 'b' }, SOUB = Object.entries(VYB).map(([k, v]) => k + '-' + v).sort().join();
 const tl = { width: 844, height: 390 };
 (async () => {
   let { browser, page, errs } = await open({ width: 1280, height: 720 }, {});
@@ -53,7 +53,7 @@ const tl = { width: 844, height: 390 };
     await W(1700); for (const k in R.buf) R.buf[k] = 'chyba'; o.zal = await run(L);
     return o;
   });
-  ok('výchozí: výběr majitele hraje z nahrávek', g.maj.join('|') === 'pu,gift|zap-b,thunder-b,bird-a,crash-a', g.maj);
+  ok('výchozí: výběr majitele hraje z nahrávek', g.maj.join('|') === 'pu,crash,gift|zap-b,thunder-b,bird-a', g.maj);
   ok('volba „Dnešní“: hrají jen tónové zvuky', g.def.join('|') === 'zap,thunder,pu,whoosh,crash,gift|', g.def);
   ok('po výběru hraje nahrávka jen u vybraných, tónové zůstávají', g.b.join('|') === 'pu,gift|zap-b,thunder-b,bird-b,crash-b', g.b);
   ok('hrom z dálky se vybírá zvlášť', g.far.join('|') === 'thunder|' && g.far2.join('|') === '|far-a', [g.far, g.far2]);
@@ -88,10 +88,10 @@ const tl = { width: 844, height: 390 };
   await page.goto(O + '/hra.html'); await page.waitForTimeout(1500);
   ok('http: stahuje se jen 10 vybraných souborů, nepoužité ne', [...new Set(req)].map((u) => u.replace(/.*\/|\.mp3/g, '')).sort().join() === SOUB, req);
   await page.evaluate(() => window.__fx.SFX.rec.set('zap', 'a')); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(1500);
-  ok('http: volba přežije načtení a předem se načte jen vybraný soubor', (await st().then((q) => q[0].zap === 'a' && q[0].hit === 'b' && q[1]['zap-a'] === 'ok' && !q[1]['zap-b'] && Object.keys(q[1]).length === 10)) && new Set(req).size === 11, [await st(), req]);
+  ok('http: volba přežije načtení a předem se načte jen vybraný soubor', (await st().then((q) => q[0].zap === 'a' && q[0].hit === 'b' && q[1]['zap-a'] === 'ok' && !q[1]['zap-b'] && Object.keys(q[1]).length === 9)) && new Set(req).size === 10, [await st(), req]);
   await page.reload(); await page.waitForTimeout(1200); await ctx.setOffline(true);
   await page.reload().catch(() => {}); await page.waitForTimeout(1500);
-  ok('bez připojení: nahrávka z mezipaměti service workeru', await st().then((q) => Object.keys(q[1]).length === 10 && Object.values(q[1]).every((x) => x === 'ok')).catch(() => false), await st().catch((e) => String(e)));
+  ok('bez připojení: nahrávka z mezipaměti service workeru', await st().then((q) => Object.keys(q[1]).length === 9 && Object.values(q[1]).every((x) => x === 'ok')).catch(() => false), await st().catch((e) => String(e)));
   await ctx.setOffline(false); off = 1; await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); }); await page.reload(); await page.waitForTimeout(1500);
   ok('chybějící soubor (404): stav „chyba“', (await st())[1]['zap-a'] === 'chyba', await st());
   await page.mouse.click(5, 5); await page.waitForTimeout(400);
