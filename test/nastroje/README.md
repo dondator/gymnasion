@@ -1294,7 +1294,7 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   „Nová medaile“ po letu není (`medNew` si vezme `showEnd`). Hvězdy a dárky už po letu nikam nelétají (`k9StarFx`, `k14Go`, `k7Burst` pryč).
 - **Podrobnosti** `.p3d`: osm čísel (`p3Nums`, součet `data-g` = přírůstek konta), Nejdál, mise, žebříček na tři řádky (`endBoard`, řádky jdou přes `onRows` i na cestu).
 - **Za letu** nejsou ukazatele misí. `mskDraw` = karta vlevo od pauzy (`MSC`), 2,4 s, jen při splnění mise / mise dne / medaili. Mise jsou v pauze (`pzMs`):
-  vlevo blok Mise, vpravo všechna nastavení pohromadě (`.pz2b`); bez misí (první lety, Rudý měsíc) zůstává rozložení z K49.
+  vlevo blok Mise, vpravo všechna nastavení (`.pz2b`), dole Menu, Znovu a přes pravý sloupec Pokračovat; bez misí (první lety, Rudý měsíc) je nastavení přes oba sloupce.
 - **Poloha v roce** `postupAt()` vrací navíc `k` (1–12 / 1–8) a `n`; `posT(o)` = „3/8“. Je po letu, za letu vedle pruhu (`lpPos`), na Hrát, v žebříčku, na kartách, ve statistikách a v „Nejdál“.
 - `node test62.js` (OUT=, VP=, BALOO=): 7 stavů × 3 velikosti, překryvy, Podrobnosti, pauza.
 ## K63: postupné odemykání (24. 12.)

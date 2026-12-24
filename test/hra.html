@@ -5332,10 +5332,6 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-pzp{position:relative;background:var(--ak-panel);border-radius:34px;box-shadow:0 14px 0 var(--ak-deep);padding:34px 48px 44px;display:flex;flex-direction:column;align-items:center;gap:28px;min-width:480px}
 .ak-pzt{font-size:44px;letter-spacing:.12em;text-transform:uppercase;padding-top:6px}
 .ak-pzg{display:flex;gap:48px;align-items:center}
-.ak-pzb{display:flex;flex-direction:column;gap:30px;align-items:center}
-#ov .ak-pzb .ak-btn.main{width:416px;font-size:46px}
-#ov .ak-pzb .ak-btn.main .ak-ic{font-size:40px}
-.ak-pz2{display:flex;gap:24px}
 .ak-tgs{display:flex;flex-direction:column;gap:14px;width:384px}
 .ak-tg{display:flex;align-items:center;gap:14px;height:66px;padding:4px 16px 0 22px;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:26px;width:100%;box-sizing:border-box}
 .ak-tg span{flex:1}
@@ -5400,17 +5396,18 @@ body.tight .sh-root .sh-grid.k17g {
 /* ===== K49 NASTAVENÍ (menu i pauza) ===== */
 .ak-pzp.set{gap:22px;padding-bottom:40px}
 .nsg{display:grid;grid-template-columns:494px 494px;gap:18px 20px;align-items:center}
-.ak-pzp.game .nsg{grid-template-columns:416px 520px;gap:26px 40px}
-.pzd{gap:16px!important;padding:20px 36px 30px!important}
+.pzd{gap:14px!important;padding:18px 36px 32px!important}
+.pzd #pzK{margin:6px 0 -16px}
 .pzd .ak-pzt{line-height:44px;padding-top:4px}
-.pzrw{display:flex;align-items:flex-start;gap:20px;width:100%;padding-bottom:12px}
-#ov .pzrw .ak-btn.main{flex:1.6;width:auto;height:88px;font-size:46px}
-#ov .pzrw .ak-btn.main .ak-ic{font-size:40px}
-#ov .pzrw .ak-btn.sec{flex:1;width:auto;height:88px}
+.pzl{display:flex;gap:20px}
+#ov .pz2b .ak-btn.main{width:auto;height:92px;font-size:46px}
+#ov .pz2b .ak-btn.main .ak-ic{font-size:40px}
+#ov .pzl .ak-btn.sec{flex:1;width:auto;height:92px;margin:0;box-shadow:0 12px 0 var(--ak-blue-d)}
 .pz2b{display:grid;grid-template-columns:480px 520px;gap:20px}
 .pz2b section{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;border-radius:24px;background:rgba(5,13,46,.38)}
 .pz2b h3{margin:0;padding:4px 0 0 4px;font-size:25px;line-height:28px;letter-spacing:.06em;text-transform:uppercase;color:var(--ak-ice)}
 .pz2b .ns3{gap:12px}
+.pz2b.bez section{grid-column:1/-1}.pz2b.bez .ns3{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}.pz2b.bez .oh-in{grid-column:1/-1}
 .pz2b .ak-vl,.pz2b .ak-gf,#ov .pz2b .ak-tg,#ov .pz2b .oh-in{height:60px;width:100%;box-sizing:border-box}
 #ov .pz2b .oh-in{height:56px}
 .pzms{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:10px}
@@ -5914,7 +5911,7 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .p3b .ak-btn.main .ak-ic{font-size:58px}
 #ov .p3nxt .p3b .ak-btn.main{font-size:40px}#ov .p3nxt .p3b .ak-btn.main .ak-ic{font-size:42px}
 .p3o{position:relative;display:flex;align-items:center;gap:10px;height:64px;padding:0 12px 0 14px;border:0;border-radius:20px;background:var(--ak-panel);box-shadow:inset 0 0 0 3px var(--ak-track),0 6px 0 var(--ak-deep);color:#fff;font:inherit;font-size:25px;cursor:pointer;white-space:nowrap}
-.p3o::after,.p3m::after{content:"";position:absolute;inset:-9px}
+.p3o::after{content:"";position:absolute;inset:-12px -9px}.p3m::after{content:"";position:absolute;inset:-18px -9px}
 .p3o>svg{width:38px;height:38px;flex:none}
 .p3o b{padding-top:5px}
 .p3o u{display:flex;align-items:center;gap:5px;height:36px;padding:3px 10px 0;box-sizing:border-box;border-radius:12px;background:var(--ak-yellow);color:var(--ak-deep);text-decoration:none;font-size:23px}
@@ -5923,7 +5920,8 @@ body.tight .sh-root .sh-grid.k17g {
 .p3o.on{box-shadow:inset 0 0 0 4px var(--ak-green),0 6px 0 var(--ak-deep)}
 .p3o u.ok{background:var(--ak-green);color:#fff;padding:0 8px}
 .p3sq{position:absolute;left:40px;bottom:24px;display:flex;gap:16px}
-#ov .p3sq .ak-btn.sec.sq{width:76px;height:72px;margin:0}
+#ov .p3sq .ak-btn.sec.sq{width:78px;height:76px;margin:0}
+#ov .ak-st .p3sq .ak-btn.sec::after{inset:-6px -5px}
 #ov .p3sq .ak-btn.sec.sq .ak-ic{font-size:40px}
 #ov .p3>.ak-shop{position:absolute;right:40px;bottom:34px;margin:0}
 .p3m{position:absolute;right:40px;top:102px;display:flex;align-items:center;gap:8px;height:52px;padding:5px 16px 0 20px;border:0;border-radius:16px;background:var(--ak-panel);box-shadow:inset 0 0 0 3px var(--ak-track),0 5px 0 var(--ak-deep);color:#fff;font:inherit;font-size:23px;cursor:pointer}
@@ -13033,18 +13031,13 @@ body.tight .sh-root .sh-grid.k17g {
         "</div>",
       res = GU.test ? '<div id="pzK">' + perfTxt() + "</div>" : "";
     if (game) {
-      // K62: tlačítka v řadě nahoře, pod nimi dva oddělené bloky: Mise a všechna Nastavení pohromadě. Bez misí (první lety, Rudý měsíc) rozložení z K49.
-      const B = '<button class="ak-btn main" id="resB">' + ai("play") + TXTU.resume + "</button>",
-        B2 = '<button class="ak-btn sec" id="pzR">' + ai("retry") + TXTU.again + '</button><button class="ak-btn sec" id="pzM">' + ai("home") + TXTU.menu + "</button>",
-        ms = pzMs();
-      if (ms)
-        return (
-          '<div class="ak-pzp game pzd"><div class="ak-pzt">' + TXTU.pause + '</div><div class="pzrw">' + B + B2 + '</div><div class="pz2b"><section><h3>' + TXT7.ms + "</h3>" + ms +
-          "</section><section><h3>" + TXTU.settings + '</h3><div class="ns3">' + akVolH("m") + akVolH("s") + gf + fs + oh + "</div></section></div>" + res + "</div>"
-        );
+      // K62: nahoře dva oddělené bloky (Mise a všechna Nastavení pohromadě), dole pod palci tlačítka: pod levým sloupcem Menu a Znovu, pod pravým
+      // přes celou šířku Pokračovat. Bez misí (první lety, Rudý měsíc) je blok Nastavení přes oba sloupce.
+      const ms = pzMs();
       return (
-        '<div class="ak-pzp game"><div class="ak-pzt">' + TXTU.pause + '</div><div class="nsg"><div class="ak-pzb">' + B + '<div class="ak-pz2">' + B2 +
-        '</div></div><div class="ns3">' + akVolH("m") + akVolH("s") + gf + "</div>" + fs + oh + "</div>" + res + "</div>"
+        '<div class="ak-pzp game pzd"><div class="ak-pzt">' + TXTU.pause + '</div><div class="pz2b' + (ms ? "" : " bez") + '">' + (ms ? "<section><h3>" + TXT7.ms + "</h3>" + ms + "</section>" : "") +
+        "<section><h3>" + TXTU.settings + '</h3><div class="ns3">' + akVolH("m") + akVolH("s") + gf + fs + oh + '</div></section><div class="pzl"><button class="ak-btn sec" id="pzM">' + ai("home") + TXTU.menu +
+        '</button><button class="ak-btn sec" id="pzR">' + ai("retry") + TXTU.again + '</button></div><button class="ak-btn main" id="resB">' + ai("play") + TXTU.resume + "</button></div>" + res + "</div>"
       );
     }
     return (
