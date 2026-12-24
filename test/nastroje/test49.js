@@ -68,7 +68,7 @@ const VP = { pc: [{ width: 1280, height: 720 }], tl: [{ width: 844, height: 390 
   ok('výchozí: hudba 80 %, zvuky 80 %, grafika Střední', r.join() === '80,80,mid,', r);
   await G.page.click('#akSetB'); await G.W(4200);
   r = await G.ev(() => [__fx.SFX._mu().els.find((e) => e.k === 'menu').g, __fx.SFX._out()]);
-  ok('výchozí zesílení = dosavadní hlasitosti (hudba 0,22, zvuky 0,55)', near(r[0], 0.22, 0.002) && near(r[1], 0.55, 0.002), r);
+  ok('výchozí zesílení = dosavadní hlasitosti (hudba 0,131, zvuky 0,55)', near(r[0], 0.131, 0.002) && near(r[1], 0.55, 0.002), r);
   const m80 = await G.ev(() => __pk(500));
   await tahni(G, 's', 0); await G.W(500);
   r = await G.ev(async () => [await __pk(400), __fx.SFX.vol('m'), __fx.SFX.vol('s')]);
@@ -93,7 +93,7 @@ const VP = { pc: [{ width: 1280, height: 720 }], tl: [{ width: 844, height: 390 
   const q0 = await G.ev(() => __pk(300)); await tahni(G, 'm', 80); await G.W(900); const q1 = await G.ev(() => __pk(400)); await G.W(3300); const q2 = await G.ev(() => __pk(300));
   ok('pauza: hudba ztlumená, po posunutí krátká ukázka naplno, pak zase o 9 dB tišeji', q0 > -60 && q0 < q1 - 2 && q1 > -30 && near(q1 - q2, 9.1, 2), [q0, q1, q2]);
   await tahni(G, 'm', 40); await G.page.keyboard.press('Escape'); await G.W(1500); r = await G.ev(() => [__t.econ().screen, __fx.SFX._mu().els.find((e) => e.playing).g]);
-  ok('po tažení funguje Esc a let hraje s novou hlasitostí', r[0] === 'play' && near(r[1], 0.055, 0.003), r);
+  ok('po tažení funguje Esc a let hraje s novou hlasitostí', r[0] === 'play' && near(r[1], 0.033, 0.003), r);
   await G.ctx.close();
 
   // ---------- 2) převod starých nastavení

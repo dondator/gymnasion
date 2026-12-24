@@ -5424,8 +5424,8 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .k35z .k55a [data-ao]{grid-column:1/-1}
 .k55a p{grid-column:1/-1;margin:0;font-size:24px;line-height:1.35;font-weight:700;color:var(--ak-ice)}
 .k35z:not(.all) .k35zg,.k35z:not(.amb) .k55a,.k35z.all .k55g,.k35z.amb .k55g,.k35z.all .k55n,.k35z.amb .k55n{display:none}
-.k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;width:100%}
-.k35z.all{gap:16px}
+.k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 16px;width:100%}
+.k35z.all{gap:14px}
 #ov .k35z .k35zg .ak-chip{width:100%;padding:4px 6px 0;height:46px}
 
 .ak-fso .ak-ic{font-size:26px}
@@ -7254,7 +7254,7 @@ body.tight .sh-root .sh-grid.k17g {
       VOL = 0.55, // celková hlasitost efektů (jednotlivé zvuky mají špičku asi 0,1–0,3)
       THR_ON = false, // K33: stálý zvuk rakety vypnutý (majitele otravoval); true = zase hučí
       THR = 0.045, // tah rakety: jen tiché hluboké hučení, ať neruší
-      MVOL = 0.22; // hudba (K37: soubory −16 LUFS; dárek je pak ve svém pásmu 7–10 dB nad průměrem hudby)
+      MVOL = 0.131; // hudba (soubory −16 LUFS). K68: o 4,5 dB tišší než dřív (0,22), aby byly při stejných posuvnících zvuky zřetelně nad hudbou
     let ac = null,
       out = null,
       thrG = null,
@@ -7343,7 +7343,7 @@ body.tight .sh-root .sh-grid.k17g {
       // ----- K33: ostatní zvuky jsou „rodina“ dárku: stejný tón (nt), stupnice G A H D E, dobré stoupá, špatné klesá
       // celá řada: rychlé arpeggio nahoru (o chlup za posledním dárkem, ať se nesčítá jeho náběh)
       row(c, d, t) {
-        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.058));
+        [NT.G5, NT.H5, NT.D6].forEach((f, i) => nt(c, d, t + 0.05 + i * 0.065, f, 0.2, 0.072));
       },
       // dárek do komína: dva klidné tóny nahoru, níž než řada
       del(c, d, t) {
@@ -7364,12 +7364,7 @@ body.tight .sh-root .sh-grid.k17g {
         tone(c, d, t, NT.E4, 0.2, { v: 0.11, to: NT.A3, w: "triangle" });
       },
       // náraz: hluboký krátký sestup D–H–G
-      crash(c, d, t) {
-        tone(c, d, t, NT.D4, 0.16, { v: 0.15, w: "triangle" });
-        tone(c, d, t + 0.09, NT.H3, 0.18, { v: 0.15, w: "triangle" });
-        tone(c, d, t + 0.18, NT.G3, 0.42, { v: 0.15, w: "triangle" });
-        tone(c, d, t + 0.18, NT.G3 / 2, 0.42, { v: 0.09 });
-      },
+      crash: (c, d, t, v) => CRV[v || CRASH](c, d, t), // K68: náraz (pád), tři podoby níž
       // druhá šance (oživení): z hloubky zpátky nahoru
       rev(c, d, t) {
         [NT.G3, NT.D4, NT.G4, NT.D5].forEach((f, i) => nt(c, d, t + i * 0.09, f, 0.24 + i * 0.04, 0.12));
@@ -7485,6 +7480,55 @@ body.tight .sh-root .sh-grid.k17g {
       s.start(t, off || 0);
       s.stop(t + dur + 0.03);
     }
+    // ----- K68: náraz a pád. Kreslený, měkký, do 0,9 s. CRASH = která podoba hraje ve hře (<<< změna jedním číslem), všechny tři jsou
+    // ve Zkoušce zvuků jako Náraz 1–3.
+    const CRASH = 1;
+    // zvoneček: základ a neharmonický druhý tón (rolnička)
+    const bell = (c, d, t, f, v, l) => (tone(c, d, t, f, l, { v, a: 0.003 }), tone(c, d, t, f * 2.76, l * 0.5, { v: v * 0.35, a: 0.002 }));
+    // hvízdnutí dolů: drží sílu skoro do konce a lehce se chvěje (tone() by dozněl moc brzy)
+    function slide(c, d, t, f, to, l, v) {
+      const os = c.createOscillator(),
+        gn = c.createGain();
+      for (let i = 0; i <= 16; i++) os.frequency[i ? "linearRampToValueAtTime" : "setValueAtTime"](f * Math.pow(to / f, i / 16) * (1 + 0.02 * Math.sin(i * 1.9)), t + (l * i) / 16);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.linearRampToValueAtTime(v, t + 0.03);
+      gn.gain.linearRampToValueAtTime(v * 0.7, t + l * 0.75);
+      gn.gain.linearRampToValueAtTime(0.0001, t + l);
+      os.connect(gn);
+      gn.connect(d);
+      os.start(t);
+      os.stop(t + l + 0.02);
+    }
+    const CRV = {
+      // 1: měkké „bonk“, hvízdnutí dolů a dvě rolničky
+      1(c, d, t) {
+        tone(c, d, t, 330, 0.17, { v: 0.2, to: 105, a: 0.003 });
+        tone(c, d, t, 760, 0.07, { v: 0.09, to: 380, w: "triangle", a: 0.002 });
+        hiss(c, d, t, 0.09, "lowpass", 900, 250, [[0.004, 0.22], [0.09, 0]], 0.2);
+        slide(c, d, t + 0.12, 830, 235, 0.4, 0.085);
+        slide(c, d, t + 0.12, 1660, 470, 0.4, 0.02);
+        bell(c, d, t + 0.52, NT.D6, 0.04, 0.24);
+        bell(c, d, t + 0.61, NT.H5, 0.045, 0.27);
+      },
+      // 2: dřevěné ťuk-ťuk a jedno smířlivé cinknutí
+      2(c, d, t) {
+        for (const [u, f, v] of [[0, 520, 1], [0.1, 390, 0.75]]) {
+          tone(c, d, t + u, f, 0.075, { v: 0.26 * v, to: f * 0.86, w: "triangle", a: 0.002 });
+          hiss(c, d, t + u, 0.035, "bandpass", 1300, 800, [[0.002, 0.5 * v], [0.035, 0]], 0.5 + u);
+        }
+        bell(c, d, t + 0.26, NT.E5, 0.09, 0.55);
+        bell(c, d, t + 0.36, NT.D5, 0.06, 0.5);
+      },
+      // 3: sněhové „puf“ a smutná fanfárka o třech tónech
+      3(c, d, t) {
+        hiss(c, d, t, 0.26, "lowpass", 2600, 350, [[0.012, 0.4], [0.08, 0.2], [0.26, 0]], 0.9);
+        tone(c, d, t, 190, 0.14, { v: 0.16, to: 80, a: 0.004 });
+        [[0.2, NT.D5, 0.13], [0.34, NT.H4, 0.13], [0.48, NT.G4, 0.38]].forEach(([u, f, l], i) => {
+          tone(c, d, t + u, f, l, { v: 0.11, to: f * (i === 2 ? 0.92 : 0.99), w: "triangle", a: 0.015 });
+          tone(c, d, t + u, f * 2, l * 0.8, { v: 0.03, to: f * 2 * (i === 2 ? 0.92 : 0.99), a: 0.015 });
+        });
+      },
+    };
     // úder blesku: krátké prásknutí (šum, jehož strop rychle padá) a klesající tón pod ním
     SND.zap = (c, d, t) => {
       hiss(c, d, t, 0.22, "lowpass", 5000, 900, [[0.002, 0.42], [0.03, 0.26], [0.055, 0.34], [0.12, 0.09], [0.22, 0]], 0.3);
@@ -7533,22 +7577,22 @@ body.tight .sh-root .sh-grid.k17g {
       }
     };
     // nejkratší odstup stejného zvuku v ms (jinak 40); GAPL = tiché zvuky, které v souběhu s jiným vynechá
-    const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 300, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500, charge: 60 },
+    const GAP = { gift: 120, claim: 90, whoosh: 1200, row: 250, del: 90, pu: 120, near: 300, hit: 150, crash: 60, sec: 500, chapter: 1000, record: 1000, click: 60, warn: 400, kfly: 400, kfall: 90, klaugh: 700, finale: 2000, zap: 340, thunder: 1500, charge: 60 },
       GAPL = { near: 1, click: 1 };
     // ----- K55: nahrané přírodní zvuky (test/zvuky/<role>-a|b.mp3). Role = zvuk v SND, jen vzdálený hrom ("far"), pták ("bird",
     // průlet holuba) a saně-bonus ("sled") jsou zvlášť. Číslo = zesílení [A, B], aby špička ve hře odpovídala dnešnímu
     // zvuku (spočítá test55.js; po výměně souboru přepsat). Bez načteného souboru hraje dnešní zvuk z SND.
     const REC = {
         zap: [0.477, 0.452], thunder: [0.225, 0.335], far: [0.11, 0.111], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
-        sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.269, 0.269], hit: [0.127, 0.127],
+        sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.399, 0.399], hit: [0.127, 0.127],
       },
       // výchozí volba pro všechny hráče = výběr majitele 24. 12.; "" = tónový zvuk z SND
-      RSEL = { zap: "b", thunder: "b", far: "b", bird: "a", whoosh: "b", sled: "b", kfly: "b", klaugh: "b", crash: "a", hit: "b" },
+      RSEL = { zap: "b", thunder: "b", far: "b", bird: "a", whoosh: "b", sled: "b", kfly: "b", klaugh: "b", hit: "b" }, // K68: pád bez nahrávky, hraje CRASH
       RSYN = { far: ["thunder", 0.3], bird: ["whoosh"], sled: ["pu", "sled"] }, // dnešní zvuk role, když se jmenuje jinak
       rbuf = {}; // { "zap-a": AudioBuffer | "ceka" | "chyba" }
     let rcb = null, // zkouška zvuků: co udělat po načtení
       rtst = null;
-    if (ZKUS && GU && GU.test) Object.assign(RSEL, LS.get("xm-santa-zvuky2", null) || {});
+    if (ZKUS && GU && GU.test) Object.assign(RSEL, LS.get("xm-santa-zvuky3", null) || {});
     const recRole = (name, arg, role) => role || (name === "thunder" && arg && arg < 1 ? "far" : name === "pu" ? (arg === "sled" ? "sled" : "") : name);
     // načte a rovnou rozbalí jeden soubor (jde to i před prvním dotykem, kdy zvukový výstup ještě není)
     function recLoad(k) {
@@ -7601,7 +7645,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (!REC[role]) return;
       RSEL[role] = src || "";
       if (src) recLoad(role + "-" + src);
-      if (ZKUS && GU && GU.test) LS.set("xm-santa-zvuky2", RSEL);
+      if (ZKUS && GU && GU.test) LS.set("xm-santa-zvuky3", RSEL);
     }
     // zkouška zvuků: hned zahraje danou verzi (bez omezení četnosti) a utne předchozí; vrací "a" | "b" | "" = co opravdu hraje
     function recTest(role, src) {
@@ -7797,7 +7841,7 @@ body.tight .sh-root .sh-grid.k17g {
         }
         if (name === "thunder" && !(arg < 1)) MU.bolt(); // K67: při úderu se hudba na chvíli stáhne
         const rl = recRole(name, arg, role);
-        if (RSEL[rl] && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K55
+        if (RSEL[rl] && !(name === "crash" && arg) && rec(ac, bus || out, ac.currentTime + 0.005, rl, RSEL[rl], arg)) return true; // K55
         SND[name](ac, bus || out, ac.currentTime + 0.005, arg, name === "gift" ? giftO() : undefined);
         return true;
       } catch (e) {}
@@ -13670,7 +13714,7 @@ body.tight .sh-root .sh-grid.k17g {
   const SND35 = [
     ["Dárek", "gift", 0], ["Řada dárků", "gift", 0, 6, 80], ["Celá řada", "row"], ["Dárek do komína", "del"],
     ["Bonus (obecný)", "pu"], ["Magnet", "pu", "mag"], ["Dvojnásobné dárky", "pu", "x2"], ["Saně", "pu", "sled"],
-    ["Štít sebrán", "pu", "shield"], ["Těsný průlet", "near"], ["Náraz do štítu", "hit"], ["Pád", "crash"],
+    ["Štít sebrán", "pu", "shield"], ["Těsný průlet", "near"], ["Náraz do štítu", "hit"], ["Náraz 1", "crash", 1], ["Náraz 2", "crash", 2], ["Náraz 3", "crash", 3],
     ["Druhá šance", "rev"], ["Konec úseku", "sec"], ["Konec kapitoly", "chapter"], ["Rekord", "record"],
     ["Klik", "click"], ["Nákup", "buy"], ["Vyzvednutí odměny", "claim"], ["Výstraha", "warn"], ["Průlet střely", "whoosh"],
     ["Krampusovy saně", "kfly"], ["Padající dárky", "kfall", 0, 4, 160], ["Krampusův smích", "klaugh"], ["Finále", "finale"],

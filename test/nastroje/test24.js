@@ -23,7 +23,11 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
       !G.balls.length && !G.obs.some((q) => q !== o && q.x > G.PX - 60 && q.x < o.x + 260) && !window.__k6.g().lcs.some((c) => c.x > G.PX - 200 && c.x < o.x + 300));
     let o = null;
     for (let i = 0; i < 300 * 60 && !o; i++) {
-      const G = T.g(), p = G.prs.find((q) => q.x > G.PX + 20 && q.x < G.PX + 260), ty = p ? p.y : 300;
+      const G = T.g(), p = G.prs.find((q) => q.x > G.PX + 20 && q.x < G.PX + 260);
+      // K70: bot míří do výšky nejbližší překážky hledaného druhu. Dřív letěl jen po dárcích (jinak ve výšce 300) a do okna výšky se trefil náhodou;
+      // od K57 (lehčí začátek roku 1: komíny a rampouchy na 65 % délky, řady dárků dál od země a stropu) už nikdy – komín končil pod ním, rampouch nad ním.
+      const t = G.obs.find((q) => q.k === k && !q.bob && !q.spin && !q.mg && q.x > G.PX + (sh ? 150 : 330) && q.x < G.PX + 1100);
+      const ty = t ? (k === 'ch' ? t.y - t.len / 2 + 57 : k === 'ic' ? Math.max(85, t.y + t.len / 2 - 30) : t.y) : p ? p.y : 300;
       T.hold(G.y + G.vy * 0.13 > ty); T.step(1 / 60);
       if (T.g().st !== 'play') break; // konec kapitoly
       const Q = T.g();

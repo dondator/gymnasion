@@ -68,6 +68,22 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 .in{position:relative;height:72px;border-radius:20px;background:#fff;box-shadow:inset 0 6px 0 var(--ak-snow-d);display:flex;align-items:center}
 .in.err{box-shadow:inset 0 6px 0 #FFD0D3,0 0 0 5px var(--ak-red)}
 .in input{all:unset;flex:1;min-width:0;height:100%;padding:8px 22px 0;color:var(--ak-deep);font:800 34px var(--ak-font)}
+/* K70: automatické vyplnění uložené přezdívky a hesla (Chrome, Edge, aplikace z plochy). Prohlížeč políčku vnutí světle modré pozadí (jeho pravidlo je
+   !important, přebít nejde): bylo hranaté, protože samotný <input> rohy neměl, a končilo před počítadlem a okem. Teď má input levé rohy jako obal a pozadí
+   prohlížeče zakrývá vnitřní stín ve stejných barvách jako obal (bílá + horní proužek), takže vyplněné políčko vypadá stejně jako ručně napsané.
+   Výřez 2 px od kraje nechává vyhlazený okraj obalu beze změny (jinak by se kreslil dvakrát). Dlouhý přechod drží barvu pozadí a písma,
+   ::first-line vrací herní písmo. */
+/* input měl po all:unset výšku 100 % + 8 px výplně, takže obal o 4 px nahoře i dole přesahoval (bez pozadí to nebylo vidět). Text zůstává ve stejné výšce. */
+.in input{box-sizing:border-box;border-radius:20px 0 0 20px}
+.in input:-webkit-autofill,.in input:-webkit-autofill:hover,.in input:-webkit-autofill:focus,.in input:-webkit-autofill:active{-webkit-text-fill-color:var(--ak-deep);caret-color:var(--ak-deep);box-shadow:inset 0 6px 0 var(--ak-snow-d),inset 0 0 0 1000px #fff;transition:background-color 600000s 0s,color 600000s 0s;animation:af-on .01s both;clip-path:inset(2px 0 2px 2px round 18px 0 0 18px)}
+.in input:autofill{-webkit-text-fill-color:var(--ak-deep);caret-color:var(--ak-deep);box-shadow:inset 0 6px 0 var(--ak-snow-d),inset 0 0 0 1000px #fff;transition:background-color 600000s 0s,color 600000s 0s;animation:af-on .01s both;clip-path:inset(2px 0 2px 2px round 18px 0 0 18px)}
+.in.err input:-webkit-autofill{box-shadow:inset 0 6px 0 #FFD0D3,inset 0 0 0 1000px #fff}
+.in.err input:autofill{box-shadow:inset 0 6px 0 #FFD0D3,inset 0 0 0 1000px #fff}
+.in input:-webkit-autofill::first-line{font:800 34px var(--ak-font);color:var(--ak-deep)}
+.in input:autofill::first-line{font:800 34px var(--ak-font);color:var(--ak-deep)}
+.in input:not(:-webkit-autofill){animation:af-off .01s both}
+@keyframes af-on{from{outline-color:transparent}to{outline-color:transparent}}
+@keyframes af-off{from{outline-color:transparent}to{outline-color:transparent}}
 .in .cnt{font-size:20px;color:var(--ak-dim);padding:6px 18px 0 0}
 .eye{all:unset;cursor:pointer;width:44px;height:44px;margin-right:14px;border-radius:12px;background:var(--ak-snow-d);display:flex;align-items:center;justify-content:center;flex:none}
 .eye.on{background:var(--ak-yellow)}
@@ -327,10 +343,23 @@ $("f").addEventListener("submit", async (ev) => {
     setMsg(/Heslo |Účet/.test(e.message || "") ? e.message : errCz(e));
   } finally { tick(); if (reg) $("goBtn").disabled = false; }
 });
-["nick", "pin", "pin2"].forEach((id) => $(id).addEventListener("input", () => {
-  $("cnt").textContent = $("nick").value.length + " / 16";
-  if ($("msg").textContent) setMsg("");
-}));
+// K70: počítadlo znaků se přepočítá i po automatickém vyplnění (to událost „input“ poslat nemusí). Chrome navíc uloženou přezdívku
+// po načtení jen ukáže a stránce ji vydá až po prvním klepnutí nebo klávese: do té doby je value prázdné, délku zjistit nejde
+// a „0 / 16“ vedle vyplněného jména by lhalo – počítadlo se na tu chvíli schová.
+function jeAuto(el) { for (const q of [":-webkit-autofill", ":autofill"]) { try { if (el.matches(q)) return true; } catch (e) {} } return false; }
+function cntUp() {
+  const n = $("nick"), c = $("cnt"), L = n.value.length;
+  c.textContent = L + " / 16";
+  c.style.visibility = !L && jeAuto(n) ? "hidden" : "";
+}
+["nick", "pin", "pin2"].forEach((id) => {
+  $(id).addEventListener("input", () => { cntUp(); if ($("msg").textContent) setMsg(""); });
+  $(id).addEventListener("change", cntUp);
+  $(id).addEventListener("animationstart", (e) => { if (/^af-/.test(e.animationName)) cntUp(); });
+});
+// vyplnění přichází až chvíli po načtení a hodnota po prvním dotyku stránky: prvních pár vteřin hlídat, pak jen při dotyku
+{ let k = 0; const iv = setInterval(() => { cntUp(); if (++k > 24) clearInterval(iv); }, 250); }
+["pointerdown", "keydown", "focusin", "pageshow"].forEach((ev) => addEventListener(ev, () => { cntUp(); setTimeout(cntUp, 60); setTimeout(cntUp, 400); }, true));
 tick();
 document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () => {
   const i = $(b.dataset.for), sh = i.type === "password";
