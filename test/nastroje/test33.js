@@ -18,7 +18,7 @@ const tonWav = (hz, s) => wav(Float32Array.from({ length: s * 22050 }, (_, i) =>
 
 // ---------- A) zvuky
 const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale'], ['claim'], ['whoosh'], ['charge'], ['zap'], ['thunder']],
-  VAR = [['gift', 4], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield'], ['thunder', 0.3]], FAN = ['chapter', 'record', 'finale'];
+  VAR = [['gift', 4], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield'], ['thunder', 0.3], ['crash', 2], ['crash', 3]], FAN = ['chapter', 'record', 'finale'];
 // Pojistka proti přebuzení v novém kontextu začíná přivřená a otevírá se asi 1 s; ve hře běží pořád. Proto se vykresluje
 // s 1,5 s rozběhu (neslyšitelný stálý signál, ať smyčka nespí) a rozběh se ustřihne.
 // vykreslí seznam [jméno, parametr, čas] stejnou cestou jako ve hře (hlasitost, strop výšek, pojistka)
@@ -41,7 +41,7 @@ async function zvuky() {
   const g = 0.126; // špička dárku do K37; hlasitosti ostatních se dál poměřují s ní (nový dárek je o 6 dB tišší)
   for (const k in R) {
     const r = R[k], fan = FAN.includes(k);
-    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× původní dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (/^(zap|charge|thunder$)/.test(k) ? 3.3 : fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : /^thunder/.test(k) ? 2400 : k === 'charge' ? 1400 : fan ? 1700 : 850), r);
+    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× původní dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (/^(zap|charge|crash|thunder$)/.test(k) ? 3.3 : fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : /^thunder/.test(k) ? 2400 : k === 'charge' ? 1400 : fan ? 1700 : 850), r);
   }
   ok('finále: slavnostní fanfára 2–2,5 s', R.finale.ms >= 2000 && R.finale.ms <= 2500, R.finale);
   // K38: dárek = krátké tiché ťuknutí bez horní oktávy, výška stoupá G4–E5
@@ -169,7 +169,7 @@ async function hudba() {
   async function prechody() {
     const G = await game({ sec: 12, pas: 4, yr: 2, bank: 5000, fl: 30 }), p = G.page;
     await p.mouse.click(5, 5); await p.waitForTimeout(50); await W(p, 3200);
-    await p.evaluate(() => { const mu = window.__fx.SFX._mu; window.__R = []; setInterval(() => { const m = mu(); window.__R.push([performance.now(), Math.sqrt(m.els.reduce((q, e) => q + (e.playing ? e.gl * e.gl : 0), 0)) / 0.22, m.els.filter((e) => e.playing && e.v > 0.05).map((e) => e.k).join('+'), Math.max(0, ...m.els.filter((e) => e.k === 'menu').map((e) => e.t))]); }, 33); });
+    await p.evaluate(() => { const mu = window.__fx.SFX._mu; window.__R = []; setInterval(() => { const m = mu(); window.__R.push([performance.now(), Math.sqrt(m.els.reduce((q, e) => q + (e.playing ? e.gl * e.gl : 0), 0)) / 0.131, m.els.filter((e) => e.playing && e.v > 0.05).map((e) => e.k).join('+'), Math.max(0, ...m.els.filter((e) => e.k === 'menu').map((e) => e.t))]); }, 33); });
     // f = co se stane, k = co má hrát, min = nejnižší přípustná hlasitost po celou dobu
     const krok = async (nm, f, k, min, ms) => {
       await p.evaluate(() => (window.__R.length = 0)); await f(); await W(p, ms || 1500);
@@ -310,7 +310,7 @@ async function hudba() {
   G = await game(); await G.page.mouse.click(5, 5); await start(); await W(G.page, 2000);
   await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; for (const k in window.__fx.SFX.rec.REC) window.__fx.SFX.rec.sel[k] = ''; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
   await G.page.waitForFunction(() => window.__t.scT().st === 'pdone', null, { polling: 20, timeout: 180000 }); await W(G.page, 1400); m = await G.mu();
-  const les = (m) => m.els.find((e) => e.k === 'les') || {}, g0 = 0.22;
+  const les = (m) => m.els.find((e) => e.k === 'les') || {}, g0 = 0.131;
   ok('scéna: skladba kapitoly hraje dál, ztlumená na polovinu', m.want === 'les' && full(m, 'les') && Math.abs(les(m).dk - 0.5) < 0.01 && Math.abs(les(m).gl - g0 / 2) < 0.002 && !on(m, 'menu'), m);
   await G.page.waitForFunction(() => window.__t.scT().st === 'dead', null, { polling: 20, timeout: 180000 }); await W(G.page, 900); m = await G.mu();
   ok('konec scény: menu nabíhá, skladba kapitoly doznívá a nezesílí', m.want === 'menu' && on(m, 'menu') && on(m, 'les') && les(m).dk === 0.5 && les(m).gl < g0 / 2, m);

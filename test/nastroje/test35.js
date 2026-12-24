@@ -138,7 +138,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
       ok(n + ': ukázky prostředí hrají a utnou se, přepínač funguje', JSON.stringify(a) === '["boure","pol","",true,"true",false]', a);
     }
     await page.click('[data-p="1"]'); q = await out('.k35z, .k35z button:not([data-r])'); await shot('zvuky-vse');
-    ok(n + ': zkouška zvuků – 28 tlačítek se vejde', (await page.$$('[data-z]')).length === 28 && q[0] === 33 && !q[1].length && (await page.evaluate(() => document.querySelector('.k35z').getBoundingClientRect().height <= document.querySelector('.ak-st').getBoundingClientRect().height)), q);
+    ok(n + ': zkouška zvuků – 30 tlačítek se vejde', (await page.$$('[data-z]')).length === 30 && q[0] === 35 && !q[1].length && (await page.evaluate(() => document.querySelector('.k35z').getBoundingClientRect().height <= document.querySelector('.ak-st').getBoundingClientRect().height)), q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
@@ -146,11 +146,11 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
         // počká, až doznějí opožděné zvuky z předchozích klepnutí (jinak se občas připletl „klik“ z přepnutí záložky)
         const ticho = async () => { for (let i = 0, n = -1; i < 40 && n !== log.length; i++) { n = log.length; await new Promise((r) => setTimeout(r, 90)); } };
         await new Promise((r) => setTimeout(r, 300));
-        for (const b of document.querySelectorAll('[data-z]')) { await ticho(); log.length = 0; b.click(); await new Promise((r) => setTimeout(r, { 1: 700, 22: 700 }[b.dataset.z] || 180)); R.push([b.textContent, log.map((x) => x[0] + (x[1] != null ? ':' + x[1] : '')).join(' ')]); }
+        for (const b of document.querySelectorAll('[data-z]')) { await ticho(); log.length = 0; b.click(); await new Promise((r) => setTimeout(r, { 1: 700, 24: 700 }[b.dataset.z] || 180)); R.push([b.textContent, log.map((x) => x[0] + (x[1] != null ? ':' + x[1] : '')).join(' ')]); }
         return R;
       });
-      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim:0', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale', 'charge', 'zap', 'thunder'];
-      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 28 && pl.every((x, i) => x[1] === W[i] || (i === 1 && x[1] === W[1] + ' gift:3')), pl); // řada: na vytíženém stroji zazní i čtvrtý dárek
+      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash:1', 'crash:2', 'crash:3', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim:0', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale', 'charge', 'zap', 'thunder'];
+      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 30 && pl.every((x, i) => x[1] === W[i] || (i === 1 && x[1] === W[1] + ' gift:3')), pl); // řada: na vytíženém stroji zazní i čtvrtý dárek
     }
     await page.click('.k35z .svx'); await page.click('#akSetB'); await page.click('#pzMer'); await page.waitForFunction(() => window.__t && __t.mer().on); await page.waitForTimeout(300);
     q = await out('.k35h button, .k35b, .k35h b'); await shot('seznam');
