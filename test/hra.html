@@ -12775,6 +12775,36 @@ body.tight .sh-root .sh-grid.k17g {
     }
     return K7I[k];
   }
+  // K56: obrázek ze SVG prohlížeč při každém nakreslení počítá znovu; stojící se proto jednou překreslí do plátna (na stejný zlomek
+  // bodu, takže vypadá stejně) a dál se jen kopíruje. Když se hýbe nebo je zvětšený animací, kreslí se rovnou.
+  const SVGC = new Map();
+  function svgDraw(im, x, y, w, h) {
+    if (!im.complete || !im.width) return;
+    const m = g.getTransform(),
+      X = m.a * x + m.e,
+      Y = m.d * y + m.f,
+      px = Math.floor(X),
+      py = Math.floor(Y),
+      k = [X, Y, m.a, w].map((v) => v.toFixed(2)).join();
+    let c = SVGC.get(im);
+    if (m.b || m.c || !c || c.k !== k) {
+      g.drawImage(im, x, y, w, h);
+      if (m.b || m.c) return;
+      if (!c) SVGC.set(im, (c = {}));
+      c.n = c.k0 === k ? c.n + 1 : 0;
+      c.k0 = k;
+      if (c.n < 3) return;
+      const q = c.q || (c.q = document.createElement("canvas"));
+      q.width = Math.ceil(w * m.a) + 2;
+      q.height = Math.ceil(h * m.d) + 2;
+      q.getContext("2d").drawImage(im, X - px, Y - py, w * m.a, h * m.d);
+      c.k = k;
+      return;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(c.q, px, py);
+    g.setTransform(m);
+  }
   function k7Hud() {
     if (!k7F || !unl().mise) return;
     let mx = W - 90 - 3 * 66 + 4; // K40: konec 5 bodů před tlačítkem pauzy na nejmenším telefonu
@@ -12785,7 +12815,7 @@ body.tight .sh-root .sh-grid.k17g {
       akRR(dn ? AK.grd : AK.sh, mx, 17, 62, 24, 12);
       akRR(dn ? AK.gr : AK.nv, mx, 14, 62, 24, 12);
       const im = k7Img(K7T[m.k].ic);
-      if (im.complete) g.drawImage(im, mx + 6, 17, 18, 18);
+      svgDraw(im, mx + 6, 17, 18, 18);
       if (dn) {
         g.strokeStyle = AK.w;
         g.lineWidth = 3.5;
@@ -19934,7 +19964,7 @@ body.tight .sh-root .sh-grid.k17g {
           const f = () => {
             c.save();
             c.beginPath();
-            c.rect(-99, -99, 198, 198);
+            c.rect(-48, -48, 100, 96);
             c.roundRect(-14, -8, 28, 22, 8);
             c.clip("evenodd");
             k17Arm5(c, k17ArmG(u, bob, 1, true), { col, hand, w: w + 0.5, hr: 3.1, cuff: cuff === undefined ? "#FFFFFF" : cuff, back: 1 });
@@ -20001,7 +20031,7 @@ body.tight .sh-root .sh-grid.k17g {
       K17.q.push(() => {
         c.save();
         c.beginPath();
-        c.rect(-99, -99, 198, 198);
+        c.rect(-48, -48, 100, 96);
         c.roundRect(-14, -8, 28, 22, 8);
         c.clip("evenodd");
         arms(true);
@@ -20928,7 +20958,7 @@ body.tight .sh-root .sh-grid.k17g {
           K17.sBack = () => {
             c.save();
             c.beginPath();
-            c.rect(-1000, -1000, 3000, 3000);
+            c.rect(58, 58, 196, 190); // K56: jen okolí ruky; ořez přes celé plátno stál 0,7 ms na snímek
             c.roundRect(80, 100, 98, 106, 44);
             c.clip("evenodd");
             c.translate(129, 150);
@@ -28771,7 +28801,7 @@ body.tight .sh-root .sh-grid.k17g {
   function lpDraw(i, x, yy, w) {
     const im = lpImg(i),
       h = (w * 60) / 64;
-    if (im.complete && im.width) g.drawImage(im, x - w / 2, yy - h / 2, w, h);
+    svgDraw(im, x - w / 2, yy - h / 2, w, h);
   }
   function lpTile(i, x, yy, w) {
     const h = (w * 60) / 64;
@@ -28848,7 +28878,7 @@ body.tight .sh-root .sh-grid.k17g {
     akRR(AK.w, x - w / 2, yy - h / 2, w, h, 9);
     if (p < 4) {
       const im = lisPic(p);
-      if (im.complete && im.width) g.drawImage(im, x - 16, yy - 15, 32, 30);
+      svgDraw(im, x - 16, yy - 15, 32, 30);
     } else {
       akRR(AK.sh, x - 16, yy - 15, 32, 30, 7);
       akDot(AK.r, x, yy, 10);
