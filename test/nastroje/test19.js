@@ -176,6 +176,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     await page.evaluate(() => __t.menu());
     s = await card(page);
     ok('D5 návrat do menu v tomtéž otevření: karta už ne', !s.c && s.b, s);
+    await page.waitForTimeout(500); // ikona leží blízko Rozumím: dva rychlé dotyky by prohlížeč vzal jako dvojklep
     await tap('rotB');
     s = await card(page);
     ok('D6 klepnutí na ikonu kartu znovu otevře', !!s.c, s);
