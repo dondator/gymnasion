@@ -18,10 +18,11 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
   c(sh ? '#merS' : '#merH'); c(`[data-m="${i}"]`);
   const G = T.g(), k = T.k4(), y = T.y16(), a = { st: G.st, yr: y.yP, pas: G.pas, t: G.t, B: y.B, v: T.mer().v, dn: T.mer().dn, sh: G.shield, boost: k.boostTo, rev: k.K4S.norev, hhOn: T.mer().hhOn, gad: k.gadSel.slice(), upl: k.upl };
   window.__god = !!god;
-  let n = 0; for (; n < max * 60 && T.g().st === 'play'; n++) T.step(1 / 60);
+  // K61: ve vlně blesků čas kapitoly stojí, proto se počítají jen kroky, kdy běžel (fz = kroky, kdy stál)
+  let n = 0, fz = 0; for (let i = 0, t; i < max * 60 && T.g().st === 'play'; i++) { t = T.g().t; T.step(1 / 60); T.g().t === t ? fz++ : n++; }
   for (let j = 0; j < 60 * 3 && T.mer().screen !== 'merEnd'; j++) T.step(1 / 60);
   window.__god = false;
-  return Object.assign(a, { scr: T.mer().screen, last: T.mer().last, tx: document.getElementById('ov').textContent, sim: n / 60 });
+  return Object.assign(a, { scr: T.mer().screen, last: T.mer().last, tx: document.getElementById('ov').textContent, sim: n / 60, fz: fz / 60 });
 }, [i, sh, god, max]);
 (async () => {
   // ---------- 1) stav hráče bajt po bajtu, nic na server
@@ -55,7 +56,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     const n0 = await page.evaluate(() => __t.mer().log.length);
     for (const [i, len, nm] of [[1, 60, 'rok 2 · Les 2/2'], [9, 120, 'rok 3 · Velkoměsto'], [13, 120, 'rok 4 · Velkoměsto'], [19, 240, 'rok 6 · Nad mraky + Pól (až domů)']]) {
       a = await fly(page, i, 1, 1, 600);
-      ok(nm + ': dolet na konci bloku, žádná cutscéna', a.scr === 'merEnd' && a.last[3] === 1 && a.last[4] === len && Math.abs(a.sim - len) < 0.3 && /Dolet!/.test(a.tx), [a.last, a.sim, a.scr]);
+      ok(nm + ': dolet na konci bloku, žádná cutscéna', a.scr === 'merEnd' && a.last[3] === 1 && a.last[4] === len && Math.abs(a.sim - len) < 0.3 && a.fz < 120 && /Dolet!/.test(a.tx), [a.last, a.sim, a.fz, a.scr]);
     }
     if (OUT) await page.screenshot({ path: OUT + '/k35-dolet.png' });
     ok('zápis: každý let právě jednou', (await page.evaluate(() => __t.mer().log.length)) === n0 + 4);

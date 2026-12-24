@@ -48,10 +48,11 @@ function rpc(fn, args) {
   t(t1.st === 'play' && t1.t >= 4, 'první let se po Drž a Pusť rozjede: ' + t1.st + ', t = ' + Math.round(t1.t * 10) / 10);
   await page.evaluate(() => __t.n8die());
   console.log('    stav před nárazem:', s1.st, 't =', Math.round(s1.t * 10) / 10);
-  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load'; }, null, { timeout: 20000 }).catch(() => {}); // okno po letu přijde 1,5 s herního času po pádu
+  await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(1500); // okno po letu přijde 1,5 s herního času po pádu
   const L = psql(`select stav || ':' || coalesce(sc1, -1) || ':' || coalesce(sum->>'st', '?') from nr_let order by id desc limit 1`);
   t(/^(ok|k):[1-9]/.test(L), 'let se skóre zapsaný na serveru: ' + L);
-  t(await page.evaluate(() => { const s = __t.k11(); return !!(s.lb && (s.lb.st === 'ok' || s.lb.st === 'empty')); }), 'okno po letu má data: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
+  // K63: žebříček se odemyká až za Vesnicí (15. let), po prvním letu proto v okně není; s daty ze serveru se kontroluje níž
+  t(await page.evaluate(() => __t.econ().screen === 'end' && !document.querySelector('#k11B')), 'po prvním letu okno bez žebříčku (ještě zamčený)');
   // žebříček se třemi záložkami
   await page.evaluate(() => __t.n8do.board('week').then((r) => (window.__wk = r)));
   await page.waitForTimeout(800);
@@ -120,7 +121,14 @@ function rpc(fn, args) {
     t(po.n && po.n.koupeno && /Koupeno/.test(po.t) && po.b === +psql(`select darky from nr_penize`), 'po koupi Koupeno, konto hry = server');
   }
   await page.evaluate(() => __t.menu());
-  // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
+  // odemčený žebříček: klasický let → v Podrobnostech Celkem ze serveru s mým nejlepším skóre
+  await page.evaluate(() => { __t.sec(4); __t.menu(); __t.start(); });
+  await page.evaluate(() => { for (let i = 0; i < 1500 && !(__t.state().st === 'play' && __t.state().t % 40 > 4); i++) { const G = __t.g(); __t.hold(i % 120 < 60 ? G.y > G.CEIL + 80 : false); __t.step(1 / 60); } __t.hold(false); __t.n8die(); });
+  await page.waitForFunction(() => { const s = __t.k11().lb; return document.querySelector('#k11B') && s && s.st !== 'load' && !s.rm; }, null, { timeout: 20000 }).catch(() => {});
+  const lk = await page.evaluate(() => { const s = __t.k11().lb, e = document.querySelector('#k11B .me'); return { st: s && s.st, me: e && e.querySelector('.k11nm').textContent, rk: e && e.querySelector('.k11rk').textContent }; });
+  t(lk.st === 'ok' && lk.me === 'Testík' && lk.rk === '1.', 'okno po letu má žebříček Celkem ze serveru: ' + JSON.stringify(lk));
+  await page.evaluate(() => __t.menu());
+  // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a řádek s místem a odměnou (K62, dřív karta „Kdyby týden skončil teď“)
   psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
   await page.evaluate(() => __t.n8do.probe());
   await page.waitForTimeout(800);
@@ -134,9 +142,10 @@ function rpc(fn, args) {
   const R = psql(`select rezim || ':' || stav || ':' || coalesce(sc1, -1) from nr_let order by id desc limit 1`);
   t(/^rm:(ok|k):\d+/.test(R), 'let Rudého měsíce zapsaný na serveru: ' + R);
   t(psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`) === cel0, 'Celkem beze změny');
-  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.k21if'); }, null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.p3wk'); }, null, { timeout: 20000 }).catch(() => {});
   t(await page.evaluate(() => { const s = __t.k11().lb; return !!(s && s.rm && s.st === 'ok'); }), 'po letu žebříček Týden z Rudého měsíce: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
-  t(await page.evaluate(() => !!document.querySelector('.k21if') && !!document.querySelector('.k21wl')), 'karta „Kdyby týden skončil teď“ a konec týdne');
+  const wk = await page.evaluate(() => ((document.querySelector('.p3wk') || {}).textContent || '').replace(/\s/g, ' ')), o1 = +psql(`select (v->>0)::int from nr_cfg where k = 'odm_tyden'`) || 0;
+  t(/^1\. místo \+[\d ]+/.test(wk) && (!o1 || +wk.split('+')[1].replace(/\D/g, '') === o1), 'po letu místo v týdnu a odměna: ' + wk + ' / server ' + o1);
   psql(`update nr_cfg set v = '"posun"' where k = 'meritko'`);
   await page.evaluate(() => { __t.menu(); __t.n8do.probe(); });
   await page.waitForTimeout(800);
