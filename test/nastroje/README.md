@@ -1099,6 +1099,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
   takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
 - Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
+## K48: rok 5 Cesta zpět – vzhled (24. 12.)
+- **Kdy**: jen klasická hra v roce 5 (i starší rok 5 z mapy). Menu, příběh, Rudý měsíc a ostatní roky beze změny. Jen vzhled: pořadí kapitol
+  ani trať se nemění (`trat.js` roky 2–5 shodné s verzí před K48). Přepínač prototypu `?rok5=1` neexistuje.
+- **Vzhled**: `R5` = zapnuto, nastavuje jen `rokPal()`. Sada `ROKPAL[5]` se dopočítá z noční sady při prvním použití (`r5Mk`, barvy převádí `r5Col`:
+  modré do modrozelené, teplé a sněhové zůstávají). `w` může být pole po úsecích (velký měsíc a záře všude, město a bouře tlumené).
+- **Pozor na `fog`**: řídí pohyb vloček a ty berou `Math.random`, takže změna `fog` v sadě roku posune náhodu a změní trať. Proto se v roce 5
+  nemění a měsíc ve vánici rozjasňuje výjimka v `mA`.
+- **Polární záře** `r5Aurora`: tři široké závěsy s paprsky. `r5Blit` ji překresluje do vlastního plátna každý třetí snímek; úsporný režim má stojící obrázek (`aurLow`).
+- **Čitelnost**: nerozsvícený drát řetězu je v roce 5 světlejší (na tmavých domech zanikal), kry u země jsou tlumeně modrozelené, ať z nich ledové brány
+  vystupují, mraky v popředí bouře nejsou syté.
+- **Výkon** (`node rok4perf.js '{"yr":5}'`, velmi vytížený stroj, medián ms rok 2 / rok 5): les 37,6 / 41,5, město 41,0 / 49,4, mraky 47,7 / 53,7, pól 50,1 / 50,3;
+  úsporný režim 18,6 / 23,3, 22,9 / 28,1, 32,0 / 32,7, 28,1 / 27,1. Před `r5Blit` bylo město 60,7. Na skutečném telefonu nezměřeno.
+- Nástroje: `test48.js` (kontroly), `rokshot.js` (snímky libovolného roku po kapitolách: překážky, blesk, řetěz, brána, přechod, konec roku).
 ## K51: nabídka dne (24. 12.)
 - Každý hráč má na pražský den jednu věc z obchodu se slevou. Vybírá a účtuje **server**: `nr_nabidka()` → `{ok, nab: null | {kus, puvodni, cena, sleva, koupeno, konec, zbyva}}`.
   `nr_nab_vyber` = pořadí podle md5(hráč | den | kus) mezi kusy z ceníku, které hráč nemá (bez včerejšího, vánoční do konce prodeje); když má všech 20 kusů
@@ -1124,6 +1137,23 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `nr8_predkontrola.sql` má 12 řádků; 8–12 čtou práva tabulek a funkcí (i těch, které nejsou v repozitáři). `server_at` = kdy se SQL spustilo.
 - `nr8_pojistka_role.sql`: spouštěč, který hráči zakáže měnit si roli a jméno; spustit jen když řádek 8 nehlásí OK.
 - Kontroly: `test/server/test/bezp.test.sql` (spouští `spust.sh`).
+
+## K49: nastavení – posuvníky hlasitosti, tři stupně grafiky, odhlášení (24. 12.)
+- **Okno** (`akSetH(game)`, `akSetBind`, CSS `.nsg`): v menu Hudba, Zvuky, Grafika, Celá obrazovka, Napsat autorovi, Úvodní stránka, Odhlásit se; zkušební tlačítka
+  a řádek „Rozlišení“ jen při `GU.test`. V pauze totéž bez Úvodní stránky a Odhlásit se (vedou tam přes Menu, ať nikdo neztratí let omylem).
+- **Hlasitost**: `SFX.setVol("m" | "s", 0–100)`, `SFX.vol(k)`; uloženo v zařízení `nr-vol` = `{m, s}` (stejné pro všechny hráče zařízení). Výchozí `VDEF` = 80 % = přesně
+  hlasitost před K49 (hudba `MVOL` 0,22, zvuky `VOL` 0,55), zesílení = (p / 80)²: 100 % = +3,9 dB, 40 % = −12 dB, 0 % = ticho (hudba se zastaví).
+  Vypínače `snd` / `mus` zrušeny: dokud hráč nic neposune, starý vypnutý přepínač = 0 %. `setSound` / `setMusic(bool)` zůstaly jen pro kontroly.
+  V pauze hudba nehraje, při posunutí se ozve na 2,5 s (`preT`); posuvník Zvuky po puštění zahraje `del`.
+- Posuvník je vlastní prvek (`akVolBind`), ne `<input type=range>`: ten po tažení drží klávesnici a Esc / mezerník v pauze by nefungovaly. Počítá i s hrou otočenou na výšku.
+- **Grafika** `setGfx("low" | "mid" | "high")`, uloženo v zařízení `nr-gfx`: Nízká = `lowFx` + plátno 960×540 (`KLOW`), při sekání klesá až na dno K44, nestoupá a do `nr-kv2` nepíše;
+  Střední = automatika K44 beze změny (výchozí); Vysoká = `Kcap` 2 (strop plátna 1920×1080 nebo jemnost displeje), `perfTick` nic neměří.
+  Převod: `xm-santa-lowfx` zapnuté → Nízká, čte se jen do první volby. `__fx.setLowFx` přepíná už jen efekty (bez uložení), `__fx.setGfx`, `__fx.gfx()`.
+- **Celá obrazovka** (`fsPick`, `akFsSync`): ukazuje skutečný stav; schová se na iPhonu a v nainstalované aplikaci. Kdo ji vypne, tomu se na telefonu klepnutím na Hrát sama nezapne (`nr-fsno`).
+- **Odhlásit se** (`akOut` → `N8.bye`): dotaz, dopošle peněženku a postup (nejdéle 4 s), `sb.auth.signOut()` jako na přihlášení, smaže `UKEY` a jde na `index.html`. Postup v zařízení zůstává.
+  Bez připojení hláška a hráč zůstane přihlášený. Host má místo toho „Přihlásit se“.
+- Esc zavírá horní z otevřených oken (dřív spodní).
+- Kontroly: `node test49.js` (hlasitost měřená na výstupu, převod, stupně, odhlášení, čtyři velikosti; `OUT=složka` = snímky).
 
 ## K53: server ověřuje medaile (24. 12.)
 - `nr_pen_med` zaplatí stupeň jen když na něj hráč podle serveru má (`nr_med_ma`). Prahy `nr_med_prahy()` = `MEDS` ve hře – po změně prahů
