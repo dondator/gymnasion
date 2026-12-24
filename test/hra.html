@@ -13251,7 +13251,7 @@ body.tight .sh-root .sh-grid.k17g {
         '<div class="pzm' + (dn ? " ok" : "") + (lab ? " d" : "") + '">' + ai(dn ? "check" : ic) + "<span>" + (lab ? "<em>" + lab + "</em>" : "") + t + "<b>" + (dn ? "" : akN(Math.floor(p)) + "/" + akN(n)) + '</b></span><p><i style="width:' + Math.round(Math.max(0, Math.min(1, dn ? 1 : p / n)) * 100) + '%"></i></p></div>',
       dv = D.done ? D.n : D.p + k7DmV(k7F);
     return (
-      '<div class="pzms">' + row(D.done || dv >= D.n, D.ic, D.t, dv, D.n, TXT7.dm) +
+      '<div class="pzms">' + row(D.done || dv >= D.n, D.ic, D.t.replace(" dnes", ""), dv, D.n, TXT7.dm) +
       K7M.m.map((m) => (m ? row(m.fd, K7T[m.k].ic, k7Short(m), m.k === "z" ? 0 : k7Prog(m, k7F), m.k === "z" ? 1 : m.n) : "")).join("") + "</div>"
     );
   }
@@ -18824,6 +18824,10 @@ body.tight .sh-root .sh-grid.k17g {
       on("pzR", akRestart);
       on("pzM", akToMenu);
       akSetBind(ov);
+      // dlouhý text mise zmenšit, aby se vešel na řádek i s počtem
+      ov.querySelectorAll(".pzm span").forEach((e) => {
+        for (let f = 21; f >= 15 && e.scrollWidth > e.clientWidth; f--) e.style.fontSize = f + "px";
+      });
     } else {
       screen = "play";
       ov.style.display = "none";
