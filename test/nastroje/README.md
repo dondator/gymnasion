@@ -1221,7 +1221,7 @@ pro kola Rudého měsíce). Rudý měsíc beze změny (`trat.js` `ROKY='[-1]'` s
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | beze změny / až −8 % | zmírnění `K57E` (rozestupy × 1,25–2 v lese, ke konci × 1) | – | – | 18 ± 0,4 | 16 ± 0,2 | 53 ± 2 (bez vyl., dřív 55) | úseky níž | 13 min |
 | 2 | 1 → 1,04 | 1 / 1 / 1 / 1 → 2,1 / 2 / 1,55 / 1,65 | 8,6 ± 0,1 | **11 ± 0,2** | 21 ± 1 | 39 ± 1 | 83 ± 4 (dřív 30 ± 2) | neměřeno | 11 min |
-| 3 | 1,05 → 1,08 | 1,15 / 1,05 / 1,08 / 1,05 → 2,39 / 2,28 / 1,75 / 1,7 | 7,3 ± 0,4 | **27 ± 0,9** | 30 ± 2 | asi 180 | neprojde (dřív ~800) | neměřeno | 38 min |
+| 3 | 1,05 → 1,08 | 1,15 / 1,05 / 1,08 / 1,05 → 2,28 / 2,17 / 1,66 / 1,6 | 7,3 ± 0,4 | **20 ± 0,8** | 30 ± 2 | asi 90 | neprojde (dřív ~800) | neměřeno | 30 min |
 | 4 | 1,1 → 1,11 | 1,3 / 1,3 / 1,3 / 1,2 → 2,75 / 2,69 / 1,83 / 1,88 | 7,4 ± 0,4 | **54 ± 3,4** | 32 ± 2 | asi 460 | – | – | 67 min |
 | 5 | 1,1 → 1,13 | 1,07 / 1 / 0,75 / 0,75 → 2,3 / 2,05 / 1,54 / 1,54 | 5,1 ± 0,4 | **62 ± 6** | 42 ± 9 (K39: 62) | asi 1 400 | – | – | 2,3 h |
 | 6 | 1,155 → 1,155 | 1,1 / 1,03 / 0,76 / 0,76 → 2,56 / 2,22 / 1,68 / 1,71 | 4,0 ± 0,4 | **108 ± 16** | 90 ± 19 (K39: 100) | neprůchozí | – | – | 4 h |
@@ -1254,7 +1254,7 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 
 - **Vyšší hustota sama dlouho nic nedělá** (s vylepšeními 1,3 skoro nic, 1,6 málo), pak láme prudce. Rok 7 je nad mraky a na pólu mezi 0,9 a 1,45 stejně těžký (dolet ~0,3 %), pod 0,9 rychle povoluje
   (0,85 ~ 0,9 %, 0,82 ~ 1,3 %, 0,77 ~ 3,5 %). Rok 8 (× 1,02): 1 dolet z 1 000.
-- Roky 2 a 3 majitel 24. 12. ráno změkčil: první návrh K57 (rok 2 `[2.5, 2.45, 1.87, 2]`, pro 18, good 355; rok 3 `[2.5, 2.38, 1.82, 1.76]`, pro 36) neplatí. Změřeno po sloučení s main 0a34d2e.
+- Roky 2 a 3 majitel 24. 12. ráno změkčil: první návrh K57 (rok 2 `[2.5, 2.45, 1.87, 2]`, pro 18, good 355; rok 3 `[2.5, 2.38, 1.82, 1.76]`, pro 36) ani druhý (rok 3 `[2.39, 2.28, 1.75, 1.7]`, pro 27) neplatí.
 - **Nástroje**: `mer57.js` (rychlé měření; režim `zivoty` = let nárazem nekončí a z počtu nárazů se dopočítá dolet pro libovolný počet životů, režim `primo` = skutečný let s výbavou `KIT`),
   `tab57.js štítek` (vyhodnocení), `prulet.js` (hledač průletné cesty se skutečnou fyzikou). `HRA=kopie.html` měří zmrazenou kopii. `zivoty` u roků 3–7 podhodnocuje pokusy o 15–60 %
   (kdo drží štít, dostává míň štítů z bonusů), konečná čísla proto vždy `primo`. `mer16.js` a `mer35.js` mají nové hodnoty.
