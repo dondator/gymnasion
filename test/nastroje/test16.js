@@ -118,8 +118,8 @@ const { open } = require('./h.js');
       { const w = document.querySelector('.mpk.k18w'), fi = w && w.querySelector('.k18b>i'), fl = w && w.querySelector('.k18b>em'), R = (e) => e.getBoundingClientRect();
         ok('8o rok 7: jedna dlaždice, 4 kapitoly s ikonou nad pruhem, bez „Nejdál“', document.querySelectorAll('.mpk').length === 1 && !!w && w.querySelectorAll('.k18n .k18i').length === 4 && !/nejdál/i.test(w.textContent));
         const pc = parseFloat(fi.style.width), ex = 170 / 480 * 100, fr = R(fi).right, pl = R(fl);
-        ok('8o2 výplň = nejdál (170 s z 480) a končí přesně u stožáru vlaječky', Math.abs(pc - ex) < 0.2 && fr >= pl.left - 0.6 && fr <= pl.right + 0.6, { pc, ex, fr, pl: [pl.left, pl.right] });
-        ok('8o3 vlaječka menší (≤ 18 px na ploše 1280)', fl.querySelector('svg').getBoundingClientRect().width <= 18 * R(document.querySelector('.ak-st')).width / 1280 + 0.5);
+        ok('8o2 výplň = nejdál (170 s z 480) a končí uprostřed hvězdy', Math.abs(pc - ex) < 0.2 && fr >= pl.left - 0.6 && fr <= pl.right + 0.6, { pc, ex, fr, pl: [pl.left, pl.right] });
+        ok('8o3 hvězda na konci pruhu (≤ 34 px na ploše 1280), žádná vlaječka', fl.querySelector('svg').getBoundingClientRect().width <= 34 * R(document.querySelector('.ak-st')).width / 1280 + 0.5);
         ok('8o4 nedoletěné kapitoly ztlumené (Nad mraky, Severní pól)', [...w.querySelectorAll('.k18n')].map((e) => e.classList.contains('fd')).join() === 'false,false,true,true'); }
       document.querySelector('.mapw').remove();
       // K18: záložky roků jen čísla; rok 3 = 4 velké dlaždice-tlačítka bez řádku vysvětlení

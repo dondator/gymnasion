@@ -323,7 +323,7 @@ async function hudba() {
     const T = window.__t, w = (f) => new Promise((r) => { const i = setInterval(() => { if (f()) { clearInterval(i); r(); } }, 5); }), A = window.__an, b = new Float32Array(1024); A.fftSize = 1024;
     const pk = () => { A.getFloatTimeDomainData(b); return Math.max(...b.map(Math.abs)); }, st = () => window.__fx.SFX;
     st()._snd.chapter = () => window.__log.push(['chapter', T.scT().st]); // fanfáru jen zapsat, ať neruší měření
-    await w(() => window.__log.some((x) => x[0] === 'klaugh')); let a = 0; for (let i = 0; i < 40 && a < 0.03; i++) { await new Promise((r) => setTimeout(r, 15)); a = Math.max(a, pk()); } T.csTap(); const t0 = performance.now(), R = [];
+    await w(() => window.__log.some((x) => x[0] === 'klaugh')); let a = 0; for (let i = 0; i < 40 && a < 0.03; i++) { await new Promise((r) => setTimeout(r, 15)); a = Math.max(a, pk()); } await w(() => T.scT().homeT > 0.4 || T.scT().st !== 'pdone'); /* krátká scéna jde přeskočit až po 0,35 s */ T.csTap(); const t0 = performance.now(), R = [];
     while (performance.now() - t0 < 450) { R.push([Math.round(performance.now() - t0), +pk().toFixed(4)]); await new Promise((r) => setTimeout(r, 20)); }
     return { a, R, log: window.__log };
   });
