@@ -126,6 +126,16 @@ function mock(o) {
     await snim(p, 'tel-koupeno');
     await p.context().close();
   }
+  // K65: nabídnutá barva Santy (zelená) – pruh ji otevře v kartě Santa, koupí se sleva, ostatní barvy beze změny
+  {
+    const p = await hra({ sid: SID + '-g', nab: { kus: 'char:santaG', puvodni: 1500, cena: 980, sleva: 35 } });
+    const a = await p.evaluate(() => { __t.k4do.shop('up'); document.getElementById('nabS').click(); return { n: document.querySelector('.sh-pn').textContent, b: document.getElementById('actB').textContent, k: document.querySelector('.sh-cd[data-i="santa"] .nabK') && document.querySelectorAll('.nabK').length }; });
+    ok('G1 nabídka na barvu Santy: pruh otevře zelenou, cena po slevě, štítek na kartě Santa', a.n === 'Santa zelený' && /1 500 *980/.test(T(a.b)) && a.k === 1, a);
+    await p.evaluate(() => document.getElementById('actB').click());
+    await cekej(p, () => __t.pen().busy === 0);
+    ok('G2 server dostal kus char:santaG a hráč ho má', await p.evaluate(() => __S.calls.filter((c) => c[0] === 'nr_pen_kup').pop()[1].p_id === 'char:santaG' && __S.d === 20470 && __t.k17().sel.char === 'santaG' && !document.querySelector('.nabK')));
+    await p.context().close();
+  }
   {
     const p = await hra({ sid: SID + '-z', sec: 1 });
     ok('L1 postavy ještě zamčené: nabídka se neukazuje', await p.evaluate(() => { __t.k4do.shop('up'); return __t.nab() === null && !document.querySelector('.nabS'); }), await p.evaluate(() => ({ n: __t.nab(), u: __t.k4().unl })));

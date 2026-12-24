@@ -34,7 +34,7 @@ const ok = (t, c, x) => { if (!c) bad++; console.log((c ? 'OK ' : 'FAIL ') + t +
   ok('rok 3: barvy nebe plynule (nejvýš 8 z 255 za snímek)', Y.sky <= 8, Y.sky);
   ok('rok 3: podíl cizích překážek 18–40 %', Y.fz / Y.n > 0.18 && Y.fz / Y.n < 0.4, [Y.fz, Y.n]);
   for (let h = 0; h < 4; h++) ok('rok 3: cizí překážky v kapitole ' + (h + 1), Object.keys(Y.kinds).some((k) => +k[0] === h), Y.kinds);
-  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === (n === 'rok 4' ? '4' : '0'), r); }
+  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + (n[0] === 'R' ? ' (kolo 1)' : '') + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === (n === 'rok 4' ? '4' : '0'), r); }
   // příčina pádu a úlomky podle vzhledu překážky
   ok('bez chyb na stránce', !errs.length, errs);
   await browser.close(); console.log(bad ? bad + ' CHYB' : 'vše v pořádku'); process.exit(bad ? 1 : 0);
