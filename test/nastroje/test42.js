@@ -18,23 +18,24 @@ const ok = (t, c, x) => { if (!c) bad++; console.log((c ? 'OK ' : 'FAIL ') + t +
         for (const c of window.__k6.g().lcs) if (!seen.has(c)) { seen.add(c); r.n++; if (home(c.x) === 0) { r.fz++; r.kinds['0lc'] = (r.kinds['0lc'] || 0) + 1; } } }
       r.pas = T.g().pas; r.st = T.g().st; return r; };
   });
-  const N = (await page.evaluate(() => { go(2, 0); return { yr: __t.rok3().yr, sky: __t.rok3().sky.join() }; }));
-  ok('rok 2: noční paleta', N.yr === 0, N);
+  const N = (await page.evaluate(() => { go(1, 0); return { yr: __t.rok3().yr, sky: __t.rok3().sky.join() }; }));
+  ok('rok 1: noční paleta', N.yr === 0, N);
+  const N2 = await page.evaluate(() => { go(2, 0); return [__t.rok3().yr, __t.rok3().sky.join()]; }); ok('rok 2: soumrak (K64)', N2[0] === 2 && N2[1] !== N.sky, N2);
   for (const [n, a] of [['rok 1', [1, 0]], ['rok 7', [7, 0]], ['Rudý měsíc (hráč v roce 3)', [-1, 0]]]) { const p = await page.evaluate((a) => { const r = go(...a); return r.yr; }, a); ok(n + ': noční paleta', p === 0, p); }
   const P = await page.evaluate(() => { const r = go(3, 0), a = [r.yr, r.sky.join(), r.aur]; __t.pause(true); const mb = document.getElementById("pzM"); if (mb) mb.click(); __t.step(1 / 60); const m = [__t.rok3().yr, __t.rok3().sky.join()]; const o = go(3, 2, { max: 5 }).yr, z = go(2, 0); return { a, m, o, z: [z.yr, z.sky.join()], au: z.aur }; });
   ok('rok 3: svítání, polární záře vypnutá', P.a[0] === 3 && P.a[1] !== N.sky && P.a[2] === 0, P);
   ok('menu po roce 3 je noční', P.m[0] === 0 && P.m[1] === N.sky, P);
   ok('starší rok 3 z mapy: svítání', P.o === 3, P);
-  ok('rok 2 po roce 3: původní barvy i polární záře', P.z[0] === 0 && P.z[1] === N.sky && P.au > 0, P);
+  ok('rok 2 po roce 3: soumrak beze zbytku svítání', P.z[0] === 2 && P.z[1] === N2[1], P);
   // celý rok 3 v jednom letu
-  const Y = await page.evaluate(() => { go(3, 0); return fly(490); });
+  const Y = await page.evaluate(() => { go(3, 0); return fly(800); });
   console.log('rok 3:', JSON.stringify(Y));
   ok('rok 3: let až domů', Y.st !== 'play' && Y.pas === 3, Y);
   ok('rok 3: paleta se za letu nepřepne', Object.keys(Y.pal).join() === '3', Y.pal);
   ok('rok 3: barvy nebe plynule (nejvýš 8 z 255 za snímek)', Y.sky <= 8, Y.sky);
   ok('rok 3: podíl cizích překážek 18–40 %', Y.fz / Y.n > 0.18 && Y.fz / Y.n < 0.4, [Y.fz, Y.n]);
   for (let h = 0; h < 4; h++) ok('rok 3: cizí překážky v kapitole ' + (h + 1), Object.keys(Y.kinds).some((k) => +k[0] === h), Y.kinds);
-  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + (n[0] === 'R' ? ' (kolo 1)' : '') + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === (n === 'rok 4' ? '4' : '0'), r); }
+  for (const [n, a] of [['rok 2', [2, 0]], ['rok 4', [4, 0]], ['Rudý měsíc', [-1, 0]]]) { const r = await page.evaluate((a) => { go(...a); return fly(150); }, a); ok(n + (n[0] === 'R' ? ' (kolo 1)' : '') + ': žádné cizí překážky', r.fz === 0 && r.n > 30 && Object.keys(r.pal).join() === (n === 'rok 4' ? '4' : n === 'rok 2' ? '2' : '0'), r); }
   // příčina pádu a úlomky podle vzhledu překážky
   ok('bez chyb na stránce', !errs.length, errs);
   await browser.close(); console.log(bad ? bad + ' CHYB' : 'vše v pořádku'); process.exit(bad ? 1 : 0);

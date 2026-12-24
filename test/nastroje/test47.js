@@ -32,7 +32,7 @@ const C = (n, v, x) => { v ? ok++ : bad++; console.log((v ? 'OK   ' : 'CHYBA ') 
     // 5) Rudý měsíc beze změny: celé kolo, v mezeře brány dva stojící dárky nebo žádný (nic se nedoplňuje)
     out.rm = { br: 0, bad: 0, two: 0 }; window.__god = true;
     T.menu(); T.sec(12); T.set('yr', 3); T.set('k21on', true); T.k21do.go(); T.pause(false); const seen = new Set();
-    for (let i = 0; i < 60 * 500 && T.g().st === 'play'; i++) {
+    for (let i = 0; i < 60 * 800 && T.g().st === 'play' && (T.k21().k < 2 || T.g().t < 15); i++) { // K61: ve vlnách blesků čas kola stojí
       T.k5set({ y: 60, vy: 0, magT: 0, sledT: 0 }); T.step(1 / 60); if (i % 24 === 0) T.draw(); const G = T.g();
       
       for (const o of G.obs) if (o.mg && !seen.has(o.mg)) { seen.add(o.mg); out.rm.br++; const q = G.prs.filter((p) => Math.abs(p.x - o.x) < 30); if (q.length === 2) out.rm.two++; if ((q.length && q.length !== 2) || q.some((p) => Math.abs(p.y - o.mg.gc0) > 0.01)) out.rm.bad++; }
