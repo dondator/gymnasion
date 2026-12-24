@@ -3,7 +3,11 @@
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { execFileSync } = require('child_process'), crypto = require('crypto');
-const KOR = path.resolve(__dirname, '..', '..'), VYD = path.join(__dirname, 'vydani.js'), OUT = process.env.OUT || '';
+const REPO = path.resolve(__dirname, '..', '..'), OUT = process.env.OUT || '';
+// Před spuštěním je v kořeni pořád stará hra (stara/ chybí): vydání se pak zkouší v dočasné kopii repozitáře, skutečný kořen se nikdy nemění.
+const NAN = !fs.existsSync(path.join(REPO, 'stara')), KOR = NAN ? path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vyd-repo-')), 'gymnasion') : REPO;
+if (NAN) fs.cpSync(REPO, KOR, { recursive: true, filter: (f) => !['.git', 'node_modules'].includes(path.basename(f)) });
+const VYD = path.join(KOR, 'test', 'nastroje', 'vydani.js');
 let n = 0, bad = 0;
 const ok = (t, c, x) => { console.log((c ? 'OK   ' : 'FAIL ') + t + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); c ? n++ : bad++; };
 const sp = (...a) => { try { return { k: 0, o: execFileSync('node', [VYD, ...a], { encoding: 'utf8' }) }; } catch (e) { return { k: e.status, o: String(e.stdout) + e.stderr }; } };
@@ -22,7 +26,14 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
 })();`;
 (async () => {
   // 1) skript: kořen odpovídá, opakované vyrobení je totožné, návrat vrátí starou hru bajt po bajtu
-  let r = sp('--kontrola'); ok('kořen odpovídá test/', r.k === 0, r.o.trim());
+  let r; const KORSOUB = () => ['index.html', 'rozvazka.html', 'diag.html', 'README.md', 'js/sb.js', 'js/sync.js', 'js/vzhled.js'].map((f) => crypto.createHash('md5').update(fs.readFileSync(path.join(REPO, f))).digest('hex')).join() + fs.readdirSync(REPO).join();
+  const kor0 = KORSOUB();
+  if (NAN) {
+    console.log('     (v kořeni je stará hra: zkouším v kopii ' + KOR + ')');
+    r = sp('--kontrola'); ok('před vydáním --kontrola pozná starou hru v kořeni', r.k === 1);
+    r = sp(); ok('nasucho v kopii: vydání proběhne a stará hra se uloží do stara/ bajt po bajtu', r.k === 0 && ['index.html', 'rozvazka.html', 'diag.html', 'js/sb.js', 'js/sync.js', 'js/vzhled.js'].every((f) => fs.readFileSync(path.join(KOR, 'stara', f)).equals(fs.readFileSync(path.join(REPO, f)))), r.o);
+  }
+  r = sp('--kontrola'); ok('kořen odpovídá test/', r.k === 0, r.o.trim());
   const A = fs.mkdtempSync(path.join(os.tmpdir(), 'vyd-'));
   for (const f of ['index.html', 'rozvazka.html', 'diag.html', 'js/sb.js', 'js/sync.js', 'js/vzhled.js']) { fs.mkdirSync(path.dirname(path.join(A, f)), { recursive: true }); fs.copyFileSync(path.join(KOR, 'stara', f), path.join(A, f)); }
   const o0 = otisk(A);
@@ -112,6 +123,8 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   await b.close(); srv.close(); fs.rmSync(A, { recursive: true });
   const ch = [...new Set(chybi)].filter((f) => f !== 'favicon.ico'), hud = ch.filter((f) => /hudba\/\w+\.mp3$/.test(f));
   ok('žádný chybějící soubor (kromě skladeb, které ještě nejsou)', ch.length === hud.length, ch); if (hud.length) console.log('     chybí skladby: ' + hud.join(', '));
+  if (NAN) fs.rmSync(path.dirname(KOR), { recursive: true });
+  ok('skutečný kořen repozitáře zůstal beze změny', KORSOUB() === kor0);
   ok('bez chyb na stránkách', errs.length === 0, errs);
   console.log(bad ? 'SELHALO ' + bad + ' (OK ' + n + ')' : n + ' OK'); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
