@@ -1165,6 +1165,24 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - `pen.med` = vyplacené stupně; `PEN.onMed` podle nich srovná `M12.clm` (jiné zařízení, upravený prohlížeč). Medaile čeká ve frontě na zápis letu.
 - Převod starších hráčů: jednou (`k53_prevod`) ze zálohy `nr_postup` na serveru se stropem; spuštění ho smaže.
 - **Opravená chyba**: `n8pos` v příběhu nepočítal kapitolu, server proto od 2. kapitoly lety odmítal („Neplatný cíl letu“). Hlídá `n8e2e.js`.
+## K50: hlavní menu, mapa s cestou roků, žádné vlaječky (24. 12.)
+- **Menu** (`showMenu`, blok K50; styly platí jen pro `.ak-menu.mn`, obrazovka Rudého měsíce `.k21p` se nemění). Nahoře dva stejně široké panely (profil / pohár,
+  medaile, nastavení) a mezi nimi název. Vlevo Nabídka dne `#nabC`, vpravo Denní dárek `#pfDaily` (`#dgGo` = vyzvednout rovnou, klepnutí jinam = okno 7 dní).
+  Po vyzvednutí na stejném místě menší `#wkC` Tvůj týden (já a dva sousedé, odměna nebo kolik chybí na vyšší místo, čas do konce); bez žebříčku
+  `#dmC` mise dne. Dole `#k21C` (fialové), `#mapB` (tyrkysové), `#go`, `#misB` (oranžové, okno `mnMise`), `#shopO` (modré), pod Hrát řada výbavy `.ak-slots`.
+- **Co kdy vidět:** `MNP` = klíč → pravidlo (dnešní `unl()`, `k21Show()`, `k21Open()`), `mnVidi(klíč)`. `mnUkaz(klíč, true | false | null)` prvek ukáže, schová nebo vrátí
+  k pravidlu – jediné místo pro postupné odemykání. Nový hráč vidí jen Santu, Hrát a Nastavení (`tl` = pravý panel jen s kolečkem).
+- **Hrát** ukazuje to, co se spustí (`mnGo()` → `{N, nm, i, pc, nx, done}`): výběr z mapy, jinak nejdál. Starší hotové místo = „Splněno“ a plný pruh.
+- **Nabídka dne** = `nabidkaDne()` a událost `nabidka` z K51; karta se překreslí sama (`mnOffer`). Zkoušky: `__t.nabidka({kus, cena, puvodni, sleva, konec, koupeno})`, null = zpět na server.
+- Šipka zpět, věšáček (`ak-swap`), štítek startu (`startChip`, `#mapC`) a celá obrazovka v menu nejsou. Santa se převléká klepnutím na něj.
+- Celá obrazovka, „Úvodní stránka“ a „Odhlásit se“ jsou v okně Nastavení (K49).
+- **Mapa** (`mapYrs`): řada 6 karet `.mpy` s krajinou v barvě roku. `dn` hotový (fajfka), `nw` aktuální (stejné kolečko, prázdné), `nx` nejbližší další (zámek a krajina),
+  `fr` vzdálenější (zámek), `qq` od roku `YRQ` = 6 (otazník), `on` = prohlížený. Od roku 5 šipky v hlavičce, řada se posouvá podle prohlíženého roku. U pasáží aktuální = `ring`.
+- **Náhledy** `test/rok-1.jpg` … `rok-5.jpg`, `rok-0.jpg` = neutrální pro roky bez vzhledu (víc než `YRV`). Vyrobí je `node nahledy.js`; nový vzhled = řádek v `ROKY`, zvednout `YRV`,
+  název do `YRN`. `vydani.js` je bere samo (jpg ve složce test).
+- **Žádné červené vlaječky** (trvalé pravidlo majitele): mise „Proleť celý úsek“ = šipka mezerou (`gate`), kapitola po letu = její čtvereček (konec roku domeček), konec pruhu
+  v mapě od roku 7 = hvězda, značka nejdelšího letu `recMarker` = zlatá tyč s hvězdou, díra v ledu = lucerna.
+- `node test50.js` (OUT=složka → snímky): tři velikosti, překryvy, klepací plochy, skutečná klepnutí, mapa, nový hráč, hledání vlaječek v kódu.
 ## K55: nahrané varianty přírodních zvuků, přechody hudby, zvuky prostředí (24. 12.)
 - **Nahrávky** `test/zvuky/<role>-a|b.mp3` (ElevenLabs, flow 5WF0CTdWep1Fnx8HpTSt; mono 44,1 kHz, 96 kb/s, 210 kB; hraje je i posuvník Zvuky z K49). Role: `zap`, `thunder`, `far` (hrom 0,3), `bird` (průlet
   holuba ve městě, dnes stejný tón jako `whoosh`), `whoosh`, `sled` (bonus Saně), `kfly`, `klaugh`, `crash`, `hit`. Ostatní zvuky jsou tónové a nemají se měnit.

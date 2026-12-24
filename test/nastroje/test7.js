@@ -28,7 +28,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     ok('3 mise s obtížností 1, 2, 3', K.M.m.length === 3 && K.M.m.map((m) => m.d).join() === '1,2,3', K.M.m);
     const fam = (k) => (k === 't' || k === 'cl' ? 't' : k === 'del' || k === 'chs' ? 'del' : k === 'z' || k === 'sec' ? 'z' : k);
     ok('mise jsou různého druhu', new Set(K.M.m.map((m) => fam(m.k))).size === 3, K.M.m);
-    ok('menu ukazuje misi dne a 3 mise s hvězdami', await ev(() => !!document.querySelector('.ak-menu .k7dm') && document.querySelectorAll('.ak-menu .k7ms .ak-m').length === 3 && /5/.test(document.querySelector('.k7dm .ak-mr').textContent)));
+    await ev(() => document.getElementById('misB').click());
+    ok('okno Mise ukazuje misi dne a 3 mise s hvězdami (K50)', await ev(() => !!document.querySelector('.ak-menu .k7dm') && document.querySelectorAll('.ak-menu .k7ms .ak-m').length === 3 && /5/.test(document.querySelector('.k7dm .ak-mr').textContent)));
     // texty: jeden let vs souhrnně
     const tx = await ev(() => {
       const o = [];
@@ -159,8 +160,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
   {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { first: true, ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 } });
     errsAll.push(errs);
-    const r = await page.evaluate(() => ({ u: __t.k7().unl.mise, ms: !!document.querySelector('.ak-ms') && getComputedStyle(document.querySelector('.ak-ms')).display, d: document.getElementById('pfDaily').hidden, l: document.getElementById('pfLvl').hidden, ready: __t.k7().ready }));
-    ok('před prvním letem mise, úroveň ani denní dárek nejsou vidět', !r.u && r.ms === 'none' && r.d && r.l && !r.ready, r);
+    const r = await page.evaluate(() => ({ u: __t.k7().unl.mise, ms: !!document.querySelector('.ak-ms, #misB, .k7dm'), d: !document.getElementById('pfDaily'), l: document.getElementById('pfLvl').hidden, ready: __t.k7().ready }));
+    ok('před prvním letem mise, úroveň ani denní dárek nejsou vidět', !r.u && !r.ms && r.d && r.l && !r.ready, r);
     // K9: Obchod (se stavem konta), Mapa a sloty se před prvním letem neukazují, starý pytel nahoře už není nikde
     const r9 = await page.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; return { shop: v('#shopO'), map: v('#mapB'), sl: v('.ak-slots'), bag: !!document.querySelector('#shopB, .ak-bag'), go: v('#go') }; });
     ok('K9: před prvním letem jen Hrát (bez Obchodu, Mapy, slotů a pytle)', !r9.shop && !r9.map && !r9.sl && !r9.bag && r9.go, r9);
@@ -173,7 +174,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     const ev = (f, a) => page.evaluate(f, a);
     const inside = (sel) => ev((sel) => { const r = document.querySelector('.ak-st').getBoundingClientRect(); const bad = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).filter((e) => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1; }); return bad.map((e) => e.className); }, sel);
     await ev(() => { __t.k7day('2026-12-20'); __t.k7do.set({ L: { lvl: 2, st: 20 }, Y: { last: '2026-12-19', st: 4, best: 4 } }); __t.menu(); });
-    ok(n + ': menu – úroveň, ohýnek, pruh, denní dárek s tečkou', await ev(() => !document.getElementById('pfLvl').hidden && /2/.test(document.getElementById('pfLvl').textContent) && /4/.test(document.getElementById('pfStreak').textContent) && !!document.querySelector('.k7pb') && !!document.querySelector('#pfDaily .ak-dot')));
+    ok(n + ': menu – úroveň, ohýnek, pruh, karta denního dárku s Vyzvednout', await ev(() => !document.getElementById('pfLvl').hidden && /2/.test(document.getElementById('pfLvl').textContent) && /4/.test(document.getElementById('pfStreak').textContent) && !!document.querySelector('.k7pb') && !!document.querySelector('#pfDaily #dgGo')));
     ok(n + ': menu se vejde', (await inside('.ak-st button, .ak-st .ak-m, .ak-st .k7dm, .ak-st .ak-chip, .k7pb')).length === 0, await inside('.ak-st button, .ak-st .ak-m, .ak-st .k7dm, .ak-st .ak-chip, .k7pb'));
     await page.screenshot({ path: OUT + `/k7-menu-${n}.png` });
     // karta hráče klepnutím na profil
@@ -195,8 +196,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     const b0 = await ev(() => __t.econ().bank);
     await ev(() => document.querySelector('.k7take').click());
     await page.waitForTimeout(2600);
-    const b1 = await ev(() => [__t.econ().bank, document.getElementById('sackN').textContent.replace(/\D/g, ''), !!document.querySelector('#pfDaily .ak-dot'), __t.k7().ready]);
-    ok(n + ': vyzvednutí připíše dárky (den 5 cyklu), tečka zmizí', b1[0] - b0 === 500 && +b1[1] === b1[0] && !b1[2] && !b1[3], [b0, b1]);
+    const b1 = await ev(() => [__t.econ().bank, document.getElementById('sackN').textContent.replace(/\D/g, ''), !!document.querySelector('#pfDaily'), __t.k7().ready]);
+    ok(n + ': vyzvednutí připíše dárky (den 5 cyklu), karta dárku zmizí', b1[0] - b0 === 500 && +b1[1] === b1[0] && !b1[2] && !b1[3], [b0, b1]);
     // let s novou úrovní
     await ev(() => { __t.k7do.set({ L: { lvl: 2, st: 24 } }); __t.set('norev', true); window.__god = true; __t.start(); });
     await ev(() => { const M = __t.k7().M.m; M[0] = { k: 'g', s: 1, n: 5, d: 1, p: 0 }; M[1] = { k: 'g', s: 1, n: 6, d: 2, p: 0 }; for (let i = 0; i < 60 * 10; i++) __t.step(1 / 60); __t.k5set({ gifts: 40 }); window.__god = false; });
@@ -363,8 +364,8 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     const L9 = await ev(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const g = r('#go'), h = r('#akHome'), m = r('#mapB'), o = r('#shopO'), y = g.height > g.width, c = (b) => (y ? b.y + b.height / 2 : b.x + b.width / 2), L = (b) => Math.max(b.width, b.height); return { back: !!document.querySelector('.ak-end .ak-back'), bag: !!document.querySelector('#shopB, .ak-bag'), sq: Math.abs(h.width - h.height) < 2 && Math.abs(m.width - m.height) < 2, ord: c(h) < c(m) && c(m) < c(g) && c(g) < c(o), num: /\d/.test(document.getElementById('sackN').textContent) && L(o) > L(m) }; });
     ok(n + ': po letu bez šipky a pytle; Domů · Mapa · Znovu · Obchod s číslem', !L9.back && !L9.bag && L9.sq && L9.ord && L9.num, L9);
     await ev(() => __t.menu());
-    // z menu hry šipka zpět dál vede ze hry ven (jako dosud)
-    ok(n + ': šipka zpět v menu vede ze hry ven', await ev(() => { const a = document.querySelector('.ak-menu .ak-back'); return !!a && a.tagName === 'A' && /index\.html$/.test(a.getAttribute('href')); }));
+    // K50: šipka zpět v menu není, ze hry ven vede Úvodní stránka v Nastavení
+    ok(n + ': menu bez šipky, ven vede Úvodní stránka v Nastavení', await ev(() => { document.getElementById('akSetB').click(); const a = document.querySelector('#pzI'); return !document.querySelector('.ak-menu .ak-back') && !!a && a.tagName === 'A' && /index\.html$/.test(a.getAttribute('href')); }));
     await browser.close();
   }
   // ---------------- K9) klepací plocha každého tlačítka v menu a po letu aspoň 44 px na telefonu (měří se skutečný zásah

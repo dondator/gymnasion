@@ -152,7 +152,7 @@ const KEYS = ['hold', 'rel', 'gift', 'row', 'obs', 'chim', 'met', 'ck'];
     let fs = 99;
     const sr = document.querySelector('.ak-st').getBoundingClientRect(), k = Math.max(sr.width, sr.height) / 1280;
     if (c) for (const e of c.querySelectorAll('.k19rt,span,button')) fs = Math.min(fs, parseFloat(getComputedStyle(e).fontSize) * k);
-    return { c: R(c), b: R(b), go: R(document.getElementById('go')), map: R(document.getElementById('mapC')), fs };
+    return { c: R(c), b: R(b), go: R(document.getElementById('go')), map: R(document.querySelector('.mnP')), fs };
   });
   const hit = (a, b) => a && b && a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
   for (const [n, vp, touch, rot] of [['pc', { width: 1280, height: 720 }, 0, 0], ['tl', { width: 844, height: 390 }, 1, 0], ['tp', { width: 390, height: 844 }, 1, 1]]) {

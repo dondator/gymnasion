@@ -116,7 +116,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok('A24 skóre přes konec kola 1 do kola 2 snímek po snímku: neklesá, nejvýš ~1 100 b/s (žádný skok)', r7.k0 === 1 && r7.k1 === 2 && !r7.down && r7.jump <= 60, r7);
     // 19. 12.: Rudý měsíc se odemkne po dokončení 2. úseku (za Vesnicí); do té doby zamčená karta, klepnutí jen hláška
     const lk = await ev(() => { const T = __t; T.sec(1); T.menu(); const b = document.getElementById('k21C'); const o = { has: !!b, lk: b && b.classList.contains('lk'), txt: b && b.textContent, moon: !!(b && b.querySelector('.k21m')), lock: !!(b && b.querySelector('.k21k')), open: T.k21().open }; b && b.click(); o.scr = T.econ().screen; o.on = T.k21().on; o.tip = (document.querySelector('.k21lt') || {}).textContent || ''; return o; });
-    ok('A25 před dokončením Vesnice: karta zamčená (zámek, „Odemkne se za Vesnicí“, štítek Soutěž týdne)', lk.has && lk.lk && !lk.moon && lk.lock && /Soutěž týdne/.test(lk.txt) && /Odemkne se za Vesnicí/.test(lk.txt) && !lk.open, lk);
+    ok('A25 před dokončením Vesnice: karta zamčená (zámek, „Odemkne se za Vesnicí“)', lk.has && lk.lk && !lk.moon && lk.lock && /Odemkne se za Vesnicí/.test(lk.txt) && !lk.open, lk);
     ok('A26 klepnutí na zamčenou kartu: jen hláška, do režimu nepustí', lk.scr === 'menu' && !lk.on && /Vesnici/.test(lk.tip), lk);
     const ul = await ev(() => { const T = __t; T.sec(2); T.menu(); const b = document.getElementById('k21C'); return { lk: b.classList.contains('lk'), moon: !!b.querySelector('.k21m'), open: T.k21().open }; });
     ok('A27 po dokončení Vesnice (2 úseky) odemčeno', !ul.lk && ul.moon && ul.open, ul);
@@ -153,7 +153,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
       for (const e of st.querySelectorAll('.k21r span,.k21r b,.k21nt,.k21rl span,.k21h,.k21l,.k21rt b,.k21if div,.k21if p,.k21wl span,.k11rec,.k21rb span')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis') clip.push(e.className || e.tagName);
       return { out, over, clip };
     };
-    const m = await ev(LAY, ['#k21C', '#mapB', '#go', '#shopO', '.ak-slots', '.ak-logo', '.ak-msw', '.ak-top']);
+    const m = await ev(LAY, ['#k21C', '#mapB', '#go', '#misB', '#shopO', '.ak-slots', '.ak-logo', '.mnTL', '.mnTR', '#pfDaily']);
     ok(`B1 ${n}: karta v menu uvnitř plochy, nic nepřekrývá`, !m.out.length && !m.over.length && !m.clip.length, m);
     const gap = await ev(() => { const a = document.getElementById('k21C').getBoundingClientRect(), b = document.getElementById('mapB').getBoundingClientRect(), S = document.querySelector('#ov .ak-st').getBoundingClientRect(), k = Math.max(S.width, S.height) / 1280; return Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom) / k; });
     ok(`B2 ${n}: karta není nalepená na mapu (mezera aspoň 12)`, gap >= 12, gap);

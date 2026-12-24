@@ -90,28 +90,28 @@ const { open } = require('./h.js');
       yr(3, 2); Y.yStartSet(2); T.start(); T.setT(70); Y.ySelBack(); ok('7d rok 3: pád v 2. půlce kapitoly → znovu od jejího začátku', T.y16().ySel === 2, T.y16());
       // 8) žádný „Start od kapitoly“, štítek místa a mapa
       yr(2, 3); Y.yStartSet(3); T.menu();
-      const chip = document.getElementById('mapC').textContent;
-      ok('8a štítek místa „Rok 2 · Mezi mrakodrapy“ s 8 tečkami', /Rok 2\s*·\s*Mezi mrakodrapy/i.test(chip) && document.querySelectorAll('#mapC .ak-dots i').length === 8 && document.querySelectorAll('#mapC .ak-dots i.ok').length === 3, chip);
+      const chip = document.querySelector('.mnY').textContent + ' · ' + document.querySelector('.mnP em').textContent;
+      ok('8a tlačítko Hrát ukazuje „Rok 2 · Mezi mrakodrapy“ (K50)', /Rok 2\s*·\s*Mezi mrakodrapy/i.test(chip), chip);
       ok('8b nikde „Start od kapitoly“ ani „od kapitoly“', !/od kapitoly/i.test(document.body.innerHTML) && T.TXTU.yStart === undefined && T.TXTU.yearFrom === undefined);
       T.map(); const hb = () => [...document.querySelectorAll('.mapw [data-k]')];
-      ok('8c mapa roku 2: nadpis Rok 2, 4 sloupce kapitol po dvou půlkách (8 tlačítek)', /Rok 2/.test(document.querySelector('.ak-maph').textContent) && document.querySelectorAll('.k27c').length === 4 && hb().length === 8 && document.querySelectorAll('.k27c .k27h').length === 8 && !document.querySelector('.mapw [data-s]'));
+      ok('8c mapa roku 2: karta Rok 2, 4 sloupce kapitol po dvou půlkách (8 tlačítek)', /Rok 2/.test(document.querySelector('.mpy.on').textContent) && document.querySelectorAll('.k27c').length === 4 && hb().length === 8 && document.querySelectorAll('.k27c .k27h').length === 8 && !document.querySelector('.mapw [data-s]'));
       ok('8d bez „Start od kapitoly“ i v mapě; půlky mají vlastní názvy (TXTU.yHalf)', !/od kapitoly/i.test(document.querySelector('.mapw').textContent) && hb().every((b, i) => b.textContent.indexOf(T.TXTU.yHalf[i]) >= 0 && +b.dataset.k === i));
       ok('8e stav bodů: 1–3 hotové, 4 aktuální, 5–8 zamčené; sloupce pólu a mraků zamčené', ['dn', 'dn', 'dn', 'nw', 'lk', 'lk', 'lk', 'lk'].every((c, i) => hb()[i].classList.contains(c)) && [...document.querySelectorAll('.k27c')].map((c) => c.classList.contains('lk')).join() === 'false,false,true,true');
       { const R = (e) => e.getBoundingClientRect(), bs = hb();
         ok('8e2 texty půlek se vejdou (nepřetékají) a tlačítko je v sloupci', bs.every((b) => { const sp = b.querySelector('span'); return sp.scrollWidth <= sp.clientWidth + 1 && R(b).right <= R(b.closest('.k27c')).right + 0.5; }));
         ok('8e3 mapa se vejde do obrazovky', R(document.querySelector('.ak-map')).bottom <= innerHeight + 0.5, R(document.querySelector('.ak-map')).bottom); }
       { const p0 = T.g().pas, t0 = T.g().t; document.querySelector('.mapw [data-k="5"]').click(); ok('8f zamčený bod nespustí let', !!document.querySelector('.mapw') && T.g().pas === p0 && T.g().t === t0); }
-      document.querySelector('.ak-yt[data-yv="1"]').click(); ok('8g přepínač: Rok 1 ukáže 12 úseků', document.querySelectorAll('.mpb[data-s]').length === 12 && /Rok 1/.test(document.querySelector('.ak-maph').textContent));
+      document.querySelector('.mpy[data-yv="1"]').click(); ok('8g přepínač: Rok 1 ukáže 12 úseků', document.querySelectorAll('.mpb[data-s]').length === 12 && /Rok 1/.test(document.querySelector('.mpy.on').textContent));
       document.querySelector('.mpb[data-s="4"]').click(); ok('8h úsek roku 1 spustí příběh (ne rok)', !T.econ().yMode && T.g().zi === 4 && T.g().st === 'play', { y: T.econ().yMode, zi: T.g().zi });
-      T.menu(); ok('8i štítek pak ukazuje úsek roku 1', !/Rok 2/.test(document.getElementById('mapC').textContent));
+      T.menu(); ok('8i Hrát pak ukazuje úsek roku 1', /Rok 1/.test(document.querySelector('.mnY').textContent));
       yr(2, 3); T.menu(); T.map(); document.querySelector('.mapw [data-k="3"]').click();
       ok('8i2 klik na odemčenou 2. půlku spustí let z poloviny kapitoly', T.econ().yMode && T.g().pas === 1 && T.g().t === 60 && T.g().st === 'play', { pas: T.g().pas, t: T.g().t });
       yr(5, 0); T.menu(); T.map(); ok('8j rok 5: mapa 2 bloky přes dvě kapitoly', document.querySelectorAll('.mpk').length === 2 && document.querySelector('.mpk[data-k="4"]').style.gridColumn.indexOf('span 2') >= 0 && document.querySelector('.mpk[data-k="4"]').style.gridColumn.indexOf('3') === 0);
-      document.querySelector('.ak-yt[data-yv="3"]').click(); ok('8k starší rok 3: 4 kapitoly, všechny odemčené', document.querySelectorAll('.mpk.lk').length === 0 && document.querySelectorAll('.mpk').length === 4 && [...document.querySelectorAll('.mpk')].map((b) => b.dataset.k).join() === '0,2,4,6');
-      document.querySelector('.ak-yt[data-yv="2"]').click(); ok('8k2 starší rok 2: 8 půlek, všechny hotové', hb().length === 8 && hb().every((b) => b.classList.contains('dn')));
+      document.querySelector('.mpy[data-yv="3"]').click(); ok('8k starší rok 3: 4 kapitoly, všechny odemčené', document.querySelectorAll('.mpk.lk').length === 0 && document.querySelectorAll('.mpk').length === 4 && [...document.querySelectorAll('.mpk')].map((b) => b.dataset.k).join() === '0,2,4,6');
+      document.querySelector('.mpy[data-yv="2"]').click(); ok('8k2 starší rok 2: 8 půlek, všechny hotové', hb().length === 8 && hb().every((b) => b.classList.contains('dn')));
       document.querySelector('.mapw [data-k="5"]').click(); s = T.y16(); ok('8l start ze staršího roku 2 (nad mraky, 2. půlka)', T.econ().yMode && s.yP === 2 && s.yOld === 2 && T.g().pas === 2 && T.g().t === 60 && s.yr === 5, s);
       T.setT(118.5); run(3, mid); ok('8m starší rok neodemyká body aktuálního roku', T.y16().ycU === 0);
-      T.set('yOld', 0); T.map(); ok('8n výchozí v mapě je zase nejvyšší rok', /Rok 5/.test(document.querySelector('.ak-maph').textContent));
+      T.set('yOld', 0); T.map(); ok('8n výchozí v mapě je zase nejvyšší rok', /Rok 5/.test(document.querySelector('.mpy.on').textContent));
       document.querySelector('.mapw') && document.querySelector('.mapw').remove();
       // K18: rok 7+ = jedna dlaždice přes celou šířku s ikonami kapitol a pruhem „nejdál“
       yr(7, 0); T.set('ybest', Y.yBase(7) + Y.yRate(7) * 170); T.menu(); T.map();
@@ -124,8 +124,8 @@ const { open } = require('./h.js');
       document.querySelector('.mapw').remove();
       // K18: záložky roků jen čísla; rok 3 = 4 velké dlaždice-tlačítka bez řádku vysvětlení
       yr(6, 0); T.menu(); T.map(3);
-      { const tb = [...document.querySelectorAll('.ak-yt')], R = (e) => e.getBoundingClientRect();
-        ok('8p záložky roků jen číslo, stejně široké, text vystředěný', tb.length >= 2 && tb.every((b) => /^\d+$/.test(b.textContent.trim()) && /Rok \d/.test(b.getAttribute('aria-label')) && getComputedStyle(b).justifyContent === 'center' && Math.abs(R(b).width - R(tb[0]).width) < 0.5));
+      { const tb = [...document.querySelectorAll('.mpy')], R = (e) => e.getBoundingClientRect();
+        ok('8p cesta roků: 6 karet „Rok N“, jedna vybraná a větší', tb.length === 6 && tb.every((b) => /^Rok \d$/.test(b.getAttribute('aria-label')) && b.textContent.includes(b.getAttribute('aria-label'))) && document.querySelectorAll('.mpy.on').length === 1);
         const ks = [...document.querySelectorAll('.mpk')];
         ok('8q rok 3: 4 dlaždice s ikonou a názvem, žádný řádek vysvětlení ani druhá řada tlačítek', ks.length === 4 && ks.every((k) => k.querySelectorAll('.k18i').length === 1 && k.querySelector('.k18n b')) && !document.querySelector('.ak-mhint') && !document.querySelector('.mpb'));
         const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -200,9 +200,9 @@ const { open } = require('./h.js');
     const ls = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:pas': 4, 'xm:T-host:sec': 12, 'xm:T-host:yr': yr, 'xm:T-host:yck': yck, 'xm:T-host:ybest': typeof best === 'number' ? best : 285000 + 1100 * +best.split('_')[1] };
     if (y16) ls['xm:T-host:y16'] = 1;
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls, wait: 600 });
-    const r = await page.evaluate((e) => ({ s: __t.y16(), best: __t.econ().ybest, ex: Math.floor(eval(e)), sv: __t.SV().SVC[12], chip: document.getElementById('mapC') && document.getElementById('mapC').textContent, mark: localStorage.getItem('xm:T-host:y27'), yck: localStorage.getItem('xm:T-host:yck'), lyr: localStorage.getItem('xm:T-host:yr') }), SB(expY, expSec));
+    const r = await page.evaluate((e) => ({ s: __t.y16(), best: __t.econ().ybest, ex: Math.floor(eval(e)), sv: __t.SV().SVC[12], chip: (document.querySelector('.mnY') || {}).textContent, mark: localStorage.getItem('xm:T-host:y27'), yck: localStorage.getItem('xm:T-host:yck'), lyr: localStorage.getItem('xm:T-host:yr') }), SB(expY, expSec));
     ok('B převod: ' + nm, r.s.yr === expY && r.s.ycU === expC && r.s.ySel === expC && r.s.yPick && r.lyr === String(expY) && r.yck === JSON.stringify([expY, expC]), r);
-    ok('B převod: rekord = stejné místo v novém roce, štítek „Rok ' + expY + '“, značka y27', r.best === r.ex && new RegExp('Rok ' + expY).test(r.chip) && r.mark === '1', r);
+    ok('B převod: rekord = stejné místo v novém roce, Hrát „Rok ' + expY + '“, značka y27', r.best === r.ex && new RegExp('Rok ' + expY).test(r.chip) && r.mark === '1', r);
     if (yr === 2 && !y16) {
       // h.js při novém načtení znovu podstrčí staré hodnoty; značka y27 už je uložená, takže se nic nepřevádí
       await page.reload(); await page.waitForTimeout(600);

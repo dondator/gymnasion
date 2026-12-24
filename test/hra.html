@@ -5074,7 +5074,7 @@ body.tight .sh-root .sh-grid.k17g {
 .k7up.out{animation:k7Out .4s forwards}
 /* K8: postava v menu kreslí do vyššího plátna (stejná velikost a místo postavy jako dřív; tlačítko obsah svisle centruje, proto margin-top kladný) */
 #ov .ak-menu .ak-hero canvas{width:200px;height:286px;max-width:none;margin-top:29px;pointer-events:none}
-/* K8: popisek úseku nad pruhem se nesmí lepit na značku pádu ani vlaječku */
+/* K8: popisek úseku nad pruhem se nesmí lepit na značku pádu */
 #ov .ak-end .ak-chap{margin-top:26px}
 #ov .ak-end .ak-chap .ak-bar{margin-top:22px}
 #ov .k7sg{grid-template-columns:.8fr 1.1fr 1.22fr .8fr 1.22fr}
@@ -5518,9 +5518,27 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-st .ak-ya{width:56px;height:56px;border-radius:var(--ak-r-m);background:var(--ak-blue);color:#fff;box-shadow:0 6px 0 var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:30px;padding:0;margin-top:-6px}
 .ak-st .ak-ya.nx svg{transform:scaleX(-1)}
 .ak-st .ak-ya:disabled{background:var(--ak-hill2);box-shadow:0 6px 0 var(--ak-hill1);color:var(--ak-dim);cursor:default}
-.ak-st .ak-ya:not(:disabled):active,.ak-st .ak-yt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-blue-d)}
-.ak-st .ak-yt{height:56px;padding:4px 18px 0;border-radius:var(--ak-r-m);background:var(--ak-bg);color:var(--ak-ice);box-shadow:0 6px 0 var(--ak-deep);font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;margin-top:-6px}
-.ak-st .ak-yt.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-yellow-d)}
+.ak-st .ak-ya:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-blue-d)}
+/* K50: cesta roků v mapě (barvy --rc a --rt podle .rk1–.rk6) */
+.ak-map{padding-top:20px}
+.ak-map .ak-maph{margin-bottom:10px;height:58px}
+.mpr{display:flex;align-items:center;gap:14px;position:relative;height:126px;margin-bottom:26px}
+.mpr::before{content:"";position:absolute;left:20px;right:20px;top:57px;height:12px;background:repeating-linear-gradient(90deg,#6E8CDB 0 14px,transparent 14px 26px)}
+#ov .ak-st .mpy{position:relative;flex:1 1 0;min-width:0;height:104px;padding:0;border:4px solid var(--rc);border-radius:20px;background:#0C1B4D center/cover;box-shadow:0 6px 0 var(--ak-deep);box-sizing:border-box;color:#fff;font:inherit;cursor:pointer;transition:transform .06s}
+#ov .ak-st .mpy.on{flex:1.35 1 0;height:122px;box-shadow:0 0 0 4px #fff,0 10px 0 var(--ak-deep)}
+#ov .ak-st .mpy:not(.nx):not(.fr):not(.qq):active{transform:translateY(4px)}
+.mpy>b{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);height:30px;padding:4px 12px 0;box-sizing:border-box;border-radius:10px;background:var(--rc);box-shadow:0 3px 0 var(--ak-deep);font-size:19px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#ov .mpy.rk1>b,#ov .mpy.rk2>b,#ov .mpy.rk5>b{color:var(--ak-deep)}
+.mpy.on>b{height:35px;font-size:23px;bottom:-16px}
+.mpy .mpo{position:absolute;right:7px;top:7px;width:36px;height:36px}
+.mpy>em{position:absolute;left:11px;top:10px;font-style:normal;font-size:18px;text-shadow:0 2px 0 var(--ak-deep);z-index:1}
+.mpy>u{text-decoration:none;display:flex;align-items:center;justify-content:center;color:var(--ak-ice)}
+.mpy.nx>u{position:absolute;right:7px;top:7px;width:36px;height:36px;border-radius:50%;background:var(--ak-deep);color:#fff;font-size:21px;z-index:1}
+.mpy.neu::before{content:"";position:absolute;inset:0;border-radius:15px;background:var(--rc);opacity:.32}
+#ov .ak-st .mpy.fr,#ov .ak-st .mpy.qq{flex:.8 1 0;height:90px;border-color:var(--ak-track)}
+.mpy.fr>u,.mpy.qq>u{height:66px;font-size:34px}.mpy.qq>u{font-size:46px;padding-top:4px;box-sizing:border-box}
+#ov .mpy.fr>b,#ov .mpy.qq>b{background:var(--ak-track);color:var(--ak-ice);box-shadow:none}
+.mpy.shk{animation:shk .35s}
 .ak-mapg.ym{row-gap:20px}
 /* ===== K9: společná kostra menu a obrazovky po letu =====
    Nahoře profil · pohár · denní dárek · medaile, vpravo kolo; dole [Domů][Mapa] · velké tlačítko vždy uprostřed · [Znovu][Obchod se stavem konta].
@@ -5585,15 +5603,15 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-st .ak-pn.k7tap::after{content:"";position:absolute;inset:-12px -6px}
 .ak-st .ak-ava.k7tap::after{content:"";position:absolute;inset:-12px}
 /* K56: totéž pro okna, obchod, mapu a druhou šanci (na telefonu 844×390 byla plocha jen 24–36 px); vzhled se nemění */
-#ov .n8tab,#ov .n8prev,#ov .n8ko,#ov .n8more,#ov .k7slot.n8on,#ov .k12sb,#ov .ak-tg,#ov .oh-tab,#ov .mpb,#ov .ak-ya,#ov .ak-yt,#ov .sh-tab,#ov .sh-sb,#ov .sh-buy,#ov #backB,#ov .rv-no{position:relative}
-#ov .n8x::after,#ov .n8tab::after,#ov .n8prev::after,#ov .n8ko::after,#ov .n8more::after,#ov .k7slot.n8on::after,#ov .k12sb::after,#ov .ak-tg::after,#ov .oh-in::after,#ov .oh-tab::after,#ov .mpb::after,#ov .ak-ya::after,#ov .ak-yt::after,#ov .sh-tab::after,#ov .sh-sb::after,#ov .sh-buy::after,#ov #backB::after,#ov #k17more::after,#ov .rv-no::after{content:"";position:absolute;inset:-6px 0}
+#ov .n8tab,#ov .n8prev,#ov .n8ko,#ov .n8more,#ov .k7slot.n8on,#ov .k12sb,#ov .ak-tg,#ov .oh-tab,#ov .mpb,#ov .ak-ya,#ov .sh-tab,#ov .sh-sb,#ov .sh-buy,#ov #backB,#ov .rv-no{position:relative}
+#ov .n8x::after,#ov .n8tab::after,#ov .n8prev::after,#ov .n8ko::after,#ov .n8more::after,#ov .k7slot.n8on::after,#ov .k12sb::after,#ov .ak-tg::after,#ov .oh-in::after,#ov .oh-tab::after,#ov .mpb::after,#ov .ak-ya::after,#ov .sh-tab::after,#ov .sh-sb::after,#ov .sh-buy::after,#ov #backB::after,#ov #k17more::after,#ov .rv-no::after{content:"";position:absolute;inset:-6px 0}
 #ov .n8x::after{inset:-14px}
 #ov .n8tab::after{inset:-20px -3px}
 #ov .n8prev::after{inset:-16px 0}
 #ov .n8more::after{inset:-22px -6px}
 #ov .n8ko::after{inset:-6px -5px}
 #ov .mpb::after{inset:-7px -6px -8px}
-#ov .ak-ya::after,#ov .ak-yt::after{inset:-14px -2px}
+#ov .ak-ya::after{inset:-14px -2px}
 #ov .sh-tab::after,#ov #backB::after{inset:-8px -3px}
 #ov .sh-sb::after{inset:-10px -3px}
 #ov #k17more::after{inset:-8px}
@@ -5811,8 +5829,151 @@ body.tight .sh-root .sh-grid.k17g {
 /* K40: štítek roku před názvem pasáže v nadpisu */
 .yrt{flex:none;font-style:normal;font-size:21px;line-height:1;letter-spacing:.01em;text-shadow:none;padding:8px 12px 4px;border-radius:11px;background:var(--rc);color:#fff;margin-right:11px;box-shadow:0 4px 0 var(--ak-deep)}
 .yrt.rk1,.yrt.rk5{color:var(--ak-deep)}
+/* >>> K50 – HLAVNÍ MENU (24. 12.): platí jen pro .ak-menu.mn (Rudý měsíc před startem má .ak-menu.k21p a zůstává) */
+.mn .mnTop{position:absolute;top:26px;width:392px;height:92px;border-radius:26px;background:var(--ak-panel);box-shadow:0 6px 0 var(--ak-deep);box-sizing:border-box}
+.mn .mnTL{left:36px}
+.mn .mnTR{right:36px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 2px 20px}
+.mn .mnTR.one{width:92px;padding:0;justify-content:center}
+.mn .ak-top{left:48px;gap:18px;z-index:1}
+.mn .ak-name>span:first-child{max-width:166px}
+.mn .ak-name{gap:12px}
+#ov .mn .mnTR .tl2{display:flex;margin:0;gap:26px;align-items:center}
+.mn .ak-tr{position:static;gap:8px}
+#ov .mn .mnTR .ak-chip,#ov .mn .mnTR .bdgb{height:60px;padding:4px 0 0;background:none;box-shadow:none;color:#fff;font-size:28px;gap:8px}
+#ov .mn .mnTR .ak-chip .ak-ic{font-size:40px}
+#ov .mn .mnTR .bdgb svg{width:46px;height:46px}
+#ov .mn .mnTR .bdgb b{color:#fff}
+#ov .mn .mnTR .bdgb .ak-dot{border-color:var(--ak-panel);right:-15px;top:6px}
+.mn .ak-logo{left:440px;top:32px;width:400px;text-align:center;font-size:62px;transform:rotate(-3deg);transform-origin:50% 50%}
+.mn .ak-logo .l1{font-size:42px;margin:0}
+.mn .ak-logo span{text-shadow:0 6px 0 var(--ak-red)}
+.mn .ak-logo .l2{text-shadow:0 6px 0 var(--ak-red-d)}
+#ov .mn .ak-hero{top:131px}
+#ov .mn.sl .ak-hero{top:117px}
+/* nenápadná nápověda na měsíci: klepnutím na Santu se převléká */
+#ov .mn .mnHt{position:absolute;left:50%;top:426px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:32px;padding:3px 13px 0;box-sizing:border-box;border:0;border-radius:var(--ak-r-s);background:#F5DF9E;color:#7A5A12;font:inherit;font-size:17px;white-space:nowrap;pointer-events:none}
+#ov .mn:not(.sl) .mnHt{top:438px}
+.mn .mnHt .ak-ic{font-size:20px;margin-top:-3px}
+/* Hrát: rok a pasáž, ze které se poletí */
+.mn .ak-row{display:contents}
+#ov .mn .go{position:absolute;left:420px;top:498px;width:440px;height:168px;margin:0;border-radius:28px;padding:8px 0 10px;flex-direction:column;gap:7px}
+#ov .mn.sl .go{top:470px;height:160px}
+.mnG{display:flex;align-items:center;gap:14px;font-size:54px;line-height:62px}
+#ov .mnG .ak-ic{font-size:44px}
+.mnY{display:inline-flex;align-items:center;height:42px;padding:4px 15px 0;margin-left:6px;box-sizing:border-box;border-radius:13px;background:var(--rc);color:#fff;box-shadow:0 4px 0 var(--ak-yellow-d);font-size:26px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.rk1 .mnY,.rk2 .mnY,.rk5 .mnY{color:var(--ak-deep)}
+.rk5 .mnY{background:var(--ak-deep);color:var(--ak-yellow)}
+.mnP{display:flex;align-items:center;gap:13px;width:416px;height:76px;box-sizing:border-box;padding:0 12px;border-radius:20px;background:var(--ak-panel);color:#fff;text-transform:none;letter-spacing:0}
+.mnP>svg{flex:none;width:52px;height:49px;border:3px solid #fff;border-radius:13px;background:#fff;box-sizing:content-box}
+.mnP>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;text-align:left}
+.mnP em{display:flex;justify-content:space-between;gap:8px;font-style:normal;font-size:21px;line-height:25px;padding-top:2px;white-space:nowrap}
+.mnBr{display:block;height:14px;border-radius:7px;background:var(--ak-track);overflow:hidden}
+.mnBr i{display:block;height:100%;border-radius:7px;background:linear-gradient(#FFEB8A 0 4px,var(--ak-yellow) 4px)}
+#ov .mnP b{color:var(--ak-yellow);font-size:22px}
+/* dolní tlačítka, každé svou barvou */
+#ov .mn .mnN{position:absolute;left:auto;top:540px;width:158px;height:124px;border:0;border-radius:26px;color:#fff;font:inherit;font-size:21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0 0;cursor:pointer;white-space:nowrap;text-align:center;transition:transform .06s,box-shadow .06s}
+#ov .mn .mnN:active{transform:translateY(5px)}
+#ov .mn .mnN.rm{left:52px;background:#7A3CF0;box-shadow:0 9px 0 #45199C}
+#ov .mn .mnN.rm:active{box-shadow:0 4px 0 #45199C}
+#ov .mn .mnN.ma{left:236px;background:#14A79C;box-shadow:0 9px 0 #0B6A66}
+#ov .mn .mnN.ma:active{box-shadow:0 4px 0 #0B6A66}
+#ov .mn .mnN.mi{left:886px;background:#F58A20;box-shadow:0 9px 0 #A84F08}
+#ov .mn .mnN.mi:active{box-shadow:0 4px 0 #A84F08}
+#ov .mn .mnN.sh{left:1070px;background:var(--ak-blue);box-shadow:0 9px 0 var(--ak-blue-d)}
+#ov .mn .mnN.sh:active{box-shadow:0 4px 0 var(--ak-blue-d)}
+.mnN>svg{display:block;width:78px;height:66px;overflow:visible}
+.mnN>b{font-weight:800;line-height:26px;padding-top:2px}
+.mnN>u{position:absolute;left:50%;top:-17px;transform:translateX(-50%);height:27px;box-sizing:border-box;padding:6px 10px 0;border-radius:9px;font-size:16px;line-height:16px;text-decoration:none;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 3px 0 var(--ak-yellow-d)}
+.mnN>u b{font-weight:800}
+.mnN>u.r{left:auto;right:-30px;font-size:15px;transform:none;background:var(--ak-red);color:#fff;box-shadow:0 3px 0 var(--ak-red-d)}
+.mnN>u.l{left:-2px;transform:none}
+.mnN>u.g{background:var(--ak-green);color:#fff;box-shadow:0 3px 0 var(--ak-green-d)}
+.mnN.sh .ak-shn{background:none;padding:0;height:26px;font-size:24px;color:#fff;border-radius:0;line-height:26px}
+.mnN.sh .ak-shn .ak-ic{font-size:26px}
+.mnN.sh .ak-dot{right:-8px;top:24px}
+.mnN .k21m{position:relative!important;left:0!important;top:0!important;margin:2px 0 6px}
+.mnN .k21h{position:static;font-size:21px;text-transform:none;letter-spacing:0;line-height:26px}
+.mnN u.k21l{right:auto;width:max-content;overflow:visible;font-size:16px;color:var(--ak-deep);font-weight:800}
+#ov .mnN u.k21l b{color:var(--ak-deep)}
+#ov .mn .mnN.lk{background:var(--ak-track);box-shadow:0 9px 0 var(--ak-blue-d);color:var(--ak-ice)}
+.mnN.lk .k21k{position:static;font-size:46px;height:50px;display:flex;align-items:center;width:auto;background:none}
+.mnN.lk .k21h{color:var(--ak-ice)}
+#ov .mnN.lk u.k21l{position:static;transform:none;height:auto;padding:0;background:none;box-shadow:none;color:var(--ak-ice);font-size:14.5px;line-height:17px}
+/* výbava pod Hrát */
+#ov .mn .ak-slots{left:420px;top:645px;width:440px;gap:8px;display:flex}
+.mn .ak-sl1{flex:1;position:relative;display:block}
+.mn .ak-slot{width:100%;height:54px;border-radius:16px;justify-content:flex-start;padding:0 0 0 10px;box-sizing:border-box;background:var(--ak-blue);box-shadow:0 5px 0 var(--ak-blue-d);color:#fff}
+.mn .ak-slot.em{background:var(--ak-blue);box-shadow:0 5px 0 var(--ak-blue-d);color:#fff}
+.mn .ak-slot svg,.mn .ak-slot.em svg{width:32px;height:32px;flex:none}
+.mn .ak-slab{position:absolute;left:48px;top:18px;font-size:20px;line-height:20px;letter-spacing:0;text-transform:none;color:#fff;pointer-events:none}
+.mn .ak-slot:has(.ak-slp)+.ak-slab{top:6px;font-size:19px}
+.mn .ak-slp{left:47px;bottom:4px;transform:none;height:22px;padding:2px 7px 0;box-sizing:border-box;border-radius:11px;font-size:18px;line-height:20px;box-shadow:none}
+#ov .mn .ak-slp svg,.mn .ak-slp .gi{width:17px;height:17px}
+/* klepací plocha na telefonu aspoň 44 px */
+.mn .ak-slot::after{content:"";position:absolute;inset:-11px -4px -21px}
+.mnB::after{content:"";position:absolute;inset:-14px 0 -16px}
+/* postranní karty: stejný panel jako pasáž za letu, uvnitř obrázek v rámečku jako karty roků v mapě a políčka obchodu */
+#ov .mn .mnC{position:absolute;top:150px;width:320px;box-sizing:border-box;border:0;border-radius:24px;background:var(--ak-panel);box-shadow:0 7px 0 var(--ak-deep),inset 0 8px 0 var(--rc,var(--ak-panel));color:#fff;font:inherit;padding:30px 14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:13px;transition:transform .06s,box-shadow .06s}
+#ov .mn .mnC:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ak-deep),inset 0 8px 0 var(--rc,var(--ak-panel))}
+.mn .mnC.l{left:36px}
+.mn .mnC.r{right:36px}
+.mnC>.k7dt{font-size:18px;padding:7px 12px 3px;left:16px;top:-14px}
+.mnI{position:relative;display:block;height:168px;border-radius:18px;overflow:hidden;background:#071238}
+.mnI>svg{position:absolute;inset:0;width:100%;height:100%}
+.mnI>canvas,.mnI>.ak-ic{position:absolute;left:50%;bottom:4px;transform:translateX(-50%)}
+.mnI>canvas{width:178px;height:156px}
+.mnI>.ak-ic{inset:auto;left:50%;bottom:16px;width:96px;height:96px}
+.mnZ{z-index:1;position:absolute;left:10px;top:10px;height:34px;padding:6px 13px 0;box-sizing:border-box;border-radius:17px;background:var(--ak-yellow);color:var(--ak-deep);font-style:normal;font-size:23px;line-height:26px;box-shadow:0 3px 0 var(--ak-yellow-d)}
+.mnR{display:flex;align-items:center;justify-content:space-between;gap:8px;height:26px;font-size:24px;line-height:26px;white-space:nowrap;padding:0 4px}
+.mnR .k17r{font-size:15px;height:22px;line-height:24px;padding:0 10px;border-radius:11px}
+.mnR small{font-size:17px;color:var(--ak-ice);display:flex;align-items:center;gap:6px}
+.mnR small .ak-ic{font-size:19px;margin-top:-3px}
+#ov .mnB{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border:0;border-radius:18px;background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep);font:inherit;font-size:29px;line-height:1;padding:5px 0 0;box-sizing:border-box;cursor:pointer;white-space:nowrap;position:relative}
+#ov .mnB .ak-ic{font-size:30px;margin-top:-6px}
+#ov .mnB s{font-size:20px;color:#7A5200;text-decoration-thickness:3px}
+#ov .mnGf .mnB{font-size:26px}
+#ov .mnB.red{background:var(--ak-red);box-shadow:0 6px 0 var(--ak-red-d);color:#fff}
+#ov .mnB.no{background:var(--ak-track);box-shadow:0 6px 0 var(--ak-blue-d);color:#fff}
+#ov .mnB.ok{background:var(--ak-green);box-shadow:0 6px 0 var(--ak-green-d)}
+#ov .mnB.ok svg{width:28px;height:28px;margin-top:-4px}
+#ov .mnB.red:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ak-red-d)}
+/* denní dárek: sedm dní jako čtverečky pasáží */
+.mnD{display:flex;gap:5px}
+.mnD i{flex:1;height:34px;border-radius:10px;background:var(--ak-bg);color:var(--ak-ice);font-style:normal;font-size:18px;line-height:18px;display:flex;align-items:center;justify-content:center;padding-top:3px;box-sizing:border-box}
+.mnD i.got{background:var(--ak-green-d);padding:0}
+.mnD i svg{width:20px;height:20px}
+.mnD i.now{background:var(--ak-red);color:#fff;box-shadow:0 0 0 3px #fff}
+.mnD i.la{background:var(--ak-yellow);color:var(--ak-deep)}
+#ov .mn .mnGf{--rc:var(--ak-red)}
+.mnGf .mnI{height:132px}
+.mnGf .mnI>.ak-ic{width:84px;height:84px;bottom:10px}
+/* Tvůj týden a mise dne (po vyzvednutí dárku): menší a tišší */
+#ov .mn .mnC.sm{width:290px;gap:7px;padding:24px 12px 12px;border-radius:22px}
+.mnWk>.k7dt{font-size:16px;background:#7A3CF0;color:#fff;box-shadow:0 3px 0 #45199C}
+.mnWk .k21r{height:35px;margin:0;font-size:18px;border-radius:11px;background:var(--ak-bg);padding:3px 11px 0}
+.mnWk .k21r.me{background:#7A3CF0;box-shadow:none}
+.mnWk .k21r .k21n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mnWk .k21r b{font-size:17px}
+.mnWk .mnR{font-size:16px;color:var(--ak-ice);height:24px;padding:3px 4px 0;box-sizing:border-box}
+#ov .mnWk .mnR b{color:#fff;font-size:17px}
+.mnWk .mnR span{display:flex;align-items:center;gap:5px}
+.mnWk .mnR .ak-ic{font-size:19px;margin-top:-4px}
+#ov .mn .mnMd{right:36px;left:auto;position:absolute;top:150px;width:300px;border:0;text-align:left;font:inherit;color:#fff;margin:0;cursor:pointer}
+/* okno misí */
+#ov .ak-st .k7p.mnMw{width:640px;gap:14px;padding:30px 40px 34px}
+.mnMw .ak-ms{width:100%}
+.mnMw .ak-mh{display:none}
+.mnMw .ak-mt{font-size:23px}
+.mnMw .ak-m{min-height:72px}
+.ak-menu.mn.ohq .mnC.l{display:none}
+#ov .mn .oh-q{left:36px;top:150px}
+/* otočená hra: ikona zámku otáčení vpravo od měsíce (v panelu u kolečka by na ni nebylo místo pro prst) */
+#ov .mn .mnTR .k19ri{position:absolute;left:-14px;top:112px}
+.ak-st.mn .k19ri::after{inset:-14px -26px -30px}
+#ov .mn .mnTR #gyPs{min-width:64px;justify-content:flex-start}
+#ov .ak-menu.mn .bdgt{top:140px}
+/* <<< K50 */
 /* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: půlky, roky 3–4: 4, roky 5–6: 2 po dvou kapitolách, rok 7+: jedna s pruhem) */
-.ak-st .ak-yt{display:flex;align-items:center;justify-content:center;width:56px;padding:4px 0 0;text-align:center;letter-spacing:0}
 .ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}
 .ak-st .mpk>i{position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;padding-top:3px;box-sizing:border-box}
 .ak-st .mpk>u{position:absolute;right:14px;top:11px;display:flex;font-size:32px;text-decoration:none}
@@ -12879,26 +13040,18 @@ body.tight .sh-root .sh-grid.k17g {
     g.globalAlpha = 1;
   }
   // --- HTML: mise v menu a po letu
+  const msBar = (pr) => '<span class="ak-bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, pr)) * 100) + '%"></i></span>',
+    msRew = (n) => '<span class="ak-mr">' + ai("star") + n + "</span>";
+  // mise dne: el = "div", nebo "button" s dalšími atributy (karta v menu)
+  function k7DmH(el, at) {
+    const D = k7DmInfo();
+    return "<" + el + ' class="k7dm' + (D.done ? " done" : "") + (at || '"') + '><span class="k7dt">' + TXT7.dm + "</span>" + ai(D.done ? "check" : D.ic) + '<span class="ak-mt">' + D.t + "</span>" + msRew(K7D.dmStars) + msBar(D.done ? 1 : D.p / D.n) + "</" + el + ">";
+  }
   function msHtml(dn) {
     k7Fix();
-    const D = k7DmInfo(),
-      bar = (pr) => '<span class="ak-bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, pr)) * 100) + '%"></i></span>',
-      rew = (n) => '<span class="ak-mr">' + ai("star") + n + "</span>";
-    let h =
-      '<div class="ak-ms k7ms"><div class="k7dm' +
-      (D.done ? " done" : "") +
-      '"><span class="k7dt">' +
-      TXT7.dm +
-      "</span>" +
-      ai(D.done ? "check" : D.ic) +
-      '<span class="ak-mt">' +
-      D.t +
-      "</span>" +
-      rew(K7D.dmStars) +
-      bar(D.done ? 1 : D.p / D.n) +
-      '</div><div class="ak-mh">' +
-      TXT7.ms +
-      "</div>";
+    const bar = msBar,
+      rew = msRew;
+    let h = '<div class="ak-ms k7ms">' + k7DmH("div") + '<div class="ak-mh">' + TXT7.ms + "</div>";
     for (let i = 0; i < 3; i++) {
       const q = (dn || []).find((x) => x.i === i),
         m = K7M.m[i];
@@ -13100,6 +13253,7 @@ body.tight .sh-root .sh-grid.k17g {
       setTimeout(() => {
         SK.set(bank);
         if (w.isConnected) w.remove();
+        if (screen === "menu") mnRight(); // K50: na místě dárku se ukáže Tvůj týden
       }, 2300);
     });
   }
@@ -13281,51 +13435,37 @@ body.tight .sh-root .sh-grid.k17g {
     '<rect width="64" height="60" rx="12" fill="#071238"/><path d="M2 22Q12 8 24 15Q34 21 44 9Q52 2 62 8V15Q52 10 45 17Q34 28 23 21Q12 15 2 28Z" fill="#1FBF74"/><path d="M6 14Q16 4 26 10Q35 15 44 5Q48 2 54 3Q47 5 44 9Q34 21 24 15Q15 10 6 18Z" fill="#8FF5D9"/><circle cx="10" cy="34" r="0.9" fill="#FFFFFF"/><path d="M57 21.6L57.7 23.3L59.4 24L57.7 24.7L57 26.4L56.3 24.7L54.6 24L56.3 23.3Z" fill="#FFFFFF"/><circle cx="36" cy="30" r="0.8" fill="#A9BEF0"/><circle cx="4" cy="6" r="0.8" fill="#A9BEF0"/><rect x="16" y="35" width="28" height="16" fill="#C9432B"/><rect x="36" y="35" width="8" height="16" fill="#9C2A1B"/><path d="M17 39h26M17 43h26M17 47h26" stroke="#9C2A1B" stroke-width=".9"/><rect x="35" y="21" width="5" height="10" fill="#9C2A1B"/><rect x="34" y="19.5" width="7" height="3" rx="1.5" fill="#FFFFFF"/><path d="M11 37.5L30 21.5L49 37.5Z" fill="#7C1F14"/><path d="M14 36L30 22.5L46 36Z" fill="#9C2A1B"/><path d="M30 19.6L41.5 29.3Q39 31.5 37 29.6Q35 32.5 32.5 30Q30 33 27.5 30.2Q25 32.2 23 29.8Q20.5 31.5 18.5 29.3Z" fill="#FFFFFF"/><path d="M30 19.6L41.5 29.3Q39 31.5 37 29.6Q35 32.5 32.5 30Z" fill="#D5E2FF"/><path d="M10 37.3Q30 35.6 50 37.3Q50 39.6 47.5 39Q46 41 44 39.3Q30 40 16 39.3Q14 41 12.5 39.1Q10 39.6 10 37.3Z" fill="#FFFFFF"/><rect x="19" y="40" width="8" height="7" rx="1" fill="#FFD21F"/><path d="M23 40v7M19 43.5h8" stroke="#C9432B" stroke-width="1"/><rect x="18.5" y="47" width="9" height="1.4" rx=".7" fill="#FFFFFF"/><path d="M31 51V43.5a3 3 0 0 1 6 0V51Z" fill="#5B2A12"/><circle cx="35.6" cy="47.5" r=".7" fill="#FFD21F"/><rect x="52" y="30" width="3" height="21" fill="#FFFFFF"/><path d="M52 32.5l3-2.5v3l-3 2.5ZM52 38.5l3-2.5v3l-3 2.5ZM52 44.5l3-2.5v3l-3 2.5Z" fill="#F0303A"/><circle cx="53.5" cy="29" r="2.6" fill="#FFD21F"/><circle cx="52.7" cy="28.2" r=".8" fill="#FFFFFF"/><path d="M0 50Q12 47 24 50Q40 53 52 50Q58 48 64 50V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#D5E2FF"/><path d="M0 52Q14 49 28 52Q44 55 64 51V48A12 12 0 0 1 52 60H12A12 12 0 0 1 0 48Z" fill="#FFFFFF"/><path d="M8 50Q12 48 16 50" stroke="#D5E2FF" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
   ];
   // ---------- MAPA: 4 kapitoly po 3 úsecích, odemčený úsek jde vybrat a letí se rovnou z něj
-  // štítek v menu: odkud startuje tlačítko Hrát (klepnutí otevře mapu); v roce 2+ „Rok 2 · Velkoměsto“ (K16)
-  function startChip() {
-    if (yPick && yr >= 2) {
-      const N = yP(),
-        B = yBl(N),
-        i = yBlOf(ySel, N);
-      return (
-        '<button class="ak-start yr' + (B.length > 4 ? " d8" : "") + '" id="mapC">' +
-        ai("star") +
-        "<span>" +
-        tx("year", { n: N }) +
-        " · <em>" +
-        yBlName(i, N) +
-        "</em></span>" +
-        (B.length > 1
-          ? '<span class="ak-dots">' + B.map((q, k) => '<i class="' + (k === i ? "now" : q < yStartMax() ? "ok" : "") + '"></i>').join("") + "</span>"
-          : "") +
-        "</button>"
-      );
-    }
-    const p = Math.floor(secSel / 3);
-    return (
-      '<button class="ak-start" id="mapC">' +
-      ai("pin") +
-      "<span>" +
-      PAS[p].n +
-      " · <em>" +
-      ZN[secSel] +
-      '</em></span><span class="ak-dots">' +
-      [0, 1, 2].map((k) => '<i class="' + (p * 3 + k === secSel ? "now" : p * 3 + k < secU ? "ok" : "") + '"></i>').join("") +
-      "</span></button>"
-    );
-  }
   // K16: mapa ukazuje jeden rok (mapYr). Rok 1 = 4 kapitoly × 3 úseky; rok 2 = 4 kapitoly, každá jedním záchytným bodem;
-  // roky 3 a 4 = 4 kapitoly, roky 5 a 6 = dva bloky po dvou kapitolách; rok 7+ = jedna cesta se startem a cílem. Přepínač roků (šipky + záložky) v hlavičce,
+  // roky 3 a 4 = 4 kapitoly, roky 5 a 6 = dva bloky po dvou kapitolách; rok 7+ = jedna cesta se startem a cílem. Přepínač roků = karty mapYrs (K50),
   // výchozí je nejvyšší odemčený rok.
   let mapYr = 1;
-  function mapYrSw(N) {
-    if (yr < 2) return "";
-    const a = Math.max(1, Math.min(N - 1, yr - 2)),
-      z = Math.min(yr, a + 2);
-    let h = '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + "</button>";
-    // K18: na záložce jen číslo roku (při 10 letech by „Rok 10“ nevyšlo), celý název nese aria-label
-    for (let k = a; k <= z; k++) h += '<button class="ak-yt' + (k === N ? " on" : "") + '" data-yv="' + k + '" aria-label="' + tx("year", { n: k }) + '">' + k + "</button>";
-    return h + '<button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+  // K50: cesta roků nahoře v mapě (varianta B2): karty s krajinou v barvě roku. Hotový rok fajfka, aktuální stejné kolečko, ale
+  // prázdné, nejbližší další zámek a krajina, vzdálenější jen zámek, od roku YRQ otazník. Rok bez vlastního vzhledu (víc než YRV)
+  // má neutrální náhled rok-0.jpg. Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
+  const YRV = 5,
+    YRQ = 6,
+    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět" },
+    MPO = '<svg class="mpo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="',
+    MPD = MPO + '#1FBF74" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    MPE = MPO + '#0C1B4D" stroke="#fff" stroke-width="2"/></svg>';
+  const mapYrArr = (N) =>
+    yr < 5
+      ? ""
+      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+  function mapYrs(N) {
+    const Y = Math.max(1, yr),
+      a = Math.max(1, Math.min(Y - 3, N - 1));
+    let h = '<div class="mpr">';
+    for (let k = a; k < a + 6; k++) {
+      const c = k <= Y ? (k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
+        im = c === "qq" || c === "fr" ? "" : ' style="background-image:url(rok-' + (k <= YRV ? k : 0) + '.jpg)"';
+      h +=
+        '<button class="mpy ' + c + (k === N ? " on" : "") + (im && k > YRV ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
+        (c === "dn" ? MPD : c === "nw" ? MPE : c === "qq" ? "<u>?</u>" : "<u>" + ai("lock") + "</u>") +
+        (YRN[k] && im ? "<em>" + YRN[k] + "</em>" : "") +
+        "<b>" + tx("year", { n: k }) + "</b></button>";
+    }
+    return h + "</div>";
   }
   function mapCards(N) {
     let h = "";
@@ -13375,10 +13515,12 @@ body.tight .sh-root .sh-grid.k17g {
       '</button><div class="ak-maph">' +
       ai("map") +
       "<span>" +
-      (yr >= 2 ? tx("year", { n: N }) : TXTU.map) +
+      TXTU.map +
       "</span>" +
-      mapYrSw(N) +
-      '</div><div class="ak-mapg' +
+      mapYrArr(N) +
+      "</div>" +
+      mapYrs(N) +
+      '<div class="ak-mapg' +
       (N >= 2 ? " ym" : "") +
       '">' +
       (N >= 2 ? k18MapY(N) : mapCards(N));
@@ -13388,7 +13530,7 @@ body.tight .sh-root .sh-grid.k17g {
   // ===================== K18: mapa roku 2+ – velké dlaždice kapitol jsou samy tlačítka =====================
   // K27: rok 2 = 4 sloupce kapitol po dvou půlkách (jako mapa roku 1). Roky 3 a 4: 4 dlaždice (číslo vlevo nahoře, stav vpravo
   // nahoře, ikona a název pod ní). Roky 5 a 6: 2 dlaždice, v každé dvě kapitoly vedle sebe s „+“. Rok 7+: jedna dlaždice přes celou šířku, nad každým dílem
-  // pruhu ikona a název, pruh vyplněný tam, kam hráč v roce nejdál doletěl (ybest → čas roku), vlaječka přesně na konci výplně.
+  // pruhu ikona a název, pruh vyplněný tam, kam hráč v roce nejdál doletěl (ybest → čas roku), hvězda přesně na konci výplně (K50).
   const k18Pic = (p) => '<span class="k18i"><svg viewBox="0 0 64 60">' + PIC[p] + "</svg></span>";
   function k18Far(N) {
     if (N < yr) return 1;
@@ -13507,7 +13649,8 @@ body.tight .sh-root .sh-grid.k17g {
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const v = +b.dataset.yv;
-        if (v < 1 || v > Math.max(1, yr)) return;
+        if (v > Math.max(1, yr)) return shake(b);
+        if (v < 1) return;
         mapOpen(v);
       }),
     );
@@ -14994,7 +15137,6 @@ body.tight .sh-root .sh-grid.k17g {
     }
     ex.restore();
   }
-  const BKH = '<a class="ak-chip sq ak-back" href="index.html" aria-label="' + TXTU.back + '">' + ai("back") + "</a>";
   // náhled grafiky pro ladění (jen s ?art=1 v adrese; nic nemění)
   if (ZKUS && /[?&]art=1/.test(location.search))
     window.__gyArt = {
@@ -16187,6 +16329,194 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => e.isConnected && k11NameFit());
   }
+  // >>> K50 – HLAVNÍ MENU (schváleno 24. 12.: A4, varianta 1). Nahoře profil a pohár + medaile + nastavení ve dvou stejných panelech, uprostřed
+  // Santa (klepnutím se převléká), Hrát s rokem a pasáží, ze které se poletí, pod ním výbava na příští let; dole Rudý měsíc, Mapa, Mise a Obchod,
+  // každé tlačítko svou barvou. Vlevo Nabídka dne (jen když ji nabidkaDne() vrátí), vpravo Denní dárek; po vyzvednutí na jeho místě Tvůj
+  // týden (Rudý měsíc), bez žebříčku mise dne.
+  // Každý prvek má klíč v MNP = pravidlo, kdy ho hráč vidí (dnešní postupné odemykání unl()). mnUkaz(klíč, true / false / null) ho ukáže,
+  // schová, nebo vrátí k pravidlu – jediné místo pro budoucí odemykání s bublinami.
+  const MNP = {
+      pohar: () => unl().shop,
+      med: () => unl().shop,
+      nab: () => unl().shop,
+      darek: () => unl().mise,
+      tyden: () => k21Open(),
+      rm: () => k21Show(),
+      mapa: () => unl().shop,
+      mise: () => unl().mise,
+      obchod: () => unl().shop,
+      vybava: () => unl().gad,
+      prevlek: () => unl().chars,
+    },
+    MNO = {},
+    mnVidi = (k) => (MNO[k] == null ? !!MNP[k]() : MNO[k]);
+  function mnUkaz(k, v) {
+    if (v == null) delete MNO[k];
+    else MNO[k] = !!v;
+    if (screen === "menu") showMenu();
+  }
+  // Nabídka dne je z K51 (nabidkaDne(), událost "nabidka"); NABT = podstrčená nabídka pro zkoušky (__t.nabidka).
+  const TXT50 = { tom: "Zítra ", week: "Tvůj týden", rew: "Odměna", look: "Převléknout", done: "Splněno" };
+  // malá zimní krajina do karet: stejné barvy jako pozadí menu
+  const mnSc = (m, my = 46) =>
+      '<svg viewBox="0 0 312 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="250" cy="' + my + '" r="27" fill="#FFF1C2"/>' +
+      akStars([[30, 34, 5], [66, 78, 4], [206, 26, 4], [292, 92, 4], [110, 22, 4]], "#fff") +
+      '<path d="M0 118Q60 92 120 112T236 104T312 114V172H0Z" fill="#142C74"/><path d="M0 134Q70 116 140 130T312 124V172H0Z" fill="#1B3A96"/>' +
+      akTree(8, 96, 34, 54) + akTree(40, 108, 26, 42) + akTree(272, 98, 34, 54) +
+      '<path d="M0 ' + m + "Q80 " + (m - 10) + " 160 " + (m - 1) + "T312 " + (m - 5) + 'V172H0Z" fill="#fff"/></svg>',
+    mnMap =
+      '<svg viewBox="0 0 78 66"><path d="M4 14L27 6V54L4 61Z" fill="#FFF1C2"/><path d="M27 6L51 14V61L27 54Z" fill="#F3DDA0"/><path d="M51 14L74 6V53L51 61Z" fill="#FFF1C2"/><path d="M4 47Q15 38 27 42V54L4 61Z" fill="#1FBF74"/><path d="M27 42Q40 48 51 44V61L27 54Z" fill="#12834E"/><path d="M51 44Q64 36 74 40V53L51 61Z" fill="#1FBF74"/><path d="M12 27L18 37H6Z M20 23L26 34H14Z" fill="#0E6B5C"/><path d="M14 45Q26 26 38 34T60 26" fill="none" stroke="#F0303A" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="62" cy="22" r="9" fill="#fff"/><circle cx="62" cy="22" r="5.500" fill="#3D8BFF"/></svg>',
+    mnMis =
+      '<svg viewBox="0 0 78 66"><rect x="17" y="6" width="44" height="54" rx="8" fill="#fff"/><path d="M53 6a8 8 0 0 1 8 8V52a8 8 0 0 1-8 8H47V6Z" fill="#FFE3C2"/><rect x="28" y="1" width="22" height="11" rx="5" fill="#7A3C08"/><circle cx="27" cy="24" r="5.500" fill="#1FBF74"/><path d="M24.500 24l2 2 3.500-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="21" width="18" height="6" rx="3" fill="#C9A27A"/><circle cx="27" cy="38" r="5.500" fill="#E8D2B8"/><rect x="36" y="35" width="18" height="6" rx="3" fill="#C9A27A"/><circle cx="27" cy="51" r="5.500" fill="#E8D2B8"/><rect x="36" y="48" width="11" height="6" rx="3" fill="#C9A27A"/><path d="M61 34l4.300 8.700 9.600 1.400-7 6.800 1.700 9.600L61 56l-8.600 4.500 1.700-9.600-7-6.800 9.600-1.400z" fill="#FFD21F" stroke="#B85A08" stroke-width="2.500" stroke-linejoin="round"/></svg>',
+    mnSho =
+      '<svg viewBox="0 0 78 66"><rect x="12" y="28" width="54" height="34" rx="4" fill="#fff"/><rect x="42" y="37" width="16" height="25" rx="3" fill="#7C1F14"/><circle cx="54" cy="50" r="1.800" fill="#FFD21F"/><rect x="18" y="37" width="18" height="15" rx="3" fill="#FFD21F"/><path d="M27 37v15M18 44h18" stroke="#fff" stroke-width="2"/><path d="M12 6H66L74 24H4Z" fill="#F0303A"/><path d="M25 6H36L34 24H19ZM47 6H57L64 24H49Z" fill="#fff"/><path d="M4 24h15a7.500 7.500 0 0 1-15 0ZM34 24h15a7.500 7.500 0 0 1-15 0ZM64 24h10a5 5 0 0 1-10 0Z" fill="#F0303A"/><path d="M19 24h15a7.500 7.500 0 0 1-15 0ZM49 24h15a7.500 7.500 0 0 1-15 0Z" fill="#fff"/></svg>';
+  // co se spustí tlačítkem Hrát (výběr z mapy, jinak nejdál): rok, pasáž, kolik z cesty k dalšímu bodu hráč už zaletěl, obrázek cíle.
+  // Hotový blok (starší výběr) = done, celý pruh.
+  function mnGo() {
+    const M = postupSc(postupMy());
+    if (yPick && yr >= 2) {
+      const N = yP(),
+        q = yBlStart(ySel, N),
+        i = yBlOf(q, N),
+        e = yBlEnd(i, N),
+        o = postupAt(N, q * YH),
+        hM = M && M.N === N && !M.home ? LPH.indexOf(M.i) : -1,
+        done = N < yr || q < ycU;
+      return Object.assign(!done && hM >= q && hM < e ? M : o, { nx: e >= 8 ? 12 : LPH[e], done });
+    }
+    const k = Math.min(11, secSel),
+      done = secU > k;
+    return Object.assign(!done && M && M.N === 1 && M.i === k ? M : postupAt(1, k * CHT), { nx: k + 1, done });
+  }
+  function mnGoH() {
+    const o = mnGo(),
+      p = o.done ? 100 : o.pc,
+      T = (i) => '<svg viewBox="0 0 64 60" aria-hidden="true">' + lpSvg(i) + "</svg>";
+    return (
+      '<button class="ak-btn main go ' + pzB(o.N) + '" id="go"><span class="mnG">' + ai("play") + TXTU.play + '<i class="mnY" style="font-style:normal">' + tx("year", { n: o.N }) + '</i></span><span class="mnP">' + T(o.i) +
+      "<span><em>" + o.nm + "<b>" + (o.done ? TXT50.done : p + "\u00a0%") + '</b></em><span class="mnBr"><i style="width:' + Math.max(4, p) + '%"></i></span></span>' + T(o.nx) + "</span></button>"
+    );
+  }
+  function mnBtns() {
+    const N = (k, id, c, ic, t, u) => (mnVidi(k) ? '<button class="mnN ' + c + '" id="' + id + '">' + (u || "") + ic + t + "</button>" : ""),
+      D = mnVidi("mise") ? (k7Fix(), k7DmInfo()) : null,
+      xm = k17LeftH().replace(/<[^>]*>/g, ""),
+      lk = !k21Open();
+    return (
+      N("rm", "k21C", "rm" + (lk ? " lk" : ""), lk ? '<span class="k21k">' + ai("lock") + "</span>" : k21MoonH(56), '<b class="k21h">' + TXT21.name + "</b>" + (lk ? '<u class="k21l">' + TXT21.lock.replace(" za ", " <br>za ") + "</u>" : ""), lk ? "" : '<u class="k21l">' + k21CardL() + "</u>") +
+      N("mapa", "mapB", "ma", mnMap, "<b>" + TXTU.map + "</b>") +
+      N("mise", "misB", "mi", mnMis, "<b>" + TXT7.ms + "</b>", D && '<u class="l' + (D.done ? " g" : "") + '">' + TXT7.dm + " " + (D.done ? ai("check") : Math.min(D.n, Math.floor(D.p)) + "/" + D.n) + "</u>") +
+      N("obchod", "shopO", "sh", mnSho, '<span class="ak-shn">' + ai("bag") + '<span id="sackN">' + akN(SK.v) + "</span></span>" + (canUp() ? '<i class="ak-dot"></i>' : ""), xm && '<u class="r">' + xm + "</u>")
+    );
+  }
+  function mnMise() {
+    k7Win('<div class="ak-pzt">' + TXT7.ms + "</div>" + msHtml(), "mnMw");
+  }
+  // --- Nabídka dne vlevo
+  const mnLeft = (t, got) => {
+    const m = Math.max(1, Math.ceil((t - Date.now()) / 6e4));
+    return (got ? TXT51.next : TXT51.left) + (m >= 60 ? Math.floor(m / 60) + "\u00a0h" : m + "\u00a0min");
+  };
+  function mnOffer() {
+    const s = ov.querySelector(".ak-menu.mn"),
+      old = s && s.querySelector(".mnC.l");
+    if (old) old.remove();
+    const n = s && mnVidi("nab") && nabidkaDne();
+    if (!n) return;
+    const [c, id] = n.kus.split(":"),
+      gd = c === "gad" ? GAD.find((x) => x.id === id) : null,
+      it = gd ? null : ((SHOP[c] || [0, []])[1].find((x) => x[0] === id) || null);
+    if (!gd && !it) return;
+    s.insertAdjacentHTML(
+      "beforeend",
+      '<div class="mnC l" id="nabC" role="button" style="--rc:' + (gd ? "#FFD21F" : RAR[it[2]][1]) + '"><span class="k7dt">' + TXT51.h + "</span>" +
+        '<span class="mnI">' + mnSc(158) + (n.koupeno ? "" : '<em class="mnZ">−' + n.sleva + "\u00a0%</em>") + (gd ? '<svg class="ak-ic" viewBox="0 0 24 24">' + GIC[id] + "</svg>" : '<canvas width="460" height="403"' + (c === "char" ? "" : ' style="left:57%;width:152px;height:133px;bottom:14px"') + "></canvas>") + "</span>" +
+        '<span class="mnR"><span' + ((gd ? gd.n : it[1]).length > 12 ? ' style="font-size:20px"' : "") + ">" + (gd ? gd.n : it[1]) + "</span><small>" + ai("time") + '<span id="nabCt">' + mnLeft(n.konec, n.koupeno) + "</span></small></span>" +
+        '<button class="mnB' + (n.koupeno ? " ok" : "") + '">' + (n.koupeno ? shSvg(SHI.ok) + TXT51.got : "<s>" + akN(n.puvodni) + "</s>" + ai("gift") + akN(n.cena)) + "</button></div>",
+    );
+    const e = s.querySelector("#nabC"),
+      cv = e.querySelector("canvas");
+    if (cv) {
+      // stejný náhled jako na políčku obchodu, jen kreslený větší
+      const k = 4.8,
+        x = cv.getContext("2d");
+      x.setTransform(k, 0, 0, k, 0, 0);
+      thumb({ width: cv.width / k, height: cv.height / k, dataset: {}, getContext: () => x }, c, id);
+    }
+    const open = (ev) => {
+      ev.stopPropagation();
+      tab = c === "gad" ? "gad" : "char";
+      pick = gd ? null : [c, id];
+      if (!gd) {
+        tab = c;
+        pickV = curV(c, id);
+      }
+      showShop(gd ? id : undefined);
+      const cd = ov.querySelector('.sh-cd[data-i="' + id + '"]');
+      if (cd) cd.scrollIntoView({ block: "nearest" });
+    };
+    e.addEventListener("click", open);
+    const tm = setInterval(() => {
+      const t = document.getElementById("nabCt");
+      if (!t || !e.isConnected) return clearInterval(tm);
+      if (!nabidkaDne()) return mnOffer();
+      t.textContent = mnLeft(n.konec, n.koupeno);
+    }, 10000);
+  }
+  document.addEventListener("nabidka", () => screen === "menu" && mnOffer());
+  // --- vpravo: denní dárek, po vyzvednutí Tvůj týden nebo mise dne
+  function mnRight() {
+    const s = ov.querySelector(".ak-menu.mn");
+    if (!s) return;
+    s.querySelectorAll(".mnC.r, .mnMd").forEach((e) => e.remove());
+    const add = (h, f) => {
+      s.insertAdjacentHTML("beforeend", h);
+      const e = s.lastElementChild;
+      e.addEventListener("click", (ev) => (ev.stopPropagation(), f(ev)));
+      return e;
+    };
+    if (mnVidi("darek") && k7GiftReady()) {
+      const d = k7GiftDay();
+      const e = add(
+        '<div class="mnC r mnGf rdy" id="pfDaily" role="button" aria-label="' + TXT7.daily + '"><span class="k7dt">' + TXT7.daily + '</span><span class="mnI">' + mnSc(150, 66) + ai("gift") + "</span>" +
+          '<span class="mnR">' + tx2(TXT7.dayN, { n: d }) + "<small>" + TXT50.tom + akN(K7D.gift[d % 7]) + "</small></span>" +
+          '<span class="mnD">' + K7D.gift.map((q, i) => '<i class="' + (i + 1 < d ? "got" : i + 1 === d ? "now" : i === 6 ? "la" : "") + '">' + (i + 1 < d ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : i + 1) + "</i>").join("") + "</span>" +
+          '<button class="mnB red" id="dgGo">' + TXT7.take + " " + akN(K7D.gift[d - 1]) + ai("giftw") + "</button></div>",
+        k7DailyOpen,
+      );
+      const b = e.querySelector("#dgGo");
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const amt = k7GiftTake();
+        if (!amt) return;
+        SFX.play("claim");
+        flyTo(s, e.querySelector(".mnI>.ak-ic"), 0.5, 0.5, 10, amt, 0, (a) => SK.add(a));
+        b.classList.replace("red", "no");
+        b.innerHTML = ai("check") + TXT7.taken;
+        setTimeout(() => {
+          SK.set(bank);
+          if (e.isConnected) mnRight();
+        }, 1700);
+      });
+      return;
+    }
+    const mise = () => mnVidi("mise") && s.isConnected && !s.querySelector(".mnC.r, .mnMd") && add(k7DmH("button", ' mnMd" id="dmC"'), mnMise);
+    if (!mnVidi("tyden")) return void mise();
+    k21Board("week").then((R) => {
+      if (!s.isConnected || s.querySelector(".mnC.r, .mnMd")) return;
+      const p = R.rows && k21Place(R.rows);
+      if (!p) return void mise();
+      const L = R.rows.slice().sort((a, b) => a.pos - b.pos),
+        m = L.findIndex((q) => q.is_me),
+        a = Math.max(0, Math.min(L.length - 3, m - 1));
+      add(
+        '<button class="mnC r sm mnWk" id="wkC"><span class="k7dt">' + TXT50.week + "</span>" +
+          L.slice(a, a + 3).map((q) => '<span class="k21r' + (q.is_me ? " me" : "") + '"><em>' + q.pos + '.</em><span class="k21n">' + esc(q.display_name || "") + "</span><b>" + akN(q.score) + "</b></span>").join("") +
+          '<span class="mnR"><span>' + (p.g ? TXT50.rew + " <b>" + akN(p.g) + "</b>" + ai("gift") : p.up ? "Do " + p.up.pos + ". místa <b>" + akN(p.up.n) + "</b>" : "") + "</span><span>" + ai("time") + k21Left(k21Until()) + "</span></span></button>",
+        k21Pre,
+      );
+    });
+  }
   function showMenu() {
     if (MER.on) return merMenu();
     // K21: menu = klasická hra (Rudý měsíc má vlastní obrazovku před startem a po letu)
@@ -16194,63 +16524,43 @@ body.tight .sh-root .sh-grid.k17g {
     screen = "menu";
     fsShow(true);
     ov.className = "akOn";
-    const R = rankOf(tot),
-      rec = Math.max(best, ybest);
+    const rec = Math.max(best, ybest),
+      sl = mnVidi("vybava"),
+      tl = mnVidi("pohar") || mnVidi("med");
     ov.innerHTML =
-      '<div class="ak-st scr ak-menu' +
-      (unl().shop ? "" : " ak-first") +
-      (unl().chars ? "" : " ak-nochar") +
-      '">' +
+      '<div class="ak-st scr ak-menu mn' + (sl ? " sl" : "") + '">' +
       akScene("menu") +
-      '<div class="ak-top">' +
-      BKH +
+      '<div class="mnTop mnTL"></div><div class="ak-top">' +
       akProfile(rec, 1) +
-      '<div class="tl2">' +
-      (GYW ? GYW.posH(rec) : '<span class="ak-old">' + rankH(R, R.pr) + "</span>") +
-      '<span id="pfDaily" class="ak-pf" hidden></span>' +
-      "</div></div>" +
-      akTR() +
-      '<div class="ak-logo"><span class="l1">' +
-      TXTU.logo1 +
-      '</span><span class="l2">' +
-      TXTU.logo2 +
-      "</span></div>" +
-      k17LeftH() +
-      hbsH() +
-      '<button class="ak-hero" data-look="1" aria-label="' +
-      TXTU.look +
-      '"><canvas id="ech" width="560" height="800"></canvas></button>' +
-      '<button class="ak-chip sq ak-swap" data-look="1" aria-label="' +
-      TXTU.look +
-      '">' +
-      ai("swap") +
-      "</button>" +
-      '<div class="ak-msw">' +
-      msHtml() +
-      "</div>" +
-      startChip() +
-      '<div class="ak-row"><div class="ak-rl">' +
-      akSq("mapB", "map", TXTU.map) +
-      '</div><button class="ak-btn main go" id="go">' +
-      ai("play") +
-      TXTU.play +
-      '</button><div class="ak-rr">' +
-      shopQ() +
-      "</div></div>" +
-      k21CardH() +
+      '</div><div class="mnTop mnTR' + (tl ? "" : " one") + '">' +
+      (tl ? '<div class="tl2">' + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
+      '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + "</button></div></div>" +
+      '<div class="ak-logo"><span class="l1">' + TXTU.logo1 + '</span><span class="l2">' + TXTU.logo2 + "</span></div>" +
+      '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
+      (mnVidi("prevlek") ? '<span class="mnHt">' + ai("swap") + TXT50.look + "</span>" : "") +
+      mnGoH() +
+      (sl ? hbsH() : "") +
+      mnBtns() +
       "</div>";
+    // hvězdičky pod názvem hry a za panely by rušily
+    ov.querySelectorAll(".ak-scene rect[transform]").forEach((q) => +q.getAttribute("y") < 155 && q.remove());
     ov.style.display = "block";
     SK.set(bank);
     akAvaFill();
     bind();
+    const mb = document.getElementById("misB");
+    if (mb) mb.addEventListener("click", (e) => (e.stopPropagation(), mnMise()));
     k21MenuBind();
     heroLoop("menu");
     featMenu();
     k7Menu();
+    mnRight();
+    mnOffer();
     SK.set(bank);
     rotMenu();
     ohMenu(); // K34: „Baví tě to?“
   }
+  // <<< K50
   // >>> K19 zámek otáčení: telefon na výšku se zamčeným otáčením = hra otočená přes CSS (wrap.rot) a ne přes celou obrazovku.
   // Karta v menu při každém otevření hry (Rozumím = jen teď, Už neukazovat = nikdy); dokud je hra otočená, zůstane
   // u ozubeného kola nenápadná ikona zámku, která kartu znovu otevře. Na šířku (nativně) ikona ani karta nejsou.
@@ -16830,7 +17140,7 @@ body.tight .sh-root .sh-grid.k17g {
       rec = R21 ? K21.res.wb : yMode ? ybest : best,
       isBest = R21 ? K21.res.nw : sc >= rec && sc > 0 && (yMode || !(ybest > 0)),
       tt = passDone || won ? PEND : t;
-    // nejlepší čas v kapitole (pro vlaječku); pruh kreslíme ještě se starým nejlepším
+    // nejlepší čas v kapitole; pruh kreslíme ještě se starým nejlepším
     const bt0 = pbtGet(),
       far = !yMode && !quiet && tt > bt0[pas] + 0.5 && !passDone && !won && !isBest,
       strip = R21 ? k21Strip() : akStrip(!yMode ? tt : won ? 4 * PEND : pas * PEND + t);
@@ -17553,7 +17863,8 @@ body.tight .sh-root .sh-grid.k17g {
     };
     return { load, get, cena, buy, left };
   })();
-  const nabidkaDne = () => NAB.get();
+  let NABT = null; // K50: jen zkoušky (__t.nabidka)
+  const nabidkaDne = () => (NABT && NABT.konec > Date.now() ? NABT : NAB.get());
   // pruh nahoře v obchodě: klepnutí ukáže věc v její záložce, koupí se tam (jediná cesta k nákupu)
   function nabH() {
     const n = nabidkaDne();
@@ -18727,7 +19038,6 @@ body.tight .sh-root .sh-grid.k17g {
       if (K21.on) showMenu();
       mapOpen();
     });
-    on("mapC", mapOpen);
     on("shopO", shop("up"));
     ov.querySelectorAll("[data-gs]").forEach((b) =>
       b.addEventListener("click", (e) => {
@@ -22842,9 +23152,9 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // tlačítko Medaile v horní řadě (menu i po letu): získané stupně / 54, tečka = nová medaile, kterou hráč ještě neviděl
   function featBdgB(scr) {
-    const tl = scr.querySelector(".ak-top .tl2"),
+    const tl = scr.querySelector(".tl2"),
       n = medCnt();
-    if (!tl) return;
+    if (!tl || (scr.classList.contains("mn") && !mnVidi("med"))) return;
     tl.insertAdjacentHTML("beforeend", '<button class="bdgb" id="bdgB" aria-label="' + TXT12.med + '">' + BDI + "<b>" + n + "/" + MEDN + "</b>" + (medWait().length ? '<i class="ak-dot"></i>' : "") + "</button>");
     const b = document.getElementById("bdgB");
     b.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -29185,7 +29495,6 @@ body.tight .sh-root .sh-grid.k17g {
     const p = pbtGet()[pas];
     rmOn = !yMode && yr < 2 && secU < 12 && pas === Math.floor(secU / 3) && bdp[pas] > 0 && p > 0 && Math.floor(p / CHT) === secU % 3;
   }
-  // Značka nejdelšího letu v pasáži: tenká zlatá tyč s hvězdou.
   // značka nejdelšího letu (K50): tenká zlatá tyč s hvězdou; spadne z nebe, zabodne se do sněhu, zakmitá a rozsvítí se
   function recMarker(x, at = 9) {
     const gy = GROUND + 4,
@@ -29572,6 +29881,8 @@ body.tight .sh-root .sh-grid.k17g {
       mer: () => ({ on: MER.on, blk: MER.blk, cur: MER.cur, sh: MER.sh, fl: MER.fl, log: MER.log, last: MER.last, B: MERB, text: MER.on ? merText() : "", dn: yDnK(), v: baseV(t), hhOn, ONE, screen }),
       n8die: () => { if (st === "play") die(); },
       TXTU,
+      nabidka: (o) => { NABT = o; document.dispatchEvent(new Event("nabidka")); return nabidkaDne(); }, // K50
+      mn: { vidi: (k) => mnVidi(k), ukaz: (k, v) => mnUkaz(k, v), klice: () => Object.keys(MNP), go: () => mnGo() },
       map: mapOpen,
       gg: () => ({ GG, gadSel, gadOwn, invT, magT, x2T, sledT, shield, gifts, st, t, zi }),
       vel: () => speed(),

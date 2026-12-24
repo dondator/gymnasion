@@ -94,7 +94,7 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   await p.goto(O + 'hra.html?mer=1'); await p.waitForSelector('#go'); ok('?mer=1 měření nezapne', await p.evaluate(() => !document.querySelector('.k35, #merH') && !sessionStorage.getItem('xm-mer')));
   await p.evaluate(() => { dispatchEvent(new Event('pagehide')); }); await p.waitForTimeout(300);
   let R = await rpc(); ok('postup jde na server s verzí 4, stará rozhraní (submit_flight, lb) hra nevolá', R.some((q) => q[0] === 'nr_postup_uloz' && q[1] === 4) && !R.some((q) => /^(submit_flight|lb)$/.test(q[0]) || (q[0] === 'nr_postup_uloz' && q[1] !== 4)), R);
-  await p.click('.ak-back'); await p.waitForSelector('#in:not([hidden])'); ok('zpět ze hry na přihlášení', /\/gymnasion\/index\.html$/.test(p.url()), p.url());
+  await p.click('#akSetB'); await p.click('#pzI'); await p.waitForSelector('#in:not([hidden])'); ok('zpět ze hry na přihlášení', /\/gymnasion\/index\.html$/.test(p.url()), p.url());
   await p.click('#out'); await p.waitForSelector('#host:not([hidden])'); await p.click('#host'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
   const nR = (await rpc()).length; await p.click('#go'); await p.waitForTimeout(1500);
   ok('host: hra běží, na server nejde nic', (await rpc()).length === nR && (await p.evaluate(() => JSON.parse(sessionStorage.getItem('gy-user-vr')).sid)) === 'V-host');

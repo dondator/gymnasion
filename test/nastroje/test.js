@@ -51,7 +51,7 @@ const { open } = require('./h.js');
     // 7) další rok
     run(3); T.menu(); T.map();
     // K16: po dohrání se mapa i Hrát přepnou na rok 2 (dřív tlačítko „Další rok“ v mapě)
-    ok('mapa po dohrání ukazuje rok 2', /Rok 2/i.test(document.querySelector('.ak-maph').textContent) && T.econ().yPick && document.querySelectorAll('.mapw [data-k]').length === 8, T.econ().yr);
+    ok('mapa po dohrání ukazuje rok 2', /Rok 2/i.test(document.querySelector('.mpy.on').textContent) && T.econ().yPick && document.querySelectorAll('.mapw [data-k]').length === 8, T.econ().yr);
     document.querySelector('.mapw [data-k="0"]').click(); E = T.econ(); ok('rok se spustil', E.yMode && T.g().st !== 'menu', { y: E.yMode, st: T.g().st });
     run(8, mid); ok('rok běží', T.state().score > 0, T.state().score);
     // 8) mapa: zamčený úsek nejde, odemčený spustí let
