@@ -1329,3 +1329,12 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - **Ztišení hudby** `BD` v `MU`: náběh 70 %, úder 38 % na 0,2 s, návrat 1,2 s; násobí se se ztlumením scén a pauzy i s posuvníkem Hudba. Úder hlásí `SFX.play("thunder")`.
 - `node test67.js` měří hlasitost proti čtyřem skladbám (nad 250 Hz) a chování ve hře. Hudba −32,5 až −35 dBFS, konec náběhu −25, úder −23, hrom 0,3–1,2 s −26 (nahraný −29).
   Poslech na skutečném telefonu neověřen.
+
+## K68: tři podoby nárazu, tišší hudba (24. 12.)
+- **Náraz (pád)**: `CRASH = 1` v `SFX` = která podoba hraje, změna jedním číslem. 1 = měkké „bonk“, hvízdnutí dolů a dvě rolničky, 2 = dřevěné ťuk-ťuk a cinknutí,
+  3 = sněhové „puf“ a smutná fanfárka. Všechny do 0,75 s, ve Zkoušce zvuků jako Náraz 1–3 (`play("crash", 1…3)`). Nahrávky A / B zůstaly jen k výběru ve zkoušce.
+  Uložená volba zkoušky má nový klíč `xm-santa-zvuky3`, jinak by zařízení, kde byl dřív zvolený nahraný pád, hrálo dál ten starý.
+- **Hudba** `MVOL` 0,22 → 0,131 (−4,5 dB). Posuvníky i výchozích 80 % beze změny. Nad 250 Hz: hudba −32,5 až −34,8 → −37 až −39,3 dBFS; nad nejhlasitější skladbou je
+  dárek o 6,7 dB (dřív 2,2), komín 7,4 (2,9), bonus 7,3 (2,8), štít 5,4 (0,9), celá řada 5,2 (−1,1; sama o 1,9 dB hlasitější), náraz 14,7.
+- Ztišení hudby při blesku (K67) je poměr, takže platí dál: úder −8,4 dB, náběh −3,1 dB pod novou hlasitostí.
+- `node test68.js` měří poměry a kontroluje, že pád hraje právě zvolenou podobu.
