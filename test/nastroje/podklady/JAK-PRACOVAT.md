@@ -161,3 +161,6 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
 ## Trvalá pravidla vzhledu (23. 12. 23:38)
 - ŽÁDNÉ ČERVENÉ VLAJEČKY nikde ve hře ani v návrzích (mapa, mise, záchytné body, menu). Majitel je výslovně nechce.
 - Rudý měsíc se měnit SMÍ (majitel to nikdy nezakázal); po spuštění jen na přelomu týdne.
+
+## Pojistka ostré hry (24. 12.)
+- 23. 12. v 19:07 commit 3a82c98 omylem přepsal v kořeni `index.html` a `rozvazka.html` výstupem `vydani.js` (ostrá hra byla rozbitá do 24. 12. ~02:40, kdy se oba soubory vrátily). Od teď je v repozitáři pre-commit hook: commit měnící cokoli mimo `test/` projde jen s `OSTRA=1`. `vydani.js` pouštěj jen při spuštění a nikdy necommituj jeho výstup omylem (`git status` před každým commitem v hlavní složce).
