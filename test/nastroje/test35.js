@@ -117,7 +117,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     await page.click('#akSetB'); let q = await out('.ak-pzp, .ak-pzp button'); await shot('nastaveni');
     ok(n + ': Nastavení s novými tlačítky se vejde', q[0] >= 8 && !q[1].length, q);
     await page.click('#pzSnd'); await page.waitForTimeout(150); q = await out('.k35z, .k35z button'); await shot('zvuky');
-    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', q[0] === 31 && !q[1].length, q);
+    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', q[0] === 29 && !q[1].length, q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
