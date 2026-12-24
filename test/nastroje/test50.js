@@ -50,11 +50,11 @@ const BW = ['Ondra', 'Ema', 'Ty', 'Jan', 'Bára'].map((n, i) => ({ pos: i + 9, d
     ok(`${n} 8 klepnutí: ${K.length} prvků menu dělá, co má`, !kb.length, kb);
     await menu({ got: 1, week: 1 }); await tap('#wkC'); const k1 = await ev(() => __t.econ().screen); await menu({ got: 1 }); await tap('#dmC');
     ok(`${n} 9 Tvůj týden otevře Rudý měsíc, mise dne okno misí`, k1 === 'rm' && (await ev(() => !!document.querySelector('.mnMw'))), k1);
-    await menu({ week: 1 }); await tap('#dgGo'); await W(1900);
+    await menu({ week: 1 }); await tap('#dgGo'); await page.waitForSelector('#wkC', { timeout: 8000 }).catch(() => {}); await W(100);
     const dg = await ev(() => ({ b: __t.econ().bank, s: +document.getElementById('sackN').textContent.replace(/\D/g, ''), g: !!document.querySelector('#pfDaily'), w: document.querySelectorAll('#wkC .k21r').length, me: (document.querySelector('#wkC .me') || {}).textContent, r: __t.k7().ready }));
     ok(`${n} 10 Vyzvednout: +300 na konto, na místě karty Tvůj týden (já a dva sousedé)`, dg.b === 7760 && dg.s === 7760 && !dg.g && dg.w === 3 && /^11\.Ty/.test(dg.me) && !dg.r, dg);
     await menu({}); await tap('.mn [data-one=head]');
-    ok(`${n} 11 Náskok: koupí se klepnutím, nebo (bez serveru) hláška; řada zůstane pod Hrát`, await ev(() => { const a = document.querySelector('.ak-slots').getBoundingClientRect(), g = document.getElementById('go').getBoundingClientRect(); return document.querySelectorAll('.mn .ak-slot').length === 3 && a.top > g.bottom - 1; }));
+    ok(`${n} 11 Náskok: koupí se klepnutím, nebo (bez serveru) hláška; řada zůstane nad Hrát (K66)`, await ev(() => { const a = document.querySelector('.ak-slots').getBoundingClientRect(), g = document.getElementById('go').getBoundingClientRect(); return document.querySelectorAll('.mn .ak-slot').length === 3 && a.bottom < g.top + 1; }));
     await ev(() => __t.set('one', { head: 0, sh: 0 }));
     // 12) Hrát ukazuje to, co se spustí
     const go = await ev(() => { const T = __t, o = [], q = () => { T.menu(); const g = T.mn.go(); o.push([g.N, g.nm, g.done, document.querySelector('.mnY').textContent, document.querySelector('.mnP em').textContent]); }; T.y16do.yStartSet(6); q(); T.y16do.yStartSet(2); q(); T.set('yPick', false); T.sec(12); T.set('yPick', true); T.set('yr', 4); T.set('ycU', 4); q(); T.set('yOld', 3); T.y16do.yStartSet(0); q(); T.set('yOld', 0); T.set('yr', 2); T.set('ycU', 6); return o; });
