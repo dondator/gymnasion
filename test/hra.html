@@ -5385,8 +5385,9 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .k35z .k48a [data-ao]{grid-column:1/-1}
 .k48a p{grid-column:1/-1;margin:0;font-size:24px;line-height:1.35;font-weight:700;color:var(--ak-ice)}
 .k35z:not(.all) .k35zg,.k35z:not(.amb) .k48a,.k35z.all .k48g,.k35z.amb .k48g,.k35z.all .k48n,.k35z.amb .k48n{display:none}
-.k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px;width:100%}
-#ov .k35z .k35zg .ak-chip{width:100%;padding:4px 6px 0}
+.k35zg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;width:100%}
+.k35z.all{gap:16px}
+#ov .k35z .k35zg .ak-chip{width:100%;padding:4px 6px 0;height:46px}
 
 .ak-fso .ak-ic{font-size:26px}
 #ov .ak-st .svx{position:absolute;right:26px;top:26px;width:60px;height:60px;border-radius:var(--ak-r-m);background:#fff;color:var(--ak-deep);box-shadow:0 6px 0 var(--ak-ice);border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:32px}
@@ -7452,7 +7453,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (!b) return;
           const b0 = bank;
           // K38: vyzvednutí odměny má vlastní zvuk (claim), klik by zněl zároveň s ním
-          if (b.matches(".k7take,.k12take,.n8take,.dgb")) return;
+          if (b.matches(".k7take,.k12take,.n8take,.dgb,.k35z [data-r],.k35z [data-a],.k35z [data-z]")) return; // K48: ani ve zkoušce zvuků
           setTimeout(() => play(bank < b0 ? "buy" : "click"), 0);
         },
         true,

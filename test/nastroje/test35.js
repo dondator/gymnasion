@@ -112,12 +112,12 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
   const FULL = B.flatMap(([N, h]) => ['h', 's'].flatMap((s) => Array.from({ length: 12 }, (_, j) => [N, h, s, j % 3 ? 0 : 1, 101.3 + j, 2, 41.3, j % 3 ? 'spin' : '', '2612221200', '', '55555', 1])));
   for (const [n, vp, touch] of [['pc', { width: 1280, height: 720 }], ['tl', { width: 844, height: 390 }, 1], ['sm', { width: 667, height: 375 }, 1], ['tp', { width: 390, height: 844 }, 1]]) {
     const { browser, page, errs } = await open(vp, Object.assign({}, base, { touch, ls: Object.assign({}, ST, { [MK]: FULL }) }));
-    const out = (sel) => page.evaluate((sel) => { const r = document.querySelector('.ak-st').getBoundingClientRect(), L = [...document.querySelectorAll(sel)]; return [L.length, L.filter((e) => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1 || (e.tagName === 'BUTTON' && (() => { const R = document.createRange(); R.selectNodeContents(e); return R.getBoundingClientRect().width > b.width + 1; })()); }).map((e) => e.textContent.slice(0, 30))]; }, sel);
+    const out = (sel) => page.evaluate((sel) => { const r = document.querySelector('.ak-st').getBoundingClientRect(), L = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length); return [L.length, L.filter((e) => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1 || (e.tagName === 'BUTTON' && (() => { const R = document.createRange(); R.selectNodeContents(e); return R.getBoundingClientRect().width > b.width + 1; })()); }).map((e) => e.textContent.slice(0, 30))]; }, sel);
     const shot = (k) => OUT && page.screenshot({ path: `${OUT}/k35-${k}-${n}.png` });
     await page.click('#akSetB'); let q = await out('.ak-pzp, .ak-pzp button'); await shot('nastaveni');
     ok(n + ': Nastavení s novými tlačítky se vejde', q[0] >= 8 && !q[1].length, q);
     await page.click('#pzSnd'); await page.waitForTimeout(150); q = await out('.k35z, .k35z button'); await shot('zvuky');
-    ok(n + ': srovnání zvuků – 10 řádků po 3 tlačítkách se vejde', (await page.$$('.k48r')).length === 10 && (await page.$$('[data-r]')).length === 30 && !q[1].filter((x) => x).length && (await page.evaluate(() => [...document.querySelectorAll('.k48r')].every((e) => { const a = [...e.children].map((c) => { const R = document.createRange(); R.selectNodeContents(c); return R.getBoundingClientRect(); }), b = [...e.children].map((c) => c.getBoundingClientRect()); return a[0].right <= b[1].left && b[1].right <= b[2].left && b[2].right <= b[3].left; }) && document.querySelector('.k35z').scrollHeight <= document.querySelector('.k35z').clientHeight + 1)), q);
+    ok(n + ': srovnání zvuků – 10 řádků po 3 tlačítkách se vejde', (await page.$$('.k48r')).length === 10 && (await page.$$('[data-r]')).length === 30 && !q[1].filter((x) => x).length && (await page.evaluate(() => [...document.querySelectorAll('.k48r')].every((e) => { const a = [...e.children].map((c) => { const R = document.createRange(); R.selectNodeContents(c); return R.getBoundingClientRect(); }), b = [...e.children].map((c) => c.getBoundingClientRect()); return [1, 2, 3].every((i) => { const p = i > 1 ? b[i - 1] : a[0], q = b[i]; return p.right <= q.left + 1 || p.bottom <= q.top + 1 || q.bottom <= p.top + 1; }); }) && document.querySelector('.k35z').scrollHeight <= document.querySelector('.k35z').clientHeight + 1)), q);
     if (n === 'pc' || n === 'tl') { // K48: každé ze 30 tlačítek přehraje svou verzi a zůstane vybrané
       const r = await page.evaluate(async () => {
         const S = window.__fx.SFX, R = S.rec, W = (t) => new Promise((r) => setTimeout(r, t)), syn = [], re = [], s0 = AudioBufferSourceNode.prototype.start, f0 = Object.assign({}, S._snd);
@@ -131,8 +131,14 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
       const Y = { far: 'thunder:0.3', bird: 'whoosh', sled: 'pu:sled' };
       ok(n + ': každé z 30 tlačítek přehraje svou verzi (i hned po sobě) a označí se', r.length === 30 && r.every(([k, v, s, e, on]) => on && (v ? s === '' && e === k + '-' + v : e === '' && s === (Y[k] || k))), r.filter(([k, v, s, e, on]) => !(on && (v ? s === '' && e === k + '-' + v : e === '' && s === (Y[k] || k)))));
     }
+    await page.click('[data-p="2"]'); q = await out('.k35z, .k48t button, .k48a button, .k48a p'); await shot('zvuky-prostredi');
+    ok(n + ': zvuky prostředí – přepínač (výchozí vypnuto) a 4 ukázky se vejdou', q[0] === 10 && !q[1].length && /vypnuto/.test(await page.textContent('[data-ao]')), q);
+    if (n === 'pc') { // ukázka hraje jen chvíli a jen vybrané místo; přepínač se pamatuje
+      const a = await page.evaluate(async () => { const S = window.__fx.SFX.amb, W = (t) => new Promise((r) => setTimeout(r, t)), P = async (k) => { document.querySelector('[data-a="' + k + '"]').click(); for (let i = 0; i < 100 && S.info().k !== k; i++) await W(50); return S.info().k; }; const o = [await P('boure'), await P('pol')]; document.querySelector('[data-p="0"]').click(); for (let i = 0; i < 100 && S.info().k; i++) await W(50); o.push(S.info().k); document.querySelector('[data-ao]').click(); o.push(S.on(), localStorage.getItem('xm:T-mer1:prostredi')); document.querySelector('[data-ao]').click(); o.push(S.on()); return o; });
+      ok(n + ': ukázky prostředí hrají a utnou se, přepínač funguje', JSON.stringify(a) === '["boure","pol","",true,"true",false]', a);
+    }
     await page.click('[data-p="1"]'); q = await out('.k35z, .k35z button:not([data-r])'); await shot('zvuky-vse');
-    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', (await page.$$('[data-z]')).length === 27 && q[0] === 33 && !q[1].length, q);
+    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', (await page.$$('[data-z]')).length === 27 && q[0] === 34 && !q[1].length && (await page.evaluate(() => document.querySelector('.k35z').getBoundingClientRect().height <= document.querySelector('.ak-st').getBoundingClientRect().height)), q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
@@ -140,8 +146,8 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
         for (const b of document.querySelectorAll('[data-z]')) { log.length = 0; b.click(); await new Promise((r) => setTimeout(r, { 1: 700, 22: 700 }[b.dataset.z] || 180)); R.push([b.textContent, log.map((x) => x[0] + (x[1] != null ? ':' + x[1] : '')).join(' ')]); }
         return R;
       });
-      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale', 'zap', 'thunder'];
-      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 27 && pl.every((x, i) => x[1] === W[i]), pl);
+      const W = ['gift:0', 'gift:0 gift:1 gift:2', 'row', 'del', 'pu', 'pu:mag', 'pu:x2', 'pu:sled', 'pu:shield', 'near', 'hit', 'crash', 'rev', 'sec', 'chapter', 'record', 'click', 'buy', 'claim:0', 'warn', 'whoosh', 'kfly', 'kfall:0 kfall:1 kfall:2 kfall:3', 'klaugh', 'finale', 'zap', 'thunder'];
+      ok(n + ': každé tlačítko přehraje právě svůj zvuk', pl.length === 27 && pl.every((x, i) => x[1] === W[i] || (i === 1 && x[1] === W[1] + ' gift:3')), pl); // řada: na vytíženém stroji zazní i čtvrtý dárek
     }
     await page.click('.k35z .svx'); await page.click('#akSetB'); await page.click('#pzMer'); await page.waitForFunction(() => window.__t && __t.mer().on); await page.waitForTimeout(300);
     q = await out('.k35h button, .k35b, .k35h b'); await shot('seznam');

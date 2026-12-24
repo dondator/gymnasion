@@ -215,7 +215,7 @@ async function hudba() {
   }
   let G = await game(), m;
   ok('před dotykem: nic nehraje a nic se nestahuje', (m = await G.mu()).els.length === 0 && !req.length, [m, req]);
-  await G.page.mouse.click(5, 5); await G.page.waitForTimeout(50); await W(G.page, 3300); m = await G.mu();
+  await G.page.mouse.click(5, 5); await G.page.waitForTimeout(50); await G.page.waitForFunction(() => window.__fx.SFX._mu().els.some((e) => e.k === 'menu' && e.playing && e.v > 0.99), null, { polling: 15, timeout: 8000 }).catch(() => {}); m = await G.mu();
   ok('po dotyku hraje menu a je opravdu slyšet', full(m, 'menu') && m.lvl.menu > -40 && m.lvl.les < -70, m);
   ok('stažené je jen menu', new Set(req).size === 1 && req[0] === 'menu', req);
   // smyčka 5s skladby: hlasitost nesmí nikdy spadnout k nule
@@ -370,5 +370,5 @@ async function hudba() {
   await G.ctx.close();
   await browser.close(); srv.close();
 }
-// CAST=hudba = jen hudba
-(async () => { if (process.env.CAST !== 'hudba') await zvuky(); await hudba(); console.log(`${nOk} OK, ${nBad} selhalo`); process.exit(nBad ? 1 : 0); })();
+// CAST=hudba = jen hudba, CAST=zvuky = jen zvuky
+(async () => { if (process.env.CAST !== 'hudba') await zvuky(); if (process.env.CAST !== 'zvuky') await hudba(); console.log(`${nOk} OK, ${nBad} selhalo`); process.exit(nBad ? 1 : 0); })();
