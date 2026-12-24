@@ -21,7 +21,7 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   ok(good && new Set(Object.values(P)).size === 4 && P[2] === noc.pal, 'přepínání 2, 3, 4 a 5 bez menu: každá sada pokaždé stejná, nic nezůstane');
   const m = await page.evaluate(() => { __go(5); __t.n8die(); __t.step(1 / 60); const d = __st().R5; __t.menu(); __t.step(1 / 60); __t.draw(); const a = __st(); __go(5); __t.menu(); __t.set('yr', 5); __t.k21do.go(); __t.draw(); const b = __st(); return [d, a, b, __t.k21().fly]; });
   ok(m[0] && m[1].pal === noc.pal && !m[1].R5, 'po pádu vzhled zůstane, menu ho vrátí na noc');
-  ok(m[3] && !m[2].R5 && m[2].pal === noc.pal, 'Rudý měsíc má základní vzhled');
+  ok(m[3] && !m[2].R5 && m[2].pal === noc.pal, 'Rudý měsíc má v kole 1 základní vzhled (K60: v kole 5 má vzhled roku 5)');
   for (const low of [0, 1]) {
     const c = await page.evaluate((low) => {
       __t.menu(); __t.k21do.set({ k: 1 }); __fx.setLowFx(!!low); __go(5, 0, 1); let i = 0, look = true, aur = 1, z = new Set(), ov = new Set();

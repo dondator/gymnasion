@@ -1308,3 +1308,20 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   prvním klepnutím na danou věc. Náskok a Štít mají bublinu po letu u Znovu. Bublině v menu ustoupí postranní karta, takže nic nezakryje.
 - Nejbližší zamčený krok (`odNx`, prvek `#odN`) stojí v menu na svém budoucím místě se zámkem; další jsou skryté. V obchodě je ze zamčených záložek vidět jen ta na řadě.
 - Háčky: `__t.od()`; `__t.sec()` a `__t.set('nFl' | 'secU' | 'yr')` přepočítají odemčení bez bublin. `node test63.js` (OUT=, VP=, BALOO=).
+## K60: Rudý měsíc – vzhled podle kola, míchání překážek, blesky všude (24. 12.)
+- Dominik 23. 12. zrušil pravidlo „Rudý měsíc se nemění“. **Kolo N má vzhled roku N**, jakmile je v `ROKPAL` (`rokLook` = `yP()`, `rokN` vrací 0 = noc
+  pro rok bez sady). Teď tedy kolo 3 Svítání, kolo 4 Bouře, kolo 5 Cesta zpět, ostatní noc. Nový rok nic dalšího nepotřebuje, jen vlastní „měsíc“ v `moonSpr`, pokud nemá být noční.
+- **Míchání** (`r3Is`): od kola 3 v každém dalším kole, stejné tabulky `R3M` jako rok 3. **Blesky ve všech kapitolách** (`k43On`): od kola 4, hodnoty
+  roku 4 (`K43LT`, `Y16.lN[4]`), tedy i pól: delší varování a méně vícenásobných než dřív. Zvuky jsou společné. **Hustota a rychlost kol beze změny**,
+  kola 1 a 2 celá beze změny (`ROKY='[-1]' RMS=955 node trat.js`). Skóre, žebříček a server beze změny.
+- **Přechod mezi koly** (pól → les) bez záseku: vzhled je po úsecích (`R3.z[0…11]`). `rokStep` (volá `prStep`) dá 9,5 s před hranicí nový vzhled jen lesu
+  (úseky 0–2, nejsou vidět), `prPre` ho předkreslí po jedné vrstvě, za přechodu se každá vrstva kreslí ve vzhledu své kapitoly (`rokAs(vzhled, fn)`), po přechodu
+  se přepnou společné barvy (`rokGl`) a po odjezdu posledních kulis pólu úseky 3–11 (`rokZ`). Nic se hromadně nemaže (`rokPal` = tvrdé přepnutí, jen start a menu).
+  Obloha, sníh, vítr, mraky a barva země jedou podle podílů `R3.a` (rok 3), `R3.b` (rok 4), `R3.c` (rok 5) a `R3.G` (`rokFr`, jednou za snímek).
+  **Kdo přidá vzhled dalšího roku**: v kreslení se ptát na `R3.a` / `R3.b` (obloha, sníh), nebo na `R3.z[úsek]`, ne na `R3.on` / `R4` přímo; ty platí jen uvnitř `rokAs`.
+- **Měsíc** (`rmMoon`): Dominik 24. 12. vybral pro kolo 3 i 4 velký rudý měsíc nízko nad obzorem místo slunce a rudější oblohu (`RMT`), v obou kolech na
+  stejném místě. Kolo 5 (Cesta zpět, K48) má svůj velký měsíc nahoře, v Rudém měsíci rudý.
+- Nástroje: `test60.js` (kola 1–5 celá: vzhled, míchání, blesky, plynulost přechodů, hustota a rychlost, pád v přechodu, úsporný režim), `rm60shot.js`
+  (snímky variant a přechodů), `bot.js` umí `"rm":1,"rk":3,"rp":2,"stopAtPas":true`, `prechodperf.js` umí `"fly":1,"ps":[3],"k":2`.
+- **Měření** (bot pro, n = 200 na kapitolu, start na začátku kapitoly; úmrtí na 100 s letu): kolo 3 1,54 → 1,51, kolo 4 1,66 → 1,50, tedy ne těžší. Od začátku
+  soutěže nedoletěl bot do kola 3 ani jednou ze 400 letů. Čas snímku kola 3 stejný, kolo 4 asi o 2–12 % víc podle kapitoly (mraky), přechody ve stejném rozmezí.
