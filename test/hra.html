@@ -7186,12 +7186,13 @@ body.tight .sh-root .sh-grid.k17g {
         zap: [0.232, 0.22], thunder: [0.179, 0.179], far: [0.0534, 0.0538], bird: [0.05, 0.0504], whoosh: [0.0498, 0.0503],
         sled: [0.0771, 0.0835], kfly: [0.164, 0.159], klaugh: [0.245, 0.247], crash: [0.269, 0.269], hit: [0.127, 0.127],
       },
-      RSEL = {}, // <<< výchozí volba pro všechny hráče, např. { zap: "a", bird: "b" }; prázdné = všude dnešní zvuky
+      // výchozí volba pro všechny hráče = výběr majitele 24. 12.; "" = tónový zvuk z SND
+      RSEL = { zap: "b", thunder: "b", far: "b", bird: "a", whoosh: "b", sled: "b", kfly: "b", klaugh: "b", crash: "a", hit: "b" },
       RSYN = { far: ["thunder", 0.3], bird: ["whoosh"], sled: ["pu", "sled"] }, // dnešní zvuk role, když se jmenuje jinak
       rbuf = {}; // { "zap-a": AudioBuffer | "ceka" | "chyba" }
     let rcb = null, // zkouška zvuků: co udělat po načtení
       rtst = null;
-    if (ZKUS && GU && GU.test) Object.assign(RSEL, LS.get("xm-santa-zvuky", null) || {});
+    if (ZKUS && GU && GU.test) Object.assign(RSEL, LS.get("xm-santa-zvuky2", null) || {});
     const recRole = (name, arg, role) => role || (name === "thunder" && arg && arg < 1 ? "far" : name === "pu" ? (arg === "sled" ? "sled" : "") : name);
     // načte a rovnou rozbalí jeden soubor (jde to i před prvním dotykem, kdy zvukový výstup ještě není)
     function recLoad(k) {
@@ -7241,10 +7242,9 @@ body.tight .sh-root .sh-grid.k17g {
     }
     function recSet(role, src) {
       if (!REC[role]) return;
-      if (src) RSEL[role] = src;
-      else delete RSEL[role];
+      RSEL[role] = src || "";
       if (src) recLoad(role + "-" + src);
-      if (ZKUS && GU && GU.test) LS.set("xm-santa-zvuky", RSEL);
+      if (ZKUS && GU && GU.test) LS.set("xm-santa-zvuky2", RSEL);
     }
     // zkouška zvuků: hned zahraje danou verzi (bez omezení četnosti) a utne předchozí; vrací "a" | "b" | "" = co opravdu hraje
     function recTest(role, src) {
@@ -7265,17 +7265,19 @@ body.tight .sh-root .sh-grid.k17g {
       a._hi.connect(o._hi || o);
       return a;
     }
-    // ----- K55: zvuky prostředí (NÁVRH, výchozí stav vypnuto): tiché smyčky zvuky/amb-*.mp3 za letu, asi 12 dB pod hudbou.
+    // ----- K55: zvuky prostředí: tiché smyčky zvuky/amb-*.mp3 za letu, asi 12 dB pod hudbou. Všem hraje jen Bouře v roce 4;
+    // ostatní místa jsou vypnutá (AMB.on = přepínač ve zkoušce zvuků, jen ve zkušební verzi).
     // Soubor má na konci 0,4 s navíc = opakovaný začátek, smyčka se točí uvnitř něj, takže zpoždění mp3 na švu nevadí.
-    const AMB = { on: false, g: 0.174, L: 348390 / 44100, k: "", s: null, tm: 0, t1: 0 }; // <<< on: true = zapnuto pro všechny
+    const AMB = { on: false, g: 0.174, L: 348390 / 44100, k: "", s: null, tm: 0, t1: 0 };
     if (ZKUS && GU && GU.test && LS.get("xm-santa-prostredi", false) === true) AMB.on = true;
-    const ambWant = () => (!AMB.on || !snd || st !== "play" ? "" : rokLook() === 4 ? "boure" : ["", "mesto", "mraky", "pol"][pas] || "");
+    const ambWant = () => (!snd || st !== "play" ? "" : rokLook() === 4 ? "boure" : AMB.on ? ["", "mesto", "mraky", "pol"][pas] || "" : "");
     function ambTick() {
       try {
         if (!ac || ac.state !== "running") return;
         const k = performance.now() < AMB.t1 ? AMB.k : ambWant(),
           b = k && rbuf["amb-" + k];
         if (k && !b) recLoad("amb-" + k);
+        else if (yr === 4 && !b) recLoad("amb-boure"); // bouře předem už v menu, jen kdo je v roce 4
         if (AMB.s) AMB.s.g.gain.setTargetAtTime(AMB.s.k === k ? AMB.g * vg("s") * (st === "play" && paused ? 0.35 : 1) : 0, ac.currentTime, 0.4);
         if (AMB.s && AMB.s.k !== k) {
           AMB.s.s.stop(ac.currentTime + 2.5);
@@ -7294,16 +7296,12 @@ body.tight .sh-root .sh-grid.k17g {
           s.start(ac.currentTime, 0.15);
           AMB.s = { k, s, g };
         }
-        if (!AMB.on && !AMB.s && !k) {
-          clearInterval(AMB.tm);
-          AMB.tm = 0;
-        }
       } catch (e) {}
     }
     const ambRun = () => {
       if (!AMB.tm) AMB.tm = setInterval(ambTick, 150);
     };
-    if (AMB.on) ambRun();
+    ambRun();
     function ambSet(v) {
       AMB.on = !!v;
       if (ZKUS && GU && GU.test) LS.set("xm-santa-prostredi", AMB.on);
@@ -11899,7 +11897,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // >>> K35: režim měření (MER, viz úplný začátek skriptu) a zkouška zvuků. Popis v test/nastroje/README.md, oddíl K35.
   const TXT35 = {
-    amb: "Prostředí", ambT: "Zvuky prostředí za letu: ", ambN: "Tlačítko s místem přehraje 8 s ukázky, potichu pod hudbou, tak jak by hrála za letu. V Lese (kromě roku 4) nehraje nic.",
+    amb: "Prostředí", ambT: "Město, mraky a pól za letu: ", ambN: "Tlačítko s místem přehraje 8 s ukázky, potichu pod hudbou, tak jak by hrála za letu. Bouře hraje v roce 4 všem, ostatní místa jen po zapnutí.",
     cmp: "Srovnat nové zvuky", all: "Všechny zvuky", now: "Dnešní", pick: "Žlutá verze hraje i ve hře (jen u tebe).", wait: "Načítám nahrávku…", miss: "Nahrávka se nenačetla, hraje dnešní zvuk.",
     mer: "Měření obtížnosti", snd: "Zkouška zvuků", end: "Ukončit měření", res: "Výsledky měření", list: "Seznam", bare: "Holý let", sh: "Se štítem",
     note: "Klepni na blok a leť, skončíš pádem nebo na konci bloku. Tvůj postup a dárky se nemění.",
