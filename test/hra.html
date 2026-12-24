@@ -10711,9 +10711,9 @@ body.tight .sh-root .sh-grid.k17g {
   // wx = o kolik s je delší varování za každou čáru navíc (K13: dvojité a trojité blesky)
   // K61: vlna = událost, kterou je potřeba přežít. frz = postup stojí (čas kapitoly t, skóre, pruh, rekord vzdálenosti): od chvíle, kdy
   // z obrazu zmizí poslední překážka, do konce vlny. pz / py = o kolik s je delší pauza mezi vlnami proti tabulkám (lw) v rocích
-  // a v příběhu (dřív se do ní počítala i sama vlna), kr / ky = klid po přežité vlně (s), wr / wy = delší varování, gr / gy = nejmenší pohodlné
+  // a v příběhu (dřív se do ní počítala i sama vlna), kr / ky = klid po přežité vlně (s; v rocích po kapitolách), wr / wy = delší varování, gr / gy = nejmenší pohodlné
   // místo mezi dvěma čarami, dir = kam blesk hráče poslal naposledy (střídá se).
-  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2, wx: 0.3, frz: false, pz: 8, dir: 0, wy: 0.4, wr: 0, gy: 200, gr: 150, ky: 7, kr: 5, py: 14 };
+  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2, wx: 0.3, frz: false, pz: 13, dir: 0, wy: 0.4, wr: 0, gy: 200, gr: 180, ky: 8, kr: [5, 5, 3.5, 5], py: 14 };
   const k6Solo = () => (yMode ? "" : SOLO6[zi] || "");
   function k6Start() {
     lcs = [];
@@ -10976,7 +10976,7 @@ body.tight .sh-root .sh-grid.k17g {
       LTK.n = 0;
     }
     LTK.n++;
-    const n = cap > 2 && LTK.n > F && rnd() < 0.4 ? 3 : 2;
+    const n = cap > 3 && LTK.n > F && rnd() < 0.4 ? 3 : 2;
     if (LTK.log.length < 200) LTK.log.push([+t.toFixed(1), n, cap]);
     return n;
   }
@@ -11022,7 +11022,8 @@ body.tight .sh-root .sh-grid.k17g {
         best = ys;
       }
     }
-    if (!best) best = n > 2 ? [lo, 256, hi] : py < 256 ? [lo, 256] : [256, hi];
+    if (!best && n > 2) return k15Lay(2, lo, hi, py); // tři čáry se kolem této výšky nevejdou
+    if (!best) best = py < 256 ? [lo, 256] : [256, hi];
     LT.dir = Math.sign(k15Move(best, py)) || LT.dir;
     return best;
   }
@@ -11128,7 +11129,7 @@ body.tight .sh-root .sh-grid.k17g {
             LT.ph = 0;
             LT.frz = false;
             LT.next = t + (lw + (yMode ? LT.pz : LT.py)) * R(0.85, 1.15);
-            nextObs = dist + v * (0.35 + (yMode ? LT.kr : LT.ky));
+            nextObs = dist + v * (0.35 + (yMode ? LT.kr[pas] : LT.ky));
             ltGift(v);
           }
         }
