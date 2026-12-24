@@ -34,6 +34,10 @@ insert into public.nr_cfg(k, v) values
   ('pen_let_s', '18'), ('pen_let_k', '200'), ('pen_off_den', '4000'), ('pen_off_dur', '3600'), ('pen_cil_off', '3500'), ('pen_lvl_den', '5'),
   -- K34 ohlasy: zpráv za den a celkem na účet, nejkratší text s odměnou, dárky za první zprávu, počet kol otázky „Baví tě to?“
   ('ohl_den', '5'), ('ohl_celkem', '30'), ('ohl_min', '20'), ('ohl_darky', '300'), ('ohl_kol', '2'),
+  -- K58 vánoční dárek za první dny: kdo od „od“ do „do“ včetně (pražský čas startu letu) doletí aspoň jeden platný let dlouhý aspoň min_s
+  -- sekund, dostane jednou za účet rámeček První Vánoce, titul U toho od začátku a „darky“ dárků. Změna dat (než první den začne):
+  -- update public.nr_cfg set v = v || '{"od":"2026-12-25","do":"2026-12-27"}' where k = 'vanoce';
+  ('vanoce', '{"od":"2026-12-24","do":"2026-12-26","min_s":10,"darky":500}'),
   -- K51 NABÍDKA DNE: slevy = [cena do, sleva %, sleva %] (hráč dostane náhodně jednu z obou; null = cokoliv dražšího), zaokr = cena
   -- zaokrouhlená na násobek, kos = nabízet postavy, pohony a stopy, gad = když už má hráč všechny, nabízet gadgety, zap = false vypne nabídku.
   -- Změna např.: update public.nr_cfg set v = jsonb_set(v, '{zap}', 'false') where k = 'nab';   (platí od další nabídky, dnešní se nemění)
@@ -403,9 +407,30 @@ begin
   if coalesce(pr.med, 0) >= 25 then ti := array_append(ti, 'sberatel'::text); end if;
   if coalesce(pr.legenda, false) then ti := array_append(ti, 'legenda'::text); end if;
   if pr.radce is not null then ti := array_append(ti, 'radce'::text); end if;   -- K34: první zpráva autorovi
+  if exists (select 1 from nr_odmena where user_id = p_uid and druh = 'v26') then   -- K58: vánoční dárek za první dny
+    fr := array_append(fr, 'vanoce26'::text); ti := array_append(ti, 'odzacatku'::text);
+  end if;
   return jsonb_build_object('ramecky', to_jsonb(fr), 'tituly', to_jsonb(ti), 'korunky', tw >= 1,
     'korunka', ld = 1 and dy = nr_dnes() - 1, 'serie', sn, 'serie_nej', sb,
     'vyhry_tyden', tw, 'vyhry_den', td, 'top3_tyden', t3, 'nej_celkem', pr.nej_celkem);
+end $$;
+
+-- ---------- VÁNOČNÍ DÁREK ZA PRVNÍ DNY (K58) ----------
+-- Založí hráči nevyzvednutý dárek (nr_odmena, druh 'v26'), když má platný let z období v nr_cfg 'vanoce'. Rozhoduje čas startu letu
+-- na serveru, hodiny v telefonu na to nemají vliv. Volá se po letu a z nr_info: let uvolněný z karantény až po Vánocích se tak taky uzná.
+-- Pevné období v klíči = jednou za účet. Chyba (třeba špatně přepsané nastavení) nesmí shodit let ani nr_info.
+create or replace function public.nr_vanoce(p_uid uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare c jsonb := nr_c('vanoce');
+begin
+  if c is null or nr_dnes() < (c->>'od')::date or exists (select 1 from nr_odmena where user_id = p_uid and druh = 'v26') then return; end if;
+  if exists (select 1 from nr_let where user_id = p_uid and stav = 'ok' and dur >= (c->>'min_s')::numeric
+               and t0 >= nr_ts((c->>'od')::date) and t0 < nr_ts((c->>'do')::date + 1)) then
+    insert into nr_odmena(user_id, druh, obdobi, darky, veci, popis)
+    values (p_uid, 'v26', date '2026-12-24', (c->>'darky')::int, '{"ramecek":"vanoce26","titul":"odzacatku"}', 'První Vánoce')
+    on conflict do nothing;
+  end if;
+exception when others then raise warning 'nr_vanoce: %', sqlerrm;
 end $$;
 
 -- ---------- STATISTIKY (součty ze souhrnů letů; stropy) ----------
@@ -546,7 +571,7 @@ begin
   update nr_let set t1 = now(), p1 = case when v_stav = 'x' then null else p_pos end, sc1 = sc, dur = round(el, 1),
                     sum = p_sum, stav = v_stav, duvod = v_duvod
    where id = p_id;
-  if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); end if;
+  if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); perform nr_vanoce(u); end if;
   -- K30: dárky z letu do peněženky (strop podle délky letu na serveru); neplatný let jako let bez připojení (denní strop)
   if p_sum ? 'ear' then
     if v_stav = 'x' then
@@ -617,11 +642,14 @@ end $$;
 
 -- základní informace pro hru: čas uzávěrek, čekající odměny, moje kosmetika a „nej“ ve statistikách
 create or replace function public.nr_info() returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql volatile security definer set search_path = public as $$
 declare u uuid := nr_hrac();
 begin
+  perform nr_vanoce(u);   -- K58
   return jsonb_build_object('ted', now(), 'konec_dne', nr_ts(nr_dnes() + 1), 'konec_tydne', nr_ts(nr_tyden(nr_dnes()) + 7),
-    'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
+    'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null and druh in ('d', 'w')),
+    -- K58: nevyzvednutý vánoční dárek (vyzvedne se přes nr_vyzvednout); null = není
+    'vanoce', (select jsonb_build_object('id', id, 'darky', darky) from nr_odmena where user_id = u and druh = 'v26' and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
     'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
@@ -743,7 +771,7 @@ language sql stable security definer set search_path = public as $$
                       where q.druh = o.druh and q.obdobi = o.obdobi and q.misto <= 3))
          order by o.druh = 'w' desc, o.obdobi desc), '[]')
   from nr_odmena o left join nr_vysledek v on v.user_id = o.user_id and v.druh = o.druh and v.obdobi = o.obdobi
-  where o.user_id = nr_hrac() and o.vyzvednuto is null $$;
+  where o.user_id = nr_hrac() and o.vyzvednuto is null and o.druh in ('d', 'w') $$;   -- vánoční dárek (v26) jde přes nr_info
 
 -- vyzvednutí: vrátí dárky a věci, podruhé nic
 create or replace function public.nr_vyzvednout(p_id bigint) returns jsonb

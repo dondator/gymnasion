@@ -1205,3 +1205,17 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
+## K58: vánoční dárek za první dny (24. 12.)
+- Kdo od 24. do 26. 12. (pražský čas **startu letu na serveru**) doletí aspoň jeden platný let dlouhý aspoň 10 s (klasika i Rudý měsíc), dostane jednou
+  za účet rámeček **První Vánoce** (`vanoce26`), titul **U toho od začátku** (`odzacatku`) a 500 dárků. Hodiny v telefonu na to nemají vliv; let bez připojení se
+  nepočítá. Data, nejkratší let a počet dárků jsou na jednom místě: `nr_cfg` klíč `vanoce` (`od`, `do` včetně, `min_s`, `darky`).
+  Názvy a texty ve hře: `VAN26`.
+- Server: `nr_vanoce(uid)` založí řádek `nr_odmena` s druhem `v26` (unikátní na hráče). Volá se z `nr_let_konec` a z `nr_info` (proto už není `stable`), takže let
+  uvolněný z karantény nebo soubor spuštěný až druhý den se uzná zpětně. `nr_info.vanoce` = `{id, darky}` nevyzvednutého dárku, vyzvednutí `nr_vyzvednout`.
+  Rámeček a titul dává `nr_kosm` podle řádku `v26`. `nr_odmeny` vrací jen druhy `d` a `w`, starší hra tedy dárek nevidí a funguje dál. `nr8_spusteni.sql`
+  maže `nr_let` i `nr_odmena`: lety před spuštěním ostré hry se nepočítají.
+- Hra: `N8.vanCheck` (menu; jen když v něm není jiné okno), okno `N8U.vanoce` ve dvou krocích: Rozbalit (vyzvedne na serveru) → Nasadit (uloží rámeček a titul).
+  Zavřené bez rozbalení se vrátí při dalším spuštění hry. Rámečky jsou vidět v žebříčku (Týden, Dnes, Celkem), na kartě hráče, u obrázku v horní liště menu i po letu
+  (`akAvaFr`, platí pro všechny rámečky) a v malém žebříčku po letu: ten má u přihlášeného hráče nově obrázky postav, v Celkem kvůli místu bez hvězdy úrovně (`.k11a`).
+  Titul je vidět na kartě a ve vlastním řádku velkého žebříčku.
+- Kontroly: `test/server/test/vanoce.test.sql` (20, v `spust.sh`), `node test58.js` (31, `OUT=složka` uloží snímky).

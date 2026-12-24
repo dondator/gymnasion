@@ -15286,10 +15286,11 @@ body.tight .sh-root .sh-grid.k17g {
         const pz = rm ? [] : W.map((r) => postupSc(r.sc));
         el.classList.toggle("k11b3", N < 5);
         el.classList.toggle("k11z", pz.some(Boolean));
+        el.classList.toggle("k11a", N8.on()); // K58: obrázek s rámečkem u jména (hvězda úrovně mu v Celkem uvolní místo)
         el.innerHTML =
           head(em, over) +
           '<span class="k11bl" style="height:' + W.length * H + 'px">' +
-          W.map((r, i) => '<span class="k11br' + (r.me ? " me" : "") + (pz[i] ? " " + pzB(pz[i].N) : "") + '"><span class="k11rk">' + r.pos + '.</span><span class="k11nm">' + esc(r.nm || "") + "</span>" + k8Lv(r.r || {}) + '<span class="k11sc">' + (pz[i] ? pzH(pz[i], "pzE") : akN(r.sc)) + "</span></span>").join("") +
+          W.map((r, i) => '<span class="k11br' + (r.me ? " me" : "") + (pz[i] ? " " + pzB(pz[i].N) : "") + '"><span class="k11rk">' + r.pos + '.</span><span class="k11nm">' + (N8.on() ? N8U.head(r.me ? null : (r.r || {}).look, 32, r.me ? (N8.st().info || {}).ramecek : (r.r || {}).frame, "k11av") : "") + "<span>" + esc(r.nm || "") + "</span></span>" + k8Lv(r.r || {}) + '<span class="k11sc">' + (pz[i] ? pzH(pz[i], "pzE") : akN(r.sc)) + "</span></span>").join("") +
           "</span>";
         const R = [...el.querySelectorAll(".k11br")],
           me = R[wi],
@@ -15518,6 +15519,8 @@ body.tight .sh-root .sh-grid.k17g {
           S.info = d;
           S.kosm = d && d.kosm;
           S.nej = (d && d.nej) || {};
+          setTimeout(akAvaFr, 0);
+          setTimeout(vanCheck, 900); // K58: menu už stojí, když server odpoví
           // K30: peněženka na serveru (chybějící nr_pen_stav = starší SQL → místní ekonomika)
           rpc("nr_pen_stav")
             .then((r) => PEN.apply(r && r.pen))
@@ -15714,7 +15717,7 @@ body.tight .sh-root .sh-grid.k17g {
       rpc("nr_profil_uloz", { p_look: look, p_ramecek: null, p_titul: null, p_lvl: lvlGet().lvl, p_med: medCnt() })
         .then((d) => { if (d && d.kosm) S.kosm = d.kosm; })
         .catch(() => {});
-      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; }).catch(() => {});
+      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; vanCheck(); akAvaFr(); }).catch(() => {});
     }
     // --- záloha celého postupu (vyhrává verze s víc lety)
     const pre = () => "xm:" + SID + ":";
@@ -15791,9 +15794,45 @@ body.tight .sh-root .sh-grid.k17g {
       PEN.flush().then(() => PEN.note());
       PEN.note();
       pull();
+      setTimeout(vanCheck, 350);
       if (performance.now() - S.odmT < 60000 && S.odmT) return;
       S.odmT = performance.now();
-      rpc("nr_odmeny").then((L) => { if (L && L.length) resWin(L[0]); }).catch(() => {});
+      rpc("nr_odmeny").then((L) => {
+        // K58: přes otevřený vánoční dárek se výsledky neukážou, počkají na další menu
+        if (ov.querySelector(".n8van")) S.odmT = 0;
+        else if (L && L.length) resWin(L[0]);
+      }).catch(() => {});
+    }
+    // K58: vánoční dárek čeká na serveru → okno v menu, jakmile v něm není jiné. Zavřený bez rozbalení se vrátí při dalším spuštění hry.
+    let vanT = 0;
+    function vanCheck() {
+      clearTimeout(vanT);
+      const o = S.info && S.info.vanoce;
+      if (!o || S.vanX || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
+      if (ov.querySelector(".n8ov,.k7w,.ovl")) return void (vanT = setTimeout(vanCheck, 1500));
+      N8U.vanoce(
+        o,
+        (done) =>
+          rpc("nr_vyzvednout", { p_id: o.id })
+            .then((d) => {
+              // ok = false: dárek už je vyzvednutý na jiném zařízení – rámeček a titul platí i tak, dárky už v peněžence jsou
+              S.info.vanoce = null;
+              if (d && d.ok) {
+                SFX.play("claim");
+                if (d.pen) PEN.apply(d.pen);
+                const sn = document.getElementById("sackN");
+                if (sn) sn.textContent = bank;
+              }
+              done(true);
+              return rpc("nr_info").then((i) => { S.info = i; S.kosm = (i && i.kosm) || S.kosm; }).catch(() => {});
+            })
+            .catch(() => done(false)),
+        () =>
+          rpc("nr_profil_uloz", { p_look: null, p_ramecek: VAN26.frame, p_titul: VAN26.title, p_lvl: lvlGet().lvl, p_med: medCnt() })
+            .then(() => { if (S.info) S.info.ramecek = VAN26.frame, S.info.titul = VAN26.title; akAvaFr(); say(VAN26.later, 3200); })
+            .catch(() => say(VAN26.err)),
+        () => (S.vanX = true),
+      );
     }
     function resWin(o) {
       N8U.results(o, (w) => {
@@ -15859,6 +15898,7 @@ body.tight .sh-root .sh-grid.k17g {
               .then((d) => {
                 S.info = d;
                 S.kosm = d && d.kosm;
+                akAvaFr();
                 if (w.isConnected) { w.remove(); k7CardOpen(); }
               })
               .catch(() => {});
@@ -15907,9 +15947,31 @@ body.tight .sh-root .sh-grid.k17g {
     const u = avaH(look, sz);
     return u ? '<img src="' + u + '" alt="">' : "";
   };
+  // K58: kresby – stromeček s dárkem (.vg dárek, .vl víko, .vs jiskry po rozbalení) a cesmína do rohu rámečku
+  const VANSVG = (() => {
+    const t = (y, w, h) => '<path d="M190 ' + y + "L" + (190 - w) + " " + (y + h) + "H" + (190 + w) + 'Z" fill="#1FBF74"/><path d="M190 ' + y + "L" + (190 + w) + " " + (y + h) + "H" + (190 + w * 0.25) + 'Z" fill="#17995C"/>',
+      b = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + c + '"/><circle cx="' + (x - 3) + '" cy="' + (y - 3) + '" r="3" fill="#fff"/>',
+      s = (x, y, r, c) => '<path d="M' + x + " " + (y - r) + "L" + (x + r * 0.28) + " " + (y - r * 0.28) + "L" + (x + r) + " " + y + "L" + (x + r * 0.28) + " " + (y + r * 0.28) + "L" + x + " " + (y + r) + "L" + (x - r * 0.28) + " " + (y + r * 0.28) + "L" + (x - r) + " " + y + "L" + (x - r * 0.28) + " " + (y - r * 0.28) + 'Z" fill="' + c + '"/>';
+    return '<svg class="n8tree" viewBox="0 0 380 500" preserveAspectRatio="xMidYMax slice"><rect width="380" height="500" fill="#0B1B55"/><circle cx="190" cy="215" r="170" fill="#12276A"/>' +
+      [[40, 70], [330, 60], [300, 190], [60, 220], [350, 300], [24, 330], [110, 40]].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5" fill="#A9BEF0"/>').join("") +
+      '<path d="M0 420Q190 380 380 420V500H0Z" fill="#fff"/><path d="M0 455Q190 425 380 455V500H0Z" fill="#D5E2FF"/><rect x="172" y="370" width="36" height="50" fill="#7A4A2A"/>' +
+      t(210, 125, 175) + t(135, 100, 140) + t(68, 72, 110) + b(150, 160, "#F0303A") + b(214, 238, "#3D8BFF") + b(140, 258, "#FFD21F") + b(228, 340, "#F0303A") + b(120, 356, "#3D8BFF") + b(180, 318, "#FFD21F") +
+      '<path d="M190 28l11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3z" fill="#FFD21F"/>' +
+      '<g class="vg"><rect x="206" y="386" width="110" height="78" rx="8" fill="#F0303A"/><rect x="280" y="386" width="36" height="78" fill="#C81C28"/><rect x="250" y="386" width="22" height="78" fill="#FFD21F"/><g class="vl"><rect x="198" y="366" width="126" height="28" rx="7" fill="#F0303A"/><path d="M284 366h33a7 7 0 017 7v14a7 7 0 01-7 7h-33z" fill="#C81C28"/><rect x="250" y="366" width="22" height="28" fill="#FFD21F"/><circle cx="246" cy="353" r="14" fill="none" stroke="#FFD21F" stroke-width="9"/><circle cx="276" cy="353" r="14" fill="none" stroke="#FFD21F" stroke-width="9"/></g></g>' +
+      '<g class="vs">' + s(261, 340, 26, "#FFD21F") + s(222, 362, 14, "#fff") + s(302, 356, 16, "#fff") + s(292, 312, 11, "#FFE680") + s(230, 316, 10, "#FFE680") + "</g></svg>";
+  })();
+  const VANHOLLY = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20 24Q18 15 12 15 11 9 5 9 5 3 1 2 8 0 12 4 17 3 19 9 24 13 22 23Z" fill="#1FBF74"/><path d="M20 24Q29 25 30 19 36 19 36 13 40 11 39 6 34 5 31 8 25 7 24 13 18 16 20 24Z" fill="#17995C"/><circle cx="16" cy="26" r="6.5" fill="#F0303A"/><circle cx="26" cy="25" r="6.5" fill="#C81C28"/><circle cx="21" cy="33" r="6.5" fill="#F0303A"/><circle cx="14" cy="24" r="1.8" fill="#fff"/><circle cx="19" cy="31" r="1.8" fill="#fff"/></svg>');
+  // K58: vánoční dárek za první dny – jména a texty na jednom místě. Data (od, do), nejkratší let a počet dárků má jen server
+  // (nr_cfg 'vanoce'); hra ukáže okno, když nr_info pošle vanoce = { id, darky }.
+  const VAN26 = {
+    frame: "vanoce26", frameN: "První Vánoce", title: "odzacatku", titleN: "U toho od začátku",
+    h1: "Veselé Vánoce!", p1: "Pod stromečkem na tebe něco čeká.", open: "Rozbalit",
+    h2: "Dárek za první dny", p2: "Rámeček a titul máš napořád. Později už je nikdo nezíská.", wear: "Nasadit", later: "Najdeš je na své kartě hráče.",
+    fr: "rámeček", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
+  };
   const N8U = (() => {
-    const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář" };
-    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce" };
+    const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář", [VAN26.frame]: VAN26.frameN };
+    const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", [VAN26.title]: VAN26.titleN };
     const SN = { best: "Nejdál", fl: "Počet letů", air: "Čas ve vzduchu", lng: "Nejdelší let", g: "Dárky celkem", gMx: "Dárky v letu", del: "Komíny celkem", delMx: "Komíny v letu", near: "Těsné průlety", nearMx: "Těsné průlety v letu", row: "Celé řady", rowMx: "Celé řady v letu", gold: "Zlaté dárky", goldMx: "Zlaté dárky v letu", pu: "Bonusy", puMx: "Bonusy v letu" };
     const MER = {
       posun: ["Posun za týden", "o kolik bodů se dostal dál", "Posun dnes"],
@@ -16182,7 +16244,50 @@ body.tight .sh-root .sh-grid.k17g {
         }
       });
     }
-    return { openBoard, close, results, card, cardHtml, cardWire, pick, FR, TI, isOpen: () => !!(W && W.isConnected) };
+    // --- K58: vánoční dárek. onOpen(hotovo(ano/ne)) vyzvedne dárek na serveru, onWear() nasadí rámeček a titul
+    function vanoce(o, onOpen, onWear, onX) {
+      const host = ov.querySelector(".ak-st");
+      if (!host) return null;
+      const V = VAN26;
+      host.insertAdjacentHTML(
+        "beforeend",
+        '<div class="n8ov n8van' + (isLowFx() ? " lf" : "") + '"><div class="n8pn n8vp"><button class="n8x">' + ai("x") + "</button>" + VANSVG +
+          '<div class="n8vt"><h3>' + V.h1 + '</h3><div class="n8vq">' + V.p1 + '</div><button class="n8btn n8vb">' + ai("gift") + "<span>" + V.open + '</span></button><em class="n8ve"></em></div></div></div>',
+      );
+      const w = host.lastElementChild;
+      let step = 1;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === w || e.target.closest(".n8x")) {
+          onX();
+          return w.remove();
+        }
+        const b = e.target.closest(".n8vb");
+        if (!b || b.disabled) return;
+        if (step === 2) {
+          onWear();
+          return w.remove();
+        }
+        b.disabled = true;
+        w.querySelector(".n8ve").textContent = "";
+        onOpen((good) => {
+          if (!w.isConnected) return;
+          if (!good) {
+            b.disabled = false;
+            w.querySelector(".n8ve").textContent = V.err;
+            return;
+          }
+          step = 2;
+          w.classList.add("op");
+          w.querySelector(".n8vt").innerHTML =
+            "<h3>" + V.h2 + '</h3><div class="n8vi"><div>' + head(null, 92, V.frame) + "<b>" + V.frameN + "</b><span>" + V.fr + '</span></div><div><span class="n8ttl n8ttlb">' + V.titleN + "</span><span>" + V.ti + "</span></div><div>" + ai("gift") + "<b>+" + akN(o.darky || 0) + "</b><span>" + V.gi +
+            "</span></div></div><div class=\"n8vq\">" + V.p2 + '</div><button class="n8btn n8vb">' + V.wear + "</button>";
+        });
+      });
+      return w;
+    }
+    return { head, openBoard, close, results, vanoce, card, cardHtml, cardWire, pick, FR, TI, isOpen: () => !!(W && W.isConnected) };
   })();
   document.head.insertAdjacentHTML(
     "beforeend",
@@ -16277,6 +16382,22 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8tp{display:flex;align-items:center;gap:8px;height:42px;padding:2px 12px 0 5px;box-sizing:border-box;border-radius:21px;background:var(--ak-panel);font-size:19px;white-space:nowrap;flex:none}.n8tp .n8md{width:32px;height:32px;font-size:17px;padding-top:3px;color:var(--ak-deep)}" +
       ".n8cp:not(.n8open) .n8hid{display:none}.n8more{all:unset;cursor:pointer;height:42px;padding:3px 14px 0;box-sizing:border-box;border-radius:21px;background:#fff;color:var(--ak-deep);font-size:19px;box-shadow:0 3px 0 var(--ak-ice);display:flex;align-items:center;white-space:nowrap;flex:none}" +
       ".n8open .n8cg2{display:none}" +
+      /* K58: vánoční rámeček (proužky cukrové hůlky, cesmína v rohu) a okno s dárkem */
+      ".n8f-vanoce26{overflow:visible!important;isolation:isolate}.n8hd.n8f-vanoce26:not(.n8cav){position:relative}.n8sq.n8f-vanoce26{position:relative}" +
+      ".n8f-vanoce26::before{content:'';position:absolute;inset:-5px;z-index:-1;border-radius:16px;background:repeating-linear-gradient(45deg,#F0303A 0 6px,#fff 6px 12px)}.n8cav.n8f-vanoce26::before{inset:-9px;border-radius:38px;background:repeating-linear-gradient(45deg,#F0303A 0 12px,#fff 12px 24px)}" +
+      ".n8hd.n8f-vanoce26::after{content:'';position:absolute;right:-20%;top:-22%;width:52%;height:52%;background:url(\"" + VANHOLLY + "\") center/contain no-repeat;pointer-events:none}" +
+      ".n8cav.n8f-vanoce26 img{width:100%!important;height:100%!important}" +
+      ".n8sq.n8f-vanoce26::before{inset:-5px;border-radius:9px;background:repeating-linear-gradient(45deg,#F0303A 0 5px,#fff 5px 10px)}.n8sq.n8f-vanoce26::after{content:'';position:absolute;inset:0;border-radius:6px;background:var(--ak-panel)}" +
+      // rámeček u obrázku v horní liště (místo bílého okraje) a v malém žebříčku po letu
+      ".ak-st .ak-ava.akFr{width:64px;height:64px;margin:6px;border:0;border-radius:15px;background:none}.ak-ava.akFr img{position:relative}.ak-ava.akFr.n8f-vanoce26{box-shadow:none}.ak-ava.akFr.n8f-vanoce26::before{inset:-6px;border-radius:20px}" +
+      ".akHol{position:absolute;right:-15px;top:-17px;width:36px;height:36px;background:url(\"" + VANHOLLY + "\") center/contain no-repeat;pointer-events:none}.ak-ava:not(.n8f-vanoce26) .akHol{display:none}" +
+      ".k11br .k11nm{display:flex;align-items:center;gap:12px;padding:0 0 0 8px;height:100%}.k11nm>span:last-child{padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.k11av{border-radius:8px!important}.k11av.n8f-vanoce26::before{inset:-4px;border-radius:12px}.k11a.k11z .k11br{grid-template-columns:28px minmax(0,1fr) auto;column-gap:5px;padding:0 10px 0 4px}.k11a.k11z .k7lb,.k11a.k11z .k8nl{display:none}.k11a .k11nm{font-size:19px}.k11a.k11b3 .k11nm{font-size:21px;gap:10px}.k11a.k11b3 .k11sc,.k11a.k11z .k11sc{column-gap:8px}" +
+      ".n8vp{width:1010px;height:500px;flex-direction:row;align-items:stretch;overflow:hidden}.n8van .n8tree{width:380px;height:100%;flex:none}" +
+      ".n8vt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px 34px 34px;text-align:center}" +
+      ".n8vt h3{margin:0;font-weight:inherit;font-size:50px;line-height:1.05}.n8van.op .n8vt h3{font-size:42px;align-self:flex-start}.n8vq{font-size:26px;line-height:1.25;text-wrap:balance;color:var(--ak-ice)}.n8van.op .n8vq{font-size:22px}.n8vt .n8btn{margin-bottom:10px}.n8vt .n8btn[disabled]{opacity:.6}.n8ve{font-style:normal;font-size:21px;color:#FFD21F;min-height:24px}" +
+      ".n8vi{display:flex;gap:14px;align-self:stretch}.n8vi>div{flex:1 1 0;min-width:0;height:172px;background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 6px 12px;box-sizing:border-box}.n8vi>div:nth-child(2){gap:22px}" +
+      ".n8vi b{font-size:22px;line-height:1.1;padding-top:10px;white-space:nowrap}.n8vi>div>span:last-child{font-size:18px;color:var(--ak-ice);line-height:1.1}.n8vi .ak-ic{font-size:66px}.n8vi .n8ttlb{margin:0;height:auto;white-space:normal;font-size:20px;line-height:1.1;padding:9px 10px 5px;text-align:center}.n8vi .n8hd.n8f-vanoce26::before{inset:-8px;border-radius:28px;background:repeating-linear-gradient(45deg,#F0303A 0 9px,#fff 9px 18px)}" +
+      ".n8tree .vg{transform-box:fill-box;transform-origin:50% 100%}.n8van:not(.op) .n8tree .vg{animation:n8vg 1.5s ease-in-out infinite}@keyframes n8vg{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}.n8van.lf:not(.op) .n8tree .vg{animation:none}.n8van.op .n8tree .vl{display:none}.n8van:not(.op) .n8tree .vs{display:none}" +
       /* výběr rámečku a titulu */
       ".n8kp{width:820px;max-height:600px;padding:24px 30px 30px;gap:16px}.n8kl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow-y:auto}" +
       ".n8ko{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:64px;padding:5px 16px 0;box-sizing:border-box;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:22px;color:#fff;box-shadow:0 5px 0 #081236}" +
@@ -16316,7 +16437,16 @@ body.tight .sh-root .sh-grid.k17g {
     const a = document.getElementById("akAva"),
       c = a && akAvatar(64);
     if (c) a.insertBefore(c, a.firstChild);
+    akAvaFr();
     k11NameFit();
+  }
+  // K58: vybraný rámeček i kolem obrázku v horní liště (menu a po letu); volá se znovu, když přijde stav ze serveru
+  function akAvaFr() {
+    const a = document.getElementById("akAva");
+    if (!a) return;
+    const fr = N8.on() && (N8.st().info || {}).ramecek;
+    a.className = a.className.replace(/ ?(akFr|n8f-\w+)/g, "") + (fr && N8U.FR[fr] ? " akFr n8f-" + fr : "");
+    if (!a.querySelector(".akHol")) a.insertAdjacentHTML("beforeend", '<i class="akHol"></i>');
   }
   // K11: jméno v profilu má pevnou největší šířku (210 jednotek): dlouhé se nejdřív zmenší (34 → 22 px), pak ořízne
   // třemi tečkami. Ohýnek série tak stojí vždy hned za jménem a nic nevytlačí. Měří se jednou při vykreslení obrazovky.
