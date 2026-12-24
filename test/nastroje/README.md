@@ -1219,3 +1219,15 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (`akAvaFr`, platí pro všechny rámečky) a v malém žebříčku po letu: ten má u přihlášeného hráče nově obrázky postav, v Celkem kvůli místu bez hvězdy úrovně (`.k11a`).
   Titul je vidět na kartě a ve vlastním řádku velkého žebříčku.
 - Kontroly: `test/server/test/vanoce.test.sql` (20, v `spust.sh`), `node test58.js` (31, `OUT=složka` uloží snímky).
+## K59: nové postavy, pohon a stopy; zásoba (24. 12.)
+- V obchodě navíc: Lední medvěd 9 000, Sob Rudolf 8 000 (V), Perníček 5 000 (V), Čert 24 000, Rytíř 30 000, Pirát 36 000; pohon Cukrová hůl 8 000 (V); stopy Cukroví 8 000 (V)
+  a Ohňostroj 24 000. (V) = vánoční, prodej do `K17.END` (15. 1. 2027); hlídá to i server (`lim`). Čert je celoroční: 24 000 dárků by nový hráč do 15. 1. těžko nasbíral.
+- Blok `// >>> K59`: `K59.ch` kresby v letu, `hd` hlavy zepředu, `ab` barvy dlaždic, `pk` pohony, `tr` stopy, `IT` nabídka. Údaje navíc: `at` = kde z pohonu vychází stopa,
+  `nofl` = pohon bez plamene, `pev` = barvy neladí s postavou.
+- **`ZASOBA`** (jedno místo) = hotové kusy, které hra zatím nezná: Lyžař, Polárnice, Anděl, Mikuláš, Kuchař, Zajíček, Včelka, Kuřátko, Balónky, Prskavka, Motýlí křídla,
+  Květy, Noty. **Vydání kusu:** 1. postavě dokreslit `hd` a `ab`, 2. smazat id ze `ZASOBA`, 3. dopsat cenu do `nr_pen_cenik()` v `nr8_server.sql` a SQL spustit v Supabase
+  dřív, než se nahraje hra, 4. `test17.js` (seznam), `test59.js` (počty), `test29.js` C1 (ceník).
+- Zásah je pro všechny postavy stejný kruh (r = 15), kresba ho nemění. Obrys nových: krytí kruhu 97–100 %, výška 70–79 (Santa 69–72); paroží, rohy, chochol a klobouk
+  přečnívají nahoře o 4–6 jednotek víc než čepice Santy.
+- Sob a Perníček mají nová id (`sob2`, `pernik2`), aby se nepletly se staršími kusy `deer` a `pern`. Nabídka dne je bere z ceníku sama (`nr_nab_vyber`).
+- Kontrola `test59.js`.
