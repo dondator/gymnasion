@@ -1350,3 +1350,12 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - **Ztišení hudby** `BD` v `MU`: náběh 70 %, úder 38 % na 0,2 s, návrat 1,2 s; násobí se se ztlumením scén a pauzy i s posuvníkem Hudba. Úder hlásí `SFX.play("thunder")`.
 - `node test67.js` měří hlasitost proti čtyřem skladbám (nad 250 Hz) a chování ve hře. Hudba −32,5 až −35 dBFS, konec náběhu −25, úder −23, hrom 0,3–1,2 s −26 (nahraný −29).
   Poslech na skutečném telefonu neověřen.
+## K66: výbava v menu nad Hrát, vracení (24. 12.)
+- Gadget, Náskok a Štít jsou v menu nad žlutým Hrát, posledních 20 px u spodní hrany je bez tlačítek (domovská lišta iPhonu). Měsíc se Santou je v tom rozložení na 92 % a výš.
+- Koupený Náskok nebo Štít je zelený s nápisem „Vrátit“ nebo cenou druhého štítu; vrací `oneBack` (na serveru stávající `vratit`). Platí i pro sloty po letu.
+- Kontroly: `node test66.js`.
+- Klepnutí na slot dělá přesně to, co je na něm napsané (`oneNx`): Náskok 0 ↔ 1, Štít 0 → 1 → 2 → 0 (vrátí dárky za oba); když druhý štít koupit nejde (dárky, zámek), 1 → 0. Při změně konta se sloty samy překreslí (`akSlpNo`).
+## K69: vyzvednutí denního dárku v menu (24. 12.)
+- Dárky nebyly vidět, protože zdrojem letu byla ikona SVG bez `offsetWidth` (poloha NaN); `flyTo` teď vezme její rámeček. Z okna Denní dárek letí nad oknem.
+- Po klepnutí: dárek z obrázku praskne, 10 dárků (Nízká 4) letí do Obchodu a číslo naskakuje, zní jen `claim`. Karta ukáže zítřek a pak se prolne do Tvého týdne nebo Mise dne; když nic z toho není, zůstane.
+- Během letu dárků číslo u Obchodu nepřepisuje odpověď serveru (`SK.let`). Kontroly: `node test69.js`.
