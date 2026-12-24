@@ -5959,7 +5959,8 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .p3dr .k7dm{margin-top:4px}
 #ov .p3dr .ak-ms{flex:none}
 #ov .p3dr .ak-mh{display:none}
-#ov .p3dr .ak-m{min-height:54px;margin-top:10px}
+#ov .p3dr .ak-m{min-height:47px;margin-top:8px;row-gap:5px}
+#ov .p3dr .k7dm{padding-bottom:13px}
 #ov .p3dr .ak-mt{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ov .p3 .p3dr .k11b{position:relative;left:auto;top:auto;transform:none;width:100%;margin-top:auto}
 /* <<< K62 */
@@ -18228,7 +18229,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (!a || !b) return null;
     const d = a.N === b.N && a.i === b.i ? b.pc - a.pc : -1,
       nm = "<b>" + esc(up.nm || "") + "</b>";
-    return { nm: up.nm || "", b, look: up.r && up.r.look, fr: up.r && up.r.frame, tx: d >= 0 ? nm + " je " + (d < 1 ? "těsně" : d + "\u00a0%") + " před tebou" : nm + " už je dál: " + (b.N !== a.N ? "Rok " + b.N + " · " : "") + posT(b) + " · " + b.nm };
+    return { nm: up.nm || "", sc: up.sc, b, look: up.r && up.r.look, fr: up.r && up.r.frame, tx: d >= 0 ? nm + " je " + (d < 1 ? "těsně" : d + "\u00a0%") + " před tebou" : nm + " už je dál: " + (b.N !== a.N ? "Rok " + b.N + " · " : "") + posT(b) + " · " + b.nm };
   }
   // fr = rámeček hráče (K58), jen u přihlášených
   const p3Ava = (look, sz, fr) => {
@@ -18434,7 +18435,7 @@ body.tight .sh-root .sh-grid.k17g {
       }
       if (!quiet && d && d.rank && d.rank_old != null && d.rank < d.rank_old) add({ c: "ptr", ic: "trophy", h: TXTU.k11lb, t: "Teď jsi na " + d.rank + ". místě" });
       const v = p3Riv(rows);
-      if (!v) return;
+      if (!v || v.sc <= sc) return; // tenhle let ho už překonal (server o něm ještě neví)
       if (v.b.N === Y && v.b.i === z.im && !full) {
         const u = Math.max(3, Math.min(97, v.b.u * 100));
         $(".p3tr").insertAdjacentHTML("beforeend", '<span class="rv' + (u > 62 ? " l" : "") + '" style="left:' + u + '%">' + p3Ava(v.look, 44, v.fr) + "<b>" + esc(v.nm) + " " + v.b.pc + "\u00a0%</b></span>");
