@@ -12,7 +12,7 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK    ' : 'CHYBA
     window.go = () => { T.menu(); T.sec(12); T.set('tut', 3); T.set('norev', 1); T.set('upl', {}); T.set('yPick', false); T.k21do.go(); T.pause(false); T.draw(); };
     window.round = (kk) => { const seen = new WeakSet(), r = { n: [0, 0, 0, 0], fz: [0, 0, 0, 0], w: [0, 0, 0, 0], yr: {}, v: [], sky: 0, ab: 0, looks: [], hard: 0, k: T.k21().k };
       let ph = 0, l0 = null, a0 = null;
-      for (let i = 0; i < 60 * 486; i++) { fly(); const G = T.g(), K = T.k32(), c = T.k21(); if (G.st !== 'play') { r.st = G.st; break; }
+      for (let i = 0; i < 60 * 800; i++) { fly(); const G = T.g(), K = T.k32(), c = T.k21(); if (G.st !== 'play') { r.st = G.st; break; }
         const pr = c.k > r.k || (G.pas === 3 && G.t > 110); if (pr || i % 60 === 0) { T.draw(); T.post(); }
         const h = (x) => (K.on ? Math.floor((x > K.m ? K.z1 : K.z0) / 3) : G.pas);
         if (c.k === r.k) { for (const o of G.obs) if (!seen.has(o)) { seen.add(o); if (o.mg && !o.low) continue; const q = h(o.x); r.n[q]++; if (o.mg ? q !== 3 : o.pz != null && o.pz !== q) r.fz[q]++; }

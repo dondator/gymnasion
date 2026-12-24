@@ -11048,8 +11048,8 @@ body.tight .sh-root .sh-grid.k17g {
   function ltWaveOk() {
     if (boostTo > 0 || storyCalm() || sledT > 0) return false;
     const dur = LT.prep + 1, // K61: ve vlně čas kapitoly stojí, běží jen příprava, než odletí poslední překážky
-      // příprava se vejde do úseku a nepřekrývá klid před koncem kapitoly ani závěrečnou bouři na pólu
-      end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6, !yMode && pas === 3 ? PEND - 22.5 : 1e9);
+      // příprava se vejde do úseku; klid po vlně se nepotká s klidem na konci kapitoly ani se závěrečnou bouří na pólu
+      end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9);
     return t + dur < end;
   }
   // K61: odměna za přežitou vlnu: po ní chvíle klidu (LT.ky, LT.kr) a v ní dvě řady dárků. Postup už zase běží.

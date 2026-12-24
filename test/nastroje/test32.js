@@ -41,7 +41,7 @@ const boot = async (low) => {
       for (let s = 1; s <= 12; s++) {
         __go(m, p, 108, s * 97); T.k5set({ nextPU: 1e9 }); // bez bonusů: saně by překážky rozbily
         let a = -9, b = 9, done = 0;
-        for (let i = 0; i < 60 * 17; i++) {
+        for (let i = 0; i < 60 * 40 && !(done && __rt(p) > 6); i++) { // K61: ve vlně blesků čas kapitoly stojí
           T.k15().K15.rv = 1; T.k15do.inv(9); T.k13do.set({ sledT: 0 }); // proletí překážkami a nerozbije je (jako po druhé šanci)
           __fly(); const G = T.g(), K = T.k32(), t = __rt(p), v = K.v;
           if (!done && G.pas !== p) { done = 1; mm.push(Math.abs(K.m - (G.PX - v * G.t))); }
@@ -149,7 +149,7 @@ const boot = async (low) => {
   // 6) dva celé lety přes všechny hranice s kreslením (rok 2, 3, Rudý měsíc)
   const all = async (pg, tag) => {
     for (const m of [2, 3, 'rm']) {
-      const q = await pg.evaluate((m) => { const T = __t; __go(m, 0, 110, 3); let n = 0; for (let k = 0; k < (m === 'rm' ? 5 : 3); k++) { T.setT(111); let was = false; for (let i = 0; i < 60 * 14; i++) { __fly(); if (i % 3 === 0) { T.draw(); T.post(); } if (T.k32().on) was = true; } if (was && !T.k32().on) n++; } return [n, T.g().pas, T.g().st, T.k21().k]; }, m);
+      const q = await pg.evaluate((m) => { const T = __t; __go(m, 0, 110, 3); let n = 0; for (let k = 0; k < (m === 'rm' ? 5 : 3); k++) { T.setT(111); let was = false; for (let i = 0; i < 60 * 40 && !(was && !T.k32().on && T.g().t > 5 && T.g().t < 60); i++) { __fly(); if (i % 3 === 0) { T.draw(); T.post(); } if (T.k32().on) was = true; } if (was && !T.k32().on) n++; } return [n, T.g().pas, T.g().st, T.k21().k]; }, m);
       ok('6 ' + tag + (m === 'rm' ? 'Rudý měsíc' : 'rok ' + m) + ': přechody přes všechny hranice', q.join() === (m === 'rm' ? '5,1,play,2' : '3,3,play,' + q[3]), q);
     }
   };

@@ -119,30 +119,15 @@ const fs = require('fs');
     ok('9d po bonusu nepřiletí další (ani z pojistky) dřív než za K13.GAP s', Q().K13.GAP >= 10 && noPU && Q().pus.length === 1, { noPU, n: Q().pus.length, gap: Q().K13.GAP });
     { let same = 0; const seen = {}; T.setT(30); for (let i = 0; i < 400; i++) { const lk = Q().K4S.lk, k = Z.kind(); if (k === lk) same++; seen[k] = 1; Q().K4S.lk = k; }
       ok('9e stejný bonus nikdy dvakrát po sobě', same === 0 && Object.keys(seen).length >= 3, { same, seen }); }
-    { // K15: počet čar podle postupu v kapitole (počítadlo bleskových událostí LTK), strop podle úseku, mezera ≥ 2 výšky postavy
-      const Q15 = () => T.k15(), Y = T.k15do, seqs = {}, caps = {}, up2 = [], first = {}, late = { n: 0, lo: 0 };
-      for (const [sec, s0] of [[7, 7], [6, 7], [8, 8], [10, 10], [9, 10], [11, 11]]) {
-        seqs[sec] = []; caps[sec] = {};
-        for (let rep = 0; rep < 40; rep++) {
-          fresh({ sec }); T.setT(s0 % 3 * 40 + 1); Y.start();
-          if (sec !== s0) Q15().LTK.s0 = 0; // let ze začátku kapitoly: záchytný bod na začátku, blesky až v dalším úseku
-          const sq = [];
-          for (let i = 0; i < 16; i++) { T.setT((s0 % 3) * 40 + 1 + i * 2.4); const n = Y.n(), cap = Q15().cap; sq.push(n); caps[sec][cap] = Math.max(caps[sec][cap] || 0, n); if (n > cap) up2.push({ sec, sq, cap }); }
-          for (let i = 1; i < sq.length; i++) if (sq[i] > sq[i - 1] + 1) up2.push({ sec, sq });
-          for (let i = 8; i < sq.length; i++) { late.n++; if (sq[i] < Math.max(...sq.slice(0, i))) late.lo++; }
-          first[sec] = Math.max(first[sec] || 0, sec === s0 ? sq[0] : Math.max(...sq.slice(0, sec < 9 ? 3 : 2)));
-          if (rep < 2) seqs[sec].push(sq.join(''));
-        } }
-      ok('9f blesky: na začátku kapitoly první 3 (na pólu 2) události jedna čára, po startu uprostřed kapitoly první nejvýš dvě; strop 3.2 = 2, 3.3 = 3–4, 4.2 = 3, 4.3 = 4 a dosáhne se ho; nikdy skok o 2; i pozdě občas méně čar',
-        first[6] === 1 && first[9] === 1 && first[8] <= 2 && first[10] <= 2 && first[11] <= 2 && !up2.length && caps[7][2] === 2 && !caps[7][3] && caps[8][3] === 3 && caps[8][4] === 4 && caps[10][3] === 3 && !caps[10][4] && caps[11][4] === 4 && late.lo / late.n > 0.1,
-        { first, caps, up2: up2.slice(0, 2), late, seqs }); }
-    { const L = T.k15().lim, F = T.k15().K15L, res = {}; let bad = null, mn = 1e9;
-      for (const n of [1, 2, 3, 4]) { let cnt = 0;
-        for (let i = 0; i < 2500; i++) { const py = F.Y0 + Math.random() * (F.Y1 - F.Y0), ys = (n === 1 ? [L.lo + Math.random() * (L.hi - L.lo)] : T.k15do.lay(n, py)).slice().sort((a, b) => a - b), fr = T.k15do.free(ys);
-          if (ys.length !== n || ys[0] < L.lo - 0.5 || ys[n - 1] > L.hi + 0.5 || !fr.some((r) => r[1] - r[0] >= F.free - 0.01) || (n > 1 && fr.some((r) => r[1] - r[0] < F.free - 0.01))) bad = { n, ys, fr };
-          for (const r of fr) mn = Math.min(mn, r[1] - r[0]); cnt++; }
-        res[n] = cnt; }
-      ok('9g mezi pásy zásahu blesku (i u stropu a země) buď nic, nebo aspoň 2 výšky postavy (K15L.free = 104 px) pro 1–4 čáry, vždy aspoň jedna taková mezera, čáry v hracím poli', !bad && F.free >= 4 * L.thr && res[4] === 2500, bad || { mn: Math.round(mn), free: F.free, res }); }
+    { // K61: počet čar (dvě, v 4.3 občas tři) a rozložení: jedna čára vede hráčem, ostatní aspoň 156 px od ní, průletné místo vždycky
+      const Q15 = () => T.k15(), Y = T.k15do, caps = {};
+      for (const sec of [7, 8, 10, 11]) { caps[sec] = {}; for (let rep = 0; rep < 40; rep++) { fresh({ sec }); T.setT((sec % 3) * 40 + 1); Y.start(); for (let i = 0; i < 12; i++) { const n = Y.n(); caps[sec][n] = (caps[sec][n] || 0) + 1; } } }
+      ok('9f blesky v příběhu: 3.2, 3.3 a 4.2 dvě čáry, 4.3 dvě a občas tři', [7, 8, 10].every((k) => Object.keys(caps[k]).join() === '2') && Object.keys(caps[11]).join() === '2,3' && caps[11][2] > caps[11][3], caps);
+      const L = Q15().lim, F = Q15().K15L; let bad = null, hit = 0, all = 0, three = 0;
+      for (const n of [2, 3]) for (let i = 0; i < 2500; i++) { const py = F.Y0 + Math.random() * (F.Y1 - F.Y0), ys = Y.lay(n, py), fr = Y.free(ys); all++; if (ys.length === 3) three++;
+        if (ys.length < 2 || ys.length > n || ys[0] < L.lo - 0.5 || ys[ys.length - 1] > L.hi + 0.5 || ys.some((q, k) => k && q - ys[k - 1] < F.free + 2 * L.thr - 0.1) || !fr.some((r) => r[1] - r[0] >= F.free - 0.01)) bad = { n, py, ys, fr };
+        if (ys.some((q) => Math.abs(q - py) < L.thr + 1)) hit++; }
+      ok('9g čáry blesku aspoň 156 px od sebe, v hracím poli, vždy průletné místo 104 px; aspoň 97 % míří na hráče', !bad && hit / all >= 0.97 && three > 500, bad || { hit, all, three }); }
     fresh({ sec: 6 }); Z.set({ ban: { k: 'lt', l: 2.5, on: false, wt: 0 }, fxBan: 2, toasts: [] }); run(30); const bA = Object.assign({}, Q().ban);
     Z.set({ fxBan: 0, toasts: [{ l: 1, txt: 'Úsek dokončen', z: 1 }] }); run(20); const bB = Object.assign({}, Q().ban);
     run(60); const bC = Object.assign({}, Q().ban);
