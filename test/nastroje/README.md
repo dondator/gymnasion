@@ -1215,3 +1215,14 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Za letu** nejsou ukazatele misí. `mskDraw` = karta vlevo od pauzy (`MSC`), 2,4 s, jen při splnění mise / mise dne / medaili. Mise jsou v pauze (`pzMs`).
 - **Poloha v roce** `postupAt()` vrací navíc `k` (1–12 / 1–8) a `n`; `posT(o)` = „3/8“. Je po letu, za letu vedle pruhu (`lpPos`), na Hrát, v žebříčku, na kartách, ve statistikách a v „Nejdál“.
 - `node test62.js` (OUT=, VP=, BALOO=): 7 stavů × 3 velikosti, překryvy, Podrobnosti, pauza.
+## K63: postupné odemykání (24. 12.)
+- `ODK` = šest kroků v pevném pořadí: Obchod + denní dárek (po 1. letu), Mise (po 3.), Postavy + Nabídka dne (za Lesem / 8. let), Rudý měsíc + žebříček (za Vesnicí / 15.),
+  Náskok a Štít (za Vánicí / 20.), Gadgety (za Předměstím / 30.). `sec` = hotové úseky příběhu, `fl` = pojistka na počet letů. Změna podmínek = jen tahle tabulka.
+- `unl()` → `{shop, mise, chars, rm, one, gad}`; ptá se ho menu (`MNP`), obchod (`shLock`), výbava (`oneInfo`) i Rudý měsíc (`k21Open`). Mapa je od prvního hotového úseku,
+  medaile od první získané. Dokud mise nejsou odemčené, neplní se.
+- Uloženo `xm-santa-odk` = `{l, f, b, n}`. Když `f` nesedí s počtem letů (starý hráč, záloha z jiného zařízení), odemkne se podle postupu bez bublin a teček. Kdo už má kus
+  postavy nebo gadget, má je odemčené.
+- `odStep()` na konci letu odemkne všechno, na co hráč dosáhl, najednou: oslava „Odemčeno: …“, v menu bublina (`odBub`) jen u nejnovější věci, ostatní tečka `.odt`, která zmizí
+  prvním klepnutím na danou věc. Náskok a Štít mají bublinu po letu u Znovu. Bublině v menu ustoupí postranní karta, takže nic nezakryje.
+- Nejbližší zamčený krok (`odNx`, prvek `#odN`) stojí v menu na svém budoucím místě se zámkem; další jsou skryté. V obchodě je ze zamčených záložek vidět jen ta na řadě.
+- Háčky: `__t.od()`; `__t.sec()` a `__t.set('nFl' | 'secU' | 'yr')` přepočítají odemčení bez bublin. `node test63.js` (OUT=, VP=, BALOO=).

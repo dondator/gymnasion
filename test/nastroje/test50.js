@@ -78,7 +78,7 @@ const BW = ['Ondra', 'Ema', 'Ty', 'Jan', 'Bára'].map((n, i) => ({ pos: i + 9, d
     const b = await open(vp, { touch, first: true, ls: { [X + 'intro']: 1 }, wait: 600 });
     all.push(b.errs);
     const nv = await b.page.evaluate(() => ({ b: [...document.querySelectorAll('.mn button')].map((e) => e.id || e.className).join(), c: document.querySelectorAll('.mnC, .mnMd, .ak-slots, .mnN, .mnHt').length, r: document.querySelector('.mnY').textContent }));
-    ok(`${n} 17 nový hráč: jen Santa, Hrát a Nastavení`, nv.b === 'akSetB,ak-hero,go' && !nv.c && nv.r === 'Rok 1', nv);
+    ok(`${n} 17 nový hráč: jen Santa, Hrát, Nastavení a zámek Obchodu`, nv.b === 'akSetB,ak-hero,go' && nv.c === 1 && nv.r === 'Rok 1 · 1/12', nv);
     if (OUT) await b.page.screenshot({ path: `${OUT}/50-${n}-novy.png` });
     await b.browser.close();
   }
