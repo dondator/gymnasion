@@ -1319,3 +1319,7 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - **Hra na ploše** (`IN…`): tlačítko v Nastavení a jednou bublina od 3. letu (`nr-naplochu` v zařízení). Chrome, Edge, Samsung: okno prohlížeče (`beforeinstallprompt`); iPhone, iPad a ostatní telefony: návod.
   V nainstalované hře nic. Zkušební verze po vydání (v nadřazené složce je `hra.html`) ukáže v menu okno s odkazem na ostrou.
 - Kontroly: `node test64.js`. Štítek ZKUŠEBNÍ VERZE je svisle v levém dolním rohu.
+## K66: výbava v menu nad Hrát, vracení (24. 12.)
+- Gadget, Náskok a Štít jsou v menu nad žlutým Hrát, posledních 20 px u spodní hrany je bez tlačítek (domovská lišta iPhonu). Měsíc se Santou je v tom rozložení na 92 % a výš.
+- Koupený Náskok nebo Štít je zelený s nápisem „Vrátit“; druhé klepnutí vrátí dárky (`oneBack`, na serveru stávající `vratit`). Druhý štít se kupuje jen v obchodě. Platí i pro sloty po letu.
+- Kontroly: `node test66.js`.
