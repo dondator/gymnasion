@@ -58,9 +58,10 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     const srv = (rows) => ev((rows) => { const m = (r) => ({ pos: r.misto, display_name: r.jmeno, score: r.hodnota, is_me: r.ja, lvl: r.lvl, look: r.look, frame: r.ramecek, crown: r.korunka, title: r.titul, pas: 0, yr: 0 }); window.__R = rows; __t.n8do.board = () => Promise.resolve({ data: window.__R.map(m), error: null }); }, rows);
-    const rows = () => ev(() => { const P = document.querySelector('.n8pn').getBoundingClientRect(); return [...document.querySelectorAll('.n8r')].map((e) => { const b = e.getBoundingClientRect(), z = e.querySelector('.pz'); return { t: z ? ['.pzr', '.pzn', '.pzp'].map((q) => z.querySelector(q).textContent.replace(/\u00a0/g, ' ')).join('|') : e.querySelector('.n8sc').textContent, col: getComputedStyle(e).getPropertyValue('--rc'), me: e.classList.contains('me'), lem: z && getComputedStyle(e).boxShadow, ram: z && getComputedStyle(z.querySelector('svg')).boxShadow, w: b.width / P.width, nm: e.querySelector('.n8nm b').textContent, svg: !!e.querySelector('.pz svg'),
+    const rows = () => ev(() => { const P = document.querySelector('.n8pn').getBoundingClientRect(); return [...document.querySelectorAll('.n8r')].map((e) => { const b = e.getBoundingClientRect(), z = e.querySelector('.pz'); return { t: z ? ['.pzr', '.pzn', '.pzp'].map((q) => z.querySelector(q).textContent.replace(/\u00a0/g, ' ').replace(/^(Rok \d+) · \d+\/(8|12)$/, '$1')).join('|') : e.querySelector('.n8sc').textContent, col: getComputedStyle(e).getPropertyValue('--rc'), me: e.classList.contains('me'), lem: z && getComputedStyle(e).boxShadow, ram: z && getComputedStyle(z.querySelector('svg')).boxShadow, w: b.width / P.width, nm: e.querySelector('.n8nm b').textContent, svg: !!e.querySelector('.pz svg'),
       over: b.right > P.right || b.bottom > P.bottom || [...e.querySelectorAll('.n8nm b,.pzr,.pzn,.pzp')].some((q) => q.scrollWidth > q.clientWidth + 1) || (z && z.getBoundingClientRect().right > b.right) }; }); });
     await srv(R);
+    ok(`B0 ${n}: poloha pasáže v roce (K57)`, await ev(() => [[1, 0, '1/12'], [1, 479, '12/12'], [1, 480, '12/12'], [2, 130, '3/8'], [5, 470, '8/8']].every(([N, s, w]) => { const o = __t.postup.at(N, s); return o.k + '/' + o.n === w; })));
     await ev(() => { __t.menu(); __t.n8u.openBoard('all'); });
     await page.waitForTimeout(500);
     let r = await rows();
@@ -85,7 +86,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     if (OUT) await page.screenshot({ path: `${OUT}/zebricek-rok5-${n}.png` });
     await srv(R);
     // karta cizího hráče, vlastní karta, statistiky
-    const tile = () => ev(() => { const w = document.querySelector('.n8cp'), q = w.querySelector('.n8far'), c = q.getBoundingClientRect(); return { t: ['.pzr', '.pzn', '.pzp'].map((s) => q.querySelector(s).textContent.replace(/\u00a0/g, ' ')).join('|'), n: w.querySelectorAll('.n8ct').length, rek: /rekord/i.test(w.textContent), over: [...q.querySelectorAll('*')].some((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > c.right + 1 || b.bottom > c.bottom + 1 || b.top < c.top - 1); }), bar: q.querySelector('.n8fb i').style.width }; });
+    const tile = () => ev(() => { const w = document.querySelector('.n8cp'), q = w.querySelector('.n8far'), c = q.getBoundingClientRect(); return { t: ['.pzr', '.pzn', '.pzp'].map((s) => q.querySelector(s).textContent.replace(/\u00a0/g, ' ').replace(/^(Rok \d+) · \d+\/(8|12)$/, '$1')).join('|'), n: w.querySelectorAll('.n8ct').length, rek: /rekord/i.test(w.textContent), over: [...q.querySelectorAll('*')].some((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > c.right + 1 || b.bottom > c.bottom + 1 || b.top < c.top - 1); }), bar: q.querySelector('.n8fb i').style.width }; });
     await ev((q) => { __t.menu(); __t.n8u.card({ jmeno: q.jmeno, look: q.look, lvl: q.lvl, rekord: q.hodnota, nejdal: 'x', misto: 3, med: 12, serie: 6, titul: 'vitez_tydne', uspechy: { vyhry_tyden: 1 }, nej: { best: 3, g: 1 }, rm: { misto: 3, skore: 184200 } }); }, R[2]);
     await page.waitForTimeout(300);
     let c = await tile();
@@ -98,7 +99,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     if (OUT) await page.screenshot({ path: `${OUT}/karta-vlastni-${n}.png` });
     await ev(() => document.querySelector('.k12sb').click()); await page.waitForTimeout(400);
     const st = await ev(() => { const z = document.querySelector('.k12sr .pz'), p = z.closest('.k12sr'); return { t: p.textContent.replace(/\u00a0/g, ' '), over: p.scrollWidth > p.clientWidth + 1 || [...p.querySelectorAll('span')].some((e) => e.scrollWidth > e.clientWidth + 1), rek: /Rekord/.test(document.querySelector('.k12st').textContent) }; });
-    ok(`B9 ${n}: statistiky: Nejdál s rokem, pasáží a procentem`, st.t === 'NejdálRok 2Mezi mrakodrapy64 %' && !st.over && !st.rek, st);
+    ok(`B9 ${n}: statistiky: Nejdál s rokem, pasáží a procentem`, st.t === 'NejdálRok 2 · 4/8Mezi mrakodrapy64 %' && !st.over && !st.rek, st);
     if (OUT) await page.screenshot({ path: `${OUT}/statistiky-${n}.png` });
     // po letu: levý sloupec s přeskočením
     await ev((R) => {
@@ -109,8 +110,9 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     }, R);
     await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelectorAll('.k11br').length > 1, null, { timeout: 60000 });
     await page.waitForTimeout(4200);
+    await ev(() => document.getElementById('p3M').click()); await page.waitForTimeout(200);
     const e = await ev(() => [...document.querySelectorAll('.k11br')].map((e) => { const b = e.getBoundingClientRect(), P = e.closest('.k11b').getBoundingClientRect(); return { nm: e.querySelector('.k11nm').textContent, t: e.querySelector('.pzr').textContent + ' ' + e.querySelector('.pzp').textContent, cut: e.querySelector('.k11nm').scrollWidth > e.querySelector('.k11nm').clientWidth + 1, over: [...e.querySelectorAll('.pz *')].some((q) => { const c = q.getBoundingClientRect(); return c.width && (c.right > b.right || c.top < b.top - 1 || c.bottom > b.bottom + 1); }) || b.right > P.right + 1 }; }));
-    ok(`B10 ${n}: po letu řádky s rokem a procentem, jména celá, nic nepřetéká`, e.length === (n === '1280' ? 5 : 3) && e.some((q) => q.nm === 'Host' && /Rok 2 64/.test(q.t)) && e.every((q) => !q.over && !q.cut), e);
+    ok(`B10 ${n}: po letu řádky s rokem a procentem, jména celá, nic nepřetéká`, e.length === 3 && e.some((q) => q.nm === 'Host' && /Rok 2 · 4\/8 64/.test(q.t)) && e.every((q) => !q.over && !q.cut), e);
     await ev(() => document.querySelectorAll('.k7up').forEach((q) => q.remove()));
     if (OUT) await page.screenshot({ path: `${OUT}/poletu-${n}.png` });
     await browser.close();

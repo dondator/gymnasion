@@ -178,13 +178,13 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     const hud = await ev(() => { __t.draw(); return __t.k21().hud; });
     ok(`B7b ${n}: za letu štítek „KOLO 1“ s pruhem kapitoly vystředěný, mimo skóre a mise`, hud && hud.lab === 'KOLO 1' && Math.abs(hud.x + hud.w / 2 - 480) < 1 && hud.x > 330 && hud.x + hud.w < 640, hud);
     await ev(() => { window.__frz = true; window.__god = true; for (let i = 0; i < 60 * 3; i++) __t.step(1 / 60); window.__god = false; __t.lb({ rank: 2, rank_old: 4, new_best: true, best: 58240, total: 24, passed: [], passed_n: 2 }); __t.n8die(); window.__frz = false; });
-    await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k21if'), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.p3wk'), null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(3600);
-    const e = await ev(() => ({ rib: (document.querySelector('.ak-rib') || {}).textContent, rec: (document.querySelector('.k11rec') || {}).textContent, lb: (document.querySelector('.k11bh span') || {}).textContent, sl: document.querySelectorAll('.ak-end .ak-slots .ak-sl1').length, go: getComputedStyle(document.getElementById('go')).backgroundColor, strip: document.querySelectorAll('.k21s>div').length, wl: !!document.querySelector('.k21wl'), iff: (document.querySelector('.k21if') || {}).textContent || '', ifv: !!(document.querySelector('.k21if') && !document.querySelector('.k21if').hidden), me: (document.querySelector('.k11br.me') && getComputedStyle(document.querySelector('.k11br.me')).backgroundColor) }));
-    ok(`B8 ${n}: po letu stuha Rudý měsíc, rekord týdne, pruh 4 krajin, žebříček Týden`, e.rib === 'Rudý měsíc' && /rekord týdne · kolo 1/i.test(e.rec) && e.strip === 4 && e.lb === 'Týden' && e.wl, e);
-    ok(`B9 ${n}: fialové Znovu a vlastní řádek, jen slot Gadget`, e.go === 'rgb(122, 60, 240)' && e.me === 'rgb(122, 60, 240)' && e.sl === 1, e);
-    ok(`B10 ${n}: karta „Kdyby týden skončil teď“ (místo, odměna, kolik chybí)`, /Kdyby týden skončil teď/i.test(e.iff) && /4\. místo/.test(e.iff) && /3\s000/.test(e.iff) && /Na 3\. místo ti chybí 1\s721 bodů/.test(e.iff) && e.ifv, e);
-    const q = await ev(LAY, ['.k11c', '#k11B', '.k21wl', '.k21if', '.ak-rc', '.ak-slots', '.ak-row', '.ak-top']);
+    const e = await ev(() => ({ rib: (document.querySelector('.p3nr') || {}).textContent, rec: (document.querySelector('.p3fr') || {}).textContent, lb: (document.querySelector('.k11bh span') || {}).textContent, sl: document.querySelectorAll('.ak-end .p3o').length, go: getComputedStyle(document.getElementById('go')).backgroundColor, strip: document.querySelectorAll('.k21s>div').length, iff: (document.querySelector('.p3wk') || {}).textContent || '', me: (document.querySelector('.k11br.me') && getComputedStyle(document.querySelector('.k11br.me')).backgroundColor) }));
+    ok(`B8 ${n}: po letu stuha, rekord týdne v Podrobnostech, pruh 4 krajin, žebříček Týden`, /^(Rudý měsíc|Nový rekord)$/.test(e.rib) && /rekord týdne · kolo 1/i.test(e.rec) && e.strip === 4 && e.lb === 'Týden', e);
+    ok(`B9 ${n}: fialové Znovu a vlastní řádek, bez Náskoku a Štítu`, e.go === 'rgb(122, 60, 240)' && e.me === 'rgb(122, 60, 240)' && e.sl === 0, e);
+    ok(`B10 ${n}: řádek týdne: místo, odměna, kolik chybí`, /4\. místo/.test(e.iff) && /3\s000/.test(e.iff) && /do 3\. místa chybí 1\s721/.test(e.iff), e);
+    const q = await ev(LAY, ['.p3h', '.k21s', '.p3wk', '.p3sum', '.p3nr', '#p3M', '#go', '.p3sq', '#shopO']);
     ok(`B11 ${n}: po letu uvnitř plochy, bez překryvů a přetečení textu`, !q.out.length && !q.over.length && !q.clip.length, q);
     if (OUT && n === 'pc') await page.screenshot({ path: OUT + '/k21-poletu-' + n + '.png' });
     // Znovu = rovnou další pokus Rudého měsíce
@@ -202,8 +202,8 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await ev(() => { __t.lbBoard({ all: [] }); __t.lb(null); window.__frz = true; __t.start(); for (let i = 0; i < 60; i++) __t.step(1 / 60); __t.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1200);
-    const c = await ev(() => ({ lb: (document.querySelector('.k11bh span') || {}).textContent, go: getComputedStyle(document.getElementById('go')).backgroundColor, sl: document.querySelectorAll('.ak-end .ak-slots .ak-sl1').length, k21: !!document.querySelector('.k21e,.k21if,.k21wl'), fly: __t.k21().fly }));
-    ok(`B14 ${n}: klasika po letu: žebříček Celkem, žluté Znovu, tři sloty, nic z Rudého měsíce`, c.lb === 'Celkem' && c.go === 'rgb(255, 210, 31)' && c.sl === 3 && !c.k21 && !c.fly, c);
+    const c = await ev(() => ({ lb: (document.querySelector('.k11bh span') || {}).textContent, go: getComputedStyle(document.getElementById('go')).backgroundColor, sl: document.querySelectorAll('.ak-end .p3o').length, k21: !!document.querySelector('.k21e,.p3wk'), fly: __t.k21().fly }));
+    ok(`B14 ${n}: klasika po letu: žebříček Celkem, žluté Znovu, Náskok a Štít, nic z Rudého měsíce`, c.lb === 'Celkem' && c.go === 'rgb(255, 210, 31)' && c.sl === 2 && !c.k21 && !c.fly, c);
     allErrs.push(...errs.map((x) => n + ': ' + x));
     await browser.close();
   }
@@ -243,7 +243,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k21s.k2'), null, { timeout: 15000 }).catch(() => {});
     const mid = await ev(() => new Promise((r) => setTimeout(() => r({ u: [...document.querySelectorAll('.k21s .k21u')].map((i) => Math.round(i.getBoundingClientRect().width)), w: [...document.querySelectorAll('.k21s .ak-bar i[data-w]')].map((i) => Math.round(i.getBoundingClientRect().width)) }), 1500)));
     await page.waitForTimeout(4500);
-    const e2 = await ev(() => { const b = (i) => getComputedStyle(i).backgroundColor; const U = [...document.querySelectorAll('.k21s .k21u')], O = [...document.querySelectorAll('.k21s .ak-bar i[data-w]')], f = document.querySelector('.k21s .ak-fall'), seg = f && [...document.querySelectorAll('.k21s>div')].indexOf(f.closest('.k21s>div')); return { k2: !!document.querySelector('.k21s.k2'), u: U.map((i) => i.style.width), uc: U.map(b)[0], w: O.map((i) => i.style.width), oc: O.map(b)[0], fall: f && f.classList.contains('in'), seg, rec: (document.querySelector('.k11rec') || {}).textContent }; });
+    const e2 = await ev(() => { const b = (i) => getComputedStyle(i).backgroundColor; const U = [...document.querySelectorAll('.k21s .k21u')], O = [...document.querySelectorAll('.k21s .ak-bar i[data-w]')], f = document.querySelector('.k21s .ak-fall'), seg = f && [...document.querySelectorAll('.k21s>div')].indexOf(f.closest('.k21s>div')); return { k2: !!document.querySelector('.k21s.k2'), u: U.map((i) => i.style.width), uc: U.map(b)[0], w: O.map((i) => i.style.width), oc: O.map(b)[0], fall: f && f.classList.contains('in'), seg, rec: document.querySelector('.p3h').textContent }; });
     ok('E4 kolo 2: spodní vrstva celá (kolo 1), horní do místa pádu (Les, Město celé, Mraky 25 %), značka pádu v Mracích', e2.k2 && e2.u.join() === '100%,100%,100%,100%' && e2.w.map((v) => v || '0%').join() === '100%,100%,25%,0%' && e2.fall && e2.seg === 2, e2);
     ok('E5 kolo 2: vrstvy mají rozdílnou barvu (světlá #A77BFF dole, sytá #6A2FE0 nahoře) a číslo kola je vidět', e2.uc === 'rgb(167, 123, 255)' && e2.oc === 'rgb(106, 47, 224)' && /kolo 2/i.test(e2.rec), e2);
     ok('E6 animace: nejdřív se plní spodní vrstva, horní ještě stojí', mid.u.some((v) => v > 0) && mid.w.every((v) => v === 0), mid);

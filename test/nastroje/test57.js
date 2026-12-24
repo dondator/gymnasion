@@ -1,0 +1,70 @@
+// K57: obrazovka po letu „Cesta“ ve všech stavech a třech velikostech: nic se nepřekrývá, tlačítka jdou stisknout; Podrobnosti, pauza s misemi,
+// karta splněné mise, poloha pasáže v roce. OUT=složka → snímky, VP=844 → jen jedna velikost.
+const { open } = require('./h.js');
+const OUT = process.env.OUT, ONLY = process.env.VP;
+// BALOO=složka s baloo-2-latin(-ext)-wght-normal.woff2 = písmo jako u hráčů, jinak širší Poppins (nejhorší případ)
+const fs = require('fs'), BL = process.env.BALOO;
+const FONT = BL ? ['latin-ext', 'latin'].map((q) => `@font-face{font-family:'Baloo 2';font-weight:400 800;src:url(data:font/woff2;base64,${fs.readFileSync(`${BL}/baloo-2-${q}-wght-normal.woff2`).toString('base64')}) format('woff2');unicode-range:${q === 'latin' ? 'U+0000-00FF,U+2000-206F,U+2212' : 'U+0100-02BA'}}`).join('') : "@font-face{font-family:'Baloo 2';src:local('Poppins Bold'),local('Poppins-Bold');font-weight:100 900}";
+let bad = 0; const ok = (n, c, x) => { if (!c) { bad++; console.log('FAIL ' + n, JSON.stringify(x)); } else console.log('OK   ' + n); };
+const LOOK = JSON.stringify({ c: 'elf' });
+const fly = ([m, LOOK]) => {
+  const T = window.__t, e = () => T.k5set({ obs: [], prs: [], balls: [] }), at = (h) => T.y16do.yScAt(2, h >> 1, (h & 1) * 60 + 30);
+  window.__god = true; T.set('tut', 3); T.set('norev', 1); T.menu(); T.set('nFl', m === 'novacek' ? 0 : 30); T.bank(m === 'novacek' ? 0 : m === 'chudy' ? 20 : 490);
+  const lb = (my, up) => T.lbBoard({ all: [{ pos: 7, display_name: 'Bartoloměj Novák', score: up, look: LOOK }, { pos: 8, display_name: 'Dominik', score: my, is_me: true }], week: [{ pos: 3, display_name: 'Bára', score: 90000, look: LOOK }, { pos: 4, display_name: 'Dominik', score: 72000, is_me: true }] });
+  const K = T.k7();
+  if (m === 'novacek') { T.set('yr', 0); T.set('yPick', false); T.sec(0, 0); T.start(); T.setT(14); lb(T.SV().SV[0] * .3, T.SV().SV[0] * .4); }
+  else if (m === 'kapitola') { T.set('yr', 0); T.set('yPick', false); T.sec(2, 1); T.start(); T.setT(119.8); for (let i = 0; i < 9000 && T.econ().screen !== 'end'; i++) { if (T.g().st === 'play') e(); else if (i % 30 === 0 && T.csTap) T.csTap(); T.step(1 / 60); } return T.econ().screen; }
+  else if (m === 'rudy') { T.sec(12); T.set('yr', 2); T.k21do.go(); T.setT(60); lb(5000, 9000); }
+  else { const to = m === 'dlouhy' ? 7 : 3, fr = m === 'dlouhy' ? 0 : 2; T.sec(12); T.set('yr', 2); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(fr); T.set('ybest', m === 'oslavy' ? at(2) : at(7)); lb(at(to), m === 'dlouhy' ? at(to) + 1e6 : at(to) + 6000); T.start();
+    for (let k = fr; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + (m === 'dlouhy' ? 57 : 33)); }
+  if (m === 'oslavy') { K.M.m.forEach((q, i) => { if (q) { q.k = ['row', 'del', 'near'][i]; q.n = [12, 40, 60][i]; q.p = q.n; q.s = 0; q.d = i + 1; } }); K.L.lvl = 3; K.L.st = T.k7do.lvlNeed(3) - 1; }
+  T.k12do.medSilent(); if (m === 'oslavy') { delete T.k12().M.got.p1; delete T.k12().M.clm.p1; }
+  T.k5set({ gifts: m === 'dlouhy' ? 12345 : 60 }); e(); T.step(1e-4); window.__god = false; T.n8die(); T.end(); return T.econ().screen;
+};
+const probe = () => {
+  const st = document.querySelector('.ak-end'), S = st.getBoundingClientRect(), k = S.width / 1280, vis = (e) => e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
+  // text = skutečná výška písma (řádek má Baloo o hodně vyšší)
+  const txt = (e) => { const q = document.createRange(); q.selectNodeContents(e); const r = q.getBoundingClientRect(), f = parseFloat(getComputedStyle(e).fontSize) * k * 0.42, c = (r.top + r.bottom) / 2; return { left: r.left, right: r.right, top: c - f, bottom: c + f }; };
+  const sel = ['.p3nr', '.p3h', '.p3st', '.ak-chap', '.p3tr s', '.p3tr .me img', '.p3tr .rv img', '.p3tr .rv b', '.p3t.nx', '.p3n b', '.p3n em', '.p3rl', '.p3wk', '.p3sum', '.p3got .p3c', '#go', '.p3o', '#akHome', '#mapB', '#goR', '#shopO', '#p3M', '.bdgt'];
+  const B = []; for (const q of sel) for (const e of st.querySelectorAll(q)) if (vis(e) && !e.closest('.p3d')) { const r = /p3h|p3sum|p3n b|p3n em|rv b|p3rl|p3wk/.test(q) ? txt(e) : e.getBoundingClientRect(); B.push({ q: q + (e.dataset.p3 || ''), x0: (r.left - S.left) / k, x1: (r.right - S.left) / k, y0: (r.top - S.top) / k, y1: (r.bottom - S.top) / k }); }
+  const hit = [], out = []; B.forEach((a, i) => { if (a.x0 < 8 || a.x1 > 1272 || a.y0 < 4 || a.y1 > 712) out.push([a.q, a.x0 | 0, a.x1 | 0, a.y0 | 0, a.y1 | 0]); B.forEach((b, j) => { if (j > i && !(/p3c/.test(a.q) && /p3c/.test(b.q)) && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) hit.push([a.q, b.q]); }); });
+  const btn = [...st.querySelectorAll('button')].filter((e) => vis(e) && !e.closest('.p3d')).filter((e) => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h && (e === h || e.contains(h))); }).map((e) => e.id || e.className);
+  const ov = [...st.querySelectorAll('.p3c>span')].filter((e) => vis(e) && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const go = st.querySelector('#go').getBoundingClientRect(), big = [...st.querySelectorAll('button')].filter(vis).every((e) => e.id === 'go' || e.getBoundingClientRect().width * e.getBoundingClientRect().height < go.width * go.height * 0.6);
+  return { hit, out, btn, ov, big, n: B.map((b) => b.q) };
+};
+// okno (Podrobnosti, pauza): nic nepřetéká okraj okna, prvky se nepřekrývají, texty nejsou uříznuté
+const okno = ([box, items]) => {
+  const w = document.querySelector(box), r0 = w.getBoundingClientRect(), S = document.querySelector('.ak-st').getBoundingClientRect(), k = S.width / 1280, E = [...w.querySelectorAll(items)].filter((e) => e.offsetParent !== null).map((e) => [e, e.getBoundingClientRect()]), hit = [], out = [];
+  if (r0.top < S.top + 6 * k || r0.bottom > S.bottom - 6 * k) out.push(['okno', (r0.top - S.top) / k | 0, (r0.bottom - S.top) / k | 0]);
+  E.forEach(([a, x], i) => { if (x.left < r0.left + 8 * k || x.right > r0.right - 8 * k || x.top < r0.top || x.bottom > r0.bottom - 10 * k) out.push([a.className, (x.top - S.top) / k | 0, (x.bottom - S.top) / k | 0]); E.forEach(([b, y], j) => { if (j > i && !a.contains(b) && Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 * k && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2 * k) hit.push([a.className || a.id, b.className || b.id]); }); });
+  const cut = [...w.querySelectorAll('.p3v em,.p3v b,.p3fr strong,.p3fr span,.pzm span,.ak-mt,.k11nm')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  return { n: E.length, hit, out, cut };
+};
+(async () => {
+  for (const [vn, vp] of [['1280', { width: 1280, height: 720 }], ['844', { width: 844, height: 390 }], ['667', { width: 667, height: 375 }]]) {
+    if (ONLY && ONLY !== vn) continue; const v = '';
+    const { browser, page, errs } = await open(vp, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 }, now: '2026-12-24T10:00', wait: 500, touch: vn !== '1280', name: 'Dominik' });
+    await page.addStyleTag({ content: FONT }); await page.evaluate(() => document.fonts.load("800 15px 'Baloo 2'", 'aěšč'));
+    for (const m of ['bezny', 'oslavy', 'dlouhy', 'novacek', 'chudy', 'kapitola', 'rudy']) {
+      const s = await page.evaluate(fly, [m, LOOK]); if (s !== 'end') { ok(`${vn} ${m}: obrazovka`, 0, s); continue; }
+      for (const t of m === 'oslavy' ? [1900, 3200, 7000] : [m === 'dlouhy' ? 2300 : 1900]) { await page.waitForTimeout(t); const r = await page.evaluate(probe);
+        ok(`${vn} ${m} ${t}`, !r.hit.length && !r.out.length && !r.btn.length && !r.ov.length && r.big, r); if (OUT) await page.screenshot({ path: `${OUT}/t${v}-${vn}-${m}-${t}.png` }); }
+      const H = await page.evaluate(() => { const y = document.querySelector('.p3h .yrt'), st = [...document.querySelectorAll('.p3st i')]; return { y: y && y.textContent, n: st.length, ok: st.filter((e) => e.className.includes('ok')).length, on: st.findIndex((e) => e.className.includes('on')) + 1 }; });
+      const W = { bezny: ['Rok 2 · 4/8', 8, 3, 4], oslavy: ['Rok 2 · 4/8', 8, 3, 4], chudy: ['Rok 2 · 4/8', 8, 3, 4], dlouhy: ['Rok 2 · 8/8', 8, 7, 8], novacek: ['Rok 1 · 1/12', 12, 0, 1], kapitola: ['Rok 1 · 3/12', 12, 3, 0], rudy: [null, 0, 0, 0] }[m];
+      ok(`${vn} ${m} poloha v roce ${W[0] || '–'}`, H.y === W[0] && H.n === W[1] && H.ok === W[2] && H.on === W[3], H);
+      { await page.click('#p3M'); await page.waitForTimeout(250); const r = await page.evaluate(okno, ['.p3db', '.p3v,.p3fr,.p3ex,.k7dm,.ak-m,.k11bh,.k11br,.k11be,.k21off']); ok(`${vn} ${m} Podrobnosti`, r.n >= 9 && !r.hit.length && !r.out.length && !r.cut.length, r); if (OUT) await page.screenshot({ path: `${OUT}/p-${vn}-${m}.png` }); await page.click('.p3d .svx'); }
+      if (m === 'bezny') {
+        const r = await page.evaluate(async () => { const q = (s) => document.querySelector(s), w = () => new Promise((f) => setTimeout(f, 60)), o = {}; q('#p3M').click(); await w(); o.det = !q('.p3d').hidden && document.querySelectorAll('.p3d .p3v').length === 8; q('.p3d .svx').click(); o.zav = q('.p3d').hidden;
+          q('#shopO').click(); await w(); o.shop = __t.econ().screen; __t.end(true); await w(); o.quiet = !document.querySelector('.p3c') && !!q('.p3'); q('#akHome').click(); await w(); o.home = __t.econ().screen; __t.end(true); await w(); q('#go').click(); await w(); o.go = __t.g().st; return o; });
+        ok(`${vn} tlačítka`, r.det && r.zav && r.shop === 'shop' && r.quiet && r.home === 'menu' && r.go === 'play', r);
+      }
+    }
+    // pauza s misemi a karta splněné mise za letu
+    const z = await page.evaluate(() => { const T = __t; T.menu(); T.set('nFl', 30); T.start(); T.setT(5); T.step(.01); const M = T.k7().M; M.m[0].k = 'del'; M.m[0].n = 40; M.m[0].s = 1; M.m[0].fd = 1; T.pause ? T.pause(true) : dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); return [T.econ().screen, document.querySelectorAll('.pzm').length, document.querySelectorAll('.pzm.ok').length]; });
+    await page.waitForTimeout(200); const pz = z[0] === 'pause' ? await page.evaluate(okno, ['.ak-pzp', '.ak-pzt,.ak-btn,.ak-vl,.ak-gf,.ak-tg,.oh-in,.pzm,#pzK']) : z;
+    ok(`${vn} pauza: čtyři mise, splněná s fajfkou, vše se vejde`, z[1] === 4 && z[2] >= 1 && pz.hit && !pz.hit.length && !pz.out.length && !pz.cut.length, [z, pz]); if (OUT) await page.screenshot({ path: `${OUT}/pauza-${vn}.png` });
+    ok(`${vn} chyby stránky`, !errs.length, errs.slice(0, 2)); await browser.close();
+  }
+  console.log(bad ? bad + ' chyb' : 'VŠE OK'); process.exit(bad ? 1 : 0);
+})();

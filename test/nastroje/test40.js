@@ -105,13 +105,14 @@ const helpers = () => {
       ok(`7a ${nm} ${m}: ×N se nedotýká kolečka s bleskem`, mul.length === 2 && bolt.length && !mul.some((a) => bolt.some((b) => hit(a, b))), { mul, bolt });
       const left = r.B.filter((b) => b.x0 >= 0 && b.x0 < 380 && b.y1 < 175 && b.k === 't' && !/^KOLO/.test(b.s)), xl = Math.max(...left.filter((b) => b.y0 < 55).map((b) => b.x1)), tx = Math.min(...tiles.map((b) => b.x0)), kl = f('t', /^KOLO/)[0];
       ok(`7b ${nm} ${m}: levý sloupec končí před pruhem`, tiles.length === 4 && xl < (kl ? kl.x0 - 10 : tx) - 2, { xl, tx, n: tiles.length });
-      ok(`7c ${nm} ${m}: pruh nekoliduje s misemi, mise nechávají místo pauze`, mis.length >= 3 && Math.max(...tiles.map((b) => b.x1)) < Math.min(...mis.map((b) => b.x0)) - 4 && Math.max(...mis.map((b) => b.x1)) < 880, mis.map((b) => b.x1));
+      ok(`7c ${nm} ${m}: za letu žádné ukazatele misí`, !mis.length, mis);
       const to = f('t', 'Uloženo')[0];
       ok(`7d ${nm} ${m}: hláška pod pruhem`, to && to.y0 > Math.max(...tiles.map((b) => b.y1)), to);
       ok(`7e ${nm} ${m}: měřič a blesk nad pilulkami bonusů`, pills.length >= 6 && Math.max(...bolt.map((b) => b.y1)) < Math.min(...pills.map((b) => b.y0)), { pills: pills[0], bolt });
       if (m === 'rok 2') {
-        const nm2 = f('t', 'Bouří ke hvězdám')[0], pc = f('t', /^\d+ %$/), g2 = f('t', '1\u00a0234')[0], inc = f('t', '+12')[0];
-        ok(`7g ${nm}: název a procento vedle sebe mezi obrázky, pod nimi pruh, vlevo žádné číslo postupu`, nm2 && pc.length === 1 && nm2.x1 < pc[0].x0 - 3 && Math.abs(nm2.y1 - pc[0].y1) < 1 && [nm2, pc[0]].every((b) => tiles.every((t) => !hit(b, t))) && f('r', '162x10').length === 1 && f('r', '162x10')[0].y0 > nm2.y1, { nm2, pc });
+        const lb = f('r', /^1\d\d(\.\d+)?x10$/).filter((b) => b.x0 > 390 && b.x0 < 405),
+          nm2 = f('t', 'Bouří ke hvězdám')[0], pc = f('t', /^\d+ %$/), g2 = f('t', '1\u00a0234')[0], inc = f('t', '+12')[0];
+        ok(`7g ${nm}: název a procento vedle sebe mezi obrázky, pod nimi pruh, vlevo žádné číslo postupu`, nm2 && pc.length === 1 && nm2.x1 < pc[0].x0 - 3 && Math.abs(nm2.y1 - pc[0].y1) < 1 && [nm2, pc[0]].every((b) => tiles.every((t) => !hit(b, t))) && lb.length === 1 && lb[0].y0 > nm2.y1 && f('t', '6/8').length === 1 && f('t', '6/8')[0].x0 > lb[0].x1 && f('t', '6/8')[0].x1 < 562, { nm2, pc });
         ok(`7h ${nm}: „+12“ v řádku dárků za násobičem`, inc && g2 && inc.x0 > mul[0].x1 && Math.abs(inc.y1 - g2.y1) < 12 && inc.x0 - mul[0].x1 < 20 && inc.x1 < tiles[0].x0, { inc, g2 });
       }
       const T = left.filter((b) => b.y0 < 130), col = [];
@@ -161,9 +162,9 @@ const helpers = () => {
       ok(`9a ${nm} ${pis}: levá část bez překryvu ve všech ${L.n} kombinacích (nejdál x = ${L.xm.toFixed(0)})`, L.n === 960 && !L.bad, L);
       const Z = await page.evaluate(() => {
         const T = __t, out = [], mc = document.createElement('canvas').getContext('2d'); mc.font = "800 15px 'Baloo 2',Arial"; const pcw = mc.measureText('88 %').width + 3;
-        const go = (nmW) => { const B = rec(), b = B.filter((q) => q.k === 't' && q.s === nmW).pop(), pl = B.find((q) => q.k === 'r' && q.s === '268x41'), tl = B.filter((q) => q.k === 'r' && q.s === '44x41.5'), ms = B.filter((q) => q.k === 'r' && q.s === '62x24');
+        const go = (nmW) => { const B = rec(), b = B.filter((q) => q.k === 't' && q.s === nmW).pop(), pl = B.find((q) => q.k === 'r' && q.s === '268x41'), tl = B.filter((q) => q.k === 'r' && q.s === '44x41.5');
           const K = document.getElementById('c').getBoundingClientRect().width / 960;
-          return b && { s: nmW, w: b.x1 - b.x0, px: (b.x1 - b.x0) * K, f: +/([\d.]+)px/.exec(b.f)[1], in: !!pl && tl.length === 4 && ms.length > 2 && b.x0 >= Math.max(...tl.filter((q) => q.x0 < 480).map((q) => q.x1)) + 2 && b.x1 <= 561 - pcw && Math.max(...tl.map((q) => q.x1)) < Math.min(...ms.map((q) => q.x0)) && pl.y0 >= 0 }; };
+          return b && { s: nmW, w: b.x1 - b.x0, px: (b.x1 - b.x0) * K, f: +/([\d.]+)px/.exec(b.f)[1], in: !!pl && tl.length === 4 && b.x0 >= Math.max(...tl.filter((q) => q.x0 < 480).map((q) => q.x1)) + 2 && b.x1 <= 561 - pcw && Math.max(...tl.map((q) => q.x1)) < 636 && pl.y0 >= 0 }; };
         T.menu(); T.set('yr', 0); T.set('yPick', false);
         const A = T.k40nm();
         for (let q = 0; q < 12; q++) { T.menu(); T.set('yPick', false); T.sec(12, q); T.start(); T.k13do.set({ toasts: [] }); T.step(1e-4); out.push([A[q], T.k40().name, go(A[q][1])]); }
@@ -173,20 +174,20 @@ const helpers = () => {
         return out;
       });
       const zl = Z.filter(([a, n, q]) => a[1] !== n || !q || !q.in);
-      ok(`9b ${nm} ${pis}: všechny názvy pasáží (12 + 5 × 8) vedle procenta mezi obrázky, mimo mise`, Z.length === 52 && !zl.length, zl);
+      ok(`9b ${nm} ${pis}: všechny názvy pasáží (12 + 5 × 8) vedle procenta mezi obrázky, mimo kartu mise`, Z.length === 52 && !zl.length, zl);
       const u = new Map(Z.filter((z) => z[2]).map((z) => [z[2].s, z[2]]));
       if (process.env.TAB) for (const q of [...u.values()].sort((a, b) => b.w - a.w)) console.log(`     ${q.s} | ${q.w.toFixed(1)} | ${q.px.toFixed(0)} px | písmo ${q.f} | ${q.in ? 'vejde se' : 'NE'}`);
     }
     await page.evaluate(() => { __t.menu(); });
     // po letu: pád v roce 2 pod rekordem
-    for (const [y, c, yb, t, sc, rec] of [[2, 3, 50, 20, 'Lesem ke vsi · 33 %', 'Nejdál: Rok 2 · Mezi mrakodrapy · 0 %'], [4, 2, 0, 70, 'Mezi mrakodrapy · 16 %', '']]) {
+    for (const [y, c, yb, t, sc, rec, poz] of [[2, 3, 50, 20, 'Lesem ke vsi · 33 %', 1, '1/8'], [4, 2, 0, 70, 'Mezi mrakodrapy · 16 %', 0, '4/8']]) {
       await page.evaluate(([y, c, yb, t]) => { const T = __t; T.menu(); yr(y, c); T.set('ybest', yb ? 1e7 : 0); if (yb) T.set('ybest', T.y16do.yScAt(y, c >> 1, (c & 1) * 60)); T.y16do.yStartSet(y === 2 ? 0 : c); T.start(); T.setT(t); run(0.05); window.__god = false; T.n8die(); T.end(); window.__god = true; }, [y, c, yb, t]);
       await page.waitForTimeout(1500);
-      const e = await page.evaluate(() => { const c = document.getElementById('cnt'), k = document.querySelector('.k11rec'), b = document.querySelector('.k11c').getBoundingClientRect(), y = document.querySelector('.ak-score .yrt'), yb = y.getBoundingClientRect(), w = (e) => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return [q.left - b.left, b.right - q.right]; }; return { y: y.textContent, yl: yb.left - b.left, yg: c.getBoundingClientRect().left - yb.right, cl: document.querySelector('.ak-chap.pp').className, s: c.textContent, r: k && k.textContent, cw: w(c), kw: k && w(k) }; });
-      ok(`8 ${nm} po letu rok ${y}: „${sc}“${rec ? ', „' + rec + '“' : ', nový rekord'}, štítek roku, vejde se`, e.s === sc && e.y === 'Rok ' + y && e.yl >= 0 && e.yg > 3 && e.cl.includes('rk' + y) && (rec ? e.r === rec : e.r === 'Nový rekord') && e.cw.every((v) => v >= -2) && e.kw.every((v) => v >= -2), e);
+      const e = await page.evaluate(() => { const c = document.getElementById('cnt'), y = document.querySelector('.p3h .yrt'), b = document.querySelector('.ak-end').getBoundingClientRect(); return { y: y.textContent, yg: c.getBoundingClientRect().left - y.getBoundingClientRect().right, cl: document.querySelector('.p3p').className, s: c.textContent, r: !!document.querySelector('.p3nr'), l: y.getBoundingClientRect().left - b.left, rr: b.right - c.getBoundingClientRect().right }; });
+      ok(`8 ${nm} po letu rok ${y}: „${sc}“, ${rec ? 'bez rekordu' : 'nový rekord'}, štítek „Rok ${y} · ${poz}“, vejde se`, e.s === sc && e.y === 'Rok ' + y + ' · ' + poz && e.yg > 3 && e.cl.includes('rk' + y) && e.r === !rec && e.l > 10 && e.rr > 10, e);
       if (OUT) await page.screenshot({ path: `${OUT}/k40-${nm}-konec${y}.png` });
     }
-    // 10: řada po letu ukazuje jen pasáže, které let opravdu proletěl
+    // 10 (K57): řada všech pasáží roku, hotové zelené, tahle žlutá, právě proletěné naskočí
     const N2 = ['Lesem ke vsi', 'Vsí do vánice', 'Cesta do centra', 'Mezi mrakodrapy', 'Oblaky do bouře', 'Bouří ke hvězdám', 'Kry pod září', 'Domů do dílny'];
     for (const [yy, from, to, sec, want] of [[1, 6, 6, 20, ['Oblaka']], [1, 6, 8, 18, ['Oblaka', 'Bouře', 'Hvězdná noc']], [1, 7, 8, 18, ['Bouře', 'Hvězdná noc']], [2, 4, 4, 30, N2.slice(4, 5)], [2, 4, 5, 30, N2.slice(4, 6)], [2, 3, 5, 27, N2.slice(3, 6)], [3, 2, 3, 30, N2.slice(2, 4)], [3, 2, 5, 27, N2.slice(2, 6)], [5, 0, 4, 15, N2.slice(0, 5)], [7, 0, 7, 38, N2]]) {
       await page.evaluate(([yy, from, to, sec]) => {
@@ -195,12 +196,10 @@ const helpers = () => {
         else { yr(yy, 7); T.y16do.yStartSet(from); T.start(); for (let k = from; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + sec); }
         e(); T.step(1e-4); T.draw(); window.__god = false; T.n8die(); T.end(); window.__god = true;
       }, [yy, from, to, sec]);
-      await page.waitForTimeout(700); await page.waitForFunction(() => { const n = (e) => (document.querySelector(e).textContent.match(/\d+(?=.%$)/) || [])[0]; return n('#cnt') === n('.ppx b'); }, null, { timeout: 5000 }).catch(() => 0); // číslo v nadpisu dojede
-      const e = await page.evaluate(() => { const R = (x) => { const r = x.getBoundingClientRect(); return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; }, tw = (x) => { const r = document.createRange(); r.selectNodeContents(x); return R(r); }, pp = document.querySelector('.ak-chap.pp'), rec = document.querySelector('.k11rec'), em = pp.querySelector('.ppx em');
-        return { box: R(pp), T: [...pp.querySelectorAll('.ppt')].map((d) => ({ s: d.querySelector('svg').getAttribute('aria-label'), ok: !!d.querySelector('.ppc'), big: d.classList.contains('big'), r: R(d) })), em: em && { s: em.textContent, r: tw(em) }, pc: { s: pp.querySelector('.ppx b').textContent, r: tw(pp.querySelector('.ppx b')) }, bar: R(pp.querySelector('.ppb')), w: +pp.querySelector('.ppb i').dataset.w, h: document.querySelector('#cnt').textContent, hud: __t.k40().s, top: tw(rec).y1, tab: R(pp.nextElementSibling).y0 }; });
-      const C = e.T, L = C.length - 1, u = (sec / (yy === 1 ? 40 : 60)) * 100, last = want[want.length - 1], norm = (q) => q.replace(/\u00a0/g, ' ');
-      ok(`10 ${nm} rok ${yy}: proletěno ${want.length} (${want.length > 3 ? '…' : want.join(', ')} ${Math.floor(u)} %), nadpis = panel = panel za letu`, C.map((q) => q.s).join() === want.join() && C.every((q, i) => q.big === (i === L) && q.ok === (i < L) && (!i || q.r.x0 > C[i - 1].r.x1) && q.r.y0 > e.box.y0 && q.r.y1 < e.box.y1) && Math.abs(e.w - u) < 0.2 && norm(e.pc.s) === Math.floor(u + 0.01) + ' %' && norm(e.h) === last + ' · ' + norm(e.pc.s) && e.hud === norm(e.pc.s)
-        && (L < 4 ? e.em && e.em.s === last && e.em.r.x0 > C[L].r.x1 && e.em.r.x1 < e.pc.r.x0 - 3 : !e.em) && e.pc.r.x1 <= e.box.x1 - 6 && e.bar.x1 - e.bar.x0 > 0.15 * (e.box.x1 - e.box.x0) && e.box.y0 > e.top - 3 && e.box.y1 < e.tab, e);
+      await page.waitForTimeout(1300);
+      const e = await page.evaluate(() => { const S = [...document.querySelectorAll('.p3st i')], c = (q) => S.map((x, i) => (x.classList.contains(q) ? i + 1 : 0)).filter(Boolean); return { n: S.length, ok: c('ok'), on: c('on'), nw: c('nw'), w: parseFloat(document.querySelector('.p3tr s i').style.width), h: document.querySelector('#cnt').textContent, y: document.querySelector('.p3h .yrt').textContent, hud: __t.k40().s }; });
+      const u = (sec / (yy === 1 ? 40 : 60)) * 100, norm = (q) => q.replace(/\u00a0/g, ' '), seq = (a, b) => Array.from({ length: b - a }, (q, i) => a + i).join();
+      ok(`10 ${nm} rok ${yy}: ${from + 1}.–${to + 1}. pasáž z ${yy === 1 ? 12 : 8}, ${Math.floor(u)} %: řada, nadpis, cesta a panel za letu říkají totéž`, e.n === (yy === 1 ? 12 : 8) && e.ok.join() === seq(1, to + 1) && e.on.join() === String(to + 1) && e.nw.join() === seq(from + 1, to + 2) && Math.abs(e.w - u) < 0.2 && norm(e.h) === want[want.length - 1] + ' · ' + Math.floor(u + 0.01) + ' %' && e.hud === Math.floor(u + 0.01) + ' %' && e.y === `Rok ${yy} · ${to + 1}/${e.n}`, e);
     }
     ok(`chyby stránky ${nm}`, !errs.length, errs);
     await browser.close();
