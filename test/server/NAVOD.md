@@ -2,10 +2,13 @@
 
 Všechno spouštíš ty v Supabase. Nikdy nepotřebuju heslo k databázi ani tajný klíč.
 
+**Den spuštění: jdi podle [POSTUP.md](POSTUP.md).** Je tam nastavení Supabase, záloha, spuštění i návrat krok za krokem. Tenhle návod vysvětluje, co které soubory dělají.
+
 | Soubor | Kdy | Co udělá |
 |---|---|---|
 | `nr8_server.sql` | teď, jednou (opakovat jde bez škody) | Přidá nový server. Ostrá hra běží dál beze změny. |
 | `nr8_predkontrola.sql` | po `nr8_server.sql` | Jen se podívá, jestli je vše připravené. Nic nemění. |
+| `nr8_pojistka_role.sql` | jen když předkontrola v řádku 8 nehlásí OK | Zakáže hráči změnit si roli, jméno a zablokování. |
 | `nr8_navrat.sql` | jen v nouzi | Povolí staré hře zase ukládat. |
 | `nr8_spusteni.sql` | až v den spuštění nové verze | Záloha, Síň slávy, Průkopník a Legenda, úplný restart, vypnutí staré verze. |
 
@@ -44,6 +47,10 @@ Jakmile ho spustíš, přihlášení hráči uvidí ve hře zůstatek ze serveru
 Stropy jsou v `nr_cfg` a jdou změnit jedním řádkem, např. denní strop dárků z letů bez připojení:
 `update public.nr_cfg set v = '5000' where k = 'pen_off_den';` (výchozí 4000; strop letu `pen_let_s` = 18 dárků za sekundu + `pen_let_k` = 200).
 
+**Nabídka dne (K51, 24. 12.):** je součástí stejného souboru, nic zvlášť nespouštíš. Pravidla jsou v jednom řádku `nr_cfg` s klíčem `nab`; změna platí od další nabídky, dnešní už vybrané se nemění.
+- Vypnout: `update public.nr_cfg set v = jsonb_set(v, '{zap}', 'false') where k = 'nab';` (zapnout: `'true'`).
+- Slevy: `update public.nr_cfg set v = jsonb_set(v, '{slevy}', '[[5000,30,35],[15000,25,30],[null,20,25]]') where k = 'nab';` (cena do, dvě možné slevy v %).
+
 **Zpětná vazba a značka zdroje (K34, 22. 12.):** stejný soubor přidá zprávy „Napsat autorovi“, známky „Baví tě to?“, odměnu za první zprávu
 (300 dárků a titul Rádce, jednou za účet) a nové části stránky pro učitele. Nic zvlášť nespouštíš. Spuštění (krok 3) zprávy, známky ani značky nemaže.
 - Limity: `update public.nr_cfg set v = '10' where k = 'ohl_den';` (zpráv za den, výchozí 5; celkem na účet `ohl_celkem` 30; dárky za první zprávu `ohl_darky` 300).
@@ -56,7 +63,8 @@ Zkušební verze začne nový server používat sama, jakmile ho najde. Než spu
 
 ## 3. Den spuštění
 
-1. Kdykoliv předem (hráči nic nepoznají): celý `nr8_server.sql` (poslední verzi), pak `nr8_predkontrola.sql` – všude musí být **OK**.
+1. Kdykoliv předem (hráči nic nepoznají): celý `nr8_server.sql` (poslední verzi), pak `nr8_predkontrola.sql` – 12 řádků, všude má být **OK** (řádek 7 může být „není“).
+   Když je v řádcích 8–12 „ZKONTROLOVAT“, pošli obrázek a **nespouštěj bod 2**, dokud se neozvu.
 2. V domluvenou chvíli celý `nr8_spusteni.sql` → **Run** → **Run query**. Výsledek **„Hotovo. Spuštěno …“** mi hned pošli.
    Od té chvíle stará hra neukládá. Všichni začínají s 0 dárky a bez koupených věcí, účty zůstávají.
 3. Já hned nahraju novou hru (`node test/nastroje/vydani.js`, commit, push). Na webu je do několika minut.

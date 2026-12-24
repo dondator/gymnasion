@@ -55,6 +55,8 @@ function mock(sid) {
   await ev(() => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 60 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); __t.k12do.open(0); }); await W(250); await log();
   await tap('.k12c.cl .k12take'); await W(500); l = await log();
   ok('medaile', only(l, 'claim'), l);
+  // K46: dvě odměny 150 ms po sobě = dva zvuky, druhý o stupeň výš; po pauze zase od základu
+  { await W(1200); const r = await ev(async () => { const S = __fx.SFX, w = (t) => new Promise((q) => setTimeout(q, t)); __log.length = 0; S.play('claim'); await w(150); S.play('claim'); await w(1500); S.play('claim'); return __log.splice(0).map((x) => x.n + x.a); }); ok('dvě odměny rychle po sobě zazní obě, druhá výš, po pauze od základu', r.join() === 'claim0,claim1,claim0', r); }
   await W(500); await ev(() => document.querySelector('.k7w .svx').click()); await W(200);
   // Rudý měsíc: okno s výsledkem z podvrženého serveru; nejdřív odmítnuté vyzvednutí, pak úspěšné
   const od = { id: 7, druh: 'w', obdobi: '2026-12-14', misto: 2, hracu: 9, darky: 1000, popis: 'dárků', podium: [] };

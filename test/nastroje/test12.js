@@ -98,7 +98,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok('další let: tatáž medaile se neohlásí ani neudělí znovu', !Object.keys(E.got).some((k) => k === 'gt1' && E.got[k] !== C.got) && !(E.q || []).some((x) => x.med && /Dárky celkem/.test(x.txt)), E);
     // stupně navazují: přeskočení všech prahů naráz dá všechny tři stupně, odměna = součet, a jen jednou
     const F = await ev(() => { const b0 = __t.econ().bank; __t.k12do.set({ S: { near: 5000 } }); const r1 = __t.k12do.medCheck(null, false); const r2 = __t.k12do.medCheck(null, false); const d0 = __t.econ().bank - b0; const c1 = __t.k12do.medClaim('nr'), c2 = __t.k12do.medClaim('nr'); const m = __t.k12().meds.find((x) => x.id === 'nr'); return { r1, r2, d0, c1, c2, lv: m.lv, d: __t.econ().bank - b0, got: __t.k12().M.got }; });
-    ok('řada: první 3 stupně naráz (5 000 průletů = i ametyst), splnění nic nepřipíše, vyzvednutí 150 + 800 + 3 000 + 6 000 jednou', F.r1 === 9950 && F.r2 === 0 && F.d0 === 0 && F.c1 === 9950 && F.c2 === 0 && F.lv === 4 && F.d === 9950 && F.got.nr4 && !F.got.nr5 && F.got.nr1 && F.got.nr2 && F.got.nr3, F);
+    ok('řada: první 3 stupně naráz (5 000 průletů = i ametyst), splnění nic nepřipíše, vyzvednutí 150 + 800 + 3 000 + 4 500 jednou', F.r1 === 8450 && F.r2 === 0 && F.d0 === 0 && F.c1 === 8450 && F.c2 === 0 && F.lv === 4 && F.d === 8450 && F.got.nr4 && !F.got.nr5 && F.got.nr1 && F.got.nr2 && F.got.nr3, F);
     const G = await ev(() => { __t.k12do.set({ S: { row: 600 } }); __t.k12do.medCheck(null, false); const m = __t.k12().meds.find((x) => x.id === 'rw'); return { lv: m.lv, got: __t.k12().M.got }; });
     ok('řada: 600 celých řad = bronz + stříbro, zlato ne', G.lv === 2 && G.got.rw1 && G.got.rw2 && !G.got.rw3, G);
     // achHas se starými id a příznaky
@@ -117,6 +117,21 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok('kusy za výkon: Zombík až po dokončení roku 3, zlatý Santa až po dokončení roku 5', YF[3] === '' && YF[4] === 'zombie' && YF[5] === 'zombie' && YF[6] === 'zombie,goldSanta', YF);
     const P = await ev(() => __t.k12().pub);
     ok('statPublic: jen základ (jméno, úroveň, série, rekord, nejdál, postava)', Object.keys(P).sort().join() === 'best,char,far,lvl,name,streak' && P.lvl === 10, P);
+    await browser.close();
+  }
+  // ---------------- 2a) K46: Pytel navíc zdvojnásobí dárky do konta, ale ne „nejvíc v letu“ (medaile Dárky v jednom letu)
+  {
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: LS0 });
+    errsAll.push(errs);
+    const R = [];
+    for (const gad of [null, 'bag2']) R.push(await page.evaluate((gad) => {
+      const T = window.__t; T.set('norev', true); T.set('gad', gad); T.k12do.set({ S: { g: 0, gMx: 0 }, got: {}, clm: {} });
+      window.__god = true; T.start(); for (let i = 0; i < 30; i++) T.step(1 / 60);
+      T.k5set({ gifts: 450, prs: [], obs: [], nextObs: 1e9, nextBall: 1e9 }); T.n8die();
+      const K = T.k12(), gb = T.gb(); return { g: K.S.g, gMx: K.S.gMx, bag: gb.bag, earn: gb.gEarn, v: K.meds.find((m) => m.id === 'g1').v };
+    }, gad));
+    const [a, b] = R;
+    ok('nejvíc dárků v letu: s Pytlem navíc i bez něj stejné číslo, do konta a Dárky celkem dvojnásobek', a.gMx >= 450 && a.gMx === b.gMx && b.v === b.gMx && a.bag === 0 && b.bag === b.gMx && b.earn === 2 * b.gMx && b.g === b.earn, R);
     await browser.close();
   }
   // ---------------- 2b) K46: uložení podle starých prahů – stupeň se přepočítá, vyzvednutá odměna zůstane a podruhé se neplatí

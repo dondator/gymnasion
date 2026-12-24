@@ -43,12 +43,14 @@ function rpc(fn, args) {
   await page.evaluate(() => { localStorage.setItem('xm:' + JSON.parse(sessionStorage.getItem('gy-user-test')).sid + ':cs', '{}'); __t.start(); });
   await page.waitForTimeout(3000);
   const s1 = await page.evaluate(() => { for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); return __t.state(); });
-  await page.waitForTimeout(1500);
+  // K45: první let stojí na místě, dokud hráč neodehraje návod Drž a Pusť (hra ho sama nepustí a skóre 0 odměnu nedostane)
+  const t1 = await page.evaluate(() => { for (let i = 0; i < 60 * 40 && __t.state().t < 4 && __t.state().st === 'play'; i++) { const G = __t.g(); __t.hold(i % 120 < 60 ? G.y > G.CEIL + 80 : false); __t.step(1 / 60); } __t.hold(false); return __t.state(); });
+  t(t1.st === 'play' && t1.t >= 4, 'první let se po Drž a Pusť rozjede: ' + t1.st + ', t = ' + Math.round(t1.t * 10) / 10);
   await page.evaluate(() => __t.n8die());
   console.log('    stav před nárazem:', s1.st, 't =', Math.round(s1.t * 10) / 10);
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load'; }, null, { timeout: 20000 }).catch(() => {}); // okno po letu přijde 1,5 s herního času po pádu
   const L = psql(`select stav || ':' || coalesce(sc1, -1) || ':' || coalesce(sum->>'st', '?') from nr_let order by id desc limit 1`);
-  t(/^(ok|k):/.test(L), 'let zapsaný na serveru: ' + L);
+  t(/^(ok|k):[1-9]/.test(L), 'let se skóre zapsaný na serveru: ' + L);
   t(await page.evaluate(() => { const s = __t.k11(); return !!(s.lb && (s.lb.st === 'ok' || s.lb.st === 'empty')); }), 'okno po letu má data: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
   // žebříček se třemi záložkami
   await page.evaluate(() => __t.n8do.board('week').then((r) => (window.__wk = r)));
@@ -80,6 +82,22 @@ function rpc(fn, args) {
   t(/300 dárků/.test(await page.evaluate(() => (document.querySelector('.oh-ok') || {}).textContent || '')), 'poděkování s odměnou');
   t(psql(`select druh || ':' || (text like '%Artagnan%') || ':' || (ctx->>'w') from nr_ohlas`) === 'napad:true:1280' && +psql(`select max(darky) from nr_penize`) === d0 + 300, 'zpráva uložená, dárky v peněžence');
   await page.evaluate(() => { const w = document.querySelector('.ohw'); if (w) w.remove(); });
+  // K51 nabídka dne: hra ji načte ze serveru, koupí se slevou v obchodě, server účtuje svou cenu, po koupi Koupeno
+  psql(`update nr_penize set darky = 40000`);
+  await page.evaluate(() => { __t.set('secU', 3); return __t.pendo.flush().then(() => __t.n8do.rpc('nr_pen_stav')).then((r) => __t.pendo.apply(r.pen)).then(() => __t.nabdo.load(true)); });
+  await page.waitForFunction(() => __t.nab(), null, { timeout: 20000 }).catch(() => {});
+  const nb = await page.evaluate(() => __t.nab());
+  t(nb && nb.cena < nb.puvodni && nb.konec > Date.now() && psql(`select nab->>'kus' || ':' || (nab->>'cena') from nr_penize`) === nb.kus + ':' + nb.cena, 'nabídka dne ze serveru: ' + JSON.stringify(nb));
+  if (nb) {
+    await page.evaluate(() => { __t.k4do.shop('up'); document.getElementById('nabS').click(); document.getElementById('actB').click(); });
+    await page.waitForFunction(() => __t.pen().busy === 0, null, { timeout: 20000 }).catch(() => {});
+    t(psql(`select castka || ':' || (info->>'id') || ':' || (info->>'nab') from nr_pen_pohyb where druh = 'nakup' order by id desc limit 1`) === `-${nb.cena}:${nb.kus}:${nb.sleva}`, 'nákup nabídky zaúčtovaný za cenu serveru');
+    await page.evaluate(() => __t.nabdo.load(true));
+    await page.waitForTimeout(1200);
+    const po = await page.evaluate(() => ({ n: __t.nab(), b: __t.state().bank, t: document.querySelector('.nabS').textContent }));
+    t(po.n && po.n.koupeno && /Koupeno/.test(po.t) && po.b === +psql(`select darky from nr_penize`), 'po koupi Koupeno, konto hry = server');
+  }
+  await page.evaluate(() => __t.menu());
   // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
   psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
   await page.evaluate(() => __t.n8do.probe());
@@ -107,6 +125,8 @@ function rpc(fn, args) {
   await page.waitForTimeout(800);
   await page.evaluate(() => __t.n8die());
   await page.waitForTimeout(1500);
+  // okno po letu přijde až 1,5 s herního času po pádu; na pomalém stroji to je víc než 1,5 s skutečných
+  await page.waitForFunction(() => { const e = document.querySelector('.k11be'); return e && !/Načítám/.test(e.textContent); }, null, { timeout: 20000 }).catch(() => {});
   t(psql('select count(*) from nr_let') === n0, 'offline let se neodeslal');
   t(await page.evaluate(() => /Bez připojení/.test(__t.n8().off)), 'značka „bez připojení“');
   t(await page.evaluate(() => /Bez připojení/.test((document.querySelector('.k11be') || {}).textContent || '')), 'značka je v okně po letu');

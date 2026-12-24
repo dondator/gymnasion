@@ -6,9 +6,9 @@ delete from profiles; delete from auth.users;
 insert into auth.users(id, email) values
  ('00000000-0000-0000-0000-0000000000a1', 'pena@hrac.gymnasion.app'),
  ('00000000-0000-0000-0000-0000000000a2', 'penb@hrac.gymnasion.app');
-insert into profiles(id, role, display_name, login_slug) values
- ('00000000-0000-0000-0000-0000000000a1', 'guest', 'Penka', 'penka'),
- ('00000000-0000-0000-0000-0000000000a2', 'guest', 'Chudák', 'chudak');
+insert into profiles(id, role, display_name, login_slug, created_at) values
+ ('00000000-0000-0000-0000-0000000000a1', 'guest', 'Penka', 'penka', now() - interval '30 days'),
+ ('00000000-0000-0000-0000-0000000000a2', 'guest', 'Chudák', 'chudak', now() - interval '30 days');
 create or replace function pg_temp.jako(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', u, false) $$;
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;
@@ -113,11 +113,14 @@ begin
   perform pg_temp.ok((r->>'pripsano')::int = 200 + 7000 and pg_temp.d() = v + 7200, 'pen: medaile p1 + yr3 podle ceníku');
   r := nr_pen_med(array['p1'], 'M2');
   perform pg_temp.ok((r->>'pripsano')::int = 0 and pg_temp.d() = v + 7200, 'pen: medaile podruhé nic');
-  -- K46: pět stupňů (hra pozná podle ms), 4. a 5. stupeň jednou, součet všech 54 = 264 150, počet medailí v profilu do 54
+  -- K46: pět stupňů (hra pozná podle ms), 4. a 5. stupeň jednou, součet všech 54 = 195 650, počet medailí v profilu do 54
   perform pg_temp.ok((r->'pen'->>'ms')::int = 5, 'pen: peněženka hlásí 5 stupňů medailí');
   r := nr_pen_med(array['g14', 'g15', 'g15'], 'M3');
-  perform pg_temp.ok((r->>'pripsano')::int = 5000 + 12000 and pg_temp.d() = v + 24200, 'pen: medaile 4. a 5. stupeň, dvakrát v jednom požadavku jen jednou');
-  perform pg_temp.ok((select count(*) = 54 and sum(value::int) = 264150 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 54 stupňů, součet 264 150');
+  perform pg_temp.ok((r->>'pripsano')::int = 4000 + 8000 and pg_temp.d() = v + 19200, 'pen: medaile 4. a 5. stupeň, dvakrát v jednom požadavku jen jednou');
+  perform pg_temp.ok((select count(*) = 54 and sum(value::int) = 195650 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 54 stupňů, součet 195 650');
+  delete from nr_stat where user_id = a::uuid;
+  perform nr_stat_pridej(a::uuid, 60, '{"g":900,"g1":450}'); perform nr_stat_pridej(a::uuid, 60, '{"g":500}'); perform nr_stat_pridej(a::uuid, 60, '{"g":100,"g1":9000}');
+  perform pg_temp.ok((select (s->>'g')::int = 1500 and (s->>'gMx')::int = 500 from nr_stat where user_id = a::uuid), 'stat: nejvíc dárků v letu bez zdvojnásobení pytlem, starší hra bez g1 platí g, g1 nikdy víc než g');
   perform nr_profil_uloz(null, null, null, 1, 99);
   perform pg_temp.ok((select med from nr_profil where user_id = a::uuid) = 54, 'profil: počet medailí nejvýš 54');
 
@@ -159,6 +162,74 @@ begin
   perform pg_temp.ok((r->'pen'->>'d')::int = 3000, 'pen: vyzvednutá odměna v peněžence');
   r := nr_vyzvednout(i);
   perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = 3000, 'pen: odměna jen jednou');
+  -- K51 NABÍDKA DNE
+  declare n jsonb; n2 jsonb; m jsonb; k text; vse jsonb; gad jsonb; ruz int; ko jsonb := c->'kos'; ub uuid := b::uuid; au uuid := a::uuid; dn date := nr_dnes();
+  begin
+    update nr_penize set darky = 100000, own = '[]', gad = '[]', nab = null where user_id = ub;
+    n := nr_nabidka()->'nab'; n2 := nr_nabidka()->'nab'; k := n->>'kus';
+    perform pg_temp.ok(ko ? k and (n->>'puvodni')::int = (ko->>k)::int and not (n->>'koupeno')::boolean, 'nab: dnešní nabídka je kus z ceníku (' || k || ' ' || (n->>'puvodni') || ' → ' || (n->>'cena') || ')');
+    perform pg_temp.ok(n - 'zbyva' = n2 - 'zbyva', 'nab: opakované načtení vrátí totéž');
+    update nr_penize set nab = null where user_id = ub;
+    perform pg_temp.ok((nr_nabidka()->'nab') - 'zbyva' = n - 'zbyva', 'nab: výběr je daný hráčem a dnem (i bez uložené nabídky stejný)');
+    perform pg_temp.ok((n->>'konec')::timestamptz = nr_ts(dn + 1) and (n->>'zbyva')::int between 0 and 90000, 'nab: konec o půlnoci v Praze');
+    -- 60 hráčů × den a jeden hráč × 60 dní: pestrost, slevy, zaokrouhlení, nikdy dva dny po sobě totéž
+    select count(distinct x->>'kus') into ruz from generate_series(1, 60) ii, nr_nab_vyber(md5(ii::text)::uuid, dn, '[]', '[]', null) x;
+    perform pg_temp.ok(ruz >= 12, 'nab: 60 hráčů má v jeden den různé kusy (' || ruz || ' z ' || (select count(*) from jsonb_object_keys(ko)) || ')');
+    m := null; vse := '[]';
+    for i in 0..59 loop
+      n2 := nr_nab_vyber(ub, dn + i, '[]', '[]', m->>'kus');
+      if n2->>'kus' = m->>'kus' then raise exception 'SELHALO: nab: stejný kus dva dny po sobě'; end if;
+      if (c->'lim') ? (n2->>'kus') and dn + i > (c->'lim'->>(n2->>'kus'))::date then raise exception 'SELHALO: nab: vánoční kus po konci prodeje'; end if;
+      m := n2; vse := vse || jsonb_build_array(n2);
+    end loop;
+    select count(distinct x->>'kus') into ruz from jsonb_array_elements(vse) x;
+    perform pg_temp.ok(ruz >= 12, 'nab: jiný den jiný kus (60 dní, ' || ruz || ' různých, nikdy dva dny po sobě totéž)');
+    perform pg_temp.ok((select bool_and((x->>'cena')::int % 10 = 0 and (x->>'sleva')::int in (20, 25, 30, 35)
+        and abs((x->>'cena')::int - (x->>'puvodni')::int * (100 - (x->>'sleva')::int) / 100.0) <= 5
+        and case when (x->>'puvodni')::int <= 5000 then (x->>'sleva')::int >= 30 when (x->>'puvodni')::int > 15000 then (x->>'sleva')::int <= 25 else (x->>'sleva')::int in (25, 30) end)
+      from jsonb_array_elements(vse) x), 'nab: sleva 20–35 % (dražší menší), cena na desítky');
+    -- vlastněné se nenabízí; všechna kosmetika → gadget; všechno → null
+    select jsonb_agg(q) into vse from jsonb_object_keys(ko) q where q <> 'trail:aur';
+    perform pg_temp.ok((select bool_and(nr_nab_vyber(ub, dn + ii, vse, '[]', null)->>'kus' = 'trail:aur') from generate_series(0, 30) ii), 'nab: vlastněné kusy se nenabízejí (zbývá jediný)');
+    vse := vse || '["trail:aur"]'; select jsonb_agg(q) into gad from jsonb_object_keys(c->'gad') q;
+    perform pg_temp.ok((select bool_and(nr_nab_vyber(ub, dn + ii, vse, '["bomb"]', null)->>'kus' ~ '^gad:(?!bomb)') from generate_series(0, 30) ii), 'nab: kdo má všechnu kosmetiku, dostane gadget');
+    perform pg_temp.ok(nr_nab_vyber(ub, dn, vse, gad, null) is null, 'nab: kdo má všechno, nemá nabídku');
+    -- nákup: cizí kus přes nab ne; platí serverová cena nabídky; podruhé ne; jiný kus dnešní nabídku nemění
+    v := pg_temp.d();
+    r := nr_pen_kup('nab', (select q from jsonb_object_keys(ko) q where q <> k limit 1));
+    perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = v, 'nab: se slevou jde koupit jen dnešní kus');
+    r := nr_pen_kup('kos', (select q from jsonb_object_keys(ko) q where q <> k order by (ko->>q)::int limit 1));
+    perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = v - 1500 and nr_nabidka()->'nab'->>'kus' = k, 'nab: ostatní kusy za plnou cenu a nákup nabídku nezmění');
+    v := pg_temp.d();
+    r := nr_pen_kup('nab', k);
+    perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = v - (n->>'cena')::int and r->'pen'->'own' ? k, 'nab: koupeno za cenu nabídky ze serveru (' || (n->>'cena') || ')');
+    n2 := nr_nabidka()->'nab';
+    perform pg_temp.ok((n2->>'koupeno')::boolean and n2->>'kus' = k, 'nab: po koupi Koupeno, nový kus dnes nepřijde');
+    v := pg_temp.d(); r := nr_pen_kup('nab', k);
+    perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = v, 'nab: podruhé nejde');
+    -- druhý den: včerejší nabídka odmítnuta, neúčtuje se ani plná cena; nový kus je jiný
+    update nr_penize set own = '[]', nab = jsonb_build_object('den', dn - 1, 'kus', k, 'puvodni', 1, 'cena', 1, 'sleva', 35) where user_id = ub;
+    r := nr_pen_kup('nab', k);
+    perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = v and r->'pen'->'own' = '[]', 'nab: včerejší nabídka nejde koupit');
+    n2 := nr_nabidka()->'nab';
+    perform pg_temp.ok(n2->>'kus' <> k and (n2->>'cena')::int > 1, 'nab: dnes jiný kus než včera (' || (n2->>'kus') || ')');
+    -- hra bez nabídky koupí nabízený kus obyčejným nákupem: zaplatí taky cenu nabídky
+    r := nr_pen_kup('kos', n2->>'kus');
+    perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = v - (n2->>'cena')::int, 'nab: starší hra nezaplatí za nabízený kus víc');
+    -- gadget v nabídce, málo dárků, vypnutí
+    update nr_penize set darky = 0, own = vse, gad = '["bomb"]', nab = null where user_id = ub;
+    n := nr_nabidka()->'nab';
+    r := nr_pen_kup('nab', n->>'kus');
+    perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%nemáš dost%' and not (nr_nabidka()->'nab'->>'koupeno')::boolean, 'nab: bez dárků nejde, nabídka zůstává');
+    update nr_penize set darky = 50000 where user_id = ub;
+    r := nr_pen_kup('nab', n->>'kus');
+    perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 50000 - (n->>'cena')::int and r->'pen'->'gad' ? substr(n->>'kus', 5) and (nr_nabidka()->'nab'->>'koupeno')::boolean, 'nab: gadget se slevou (' || (n->>'kus') || ')');
+    update nr_cfg set v = jsonb_set(nr_cfg.v, '{zap}', 'false') where nr_cfg.k = 'nab'; update nr_penize set nab = null where user_id = ub;
+    perform pg_temp.ok(nr_nabidka()->'nab' = 'null'::jsonb, 'nab: vypnutá v nr_cfg = null');
+    update nr_cfg set v = jsonb_set(nr_cfg.v, '{zap}', 'true') where nr_cfg.k = 'nab';
+    perform pg_temp.ok(has_function_privilege('authenticated', 'public.nr_nabidka()', 'execute') and not has_function_privilege('anon', 'public.nr_nabidka()', 'execute')
+      and not has_function_privilege('authenticated', 'public.nr_nab_dnes(uuid)', 'execute'), 'nab: jen pro přihlášené, vnitřní funkce zavřené');
+  end;
   -- Začít od nuly smaže peněženku
   perform nr_postup_smaz();
   perform pg_temp.ok((nr_pen_stav()->'pen'->>'d')::int = 0, 'pen: Začít od nuly = prázdná peněženka');

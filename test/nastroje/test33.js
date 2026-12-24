@@ -52,6 +52,15 @@ async function zvuky() {
   const okt = await page.evaluate(async () => { const S = window.__fx.SFX, n = [], c = new OfflineAudioContext(1, 4410, 44100), o0 = c.createOscillator.bind(c); c.createOscillator = () => (n.push(1), o0()); S._snd.gift(c, c.destination, 0, 0); return n.length; });
   ok('dárek: jediný tón, bez horní oktávy', okt === 1, okt);
   ok('vyzvednutí: do 0,45 s, tišší než fanfáry i nákup', R.claim.ms <= 450 && R.claim.ms > 250 && R.claim.pk < R.buy.pk, R.claim);
+  // K46: odměny rychle za sebou – nový zvuk utne doznívající, špička nejvýš o 1 dB nad jedním vyzvednutím
+  const cl2 = (dts) => page.evaluate(async (dts) => {
+    const c = new OfflineAudioContext(1, Math.ceil(44100 * 4), 44100), S = window.__fx.SFX, o = S._chain(c), z = c.createConstantSource();
+    z.offset.value = 1e-6; z.connect(o); z.start();
+    let b = null, t = 1.505; dts.forEach((dt, i) => { t += dt; b = S._claim(c, o, t, i, b); });
+    const d = (await c.startRendering()).getChannelData(0).slice(66150); return d.reduce((q, v) => Math.max(q, Math.abs(v)), 0);
+  }, dts);
+  const c1 = await cl2([0]), C2 = {}; for (const dt of [0.09, 0.1, 0.15, 0.2, 0.3, 0.5]) C2[dt] = +dB((await cl2([0, dt])) / c1).toFixed(2); C2.petkrat = +dB((await cl2([0, 0.1, 0.1, 0.1, 0.1])) / c1).toFixed(2);
+  ok('vyzvednutí 2× (90–500 ms) i 5× po sobě: špička nejvýš o 1 dB nad jedním', Object.values(C2).every((v) => v <= 1), C2); console.log('     ' + JSON.stringify(C2));
   ok('průlet střely: velmi tichý (aspoň 4 dB pod novým dárkem), do 0,35 s', dB(R.whoosh.pk / R.gift.pk) < -4 && R.whoosh.ms <= 350, R.whoosh);
   ok('časté zvuky (dárek, řada, komín, bonusy, štít, těsně) tišší než úsek, rekord, kapitola a finále', Math.max(...['gift', 'row', 'del', 'pu', 'pu-mag', 'pu-x2', 'pu-sled', 'pu-shield', 'hit', 'near', 'whoosh', 'claim'].map((k) => R[k].pk)) < Math.min(...['sec', 'record', 'chapter', 'finale'].map((k) => R[k].pk)), R);
   ok('výstraha: špička 4–5,2 dB nad původní (0,066)', dB(R.warn.pk / 0.066) > 4 && dB(R.warn.pk / 0.066) < 5.2, R.warn);

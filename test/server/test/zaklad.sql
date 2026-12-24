@@ -8,6 +8,7 @@ do $$ begin
 end $$;
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text, updated_at timestamptz);
+create table if not exists auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade);
 create or replace function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated;
@@ -33,6 +34,7 @@ insert into public.gy_settings values ('registrace', 'ano') on conflict do nothi
 create table if not exists public.zalohy (id bigserial primary key, at timestamptz not null default now(), poznamka text, hraci jsonb not null);
 create or replace function public.zaloha(p_poznamka text default null) returns text language plpgsql security definer set search_path = public as $$
 begin insert into zalohy(poznamka, hraci) select p_poznamka, coalesce(jsonb_agg(to_jsonb(g)), '[]') from game_progress g; return 'Záloha uložena.'; end $$;
+revoke all on function public.zaloha(text) from public;
 create or replace function public.submit_flight(p_game text, p_score int, p_pas int, p_yr int, p_t int default null) returns jsonb language sql as $$ select '{}'::jsonb $$;
 create or replace function public.lb(p_game text, p_scope text default 'all', p_limit int default 50) returns table(pos int) language sql as $$ select 1 $$;
 revoke all on function public.submit_flight(text,int,int,int,int), public.lb(text,text,int) from public;

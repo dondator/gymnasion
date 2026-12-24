@@ -640,7 +640,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   (`nr_let_start`) spotřebuje `one`.
 - Bez připojení: obchod zavřený (`showShop` → `.sh-off`, `TXT30.shopH/L`), sloty Náskok / Štít jen hláška `TXT30.slot`. Nad offline strop
   krátká hláška `TXT30.cap` (`N8.say`). Host / test / server bez `nr_pen_*` (`S.pen === false`): místní ekonomika beze změny.
-- Server neověřuje přesně: dárky v letu (jen strop), splnění medailí (jen 1× za stupeň, částka ze serveru; všech 54 stupňů = 264 150, viz K46),
+- Server neověřuje přesně: dárky v letu (jen strop), splnění medailí (jen 1× za stupeň, částka ze serveru; všech 54 stupňů = 195 650, viz K46),
   úroveň (jen 5 za den), den série denního dárku (menší z hry a serveru), zámky odemykání v obchodě (jen cena a konto), počet kusů za výkon
   v kolekci (nejvýš 4), gadget / štít ve hře během letu (upravené zařízení může letět s nekoupeným – dárky stejně jen do stropu).
 - Kontroly: `test/server/test/penize.test.sql` (44, spouští `spust.sh`), `node test29.js` (25: host beze změny, server vyhrává, po letu
@@ -971,8 +971,19 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   které je širší než Arial; skutečné Baloo 2 se tu nenačte. `TAB=1` vypíše šířky, `VP=844` pustí jen jedno rozlišení.
 - **Praporek** (`lisWorld`) není na konci kapitoly roku 1 (následuje scéna) ani na konci roku. **Po letu** (`akFlown`, `akStrip`) jsou jen pasáže, které let
   proletěl: rok 1 od `secFrom`, rok 2+ od `yFromP`; do tří názvy, od čtyř obrázky. V roce 3+ se výplň poslední pasáže liší od čísla nahoře (to je podíl bloku).
-- **Dočasné návrhy k výběru, jen ze souboru:** `?pruh=1..5` (PRUH-NÁVRH), `?bod=1..4` (BOD-NÁVRH), `?polet=1..3` (POLET-NÁVRH, i styly `.pn*`). Po výběru smazat
-  bloky mezi `>>>` a `<<<` a řádky s komentářem stejného jména.
+- **Dodatek 23. 12. pozdě večer** (větev `hud3`, vybrané návrhy natrvalo; platí místo starších odstavců o pruhu, praporku a řadě po letu):
+  - **Panel za letu** (`lpPanel`, rozměry `LPT`): obrázek pasáže, název, procento, pruh, obrázek další pasáže. Písmo názvu `lpFont(název, lpMw())`, místo pro procento je
+    vždy na dvě číslice, takže se velikost názvu za letu nemění. Rudý měsíc má stejný podklad a zaoblený pruh, rozložení beze změny.
+  - **Procento má jediné pravidlo: podíl právě letěné pasáže** (rok 1 úsek 40 s, rok 2+ půlka kapitoly 60 s). Počítá ho `lisU` a zaokrouhluje `lpPc`; stejně panel za letu,
+    nadpis a panel po letu, „Nejdál“ (`k40Far`) i žebříček Celkem (`postupAt`). Vpravo je proto vždy další pasáž, ne další záchytný bod.
+  - **Přelet do další pasáže** (`LPA`, 0,75 s): obrázek cíle přejede doleva a odkryje nový název a pruh od nuly, vpravo naskočí další obrázek. Méně efektů: prolnutí 0,3 s.
+    Nový let (`LPA.q = -1` v `reset`) animaci nemá.
+  - **Záchytný bod** (`lpSave`): ve světě nic (praporek, čára i kruh kolem Santy pryč); k přejezdu navíc záblesk panelu, zvuk a malé „Uloženo“ s fajfkou (`TXTU.yCk`, hláška
+    s `sv: 1`). „Uloženo“ zůstalo, protože v rocích 3+ panel přejíždí u každé pasáže, ale ukládá se jen u některých.
+  - **Po letu** (`akFlown`, `akStrip`, styly `.pp`): hotové pasáže malé s fajfkou, poslední velká s názvem, procentem a pruhem; od čtyř pasáží menší (`.sm`), od pěti bez názvu.
+  - **Rok**: po letu štítek „Rok N“ (`.yrt`) před názvem pasáže a tenký lem panelu v barvě roku (`pzB`, `.rk1`–`.rk6` ze žebříčku); na stuze zůstala jen kapitola.
+    Za letu jen lem (`LPYC`), štítek se vedle názvu nevejde.
+  - **Dočasný návrh, jen ze souboru:** `?bod2=1..3` (BOD2-NÁVRH) = tři nenápadné značky bodu ve světě (světýlka, závoj záře, lucerna). Po výběru smazat blok i řádky s komentářem.
 ## K41: žebříček Celkem – rok, pasáž, procento (23. 12.)
 - Místo čísla skóre řádek „obrázek pasáže · Rok N · název pasáže · NN %“. **Pořadí se nemění**, řadí se dál podle skóre postupu na serveru.
 - Vzhled = varianta B ze `zebricek.png`: barva roku je tenký lem řádku (2 px), rámeček obrázku a písmo „Rok N“. Třídy `.rk1`–`.rk6` (`--rc` lem, `--rt` písmo): 1 šedomodrá,
@@ -982,8 +993,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Společná funkce** (blok K41 v `hra.html` před záchytnými body roku), jediné místo převodu:
   `postupSc(skóre)` a `postupAt(rok, sekundy od začátku roku)` → `{ N, i, nm, u, pc, home }` (rok, čtvereček 0–12, název, podíl 0–1, celá procenta, doma).
   `postupMy()` = nejlepší skóre vlastního hráče, nejmíň odemčený záchytný bod. `pzH(o, třída)` = hotové HTML řádku. Háček `__t.postup.{sc,at,my}`.
-- Procento = postup v bloku od záchytného bodu k dalšímu (`yBlK`, stejná tabulka jako `yBl`, ale nezávislá na Rudém měsíci); název = pasáž, kde hráč skončil.
-  V roce 3 jsou proto v jednom bloku „Lesem ke vsi 45 %“ i „Vsí do vánice 80 %“. Na hranici začíná další pasáž s 0 %; konec roku = „Santa je doma“, 100 %.
+- Procento = podíl právě letěné pasáže (od 23. 12. večer, dřív podíl bloku); název = pasáž, kde hráč skončil.
+  Na hranici začíná další pasáž s 0 %; konec roku = „Santa je doma“, 100 %.
 - **SQL beze změny.** `nr_zebricek('celkem').hodnota`, `nr_karta().rekord` i `okoli` z `nr_let_konec` jsou skóre C (jen postup), ze kterého jde rok a místo spočítat
   (`SV`/`SVC`, `yBase`, `yRate` = `sv`, `y_r0`, `y_rk` v `nr_cfg`). **Kdo změní tabulku na jednom místě, musí i na druhém**; hodnoty `sv` hlídá `test41.js` A1.
   Bez skóre se ukáže číslo.
@@ -1039,22 +1050,22 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 | `p2` Světla města | Dokonči Velkoměsto | 400 |
 | `p3` Nad oblaky | Dokonči Nad mraky | 600 |
 | `home` Santa je doma | Doveď Santu domů | 1 000 |
-| `yr` Další roky | 2 / 3 / 4 / 5 / 7 | 2 000 / 4 000 / 7 000 / 15 000 / 30 000 |
-| `lv` Úroveň hráče | 5 / 10 / 20 / 50 / 120 | 300 / 1 000 / 3 000 / 6 000 / 15 000 |
-| `dm` Mise dne | 3 / 7 / 15 / 30 / 75 | 200 / 600 / 1 500 / 4 000 / 10 000 |
-| `st` Série dní | 3 / 7 / 14 / 30 / 60 | 200 / 600 / 1 500 / 4 000 / 10 000 |
-| `gt` Dárky celkem | 4 000 / 15 000 / 50 000 / 180 000 / 600 000 | 150 / 800 / 3 000 / 8 000 / 20 000 |
-| `ch` Komíny celkem | 100 / 350 / 1 000 / 3 500 / 12 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
-| `nr` Těsné průlety celkem | 100 / 400 / 1 200 / 4 000 / 12 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
-| `rw` Celé řady celkem | 150 / 600 / 2 000 / 7 000 / 25 000 | 150 / 800 / 3 000 / 6 000 / 15 000 |
-| `g1` Dárky v jednom letu | 400 / 800 / 1 400 / 2 200 / 3 000 | 150 / 500 / 2 000 / 5 000 / 12 000 |
-| `fl` Počet letů | 50 / 200 / 700 / 2 200 / 7 000 | 100 / 500 / 2 000 / 5 000 / 12 000 |
+| `yr` Další roky | 2 / 3 / 4 / 5 / 7 | 2 000 / 4 000 / 7 000 / 12 000 / 20 000 |
+| `lv` Úroveň hráče | 5 / 10 / 20 / 50 / 120 | 300 / 1 000 / 3 000 / 5 000 / 10 000 |
+| `dm` Mise dne | 3 / 7 / 15 / 30 / 75 | 200 / 600 / 1 500 / 3 000 / 7 000 |
+| `st` Série dní | 3 / 7 / 14 / 30 / 60 | 200 / 600 / 1 500 / 3 000 / 7 000 |
+| `gt` Dárky celkem | 4 000 / 15 000 / 50 000 / 180 000 / 600 000 | 150 / 800 / 3 000 / 6 000 / 13 000 |
+| `ch` Komíny celkem | 100 / 350 / 1 000 / 3 500 / 12 000 | 150 / 800 / 3 000 / 4 500 / 9 000 |
+| `nr` Těsné průlety celkem | 100 / 400 / 1 200 / 4 000 / 12 000 | 150 / 800 / 3 000 / 4 500 / 9 000 |
+| `rw` Celé řady celkem | 150 / 600 / 2 000 / 7 000 / 25 000 | 150 / 800 / 3 000 / 4 500 / 9 000 |
+| `g1` Dárky v jednom letu | 400 / 800 / 1 400 / 2 000 / 2 600 | 150 / 500 / 2 000 / 4 000 / 8 000 |
+| `fl` Počet letů | 50 / 200 / 700 / 2 200 / 7 000 | 100 / 500 / 2 000 / 4 000 / 8 000 |
 
-- Součet odměn **264 150** (dřív 55 850): příběh 2 200, stupně 1–3 42 950, 4. stupně 65 000, 5. stupně 154 000.
+- Součet odměn **195 650** (dřív 55 850): příběh 2 200, stupně 1–3 42 950, 4. stupně 50 500, 5. stupně 100 000.
 - Měření (`kariera.js`, jeden běh na úroveň, 20 min denně, kupuje vylepšení): **good** 2 h = 15 315 dárků, 281 komínů, 323 těsně, 601 řad, 207 letů,
   nejvíc v letu 463, úroveň 10; **pro** 3 h = 51 849 / 1 023 / 764 / 2 375 / 122, nejvíc v letu 2 553, úroveň 9. Pro dokončil rok 3 po 1,0 h a rok 5 po 2,9 h;
   good za 2 h nedokončil ani rok 2. Celý rok jedním letem (nezranitelný bot, plná vylepšení, n = 2): rok 3 ≈ 3 250, rok 5 ≈ 2 900, rok 7 ≈ 2 400 dárků – proto
-  „Dárky v jednom letu“ končí na 3 000 a stupně nerostou 3–5×. Mise dne a Série dní omezuje kalendář. Stupně 4 a 5 jsou z tempa dopočítané, ne odehrané.
+  „Dárky v jednom letu“ končí na 2 600 a stupně nerostou 3–5×. Mise dne a Série dní omezuje kalendář. Stupně 4 a 5 jsou z tempa dopočítané, ne odehrané.
 - Vzhled (`K12MED`): stupně 1–3 kulaté, 4 = fialový šestihran na žluté stuze, 5 = diamant na zlaté záři. V kartě pět značek (`.k12d`, `t4` čtverec, `t5` kosočtverec).
 - **Kusy za výkon** (`MEDF`, texty `K17.ACH`): Zombík = domů v roce 3 (`yr2`, dřív konec roku 1), zlatý Santa = domů v roce 5 (`yr4`, dřív rok 2),
   Zlatá kometa = 30 dní v sérii (`st4`, dřív 14), Korunky = 1. místo v týdnu (beze změny, příznak serveru). První tři server neověřuje (hlásí je hra), jen
@@ -1062,6 +1073,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Server: ceník `med` má 54 klíčů (`yr1`…`yr5`), `nr_pen_json` hlásí `ms: 5`, `nr_profil_uloz` bere počet medailí do 54; tělo `nr_pen_med` je stejné. Starší server
   `ms` nehlásí → hra nabídne k vyzvednutí jen stupně 1–3 (`PEN.medMax`, `medPay`), ametyst a diamant počkají. Titul Sběratel zůstává za 25 stupňů.
 - Uložená data: `medConv` (jednou, `M12.v` 2) odebere stupně, na které hráč podle nových prahů nemá; vyzvednutá odměna zůstává v `clm` a podruhé se nevyplatí.
+- „Dárky v jednom letu“ (a „nejvíc v letu“ ve statistikách) počítá i Rudý měsíc, ale **bez zdvojnásobení Pytlem navíc** (`die.gEarn − GB.bag`). Na server jde totéž
+  číslo jako `sum.g1`, `nr_stat_pridej` z něj bere `gMx` (starší hra `g1` neposílá = platí `g`). Dárky celkem a konto dál s pytlem. Rudý měsíc (bez vylepšení,
+  nezranitelný bot, n = 1): 1 336 po 1. kole (8 min), 2 931 po dvou, 4 509 po třech; hrající bot pro (n = 40) nejvýš 1 895.
+- Zvuk vyzvednutí (`SFX.claimAt`): víc odměn rychle za sebou – nový zvuk ztlumí doznívající předchozí (0,01 s) a je o stupeň výš (nejvýš 4), po 1,2 s pauzy zase
+  od základu; nejkratší odstup 90 ms (dřív 500 ms, druhý zvuk se zahodil). Špička 2× po 90–500 ms i 5× po 100 ms nejvýš + 0,7 dB (`test33.js`).
 - Kontroly: `test12.js` (oddíl 2b a kusy za výkon), `test17.js` 4b0–4c, `test29.js` E1–E2 (starší a nový server), `penize.test.sql` + 4.
 ## K43: rok 4 Bouře – vzhled a blesky všude (23. 12.)
 - **Vzhled**: `R4` = zapnuto. Vzhled všech roků přepíná jen `rokVzhled()` → `rokPal(rok)` (společné s rokem 3, K42): v `reset()` (začátek letu) a v `menuScene()` (menu má vždy základní vzhled), nikdy uprostřed
@@ -1077,6 +1093,12 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Zvuky** `zap` (úder) a `thunder` (hrom, parametr = síla): jediné šumové zvuky (`hiss`), pro všechny blesky ve hře i blesk ve scéně konce mraků.
   Před vlnou jednou tiché zahřmění (0,3). `GAP`: úder 340 ms, hrom 1 500 ms. Vzdálený záblesk v kulisách je schválně bez zvuku.
 - Roky 2 a 3 a příběh: `trat.js` proti verzi před K43 shodné. Kontroly `test43.js`, snímky `rok4shot.js`, výkon proti roku 2 `rok4perf.js`.
+## K47: řada dárků pokračuje i mezerou ledové brány (23. 12.)
+- Jediná výjimka z „dárek nikdy v překážce“: `mgRow` (volá ho jen `mgSpawn`) doplní do řady u pohyblivé ledové brány dva **stojící** dárky v mezeře, které
+  `k6Gifts` kvůli bráně vynechal. Řada má 6 dárků po 38 px. Týká se úseku 4.3 roku 1, pólu v dalších rocích a cizí brány v roce 3; v úsecích 4.1 a 4.2 roku 1 už celá byla.
+- Nespotřebuje `rnd()`: překážky, koule a bonusy jsou stejné jako před K47 (ověřeno bez sbírání dárků; sebrání každého dárku náhodu posouvá i dřív,
+  takže prostý `trat.js` se od pólu liší). **Rudý měsíc beze změny** (`K21.fly`): `ROKY='[-1]' node trat.js` dává shodný otisk včetně dárků a skóre.
+- Kontrola `test47.js` (se složkou navíc uloží snímek `brana.png`).
 ## K48: rok 5 Cesta zpět – vzhled (24. 12.)
 - **Kdy**: jen klasická hra v roce 5 (i starší rok 5 z mapy). Menu, příběh, Rudý měsíc a ostatní roky beze změny. Jen vzhled: pořadí kapitol
   ani trať se nemění (`trat.js` roky 2–5 shodné s verzí před K48). Přepínač prototypu `?rok5=1` neexistuje.
@@ -1090,3 +1112,28 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Výkon** (`node rok4perf.js '{"yr":5}'`, velmi vytížený stroj, medián ms rok 2 / rok 5): les 37,6 / 41,5, město 41,0 / 49,4, mraky 47,7 / 53,7, pól 50,1 / 50,3;
   úsporný režim 18,6 / 23,3, 22,9 / 28,1, 32,0 / 32,7, 28,1 / 27,1. Před `r5Blit` bylo město 60,7. Na skutečném telefonu nezměřeno.
 - Nástroje: `test48.js` (kontroly), `rokshot.js` (snímky libovolného roku po kapitolách: překážky, blesk, řetěz, brána, přechod, konec roku).
+## K51: nabídka dne (24. 12.)
+- Každý hráč má na pražský den jednu věc z obchodu se slevou. Vybírá a účtuje **server**: `nr_nabidka()` → `{ok, nab: null | {kus, puvodni, cena, sleva, koupeno, konec, zbyva}}`.
+  `nr_nab_vyber` = pořadí podle md5(hráč | den | kus) mezi kusy z ceníku, které hráč nemá (bez včerejšího, vánoční do konce prodeje); když má všech 20 kusů
+  kosmetiky, gadget (`gad:bomb`), jinak null. `nr_nab_dnes` první výběr dne uloží do `nr_penize.nab`, takže ho nezmění další nákup ani změna pravidel.
+- Pravidla: jeden řádek `nr_cfg` `nab` (`zap`, `slevy` [cena do, %, %], `zaokr`, `kos`, `gad`): do 5 000 30/35 %, do 15 000 25/30 %, dražší 20/25 %, na desítky.
+- Nákup `nr_pen_kup('nab', kus)`: cenu bere ze své nabídky; když kus dnes nabízený není (po půlnoci), odmítne a neúčtuje nic. `kos` / `gad` na nabízený kus
+  účtují taky cenu nabídky (hra bez nabídky). V deníku má nákup `info.nab` = sleva. Koupeno = hráč kus vlastní.
+- Hra (blok K51 za K30): **`nabidkaDne()`** → `{kus: "char:peng" | "rocket:…" | "trail:…" | "gad:…", cena, puvodni, sleva, konec (ms, hodiny zařízení), koupeno}` nebo
+  null (host, bez připojení, starší server, zamčená část obchodu, nic k nabídnutí). Volání samo řekne serveru (po startu, pak nejvýš po 10 min); když se nabídka
+  změní, přijde `document` událost `nabidka` – menu se má podle ní překreslit. Po koupi vrací dál objekt s `koupeno: true`.
+- Obchod: pruh `nabH` ve všech záložkách (třída `nabOn` o kousek sníží karty), klepnutí ukáže věc v její záložce, kupuje se tam. V mřížce štítek `.nabK`
+  (u nabízeného vánočního kusu místo „Vánoce 2026“, ten zůstává v náhledu). Hláška serveru (`N8.say`) je nově vidět i v obchodě, dřív se odmítnutý nákup vrátil mlčky.
+- Kontroly: `test51.js` (22, `OUT=složka` → snímky), `penize.test.sql` (+22), `n8e2e.js` (+3). Háčky `__t.nab()`, `__t.nabdo`, `__t.set('secU', n)`.
+
+## K52: bezpečnostní prověrka serveru (24. 12.)
+- `nr8_server.sql`: rezerva stropu dárků (`pen_let_k`) nabíhá za prvních 10 s letu; souhrn letu nad 4 kB se zahodí, seznam medailí nad 4 kB odmítne;
+  offline lety jen za dny od založení účtu a od spuštění; nové heslo od učitele (min. 6 znaků) smaže `auth.sessions` hráče;
+  „Smazat skóre“ smaže i `nr_stat`; noční záloha navíc `penize`, `hraci`, `nej`, drží se 14 dní.
+- Karanténa (`nr_cfg`, přepsáno jednou, značka `k52_karantena`): `k_letu_hod` 40 → 240, `k_mezera_ms` 40 → 5, nové `k_rm_s` 1 440 s
+  (delší let Rudého měsíce čeká na učitele).
+- Rychlost: indexy `nr_let_nej`, `nr_let_sc`; `nr_kosm` nepočítá celé pořadí pro každý řádek. 500 hráčů a 200 000 letů na vytíženém
+  stroji: žebříček Celkem 18–26 s → 0,7–1,2 s, konec letu 8,1 s → 2,3 s.
+- `nr8_predkontrola.sql` má 12 řádků; 8–12 čtou práva tabulek a funkcí (i těch, které nejsou v repozitáři). `server_at` = kdy se SQL spustilo.
+- `nr8_pojistka_role.sql`: spouštěč, který hráči zakáže měnit si roli a jméno; spustit jen když řádek 8 nehlásí OK.
+- Kontroly: `test/server/test/bezp.test.sql` (spouští `spust.sh`).

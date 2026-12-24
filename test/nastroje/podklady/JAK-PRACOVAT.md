@@ -157,3 +157,7 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
   zkusit znovu. Skladba = 1 125 kreditů. Doména elevenlabsusercontent.com už je povolená, stahování funguje.
 - Plné sady 22. 12. večer: vše OK.
 ČEKÁ NA DOMINIKA: měření obtížnosti (postup v chatu), vyjádření k městu a billboardu, poslech zvuků scén.
+
+## Trvalá pravidla vzhledu (23. 12. 23:38)
+- ŽÁDNÉ ČERVENÉ VLAJEČKY nikde ve hře ani v návrzích (mapa, mise, záchytné body, menu). Majitel je výslovně nechce.
+- Rudý měsíc se měnit SMÍ (majitel to nikdy nezakázal); po spuštění jen na přelomu týdne.

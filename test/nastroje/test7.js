@@ -204,9 +204,9 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
     const E0 = await ev(() => ({ k: __t.k7().last, bank: __t.econ().bank }));
     ok(n + ': nová úroveň po letu (3 hvězdy přes hranici)', E0.k && E0.k.ups.length === 1 && E0.k.lv1.lvl === 3, E0.k);
-    // K18: pruh úseků se plní díl za dílem (zpoždění dílu = konec předchozího), značka pádu naskočí až po konci výplně
-    const S18 = await ev(() => { const b = [...document.querySelectorAll('.ak-end .ak-chap .ak-bar i[data-w]')].filter((f) => +f.dataset.w > 0).map((f) => { const m = f.style.transition.match(/([\d.]+)s linear ([\d.]+)ms/); return m ? [+m[1] * 1000, +m[2]] : null; }), fa = document.querySelector('.ak-end .ak-chap .ak-fall'); return { b, fall: fa ? fa.classList.contains('in') : null }; });
-    ok(n + ': pruh úseků se plní postupně, díl po dílu; značka pádu zatím schovaná', S18.b.length >= 1 && S18.b.every((q, i) => q && (i === 0 || Math.abs(q[1] - (S18.b[i - 1][1] + S18.b[i - 1][0])) < 2)) && S18.fall === false, S18);
+    // K40: panel po letu má jeden pruh (poslední pasáž), plní se plynule
+    const S18 = await ev(() => { const b = [...document.querySelectorAll('.ak-end .ak-chap .ppb i[data-w]')].filter((f) => +f.dataset.w > 0).map((f) => { const m = f.style.transition.match(/([\d.]+)s linear ([\d.]+)ms/); return m ? [+m[1] * 1000, +m[2]] : null; }); return { b }; });
+    ok(n + ': panel po letu: pruh poslední pasáže se plní postupně', S18.b.length === 1 && !!S18.b[0], S18);
     await page.waitForTimeout(touch ? 3600 : 3600);
     ok(n + ': oslava nové úrovně na obrazovce', await ev(() => !!document.querySelector('.k7up') && /3/.test(document.querySelector('.k7up .k7ub').textContent)));
     await page.screenshot({ path: OUT + `/k7-endup-${n}.png` });
@@ -231,7 +231,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
       return bad;
     });
     ok(n + ': štítek „+N“ nic nezakrývá, dlaždice nezasahují do sloupců ani do tlačítek', OV.length === 0, OV);
-    ok(n + ': obě splněné mise po odletu hvězd nahradily nové (vpravo aktuální mise), štítek Nová úroveň, značka pádu ukázaná', R.msDone === 0 && R.msNow === R.msWant && R.msNow.split('|').length === 3 && R.lvRow && R.fall, R);
+    ok(n + ': obě splněné mise po odletu hvězd nahradily nové (vpravo aktuální mise), štítek Nová úroveň', R.msDone === 0 && R.msNow === R.msWant && R.msNow.split('|').length === 3 && R.lvRow, R);
     ok(n + ': číslo úrovně ve hvězdě bílé s tmavě oranžovým obrysem', R.lvC);
     // K18: mise vpravo nikdy nepřekrývají sloty, žebříček vlevo svisle na středu mezi profilem a Domů
     const L18 = await ev(() => {
