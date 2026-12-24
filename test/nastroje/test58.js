@@ -20,7 +20,7 @@ function mock(sid) {
     nr_pen_stav: () => ({ ok: true, pen: pen() }), nr_let_start: () => ({ ok: true, id: 1 }),
     nr_let_konec: (a) => { S.van = { id: 77, darky: 500 }; S.own = true; return { ok: true, stav: 'ok', skore: 1000, rekord: 1000, misto: 4, hracu: 6, okoli: F.nr_zebricek().map((q) => Object.assign({ skore: q.hodnota }, q)), pripsano: 0, odmitnuto: 0, pen: pen() }; },
     nr_karta: (a) => ({ jmeno: a.p_jmeno, lvl: 12, serie: 2, rekord: 90000, misto: 2, look: look('peng'), ramecek: 'vanoce26', titul: 'odzacatku', uspechy: {}, nej: {}, med: 9 }),
-    nr_zebricek: () => ['santa', 'peng', 'ninja', 'elf', 'robot', 'snow'].map((c, i) => ({ misto: i + 1, jmeno: ['Anna', 'Kuba', 'Eliška', 'Matyáš Dlouhý', 'Tom', 'Bára'][i], hodnota: 90000 - i * 9000, lvl: 12 - i, look: look(c, c === 'santa' ? 'red' : null), ramecek: ['venec_zlaty', 'vanoce26', null, 'vanoce26', 'doma', 'vanoce26'][i], titul: i === 3 ? 'odzacatku' : null, ja: i === 3, rn: i + 1 })),
+    nr_zebricek: () => ['santa', 'medved', 'cert', 'pernik2', 'pirat', 'rytir'].map((c, i) => ({ misto: i + 1, jmeno: ['Anna', 'Kuba', 'Eliška', 'Matyáš Dlouhý', 'Tom', 'Bára'][i], hodnota: 90000 - i * 9000, lvl: 12 - i, look: look(c, c === 'santa' ? 'red' : null), ramecek: ['venec_zlaty', 'vanoce26', null, 'vanoce26', 'doma', 'vanoce26'][i], titul: i === 3 ? 'odzacatku' : null, ja: i === 3, rn: i + 1 })),
     nr_postup_nacti: () => null, nr_postup_uloz: () => ({ ok: true }), nr_odmeny: () => S.odm,
   };
   const cl = { rpc: (fn, a) => { S.calls.push(fn); const f = S.fail && fn === 'nr_vyzvednout' ? null : F[fn]; return new Promise((r) => setTimeout(() => r({ data: f ? f(a || {}) : null, error: f ? null : { message: 'Failed to fetch' } }), 20)); },

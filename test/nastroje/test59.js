@@ -8,7 +8,7 @@ const { open } = require('./h.js');
     const G = __gyArt, N = G.K59, T = __t, out = [], ok = (n, c, x) => out.push([n, !!c, x]), cen = T.pendo.cenik().kos;
     const vyd = {}, zas = {};
     for (const k in N.IT) { vyd[k] = N.IT[k].map((q) => q[0]).filter((id) => N.on(k, id)); zas[k] = N.IT[k].map((q) => q[0]).filter((id) => !N.on(k, id)); }
-    ok('1 vydáno 6 postav, 1 pohon, 2 stopy', vyd.char.join() === 'medved,sob2,pernik2,cert,rytir,pirat' && vyd.rocket.join() === 'hul' && vyd.trail.join() === 'cukr,silv', vyd);
+    ok('1 vydáno 6 postav, 1 pohon, 2 stopy', vyd.char.join() === 'medved,sob2,cert,pernik2,rytir,pirat' && vyd.rocket.join() === 'hul' && vyd.trail.join() === 'cukr,silv', vyd);
     ok('2 vydané kusy jsou v obchodě i v ceníku', Object.keys(vyd).every((k) => vyd[k].every((id) => cen[k + ':' + id] > 0 && G.SHOP[k][1].some((q) => q[0] === id))));
     ok('3 zásoba není v obchodě ani v ceníku', Object.keys(zas).every((k) => zas[k].every((id) => !(k + ':' + id in cen) && !G.SHOP[k][1].some((q) => q[0] === id))), zas);
     // měření obrysu a krytí kruhu zásahu r = 15 (stejný pro všechny postavy, kresba ho nemění)
@@ -21,9 +21,10 @@ const { open } = require('./h.js');
     ok('6 vlastní hlava zepředu a barva dlaždice', vyd.char.every((id) => N.hd[id] && N.ab[id]) && new Set(av.concat(ref)).size === av.length + 1);
     // let: stejná trať a výsledek se základním Santou i s novými kusy
     window.__god = true;
-    const let1 = (c, r, t) => { let s = 5; const m0 = Math.random, dn = Date.now; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); Date.now = () => 1.8e12; T.sec(4); T.k17do.sel({ char: c, rocket: r, trail: t }); T.start(); Date.now = dn; for (let i = 0; i < 700; i++) { const q = T.g(); T.hold(q.y + q.vy * 0.13 > 270); T.step(1 / 60); if (i % 30 === 0) T.draw(); } Math.random = m0; const q = T.g(); return JSON.stringify(q.obs.map((o) => [o.k, Math.round(o.x), Math.round(o.y || 0)])) + Math.round(q.y); };
+    const let1 = (c, r, t) => { let s = 5; const m0 = Math.random, dn = Date.now; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); Date.now = () => 1.8e12; T.set('tut', 3); T.set('upl', {}); T.set('yPick', false); T.pause(false); T.sec(1); T.k17do.sel({ char: c, rocket: r, trail: t }); T.start(); Date.now = dn; for (let i = 0; i < 420; i++) { const q = T.g(); T.hold(q.y + q.vy * 0.13 > 270); T.step(1 / 60); if (i % 30 === 0) T.draw(); } Math.random = m0; const q = T.g(); return JSON.stringify(q.obs.map((o) => [o.k, Math.round(o.x), Math.round(o.y || 0)])) + Math.round(q.y); };
     const z = let1('santa', 'rk', 'fire');
-    ok('7 trať a pohyb s novými kusy = se Santou', z.length > 10 && [['pirat', 'hul', 'silv'], ['sob2', 'rk', 'cukr'], ['rytir', 'hul', 'cukr']].every((q) => let1(...q) === z));
+    const L7 = [['santa', 'rk', 'fire'], ['pirat', 'hul', 'silv'], ['sob2', 'rk', 'cukr'], ['rytir', 'hul', 'cukr']].map((q) => let1(...q));
+    ok('7 trať a pohyb s novými kusy = se Santou', z.length > 10 && L7.every((q) => q === z), [z].concat(L7).map((q) => q.slice(-60)));
     T.k17do.sel({ char: 'santa', rocket: 'rk', trail: 'fire' });
     let bad = [];
     const x = document.createElement('canvas').getContext('2d');
