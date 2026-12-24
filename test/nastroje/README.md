@@ -1409,3 +1409,8 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 | Rudý měsíc kolo 1 Nad mraky, good / pro (pády na 100 s postupu, `bot.js`) | 4,3 / 1,2 | 4,8 / 1,3 | +12 / +8 % |
 
 - Skutečný čas letu kapitolou s blesky je o 15–40 % delší. Průletnost (`prulet.js`, roky 2 a 4, 4 600 s letu): 0 míst bez cesty. Kontrola `test61.js`.
+
+## K71 (24. 12. po spuštění) – postup z jiného zařízení hned, bublina „na plochu“ od prvního menu
+- `probe()` po odpovědi serveru volá `pull()`, když hráč stojí v menu. Dřív se `pull()` volal jen z `N8.menu()`, a první menu po načtení
+  vzniká dřív, než server odpoví (`on()` je ještě false) → na novém zařízení se postup ze serveru dotáhl až po prvním letu.
+- `inMenu()`: bublina „Na ploše se hraje nejlíp“ už nečeká na 3. let (test64 upraven).

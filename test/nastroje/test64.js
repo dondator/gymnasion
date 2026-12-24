@@ -39,7 +39,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 };
   await h.p.click('.in-q [data-in]'); ok('iPhone: návod Sdílet → Přidat na plochu, bublina pryč', (await h.p.textContent('.in-w')).match(/hraje nejlíp – přes celou obrazovku.*Klepni na Sdílet.*Vyber „Přidat na plochu“/s) && !(await h.q('.in-q')) && (await h.p.$$('.in-w li svg')).length === 2);
   await h.p.click('.in-w .svx'); await h.p.click('#akSetB'); ok('iPhone: v Nastavení místo Celé obrazovky', (await h.q('.ak-pz [data-in]')) && !(await h.q('[data-tg=fs]')));
   await h.p.reload(); await h.p.waitForTimeout(2600); ok('bublina se podruhé neukáže', !(await h.q('.in-q'))); await h.c.close();
-  h = await hra({ touch: 1, ua: IP, fl: 1 }); ok('po 1 letu bublina není', !(await h.q('.in-q'))); await h.c.close();
+  h = await hra({ touch: 1, ua: IP, fl: 1 }); ok('po 1 letu bublina už je (K71: hned od prvního menu)', await h.q('.in-q')); await h.c.close();
   h = await hra({ touch: 1, ua: IP, fl: 9, sa: 1 }); await h.p.click('#akSetB'); ok('z plochy: žádná bublina ani tlačítko', !(await h.q('.in-q')) && !(await h.q('[data-in]'))); await h.c.close();
   h = await hra({ fl: 4 }); ok('počítač bez možnosti instalace: nic', !(await h.q('.in-q'))); ok('počítač: událost zachycena', await pozvi(h.p)); await h.p.waitForTimeout(2000); ok('počítač: bublina po události', await h.q('.in-q'));
   await h.p.click('.in-q [data-in]'); await h.p.waitForTimeout(200); await h.p.click('#akSetB'); ok('počítač: otevře okno prohlížeče jednou, po instalaci tlačítko zmizí', (await h.p.evaluate(() => window.__pr)) === 1 && !(await h.q('[data-in]')));
