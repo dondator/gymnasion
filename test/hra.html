@@ -6115,6 +6115,15 @@ body.tight .sh-root .sh-grid.k17g {
 .k21off span{display:block;font-size:16px;line-height:1.2;color:#A9BEF0;margin-top:3px}
 .k11b .k21off{margin:6px 0 0;padding:10px 12px 7px}
 /* K30: obchod bez připojení */
+/* K65: barvy Santy – kolečka v náhledu, tři tečky na kartě */
+.sh-pod{position:relative}
+.k65v{position:absolute;right:4px;top:5px;bottom:5px;border-radius:22px;background:#0c1b4d;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.sh-root .k65b{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}
+.k65b i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 3px #0c1b4d;display:flex;align-items:center;justify-content:center}
+.k65b.on i{box-shadow:0 0 0 2px #0c1b4d,0 0 0 5px #ffd21f}
+.k65b svg{width:15px;height:15px;color:#fff}
+.k65d{position:absolute;right:7px;top:13px;display:flex;flex-direction:column;gap:3px}
+.k65d i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #0c1b4d}
 /* K51: nabídka dne – pruh nahoře v obchodě (panel jako karty, pruh vzácnosti nahoře), štítek slevy v mřížce */
 .sh-root .nabS{flex:0 0 46px;height:46px;margin:-2px 0 11px;padding:5px 12px 0 8px;display:flex;align-items:center;gap:9px;border-radius:14px;background:#1f3f9e;box-shadow:0 4px 0 #0c1b4d,inset 0 5px 0 var(--rc);color:#fff;text-align:left;line-height:1.05}
 .sh-root .nabS.got{background:#12276a;box-shadow:0 4px 0 #050d2e,inset 0 5px 0 var(--rc)}
@@ -10127,8 +10136,32 @@ body.tight .sh-root .sh-grid.k17g {
   const NEW6 = { 3: "lc", 4: "bob", 6: "spin", 7: "lt", 9: "mg" },
     SOLO6 = { 3: "lc", 6: "spin", 9: "mg" };
   const forest1 = () => (!yMode || (K21.fly && K21.k < 2)) && pas === 0 && t < CHT;
+  // K57 – LEHČÍ ZAČÁTEK ROKU 1 (jen příběh; roky 2+ a Rudý měsíc berou F1 / FS / DF přímo a tohle se jich netýká).
+  // 13 hodnot = začátek úseku 1.1, 1.2 … 4.3 a konec cesty, mezi nimi plynule. gT, bl = násobek rozestupů překážek a koulí,
+  // v = násobek rychlosti, gh = o kolik px je vyšší mezera pevné brány,
+  // len = násobek největší délky komínů, visících věcí a trámů, gy = o kolik px dál od stropu a země vedou řady dárků, sN = násobek podílu zvláštních překážek a bran.
+  const K57E = {
+    gT: [1.25, 1.7, 2, 2, 1.9, 1.8, 1.65, 1.45, 1.3, 1.2, 1.1, 1, 1],
+    bl: [1.6, 1.6, 1.6, 1.5, 1.4, 1.35, 1.3, 1.2, 1.15, 1.1, 1.05, 1, 1],
+    v: [1, 0.96, 0.93, 0.92, 0.93, 0.94, 0.95, 0.97, 0.98, 0.99, 1, 1, 1],
+    gh: [60, 60, 60, 55, 45, 38, 30, 22, 15, 8, 0, 0, 0],
+    len: [0.65, 0.65, 0.68, 0.72, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1],
+    gy: [80, 80, 75, 60, 45, 30, 20, 10, 0, 0, 0, 0, 0],
+    sN: [0.5, 0.5, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1],
+  };
+  const e57 = (k, tt) => {
+    const z = Math.max(0, Math.min(11.999, pas * 3 + (tt == null ? t : tt) / CHT)),
+      i = Math.floor(z),
+      a = K57E[k];
+    return a[i] + (a[i + 1] - a[i]) * (z - i);
+  };
+  const e57v = (k, v) => (k === "gT" || k === "bl" ? v * e57(k) : k === "gh" ? v + e57("gh") : k === "mL" ? v * e57("len") : k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg" ? v * e57("sN") : v);
   const dfv = (k) => {
     if (yMode) return ydv(k);
+    return e57v(k, dfv1(k));
+  };
+  // rok 1 bez zmírnění (tabulky F1 / FS / DF)
+  const dfv1 = (k) => {
     const F = FS[pas];
     if (F[k]) {
       const ci = zoneAt(t),
@@ -10184,7 +10217,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (yMode) return yV(tt);
     const a = DF.v[pas],
       u = Math.max(0, Math.min(1, tt / PEND));
-    return a[0] + (a[1] - a[0]) * u;
+    return (a[0] + (a[1] - a[0]) * u) * e57("v", tt); // K57
   };
   const speed = () => baseV(t) * (sledT > 0 ? 1.6 : 1);
   const mult = () => (x2T > 0 ? 2 : 1) * CM[pas] * featMult();
@@ -10547,13 +10580,13 @@ body.tight .sh-root .sh-grid.k17g {
     K6.force = "";
     let o;
     if (kind < zw[0]) {
-      const h = R(120, maxL + 10);
+      const h = R(Math.min(120, maxL - 10), maxL + 10);
       o = { k: "ch", x, y: GROUND - h / 2, len: h, a: Math.PI / 2, spin: 0 };
     } else if (kind < zw[1]) {
-      const h = R(110, maxL);
+      const h = R(Math.min(110, maxL - 10), maxL);
       o = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0 };
     } else {
-      const len = R(130, k6f === "spin" ? Math.min(maxL, 190) : maxL);
+      const len = R(Math.min(130, maxL - 10), k6f === "spin" ? Math.min(maxL, 190) : maxL);
       let a = rnd() < 0.3 ? 0 : rnd() < 0.45 ? Math.PI / 2 : (rnd() < 0.5 ? 1 : -1) * R(0.5, 1.05);
       const spin = k6Spin(k6f);
       const hy = (Math.abs(Math.sin(a)) * len) / 2;
@@ -10575,7 +10608,7 @@ body.tight .sh-root .sh-grid.k17g {
     let gated = false;
     if (o.k === "ch" && rnd() < dfv("gate")) {
       gated = true;
-      const gh = FS[ch].gh ? dfv("gh") : DF.gh[ch],
+      const gh = FS[ch].gh ? dfv("gh") : DF.gh[ch] + (yMode ? 0 : e57("gh")), // K57
         h = GROUND - (o.y - o.len / 2) - CEIL + 10 - gh;
       if (h > 60) {
         const o2 = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 };
@@ -10586,7 +10619,8 @@ body.tight .sh-root .sh-grid.k17g {
       }
     }
     const n = 5 + Math.floor(rnd() * 4),
-      gy = R(CEIL + 50, GROUND - 50),
+      gyI = yMode ? 0 : e57("gy"), // K57: v lese roku 1 dárky nelákají ke kraji
+      gy = R(CEIL + 50 + gyI, GROUND - 50 - gyI),
       amp = R(-70, 70),
       vNow = baseV(t),
       // férovost: po překážce u země a pak u stropu (nebo naopak) je potřeba čas na přelet
@@ -12418,7 +12452,7 @@ body.tight .sh-root .sh-grid.k17g {
       const f0 = pas === 0;
       balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
       // K16: v roce les jako 3. úsek roku 1 (čas yTe), koule podle hustoty roku (yDnK)
-      nextBall = t + (pas === 0 ? (Math.max(3.2, R(6, 10) - (yMode ? yTe(t) : t) * 0.03) * DF.bl[0] * 1.35) / (yMode ? yDnK() : 1) : (dfv("bl") * R(0.8, 1.25)) / (yMode ? yDnK() : 1));
+      nextBall = t + (pas === 0 ? (Math.max(3.2, R(6, 10) - (yMode ? yTe(t) : t) * 0.03) * DF.bl[0] * 1.35 * (yMode ? 1 : e57("bl"))) / (yMode ? yDnK() : 1) : (dfv("bl") * R(0.8, 1.25)) / (yMode ? yDnK() : 1));
     }
     for (const b of balls) {
       if (!b.fired) {
@@ -14817,20 +14851,20 @@ body.tight .sh-root .sh-grid.k17g {
   // les 85→90 % V, velkoměsto 90→95 %, nad mraky 95→100 %, pól 100→103 % (konec jedné = začátek další, žádný skok);
   // rok 3 a dál × Y16.vN (K39), kola Rudého měsíce × 1,035^(kolo − 2), absolutní strop 880.
   const Y16 = { vB: [0.85, 0.9, 0.95, 1.0, 1.03], vK: 1.035, VMAX: 880, dK: 0.04, dCap: 1.3, pK: 0.015, pCap: 0.09, carry: 4, r0: 1100, rK: 0.05,
-    // K39 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = rok 2):
+    // K57 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = konec úseku z roku 1). Laděno na bota pro S VYLEPŠENÍMI:
     // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
     // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
-    vN: { 3: 1.05, 4: 1.1, 5: 1.1, 6: 1.155, 7: 1.155 },
-    dN: { 3: [1.15, 1.05, 1.08, 1.05], 4: [1.3, 1.3, 1.3, 1.2], 5: [1.07, 1, 0.75, 0.75], 6: [1.1, 1.03, 0.76, 0.76], 7: [0.8, 0.8, 0.66, 0.66] },
-    sN: { 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
-    lN: { 3: [1, 1, 1, 1], 4: [0, 0.5, 1, 0.75], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
-    cN: { 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
+    vN: { 2: 1.04, 3: 1.08, 4: 1.11, 5: 1.13, 6: 1.155, 7: 1.175 },
+    dN: { 2: [2.1, 2, 1.55, 1.65], 3: [2.39, 2.28, 1.75, 1.7], 4: [2.75, 2.69, 1.83, 1.88], 5: [2.3, 2.05, 1.54, 1.54], 6: [2.56, 2.22, 1.68, 1.71], 7: [1.65, 1.25, 0.85, 0.85] },
+    sN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
+    lN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [0, 0.5, 1, 0.75], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
+    cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
     dK7: 0.02, dMx: 1.06 };
   const YVMAX = Y16.VMAX;
-  const yVK = (N) => (K21.fly || N < 3 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
+  const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
     ySpK = () => yVK(yP()),
     // K39: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
-    yL = () => (K21.fly || yP() < 3 ? 0 : Math.min(7, yP())),
+    yL = () => (K21.fly || yP() < 2 ? 0 : Math.min(7, yP())),
     yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
     yDnK = () => (yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())),
     ySpc = (v) => (yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
@@ -17681,7 +17715,7 @@ body.tight .sh-root .sh-grid.k17g {
         pickV = curV(c, id);
       }
       showShop(gd ? id : undefined);
-      const cd = ov.querySelector('.sh-cd[data-i="' + id + '"]');
+      const cd = ov.querySelector('.sh-cd[data-i="' + k65Card(c, id) + '"]');
       if (cd) cd.scrollIntoView({ block: "nearest" });
     };
     e.addEventListener("click", open);
@@ -19125,7 +19159,7 @@ body.tight .sh-root .sh-grid.k17g {
       pick = c === "gad" ? null : [c, i];
       pickV = c === "gad" ? null : curV(c, i);
       showShop(c === "gad" ? i : undefined);
-      const cd = ov.querySelector('.sh-cd[data-i="' + i + '"]');
+      const cd = ov.querySelector('.sh-cd[data-i="' + k65Card(c, i) + '"]');
       if (cd) cd.scrollIntoView({ block: "nearest" });
     });
     nabTm = setInterval(() => {
@@ -19720,12 +19754,18 @@ body.tight .sh-root .sh-grid.k17g {
   };
   // pořadí v mřížce: podle vzácnosti (běžná → legendární), v ní podle ceny, kusy za výkon na konci své vzácnosti;
   // dole starší kusy, které hráč vlastní
+  // K65: barvy téhož Santy = jedna karta v obchodě s přepínačem barev v náhledu. Jen zobrazení: každá barva zůstává vlastním
+  // kusem (id, cena, vlastnictví, server, sbírka i nabídka dne beze změny). Klíč = kus, pod kterým karta stojí.
+  const K65G = { santa: { n: "Santa", k: [["santa", "#F0303A"], ["santaB", "#3D8BFF"], ["santaG", "#1FBF74"]] } };
+  const k65Of = (cat, id) => (cat === "char" && Object.keys(K65G).find((q) => K65G[q].k.some((x) => x[0] === id))) || "";
+  const k65Card = (cat, id) => k65Of(cat, id) || id; // id karty, na které kus v mřížce je
   function k17List(cat) {
     const L = SHOP[cat][1],
       g = (it) => ((it[5] || {}).old ? 1 : 0),
       a = (it) => ((it[5] || {}).ach ? 1 : 0),
       vis = L.filter((it) => {
         const m = it[5] || {};
+        if (k65Card(cat, it[0]) !== it[0]) return false; // K65: další barva je v kartě první
         if (m.old) return own.indexOf(cat + ":" + it[0]) >= 0;
         if (m.lim) return k17LimOn() || has(cat, it[0]);
         return true;
@@ -19756,10 +19796,13 @@ body.tight .sh-root .sh-grid.k17g {
   const k17Tag = (it) => '<em class="k17r" style="--rc:' + RAR[it[2]][1] + '">' + RAR[it[2]][0] + "</em>";
   function shCard(cat, it) {
     const m = it[5] || {},
-      s = k17State(cat, it[0]),
-      pk = pick && pick[0] === cat && pick[1] === it[0],
+      G = K65G[k65Of(cat, it[0])], // K65: karta s barvami
+      inG = (id) => (G ? G.k.some((x) => x[0] === id) : id === it[0]),
+      s = G && inG(sel[cat]) ? "on" : k17State(cat, it[0]),
+      pk = pick && pick[0] === cat && inG(pick[1]),
+      vis = G ? (inG(sel[cat]) ? sel[cat] : pk ? pick[1] : it[0]) : it[0], // na kartě barva, kterou má hráč na sobě
       cn = s === "buy" ? NAB.cena(cat + ":" + it[0], it[3]) : it[3], // K51
-      nb = cn < it[3];
+      nb = cn < it[3] || (G && G.k.some((x) => NAB.cena(cat + ":" + x[0], 1e9) < 1e9));
     const foot =
       s === "on"
         ? '<small class="k17s on">' + shSvg(SHI.ok) + TXT17.sel + "</small>"
@@ -19784,9 +19827,11 @@ body.tight .sh-root .sh-grid.k17g {
       '<canvas width="96" height="84" data-c="' +
       cat +
       '" data-i="' +
-      it[0] +
-      '"></canvas><b>' +
-      it[1] +
+      vis +
+      '"></canvas>' +
+      (G ? '<span class="k65d">' + G.k.map((x) => '<i style="background:' + x[1] + '"></i>').join("") + "</span>" : "") +
+      "<b>" +
+      (G ? G.n : it[1]) +
       "</b>" +
       k17Tag(it) +
       foot +
@@ -20041,7 +20086,11 @@ body.tight .sh-root .sh-grid.k17g {
       miss = cn - bank,
       note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
-      '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas></div><b class="sh-pn">' +
+      '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
+      (cat === "char" && k65Of(cat, id)
+        ? '<div class="k65v">' + K65G[k65Of(cat, id)].k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
+        : "") +
+      '</div><b class="sh-pn">' +
       it[1] +
       '</b><div class="k17tg">' +
       k17Tag(it) +
@@ -20201,12 +20250,15 @@ body.tight .sh-root .sh-grid.k17g {
       if (own.indexOf(c + ":" + i) < 0 && k17M(c, i).ach) own.push(c + ":" + i);
       sel[c] = i;
     };
-    ov.querySelectorAll(".sh-cd").forEach((b) =>
+    ov.querySelectorAll(".sh-cd,.k65b").forEach((b) =>
       b.addEventListener("click", () => {
-        pick = [tab, b.dataset.i];
-        pickV = curV(tab, b.dataset.i);
-        if (has(tab, b.dataset.i)) {
-          choose(tab, b.dataset.i);
+        let i = b.dataset.i;
+        // K65: karta s barvami otevře barvu, kterou má hráč na sobě (jinak první); barvu mění kolečka v náhledu
+        if (b.classList.contains("sh-cd") && k65Of(tab, i) && k65Of(tab, sel[tab]) === k65Of(tab, i)) i = sel[tab];
+        pick = [tab, i];
+        pickV = curV(tab, i);
+        if (has(tab, i)) {
+          choose(tab, i);
           save();
         }
         showShop();
@@ -31084,6 +31136,8 @@ body.tight .sh-root .sh-grid.k17g {
         selSec(sel == null ? u : sel);
       },
       SV: () => ({ SV, SVC }),
+      e57: () => K57E, // K57: zmírnění roku 1
+      e57v,
       // K16: roky (stav a přímá volání)
       y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(yHalfAt(pas, t)) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
       rok: () => ({ R4, R5, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43
