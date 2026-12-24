@@ -10955,7 +10955,7 @@ body.tight .sh-root .sh-grid.k17g {
   // z obrazu zmizí poslední překážka, do konce vlny. pz / py = o kolik s je delší pauza mezi vlnami proti tabulkám (lw) v rocích
   // a v příběhu (dřív se do ní počítala i sama vlna), kr / ky = klid po přežité vlně (s; v rocích po kapitolách), wr / wy = delší varování, gr / gy = nejmenší pohodlné
   // místo mezi dvěma čarami, dir = kam blesk hráče poslal naposledy (střídá se).
-  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2, wx: 0.3, frz: false, pz: 13, dir: 0, wy: 0.4, wr: 0, gy: 200, gr: 180, ky: 8, kr: [5, 5, 3.5, 5], py: 14 };
+  const LT = { ph: 0, next: 0, n: 0, q: 0, cur: null, dark: 0, thr: 26, strike: 0.38, gap: 0.22, prep: 2, wx: 0.3, frz: false, pz: 13, dir: 0, wy: 0.4, wr: 0, gy: 200, gr: 180, ky: 8, kr: [5, 5, 5.5, 7], py: 14 };
   const k6Solo = () => (yMode ? "" : SOLO6[zi] || "");
   function k6Start() {
     lcs = [];
@@ -11294,9 +11294,10 @@ body.tight .sh-root .sh-grid.k17g {
       end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9);
     return t + dur < end;
   }
-  // K61: odměna za přežitou vlnu: po ní chvíle klidu (LT.ky, LT.kr) a v ní dvě řady dárků. Postup už zase běží.
+  // K61: odměna za přežitou vlnu: po ní chvíle klidu (LT.ky, LT.kr) a v ní dvě až tři řady dárků. Postup už zase běží.
   function ltGift(v) {
-    for (let k = 0; k < 2; k++) {
+    const m = Math.max(2, Math.round(((yMode ? LT.kr[pas] : LT.ky) - 0.5) / 2.2));
+    for (let k = 0; k < m; k++) {
       const x0 = VW + 60 + v * (0.4 + k * 2.2),
         gy = R(130, 380),
         am = R(-60, 60),

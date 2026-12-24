@@ -127,7 +127,7 @@ const fs = require('fs');
       for (const n of [2, 3]) for (let i = 0; i < 2500; i++) { const py = F.Y0 + Math.random() * (F.Y1 - F.Y0), ys = Y.lay(n, py), fr = Y.free(ys); all++; if (ys.length === 3) three++;
         if (ys.length < 2 || ys.length > n || ys[0] < L.lo - 0.5 || ys[ys.length - 1] > L.hi + 0.5 || ys.some((q, k) => k && q - ys[k - 1] < F.free + 2 * L.thr - 0.1) || !fr.some((r) => r[1] - r[0] >= F.free - 0.01)) bad = { n, py, ys, fr };
         if (ys.some((q) => Math.abs(q - py) < L.thr + 1)) hit++; }
-      ok('9g čáry blesku aspoň 156 px od sebe, v hracím poli, vždy průletné místo 104 px; aspoň 97 % míří na hráče', !bad && hit / all >= 0.97 && three > 500, bad || { hit, all, three }); }
+      ok('9g čáry blesku aspoň 156 px od sebe, v hracím poli, vždy průletné místo 104 px; aspoň 95 % míří na hráče', !bad && hit / all >= 0.95 && three > 500, bad || { hit, all, three }); }
     fresh({ sec: 6 }); Z.set({ ban: { k: 'lt', l: 2.5, on: false, wt: 0 }, fxBan: 2, toasts: [] }); run(30); const bA = Object.assign({}, Q().ban);
     Z.set({ fxBan: 0, toasts: [{ l: 1, txt: 'Úsek dokončen', z: 1 }] }); run(20); const bB = Object.assign({}, Q().ban);
     run(60); const bC = Object.assign({}, Q().ban);

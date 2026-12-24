@@ -25,7 +25,7 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   for (const low of [0, 1]) {
     const c = await page.evaluate((low) => {
       __t.menu(); __t.k21do.set({ k: 1 }); __fx.setLowFx(!!low); __go(5, 0, 1); let i = 0, look = true, aur = 1, z = new Set(), ov = new Set();
-      for (; i < 60 * 520; i++) { const G = __t.g(); if (G.st !== 'play') break; __t.hold(G.y + G.vy * 0.13 > 250 + 90 * Math.sin(i / 60)); __t.step(1 / 60); if (i % 6 === 0) { __t.draw(); __t.post(); } const K = __t.k32(); look = look && __t.rok().R5; if (i > 200) aur = Math.min(aur, K.fx.aur); z.add(G.pas); if (K.on) ov.add(K.z1); }
+      for (; i < 60 * 800; i++) { const G = __t.g(); if (G.st !== 'play') break; __t.hold(G.y + G.vy * 0.13 > 250 + 90 * Math.sin(i / 60)); __t.step(1 / 60); if (i % 6 === 0) { __t.draw(); __t.post(); } const K = __t.k32(); look = look && __t.rok().R5; if (i > 200) aur = Math.min(aur, K.fx.aur); z.add(G.pas); if (K.on) ov.add(K.z1); }
       const s0 = __t.g().st; for (let k = 0; k < 900; k++) { __t.step(1 / 60); if (k % 6 === 0) { __t.draw(); __t.post(); } } const r = [s0, __t.g().st, Math.round(i / 60), look, +aur.toFixed(2), z.size, ov.size, __t.rok().R5]; __fx.setLowFx(false); return r;
     }, low);
     ok(c[0] === 'home' && c[3] && c[4] > 0.95 && c[5] === 4 && c[6] === 3 && c[7], `celý rok 5 až domů${low ? ' (úsporný režim)' : ''}: 4 kapitoly, 3 přechody, záře svítí pořád, i v závěrečné scéně (${c[2]} s)`, c);
