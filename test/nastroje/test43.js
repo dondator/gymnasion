@@ -17,11 +17,11 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
         for (const o of G.obs) if (!seen.has(o)) { seen.add(o); if (ph && Q.ph) add++; } ph = Q.ph; }
       return { W, max: Math.max(0, ...L), add }; };
   });
-  const base = await page.evaluate(() => { __go(2, 0); return __t.rok().sky; });
+  const base = await page.evaluate(() => { __go(1, 0); return __t.rok().sky; });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   for (const [N, old] of [[1], [2], [3], [5], [6], [7], [4], [4, 6], [3, 5]]) {
     const r = await page.evaluate(([N, old]) => { const r = __go(N, 0, old); return { R4: r.R4, on: r.on, sky: r.sky }; }, [N, old]), w = N === 4;
-    ok(r.R4 === w && r.on === w && same(r.sky, base) === (N !== 3 && N !== 4 && N !== 5), `vzhled roku ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${w ? 'bouře' : N === 3 ? 'svítání' : N === 5 ? 'cesta zpět (K48)' : 'základní'}`, r);
+    ok(r.R4 === w && r.on === w && same(r.sky, base) === ![2, 3, 4, 5].includes(N), `vzhled roku ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${w ? 'bouře' : N === 3 ? 'svítání' : N === 5 ? 'cesta zpět (K48)' : N === 2 ? 'soumrak (K58)' : 'základní'}`, r);
   }
   {
     const r = await page.evaluate(() => { __go(4, 0); const a = __t.rok().R4; __t.n8die(); __t.step(1 / 60); const d = __t.rok().R4; __t.menu(); __t.step(1 / 60); __t.draw(); const b = __t.rok(); return [a && d, b.R4, b.sky]; });
@@ -53,7 +53,8 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   // zvuk: jedno tiché zahřmění na vlnu, úder a hrom s každým bleskem (rok 4 v lese, rok 2 nad mraky, Rudý měsíc nad mraky)
   await page.mouse.click(5, 5); await page.waitForTimeout(300);
   const zv = await page.evaluate(() => {
-    const S = __fx.SFX._snd, L = []; for (const n of ['zap', 'thunder']) S[n] = (c, d, t, a) => L.push(n + (a || ''));
+    for (const k of ['zap', 'thunder', 'far']) __fx.SFX.rec.sel[k] = ''; const S = __fx.SFX._snd, L = []; // počítají se tónové zvuky, nahrávky (K58 výchozí) vypnout
+    for (const n of ['zap', 'thunder']) S[n] = (c, d, t, a) => L.push(n + (a || ''));
     let ms = 1e6; performance.now = () => ms; const O = [];
     for (const k of ['r4', 'r2', 'rm']) {
       if (k === 'rm') { __t.menu(); __t.k21do.go(); for (let p = 0; p < 2; p++) { __t.setT(119.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(82); } else { __go(k === 'r4' ? 4 : 2, k === 'r4' ? 0 : 4); }

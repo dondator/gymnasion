@@ -1186,8 +1186,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 ## K55: nahrané varianty přírodních zvuků, přechody hudby, zvuky prostředí (24. 12.)
 - **Nahrávky** `test/zvuky/<role>-a|b.mp3` (ElevenLabs, flow 5WF0CTdWep1Fnx8HpTSt; mono 44,1 kHz, 96 kb/s, 210 kB; hraje je i posuvník Zvuky z K49). Role: `zap`, `thunder`, `far` (hrom 0,3), `bird` (průlet
   holuba ve městě, dnes stejný tón jako `whoosh`), `whoosh`, `sled` (bonus Saně), `kfly`, `klaugh`, `crash`, `hit`. Ostatní zvuky jsou tónové a nemají se měnit.
-- **Výchozí stav = dnešní zvuky.** Po výběru majitele zapsat do `RSEL` v bloku ZVUK, např. `{ zap: "a", bird: "b" }`; nepoužité soubory pak smazat. Ve zkušební verzi
-  si volbu pamatuje `xm-santa-zvuky` (jen v daném zařízení, ostrá hra ji nečte). Předem se stahují jen zvolené soubory, všech 20 až po otevření Zkoušky zvuků.
+- **Výchozí stav = výběr majitele 24. 12.** (`RSEL` v bloku ZVUK): zap B, thunder B, far B, bird A, whoosh B, sled B, kfly B, klaugh B, crash A, hit B; `""` = tónový zvuk. Nepoužité
+  soubory zůstávají v repozitáři, hráčům se nestahují. Ve zkušební verzi si jinou volbu pamatuje `xm-santa-zvuky2` (jen v daném zařízení, ostrá hra ji nečte; starý klíč `xm-santa-zvuky`
+  se už nečte). Po načtení stránky se předem stáhne jen 10 zvolených souborů (service worker je pak drží i bez připojení), všech 20 až po otevření Zkoušky zvuků.
 - `REC` = zesílení, se kterým má nahrávka ve hře stejnou špičku jako dnešní zvuk. Po výměně souboru: `ZISK=1 node test55.js` a čísla přepsat. Stejná špička neznamená stejný
   dojem hlasitosti; doladit podle poslechu.
 - Nahrávky jdou přes `_hi` (hlasitost a pojistka, bez stropu 5 kHz, který by ztlumil rolničky). Nenačtený soubor = dnešní zvuk. Četnost (`GAP`) platí dál, obchází ji jen `SFX.rec.test`.
@@ -1195,7 +1196,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Hudba**: pauza hraje dál na 35 % (dřív ticho); po pádu hraje skladba kapitoly 1,2 s tišeji a prolne se do menu (dřív ticho a teprve pak náběh); při pomalé síti hraje stará
   skladba, dokud se nová nenačte (nejdéle 30 s, dřív 4 s a ticho); nenačtená skladba se zkusí znovu po 15 s, zatím hraje předchozí nebo menu; Safari: místo ve skladbě se nastaví
   znovu po načtení hlavičky; výstup přerušený hovorem / Siri se zkusí probudit sám, zaseklý probudí dotyk. Ruší to „pauza = ticho“ z K33.
-- **Zvuky prostředí** (`AMB`, `zvuky/amb-*.mp3`, 230 kB): návrh, **výchozí vypnuto**; `AMB.on = true` zapne všem. Smyčka 7,9 s se točí uvnitř souboru, který má na konci 0,4 s
+- **Zvuky prostředí** (`AMB`, `zvuky/amb-*.mp3`, 230 kB): všem hraje **jen Bouře v roce 4** (stáhne se až hráči v roce 4), hlasitost řídí posuvník Zvuky. Město, mraky a pól jsou vypnuté, `AMB.on` je zapne jen ve zkoušce zvuků. Smyčka 7,9 s se točí uvnitř souboru, který má na konci 0,4 s
   zopakovaného začátku. −26 LUFS × 0,174 = asi 12 dB pod hudbou.
 - Kontroly: `test55.js` (délky, špičky, volba, záloha, bez připojení, prostředí), `test35.js` (okno), `test33.js` část `prechody` (každý přechod hry, hlasitost po celou dobu).
 ## K56: kontrola celé hry (24. 12.)
@@ -1205,3 +1206,11 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
+## K58: rok 2 Soumrak, vybrané zvuky, značka nejdelšího letu (24. 12.)
+- **Rok 2 „Soumrak“** (R2, `r2Mk`, `r2Col`, `r2Sky`, barvy = `ROKPAL[2]`): modrofialový večer s posledním světlem na obzoru, všechny kapitoly, přechody, úsporný režim i závěrečná scéna.
+  Jen klasická hra v roce 2; příběh, menu a Rudý měsíc (i kolo 2) zůstávají noční. Kvůli čitelnosti jsou v roce 2 světlejší věže a bouřkové mraky nad mraky (`akChim`, `akStorm`). Trať beze změny.
+  Prototyp `?rok2=` je pryč. Náhled v mapě: `node nahledy.js '[[2,3,62]]'`.
+- **Náměty na později (nestaveno)**: „Mrazivá noc“ (ledově modrá obloha, jasné hvězdy, tenká modrofialová záře, mrazivý kruh kolem měsíce) – kód v historii, commit 0a34d2e, `R2K[1]`.
+  Rok 6 = **Perníkový svět**, rok 7 = **Hvězdná cesta** (rozhodl majitel 24. 12.).
+- **Značka nejdelšího letu** (`recMarker`, `RMC`): zase lucerna na tyči se stuhou v barvě kapitoly; v lese oranžová, žádná červená vlaječka.
+- Medaile „Vyzvednout“ a Týden / Dnes v Rudém měsíci: klepací plocha aspoň 40 px na telefonu.

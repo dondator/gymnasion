@@ -26078,23 +26078,23 @@ body.tight .sh-root .sh-grid.k17g {
   };
   // rok 4 se z noční sady dopočítá při prvním použití (r4Mk). w = přepsané hodnoty WL, společné nebo pole po úsecích (u roku 3 jen strop hvězd a aur)
   let R4 = false,
-    R2 = 0, // ROK2-NÁVRH: 1 mrazivá noc, 2 soumrak, 3 sněžení
+    R2 = false, // K58 rok 2 „Soumrak“ (r2Mk)
     R5 = false; // K48 rok 5 „Cesta zpět“ (r5Mk)
   const ROKW = ["star", "aur", "storm", "sun", "big", "fog", "city"];
   function rokPal(n) {
-    n = n === 4 || n === 5 || ROKPAL[n] || typeof n === "string" ? n : 0;
+    n = n === 2 || n === 4 || n === 5 || ROKPAL[n] ? n : 0;
     if (R3.yr === n) return;
     if (!R3.N) R3.N = { t: BGT.map((t) => ({ ...t })), w: WL.map((w) => Object.fromEntries(ROKW.map((q) => [q, w[q]]))), c: { l1: undefined, l2: undefined, ...BGCITY }, n: { ...BGNEAR }, i: { ...BGICE } };
+    if (n === 2 && !ROKPAL[2]) ROKPAL[2] = r2Mk();
     if (n === 4 && !ROKPAL[4]) ROKPAL[4] = r4Mk();
     if (n === 5 && !ROKPAL[5]) ROKPAL[5] = r5Mk();
-    if (typeof n === "string" && !ROKPAL[n]) ROKPAL[n] = r2Mk(+n[1]); // ROK2-NÁVRH
     const Q = ROKPAL[n];
     R3.yr = n;
     R3.on = n === 3;
     R4 = n === 4;
     R5 = n === 5;
     R5A.c = null;
-    R2 = typeof n === "string" ? +n[1] : 0; // ROK2-NÁVRH
+    R2 = n === 2;
     R3.G = Q ? Q.gr : GR0;
     // vždy nejdřív základní (noční) hodnoty, přes ně sada roku: při přímém přepnutí roků se barvy nesmíchají
     BGT.forEach((t, i) => {
@@ -26117,7 +26117,7 @@ body.tight .sh-root .sh-grid.k17g {
   // rok, jehož vzhled má tento let mít (0 = noc): jen klasická hra, ne Rudý měsíc ani příběh. Jediné místo přepínání vzhledu:
   // reset() = začátek letu, menuScene() = menu (vždy noc)
   const rokLook = () => (yMode && !K21.fly ? yP() : 0),
-    rokVzhled = (menu) => rokPal(menu ? 0 : N2 && rokLook() === 2 ? "n" + N2 : rokLook());
+    rokVzhled = (menu) => rokPal(menu ? 0 : rokLook());
   // slunce nízko nad obzorem: měkký kotouč ze tří plných kruhů, předkreslený
   function r3Sun(a) {
     const R = 84;
@@ -26171,7 +26171,7 @@ body.tight .sh-root .sh-grid.k17g {
       ? () => {
           fn();
           g.globalCompositeOperation = "source-atop";
-          g.fillStyle = R2 ? ["", "rgba(40,110,170,.26)", "rgba(66,44,120,.28)", "rgba(70,92,150,.3)"][R2] : "rgba(24,28,50," + (a || 0.45) + ")";
+          g.fillStyle = R2 ? "rgba(66,44,120,.28)" : "rgba(24,28,50," + (a || 0.45) + ")";
           g.fillRect(-400, -500, 800, 1000);
           g.globalCompositeOperation = "source-over";
         }
@@ -26366,84 +26366,41 @@ body.tight .sh-root .sh-grid.k17g {
     g.setTransform(m);
   }
   // <<< K48
-  // >>> ROK2-NÁVRH: tři vzhledy roku 2 k výběru, jen ze souboru (?rok2=1 Mrazivá noc, 2 Soumrak, 3 Sněžení). Po výběru převést
-  // do ROKPAL[2] a zbytek smazat (hledat „ROK2-NÁVRH“, R2, N2, r2…).
-  const N2 = location.protocol === "file:" ? +((/[?&]rok2=([123])/.exec(location.search) || [])[1] || 0) : 0;
-  const R2K = [null, { m: [0.55, 1.08, 1.5], k: 0.7, d: 1.12 }, { m: [0.92, 0.78, 1.5], k: 0.75, d: 0.95 }, { m: [0.74, 0.98, 1.48], k: 0.6, d: 0.92 }];
-  // barvu kulisy převede do odstínu varianty (m), ztmaví nebo zesvětlí (d) a přimíchá mlhu (f)
-  function r2Col(h, v, f) {
+  // >>> K58 – ROK 2 „SOUMRAK“: modrofialový večer s posledním světlem na obzoru. Zapíná jen rokPal() (R2), barvy = ROKPAL[2],
+  // dopočítané z noční sady při prvním použití. Trať, země a úlomky se nemění.
+  function r2Col(h) {
     if (typeof h !== "string" || h[0] !== "#") return h;
     const c = bgRgb(h),
-      q = R2K[v || R2],
       l = c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2;
     if (c[0] > c[2] + 10) return h; // teplá okna a kmeny
-    f = f || 0;
-    return hx(c.map((x, i) => Math.max(0, Math.min(255, Math.round((x + (l * q.m[i] * 1.1 - x) * q.k) * q.d * (1 - f) + [92, 114, 176][i] * f)))));
+    return hx(c.map((x, i) => Math.max(0, Math.min(255, Math.round((x + (l * [0.92, 0.78, 1.5][i] * 1.1 - x) * 0.75) * 0.95)))));
   }
-  function r2Mk(v) {
-    const F = v === 3 ? { m: 0.34, c: 0.16, h: 0.2, ft: 0.18, tp: 0.06, pf: 0.12 } : {},
-      map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map((y) => r2Col(y, v, F[q])) : r2Col(x, v, v === 3 ? 0.1 : 0)])),
-      SKY = [
-        null,
-        { hills: ["#08225E", "#3C8FC4"], city: ["#071C52", "#2F7DB4"], cloud: ["#08225E", "#4A9CCB"], ice: ["#072050", "#3A92BC"] },
-        { hills: ["#141C5C", "#5F4C9A"], city: ["#121A54", "#584692"], cloud: ["#161F64", "#6A55A4"], ice: ["#141F5C", "#5A4E9A"] },
-        { hills: ["#16245A", "#4A60A0"], city: ["#142052", "#425694"], cloud: ["#18285E", "#5068A8"], ice: ["#142A58", "#46699C"] },
-      ][v],
+  function r2Mk() {
+    const map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map(r2Col) : r2Col(x)])),
+      SKY = { hills: ["#141C5C", "#5F4C9A"], city: ["#121A54", "#584692"], cloud: ["#161F64", "#6A55A4"], ice: ["#141F5C", "#5A4E9A"] },
       t = R3.N.t.map((T, i) => Object.assign(map(T), { sky: SKY[i > 8 ? "ice" : T.k] }));
-    t[6].gc = t[8].gc = [0, ["#FFFFFF", "#CBE6F6"], ["#FBF1F9", "#DCC9EA"], ["#F1F5FD", "#C4D0EA"]][v];
-    t[7].gc = v === 2 ? ["#C2B0D4", "#9C8BB8"] : v === 1 ? ["#B4D0E4", "#8AAECB"] : ["#B4BED4", "#909CB8"];
-    const rr = bgRnd(2222);
-    if (!r2F.length) for (let i = 0; i < 120; i++) r2F.push([rr() * VW, rr() * 500, 2 + rr() * rr() * 4.6, 22 + rr() * 26, rr() * 6.3]);
+    t[6].gc = t[8].gc = ["#FBF1F9", "#DCC9EA"];
+    t[7].gc = ["#C2B0D4", "#9C8BB8"];
     return {
       t,
       city: map(R3.N.c),
       near: map(R3.N.n),
       ice: map(R3.N.i),
-      w: R3.N.w.map((w) => ({ star: [0, 1.5, 0.3, 0][v], aur: v === 1 ? 0.85 : 0, sun: 0, big: 0, fog: w.fog, storm: Math.min(0.2, w.storm || 0), city: v === 1 ? (w.city || 0) * 0.5 : 0 })),
+      // fog zůstává: řídí vločky, ty berou náhodu a změnila by se trať
+      w: R3.N.w.map((w) => ({ star: 0.3, aur: 0, sun: 0, big: 0, fog: w.fog, storm: Math.min(0.2, w.storm || 0), city: 0 })),
       gr: GR0,
     };
   }
-  const r2F = [];
-  // obloha: 1 mrazivý kruh kolem měsíce, 2 poslední světlo na obzoru
+  // poslední světlo na obzoru
   function r2Sky() {
-    if (R2 === 1) {
-      g.strokeStyle = "rgba(196,236,255,.34)";
-      g.lineWidth = 5;
+    for (const [c, rx, ry] of [["#77589F", 720, 196], ["#9A689E", 590, 146], ["#C08096", 450, 104]]) {
+      g.fillStyle = c;
       g.beginPath();
-      g.arc(800, 112, 104, 0, 7);
-      g.stroke();
-    } else if (R2 === 2)
-      for (const [c, rx, ry] of [["#77589F", 720, 196], ["#9A689E", 590, 146], ["#C08096", 450, 104]]) {
-        g.fillStyle = c;
-        g.beginPath();
-        g.ellipse(560, 440, rx, ry, 0, Math.PI, 0);
-        g.fill();
-      }
-  }
-  // 3 Sněžení: pruhy mlhy nad zemí a velké klidné vločky, obojí za herní vrstvou
-  function r2Snow() {
-    if (R2 !== 3) return;
-    g.fillStyle = "rgba(150,174,222,.17)";
-    for (const [y, am, sp, ph] of [[372, 12, 0.05, 0], [420, 9, 0.09, 2]]) {
-      const f = (x) => y + Math.sin(x / 150 + ph + dist * sp * 0.007 + flame * 0.1) * am + Math.sin(x / 61 + ph * 2 + flame * 0.16) * am * 0.4;
-      g.beginPath();
-      g.moveTo(0, 492);
-      for (let x = 0; x <= VW + 30; x += 30) g.lineTo(x, f(x));
-      g.lineTo(VW + 30, 492);
+      g.ellipse(560, 440, rx, ry, 0, Math.PI, 0);
       g.fill();
     }
-    if (lowFx) return;
-    g.fillStyle = "rgba(232,240,255,.7)";
-    g.beginPath();
-    for (const f of r2F) {
-      const x = ((((f[0] - dist * 0.1 * (0.6 + f[2] * 0.12) + Math.sin(flame * 0.8 + f[4]) * 12) % (VW + 20)) + VW + 20) % (VW + 20)) - 10,
-        y = (f[1] + flame * f[3]) % 500;
-      g.moveTo(x + f[2], y);
-      g.arc(x, y, f[2], 0, 7);
-    }
-    g.fill();
   }
-  // <<< ROK2-NÁVRH
+  // <<< K58
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
   function bgMk(key, top, h, P, fn) {
     const S0 = Math.round(K * CAM.z * 1000) / 1000,
@@ -27012,17 +26969,11 @@ body.tight .sh-root .sh-grid.k17g {
   const aurLow = (x) => spr("aurS", x, R5 ? 0 : 40, VW, R5 ? 330 : 210, 0, R5 ? 0 : -40, () => bgAurora(0));
   function bgAurora(tm) {
     if (R5) return lowFx ? r5Aurora(tm) : r5Blit(tm);
-    const A = R2 // ROK2-NÁVRH: mrazivá záře světle modrá a fialová, ne zelená (ta patří roku 5)
-      ? [
-          ["#2C6CA8", 100, 40, 0],
-          ["#4C98C6", 124, 28, 1.9],
-          ["#5A62B8", 166, 22, 3.6],
-        ]
-      : [
-          ["#0A4658", 100, 40, 0],
-          ["#0F6A66", 124, 28, 1.9],
-          ["#2A2C86", 166, 22, 3.6],
-        ];
+    const A = [
+      ["#0A4658", 100, 40, 0],
+      ["#0F6A66", 124, 28, 1.9],
+      ["#2A2C86", 166, 22, 3.6],
+    ];
     for (const [c, y0, th, ph] of A) {
       const f = (x) => y0 + Math.sin(x / 170 + tm * 0.5 + ph) * 34 + Math.sin(x / 71 + tm * 0.3 + ph * 2) * 9;
       g.fillStyle = c;
@@ -27033,7 +26984,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.fill();
     }
     const f = (x) => 122 + Math.sin(x / 170 + tm * 0.5 + 1.9) * 34 + Math.sin(x / 71 + tm * 0.3 + 3.8) * 9;
-    g.fillStyle = R2 ? "#8CD2E6" : "#17936F";
+    g.fillStyle = "#17936F";
     g.beginPath();
     g.moveTo(0, f(0));
     for (let x = 32; x <= VW + 32; x += 32) g.lineTo(x, f(x));
@@ -27313,7 +27264,7 @@ body.tight .sh-root .sh-grid.k17g {
     } else if (k === "bg") {
       const w = q4(o.w),
         h = q4(o.h);
-      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 > 1 ? (R2 === 2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : ["#5C7BA4", "#4A678F", "#8FA9CB"]) : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
+      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
     } else if (k === "ig") {
       const s = Math.round(o.s / 2) * 2;
       spr("ig" + s, x, 490, s * 2 + 4, s + 4, s + 2, s + 2, r4Tint(() => bgIgloo(s)));
@@ -27351,12 +27302,11 @@ body.tight .sh-root .sh-grid.k17g {
       g.globalAlpha = 1;
     }
     if (BOD2 === 2) bod2Sky(); // BOD2-NÁVRH
-    const mA = (1 - (R5 ? 0.2 : 0.7) * fx.fog - fx.storm * 0.85) * (R2 === 3 ? 0.5 : 1);
+    const mA = (1 - (R5 ? 0.2 : 0.7) * fx.fog - fx.storm * 0.85);
     if (R2) r2Sky();
     if (PR.on) {
       prBack(R4 ? 0.34 : mA);
       if (R4) r4Snow();
-      if (R2) r2Snow();
       return;
     }
     prPre();
@@ -27377,7 +27327,6 @@ body.tight .sh-root .sh-grid.k17g {
     bgLayers(BG.z, mix);
     for (const o of sc) drawSc(o, o.wx - bgx);
     if (R4) r4Snow();
-    if (R2) r2Snow();
     csWipeBack(); // konec lesa: zprava přijíždí město
     // úklid pruhů, které se dlouho nekreslily (jiný úsek, jiná velikost okna)
     if (BG.fr % 240 === 0) for (const [k, e] of BGC) if (BG.fr - e.u > 600) BGC.delete(k);
@@ -27925,6 +27874,7 @@ body.tight .sh-root .sh-grid.k17g {
           ["#B58CF5", "#8A5FD6", "#55278F", "#3F1A70"],
           ["#7FA0FF", "#5674E0", "#27439A", "#1B3078"],
         ][v % 3];
+      if (R2) [tc[0], tc[1]] = [["#CBC3FF", "#9A8CF6"], ["#DCC2FF", "#AE86EE"], ["#B2C7FF", "#7F9AF4"]][v % 3]; // K58: ať věž vystoupí z fialového soumraku
       akFlue([0, 2, 3, 1][Math.floor(v / 3) % 4], 16, top, bt, v);
       g.fillStyle = tc[0];
       g.fillRect(-w / 2, bt, w, bot - bt);
@@ -28313,7 +28263,7 @@ body.tight .sh-root .sh-grid.k17g {
     akPoly(hot ? AK.w : AK.y, zz);
     if (!hot) akPoly(AK.yd, [9, cb - 6, 1, cb + (bot - cb) * 0.42, 8, cb + (bot - cb) * 0.42, -2, bot + 2, 3, cb + (bot - cb) * 0.36, 4, cb - 6]);
     // sloup mraků
-    g.fillStyle = R4 ? "#4A3FA0" : "#2E2478";
+    g.fillStyle = R2 ? "#5A4FBC" : R4 ? "#4A3FA0" : "#2E2478";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-9 + (i % 2) * 3, yy + 8, 18, 0, 7);
@@ -28321,7 +28271,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     g.arc(0, cb - 8, 19, 0, 7);
     g.fill();
-    g.fillStyle = R4 ? "#6F62D2" : "#4B3FA8";
+    g.fillStyle = R2 ? "#8678E8" : R4 ? "#6F62D2" : "#4B3FA8";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-11 + (i % 2) * 3, yy + 5, 15, 0, 7);
@@ -28329,7 +28279,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     g.arc(-3, cb - 12, 15, 0, 7);
     g.fill();
-    g.fillStyle = R4 ? "#9A8FF0" : "#6A5BD6";
+    g.fillStyle = R2 ? "#B3A9FF" : R4 ? "#9A8FF0" : "#6A5BD6";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 20; yy += 44, i++) g.arc(-14 + (i % 2) * 5, yy + 6, 8, 0, 7);
     g.fill();
@@ -28548,7 +28498,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (o.k === "ch") {
       const y0 = GROUND - L2 - 26,
         vv = o.v % (pas === 0 ? 10 : pas === 3 ? 6 : 12);
-      akSpr("ch" + pas + "_" + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akChim(pas, L2, vv), 6);
+      akSpr("ch" + pas + (R2 ? "r2_" : "_") + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akChim(pas, L2, vv), 6);
       if (!lowFx && pas !== 2 && !o.brk) akSmoke(o.x, GROUND - L2, o.v);
       return;
     }
@@ -28557,7 +28507,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (pas === 1 && !r4s) ckDraw(o, L2, hh);
     else if (pas === 2 || r4s) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
-      akSpr("st" + (R4 ? 4 : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => akStorm(L2, 0, hot), 6);
+      akSpr("st" + (R2 ? 2 : R4 ? 4 : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => akStorm(L2, 0, hot), 6);
     } else akSpr("ic" + pas + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akIcicles(pas, L2, o.v % 24), 6);
   }
   // ukázka v nápovědě (cukrová hůl) – dřívější jméno funkce zůstává

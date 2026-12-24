@@ -14,11 +14,11 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   ok(!noc.R5 && !noc.R4 && !noc.on, 'menu je noční (i s ?rok5=1 v adrese, přepínač už není)');
   for (const [N, old] of [[1], [2], [3], [4], [5], [6], [7], [5, 7], [2, 5]]) {
     const r = await page.evaluate(([N, old]) => __go(N, old, 1), [N, old]);
-    ok(r.R5 === (N === 5) && r.R4 === (N === 4) && r.on === (N === 3) && (r.pal === noc.pal) === ![3, 4, 5].includes(N), `rok ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${N === 5 ? 'cesta zpět' : 'bez vzhledu roku 5'}`, [r.R4, r.R5, r.on]);
+    ok(r.R5 === (N === 5) && r.R4 === (N === 4) && r.on === (N === 3) && (r.pal === noc.pal) === ![2, 3, 4, 5].includes(N), `rok ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${N === 5 ? 'cesta zpět' : 'bez vzhledu roku 5'}`, [r.R4, r.R5, r.on]);
   }
   const O = [2, 3, 4, 5, 4, 3, 2, 5, 3, 5, 2, 4, 2], q = await page.evaluate((O) => O.map((N) => __go(N)), O), P = {};
   let good = true; q.forEach((r, i) => { const N = O[i]; if (P[N] && P[N] !== r.pal) good = false; P[N] = r.pal; if (r.R5 !== (N === 5) || r.R4 !== (N === 4) || r.on !== (N === 3)) good = false; });
-  ok(good && new Set(Object.values(P)).size === 4 && P[2] === noc.pal, 'přepínání 2, 3, 4 a 5 bez menu: každá sada pokaždé stejná, nic nezůstane');
+  ok(good && new Set(Object.values(P)).size === 4 && !Object.values(P).includes(noc.pal), 'přepínání 2, 3, 4 a 5 bez menu: každá sada pokaždé stejná, nic nezůstane');
   const m = await page.evaluate(() => { __go(5); __t.n8die(); __t.step(1 / 60); const d = __st().R5; __t.menu(); __t.step(1 / 60); __t.draw(); const a = __st(); __go(5); __t.menu(); __t.set('yr', 5); __t.k21do.go(); __t.draw(); const b = __st(); return [d, a, b, __t.k21().fly]; });
   ok(m[0] && m[1].pal === noc.pal && !m[1].R5, 'po pádu vzhled zůstane, menu ho vrátí na noc');
   ok(m[3] && !m[2].R5 && m[2].pal === noc.pal, 'Rudý měsíc má základní vzhled');
