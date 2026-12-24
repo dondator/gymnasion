@@ -5956,8 +5956,10 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .mn .ak-slp svg,.mn .ak-slp .gi{width:17px;height:17px}
 /* klepací plocha na telefonu aspoň 44 px */
 .mn .ak-slot::after{content:"";position:absolute;inset:-22px -4px -7px}
-.ak-slp.vr{display:none}
-#ov .mn .ak-slot:has(.vr){background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d)}
+.ak-slp.vr{background:#fff}
+.ak-slot.em .ak-slp svg{width:14px;height:14px}/* ikona v cenovce se po letu nafoukla na velikost ikony slotu */
+.ak-end .mnX{display:none}.mn .mnX{font-weight:800}
+#ov .mn .ak-slot.ma{background:var(--ak-green);box-shadow:0 5px 0 var(--ak-green-d)}
 .mn .ak-slp.vr{display:flex;background:#fff;color:var(--ak-deep)}
 .mn .ak-slot .ak-sln{display:none}
 .mnB::after{content:"";position:absolute;inset:-14px 0 -16px}
@@ -18295,12 +18297,16 @@ body.tight .sh-root .sh-grid.k17g {
     if (onlyGad) return h;
     for (const k of ["head", "sh"]) {
       const i = oneInfo(k),
+        nx = oneNx(k),
         nm = k === "head" ? TXT4.head : TXT4.shield;
       h +=
         '<div class="ak-sl1"><button class="ak-slot' +
         (i.n ? "" : " em") +
         (i.lock && !i.n ? " lk" : "") +
-        (!i.lock && !i.n && bank < i.price ? " no" : "") +
+        (nx === "buy" && bank < i.price ? " no" : "") +
+        (i.n ? " ma" : "") +
+        '" data-nx="' +
+        nx +
         '" data-one="' +
         k +
         '" title="' +
@@ -18312,15 +18318,37 @@ body.tight .sh-root .sh-grid.k17g {
         "</svg>" +
         (i.n ? '<i class="ak-sln">' + i.n + "</i>" : "") +
         // 19. 12.: cenovka podle konta (dřív svítila žlutě i bez dárků – chyběla kontrola bank >= cena)
-        (i.n ? '<span class="ak-slp vr">' + TXT4.giveBack + "</span>" : !i.lock ? '<span class="ak-slp' + (bank < i.price ? " no" : "") + '" data-p="' + i.price + '">' + gi() + i.price + "</span>" : "") +
+(nx === "back" ? '<span class="ak-slp vr">' + TXT4.giveBack + "</span>" : nx === "buy" ? '<span class="ak-slp' + (bank < i.price ? " no" : "") + '" data-p="' + i.price + '">' + (i.n ? "+" : "") + gi() + i.price + "</span>" : "") +
         '</button><span class="ak-slab">' +
         nm +
+        (k === "sh" && i.n ? '<b class="mnX"> ' + i.n + "×</b>" : "") +
         "</span></div>";
     }
     return h;
   };
+  // K66: co udělá klepnutí na slot: koupit další kus / vrátit všechny / zamčeno. Štít 0 → 1 → 2 → 0; když druhý koupit nejde, 1 → 0.
+  const oneNx = (k) => {
+    const i = oneInfo(k);
+    return i.n ? (i.can ? "buy" : "back") : i.lock ? "lock" : "buy";
+  };
+  function oneSlotRe() {
+    const sl = ov.querySelector(".ak-slots");
+    if (!sl) return;
+    sl.outerHTML = hbsH();
+    ov.querySelectorAll("[data-gs]").forEach((q) =>
+      q.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        tab = "gad";
+        pick = null;
+        showShop();
+      }),
+    );
+    k4SlotBind();
+  }
   // cenovky slotů srovnat se stavem konta (nákup, denní dárek, dárky po letu)
   function akSlpNo() {
+    // tlačítko musí vždy ukazovat, co klepnutí udělá (na druhý štít přibyly nebo ubyly dárky)
+    if ([...ov.querySelectorAll(".ak-slots:not(.k21sl) [data-one]")].some((b) => b.dataset.nx !== oneNx(b.dataset.one))) return void oneSlotRe();
     ov.querySelectorAll(".ak-slp[data-p]").forEach((e) => {
       const no = bank < +e.dataset.p;
       e.classList.toggle("no", no);
@@ -18328,7 +18356,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (b) b.classList.toggle("no", no);
     });
   }
-  // K66: klepnutí na slot věci na let koupí, druhé klepnutí vrátí všechno (oneBack jako v obchodě). Druhý štít se kupuje jen v obchodě.
+  // K66: klepnutí na slot věci na let (oneNx): koupí další kus, nebo vrátí všechny (oneBack jako v obchodě)
   function k4SlotBind() {
     ov.querySelectorAll("[data-one]").forEach((b) =>
       b.addEventListener("click", (e) => {
@@ -18341,28 +18369,16 @@ body.tight .sh-root .sh-grid.k17g {
           N8.say(TXT30.slot);
           return shShake(b);
         }
-        if (i.n) while (ONE[k] > 0) oneBack(k);
-        else if (i.lock) {
+        if (oneNx(k) === "back") while (ONE[k] > 0) oneBack(k);
+        else if (oneNx(k) === "lock") {
           tab = "one";
           pick = null;
           return showShop();
         } else if (!oneBuy(k)) return shShake(b);
-        const sl = ov.querySelector(".ak-slots");
         // číslo na Obchodu se posune o útratu (i když do něj zrovna letí dárky po letu)
         SK.add(bank - bk0);
         akShopDot();
-        if (sl) {
-          sl.outerHTML = hbsH();
-          ov.querySelectorAll("[data-gs]").forEach((q) =>
-            q.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              tab = "gad";
-              pick = null;
-              showShop();
-            }),
-          );
-          k4SlotBind();
-        }
+        oneSlotRe();
       }),
     );
   }
@@ -18469,7 +18485,7 @@ body.tight .sh-root .sh-grid.k17g {
     return h + "</svg>";
   }
   // dárky letí do tlačítka Obchod (stav konta): nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo
-  function flyTo(root, src, fx, fy, n, amount, delay, onAdd) {
+  function flyTo(root, src, fx, fy, n, amount, delay, onAdd, cls) {
     const sk = root.querySelector("#shopO");
     if (!sk || !src || amount <= 0) return;
     const k = Math.max(1, n <= 10 ? Math.round(n) : Math.min(28, Math.round(10 + (n - 10) * 0.3)));
