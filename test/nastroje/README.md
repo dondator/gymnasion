@@ -1206,7 +1206,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
-## K58: rok 2 Soumrak, vybrané zvuky, značka nejdelšího letu (24. 12.)
+## K64: rok 2 Soumrak, vybrané zvuky, značka nejdelšího letu (24. 12.)
 - **Rok 2 „Soumrak“** (R2, `r2Mk`, `r2Col`, `r2Sky`, barvy = `ROKPAL[2]`): modrofialový večer s posledním světlem na obzoru, všechny kapitoly, přechody, úsporný režim i závěrečná scéna.
   Jen klasická hra v roce 2; příběh, menu a Rudý měsíc (i kolo 2) zůstávají noční. Kvůli čitelnosti jsou v roce 2 světlejší věže a bouřkové mraky nad mraky (`akChim`, `akStorm`). Trať beze změny.
   Prototyp `?rok2=` je pryč. Náhled v mapě: `node nahledy.js '[[2,3,62]]'`.
@@ -1214,3 +1214,9 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   Rok 6 = **Perníkový svět**, rok 7 = **Hvězdná cesta** (rozhodl majitel 24. 12.).
 - **Značka nejdelšího letu** (`recMarker`, `RMC`): zase lucerna na tyči se stuhou v barvě kapitoly; v lese oranžová, žádná červená vlaječka.
 - Medaile „Vyzvednout“ a Týden / Dnes v Rudém měsíci: klepací plocha aspoň 40 px na telefonu.
+- **Pozadí kolem hry** (blok K64 ve `hra.html`, `bgx…`): hra zůstává 16 : 9, pruhy kolem vyplní v menu a po letu protažené kopce (SVG), za letu rozmazané okraje plátna (15× za s, bez čtení bodů).
+  Pod okny ztmavnou, `theme-color` a barva stránky jdou podle obrazovky. Totéž na přihlášení (`okraj`).
+- **Velikost** (`lay`): menší z okna a `visualViewport`, mimo výřez (`#saf` = `env(safe-area-inset-*)`), dole nad domovským pruhem; při psaní se nemění. Na počítači už není okraj 8 px.
+- **Hra na ploše** (`IN…`): tlačítko v Nastavení a jednou bublina od 3. letu (`nr-naplochu` v zařízení). Chrome, Edge, Samsung: okno prohlížeče (`beforeinstallprompt`); iPhone, iPad a ostatní telefony: návod.
+  V nainstalované hře nic. Zkušební verze po vydání (v nadřazené složce je `hra.html`) ukáže v menu okno s odkazem na ostrou.
+- Kontroly: `node test64.js`. Štítek ZKUŠEBNÍ VERZE je svisle v levém dolním rohu.

@@ -40,6 +40,7 @@ body {
   font-family: Barlow, Arial, sans-serif;
 }
 body {
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1989,16 +1990,55 @@ canvas {
   margin: 0;
   text-align: center;
 }
-#wrap.rot {
+#wrap.lay {
   position: fixed;
-  top: 50%;
-  left: 50%;
+  left: var(--gx, 50%);
+  top: var(--gy, 50%);
+  width: var(--gw) !important;
   max-width: none;
-  transform: translate(-50%, -50%) rotate(90deg);
+  transform: translate(-50%, -50%);
   border-radius: 0;
 }
-#wrap.lay {
-  width: var(--gw) !important;
+#wrap.lay.rot {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+/* K64: pokračování pozadí hry do pruhů kolem herní plochy (blok K64 ve skriptu) */
+#bgx {
+  position: fixed;
+  z-index: -1;
+  left: var(--gx, 50%);
+  top: var(--gy, 50%);
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#bgx.rot {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+#bgx svg,
+#bgx canvas {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: visible;
+}
+#bgx i {
+  position: absolute;
+  inset: -100vmax;
+  background: rgba(5, 13, 46, 0.84);
+  display: none;
+}
+#bgx.menu .m,
+#bgx.end .e,
+#bgx.let canvas,
+#bgx.tma i {
+  display: block;
+}
+#saf {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 body.tight {
   padding: 0;
@@ -2008,15 +2048,17 @@ body.tight #wrap {
 }
 #tstB {
   position: absolute;
-  right: 6px;
+  left: 3px;
   bottom: 4px;
   z-index: 9;
-  font: 700 10px Arial, sans-serif;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 700 8px/1.1 Arial, sans-serif;
   letter-spacing: 0.06em;
   color: #fde68a;
   background: rgba(8, 14, 30, 0.6);
-  border-radius: 6px;
-  padding: 2px 6px;
+  border-radius: 4px;
+  padding: 5px 2px;
   pointer-events: none;
 }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -5968,6 +6010,17 @@ body.tight .sh-root .sh-grid.k17g {
 .mnMw .ak-m{min-height:72px}
 .ak-menu.mn.ohq .mnC.l{display:none}
 #ov .mn .oh-q{left:36px;top:150px}
+/* K64: hra na ploše */
+#ov .in-b{grid-column:1/-1}#ov .in-b[hidden]{display:none}#ov .oh-in>i{width:32px;height:32px;margin-top:-6px;flex:none}
+#ov .in-q p,#ov .in-w p{margin:0;font-size:26px;line-height:1.2}
+#ov .in-q p{padding-right:66px}
+#ov .in-w{gap:22px;max-width:840px}#ov .in-w p{text-align:center;color:var(--ak-ice)}
+.in-w ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;width:660px}
+.in-w li{display:flex;align-items:center;gap:18px;padding:12px 20px 12px 14px;border-radius:var(--ak-r-m);background:var(--ak-bg);font-size:30px;line-height:1.1}
+.in-w li u{text-decoration:none;flex:none;width:52px;height:52px;border-radius:50%;background:var(--ak-yellow);color:var(--ak-deep);display:flex;align-items:center;justify-content:center;padding-top:4px;box-sizing:border-box}
+.in-w li span{flex:1}.in-w li small{display:block;font-size:22px;color:var(--ak-ice);margin-top:3px}
+.in-w li>i{flex:none;width:56px;height:56px;color:#6FB3FF}
+.in-w a.ak-btn{text-decoration:none}
 /* otočená hra: ikona zámku otáčení vpravo od měsíce (v panelu u kolečka by na ni nebylo místo pro prst) */
 #ov .mn .mnTR .k19ri{position:absolute;left:-14px;top:112px}
 .ak-st.mn .k19ri::after{inset:-14px -26px -30px}
@@ -6170,6 +6223,8 @@ body.tight .sh-root .sh-grid.k17g {
 <script src="../js/sb.js"></script>
 </head>
 <body>
+<div id="bgx" aria-hidden="true"></div>
+<div id="saf"></div>
 <div id="wrap">
  <canvas id="c" width="960" height="540"></canvas>
  <div id="ov"></div>
@@ -6376,7 +6431,7 @@ body.tight .sh-root .sh-grid.k17g {
       cv.width = Math.round(W * K);
       cv.height = Math.round(H * K);
     }
-    wrap.style.setProperty("--z", (w / 693).toFixed(4));
+    wrap.style.setProperty("--z", ((w + 0.6) / 693).toFixed(5)); // o zlomek bodu přes okraj (ořízne ho #wrap), ať na švu s pozadím není vlasová čára
   }
   const fsEl = document.documentElement,
     // iPhone v prohlížeči celou obrazovku pro stránku neumí; když požadavek selže, tlačítko schováme natrvalo
@@ -6508,27 +6563,128 @@ body.tight .sh-root .sh-grid.k17g {
   // Rozložení počítáme sami ze skutečné velikosti okna (ne z vh/dvh a media dotazů, které po přechodu
   // na celou obrazovku na Androidu zůstávaly staré): na výšku se hra otočí, jinak se vejde do okna.
   const TOUCH = matchMedia("(pointer: coarse)").matches;
+  // K64: viditelná plocha = menší z okna a visualViewport (lišty Safari), od ní bezpečné okraje (výřez, domovský pruh). Dole stačí zbytek,
+  // o který pruh přesahuje spodní holý okraj obrazovky (4,5 % výšky). Během psaní (klávesnice) se velikost nemění.
+  const psani = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
+  const LAY = { w: 0, h: 0 };
   function lay() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const vv = window.visualViewport,
+      ok = vv && vv.width > 0 && vv.height > 0 && vv.scale <= 1.01;
+    if (psani() && LAY.w && Math.abs(window.innerWidth - LAY.w) < 2) return;
+    if (scrollX || scrollY) scrollTo(0, 0);
+    const w = ok ? Math.min(window.innerWidth, Math.round(vv.width)) : window.innerWidth,
+      h = ok ? Math.min(window.innerHeight, Math.round(vv.height)) : window.innerHeight,
+      sa = getComputedStyle(document.getElementById("saf")),
+      [sT, sR, sB, sL] = ["Top", "Right", "Bottom", "Left"].map((q) => parseFloat(sa["padding" + q]) || 0);
+    LAY.w = window.innerWidth;
+    LAY.h = h;
     // na výšku se hra otáčí jen na dotykových zařízeních; na počítači zůstává v úzkém okně na šířku a jen se zmenší
     const rot = (TOUCH || navigator.maxTouchPoints > 0) && h > w && w <= 1100;
     const tight = rot || h <= 520 || !!fsNow();
-    const pad = tight ? 0 : 16;
-    const gw = rot ? Math.min(h, (w * 16) / 9) : Math.min(w - pad, ((h - pad) * 16) / 9);
+    const dn = rot ? 0 : Math.max(0, sB - h * 0.045);
+    let gw = rot ? Math.min(h - 2 * Math.max(sT, sB), (w * 16) / 9) : Math.min(w - 2 * Math.max(sL, sR), ((h - dn) * 16) / 9);
+    gw = Math.floor(gw);
+    gw -= ((rot ? h : w) - gw) % 2; // okraj na celém bodu, jinak je na švu s pozadím vidět vlasová čára
     wrap.classList.toggle("rot", rot);
     wrap.classList.add("lay");
     document.body.classList.toggle("tight", tight);
-    wrap.style.setProperty("--gw", Math.floor(gw) + "px");
+    for (const e of [wrap, bgx]) {
+      e.style.setProperty("--gx", w / 2 + "px");
+      e.style.setProperty("--gy", (h - dn) / 2 + "px");
+    }
+    wrap.style.setProperty("--gw", gw + "px");
+    bgxLay(rot ? h : w, rot ? w : h, gw, dn, rot);
     fit();
     if (screen === "menu" && typeof rotMenu === "function") rotMenu();
     // (17. 12.: nápověda „drž“ po stranách zrušena, majitel ji nechce)
   }
+  // >>> K64 – POZADÍ KOLEM HRY: hra zůstává 16 : 9, pruhy po stranách (nahoře, dole) vyplní pokračování obrazovky, ať působí přes celou
+  // šířku. Menu a obrazovka po letu = tytéž kopce a sníh protažené do stran (SVG), let a scény = rozmazané okraje plátna.
+  const bgx = document.getElementById("bgx"),
+    BX = { on: false, cv: null, a: null, t: 0, k: "", c: "", fr: 0 };
+  function bgxLay(vw, vh, gw, dn, rot) {
+    const gh = (gw * 9) / 16,
+      gx = (vw - gw) / 2,
+      gy = (vh - dn - gh) / 2;
+    BX.on = gx > 1 || gy > 1 || dn > 0;
+    BX.g = [vw, vh, gx, gy, gw, gh, dn];
+    bgx.classList.toggle("rot", rot);
+    bgx.style.width = gw + "px";
+    bgx.style.height = gh + "px";
+    if (BX.cv) Object.assign(BX.cv.style, { left: -gx + "px", top: -gy + "px", width: vw + "px", height: vh + "px" });
+    BX.fr = 0;
+  }
+  // protažené kopce: na x = 0 a 1280 navazují na akScene()
+  function bgxSvg(k, L, R) {
+    const wv = (l, r, c, d) => '<path d="M-1600 ' + (l + d) + " Q-1100 " + (l - d) + " -640 " + (l + d) + " T0 " + l + "H1280Q1500 " + (r - d) + " 1920 " + (r + d) + " T2880 " + r + 'V1700H-1600Z" fill="' + c + '"/>',
+      st = [[-60, 90, 6], [-150, 210, 5], [-240, 70, 6], [-90, 330, 5], [-330, 260, 6], [-420, 130, 5], [1340, 60, 6], [1420, 190, 5], [1530, 110, 6], [1370, 300, 5], [1610, 250, 6], [1700, 80, 5]];
+    return (
+      '<svg class="' + k + '" viewBox="0 0 1280 720" width="100%" height="100%"><rect x="-1600" y="-1600" width="4480" height="3300" fill="#0C1B4D"/>' + akStars(st, "#fff") +
+      wv(L[0], R[0], "#142C74", 18) + wv(L[1], R[1], "#1B3A96", 14) +
+      akTree(-150, 505, 92, 148) + akTree(-262, 480, 110, 176) + akTree(-400, 510, 88, 140) + akTree(1300, 512, 86, 138) + akTree(1404, 486, 106, 170) + akTree(1560, 506, 90, 144) +
+      wv(L[2], R[2], "#fff", 8) + wv(L[3], R[3], "#D5E2FF", 6) + (k === "e" ? akTree(-24, 452, 120, 192) : "") + "</svg>"
+    );
+  }
+  function bgxTick(ts) {
+    if (!BX.on) return;
+    if (!BX.cv) {
+      if (typeof akTree !== "function") return;
+      bgx.innerHTML = bgxSvg("m", [548, 600, 648, 694], [520, 566, 618, 676]) + bgxSvg("e", [560, 610, 650, 694], [560, 596, 652, 720]) + '<canvas width="320" height="180"></canvas><i></i>';
+      BX.cv = bgx.querySelector("canvas");
+      BX.a = document.createElement("canvas");
+      BX.a.width = BX.a.height = 160;
+      layS();
+    }
+    if (ts - BX.t < 66) return;
+    BX.t = ts;
+    // co je vidět na herní ploše
+    const vis = ov.style.display !== "none",
+      sc = vis && ov.querySelector(".ak-scene"),
+      k = sc ? (sc.parentNode.classList.contains("ak-end") ? "end" : "menu") : vis && ov.className === "shopOn" ? "obchod" : "let",
+      dim = vis && (k === "let" ? ov.className !== "" : !!ov.querySelector(".ak-pz,.k7w,.n8ov,.mapw,.ohw,.nso,.mnw"));
+    const key = k + (dim ? " tma" : "") + (bgx.classList.contains("rot") ? " rot" : "");
+    if (key !== BX.k) {
+      bgx.className = BX.k = key;
+      BX.fr = 0;
+    }
+    const c = k === "let" ? hx(skyC[0].map(Math.round)) : k === "obchod" ? "#050d2e" : "#0C1B4D";
+    if (c !== BX.c) {
+      BX.c = document.documentElement.style.backgroundColor = c;
+      const m = document.querySelector("meta[name=theme-color]");
+      if (m) m.content = c;
+    }
+    if (k !== "let") return;
+    // okraje plátna zmenšit na pár bodů a zase roztáhnout: měkké, bez čtení bodů zpátky z grafické karty
+    const [vw, vh, gx, gy, gw, gh] = BX.g,
+      A = BX.a.getContext("2d"),
+      B = BX.cv.getContext("2d"),
+      kx = 320 / vw,
+      ky = 180 / vh,
+      cw = cv.width,
+      ch = cv.height;
+    A.globalAlpha = B.globalAlpha = BX.fr++ ? 0.4 : 1;
+    if (gx > 1) {
+      A.drawImage(cv, 0, 0, cw * 0.02, ch, 0, 0, 4, 54);
+      A.drawImage(cv, cw * 0.98, 0, cw * 0.02, ch, 8, 0, 4, 54);
+      B.drawImage(BX.a, 1, 0.5, 2, 53, 0, gy * ky, gx * kx + 1, gh * ky);
+      B.drawImage(BX.a, 9, 0.5, 2, 53, 319 - gx * kx, gy * ky, gx * kx + 1, gh * ky);
+    }
+    if (gy > 1 || BX.g[6]) {
+      A.drawImage(cv, 0, 0, cw, ch * 0.03, 0, 70, 96, 4);
+      A.drawImage(cv, 0, ch * 0.97, cw, ch * 0.03, 0, 80, 96, 4);
+      B.drawImage(BX.a, 0.5, 71, 95, 2, 0, 0, 320, gy * ky + 1);
+      B.drawImage(BX.a, 0.5, 81, 95, 2, 0, (gy + gh) * ky - 1, 320, 180);
+    }
+  }
+  // <<< K64
   const layS = () => { lay(); setTimeout(lay, 120); setTimeout(lay, 450); };
   window.addEventListener("resize", layS);
   window.addEventListener("orientationchange", layS);
   document.addEventListener("fullscreenchange", layS);
   document.addEventListener("webkitfullscreenchange", layS);
   if (window.visualViewport) visualViewport.addEventListener("resize", layS);
+  window.addEventListener("pageshow", layS);
+  document.addEventListener("focusout", () => setTimeout(layS, 50)); // po zavření klávesnice
   // Telefon: první klepnutí na tlačítko Hrát rovnou přepne na celou obrazovku naležato
   // (nainstalovaná aplikace už na celé obrazovce běží, tam se nic nedělá).
   const STANDALONE = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
@@ -11761,7 +11917,7 @@ body.tight .sh-root .sh-grid.k17g {
       );
     return (
       '<div class="ak-pzp set"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXTU.settings +
-      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + '<hr><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + "</a>" +
+      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + '<hr><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + "</a>" +
       (akAcc() ? '<button class="ak-chip red" id="pzO">' + TXTU.out + "</button>" : '<a class="ak-chip blue" id="pzL" href="index.html">' + TXTU.login + "</a>") + "</div>" +
       (GU.test ? '<div class="nst"><button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button><button class="ak-chip ak-fso" id="pzMer">' + TXT35.mer + '</button><button class="ak-chip ak-fso" id="pzSnd">' + TXT35.snd + "</button></div>" : "") +
       res + "</div>"
@@ -11848,6 +12004,8 @@ body.tight .sh-root .sh-grid.k17g {
   function akSetBind(root) {
     const oh = root.querySelector("[data-oh]");
     if (oh) oh.addEventListener("click", (e) => { e.stopPropagation(); ohOpen(); });
+    const inb = root.querySelector("[data-in]");
+    if (inb) inb.addEventListener("click", (e) => (e.stopPropagation(), inGo()));
     root.querySelectorAll("[data-vl]").forEach(akVolBind);
     root.querySelectorAll("[data-gf]").forEach((b) =>
       b.addEventListener("click", (e) => {
@@ -12404,6 +12562,8 @@ body.tight .sh-root .sh-grid.k17g {
       kolo = q0.k,
       next = Object.assign({}, q0, { k: q0.k + 1, n: 0, nx: td + OHP.znovu });
     LS.set("xm-santa-ohq", q0.n >= OHP.odkladu ? next : Object.assign({}, q0, { n: q0.n + 1, nx: td + OHP.odklad }));
+    const inq = m.querySelector(".in-q");
+    if (inq) inq.remove();
     m.classList.add("ohq");
     m.insertAdjacentHTML(
       "beforeend",
@@ -16558,8 +16718,95 @@ body.tight .sh-root .sh-grid.k17g {
     SK.set(bank);
     rotMenu();
     ohMenu(); // K34: „Baví tě to?“
+    inMenu(); // K64: „Přidej si hru na plochu“
   }
   // <<< K50
+  // >>> K64 – HRA NA PLOŠE: tlačítko v Nastavení (dokud hra neběží z plochy) a jednou bublina v menu od 3. letu. Kde to prohlížeč umí
+  // (událost beforeinstallprompt: Chrome, Edge, Samsung), ukáže se jeho okno; iPhone, iPad a ostatní telefony dostanou návod.
+  const INT = {
+    b: "Přidat na plochu", t: "Na ploše se hraje nejlíp – přes celou obrazovku.",
+    i1: "Klepni na Sdílet", i1b: "(není vidět? je pod třemi tečkami)", a1: "Otevři nabídku prohlížeče", a1b: "(tři tečky nebo tři čárky)", i2: "Vyber „Přidat na plochu“",
+    p: "Při prvním spuštění z plochy se přihlas, postup na tebe počká.",
+    nT: "Hra už vyšla!", n: "Tohle je jen zkušební verze. Hraj teď tu ostrou. Máš zkušební verzi na ploše? Smaž její ikonu a přidej si novou.", nB: "Otevřít hru",
+  };
+  const INIO = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+    INSH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9.500H5.500V21.500H18.500V9.500H16M12 15V2.500M8 6.300 12 2.300 16 6.300"/></svg>',
+    INPL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4.500"/><path d="M12 8v8M8 12h8"/></svg>',
+    IN = { ev: null, done: STANDALONE };
+  const inKey = "nr-naplochu", // v zařízení: bublina zavřená nebo použitá, víckrát se neukáže
+    inCan = () => !IN.done && !MER.on && (!!IN.ev || INIO || TOUCH),
+    inBtnH = () => '<button class="oh-in in-b" data-in' + (inCan() ? "" : " hidden") + "><i>" + (INIO ? INSH : INPL) + "</i>" + INT.b + "</button>";
+  const inSync = () => ov.querySelectorAll("[data-in]").forEach((b) => (b.hidden = !inCan()));
+  function inOff() {
+    try {
+      localStorage.setItem(inKey, "1");
+    } catch (e) {}
+    ov.querySelectorAll(".in-q").forEach((e) => e.remove());
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    IN.ev = e;
+    inSync();
+    inMenu();
+  });
+  window.addEventListener("appinstalled", () => {
+    IN.ev = null;
+    IN.done = true;
+    inSync();
+    inOff();
+  });
+  function inGo() {
+    inOff();
+    if (IN.ev) {
+      const e = IN.ev;
+      IN.ev = null; // událost jde použít jen jednou, další pošle prohlížeč
+      try {
+        e.prompt();
+        Promise.resolve(e.userChoice).then((c) => {
+          if (c && c.outcome === "accepted") IN.done = true;
+          inSync();
+        });
+      } catch (x) {}
+      return;
+    }
+    const st = (n, ic, a, b) => "<li><u>" + n + "</u><span>" + a + (b ? "<small>" + b + "</small>" : "") + "</span>" + (ic ? "<i>" + ic + "</i>" : "") + "</li>";
+    k7Win(
+      '<div class="ak-pzt">' + INT.b + "</div><p>" + INT.t + "</p><ol>" + (INIO ? st(1, INSH, INT.i1, INT.i1b) : st(1, "", INT.a1, INT.a1b)) + st(2, INPL, INT.i2) + "</ol>" + (akAcc() ? "<p>" + INT.p + "</p>" : ""),
+      "in-w",
+    );
+  }
+  function inMenu() {
+    let off = 1;
+    try {
+      off = localStorage.getItem(inKey);
+    } catch (e) {}
+    const m = ov.querySelector(".ak-menu.mn");
+    if (off || !m || !inCan() || S12.fl < 3 || rotOn()) return;
+    setTimeout(() => {
+      if (!m.isConnected || !inCan() || rotOn() || m.querySelector(".oh-q, .in-q, .ak-pz, .mapw, .n8ov, .k19rc")) return;
+      m.insertAdjacentHTML("beforeend", '<div class="oh-q in-q"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + "</button><p>" + INT.t + '</p><button class="oh-in" data-in><i>' + (INIO ? INSH : INPL) + "</i>" + INT.b + "</button></div>");
+      const w = m.lastElementChild;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target.closest(".svx")) inOff();
+        else if (e.target.closest("[data-in]")) inGo();
+      });
+    }, 1500);
+  }
+  // zkušební verze po vydání ostré hry (v nadřazené složce leží hra.html): v menu jednou za načtení pošle hráče na ostrou
+  if (ZKUS && /\/test\//.test(location.pathname) && /^http/.test(location.protocol))
+    fetch("../hra.html", { method: "HEAD", cache: "no-store" })
+      .then((q) => {
+        if (!q.ok) return;
+        const go = () => {
+          if (screen !== "menu" || !ovOpen() || ov.querySelector(".ak-pz, .mapw, .n8ov")) return void setTimeout(go, 800);
+          k7Win('<div class="ak-pzt">' + INT.nT + "</div><p>" + INT.n + '</p><a class="ak-btn main" href="../">' + INT.nB + "</a>", "in-w");
+        };
+        setTimeout(go, 600);
+      })
+      .catch(() => {});
+  // <<< K64
   // >>> K19 zámek otáčení: telefon na výšku se zamčeným otáčením = hra otočená přes CSS (wrap.rot) a ne přes celou obrazovku.
   // Karta v menu při každém otevření hry (Rozumím = jen teď, Už neukazovat = nikdy); dokud je hra otočená, zůstane
   // u ozubeného kola nenápadná ikona zámku, která kartu znovu otevře. Na šířku (nativně) ikona ani karta nejsou.
@@ -26078,7 +26325,7 @@ body.tight .sh-root .sh-grid.k17g {
   };
   // rok 4 se z noční sady dopočítá při prvním použití (r4Mk). w = přepsané hodnoty WL, společné nebo pole po úsecích (u roku 3 jen strop hvězd a aur)
   let R4 = false,
-    R2 = false, // K58 rok 2 „Soumrak“ (r2Mk)
+    R2 = false, // K64 rok 2 „Soumrak“ (r2Mk)
     R5 = false; // K48 rok 5 „Cesta zpět“ (r5Mk)
   const ROKW = ["star", "aur", "storm", "sun", "big", "fog", "city"];
   function rokPal(n) {
@@ -26366,7 +26613,7 @@ body.tight .sh-root .sh-grid.k17g {
     g.setTransform(m);
   }
   // <<< K48
-  // >>> K58 – ROK 2 „SOUMRAK“: modrofialový večer s posledním světlem na obzoru. Zapíná jen rokPal() (R2), barvy = ROKPAL[2],
+  // >>> K64 – ROK 2 „SOUMRAK“: modrofialový večer s posledním světlem na obzoru. Zapíná jen rokPal() (R2), barvy = ROKPAL[2],
   // dopočítané z noční sady při prvním použití. Trať, země a úlomky se nemění.
   function r2Col(h) {
     if (typeof h !== "string" || h[0] !== "#") return h;
@@ -26400,7 +26647,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.fill();
     }
   }
-  // <<< K58
+  // <<< K64
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
   function bgMk(key, top, h, P, fn) {
     const S0 = Math.round(K * CAM.z * 1000) / 1000,
@@ -27874,7 +28121,7 @@ body.tight .sh-root .sh-grid.k17g {
           ["#B58CF5", "#8A5FD6", "#55278F", "#3F1A70"],
           ["#7FA0FF", "#5674E0", "#27439A", "#1B3078"],
         ][v % 3];
-      if (R2) [tc[0], tc[1]] = [["#CBC3FF", "#9A8CF6"], ["#DCC2FF", "#AE86EE"], ["#B2C7FF", "#7F9AF4"]][v % 3]; // K58: ať věž vystoupí z fialového soumraku
+      if (R2) [tc[0], tc[1]] = [["#CBC3FF", "#9A8CF6"], ["#DCC2FF", "#AE86EE"], ["#B2C7FF", "#7F9AF4"]][v % 3]; // K64: ať věž vystoupí z fialového soumraku
       akFlue([0, 2, 3, 1][Math.floor(v / 3) % 4], 16, top, bt, v);
       g.fillStyle = tc[0];
       g.fillRect(-w / 2, bt, w, bot - bt);
@@ -29692,6 +29939,7 @@ body.tight .sh-root .sh-grid.k17g {
     SFX.frame();
     draw();
     storyPost();
+    bgxTick(ts);
     requestAnimationFrame(loop);
   }
   const ovOpen = () => ov.style.display !== "none";
