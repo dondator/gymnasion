@@ -164,3 +164,16 @@ Dominikovy dotazy / nápady k rozhodnutí: viz plán, oddíl „Stav 21. 12. dop
 
 ## Pojistka ostré hry (24. 12.)
 - 23. 12. v 19:07 commit 3a82c98 omylem přepsal v kořeni `index.html` a `rozvazka.html` výstupem `vydani.js` (ostrá hra byla rozbitá do 24. 12. ~02:40, kdy se oba soubory vrátily). Od teď je v repozitáři pre-commit hook: commit měnící cokoli mimo `test/` projde jen s `OSTRA=1`. `vydani.js` pouštěj jen při spuštění a nikdy necommituj jeho výstup omylem (`git status` před každým commitem v hlavní složce).
+
+## Stav 24. 12. ~03:45 (noc před spuštěním; spuštění 24. 12. odpoledne/večer, třídy po jedné)
+V MAIN / zkušební verzi (e716ef4): K40 panel pasáže za letu a po letu (procento = podíl právě letěné pasáže, „Uloženo“ u záchytného bodu, nic ve světě), K41 žebříček Celkem, K42 rok 3 Svítání, K43 rok 4 Bouře + zvuk blesku a hromu, K44 rozlišení, K45 první minuty, K46 medaile 5 stupňů (součet 195 650; „dárky v letu“ bez pytle), K47 řada dárků v ledové bráně (Rudý měsíc beze změny), K48 rok 5 Cesta zpět (jen vzhled) + prototyp ROK2-NÁVRH, K49 Nastavení (hudba/zvuky posuvníky, grafika 3 stupně, odhlášení), K51 Nabídka dne (server `nr_nabidka`), K52 zabezpečení + serverové ověření medailí + oprava pozice letu v příběhu, K55 nahrané zvuky A/B (výchozí dnešní; výběr do `RSEL`), opravy přechodů hudby (pauza 35 %).
+VE VĚTVÍCH, čeká na Dominikův výběr (worktree /home/claude/wt/<větev>, obrázky /home/claude/out/<složka>):
+- `menu` (c581d89): menu A4 + mapa B2 + konec červených vlaječek, K50; připraveno k převinutí (po sloučení main znovu ověřit). Obr. menu/hotove-menu.png, vlajecky.png.
+- `polet` (b34c79c): 3 návrhy po letu + karta mise za letu + ukázka odemykání; zapnutí `PN_VYBER = { poletu: N, misekarta: 1 }`. Obr. polet/*.png, odemykani.md.
+- `obtiz2` (073a2b3): K57 obtížnost (lehčí začátek roku 1, roky 2–7 hustší s výbavou); otázka: ostrý vs. měkčí rok 2 (`dN` roku 2 `[2.1, 2, 1.55, 1.65]`). Obr. obtiz2/graf.png, tabulka.md.
+- `rm` (f369139): Rudý měsíc podle kol (kolo 3 Svítání, 4 Bouře, míchání, blesky), měsíc varianta B zapnutá; pozor: bot do kola 3 nedoletí. Obr. rm/mesic.png, mereni.md.
+- `skiny` (c54497d dárek „První Vánoce“ 24.–26. 12. postavený; 4c63c2e prototyp 14 postav). Obr. skiny/*.png.
+- `nabidka` (5828f83): prototyp denních karet a sady týdne (`?karty=A|B`), nestavět před spuštěním. Obr. nabidka/karty.png, denni-obchod.md.
+- `roky25`: návrhy roku 2 (`?rok2=1|2|3`) už v main jako prototyp; po výběru převést do `ROKPAL[2]`.
+PO SPUŠTĚNÍ: úrovně gadgetů (návrh medaile/gadgety-urovne.md; pytel: zdvojnásobení zůstává, ztráta 100/75/50 %), denní karty + nové skiny, obnova hesla (záchranný kód + kód od učitele), postupné odemykání (tabulka polet/odemykani.md), souboj se spolužákem, záchytný bod v roce 7, sjednocení vzhledu.
+SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Supabase před spuštěním, třídy po jedné). Nová hra (kurýr na koloběžce „Kolobalík“): /home/claude/out/nova-hra/, soukromý artefakt.
