@@ -64,7 +64,7 @@ const tl = { width: 844, height: 390 };
     const S = window.__fx.SFX, T = window.__t, W = (t) => new Promise((r) => setTimeout(r, t)), o = [], P = async (w) => { for (let i = 0; i < 600 && S.amb.info().k !== w; i++) await W(50); await W(1300); const q = S.amb.info(); o.push([q.k, +q.g.toFixed(3)]); };
     window.__god = true; T.set('yPick', false); T.sec(3); T.start(); await W(1200); o.push([S.amb.info().k, S.amb.on()]);
     S.amb.set(true); await P('mesto'); T.pause(true); await W(1500); o.push([S.amb.info().k, +S.amb.info().g.toFixed(3)]); T.pause(false);
-    T.pause(true); await W(100); document.querySelector('#pzM').click(); await P(''); T.set('yr', 4); T.set('yPick', true); T.start(); await P('boure'); S.amb.set(false); await W(1500); o.push([S.amb.info().k, 0]); T.menu(); await P(''); T.set('yr', 1); T.set('yPick', false); T.sec(3); T.start(); await W(1500); o.push([S.amb.info().k, 0]); return [o, T.g().pas];
+    T.pause(true); await W(100); document.querySelector('#pzM').click(); await P(''); T.set('yr', 4); T.set('yPick', true); T.start(); await P('boure'); S.amb.set(false); await W(1500); o.push([S.amb.info().k, 0]); T.pause(true); await W(100); document.querySelector('#pzM').click(); await P(''); T.set('yr', 1); T.set('yPick', false); T.sec(3); T.start(); await W(1500); o.push([S.amb.info().k, 0]); return [o, T.g().pas];
   });
   ok('prostředí: výchozí nic; město → smyčka města, pauza tišeji, menu nic, rok 4 → bouře i s vypnutým přepínačem, jinde vypnuto', am[0].map((x) => x[0]).join() === ',mesto,mesto,,boure,boure,,' && am[0][0][1] === false && am[0][1][1] > 0.12 && am[0][1][1] <= 0.175 && am[0][2][1] < 0.09, am);
   ok('bez chyb na stránce', !errs.length, errs);
