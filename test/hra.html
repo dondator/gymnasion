@@ -5879,6 +5879,7 @@ body.tight .sh-root .sh-grid.k17g {
 .p3tr .me,.p3tr .rv{position:absolute;display:flex;flex-direction:column;align-items:center;width:0}
 .p3tr .me{bottom:42px;transition:left .8s cubic-bezier(.3,.7,.3,1)}
 .p3tr .me img{border-radius:18px;border:4px solid var(--ak-yellow);background:#1FBF74;flex:none}
+.p3av{flex:none;border-radius:16px}.p3tr .me .p3av{margin-bottom:5px}.p3tr .p3av img,.p3rl .p3av img{width:100%;height:100%;border:0;border-radius:inherit}.p3tr .rv .p3av{margin:4px 0 2px;border-radius:11px}
 .p3tr .me::after{content:"";border:10px solid transparent;border-top-color:var(--ak-yellow);border-bottom:0}
 .p3tr .rv{top:36px}
 .p3tr .rv img{border-radius:12px;border:3px solid #fff;background:#3D8BFF;flex:none}
@@ -18227,9 +18228,11 @@ body.tight .sh-root .sh-grid.k17g {
     if (!a || !b) return null;
     const d = a.N === b.N && a.i === b.i ? b.pc - a.pc : -1,
       nm = "<b>" + esc(up.nm || "") + "</b>";
-    return { nm: up.nm || "", b, look: up.r && up.r.look, tx: d >= 0 ? nm + " je " + (d < 1 ? "těsně" : d + "\u00a0%") + " před tebou" : nm + " už je dál: " + (b.N !== a.N ? "Rok " + b.N + " · " : "") + posT(b) + " · " + b.nm };
+    return { nm: up.nm || "", b, look: up.r && up.r.look, fr: up.r && up.r.frame, tx: d >= 0 ? nm + " je " + (d < 1 ? "těsně" : d + "\u00a0%") + " před tebou" : nm + " už je dál: " + (b.N !== a.N ? "Rok " + b.N + " · " : "") + posT(b) + " · " + b.nm };
   }
-  const p3Ava = (look, sz) => {
+  // fr = rámeček hráče (K58), jen u přihlášených
+  const p3Ava = (look, sz, fr) => {
+    if (fr && N8.on() && N8U.FR[fr]) return N8U.head(look || null, sz, fr, "p3av");
     let u = "";
     try {
       u = avaH(look || null, sz * 2);
@@ -18355,7 +18358,7 @@ body.tight .sh-root .sh-grid.k17g {
         "</div>",
       my = Math.max(3, Math.min(97, z.u * 100)),
       path = () =>
-        '<div class="p3p ' + pzB(Y) + '">' + p3Tile(z.im, "") + '<div class="p3tr"><s><i style="width:' + (quiet ? z.u * 100 : 0) + '%"></i></s><span class="me" style="left:' + (quiet ? my : 3) + '%">' + p3Ava(null, 66) + "</span></div>" +
+        '<div class="p3p ' + pzB(Y) + '">' + p3Tile(z.im, "") + '<div class="p3tr"><s><i style="width:' + (quiet ? z.u * 100 : 0) + '%"></i></s><span class="me" style="left:' + (quiet ? my : 3) + '%">' + p3Ava(null, 66, (N8.st().info || {}).ramecek) + "</span></div>" +
         '<span class="p3n' + (z.u > 0.8 ? " p3ne" : "") + '">' + p3Tile(nIm, " nx") + "<b>" + (won ? "doma!" : next ? "hotovo!" : "ještě " + (100 - pc) + "\u00a0%") + "</b><em>" + nNm + "</em></span></div>",
       PM = R21 ? null : postupSc(postupMy());
     ov.innerHTML =
@@ -18434,8 +18437,8 @@ body.tight .sh-root .sh-grid.k17g {
       if (!v) return;
       if (v.b.N === Y && v.b.i === z.im && !full) {
         const u = Math.max(3, Math.min(97, v.b.u * 100));
-        $(".p3tr").insertAdjacentHTML("beforeend", '<span class="rv' + (u > 62 ? " l" : "") + '" style="left:' + u + '%">' + p3Ava(v.look, 44) + "<b>" + esc(v.nm) + " " + v.b.pc + "\u00a0%</b></span>");
-      } else $(".p3p").insertAdjacentHTML("beforeend", '<span class="p3rl">' + p3Ava(v.look, 34) + "<span>" + v.tx + "</span></span>");
+        $(".p3tr").insertAdjacentHTML("beforeend", '<span class="rv' + (u > 62 ? " l" : "") + '" style="left:' + u + '%">' + p3Ava(v.look, 44, v.fr) + "<b>" + esc(v.nm) + " " + v.b.pc + "\u00a0%</b></span>");
+      } else $(".p3p").insertAdjacentHTML("beforeend", '<span class="p3rl">' + p3Ava(v.look, 34, v.fr) + "<span>" + v.tx + "</span></span>");
     };
     if (GYW) GYW.endBoard($("#k11B") || document.createElement("button"), 3, quiet, !!R21, onRows);
     const det = (v) => (e) => {

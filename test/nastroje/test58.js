@@ -82,9 +82,9 @@ function mock(sid) {
     const hasB = await ev(() => document.querySelectorAll('.n8r .n8f-vanoce26').length);
     ok(T + 'žebříček: rámeček u tří hráčů', hasB === 3, hasB);
     await ev(() => { document.querySelectorAll('.n8ov').forEach((e) => e.remove()); __t.start(); for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); for (let i = 0; i < 60; i++) __t.step(1 / 60); __t.n8die(); });
-    await page.waitForSelector('.k11br.me', { timeout: 15000 }); await W(1500); await shot('6-po-letu');
-    const e6 = await ev(() => { const R = [...document.querySelectorAll('.k11br')]; return { n: R.length, av: R.filter((e) => e.querySelector('.k11av img')).length, fr: R.filter((e) => e.querySelector('.n8f-vanoce26')).length, me: !!document.querySelector('.k11br.me .n8f-vanoce26'), nm: R.every((e) => { const q = e.querySelector('.k11nm>span:last-child'); return q.scrollWidth <= q.clientWidth + 1 || q.clientWidth > (innerWidth < 900 ? 70 : 110); }), ava: document.querySelector('#akAva').classList.contains('n8f-vanoce26') }; });
-    ok(T + 'po letu: v malém žebříčku obrázky a rámeček (já i ostatní) a rámeček v horní liště', e6.av === e6.n && e6.fr >= (e6.n > 3 ? 2 : 1) && e6.me && e6.nm && e6.ava, e6);
+    await page.waitForSelector('.k11br.me', { timeout: 15000, state: 'attached' }); await W(1500); await shot('6-po-letu-cesta'); await ev(() => document.getElementById('p3M').click()); await W(200); await shot('6-po-letu');
+    const e6 = await ev(() => { const R = [...document.querySelectorAll('.k11br')]; return { n: R.length, av: R.filter((e) => e.querySelector('.k11av img')).length, fr: R.filter((e) => e.querySelector('.n8f-vanoce26')).length, me: !!document.querySelector('.k11br.me .n8f-vanoce26'), nm: R.every((e) => { const q = e.querySelector('.k11nm>span:last-child'); return q.scrollWidth <= q.clientWidth + 1 || q.clientWidth > (innerWidth < 900 ? 70 : 110); }), ava: !!document.querySelector('.p3tr .me .n8f-vanoce26') }; });
+    ok(T + 'po letu: v malém žebříčku obrázky a rámeček (já i ostatní) a rámeček u mě na cestě', e6.av === e6.n && e6.fr >= (e6.n > 3 ? 2 : 1) && e6.me && e6.nm && e6.ava, e6);
     await ctx.close();
   }
   await browser.close();
