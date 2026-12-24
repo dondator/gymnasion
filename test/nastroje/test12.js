@@ -87,11 +87,11 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
       const q = __t.k7().q.slice(), b = __t.econ().bank, got = !!__t.k12().M.got.gt1;
       window.__god = false;
       for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60);
-      return { q, b0: b, got0: got, got: __t.k12().M.got.gt1, b1: __t.econ().bank, earn: __t.gb().gEarn, bdg: __t.k7().last && window.__t.k12().nw };
+      return { q, b0: b, got0: got, got: __t.k12().M.got.gt1, b1: __t.econ().bank, earn: __t.gb().gEarn, gold: __t.gg().GG.goldG || 0, bdg: __t.k7().last && window.__t.k12().nw };
     });
     ok('za letu: hláška „Nová medaile: Dárky celkem – Bronz“, medaile ještě nesplněná', C.q.some((x) => x.med && /^Nová medaile: Dárky celkem – Bronz$/.test(x.txt)) && !C.got0, C.q);
     const Cw = await ev(() => ({ w: __t.k12().wait, last: __t.k7().last }));
-    ok('po letu: medaile splněná, ale dárky se nepřipíšou (čeká na vyzvednutí)', !!C.got && Cw.w.includes('gt1') && C.b1 - C.b0 === C.earn + (Cw.last.bonus || 0), { C, w: Cw.w });
+    ok('po letu: medaile splněná, ale dárky se nepřipíšou (čeká na vyzvednutí)', !!C.got && Cw.w.includes('gt1') && C.b1 - C.b0 === C.earn + C.gold + (Cw.last.gifts || 0), { C, w: Cw.w, last: Cw.last }); // zlatý dárek (50) může v letu náhodou přijít
     const Cc = await ev(() => { const b0 = __t.econ().bank; return [__t.k12do.medClaim('gt'), __t.k12do.medClaim('gt'), __t.econ().bank - b0]; });
     ok('vyzvednutí Dárky celkem: +150 právě jednou', Cc[0] === 150 && Cc[1] === 0 && Cc[2] === 150, Cc);
     const E = await page.evaluate(() => { __t.set('norev', true); window.__god = true; __t.start(); __t.k5set({ gifts: 60 }); for (let i = 0; i < 30; i++) __t.step(1 / 60); window.__god = false; for (let i = 0; i < 60 * 60 && __t.g().st === 'play'; i++) __t.step(1 / 60); return { q: __t.k7().q, got: __t.k12().M.got }; });

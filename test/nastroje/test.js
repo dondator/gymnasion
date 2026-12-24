@@ -73,6 +73,8 @@ const { open } = require('./h.js');
       fly(3, 39, (G, K) => { max = Math.max(max, K.kinds.n); if (G.obs.some((o) => o.spin || o.bob)) bad++;
         for (const c of K.lcs) { if (!c._id) c._id = ++n;
           // řetěz teď střídá svítí / nesvítí: měří se souvislé blikání před rozsvícením, které hráče zastihne (typ lit, blízko)
+          // náhodný bonus saně letí 1,6× rychleji, takže blikání zkrátí (a řetězem prorazí): takový řetěz se do měření nepočítá
+          if (G.sledT > 0) c._d = 1;
           if (c.st === 1) w[c._id] = (w[c._id] || 0) + 1 / 60; else if (c.st === 0) w[c._id] = 0;
           if (c.st === 2 && c.x > G.PX) { if (c._p === 0 || c._p === 1) cyc++; }
           if (c.st === 0 && c._p === 2) cyc++;

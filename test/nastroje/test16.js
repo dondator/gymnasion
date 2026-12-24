@@ -42,8 +42,8 @@ const { open } = require('./h.js');
       for (let p = 0; p < 5; p++) { T.setT(p % 2 ? 118.5 : 58.5); run(3, mid); }
       s = T.y16(); ok('2h rok 2: postupně až do 2. půlky pólu (bod 8 = půlka 7)', s.ycU === 7 && T.g().pas === 3, s);
       // klid po záchytném bodu v půlce: nová překážka nejdřív ~2 s po bodu
-      yr(2); T.start(); T.setT(55); run(4.9, mid); { const n0 = T.g().obs.filter((o) => o.x > T.g().PX + 200).length; T.setT(59.9); const L0 = T.g().obs.length; let spawned = 0, pk = L0; run(1.6, () => { mid(); const n = T.g().obs.length; if (n > pk) spawned++; pk = n; });
-        ok('2i rok 2: po bodu v půlce kapitoly pár vteřin bez nové překážky', spawned === 0, { spawned, n0 }); }
+      yr(2); T.start(); T.setT(55); run(4.9, mid); { const n0 = T.g().obs.filter((o) => o.x > T.g().PX + 200).length; T.setT(59.9); const L0 = T.g().obs.length; let spawned = 0, pk = L0, kdy = null; run(1.6, () => { mid(); const n = T.g().obs.length; if (n > pk && T.g().t > 60.02) { spawned++; kdy = [+T.g().t.toFixed(2), T.g().obs.map((o) => o.k + ' ' + Math.round(o.x)).join()]; } pk = n; }); // posledních 0,1 s před bodem se překážka ještě narodit smí
+        ok('2i rok 2: po bodu v půlce kapitoly pár vteřin bez nové překážky', spawned === 0, { spawned, n0, kdy }); }
       // 3) výběr startu: jen odemčený, zaokrouhlení dolů na začátek bloku
       yr(5, 4); ok('3a rok 5: start z půlky 2 = začátek bloku (les)', Y.yStartSet(2) === 0);
       ok('3b rok 5: start z půlky 6 = záchytný bod nad mraky (4)', Y.yStartSet(6) === 4);
@@ -118,8 +118,8 @@ const { open } = require('./h.js');
       { const w = document.querySelector('.mpk.k18w'), fi = w && w.querySelector('.k18b>i'), fl = w && w.querySelector('.k18b>em'), R = (e) => e.getBoundingClientRect();
         ok('8o rok 7: jedna dlaždice, 4 kapitoly s ikonou nad pruhem, bez „Nejdál“', document.querySelectorAll('.mpk').length === 1 && !!w && w.querySelectorAll('.k18n .k18i').length === 4 && !/nejdál/i.test(w.textContent));
         const pc = parseFloat(fi.style.width), ex = 170 / 480 * 100, fr = R(fi).right, pl = R(fl);
-        ok('8o2 výplň = nejdál (170 s z 480) a končí přesně u stožáru vlaječky', Math.abs(pc - ex) < 0.2 && fr >= pl.left - 0.6 && fr <= pl.right + 0.6, { pc, ex, fr, pl: [pl.left, pl.right] });
-        ok('8o3 vlaječka menší (≤ 18 px na ploše 1280)', fl.querySelector('svg').getBoundingClientRect().width <= 18 * R(document.querySelector('.ak-st')).width / 1280 + 0.5);
+        ok('8o2 výplň = nejdál (170 s z 480) a končí uprostřed hvězdy', Math.abs(pc - ex) < 0.2 && fr >= pl.left - 0.6 && fr <= pl.right + 0.6, { pc, ex, fr, pl: [pl.left, pl.right] });
+        ok('8o3 hvězda na konci pruhu (≤ 34 px na ploše 1280), žádná vlaječka', fl.querySelector('svg').getBoundingClientRect().width <= 34 * R(document.querySelector('.ak-st')).width / 1280 + 0.5);
         ok('8o4 nedoletěné kapitoly ztlumené (Nad mraky, Severní pól)', [...w.querySelectorAll('.k18n')].map((e) => e.classList.contains('fd')).join() === 'false,false,true,true'); }
       document.querySelector('.mapw').remove();
       // K18: záložky roků jen čísla; rok 3 = 4 velké dlaždice-tlačítka bez řádku vysvětlení

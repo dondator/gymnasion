@@ -1180,3 +1180,10 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Zvuky prostředí** (`AMB`, `zvuky/amb-*.mp3`, 230 kB): návrh, **výchozí vypnuto**; `AMB.on = true` zapne všem. Smyčka 7,9 s se točí uvnitř souboru, který má na konci 0,4 s
   zopakovaného začátku. −26 LUFS × 0,174 = asi 12 dB pod hudbou.
 - Kontroly: `test55.js` (délky, špičky, volba, záloha, bez připojení, prostředí), `test35.js` (okno), `test33.js` část `prechody` (každý přechod hry, hlasitost po celou dobu).
+## K56: kontrola celé hry (24. 12.)
+- `node obrazovky.js složka ['{"vps":["tl"],"only":"menu,obchod"}']` projde všechny obrazovky ve 4 velikostech, uloží snímky a hlásí prvky mimo okraj, překryvy,
+  malé plochy pro prst, uříznuté a drobné texty. `BALOO=složka` = písmo jako u hráčů (npm `@fontsource-variable/baloo-2`).
+- `node plynulost.js '{"cpu":4,"gfx":"low"}'` měří čas snímku po kapitolách roků 1–5 a Rudého měsíce; `HRA=cesta` = jiná verze.
+- Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
+  neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
+- `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
