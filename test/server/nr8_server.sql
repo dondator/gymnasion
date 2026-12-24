@@ -34,6 +34,10 @@ insert into public.nr_cfg(k, v) values
   ('pen_let_s', '18'), ('pen_let_k', '200'), ('pen_off_den', '4000'), ('pen_off_dur', '3600'), ('pen_cil_off', '3500'), ('pen_lvl_den', '5'),
   -- K34 ohlasy: zpráv za den a celkem na účet, nejkratší text s odměnou, dárky za první zprávu, počet kol otázky „Baví tě to?“
   ('ohl_den', '5'), ('ohl_celkem', '30'), ('ohl_min', '20'), ('ohl_darky', '300'), ('ohl_kol', '2'),
+  -- K58 vánoční dárek za první dny: kdo od „od“ do „do“ včetně (pražský čas startu letu) doletí aspoň jeden platný let dlouhý aspoň min_s
+  -- sekund, dostane jednou za účet rámeček První Vánoce, titul U toho od začátku a „darky“ dárků. Změna dat (než první den začne):
+  -- update public.nr_cfg set v = v || '{"od":"2026-12-25","do":"2026-12-27"}' where k = 'vanoce';
+  ('vanoce', '{"od":"2026-12-24","do":"2026-12-26","min_s":10,"darky":500}'),
   -- K51 NABÍDKA DNE: slevy = [cena do, sleva %, sleva %] (hráč dostane náhodně jednu z obou; null = cokoliv dražšího), zaokr = cena
   -- zaokrouhlená na násobek, kos = nabízet postavy, pohony a stopy, gad = když už má hráč všechny, nabízet gadgety, zap = false vypne nabídku.
   -- Změna např.: update public.nr_cfg set v = jsonb_set(v, '{zap}', 'false') where k = 'nab';   (platí od další nabídky, dnešní se nemění)
@@ -403,9 +407,30 @@ begin
   if coalesce(pr.med, 0) >= 25 then ti := array_append(ti, 'sberatel'::text); end if;
   if coalesce(pr.legenda, false) then ti := array_append(ti, 'legenda'::text); end if;
   if pr.radce is not null then ti := array_append(ti, 'radce'::text); end if;   -- K34: první zpráva autorovi
+  if exists (select 1 from nr_odmena where user_id = p_uid and druh = 'v26') then   -- K58: vánoční dárek za první dny
+    fr := array_append(fr, 'vanoce26'::text); ti := array_append(ti, 'odzacatku'::text);
+  end if;
   return jsonb_build_object('ramecky', to_jsonb(fr), 'tituly', to_jsonb(ti), 'korunky', tw >= 1,
     'korunka', ld = 1 and dy = nr_dnes() - 1, 'serie', sn, 'serie_nej', sb,
     'vyhry_tyden', tw, 'vyhry_den', td, 'top3_tyden', t3, 'nej_celkem', pr.nej_celkem);
+end $$;
+
+-- ---------- VÁNOČNÍ DÁREK ZA PRVNÍ DNY (K58) ----------
+-- Založí hráči nevyzvednutý dárek (nr_odmena, druh 'v26'), když má platný let z období v nr_cfg 'vanoce'. Rozhoduje čas startu letu
+-- na serveru, hodiny v telefonu na to nemají vliv. Volá se po letu a z nr_info: let uvolněný z karantény až po Vánocích se tak taky uzná.
+-- Pevné období v klíči = jednou za účet. Chyba (třeba špatně přepsané nastavení) nesmí shodit let ani nr_info.
+create or replace function public.nr_vanoce(p_uid uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare c jsonb := nr_c('vanoce');
+begin
+  if c is null or nr_dnes() < (c->>'od')::date or exists (select 1 from nr_odmena where user_id = p_uid and druh = 'v26') then return; end if;
+  if exists (select 1 from nr_let where user_id = p_uid and stav = 'ok' and dur >= (c->>'min_s')::numeric
+               and t0 >= nr_ts((c->>'od')::date) and t0 < nr_ts((c->>'do')::date + 1)) then
+    insert into nr_odmena(user_id, druh, obdobi, darky, veci, popis)
+    values (p_uid, 'v26', date '2026-12-24', (c->>'darky')::int, '{"ramecek":"vanoce26","titul":"odzacatku"}', 'První Vánoce')
+    on conflict do nothing;
+  end if;
+exception when others then raise warning 'nr_vanoce: %', sqlerrm;
 end $$;
 
 -- ---------- STATISTIKY (součty ze souhrnů letů; stropy) ----------
@@ -546,7 +571,7 @@ begin
   update nr_let set t1 = now(), p1 = case when v_stav = 'x' then null else p_pos end, sc1 = sc, dur = round(el, 1),
                     sum = p_sum, stav = v_stav, duvod = v_duvod
    where id = p_id;
-  if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); end if;
+  if v_stav = 'ok' then perform nr_stat_pridej(u, least(fl, el), p_sum); perform nr_vanoce(u); end if;
   -- K30: dárky z letu do peněženky (strop podle délky letu na serveru); neplatný let jako let bez připojení (denní strop)
   if p_sum ? 'ear' then
     if v_stav = 'x' then
@@ -617,11 +642,14 @@ end $$;
 
 -- základní informace pro hru: čas uzávěrek, čekající odměny, moje kosmetika a „nej“ ve statistikách
 create or replace function public.nr_info() returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql volatile security definer set search_path = public as $$
 declare u uuid := nr_hrac();
 begin
+  perform nr_vanoce(u);   -- K58
   return jsonb_build_object('ted', now(), 'konec_dne', nr_ts(nr_dnes() + 1), 'konec_tydne', nr_ts(nr_tyden(nr_dnes()) + 7),
-    'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null),
+    'odmeny', (select count(*) from nr_odmena where user_id = u and vyzvednuto is null and druh in ('d', 'w')),
+    -- K58: nevyzvednutý vánoční dárek (vyzvedne se přes nr_vyzvednout); null = není
+    'vanoce', (select jsonb_build_object('id', id, 'darky', darky) from nr_odmena where user_id = u and druh = 'v26' and vyzvednuto is null),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
     'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
@@ -743,7 +771,7 @@ language sql stable security definer set search_path = public as $$
                       where q.druh = o.druh and q.obdobi = o.obdobi and q.misto <= 3))
          order by o.druh = 'w' desc, o.obdobi desc), '[]')
   from nr_odmena o left join nr_vysledek v on v.user_id = o.user_id and v.druh = o.druh and v.obdobi = o.obdobi
-  where o.user_id = nr_hrac() and o.vyzvednuto is null $$;
+  where o.user_id = nr_hrac() and o.vyzvednuto is null and o.druh in ('d', 'w') $$;   -- vánoční dárek (v26) jde přes nr_info
 
 -- vyzvednutí: vrátí dárky a věci, podruhé nic
 create or replace function public.nr_vyzvednout(p_id bigint) returns jsonb
@@ -1016,7 +1044,7 @@ begin perform nr_u(); return query select * from nr_sin_slavy order by 1; end $$
 -- =====================================================================
 -- ceník: přepsaný z test/hra.html (penCenik); test/nastroje/test29.js hlídá, že se shoduje
 create or replace function public.nr_pen_cenik() returns jsonb language sql immutable as
-$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":4000,"yr3":7000,"yr4":12000,"yr5":20000,"lv1":300,"lv2":1000,"lv3":3000,"lv4":5000,"lv5":10000,"dm1":200,"dm2":600,"dm3":1500,"dm4":3000,"dm5":7000,"st1":200,"st2":600,"st3":1500,"st4":3000,"st5":7000,"gt1":150,"gt2":800,"gt3":3000,"gt4":6000,"gt5":13000,"ch1":150,"ch2":800,"ch3":3000,"ch4":4500,"ch5":9000,"nr1":150,"nr2":800,"nr3":3000,"nr4":4500,"nr5":9000,"rw1":150,"rw2":800,"rw3":3000,"rw4":4500,"rw5":9000,"g11":150,"g12":500,"g13":2000,"g14":4000,"g15":8000,"fl1":100,"fl2":500,"fl3":2000,"fl4":4000,"fl5":8000}}'::jsonb $c$;
+$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"char:medved":9000,"char:sob2":8000,"char:pernik2":5000,"char:cert":24000,"char:rytir":30000,"char:pirat":36000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"rocket:hul":8000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000,"trail:cukr":8000,"trail:silv":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15","char:sob2":"2027-01-15","char:pernik2":"2027-01-15","rocket:hul":"2027-01-15","trail:cukr":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":4000,"yr3":7000,"yr4":12000,"yr5":20000,"lv1":300,"lv2":1000,"lv3":3000,"lv4":5000,"lv5":10000,"dm1":200,"dm2":600,"dm3":1500,"dm4":3000,"dm5":7000,"st1":200,"st2":600,"st3":1500,"st4":3000,"st5":7000,"gt1":150,"gt2":800,"gt3":3000,"gt4":6000,"gt5":13000,"ch1":150,"ch2":800,"ch3":3000,"ch4":4500,"ch5":9000,"nr1":150,"nr2":800,"nr3":3000,"nr4":4500,"nr5":9000,"rw1":150,"rw2":800,"rw3":3000,"rw4":4500,"rw5":9000,"g11":150,"g12":500,"g13":2000,"g14":4000,"g15":8000,"fl1":100,"fl2":500,"fl3":2000,"fl4":4000,"fl5":8000}}'::jsonb $c$;
 
 -- řádek peněženky (založí prázdný)
 create or replace function public.nr_pen_radek(p_uid uuid) returns nr_penize

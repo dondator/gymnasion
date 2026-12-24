@@ -877,6 +877,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Kontroly: `node vydani.test.js` (http pod /gymnasion/, stará adresa, manifest, service worker, přihlášení, `?z=`, verze postupu, návrat);
   `OSTRA=1 node <sada>.js` pustí sady proti ostré verzi v kořeni (test, click, ui, prihlaseni, test34, test29, test4, test5, test16, test17). `test35.js` (měření) jen proti test/.
 ## K39: obtížnost roků – střídání délky a náročnosti (23. 12.)
+**Hodnoty `vN` a `dN` nahrazuje K57 (konec souboru), struktura bloků platí.**
+**Hodnoty `vN` a `dN` nahrazuje K57 (konec souboru), struktura bloků platí.**
 - Proč: po K31 byl rok 3 řidší než rok 2 a rychlost rostla jen o 3,5 % za rok, takže další rok nebyl znát. Pravidlo: roste vždycky buď délka bloku,
   nebo náročnost (hustota a rychlost), ne všechno naráz.
 - **Struktura** (`yBl`): rok 2 `[0…7]` po 60 s, roky 3 a 4 `[0,2,4,6]` po 120 s, roky 5 a 6 `[0,4]` po 240 s, rok 7+ `[0]` 480 s. Stejně na serveru
@@ -1206,6 +1208,103 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
+## K65: barvy Santy v jedné kartě (24. 12.)
+- Santa červený, modrý a zelený jsou v obchodě jedna karta „Santa“ (`K65G`, tři tečky) a barva se přepíná kolečky v náhledu (`.k65b`, 44 px; nevlastněná má zámek a kupuje se
+  dole jako dřív). Jen zobrazení: `santa`, `santaB`, `santaG` zůstávají třemi kusy (vlastnictví, server, ceník, sbírka „n/24“, nabídka dne, jména v kartě hráče), SQL beze změny.
+  Zlatý Santa zůstává zvlášť (kus za výkon). Další postava s barvami = řádek v `K65G`; mřížka hledá kartu kusu přes `k65Card(cat, id)`.
+- Kontroly: `test65.js` (barvy, nákup, telefon), `test51.js` G1–G2 (nabídka dne na barvu); `test17.js` jen upravené klepání.
+
+## K57: obtížnost s vylepšeními, lehčí začátek roku 1 (24. 12.)
+**Hodnoty `Y16` z K39 a K43 tímto neplatí** (struktura bloků `yBl` ano). Roky 2–7 jsou laděné na bota pro s vylepšeními, ne bez nich. Rok 2 má nově vlastní řádek (`yL()` = 0 už jen
+pro kola Rudého měsíce). Rudý měsíc beze změny (`trat.js` `ROKY='[-1]'` shodné s 1e01e6a, vzorce hlídá test16 10g3 a 10g4).
+
+| rok | rychlost `vN` dřív → teď | hustota `dN` (Les, Velkoměsto, Nad mraky, Pól) dřív → teď | pro: dřív s vyl. | **pro: teď s vyl.** | pro: dřív bez vyl. | pro: teď bez vyl. | good: teď s vyl. | nováček | čas pro |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | beze změny / až −8 % | zmírnění `K57E` (rozestupy × 1,25–2 v lese, ke konci × 1) | – | – | 18 ± 0,4 | 16 ± 0,2 | 53 ± 2 (bez vyl., dřív 55) | úseky níž | 13 min |
+| 2 | 1 → 1,04 | 1 / 1 / 1 / 1 → 2,1 / 2 / 1,55 / 1,65 | 8,6 ± 0,1 | **11 ± 0,2** | 21 ± 1 | 39 ± 1 | 83 ± 4 (dřív 30 ± 2) | neměřeno | 11 min |
+| 3 | 1,05 → 1,08 | 1,15 / 1,05 / 1,08 / 1,05 → 2,28 / 2,17 / 1,66 / 1,6 | 7,3 ± 0,4 | **20 ± 0,8** | 30 ± 2 | asi 90 | neprojde (dřív ~800) | neměřeno | 30 min |
+| 4 | 1,1 → 1,11 | 1,3 / 1,3 / 1,3 / 1,2 → 2,75 / 2,69 / 1,83 / 1,88 | 7,4 ± 0,4 | **54 ± 3,4** | 32 ± 2 | asi 460 | – | – | 67 min |
+| 5 | 1,1 → 1,13 | 1,07 / 1 / 0,75 / 0,75 → 2,3 / 2,05 / 1,54 / 1,54 | 5,1 ± 0,4 | **62 ± 6** | 42 ± 9 (K39: 62) | asi 1 400 | – | – | 2,3 h |
+| 6 | 1,155 → 1,155 | 1,1 / 1,03 / 0,76 / 0,76 → 2,56 / 2,22 / 1,68 / 1,71 | 4,0 ± 0,4 | **108 ± 16** | 90 ± 19 (K39: 100) | neprůchozí | – | – | 4 h |
+| 7 | 1,155 → 1,175 | 0,8 / 0,8 / 0,66 / 0,66 → 1,65 / 1,25 / 0,85 / 0,85 | 2,0 ± 0,2 | **119 ± 21** | 23 ± 6 (K39: 32) | neprůchozí | – | – | 7,6 h |
+
+Vylepšení, se kterými se počítá (z příjmů: rok 1 dá do začátku roku 2 asi 5–7 tisíc dárků, dál dárky z letů): náskok vždy; rok 2 úroveň vylepšení 1, rok 3 úroveň 2,
+rok 4 úroveň 3 a k tomu 1 štít a 1 druhá šance (350 dárků na let); rok 5 úroveň 4, 2 štíty, 1 druhá šance (850); roky 6 a 7 úroveň 4 / 5, 2 štíty, 2 druhé šance (1 300).
+Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890, rok 7 1 720 dárků. V letech 2 a 6 tedy plná výbava na každý let z letů samotných nevyjde (zbytek mise, medaile, denní dárek).
+
+- **Rok 1 = tabulka `K57E`** (jen příběh, `e57v` v `dfv`, `e57("v")` v `baseV`): 13 hodnot od začátku 1.1 po konec 4.3, mezi nimi plynule. `F1`, `FS` a `DF` se neměnily, protože z nich
+  berou roky 2+ a Rudý měsíc. Zmírnění končí na začátku 4.3. Úroveň bota `nc` (nováček) v `mer57.js` je mezi `avg` a `nov`, seřízená na úsek 1.2 dřívějšího roku 1 = přes 20 pokusů.
+
+| úsek | nováček dřív | nováček teď | good dřív | good teď |
+|---|---|---|---|---|
+| 1.1 | 2,2 | 1,5 | 1,2 | 1,2 |
+| 1.2 | 16–41 | 3,6 | 1,8 | 1,2 |
+| 1.3 | neprošel (0 z 200) | 6,6 | 2,6 | 2,1 |
+| 2.1 | ~105 | 12 | 2,2 | 1,4 |
+| 2.2 | neprošel | 19 | 3,5 | 2,0 |
+| 2.3 | neprošel | 37 | 4,3 | 1,8 |
+| 3.1 | neprošel | neprošel | 3,7 | 2,1 |
+| 3.2 / 3.3 | neprošel | ~100 / ~200 | 3,6 / 7,3 | 4,7 / 8,7 |
+| 4.1 / 4.2 / 4.3 | neprošel | neprošel | 6,1 / 7,8 / 11 | 6,4 / 7,7 / 13 |
+
+| hráč (bot se nezlepšuje) | konec Lesa | konec Velkoměsta | konec roku 1 | konec roku 2 |
+|---|---|---|---|---|
+| nováček | asi 7 min | asi 35 min | bez zlepšení ne | bez zlepšení ne |
+| good | 4 min | 7 min | 30 min | asi 1,5 h, když má na každý let plnou výbavu (rok 2 sám asi 1 h) |
+| pro | 3 min | 6 min | 13 min | asi 25 min s výbavou |
+
+- **Vyšší hustota sama dlouho nic nedělá** (s vylepšeními 1,3 skoro nic, 1,6 málo), pak láme prudce. Rok 7 je nad mraky a na pólu mezi 0,9 a 1,45 stejně těžký (dolet ~0,3 %), pod 0,9 rychle povoluje
+  (0,85 ~ 0,9 %, 0,82 ~ 1,3 %, 0,77 ~ 3,5 %). Rok 8 (× 1,02): 1 dolet z 1 000.
+- Roky 2 a 3 majitel 24. 12. ráno změkčil: první návrh K57 (rok 2 `[2.5, 2.45, 1.87, 2]`, pro 18, good 355; rok 3 `[2.5, 2.38, 1.82, 1.76]`, pro 36) ani druhý (rok 3 `[2.39, 2.28, 1.75, 1.7]`, pro 27) neplatí.
+- **Nástroje**: `mer57.js` (rychlé měření; režim `zivoty` = let nárazem nekončí a z počtu nárazů se dopočítá dolet pro libovolný počet životů, režim `primo` = skutečný let s výbavou `KIT`),
+  `tab57.js štítek` (vyhodnocení), `prulet.js` (hledač průletné cesty se skutečnou fyzikou). `HRA=kopie.html` měří zmrazenou kopii. `zivoty` u roků 3–7 podhodnocuje pokusy o 15–60 %
+  (kdo drží štít, dostává míň štítů z bonusů), konečná čísla proto vždy `primo`. `mer16.js` a `mer35.js` mají nové hodnoty.
+- **Průletnost**: 9 600 s letu na rok (roky 2 a 3 v konečné podobě 3 800 s), 0 míst bez cesty i s okrajem 12 px a tlačítkem nejvýš po 0,2 s.
+- Kontroly: `test16.js` 103 (10g5 = rok 1), `test.js`, `test32.js` (mez skoku obrazu 2,7 %, město je o 4 % rychlejší), `test35.js`.
+## K58: vánoční dárek za první dny (24. 12.)
+- Kdo od 24. do 26. 12. (pražský čas **startu letu na serveru**) doletí aspoň jeden platný let dlouhý aspoň 10 s (klasika i Rudý měsíc), dostane jednou
+  za účet rámeček **První Vánoce** (`vanoce26`), titul **U toho od začátku** (`odzacatku`) a 500 dárků. Hodiny v telefonu na to nemají vliv; let bez připojení se
+  nepočítá. Data, nejkratší let a počet dárků jsou na jednom místě: `nr_cfg` klíč `vanoce` (`od`, `do` včetně, `min_s`, `darky`).
+  Názvy a texty ve hře: `VAN26`.
+- Server: `nr_vanoce(uid)` založí řádek `nr_odmena` s druhem `v26` (unikátní na hráče). Volá se z `nr_let_konec` a z `nr_info` (proto už není `stable`), takže let
+  uvolněný z karantény nebo soubor spuštěný až druhý den se uzná zpětně. `nr_info.vanoce` = `{id, darky}` nevyzvednutého dárku, vyzvednutí `nr_vyzvednout`.
+  Rámeček a titul dává `nr_kosm` podle řádku `v26`. `nr_odmeny` vrací jen druhy `d` a `w`, starší hra tedy dárek nevidí a funguje dál. `nr8_spusteni.sql`
+  maže `nr_let` i `nr_odmena`: lety před spuštěním ostré hry se nepočítají.
+- Hra: `N8.vanCheck` (menu; jen když v něm není jiné okno), okno `N8U.vanoce` ve dvou krocích: Rozbalit (vyzvedne na serveru) → Nasadit (uloží rámeček a titul).
+  Zavřené bez rozbalení se vrátí při dalším spuštění hry. Rámečky jsou vidět v žebříčku (Týden, Dnes, Celkem), na kartě hráče, u obrázku v horní liště menu i po letu
+  (`akAvaFr`, platí pro všechny rámečky) a v malém žebříčku po letu: ten má u přihlášeného hráče nově obrázky postav, v Celkem kvůli místu bez hvězdy úrovně (`.k11a`).
+  Titul je vidět na kartě a ve vlastním řádku velkého žebříčku.
+- Kontroly: `test/server/test/vanoce.test.sql` (20, v `spust.sh`), `node test58.js` (31, `OUT=složka` uloží snímky).
+## K59: nové postavy, pohon a stopy; zásoba (24. 12.)
+- V obchodě navíc: Lední medvěd 9 000, Sob Rudolf 8 000 (V), Perníček 5 000 (V), Čert 24 000, Rytíř 30 000, Pirát 36 000; pohon Cukrová hůl 8 000 (V); stopy Cukroví 8 000 (V)
+  a Ohňostroj 24 000. (V) = vánoční, prodej do `K17.END` (15. 1. 2027); hlídá to i server (`lim`). Čert je celoroční: 24 000 dárků by nový hráč do 15. 1. těžko nasbíral.
+- Blok `// >>> K59`: `K59.ch` kresby v letu, `hd` hlavy zepředu, `ab` barvy dlaždic, `pk` pohony, `tr` stopy, `IT` nabídka. Údaje navíc: `at` = kde z pohonu vychází stopa,
+  `nofl` = pohon bez plamene, `pev` = barvy neladí s postavou.
+- **`ZASOBA`** (jedno místo) = hotové kusy, které hra zatím nezná: Lyžař, Polárnice, Anděl, Mikuláš, Kuchař, Zajíček, Včelka, Kuřátko, Balónky, Prskavka, Motýlí křídla,
+  Květy, Noty. **Vydání kusu:** 1. postavě dokreslit `hd` a `ab`, 2. smazat id ze `ZASOBA`, 3. dopsat cenu do `nr_pen_cenik()` v `nr8_server.sql` a SQL spustit v Supabase
+  dřív, než se nahraje hra, 4. `test17.js` (seznam), `test59.js` (počty), `test29.js` C1 (ceník).
+- Zásah je pro všechny postavy stejný kruh (r = 15), kresba ho nemění. Obrys nových: krytí kruhu 97–100 %, výška 70–79 (Santa 69–72); paroží, rohy, chochol a klobouk
+  přečnívají nahoře o 4–6 jednotek víc než čepice Santy.
+- Sob a Perníček mají nová id (`sob2`, `pernik2`), aby se nepletly se staršími kusy `deer` a `pern`. Nabídka dne je bere z ceníku sama (`nr_nab_vyber`).
+- Kontrola `test59.js`.
+
+## K60: Rudý měsíc – vzhled podle kola, míchání překážek, blesky všude (24. 12.)
+- Dominik 23. 12. zrušil pravidlo „Rudý měsíc se nemění“. **Kolo N má vzhled roku N**, jakmile je v `ROKPAL` (`rokLook` = `yP()`, `rokN` vrací 0 = noc
+  pro rok bez sady). Teď tedy kolo 3 Svítání, kolo 4 Bouře, kolo 5 Cesta zpět, ostatní noc. Nový rok nic dalšího nepotřebuje, jen vlastní „měsíc“ v `moonSpr`, pokud nemá být noční.
+- **Míchání** (`r3Is`): od kola 3 v každém dalším kole, stejné tabulky `R3M` jako rok 3. **Blesky ve všech kapitolách** (`k43On`): od kola 4, hodnoty
+  roku 4 (`K43LT`, `Y16.lN[4]`), tedy i pól: delší varování a méně vícenásobných než dřív. Zvuky jsou společné. **Hustota a rychlost kol beze změny**,
+  kola 1 a 2 celá beze změny (`ROKY='[-1]' RMS=955 node trat.js`). Skóre, žebříček a server beze změny.
+- **Přechod mezi koly** (pól → les) bez záseku: vzhled je po úsecích (`R3.z[0…11]`). `rokStep` (volá `prStep`) dá 9,5 s před hranicí nový vzhled jen lesu
+  (úseky 0–2, nejsou vidět), `prPre` ho předkreslí po jedné vrstvě, za přechodu se každá vrstva kreslí ve vzhledu své kapitoly (`rokAs(vzhled, fn)`), po přechodu
+  se přepnou společné barvy (`rokGl`) a po odjezdu posledních kulis pólu úseky 3–11 (`rokZ`). Nic se hromadně nemaže (`rokPal` = tvrdé přepnutí, jen start a menu).
+  Obloha, sníh, vítr, mraky a barva země jedou podle podílů `R3.a` (rok 3), `R3.b` (rok 4), `R3.c` (rok 5) a `R3.G` (`rokFr`, jednou za snímek).
+  **Kdo přidá vzhled dalšího roku**: v kreslení se ptát na `R3.a` / `R3.b` (obloha, sníh), nebo na `R3.z[úsek]`, ne na `R3.on` / `R4` přímo; ty platí jen uvnitř `rokAs`.
+- **Měsíc** (`rmMoon`): Dominik 24. 12. vybral pro kolo 3 i 4 velký rudý měsíc nízko nad obzorem místo slunce a rudější oblohu (`RMT`), v obou kolech na
+  stejném místě. Kolo 5 (Cesta zpět, K48) má svůj velký měsíc nahoře, v Rudém měsíci rudý.
+- Nástroje: `test60.js` (kola 1–5 celá: vzhled, míchání, blesky, plynulost přechodů, hustota a rychlost, pád v přechodu, úsporný režim), `rm60shot.js`
+  (snímky variant a přechodů), `bot.js` umí `"rm":1,"rk":3,"rp":2,"stopAtPas":true`, `prechodperf.js` umí `"fly":1,"ps":[3],"k":2`.
+- **Měření** (bot pro, n = 200 na kapitolu, start na začátku kapitoly; úmrtí na 100 s letu): kolo 3 1,54 → 1,51, kolo 4 1,66 → 1,50, tedy ne těžší. Od začátku
+  soutěže nedoletěl bot do kola 3 ani jednou ze 400 letů. Čas snímku kola 3 stejný, kolo 4 asi o 2–12 % víc podle kapitoly (mraky), přechody ve stejném rozmezí.
 ## K64: rok 2 Soumrak, vybrané zvuky, značka nejdelšího letu (24. 12.)
 - **Rok 2 „Soumrak“** (R2, `r2Mk`, `r2Col`, `r2Sky`, barvy = `ROKPAL[2]`): modrofialový večer s posledním světlem na obzoru, všechny kapitoly, přechody, úsporný režim i závěrečná scéna.
   Jen klasická hra v roce 2; příběh, menu a Rudý měsíc (i kolo 2) zůstávají noční. Kvůli čitelnosti jsou v roce 2 světlejší věže a bouřkové mraky nad mraky (`akChim`, `akStorm`). Trať beze změny.
