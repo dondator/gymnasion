@@ -85,6 +85,7 @@ function mock(sid) {
 
   // ---------- C) průlet střely
   const w = await ev(() => {
+    __fx.SFX.rec.sel.whoosh = ''; // počítá se tónový zvuk, výchozí nahrávku (K64) vypnout
     const T = __t, P = performance, now0 = P.now.bind(P); let ms = now0() + 1e6; P.now = () => ms;
     window.__god = true; T.set('norev', true); T.sec(3); T.start();
     const one = (dy, wait) => {

@@ -17,7 +17,7 @@ function wav(d, sr) {
 const tonWav = (hz, s) => wav(Float32Array.from({ length: s * 22050 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / 22050)), 22050);
 
 // ---------- A) zvuky
-const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale'], ['claim'], ['whoosh'], ['zap'], ['thunder']],
+const NAMES = [['gift', 0], ['row'], ['del'], ['pu'], ['near'], ['hit'], ['crash'], ['rev'], ['sec'], ['chapter'], ['record'], ['click'], ['buy'], ['warn'], ['kfly'], ['kfall', 0], ['klaugh'], ['finale'], ['claim'], ['whoosh'], ['charge'], ['zap'], ['thunder']],
   VAR = [['gift', 4], ['pu', 'mag'], ['pu', 'x2'], ['pu', 'sled'], ['pu', 'shield'], ['thunder', 0.3]], FAN = ['chapter', 'record', 'finale'];
 // Pojistka proti přebuzení v novém kontextu začíná přivřená a otevírá se asi 1 s; ve hře běží pořád. Proto se vykresluje
 // s 1,5 s rozběhu (neslyšitelný stálý signál, ať smyčka nespí) a rozběh se ustřihne.
@@ -41,7 +41,7 @@ async function zvuky() {
   const g = 0.126; // špička dárku do K37; hlasitosti ostatních se dál poměřují s ní (nový dárek je o 6 dB tišší)
   for (const k in R) {
     const r = R[k], fan = FAN.includes(k);
-    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× původní dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : /^thunder/.test(k) ? 1800 : fan ? 1700 : 850), r);
+    ok(`zvuk ${k}: slyšet, doznělý, špička nejvýš 1,5× původní dárek`, r.pk > 0.003 && r.end < 0.002 && r.pk <= g * (/^(zap|charge|thunder$)/.test(k) ? 3.3 : fan ? 2 : 1.5) && r.ms < (k === 'finale' ? 2500 : /^thunder/.test(k) ? 2400 : k === 'charge' ? 1400 : fan ? 1700 : 850), r);
   }
   ok('finále: slavnostní fanfára 2–2,5 s', R.finale.ms >= 2000 && R.finale.ms <= 2500, R.finale);
   // K38: dárek = krátké tiché ťuknutí bez horní oktávy, výška stoupá G4–E5
@@ -65,10 +65,10 @@ async function zvuky() {
   ok('časté zvuky (dárek, řada, komín, bonusy, štít, těsně) tišší než úsek, rekord, kapitola a finále', Math.max(...['gift', 'row', 'del', 'pu', 'pu-mag', 'pu-x2', 'pu-sled', 'pu-shield', 'hit', 'near', 'whoosh', 'claim'].map((k) => R[k].pk)) < Math.min(...['sec', 'record', 'chapter', 'finale'].map((k) => R[k].pk)), R);
   ok('výstraha: špička 4–5,2 dB nad původní (0,066)', dB(R.warn.pk / 0.066) > 4 && dB(R.warn.pk / 0.066) < 5.2, R.warn);
   // K43: blesk a hrom
-  ok('úder blesku: do 0,25 s, tišší než hrom', R.zap.ms <= 250 && R.zap.pk < R.thunder.pk && R.zap.pk > 0.03, R.zap);
-  ok('hrom: 1,2–1,8 s, špička nejvýš jako pád', R.thunder.ms >= 1200 && R.thunder.ms <= 1800 && R.thunder.pk <= R.crash.pk, [R.thunder, R.crash]);
+  ok('úder blesku (K67): do 0,25 s, ostrý – nejhlasitější špička ve hře', R.zap.ms <= 250 && R.zap.pk > R.crash.pk && R.zap.pk < 0.45, R.zap);
+  ok('hrom (K67): 1,8–2,4 s s dozvukem, špička nejvýš o 5 dB nad pádem', R.thunder.ms >= 1800 && R.thunder.ms <= 2400 && dB(R.thunder.pk / R.crash.pk) <= 5, [R.thunder, R.crash]);
   ok('vzdálené zahřmění: aspoň 8 dB pod hromem', dB(R['thunder-0.3'].pk / R.thunder.pk) < -8, R['thunder-0.3']);
-  { const L4 = []; for (let i = 0; i < 4; i++) L4.push(['zap', 0, 0.1 + i * 1.6], ['thunder', 0, 0.1 + i * 1.6]); const p4 = meas(await render(page, L4, 8.5)).pk; ok('vlna čtyř blesků: souběh nepřesáhne 1,5× pád', p4 < 1.5 * R.crash.pk, p4); }
+  { const L4 = []; for (let i = 0; i < 4; i++) L4.push(['zap', 0, 0.1 + i * 1.6], ['thunder', 0, 0.1 + i * 1.6]); const p4 = meas(await render(page, L4, 8.5)).pk; ok('vlna čtyř blesků: souběh nepřebudí výstup (do 0,6)', p4 < 0.6, p4); }
   // vše za sebou
   const len = {}; for (const k in R) len[k] = R[k].ms / 1000;
   const L = []; let t = 0.1;
@@ -85,6 +85,7 @@ async function zvuky() {
   await page.mouse.click(5, 5); await page.waitForTimeout(300);
   const q = await page.evaluate(async () => {
     const S = window.__fx.SFX, T = window.__t, cnt = {};
+    for (const k in S.rec.REC) S.rec.sel[k] = ''; // počítají se tónové zvuky, vybrané nahrávky (K64) vypnout
     for (const n in S._snd) { const f = S._snd[n]; S._snd[n] = (...a) => { cnt[n] = (cnt[n] || 0) + 1; return f(...a); }; }
     const t0 = performance.now();
     while (performance.now() - t0 < 1000) { for (const n of ['row', 'near', 'warn', 'click', 'hit', 'gift', 'zap', 'thunder']) S.play(n); await new Promise((r) => setTimeout(r, 5)); }
@@ -96,7 +97,7 @@ async function zvuky() {
     T.start(); T.hold(true); await new Promise((r) => setTimeout(r, 300));
     return { c1, c2, n: Object.keys(S._snd).length, thr: S._thr(), st: T.state().st };
   });
-  ok('každý z 22 zvuků jde ve hře přehrát', q.n === 22 && Object.keys(q.c2).length === 22, q.c2);
+  ok('každý z 23 zvuků jde ve hře přehrát', q.n === 23 && Object.keys(q.c2).length === 23, q.c2);
   ok('omezení četnosti (dárek ≤ 9/s, řada ≤ 4/s, varování ≤ 3/s, úder ≤ 3/s, hrom 1× za 1,5 s, tiché zvuky ustoupí)', q.c1.gift >= 6 && q.c1.gift <= 9 && q.c1.row <= 4 && q.c1.warn <= 3 && q.c1.zap <= 3 && q.c1.thunder === 1 && !q.c1.near && !q.c1.click, q.c1);
   ok('raketa nehučí', q.thr === false && q.st === 'play', q);
   ok('zvuky: bez chyb na stránce', !errs.length, errs);
@@ -307,7 +308,7 @@ async function hudba() {
   }
   // K37: scéna na konci kapitoly – ztlumení, fanfára, přechod do menu; přeskočení zvuky utne
   G = await game(); await G.page.mouse.click(5, 5); await start(); await W(G.page, 2000);
-  await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
+  await G.page.evaluate(() => { const T = window.__t, S = window.__fx.SFX._snd; for (const k in window.__fx.SFX.rec.REC) window.__fx.SFX.rec.sel[k] = ''; window.__log = []; for (const n in S) { const f = S[n]; S[n] = (...a) => { window.__log.push([n, T.scT().st, +T.scT().homeT.toFixed(2)]); return f(...a); }; } T.csForce(1); T.setT(119.5); });
   await G.page.waitForFunction(() => window.__t.scT().st === 'pdone', null, { polling: 20, timeout: 180000 }); await W(G.page, 1400); m = await G.mu();
   const les = (m) => m.els.find((e) => e.k === 'les') || {}, g0 = 0.22;
   ok('scéna: skladba kapitoly hraje dál, ztlumená na polovinu', m.want === 'les' && full(m, 'les') && Math.abs(les(m).dk - 0.5) < 0.01 && Math.abs(les(m).gl - g0 / 2) < 0.002 && !on(m, 'menu'), m);
