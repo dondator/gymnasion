@@ -177,3 +177,12 @@ VE VĚTVÍCH, čeká na Dominikův výběr (worktree /home/claude/wt/<větev>, o
 - `roky25`: návrhy roku 2 (`?rok2=1|2|3`) už v main jako prototyp; po výběru převést do `ROKPAL[2]`.
 PO SPUŠTĚNÍ: úrovně gadgetů (návrh medaile/gadgety-urovne.md; pytel: zdvojnásobení zůstává, ztráta 100/75/50 %), denní karty + nové skiny, obnova hesla (záchranný kód + kód od učitele), postupné odemykání (tabulka polet/odemykani.md), souboj se spolužákem, záchytný bod v roce 7, sjednocení vzhledu.
 SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Supabase před spuštěním, třídy po jedné). Nová hra (kurýr na koloběžce „Kolobalík“): /home/claude/out/nova-hra/, soukromý artefakt.
+
+## Stav 24. 12. 2026 večer – HRA JE SPUŠTĚNÁ
+- Spuštěno 24. 12. v 16:15 (nr8_server.sql → předkontrola → nr8_pojistka_role.sql → nr8_spusteni.sql → vydani.js → push). Značka před spuštěním: `pred-spustenim-2026-12-24`.
+- Od teď: každá změna nejdřív do `test/`, kontroly, pak `node test/nastroje/vydani.js` + `OSTRA=1 git commit` a push AŽ PO Dominikově výslovném „ano“ (ostrou hru hrají žáci).
+- Po spuštění nahráno K71 (postup z jiného zařízení hned v prvním menu; bublina „na plochu“ od prvního menu) – Dominik ověřil.
+- Místní zkušební Postgres po restartu stroje neběží: `test/server/test/spust.sh` ho potřebuje nastartovat.
+- Fronta po spuštění je v plánu (Claude Docs, oddíl „Stav 24. 12. večer“): obchod návrh 3, denní karty A, zásobní postavy po týdnu, úrovně gadgetů,
+  obnova hesla, posuvník Prostředí, sledovat rok 3, únorový update = stejná hra v novém kabátě (doručování ve městečku), ne nová hra.
+- Supabase: limity přihlášení 600 / registrace 200 vrátit asi po týdnu na 300 / 60. Reset hesla e-mailem vede na localhost – heslo měnit přes SQL.
