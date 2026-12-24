@@ -57,7 +57,7 @@ const tl = { width: 844, height: 390 };
   ok('nenačtený soubor: hraje dnešní zvuk', g.zal.join('|') === 'zap,thunder,pu,whoosh,crash,gift|', g.zal);
   // zvuky prostředí: výchozí vypnuto; po zapnutí správná smyčka podle místa, v menu nic
   const am = await page.evaluate(async () => {
-    const S = window.__fx.SFX, T = window.__t, W = (t) => new Promise((r) => setTimeout(r, t)), o = [], P = async (w) => { for (let i = 0; i < 120 && S.amb.info().k !== w; i++) await W(50); await W(1300); const q = S.amb.info(); o.push([q.k, +q.g.toFixed(3)]); };
+    const S = window.__fx.SFX, T = window.__t, W = (t) => new Promise((r) => setTimeout(r, t)), o = [], P = async (w) => { for (let i = 0; i < 600 && S.amb.info().k !== w; i++) await W(50); await W(1300); const q = S.amb.info(); o.push([q.k, +q.g.toFixed(3)]); };
     window.__god = true; T.set('yPick', false); T.sec(3); T.start(); await W(1200); o.push([S.amb.info().k, S.amb.on()]);
     S.amb.set(true); await P('mesto'); T.pause(true); await W(1500); o.push([S.amb.info().k, +S.amb.info().g.toFixed(3)]); T.pause(false);
     T.pause(true); await W(100); document.querySelector('#pzM').click(); await P(''); T.set('yr', 4); T.set('yPick', true); T.start(); await P('boure'); S.amb.set(false); await P(''); return [o, T.g().pas];

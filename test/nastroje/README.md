@@ -1166,7 +1166,7 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Převod starších hráčů: jednou (`k53_prevod`) ze zálohy `nr_postup` na serveru se stropem; spuštění ho smaže.
 - **Opravená chyba**: `n8pos` v příběhu nepočítal kapitolu, server proto od 2. kapitoly lety odmítal („Neplatný cíl letu“). Hlídá `n8e2e.js`.
 ## K55: nahrané varianty přírodních zvuků, přechody hudby, zvuky prostředí (24. 12.)
-- **Nahrávky** `test/zvuky/<role>-a|b.mp3` (ElevenLabs, flow 5WF0CTdWep1Fnx8HpTSt; mono 44,1 kHz, 96 kb/s, 210 kB). Role: `zap`, `thunder`, `far` (hrom 0,3), `bird` (průlet
+- **Nahrávky** `test/zvuky/<role>-a|b.mp3` (ElevenLabs, flow 5WF0CTdWep1Fnx8HpTSt; mono 44,1 kHz, 96 kb/s, 210 kB; hraje je i posuvník Zvuky z K49). Role: `zap`, `thunder`, `far` (hrom 0,3), `bird` (průlet
   holuba ve městě, dnes stejný tón jako `whoosh`), `whoosh`, `sled` (bonus Saně), `kfly`, `klaugh`, `crash`, `hit`. Ostatní zvuky jsou tónové a nemají se měnit.
 - **Výchozí stav = dnešní zvuky.** Po výběru majitele zapsat do `RSEL` v bloku ZVUK, např. `{ zap: "a", bird: "b" }`; nepoužité soubory pak smazat. Ve zkušební verzi
   si volbu pamatuje `xm-santa-zvuky` (jen v daném zařízení, ostrá hra ji nečte). Předem se stahují jen zvolené soubory, všech 20 až po otevření Zkoušky zvuků.

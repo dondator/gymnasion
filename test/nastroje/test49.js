@@ -87,11 +87,11 @@ const VP = { pc: [{ width: 1280, height: 720 }], tl: [{ width: 844, height: 390 
   ok('uložení přežije načtení', near(r[0][0], 55) && near(r[1][0], 35) && r.every((x) => x[0] === x[1]), r);
   await G.page.focus('[data-vl=m]'); await G.page.keyboard.press('ArrowRight'); await G.page.keyboard.press('End');
   ok('klávesy: End = 100 %', (await G.ev(() => __fx.SFX.vol('m'))) === 100);
-  // pauza za letu: ticho, při tažení hudby ukázka, pak zase ticho
+  // pauza za letu: hudba na 35 % (K55, dřív ticho), při tažení ukázka naplno, pak zase tišeji
   await G.ev(() => { document.querySelector('.ak-pz .svx').click(); window.__god = true; __t.start(); }); await G.W(2200);
-  await G.ev(() => __t.pause(true)); await G.W(900);
+  await G.ev(() => __t.pause(true)); await G.W(4000);
   const q0 = await G.ev(() => __pk(300)); await tahni(G, 'm', 80); await G.W(900); const q1 = await G.ev(() => __pk(400)); await G.W(3300); const q2 = await G.ev(() => __pk(300));
-  ok('pauza: ticho, po posunutí hudby krátká ukázka, pak zase ticho', q0 < -80 && q1 > -30 && q2 < -80, [q0, q1, q2]);
+  ok('pauza: hudba ztlumená, po posunutí krátká ukázka naplno, pak zase o 9 dB tišeji', q0 > -60 && q0 < q1 - 2 && q1 > -30 && near(q1 - q2, 9.1, 2), [q0, q1, q2]);
   await tahni(G, 'm', 40); await G.page.keyboard.press('Escape'); await G.W(1500); r = await G.ev(() => [__t.econ().screen, __fx.SFX._mu().els.find((e) => e.playing).g]);
   ok('po tažení funguje Esc a let hraje s novou hlasitostí', r[0] === 'play' && near(r[1], 0.055, 0.003), r);
   await G.ctx.close();

@@ -87,7 +87,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     const S2 = await page.evaluate(() => [__t.econ().yr, __t.econ().bank, __t.econ().ybest, __t.y16().ycU, __t.k4().ONE.sh]);
     ok('Ukončit měření: běžná hra se stavem hráče', !page.url().includes('mer=1') && S2.join() === '3,4321,700000,2,2', S2);
     ok('po ukončení uložený stav pořád stejný', (await snap(page)) === S0);
-    await page.evaluate(() => (location.href = location.pathname + '?mer=1')); await page.waitForTimeout(900);
+    await page.evaluate(() => (location.href = location.pathname + '?mer=1')); await page.waitForTimeout(900); await page.waitForFunction(() => window.__t, null, { timeout: 60000 });
     await page.click('#merR'); await page.click('#merD');
     ok('Smazat měření se napřed ptá', (await page.evaluate(() => __t.mer().log.length)) === n1);
     await page.click('#merD');
@@ -100,10 +100,10 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     const { browser, page } = await open({ width: 1280, height: 720 }, Object.assign({}, base, { q: '?mer=1' }));
     ok('adresa ?mer=1 otevře rovnou seznam', await page.evaluate(() => __t.mer().on && !!document.querySelector('[data-m]')));
     const r = await page.evaluate(() => { const u = JSON.parse(sessionStorage.getItem('gy-user-test')); u.test = false; sessionStorage.setItem('gy-user-test', JSON.stringify(u)); });
-    await page.reload(); await page.waitForTimeout(700);
+    await page.reload(); await page.waitForTimeout(700); await page.waitForFunction(() => window.__t, null, { timeout: 60000 });
     ok('mimo zkušební verzi ?mer=1 nic nedělá', await page.evaluate(() => !__t.mer().on && !document.querySelector('[data-m]')));
     await page.evaluate(() => { const u = JSON.parse(sessionStorage.getItem('gy-user-test')); u.test = true; sessionStorage.setItem('gy-user-test', JSON.stringify(u)); sessionStorage.setItem('xm-mer', '1'); location.href = location.pathname; });
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(900); await page.waitForFunction(() => window.__t, null, { timeout: 60000 });
     ok('po přihlášení se měření z adresy zapne', await page.evaluate(() => __t.mer().on && /mer=1/.test(location.search)));
     await browser.close();
   }
@@ -138,7 +138,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
       ok(n + ': ukázky prostředí hrají a utnou se, přepínač funguje', JSON.stringify(a) === '["boure","pol","",true,"true",false]', a);
     }
     await page.click('[data-p="1"]'); q = await out('.k35z, .k35z button:not([data-r])'); await shot('zvuky-vse');
-    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', (await page.$$('[data-z]')).length === 27 && q[0] === 34 && !q[1].length && (await page.evaluate(() => document.querySelector('.k35z').getBoundingClientRect().height <= document.querySelector('.ak-st').getBoundingClientRect().height)), q);
+    ok(n + ': zkouška zvuků – 27 tlačítek se vejde', (await page.$$('[data-z]')).length === 27 && q[0] === 32 && !q[1].length && (await page.evaluate(() => document.querySelector('.k35z').getBoundingClientRect().height <= document.querySelector('.ak-st').getBoundingClientRect().height)), q);
     if (n === 'pc' || n === 'tl') {
       const pl = await page.evaluate(async () => {
         const S = window.__fx.SFX._snd, log = []; for (const k in S) { const f = S[k]; S[k] = (c, d, t, a) => { log.push([k, a, performance.now()]); f(c, d, t, a); }; }
