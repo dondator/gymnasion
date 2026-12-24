@@ -178,7 +178,7 @@ const KONTROLA = (hlavni) => {
       await p.ev((W) => { window.__god = false; __t.lb({ rank: 3, rank_old: 5, new_best: true, best: 352780, total: 24, passed: [], passed_n: 2 }); __t.n8die(); }, WEEK);
       await p.page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }); await snim(p, 'rudy-poletu', ['#go'], 6500); await p.ctx.close();
       const h = await novy(HOST); await h.ev(() => { __t.sec(7); __t.menu(); }); await h.page.waitForTimeout(400); await h.page.click('#k21C'); await snim(h, 'rudy-host', ['#go'], 600); await h.ctx.close();
-      const z = await novy(HOST); await z.ev(() => { __t.sec(1); __t.set('nFl', 9); __t.menu(); }); await z.page.waitForTimeout(400); await z.page.click('#k21C', { force: true }); await snim(z, 'rudy-zamceno', ['#go'], 500); await z.ctx.close();
+      const z = await novy(HOST); await z.ev(() => { __t.sec(1); __t.set('nFl', 9); __t.menu(); }); await z.page.waitForTimeout(400); if (await z.page.$('#k21C')) errs.push(`${v} rudy: zamčený Rudý měsíc nemá být v menu (K63)`); await snim(z, 'rudy-zamceno', ['#go'], 500); await z.ctx.close();
     });
     // let: každá kapitola roků 1–5 a Rudého měsíce, 45 s od začátku kapitoly; pilot je nezranitelný a kličkuje
     const LET = ([yr, ch, s]) => {
