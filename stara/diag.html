@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test počítače</title>
+<style>body{font:18px/1.5 Arial,sans-serif;background:#0b1326;color:#f1f3f7;margin:0;padding:20px;display:flex;justify-content:center}
+main{max-width:640px;width:100%}h1{font-size:26px;margin:0 0 12px}
+#v{font-size:30px;font-weight:800;padding:14px 16px;border-radius:14px;margin:12px 0;background:#16203a}
+table{width:100%;border-collapse:collapse}td{padding:7px 8px;border-bottom:1px solid #24376f}td:first-child{color:#93c5fd;width:48%}
+canvas{width:100%;border-radius:12px;background:#000;margin-top:12px}small{color:#a3a9b6}</style></head>
+<body><main><h1>Test počítače pro Noční rozvážku</h1>
+<div id="v">Měřím, vydrž 8 sekund…</div>
+<table id="t"></table><canvas id="c" width="1280" height="720"></canvas>
+<p><small>Vyfoť celou tuhle stránku a pošli ji panu učiteli.</small></p></main>
+<script>
+(async () => {
+  const rows = [], add = (k, v) => rows.push([k, v]);
+  const cv = document.getElementById("c"), g = cv.getContext("2d");
+  // 1) kolik snímků za sekundu zvládne prohlížeč naprázdno
+  const raf = (ms) => new Promise((res) => { let n = 0, t0 = performance.now(), worst = 0, last = t0;
+    (function f(t) { n++; worst = Math.max(worst, t - last); last = t; t - t0 < ms ? requestAnimationFrame(f) : res([n * 1000 / (t - t0), worst]); })(t0); });
+  const [idle] = await raf(2000);
+  // 2) kreslení podobné hře (obloha, 130 vloček, stromy, tvary) ve velikosti 1280×720
+  function scene(t) {
+    const gr = g.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, "#0b1f45"); gr.addColorStop(1, "#2b5c8a");
+    g.fillStyle = gr; g.fillRect(0, 0, 1280, 720);
+    g.fillStyle = "#fff"; for (let i = 0; i < 130; i++) { g.beginPath(); g.arc((i * 97 + t * 0.2) % 1280, (i * 53 + t * 0.1) % 720, 2, 0, 7); g.fill(); }
+    for (let i = 0; i < 14; i++) { const x = (i * 110 - t * 0.3) % 1400; g.fillStyle = "#14532d"; g.beginPath(); g.moveTo(x, 640); g.lineTo(x + 45, 480); g.lineTo(x + 90, 640); g.fill(); g.fillStyle = "#e2e8f0"; g.beginPath(); g.moveTo(x + 20, 560); g.lineTo(x + 45, 480); g.lineTo(x + 70, 560); g.fill(); }
+    g.fillStyle = "#f1f5f9"; g.fillRect(0, 640, 1280, 80);
+    for (let i = 0; i < 60; i++) { g.fillStyle = "hsl(" + (i * 23) + ",80%,55%)"; g.beginPath(); g.roundRect ? g.roundRect((i * 71 + t * 0.4) % 1280, 200 + (i % 7) * 40, 26, 26, 5) : g.rect((i * 71) % 1280, 200, 26, 26); g.fill(); }
+  }
+  const draw = await new Promise((res) => { let n = 0, t0 = performance.now(), last = t0, slow = 0, cpu = 0;
+    (function f(t) { const a = performance.now(); scene(t); cpu += performance.now() - a; n++; if (t - last > 30) slow++; last = t;
+      t - t0 < 5000 ? requestAnimationFrame(f) : res({ fps: n * 1000 / (t - t0), slow, ms: cpu / n }); })(t0); });
+  // 3) grafická karta
+  let gpu = "nezjištěno", soft = false;
+  try { const gl = document.createElement("canvas").getContext("webgl"); const e = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    gpu = gl ? (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : "WebGL vypnuté";
+    soft = !gl || /swiftshader|software|basic render|llvmpipe/i.test(gpu); } catch (e) {}
+  const verdict = soft && draw.fps < 50 ? ["Grafika běží bez grafické karty (softwarově). To je hlavní příčina sekání.", "#7f1d1d"]
+    : idle < 40 ? ["Prohlížeč nestíhá ani naprázdno. Počítač je něčím vytížený (jiné programy, aktualizace, hodně záložek).", "#7c2d12"]
+    : draw.fps < 45 ? ["Počítač je na hru pomalý při kreslení. Hra si sníží kvalitu, ale může se sekat.", "#7c2d12"]
+    : ["Tento počítač by měl hru zvládat plynule.", "#14532d"];
+  const v = document.getElementById("v"); v.textContent = verdict[0]; v.style.background = verdict[1];
+  add("Snímky/s naprázdno", idle.toFixed(0)); add("Snímky/s při kreslení", draw.fps.toFixed(0) + " (sekaných snímků: " + draw.slow + ")");
+  add("Čas kreslení jednoho snímku", draw.ms.toFixed(1) + " ms"); add("Grafická karta", gpu);
+  add("Jádra procesoru", navigator.hardwareConcurrency || "?"); add("Paměť (GB, odhad)", navigator.deviceMemory || "?");
+  add("Obrazovka", screen.width + "×" + screen.height + ", zvětšení " + (devicePixelRatio || 1).toFixed(2));
+  add("Okno", innerWidth + "×" + innerHeight);
+  let k = "?", kb = "?"; try { k = localStorage.getItem("nr-kcap") || "výchozí"; kb = localStorage.getItem("nr-kbad") || "žádná"; } catch (e) {}
+  add("Kvalita hry uložená v prohlížeči", k + " (sekala se na: " + kb + ")");
+  add("Prohlížeč", navigator.userAgent.replace(/^.*?(Chrome|Edg|OPR|Firefox)\/([\d.]+).*$/, "$1 $2"));
+  const t = document.getElementById("t"); rows.forEach(([a, b]) => { const tr = t.insertRow(); tr.insertCell().textContent = a; tr.insertCell().textContent = b; });
+})();
+</script></body></html>
