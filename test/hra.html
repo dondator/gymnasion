@@ -6600,15 +6600,18 @@ body.tight .sh-root .sh-grid.k17g {
     let gw = rot ? Math.min(h - 2 * Math.max(sT, sB), (w * 16) / 9) : Math.min(w - 2 * Math.max(sL, sR), ((h - dn) * 16) / 9);
     gw = Math.floor(gw);
     gw -= ((rot ? h : w) - gw) % 2; // okraj na celém bodu, jinak je na švu s pozadím vidět vlasová čára
+    const gh = Math.floor((gw * 9) / 16),
+      top = Math.floor(((rot ? w : h - dn) - gh) / 2);
     wrap.classList.toggle("rot", rot);
     wrap.classList.add("lay");
     document.body.classList.toggle("tight", tight);
     for (const e of [wrap, bgx]) {
-      e.style.setProperty("--gx", w / 2 + "px");
-      e.style.setProperty("--gy", (h - dn) / 2 + "px");
+      e.style.setProperty("--gx", (rot ? w - top - gh / 2 : w / 2) + "px");
+      e.style.setProperty("--gy", (rot ? h / 2 : top + gh / 2) + "px");
     }
     wrap.style.setProperty("--gw", gw + "px");
-    bgxLay(rot ? h : w, rot ? w : h, gw, dn, rot);
+    wrap.style.height = gh + "px";
+    bgxLay(rot ? h : w, rot ? w : h, gw, gh, top, rot);
     fit();
     if (screen === "menu" && typeof rotMenu === "function") rotMenu();
     // (17. 12.: nápověda „drž“ po stranách zrušena, majitel ji nechce)
@@ -6617,12 +6620,10 @@ body.tight .sh-root .sh-grid.k17g {
   // šířku. Menu a obrazovka po letu = tytéž kopce a sníh protažené do stran (SVG), let a scény = rozmazané okraje plátna.
   const bgx = document.getElementById("bgx"),
     BX = { on: false, cv: null, a: null, t: 0, k: "", c: "", fr: 0 };
-  function bgxLay(vw, vh, gw, dn, rot) {
-    const gh = (gw * 9) / 16,
-      gx = (vw - gw) / 2,
-      gy = (vh - dn - gh) / 2;
-    BX.on = gx > 1 || gy > 1 || dn > 0;
-    BX.g = [vw, vh, gx, gy, gw, gh, dn];
+  function bgxLay(vw, vh, gw, gh, gy, rot) {
+    const gx = (vw - gw) / 2;
+    BX.on = gx > 0 || vh - gh > 0;
+    BX.g = [vw, vh, gx, gy, gw, gh, vh - gh - gy];
     bgx.classList.toggle("rot", rot);
     bgx.style.width = gw + "px";
     bgx.style.height = gh + "px";
@@ -6631,7 +6632,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // protažené kopce: na x = 0 a 1280 navazují na akScene()
   function bgxSvg(k, L, R) {
-    const wv = (l, r, c, d) => '<path d="M-1600 ' + (l + d) + " Q-1100 " + (l - d) + " -640 " + (l + d) + " T0 " + l + "H1280Q1500 " + (r - d) + " 1920 " + (r + d) + " T2880 " + r + 'V1700H-1600Z" fill="' + c + '"/>',
+    const wv = (l, r, c, d) => '<path d="M-1600 ' + (l + d) + " Q-1100 " + (l - d) + " -640 " + (l + d) + " T0 " + l + "L1280 " + r + "Q1500 " + (r - d) + " 1920 " + (r + d) + " T2880 " + r + 'V1700H-1600Z" fill="' + c + '"/>',
       st = [[-60, 90, 6], [-150, 210, 5], [-240, 70, 6], [-90, 330, 5], [-330, 260, 6], [-420, 130, 5], [1340, 60, 6], [1420, 190, 5], [1530, 110, 6], [1370, 300, 5], [1610, 250, 6], [1700, 80, 5]];
     return (
       '<svg class="' + k + '" viewBox="0 0 1280 720" width="100%" height="100%"><rect x="-1600" y="-1600" width="4480" height="3300" fill="#0C1B4D"/>' + akStars(st, "#fff") +
@@ -6684,10 +6685,10 @@ body.tight .sh-root .sh-grid.k17g {
       B.drawImage(BX.a, 1, 0.5, 2, 53, 0, gy * ky, gx * kx + 1, gh * ky);
       B.drawImage(BX.a, 9, 0.5, 2, 53, 319 - gx * kx, gy * ky, gx * kx + 1, gh * ky);
     }
-    if (gy > 1 || BX.g[6]) {
+    if (gy > 0 || BX.g[6] > 0) {
       A.drawImage(cv, 0, 0, cw, ch * 0.03, 0, 70, 96, 4);
       A.drawImage(cv, 0, ch * 0.97, cw, ch * 0.03, 0, 80, 96, 4);
-      B.drawImage(BX.a, 0.5, 71, 95, 2, 0, 0, 320, gy * ky + 1);
+      if (gy > 0) B.drawImage(BX.a, 0.5, 71, 95, 2, 0, 0, 320, gy * ky + 1);
       B.drawImage(BX.a, 0.5, 81, 95, 2, 0, (gy + gh) * ky - 1, 320, 180);
     }
   }
