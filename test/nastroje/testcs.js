@@ -191,7 +191,7 @@ const INIT = () => {
   }, low);
   const q9 = await run9(false), z9 = await run9(true), names = (s) => s.replace(/@[\d.]+/g, '');
   for (const k in q9) console.log('     ' + k + ': ' + q9[k]);
-  const W9 = { uvod: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall4 kfall5 kfall6', k1: 'kfly klaugh kfall0 kfall1 kfly kfall2 kfall3 kfall4 chapter', k2: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall2 kfall3 kfall4 chapter', k3: 'kfly klaugh kfly chapter', fin: 'kfly finale', utek: 'klaugh kfly kfall0 kfall1 kfall2',
+  const W9 = { uvod: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall4 kfall5 kfall6', k1: 'kfly klaugh kfall0 kfall1 kfly kfall2 kfall3 kfall4 chapter', k2: 'klaugh kfly kfall0 kfall1 kfall2 kfall3 kfall2 kfall3 kfall4 chapter', k3: 'kfly klaugh zap thunder kfly chapter', fin: 'kfly finale', utek: 'klaugh kfly kfall0 kfall1 kfall2',
     k1s: 'klaugh kfall0 kfly chapter', k2s: 'kfly chapter', k3s: 'kfly chapter', fins: 'kfly finale', uteks: 'klaugh kfly kfall0 kfall1 kfall2', preskok: 'klaugh cut chapter', preskokFin: 'kfly cut finale' };
   for (const k in W9) chk('9 zvuky scény ' + k, names(q9[k]) === W9[k], names(q9[k]) === W9[k] ? undefined : q9[k]);
   chk('9 úsporný režim: stejné zvuky ve stejný čas', JSON.stringify(q9) === JSON.stringify(z9), JSON.stringify(q9) === JSON.stringify(z9) ? undefined : z9);

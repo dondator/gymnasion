@@ -29,7 +29,7 @@ function mock(o) {
     nr_info: () => ({ meritko: 'rm', ohlasy: true, konec_tydne: new Date(now + 2.4 * 864e5).toISOString(), konec_dne: new Date(now + 5.3 * 36e5).toISOString(), odmeny_tyden: [20000, 12000, 8000, 3000], odm_den: [1500, 1000, 600], odm_ucast: 1000, kosm: { ramecky: ['venec_zlaty', 'polarka', 'venec_bronzovy'], tituly: ['novacek', 'radce', 'vitez_tydne'], titul: 'novacek' }, nej: { best: 2, fl: 1, g: 3 } }),
     nr_pen_stav: () => ({ ok: true, pen: pen() }), nr_let_start: () => ({ ok: true, id: 1 }), nr_rm_start: () => ({ ok: true, id: 1 }), nr_let_konec: () => ({ ok: true, stav: 'ok', skore: 1, rekord: 1, misto: 4, hracu: 24, okoli: [], pripsano: 0, pen: pen() }),
     nr_nabidka: () => ({ ok: true, nab: { kus: 'rocket:star', puvodni: 24000, cena: 19200, sleva: 20, koupeno: false, konec: 'x', zbyva: 18723 } }),
-    nr_minuly_tyden: () => ({ meritko: 'rm', obdobi: '2026-12-14', hracu: 24, ja: { misto: 3, hodnota: 352780 }, odmena: { darky: 8000, vyzvednuto: true, ramecek: 'venec_bronzovy' }, radky: ['Klára', 'Tomáš', 'Dominik', 'Bára'].map((jmeno, i) => ({ misto: i + 1, jmeno, hodnota: 571340 - i * 99000, lvl: 7 - i, ja: jmeno === 'Dominik', look: null })) }),
+    nr_minuly_tyden: () => ({ meritko: 'rm', obdobi: '2026-12-14', do: '2026-12-20', hracu: 24, ja: { misto: 3, hodnota: 352780 }, odmena: { darky: 8000, vyzvednuto: true, ramecek: 'venec_bronzovy' }, radky: ['Klára', 'Tomáš', 'Dominik', 'Bára'].map((jmeno, i) => ({ misto: i + 1, jmeno, hodnota: 571340 - i * 99000, lvl: 7 - i, ja: jmeno === 'Dominik', look: null })) }),
     nr_ohlas_posli: () => ({ ok: true, id: 1, odmena: { darky: 300, titul: 'radce' }, pen: pen() }),
     nr_zebricek: () => [], nr_profil_uloz: () => ({ ok: true }), nr_postup_nacti: () => null, nr_postup_uloz: () => ({ ok: true }), nr_odmeny: () => [], nr_pen_denni: () => ({ ok: true, pen: pen() }), nr_pen_med: () => ({ ok: true, pen: pen() }),
   };
@@ -112,7 +112,7 @@ const KONTROLA = (hlavni) => {
       const p = await novy(null, null);
       await p.ctx.addInitScript(() => { const q = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve({ data: window.__in || localStorage.__in ? { id: 'u1', display_name: 'Maxmilián_Velký', blocked: false } : null, error: null }) }; window.supabase = { createClient: () => ({ auth: { getSession: () => Promise.resolve({ data: localStorage.__in ? { session: { user: { id: 'u1' } } } : {} }), signOut: () => Promise.resolve({}) }, from: () => q, rpc: () => Promise.resolve({ data: null, error: null }) }) }; });
       await p.page.goto(INDEX); await p.page.waitForTimeout(700);
-      await snim(p, 'prihlaseni-login', ['#goBtn']);
+      await p.page.click('#tLog'); await snim(p, 'prihlaseni-login', ['#goBtn']);
       await p.page.click('#goBtn'); await snim(p, 'prihlaseni-chyba', ['#goBtn']);
       await p.page.click('#tReg'); await snim(p, 'prihlaseni-registrace', ['#goBtn']);
       await p.ev(() => (localStorage.__in = 1)); await p.page.reload(); await p.page.waitForTimeout(700);
