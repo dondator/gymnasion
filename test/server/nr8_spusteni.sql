@@ -53,8 +53,9 @@ begin
    where user_id = (select p.id from public.profiles p where p.display_name = leg limit 1);
 
   -- 5) stará verze hry už nic neodešle (žebříček, rekord, průběžné ukládání)
-  revoke execute on function public.submit_flight(text, int, int, int, int) from authenticated;
-  revoke insert, update on public.game_progress from authenticated;
+  -- i z role public a anon: kdyby právo bylo dané všem, samotné odebrání přihlášeným by nestačilo
+  revoke execute on function public.submit_flight(text, int, int, int, int) from public, anon, authenticated;
+  revoke insert, update on public.game_progress from public, anon, authenticated;
 
   -- 6) postup ze zkušební verze se už nepřijme (test/ posílá verzi 3, ostrá hra 4 – N8V v hra.html)
   update public.nr_cfg set v = '4' where k = 'postup_v';

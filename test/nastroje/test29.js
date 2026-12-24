@@ -25,18 +25,22 @@ function mock(sid) {
   }
   window.__on = true;
   Object.defineProperty(Navigator.prototype, 'onLine', { get: () => window.__on, configurable: true });
-  const S = (window.__S = { d: 5000, up: { mag: 1 }, own: [], gad: [], one: {}, col: 0, less: 0, refuse: false, offLeft: 4000, calls: [], id: 0 });
-  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col, ms: S.ms });
+  const S = (window.__S = { d: 5000, up: { mag: 1 }, own: [], gad: [], one: {}, col: 0, less: 0, refuse: false, offLeft: 4000, calls: [], id: 0, order: [], paid: [], over: null });
+  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col, ms: S.ms, med: S.over ? S.paid.slice() : undefined });
   const E = (e) => (e && e.g | 0) + (e && e.gold | 0) + (e && e.cil | 0) + (e && e.lvl | 0);
   const F = {
     nr_info: () => ({ meritko: 'posun', kosm: {}, nej: {} }),
     nr_pen_stav: () => ({ ok: true, pen: pen() }),
     nr_let_start: () => { S.one = {}; return { ok: true, id: ++S.id }; },
-    nr_let_konec: (a) => { const e = a.p_sum.ear, c = e ? Math.max(0, E(e) - S.less) : 0; S.d += c; S.lastSum = a.p_sum;
+    nr_let_konec: (a) => { S.order.push('let'); const e = a.p_sum.ear, c = e ? Math.max(0, E(e) - S.less) : 0; S.d += c; S.lastSum = a.p_sum;
       return Object.assign({ ok: true, stav: 'ok', skore: 1000, rekord: 1000, misto: 1, hracu: 1, okoli: [] }, e ? { pripsano: c, odmitnuto: E(e) - c, off: false, pen: pen() } : {}); },
     nr_pen_let_off: (a) => { const w = E(a.p_e.ear), c = Math.min(w, S.offLeft); S.offLeft -= c; S.d += c; S.offSeen = a.p_e; return { ok: true, pripsano: c, odmitnuto: w - c, off: true, strop: 4000, pen: pen() }; },
     nr_pen_denni: (a) => { S.d += 150; S.den = a; return { ok: true, pripsano: 150, pen: pen() }; },
-    nr_pen_med: (a) => { S.d += 200; return { ok: true, pripsano: 200, pen: pen() }; },
+    nr_pen_med: (a) => { S.order.push('med');
+      if (!S.over) { S.d += 200; return { ok: true, pripsano: 200, pen: pen() }; }
+      const ne = a.p_k.filter((k) => !S.over.includes(k)).map((k) => ({ k, ma: 47, chce: 200 })), an = a.p_k.filter((k) => S.over.includes(k));
+      let c = 0; for (const k of an) if (!S.paid.includes(k)) { S.paid.push(k); c += S.C.med[k]; }
+      S.d += c; return { ok: true, pripsano: c, ne, kar: S.kar || 0, pen: pen() }; },
     nr_pen_kup: (a) => {
       if (S.refuse) return { ok: false, duvod: 'Na to nemáš dost dárků.', pen: pen() };
       const C = S.C;
@@ -65,6 +69,8 @@ function mock(sid) {
     const norm = (o) => JSON.stringify(o, Object.keys(o || {}).length ? undefined : undefined, 0);
     const sortK = (o) => (Array.isArray(o) ? o.map(sortK) : o && typeof o === 'object' ? Object.keys(o).sort().reduce((a, k) => ((a[k] = sortK(o[k])), a), {}) : o);
     ok('C1 ceník v nr8_server.sql = ceník ve hře (vylepšení, věci na let, druhá šance, gadgety, kosmetika, denní dárek, úrovně, kolekce, medaile)', !!s && norm(sortK(s)) === norm(sortK(g)), s && Object.keys(g).filter((k) => JSON.stringify(sortK(g[k])) !== JSON.stringify(sortK(s[k]))));
+    const pr = await page.evaluate(() => __t.pendo.prahy()), mp = SQL.match(/nr_med_prahy\(\)[\s\S]*?select '(\{[\s\S]*?\})'::jsonb/), sp = mp ? JSON.parse(mp[1]) : null;
+    ok('C3 prahy medailí v nr8_server.sql = MEDS ve hře (54 stupňů, hvězdy na úrovně)', !!sp && JSON.stringify(sortK(sp)) === JSON.stringify(sortK(pr)) && Object.keys(pr).reduce((a, k) => a + (k === 'hv' ? 0 : pr[k].length), 0) === 54, { sp, pr });
     ok('C2 úroveň ve hře = vzorec serveru (úrovně 1–40)', await page.evaluate((c) => { for (let L = 1; L <= 40; L++) if (__t.k7do.lvlGift(L) !== Math.min(c.max, c.z + c.k * (L - 1))) return false; return true; }, g.lvl));
     // ---------- A) host beze změny
     const ev = (f, a) => page.evaluate(f, a);
@@ -154,7 +160,7 @@ function mock(sid) {
     await ev(() => __t.menu());
     await page.waitForTimeout(300);
     const f2b = await ev(() => ({ q: __t.pen().Q.length, bank: __t.state().bank, d: window.__S.d, seen: window.__S.offSeen, say: (document.querySelector('.n8say') || {}).textContent, open: __t.pen().open }));
-    ok('B13 po připojení let odeslán (s délkou letu) a připsáno jen do denního stropu – hodnota serveru', f2b.q === 0 && f2b.bank === f2b.d && !!f2b.seen && typeof f2b.seen.dur === 'number' && f2b.bank === f2.b0 + 100, { f2b, b0: f2.b0 });
+    ok('B13 po připojení let odeslán (s délkou letu) a připsáno jen do denního stropu – hodnota serveru', f2b.q === 0 && f2b.bank === f2b.d && !!f2b.seen && typeof f2b.seen.dur === 'number' && !!f2b.seen.sum && f2b.seen.sum.g >= 0 && f2b.seen.yr >= 1 && f2b.seen.p1 >= f2b.seen.p0 && f2b.bank === f2.b0 + 100, { f2b, b0: f2.b0 });
     ok('B14 hráč dostal krátké vysvětlení stropu', /nejvýš 4\s?000 dárků/.test(say13 || ''), say13);
     ok('B15 po připojení obchod zase otevřený', f2b.open);
     // denní dárek přes server
@@ -210,6 +216,40 @@ function mock(sid) {
     await page.waitForTimeout(300);
     const e2 = await page.evaluate(async () => { __S.ms = 5; await new Promise((r) => { __t.k7do.k7GiftTake(); setTimeout(r, 500); }); return { w: __t.k12().wait.filter((k) => /^nr/.test(k)).join(), r: __t.k12do.medClaim('nr') }; });
     ok('E2 nový server (ms 5): ametyst a diamant jdou vyzvednout (+4 500 a +9 000)', e2.w === 'nr4,nr5' && e2.r === 13500, e2);
+    await browser.close();
+  }
+  // ---------- F) K53: server ověřuje splnění medailí
+  {
+    const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
+    await ctx.addInitScript(mock, SID + '-over');
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => allErrs.push(String(e)));
+    await page.goto(FILE);
+    await page.waitForTimeout(900);
+    const ev = (f, a) => page.evaluate(f, a);
+    await ev(() => { __S.C = __t.pendo.cenik(); __S.ms = 5; __S.over = ['fl1', 'nr1']; __t.pendo.apply({ d: __S.d, ms: 5, med: [] }); __t.menu(); __t.k12do.set({ S: { fl: 200, near: 100 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); });
+    const f1 = await ev(() => { const b0 = __t.state().bank; return { b0, r: __t.k12do.medClaim('fl'), b1: __t.state().bank }; });
+    await page.waitForFunction(() => __t.pen().Q.length === 0);
+    await page.waitForTimeout(150);
+    const f2 = await ev(() => ({ bank: __t.state().bank, d: __S.d, c: Object.keys(__t.k12().M.clm), w: __t.k12().wait.filter((k) => /^fl/.test(k)).join(), say: (document.querySelector('.n8say') || {}).textContent }));
+    ok('F1 neuznaný stupeň: dárky se vrátí na stav serveru a medaile zase čeká na vyzvednutí', f1.r === 600 && f1.b1 === f1.b0 + 600 && f2.bank === f1.b0 + 100 && f2.bank === f2.d && f2.c.includes('fl1') && !f2.c.includes('fl2') && f2.w === 'fl2', { f1, f2 });
+    ok('F2 hráč ví proč: „Medaile … čeká: server zatím zná jen 47 z 200. Nic nepropadá.“', /Počet letů.*47 z 200.*Nic nepropadá/.test(f2.say || ''), f2.say);
+    const vejde = await ev(() => { const a = document.querySelector('.n8say').getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; });
+    ok('F3 hláška se vejde na obrazovku', vejde);
+    await ev(() => { __S.over.push('fl2'); __t.k12do.medClaim('fl'); });
+    await page.waitForFunction(() => __t.pen().Q.length === 0);
+    ok('F4 po splnění vyzvednuto napodruhé', await ev(() => __t.state().bank === __S.d && __t.k12().M.clm.fl2 && __S.paid.includes('fl2')));
+    // medaile vyzvednutá hned po letu jde na server až po zápisu letu
+    await ev(() => { __S.order = []; __t.start(); for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); for (let i = 0; i < 60; i++) __t.step(1 / 60); __t.n8die(); __t.k12do.medClaim('nr'); });
+    await page.waitForFunction(() => __t.pen().Q.length === 0, null, { timeout: 20000 });
+    const f5 = await ev(() => ({ o: __S.order.join(), p: __S.paid.includes('nr1'), b: __t.state().bank === __S.d }));
+    ok('F5 medaile hned po letu: na server nejdřív let, pak medaile', f5.o === 'let,med' && f5.p && f5.b, f5);
+    // vyplacená na jiném zařízení = tady vyzvednutá; vyzvednutá jen v prohlížeči = zase čeká
+    const f6 = await ev(() => { __t.k12do.set({ got: { fl1: 'a', ch1: 'a' }, clm: { ch1: 'a', p1: 'old' } }); __t.pendo.apply({ d: __S.d, ms: 5, med: ['fl1'] }); return Object.keys(__t.k12().M.clm).sort().join(); });
+    ok('F6 vyplacené stupně drží server (jiné zařízení, upravený prohlížeč)', f6 === 'fl1,p1', f6);
     await browser.close();
   }
   ok('Z bez chyb na stránce', allErrs.length === 0, allErrs.slice(0, 3));

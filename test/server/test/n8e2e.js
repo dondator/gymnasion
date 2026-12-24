@@ -8,7 +8,7 @@ const psql = (sql) => execFileSync('psql', ['-U', 'postgres', '-d', DB, '-At', '
 const U = '00000000-0000-0000-0000-0000000000e1';
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { bad++; console.log('SELHALO', m); } };
-const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'object' ? "'" + JSON.stringify(v).replace(/'/g, "''") + "'::jsonb" : "'" + String(v).replace(/'/g, "''") + "'");
+const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : Array.isArray(v) ? 'array[' + v.map(lit).join(', ') + ']::text[]' : typeof v === 'object' ? "'" + JSON.stringify(v).replace(/'/g, "''") + "'::jsonb" : "'" + String(v).replace(/'/g, "''") + "'");
 function rpc(fn, args) {
   const set = psql(`select proretset from pg_proc where proname = '${fn}' limit 1`) === 't';
   const call = `public.${fn}(${Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')})`;
@@ -82,6 +82,44 @@ function rpc(fn, args) {
   t(/300 dárků/.test(await page.evaluate(() => (document.querySelector('.oh-ok') || {}).textContent || '')), 'poděkování s odměnou');
   t(psql(`select druh || ':' || (text like '%Artagnan%') || ':' || (ctx->>'w') from nr_ohlas`) === 'napad:true:1280' && +psql(`select max(darky) from nr_penize`) === d0 + 300, 'zpráva uložená, dárky v peněžence');
   await page.evaluate(() => { const w = document.querySelector('.ohw'); if (w) w.remove(); });
+  // K53: příběh od 2. kapitoly – místo letu se posílá od začátku roku (dřív jen v kapitole a server let odmítl)
+  for (const [sek, p0, p1] of [[3, 120, 240], [9, 360, 480]]) {
+    psql(`update nr_let set t0 = t0 - interval '10 seconds'; insert into nr_let(user_id, yr, p0, p1, sc1, stav, t0, t1) values ('${U}', 1, ${p0 - 40}, ${p0}, 1000, 'ok', now() - interval '99 seconds', now() - interval '50 seconds')`);
+    await page.evaluate((s) => { __t.menu(); __t.sec(s); __t.start(); for (let i = 0; i < 900 && __t.state().st !== 'play'; i++) __t.step(1 / 60); }, sek);
+    await page.waitForTimeout(1500);
+    psql(`update nr_let set t0 = t0 - interval '115 seconds' where stav = 'run'`);
+    await page.evaluate(() => { __t.set('passDone', true); __t.n8die(); });
+    await page.waitForTimeout(2500);
+    const z = psql(`select p0 || ':' || round(p1) || ':' || stav || ':' || coalesce(duvod, '') from nr_let where t1 is not null order by id desc limit 1`);
+    t(z.startsWith(`${p0}:${p1}:ok`) || z.startsWith(`${p0}:${p1}:k:Let`), `příběh, konec kapitoly od ${p0} s se na serveru počítá: ` + z);
+  }
+  // K53 medaile: server uzná jen stupně, na které má data; zbytek se vrátí mezi čekající a nic se neúčtuje
+  psql(`update nr_stat set s = s || '{"fl":50,"del":20}'`);
+  await page.evaluate(() => { __t.menu(); __t.k12do.set({ S: { fl: 50, del: 5000 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); });
+  await page.evaluate(() => __t.n8do.rpc('nr_pen_stav').then((r) => __t.pendo.apply(r.pen)));
+  const m0 = +psql(`select max(darky) from nr_penize`);
+  await page.evaluate(() => { __t.k12do.medClaim('fl'); __t.k12do.medClaim('ch'); });
+  await page.waitForFunction(() => __t.pen().Q.length === 0, null, { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const md = await page.evaluate(() => ({ b: __t.state().bank, c: Object.keys(__t.k12().M.clm).join(), w: __t.k12().wait.filter((k) => /^ch/.test(k)).join(), s: (document.querySelector('.n8say') || {}).textContent }));
+  t(+psql(`select max(darky) from nr_penize`) === m0 + 100 && md.b === m0 + 100 && md.c === 'fl1' && md.w === 'ch1,ch2,ch3,ch4', 'medaile: 50 letů zaplaceno, vymyšlené komíny ne a čekají dál: ' + JSON.stringify(md));
+  t(/Komíny celkem.*čeká/.test(md.s || ''), 'hláška o neuznané medaili');
+  // K51 nabídka dne: hra ji načte ze serveru, koupí se slevou v obchodě, server účtuje svou cenu, po koupi Koupeno
+  psql(`update nr_penize set darky = 40000`);
+  await page.evaluate(() => { __t.set('secU', 3); return __t.pendo.flush().then(() => __t.n8do.rpc('nr_pen_stav')).then((r) => __t.pendo.apply(r.pen)).then(() => __t.nabdo.load(true)); });
+  await page.waitForFunction(() => __t.nab(), null, { timeout: 20000 }).catch(() => {});
+  const nb = await page.evaluate(() => __t.nab());
+  t(nb && nb.cena < nb.puvodni && nb.konec > Date.now() && psql(`select nab->>'kus' || ':' || (nab->>'cena') from nr_penize`) === nb.kus + ':' + nb.cena, 'nabídka dne ze serveru: ' + JSON.stringify(nb));
+  if (nb) {
+    await page.evaluate(() => { __t.k4do.shop('up'); document.getElementById('nabS').click(); document.getElementById('actB').click(); });
+    await page.waitForFunction(() => __t.pen().busy === 0, null, { timeout: 20000 }).catch(() => {});
+    t(psql(`select castka || ':' || (info->>'id') || ':' || (info->>'nab') from nr_pen_pohyb where druh = 'nakup' order by id desc limit 1`) === `-${nb.cena}:${nb.kus}:${nb.sleva}`, 'nákup nabídky zaúčtovaný za cenu serveru');
+    await page.evaluate(() => __t.nabdo.load(true));
+    await page.waitForTimeout(1200);
+    const po = await page.evaluate(() => ({ n: __t.nab(), b: __t.state().bank, t: document.querySelector('.nabS').textContent }));
+    t(po.n && po.n.koupeno && /Koupeno/.test(po.t) && po.b === +psql(`select darky from nr_penize`), 'po koupi Koupeno, konto hry = server');
+  }
+  await page.evaluate(() => __t.menu());
   // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a karta „Kdyby týden skončil teď“
   psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
   await page.evaluate(() => __t.n8do.probe());
