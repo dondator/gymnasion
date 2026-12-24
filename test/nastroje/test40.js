@@ -187,7 +187,7 @@ const helpers = () => {
       ok(`8 ${nm} po letu rok ${y}: „${sc}“, ${rec ? 'bez rekordu' : 'nový rekord'}, štítek „Rok ${y} · ${poz}“, vejde se`, e.s === sc && e.y === 'Rok ' + y + ' · ' + poz && e.yg > 3 && e.cl.includes('rk' + y) && e.r === !rec && e.l > 10 && e.rr > 10, e);
       if (OUT) await page.screenshot({ path: `${OUT}/k40-${nm}-konec${y}.png` });
     }
-    // 10 (K57): řada všech pasáží roku, hotové zelené, tahle žlutá, právě proletěné naskočí
+    // 10 (K62): řada všech pasáží roku, hotové zelené, tahle žlutá, právě proletěné naskočí
     const N2 = ['Lesem ke vsi', 'Vsí do vánice', 'Cesta do centra', 'Mezi mrakodrapy', 'Oblaky do bouře', 'Bouří ke hvězdám', 'Kry pod září', 'Domů do dílny'];
     for (const [yy, from, to, sec, want] of [[1, 6, 6, 20, ['Oblaka']], [1, 6, 8, 18, ['Oblaka', 'Bouře', 'Hvězdná noc']], [1, 7, 8, 18, ['Bouře', 'Hvězdná noc']], [2, 4, 4, 30, N2.slice(4, 5)], [2, 4, 5, 30, N2.slice(4, 6)], [2, 3, 5, 27, N2.slice(3, 6)], [3, 2, 3, 30, N2.slice(2, 4)], [3, 2, 5, 27, N2.slice(2, 6)], [5, 0, 4, 15, N2.slice(0, 5)], [7, 0, 7, 38, N2]]) {
       await page.evaluate(([yy, from, to, sec]) => {

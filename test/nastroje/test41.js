@@ -61,7 +61,7 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
     const rows = () => ev(() => { const P = document.querySelector('.n8pn').getBoundingClientRect(); return [...document.querySelectorAll('.n8r')].map((e) => { const b = e.getBoundingClientRect(), z = e.querySelector('.pz'); return { t: z ? ['.pzr', '.pzn', '.pzp'].map((q) => z.querySelector(q).textContent.replace(/\u00a0/g, ' ').replace(/^(Rok \d+) · \d+\/(8|12)$/, '$1')).join('|') : e.querySelector('.n8sc').textContent, col: getComputedStyle(e).getPropertyValue('--rc'), me: e.classList.contains('me'), lem: z && getComputedStyle(e).boxShadow, ram: z && getComputedStyle(z.querySelector('svg')).boxShadow, w: b.width / P.width, nm: e.querySelector('.n8nm b').textContent, svg: !!e.querySelector('.pz svg'),
       over: b.right > P.right || b.bottom > P.bottom || [...e.querySelectorAll('.n8nm b,.pzr,.pzn,.pzp')].some((q) => q.scrollWidth > q.clientWidth + 1) || (z && z.getBoundingClientRect().right > b.right) }; }); });
     await srv(R);
-    ok(`B0 ${n}: poloha pasáže v roce (K57)`, await ev(() => [[1, 0, '1/12'], [1, 479, '12/12'], [1, 480, '12/12'], [2, 130, '3/8'], [5, 470, '8/8']].every(([N, s, w]) => { const o = __t.postup.at(N, s); return o.k + '/' + o.n === w; })));
+    ok(`B0 ${n}: poloha pasáže v roce (K62)`, await ev(() => [[1, 0, '1/12'], [1, 479, '12/12'], [1, 480, '12/12'], [2, 130, '3/8'], [5, 470, '8/8']].every(([N, s, w]) => { const o = __t.postup.at(N, s); return o.k + '/' + o.n === w; })));
     await ev(() => { __t.menu(); __t.n8u.openBoard('all'); });
     await page.waitForTimeout(500);
     let r = await rows();

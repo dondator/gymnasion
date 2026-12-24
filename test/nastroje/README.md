@@ -1205,8 +1205,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - Ve hře: `toastY` (hlášky za letu dokloužou), `svgDraw` (obrázky panelu z mezipaměti), menší ořez zadní ruky postav, obrázky panelu se chystají v menu,
   neviditelné plochy pro prst (`::after`) v oknech, obchodě, mapě a na přihlášení, žádné červené vlaječky (stejné tvary jako větev `menu`).
 - `vydani.test.js`: dokud je v kořeni stará hra, zkouší vydání v dočasné kopii repozitáře.
-## K57: po letu „Cesta“, mise za letu jen kartou, poloha pasáže v roce (24. 12.)
-- **Po letu** (`showEnd`, blok K57, styly `.p3*`): nadpis „Rok 2 · 4/8 · název · procento“, řada všech pasáží roku `.p3st` (hotové zelené, tahle žlutá, další tmavé; právě
+## K62: po letu „Cesta“, mise za letu jen kartou, poloha pasáže v roce (24. 12.)
+- **Po letu** (`showEnd`, blok K62, styly `.p3*`): nadpis „Rok 2 · 4/8 · název · procento“, řada všech pasáží roku `.p3st` (hotové zelené, tahle žlutá, další tmavé; právě
   proletěné naskočí), cesta `.p3p` (já nad pruhem, soupeř pod ním), `+N` dárků, Znovu a u něj Náskok a Štít (`p3One`: druhé klepnutí věc vrátí). Obchod jen když `canUp()`.
   Rudý měsíc má místo cesty pruh krajin a řádek „4. místo +3 000 · do 3. místa chybí …“ (`.p3wk`).
 - **Oslavy** (`p3Run`): kapitola, mise, mise dne, úroveň, medaile, posun v žebříčku naskočí vedle dárků (dvě, když se vejdou), 2,8 s stojí a zmizí. Červená hláška
@@ -1214,4 +1214,4 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Podrobnosti** `.p3d`: osm čísel (`p3Nums`, součet `data-g` = přírůstek konta), Nejdál, mise, žebříček na tři řádky (`endBoard`, řádky jdou přes `onRows` i na cestu).
 - **Za letu** nejsou ukazatele misí. `mskDraw` = karta vlevo od pauzy (`MSC`), 2,4 s, jen při splnění mise / mise dne / medaili. Mise jsou v pauze (`pzMs`).
 - **Poloha v roce** `postupAt()` vrací navíc `k` (1–12 / 1–8) a `n`; `posT(o)` = „3/8“. Je po letu, za letu vedle pruhu (`lpPos`), na Hrát, v žebříčku, na kartách, ve statistikách a v „Nejdál“.
-- `node test57.js` (OUT=, VP=, BALOO=): 7 stavů × 3 velikosti, překryvy, Podrobnosti, pauza.
+- `node test62.js` (OUT=, VP=, BALOO=): 7 stavů × 3 velikosti, překryvy, Podrobnosti, pauza.

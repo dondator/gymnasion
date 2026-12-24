@@ -205,7 +205,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 60000 });
     const E0 = await ev(() => ({ k: __t.k7().last, bank: __t.econ().bank }));
     ok(n + ': nová úroveň po letu (3 hvězdy přes hranici)', E0.k && E0.k.ups.length === 1 && E0.k.lv1.lvl === 3, E0.k);
-    // K57: oslavy naskočí a zmizí (dvě mise, úroveň), nic nestojí natrvalo; součet dlaždic v Podrobnostech = přírůstek konta = velké „+N“
+    // K62: oslavy naskočí a zmizí (dvě mise, úroveň), nic nestojí natrvalo; součet dlaždic v Podrobnostech = přírůstek konta = velké „+N“
     const videl = async (ms) => { const S = new Set(); for (let i = 0; i < ms / 150; i++) { for (const t of await ev(() => [...document.querySelectorAll('.p3c')].map((e) => e.className.split(' ')[1] + ':' + e.textContent))) S.add(t); await page.waitForTimeout(150); } return [...S]; };
     const C1 = await videl(9000);
     ok(n + ': oslavy: dvě splněné mise s hvězdami a nová úroveň 3 s dárky', C1.filter((t) => /^pmi:Mise splněna/.test(t)).length >= 2 && C1.some((t) => /^plv:.*Úroveň 3\+\d/.test(t)), C1);

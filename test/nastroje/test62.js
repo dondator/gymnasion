@@ -1,4 +1,4 @@
-// K57: obrazovka po letu „Cesta“ ve všech stavech a třech velikostech: nic se nepřekrývá, tlačítka jdou stisknout; Podrobnosti, pauza s misemi,
+// K62: obrazovka po letu „Cesta“ ve všech stavech a třech velikostech: nic se nepřekrývá, tlačítka jdou stisknout; Podrobnosti, pauza s misemi,
 // karta splněné mise, poloha pasáže v roce. OUT=složka → snímky, VP=844 → jen jedna velikost.
 const { open } = require('./h.js');
 const OUT = process.env.OUT, ONLY = process.env.VP;
