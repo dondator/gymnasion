@@ -226,3 +226,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - Videa (26. 12. ~0:20): zkušební záběr s kamerou, zpomalením a skákajícími slovy Dominik odmítl („hrůza“, suché, neodpovídá hře, „trefil mě blesk a spadl jsem“ je nuda). Trailer se ODKLÁDÁ.
   Nový směr od něj: obyčejné video z hraní – souvislý zajímavý úsek z JEHO nahrávky (ne autopilot, ne zoomy, ne nápisy přes hru) s prostřihy na cutscény kvůli příběhu.
   Posláno: 36 s na šířku = úvodní scéna natočená ze hry (`nastroje/natoc-scena.js`, 5,5 s) + 3. část nahrávky 86–111 s (bouře, saně, blesk) + finále z 4. části 143–148,5 s s názvem a adresou. Čeká se na jeho ano/ne.
+- Videa (26. 12. ~0:30), ROZHODNUTO: video z hraní se scénami Dominik také odmítl. Střih, rytmus a zvuk dělá ČLOVĚK (Dominik, v CapCutu nebo DaVinci Resolve); Claude videa nestříhá a nenavrhuje to znovu,
+  dokud si o to Dominik neřekne. Vlastní střihový program se nestaví. Claude dodává jen podklady: čisté záběry ze hry bez lišty (1920×1080, 60 snímků/s) a zvuky.
+  Nástroje: `natoc-let.js` (let v úseku 0–11 roku 1, autopilot míří na dárky a uhýbá bleskům), `natoc-scena.js` (cutscény), `natoc.js` (blesk těsně mine + náraz). Záběry jsou němé.
+  Dodáno do jeho složky Plocha/Video/Záběry ze hry: 5 letů po 15 s (les, město, bouře s blesky, polární záře, Santova dílna), 5 scén (úvod, konce lesa/města/mraků, finále a útěk), složky zvuky a hudba.
