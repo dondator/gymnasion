@@ -1434,6 +1434,17 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 - Dílna (blok „K74“ před `showShop`): `dilH(fx, shut)` obrazovka, `dilCol(u, fx)` sloupec jednoho vylepšení; úrovně, hodnoty a ceny z `UPG`. Kreslí ji `showShop` místo
   záložky `up`, takže nákup (`.sh-buy[data-u]` → `PEN.buy`), hlášky serveru, zavřený obchod bez internetu a Zpět jsou tytéž jako ve starém obchodě. Texty `TXT74`.
 - V novém režimu: řada výbavy v menu má čtvrté tlačítko Dílna (`dilSl`) jen s číslem `dilN()` = kolik vylepšení má na další úroveň dost dárků (= žlutá tlačítka v Dílně);
-  číslo srovnává `akSlpNo` → `dilRe`. Obchod v menu i po letu otevře Dílnu, modré tlačítko Obchod v ní vede do starého obchodu (Postavy, Gadgety, Na let), dokud není
-  Šatna; je vidět, až když jsou odemčené Postavy. U Obchodu v menu není červená vlaječka „Vánoční kusy“, záložka má místo červené tečky žluté číslo.
+  číslo srovnává `akSlpNo` → `dilRe`. Obchod v menu i po letu otevře Dílnu, modré tlačítko Šatna v ní vede do Šatny (K75);
+  je vidět, až když jsou odemčené Postavy. U Obchodu v menu není červená vlaječka „Vánoční kusy“, záložka má místo červené tečky žluté číslo.
 - Kontroly: `node test74.js` (64, podvržený server; `OUT=složka` → `menu`, `dilna`, `dilna-chybi`, `dilna-vse`, `dilna-offline`).
+
+## K75 – Šatna (nový obchod, za přepínačem)
+- Postavy, pohony a stopy v novém režimu (`obchNovy()`): blok „K75“ před `showShop`: `satH(shut)` obrazovka, `satCard(cat, it)` karta, `satAct(cat, id, st)` velké tlačítko
+  vpravo dole, `satC(plátno)` jemnější kreslení náhledů (`data-s`). Texty `TXT75`, ikony `SHI75`, CSS třídy `.sat`, `.st*`. Základ (hlavička, Zpět, tlačítko akce) je z Dílny (`.dil`).
+- Žádná vlastní logika nákupu: `showShop` ji kreslí místo záložky Postavy a obsluhuje stejná tlačítka jako ve starém obchodě (`.sh-cd`, `.k65b`, `.sh-vb`, `.sh-sb`, `#actB`, `#nabS`).
+  Seznam kusů je `k17List`, ceny `NAB.cena`, stav `k17State`, pruh nabídky `nabH` (jen jinak poskládaný v CSS), sbírka `shCol`.
+- Karta Santy ukazuje barvu, kterou si hráč prohlíží. Žlutý rámeček = prohlížený kus, zelené „Vybráno“ = kus, který má na sobě. Vánoční kus má vločku (`.stX`), v náhledu „Vánoce 2026“ a do kdy.
+- Dílna ↔ Šatna: tlačítko `#dlS` nad Zpět, v obou na stejném místě. Klepnutí na Santu v menu a na kartu nabídky vede do Šatny. Starý obchod zůstává jen pro Gadgety a Na let
+  (slot Gadget, zamčený druhý Štít, nabídka dne na gadget); jeho záložky Dílna a Šatna vedou zpátky do nových obrazovek.
+- Řada výbavy v menu (`.dl4`): ikona a cena/stav nahoře, název pod nimi, vše 23 px z 1280 = aspoň 12 px na telefonu. Zamčené Gadgety mají jen název, klepnutí řekne, kdy se odemknou.
+- Kontroly: `node test75.js` (97, podvržený server; `OUT=složka` → `satna-*`, `menu*` v obou velikostech); projde v obou velikostech každý kus.

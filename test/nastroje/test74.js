@@ -1,6 +1,6 @@
 // K74: Dílna (nový obchod za přepínačem nr-obchod). node test74.js   (OUT=složka → snímky dilna*.png)
 // Přihlášený hráč proti podvrženému serveru s peněženkou: výchozí stav = starý obchod, s nr-obchod=novy sloupce úrovní podle tabulek hry,
-// nákup přes server (potvrzený, odmítnutý), „Chybí N“, vše koupeno, bez připojení, cesta do starého obchodu, vejde se na 1280×720 i 844×390.
+// nákup přes server (potvrzený, odmítnutý), „Chybí N“, vše koupeno, bez připojení, přepnutí do Šatny a zpět, vejde se na 1280×720 i 844×390.
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { FILE, INDEX, klic } = require('./h.js');
 const OUT = process.env.OUT || '', SID = 'T-00000000-0000-0000-0000-0000000000d7';
@@ -68,7 +68,7 @@ function mock(sid) {
     ok(T + '?obchod=novy uloží klíč', await ev(() => localStorage.getItem('nr-obchod') === 'novy'));
     await otevri();
     ok(T + 'řada výbavy: Dílna jen s číslem (4 jde koupit)', await ev(() => { const b = document.querySelector('[data-dil]'); return !!b && b.textContent === '4' && b.parentElement.textContent === '4Dílna'; }));
-    ok(T + 'řada výbavy: popisky se vejdou do tlačítek', await ev(() => [...document.querySelectorAll('.dl4 .ak-sl1')].every((s) => { const a = s.getBoundingClientRect(); return [...s.querySelectorAll('.ak-slab,.ak-slp')].every((e) => e.getBoundingClientRect().right <= a.right - 1); })));
+    ok(T + 'řada výbavy: popisky se vejdou do tlačítek', await ev(() => [...document.querySelectorAll('.dl4 .ak-sl1')].every((s) => { const a = s.getBoundingClientRect(); return [...s.querySelectorAll('.ak-slab,.ak-slp')].every((e) => e.getBoundingClientRect().right <= a.right - 0.5 && e.scrollWidth <= e.clientWidth + 1); })));
     ok(T + 'v menu žádná červená vlaječka u Obchodu', await ev(() => !document.querySelector('#shopO u.r')));
     await shot('menu');
     await page.click('#shopO'); await W(150);
@@ -118,11 +118,11 @@ function mock(sid) {
     f = await fit(); ok(T + '„vše koupeno“ se vejde', !f.length, f.slice(0, 5));
     await shot('dilna-vse');
 
-    // --- zbytek obchodu starou cestou
+    // --- K75: Dílna ↔ Šatna
     await page.click('#dlS'); await W(200);
-    ok(T + 'Obchod v Dílně = staré Postavy', await ev(() => !!document.querySelector('.sh-grid') && /Postavy/.test(document.querySelector('.sh-tab.on').textContent) && document.querySelectorAll('.sh-tab').length === 4 && !document.querySelector('.sh-dot')));
-    await page.click('.sh-tab[data-t="up"]'); await W(150);
-    ok(T + 'záložka Dílna vrátí do Dílny', await ev(() => !!document.querySelector('.dil')));
+    ok(T + 'tlačítko Šatna otevře Šatnu (podrobně test75)', await ev(() => !!document.querySelector('.sat .sh-grid') && !document.querySelector('.sh-tabs')));
+    await page.click('#dlS'); await W(150);
+    ok(T + 'tlačítko Dílna vrátí do Dílny', await ev(() => document.querySelectorAll('.dlC').length === 5 && !document.querySelector('.sat')));
 
     // --- bez připojení zavřeno jako dnes
     await ctx.setOffline(true); await ev(() => __t.k4do.shop('up')); await W(150);

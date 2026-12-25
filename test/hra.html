@@ -6366,18 +6366,95 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .dil .dlK.lk{flex-direction:row;font-size:12px;line-height:13px;white-space:normal}
 /* číslo „kolik úrovní jde koupit“ na záložce starého obchodu */
 .sh-tab .dlQ{min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ffd21f;color:#050d2e;font-style:normal;font-size:13px;line-height:19px;text-align:center}
-/* řada výbavy nad Hrát se čtyřmi tlačítky */
-.mn .dl4 .ak-sl1{flex:108 1 0;min-width:0}
-.mn .dl4 .dlW{flex-grow:92}
-.mn .dl4 .ak-slot{padding-left:7px}
-.mn .dl4 .ak-slot svg,.mn .dl4 .ak-slot.em svg{width:23px;height:23px}
-.mn .dl4 .ak-slab,.mn .dl4 .ak-slot:has(.ak-slp)+.ak-slab{left:33px;font-size:17px}
-.mn .dl4 .ak-slp{left:32px;padding:2px 6px 0}
-#ov .mn .dl4 .ak-slp svg,.mn .dl4 .ak-slp .gi{width:15px;height:15px}
-.mn .dl4 .dlQ{min-width:26px;justify-content:center}
-.mn .dl4 .odG{flex-grow:112;grid-template-columns:19px 1fr;column-gap:4px;padding:5px 4px 0 8px;font-size:18px}
-.mn .dl4 .odG .ak-ic{grid-row:1;font-size:18px}
-.mn .dl4 .odG u{grid-column:1/3;font-size:14px}
+/* K75: řada výbavy nad Hrát v novém režimu: nahoře ikona a cena/stav, pod nimi název; na telefonu (zmenšení 0,54) má každý text aspoň 12 px */
+#ov .mn .dl4{top:437px}
+.mn .dl4 .ak-sl1{flex:1 1 0;min-width:0}
+.mn .dl4 .ak-slot{height:64px;padding:0 0 28px;justify-content:center;gap:4px}
+.mn .dl4 .ak-slot::after{inset:-12px -4px -5px}
+.mn .dl4 .ak-slot svg,.mn .dl4 .ak-slot.em svg{width:27px;height:27px}
+.mn .dl4 .ak-slab,.mn .dl4 .ak-slot:has(.ak-slp)+.ak-slab{left:2px;right:2px;top:36px;text-align:center;font-size:23px;line-height:26px}
+.mn .dl4 .ak-slp,.mn .dl4 .ak-slp.vr{position:static;height:25px;padding:2px 5px 0;gap:2px;border-radius:9px;font-size:23px;line-height:24px}
+#ov .mn .dl4 .ak-slp svg,.mn .dl4 .ak-slp .gi{width:17px;height:17px}
+.mn .dl4 .ak-slot.ma .ak-slp .gi,.mn .dl4 .ak-slot[data-nx=back]>svg{display:none}/* druhý štít „+500“ a „Vrátit“ potřebují místo */
+.mn .dl4 .dlQ{min-width:32px;justify-content:center}
+.mn .dl4 .odG{display:flex;flex-direction:column;justify-content:center;gap:1px;height:64px;padding:5px 0 0;font-size:23px;line-height:26px;cursor:pointer}
+.mn .dl4 .odG .ak-ic{font-size:27px}
+.mn .dl4 .odG u{display:none}
+.mn .dl4 .odS{height:64px;display:grid;grid-template-columns:34px auto;column-gap:12px;row-gap:0;align-content:center;font-size:23px;line-height:27px}
+.mn .dl4 .odS .ak-ic{grid-row:1/3;font-size:34px;align-self:center}
+.mn .dl4 .odS b,.mn .dl4 .odS u{padding:0;font-size:23px}
+/* ===== K75: Šatna (nový obchod): náhled vlevo přes celou výšku s výřezem pro tlačítko Dílna, mřížka vpravo, dole Zpět / druh / akce ===== */
+.stB{flex:1;min-height:0;position:relative}
+#ov .sat .dlT{gap:12px}
+.sat .sh-coll{height:33px;font-size:13px}
+.stP{position:absolute;left:0;top:0;width:212px;height:257px;border-radius:15px;overflow:hidden;background:#0c1b4d url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 212 257'><rect width='212' height='257' fill='%23050D2E'/><circle cx='182' cy='76' r='15' fill='%23FFF1C2'/><circle cx='176' cy='72' r='3' fill='%23F3E0A4'/><circle cx='187' cy='81' r='2.400' fill='%23F3E0A4'/><circle cx='16' cy='92' r='1.500' fill='%23A9BEF0'/><circle cx='36' cy='66' r='1.200' fill='%23fff'/><circle cx='150' cy='58' r='1.200' fill='%23A9BEF0'/><circle cx='196' cy='118' r='1.300' fill='%23fff'/><circle cx='120' cy='74' r='1.200' fill='%23fff'/><path d='M0 257V176L44 146 84 176 132 142 178 172 212 156V257Z' fill='%23142A70'/><path d='M132 142l-14 10 9-2 6 5 5-5 10 1z M44 146l-12 8 8-1 5 4 4-4 7 1z' fill='%237F9BE4'/><path d='M0 257V202Q50 184 106 198T212 190V257Z' fill='%231F3F9E'/><path d='M0 257V222Q60 206 120 216T212 210V257Z' fill='%23D5E2FF'/><path d='M0 257V230Q70 212 140 222T212 217V257Z' fill='%23fff'/></svg>") center/100% 100% no-repeat}
+.stP canvas{position:absolute;left:0;top:40px;width:212px;height:158px}
+#ov .stN{position:absolute;left:12px;top:9px;right:10px;margin:0;font-size:18px;line-height:20px;font-weight:800;color:#fff}
+.stG{position:absolute;left:12px;top:32px;display:flex;gap:5px}
+.stG .k17r{font-size:12.5px;height:18px;line-height:18px;border-radius:9px;padding:0 8px}
+/* vánoční kus: ledový štítek s vločkou (v mřížce jen vločka) */
+.stX{display:flex;align-items:center;gap:3px;height:18px;padding:0 8px 0 5px;border-radius:9px;background:#d4f5ff;color:#0b1b55;font-style:normal;font-size:12.5px;font-weight:800;line-height:18px;white-space:nowrap}
+.stX svg{width:13px;height:13px;flex:none}
+.sh-cd .stX{position:absolute;left:6px;top:12px;width:20px;height:20px;padding:0;border-radius:10px;justify-content:center;box-shadow:0 2px 0 #2b86cc}
+.sh-cd .stX svg{width:15px;height:15px}
+.stX.old{padding:0 8px;background:#27439a;color:#a9bef0}
+/* výřez v levém dolním rohu náhledu pro tlačítko Dílna */
+.stL{position:absolute;left:16px;bottom:12px;z-index:2}
+#ov .sat .sh-sb::after,#ov .sat #dlS::after{inset:0}
+.stL::before{content:"";position:absolute;left:0;bottom:62px;width:66px;height:66px;background:#071238;border-radius:0 20px 0 0}
+#ov .dil.sat .stL{width:58px;display:flex;flex-direction:column;gap:11px;padding-bottom:4px}
+#ov .dil.sat .stL button{position:relative}
+.sat .k65v{left:73px;right:auto;top:auto;bottom:6px;width:132px;height:44px;flex-direction:row;gap:0}
+.sat .sh-vs{position:absolute;right:4px;bottom:58px;margin:0;padding:0;gap:0;flex-direction:column;flex-wrap:nowrap;border-radius:22px;background:#0c1b4d}
+.sat .sh-vb,.sat .sh-vb.on{width:44px;height:44px;padding:9px;background:none}
+.sat .sh-vb i{box-shadow:0 0 0 2px #0c1b4d}
+.sat .sh-vb.on i{box-shadow:0 0 0 2px #0c1b4d,0 0 0 5px #ffd21f}
+.sat .stO{position:absolute;left:73px;bottom:8px;width:132px;box-sizing:border-box;padding:4px 6px;border-radius:12px;background:#0c1b4d;color:#a9bef0;font-size:12.5px;line-height:15px;font-weight:700;text-align:center}
+.sat .stO.x{color:#d4f5ff}
+.stR{position:absolute;left:222px;right:0;top:0;height:257px;display:flex;flex-direction:column}
+.sh-root.sat .nabS{flex:0 0 44px;height:44px;margin:0 0 4px;padding:6px 12px 1px 8px;width:100%;display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-rows:16px 18px;row-gap:0;column-gap:8px;align-content:center;align-items:center;justify-items:start;line-height:1}
+.sat .nabS>canvas,.sat .nabS>.sh-ic{grid-row:1/3;grid-column:1}
+.sat .nabS canvas{width:39px;height:34px}
+.sat .nabS .sh-ic{width:32px;height:32px}
+.sat .nabT{display:contents}
+.sat .nabT small{grid-row:1;grid-column:2;margin-right:-4px}
+#ov .sat .nabT b{grid-row:2;grid-column:2/4}
+.sat .nabC{grid-row:1;grid-column:3;flex-direction:row;align-items:center;font-size:12px;color:#a9bef0}
+.sat .nabC small{white-space:pre;text-transform:lowercase}
+.sat .nabC::before{content:"·";margin-right:4px;font-weight:800}
+#ov .sat .nabC b{font-size:12px;font-weight:700;color:#a9bef0}
+.sat .nabX{grid-row:1/3;grid-column:4}
+.sat .nabP{grid-row:1/3;grid-column:5}
+.sat .nabG{grid-row:1/3;grid-column:4/6}
+.sh-root.sat .sh-grid.k17g,body.tight .sh-root.sat .sh-grid.k17g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:9px 7px 9px 2px}
+.stR.no .sh-grid{margin-top:-9px}
+.sh-root.sat .sh-cd.k17c{height:86px;padding:7px 2px 4px;gap:0;justify-content:space-between;scroll-margin:10px;box-shadow:0 4px 0 #0c1b4d,inset 0 5px 0 var(--rc)}
+.sh-root.sat .sh-cd.k17c.on{background:#1f3f9e}
+.sh-root.sat .sh-cd.k17c.pk{background:#2b5be0;box-shadow:0 4px 0 #27439a,inset 0 0 0 3px #ffd21f}
+.sat .sh-cd.k17c canvas{width:53px;height:46px;flex:none}
+#ov .sat .sh-cd.k17c b{height:auto;display:block;font-size:12.5px;line-height:14px;white-space:nowrap}
+#ov .sat .sh-cd small.k17s{margin:0;min-height:16px;font-size:12.5px;line-height:16px;white-space:nowrap;color:#fff}
+#ov .sat .sh-cd small.k17s.no{color:#ff9aa0}
+#ov .sat .sh-cd small.k17s.on{color:#5be0a0}
+#ov .sat .sh-cd small.k17s.own{background:none;box-shadow:none;padding:0;color:#a9bef0}
+#ov .sat .sh-cd.pk small.k17s.own{color:#fff}
+#ov .sat .sh-cd small.k17s.lk{font-size:12px;line-height:12px;white-space:normal;color:#c9d4f2}
+#ov .sat .sh-cd small.k17s s{font-size:12px;font-weight:700}
+.sat .sh-cd.k17c:has(.lk) canvas{width:40px;height:35px}
+.sat .k17x.nabK{top:-9px}
+.sat .k65d{right:8px;top:13px}
+.stF{flex:none;height:58px;margin-top:9px;padding-left:66px;display:flex;gap:8px}
+.stF .stT{flex:1;min-width:0;height:54px;display:flex;border-radius:14px;background:#12276a;box-shadow:0 4px 0 #050d2e}
+#ov .sat .stT button{flex:1 1 0;height:54px;padding:0;border-radius:14px;background:none;color:#a9bef0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:800}
+#ov .sat .stT button.on{background:#2b5be0;color:#fff;box-shadow:0 4px 0 #27439a}
+.stT svg{width:21px;height:21px;flex:none}
+#ov .dil.sat .stA{flex:0 0 176px;width:176px;height:54px;margin:0;font-size:17px;line-height:19px}
+#ov .dil.sat .stA>b{font-size:18px;line-height:20px;font-weight:800;color:inherit}
+#ov .dil.sat .stA.no{font-size:13.5px;line-height:14px}
+#ov .dil.sat .stA.no>b{font-size:16px;line-height:17px;color:#fff}
+#ov .dil.sat .stA.no .gi{width:13px;height:13px}
+#ov .dil.sat .stA.us{background:#fff;color:#2b5be0;box-shadow:0 4px 0 #a9bef0;font-size:18px}
+#ov .dil.sat .stA.lk{font-size:13px;line-height:15px;color:#a9bef0}
 /* K51: nabídka dne – pruh nahoře v obchodě (panel jako karty, pruh vzácnosti nahoře), štítek slevy v mřížce */
 .sh-root .nabS{flex:0 0 46px;height:46px;margin:-2px 0 11px;padding:5px 12px 0 8px;display:flex;align-items:center;gap:9px;border-radius:14px;background:#1f3f9e;box-shadow:0 4px 0 #0c1b4d,inset 0 5px 0 var(--rc);color:#fff;text-align:left;line-height:1.05}
 .sh-root .nabS.got{background:#12276a;box-shadow:0 4px 0 #050d2e,inset 0 5px 0 var(--rc)}
@@ -18171,7 +18248,7 @@ body.tight .sh-root .sh-grid.k17g {
       '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
       (mnVidi("prevlek") ? '<span class="mnHt">' + ai("swap") + TXT50.look + "</span>" : nx.id === "postavy" ? '<span class="mnHt" id="odN">' + ai("lock") + nx.n + " se odemknou za Lesem</span>" : "") +
       mnGoH() +
-      (mnVidi("vybava") ? hbsH() : nx.id === "naskok" ? '<div class="ak-slots"><div class="odS" id="odN">' + ai("lock") + "<b>" + nx.n + "</b><u>" + nx.l + "</u></div></div>" : "") +
+      (mnVidi("vybava") ? hbsH() : nx.id === "naskok" ? '<div class="ak-slots' + (obchNovy() ? " dl4" : "") + '"><div class="odS" id="odN">' + ai("lock") + "<b>" + nx.n + "</b><u>" + nx.l + "</u></div></div>" : "") +
       mnBtns() +
       "</div>";
     // hvězdičky pod názvem hry a za panely by rušily
@@ -20167,7 +20244,7 @@ body.tight .sh-root .sh-grid.k17g {
       ["up", obchNovy() ? TXT74.h : TXT4.tabUp],
       ["one", TXT4.tabOne],
       ["gad", TXT4.tabGad],
-      ["char", TXT4.tabChar],
+      ["char", obchNovy() ? TXT75.h : TXT4.tabChar],
     ]) {
       const lk = shLock(c),
         nx = odNx();
@@ -20697,7 +20774,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // >>> K74 – DÍLNA (nový obchod, jen s obchNovy()): všechna trvalá vylepšení najednou, každé = sloupec úrovní (nejvyšší nahoře).
   // Kreslí ji showShop místo záložky Vylepšení; nákup, server, zavřený obchod bez internetu i Zpět zůstávají v showShop (tlačítko .sh-buy[data-u]).
-  const TXT74 = { h: "Dílna", shop: "Obchod", miss: "Chybí", done: "Hotovo" };
+  const TXT74 = { h: "Dílna", miss: "Chybí", done: "Hotovo" };
   // kolik vylepšení má na další úroveň dost dárků (= kolik žlutých tlačítek v Dílně svítí)
   const dilN = () => UPG.filter((u) => !uLock(u) && lv(u.id) < u.max && ucost(u, lv(u.id)) <= bank).length;
   function dilCol(u, fx) {
@@ -20725,8 +20802,7 @@ body.tight .sh-root .sh-grid.k17g {
     const u = unl();
     return (
       '<div class="dlT"><b>' + TXT74.h + '</b><span class="sh-bal" id="shBal">' + gi() + "<b>" + akN(bank) + '</b></span></div><div class="dlB"><div class="dlL">' +
-      // dokud není nová Šatna, vede odsud cesta do starého obchodu (postavy, gadgety, na let)
-      (u.chars ? '<button class="dlS" id="dlS">' + ai("shop") + TXT74.shop + "</button>" : "") +
+      (u.chars ? '<button class="dlS" id="dlS">' + ai("swap") + TXT75.h + "</button>" : "") +
       '<button class="sh-back" id="backB">' + ai("back") + TXT4.back + "</button></div>" +
       (shut || UPG.map((x) => dilCol(x, fx)).join("")) +
       "</div>"
@@ -20742,6 +20818,9 @@ body.tight .sh-root .sh-grid.k17g {
     b.insertAdjacentHTML("beforeend", dilNr());
   }
   function dilBind() {
+    // K75: zamčený Gadget má v řadě jen název; kdy se odemkne, řekne klepnutí
+    const z = ov.querySelector(".dl4 .odG");
+    if (z) z.addEventListener("click", (e) => (e.stopPropagation(), N8.say(ODK[5].l)));
     const b = ov.querySelector("[data-dil]");
     if (b)
       b.addEventListener("click", (e) => {
@@ -20752,6 +20831,109 @@ body.tight .sh-root .sh-grid.k17g {
       });
   }
   // <<< K74
+  // >>> K75 – ŠATNA (nový obchod, jen s obchNovy()): postavy, pohony a stopy. Kreslí ji showShop místo záložky Postavy; výběr, nákup,
+  // server, nabídka dne i barvy Santy jsou stejné tlačítka jako ve starém obchodě (.sh-cd, .k65b, .sh-vb, .sh-sb, #actB, #nabS), obsluhuje je showShop.
+  const TXT75 = { h: "Šatna", buy: "Koupit", use: "Použít" };
+  const SHI75 = {
+    char: SHI.char,
+    rocket: '<path d="M12 1.500c3.600 2.700 5 6.200 5 9.700V16H7v-4.800c0-3.500 1.400-7 5-9.700z" fill="currentColor"/><path d="M6 11.500 2.500 16v4L7 17.500zM18 11.500l3.500 4.500v4L17 17.500zM9.500 17.500h5L12 23z" fill="currentColor"/><circle cx="12" cy="9" r="2" fill="#12276a"/>',
+    trail: '<path d="M16 1.500l1.900 4.600 4.600 1.900-4.600 1.900L16 14.500l-1.900-4.600L9.500 8l4.600-1.900z" fill="currentColor"/><circle cx="8.500" cy="14.500" r="2.200" fill="currentColor"/><circle cx="12.500" cy="18.500" r="1.500" fill="currentColor"/><circle cx="3.500" cy="20" r="1.700" fill="currentColor"/>',
+    snow: '<path d="M12 2v20M3.300 7l17.400 10M3.300 17 20.700 7M9 3.500l3 3 3-3M9 20.500l3-3 3 3" fill="none" stroke="#2b5be0" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+  // plátno s jemnějším rozlišením: data-s = kolikrát; thumb() kreslí dál ve svých rozměrech
+  function satC(c) {
+    const k = +c.dataset.s;
+    if (!k) return c;
+    const x = c.getContext("2d");
+    x.setTransform(k, 0, 0, k, 0, 0);
+    return { width: c.width / k, height: c.height / k, dataset: {}, getContext: () => x };
+  }
+  const satPr = (c, o) => (o > c ? "<s>" + akN(o) + "</s>" : "") + gi() + akN(c);
+  // karta v mřížce; u Santy ukazuje barvu, kterou si hráč prohlíží (jinak tu, kterou má na sobě)
+  function satCard(cat, it0) {
+    const G = K65G[k65Of(cat, it0[0])],
+      ks = G ? G.k.map((x) => x[0]) : [it0[0]],
+      pk = pick[0] === cat && ks.indexOf(pick[1]) >= 0,
+      id = pk ? pick[1] : ks.indexOf(sel[cat]) >= 0 ? sel[cat] : it0[0],
+      it = item(cat, id),
+      m = it[5] || {},
+      s = k17State(cat, id),
+      c = NAB.cena(cat + ":" + id, it[3]),
+      n = s === "own" || s === "on" ? null : nabidkaDne(),
+      nb = n && !n.koupeno && ks.some((x) => n.kus === cat + ":" + x),
+      f = {
+        on: () => '<small class="k17s on">' + shSvg(SHI.ok) + TXT17.sel + "</small>",
+        own: () => '<small class="k17s own">' + TXT17.pick + "</small>",
+        lk: () => '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>",
+        gone: () => '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>",
+        buy: () => '<small class="k17s buy' + (c > bank ? " no" : "") + '">' + satPr(c, it[3]) + "</small>",
+      }[s]();
+    return (
+      '<button class="sh-cd k17c' + (s === "on" ? " on" : "") + (pk ? " pk" : "") + '" data-i="' + it0[0] + '" style="--rc:' + RAR[it[2]][1] + '">' +
+      (nb ? '<em class="k17x nabK">−' + n.sleva + "\u00a0%</em>" : "") +
+      (m.lim ? '<em class="stX" title="' + TXT17.lim + '">' + shSvg(SHI75.snow) + "</em>" : "") +
+      '<canvas width="192" height="168" data-s="2" data-c="' + cat + '" data-i="' + id + '"></canvas>' +
+      (G ? '<span class="k65d">' + G.k.map((x) => '<i style="background:' + x[1] + '"></i>').join("") + "</span>" : "") +
+      "<b>" + (G ? G.n : it[1]) + "</b>" + f + "</button>"
+    );
+  }
+  // velké tlačítko vpravo dole: koupit / chybí / použít / vybráno / zamčeno
+  function satAct(cat, id, st) {
+    const it = item(cat, id),
+      c = NAB.cena(cat + ":" + id, it[3]),
+      ps = '<span class="dlP">' + satPr(c, it[3]) + "</span>";
+    if (st === "on") return '<div class="dlK stA ok">' + shSvg(SHI.ok) + TXT17.sel + "</div>";
+    if (st === "own") return '<button class="sh-buy dlK stA us" id="actB">' + TXT75.use + "</button>";
+    if (st !== "buy") return '<div class="sh-buy dlK stA lk">' + (st === "lk" ? shSvg(SHI.lock) + "<span>" + K17.ACH[it[5].ach] : "<span>" + TXT17.gone) + "</span></div>";
+    return c <= bank
+      ? '<button class="sh-buy dlK stA" id="actB"><b>' + TXT75.buy + "</b>" + ps + "</button>"
+      : '<button class="sh-buy dlK stA no" id="actB" aria-disabled="true">' + ps + "<b>" + TXT74.miss + " " + akN(c - bank) + '</b><i class="dlM"><i style="width:' + Math.floor((bank / c) * 100) + '%"></i></i></button>';
+  }
+  function satH(shut) {
+    const lk = shLock("char"),
+      hd = (x) => '<div class="dlT"><b>' + TXT75.h + "</b>" + x + '<span class="sh-bal" id="shBal">' + gi() + "<b>" + akN(bank) + "</b></span></div>",
+      dB = '<button class="dlS" id="dlS">' + ai("up") + TXT74.h + "</button>",
+      bB = '<button class="sh-back" id="backB">' + ai("back") + TXT4.back + "</button>";
+    if (shut || lk) return hd("") + '<div class="dlB"><div class="dlL">' + dB + bB + "</div>" + (shut || '<div class="sh-lockp">' + shSvg(SHI.lock) + "<b>" + lk + "</b></div>") + "</div>";
+    k17Sync();
+    if (!pick || pick[0] !== tab) {
+      pick = [tab, sel[tab]];
+      pickV = curV(tab, sel[tab]);
+    }
+    const cat = tab,
+      id = pick[1],
+      it = item(cat, id),
+      m = it[5] || {},
+      G = K65G[k65Of(cat, id)],
+      vs = vars(cat, id),
+      vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null,
+      // starší koupené barvy (K17): přepínač jen tomu, kdo je má
+      vo = vs && has(cat, id) ? vs.filter((q) => !q[5] && (q === vs[0] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [],
+      st = sel[cat] === id && (!vs || curV(cat, id) === vv[0]) ? "on" : has(cat, id) ? "own" : k17State(cat, id),
+      nb = nabH();
+    let h =
+      hd(shCol()) +
+      '<div class="stB"><div class="stP"><canvas id="pv" width="424" height="316" data-s="1.55"></canvas><b class="stN sh-pn">' + it[1] + '</b><div class="stG">' + k17Tag(it) +
+      (m.lim ? '<em class="stX">' + shSvg(SHI75.snow) + TXT17.lim + "</em>" : m.old ? '<em class="stX old">' + TXT17.old + "</em>" : "") + "</div>" +
+      (vo.length > 1 ? '<div class="sh-vs">' + vo.map((q) => '<button class="sh-vb' + (q[0] === vv[0] ? " on" : "") + '" data-v="' + q[0] + '" aria-label="' + q[1] + '"><i style="background:' + (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[0] === "grey" && cat === "rocket" ? "conic-gradient(#F0303A,#FFD21F,#6FCBF5,#F0303A)" : q[3]) + '"></i></button>').join("") + "</div>" : "") +
+      (G
+        ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+      '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
+      olds = false;
+    for (const x of k17List(cat)) {
+      if ((x[5] || {}).old && !olds) {
+        olds = true;
+        h += '<div class="k17h">' + TXT17.olds + "</div>";
+      }
+      h += satCard(cat, x);
+    }
+    h += '</div></div></div><div class="stF"><div class="stT">';
+    for (const [c, n] of [["char", TXT4.subChar], ["rocket", TXT4.subRocket], ["trail", TXT4.subTrail]])
+      h += '<button class="sh-sb' + (c === tab ? " on" : "") + '" data-t="' + c + '">' + shSvg(SHI75[c]) + n + "</button>";
+    return h + "</div>" + satAct(cat, id, st) + '</div><div class="dlL stL">' + dB + bB + "</div>";
+  }
+  // <<< K75
   function showShop(fx) {
     fsShow(false);
     const back = screen === "shop" ? showShop.back : screen;
@@ -20759,16 +20941,18 @@ body.tight .sh-root .sh-grid.k17g {
     screen = "shop";
     const top = shTop(),
       gr0 = ov.querySelector(".sh-grid"),
-      sy = gr0 && showShop.tab === tab ? gr0.scrollTop : 0;
+      gr1 = gr0 && showShop.tab === tab, // mřížka téže záložky zůstává
+      sy = gr1 ? gr0.scrollTop : 0;
     showShop.tab = tab;
     ov.className = "shopOn";
     // K30: bez připojení je obchod zavřený (nákupy drží server); záložky a Zpět fungují dál
     const shut = !PEN.open(),
       dil = top === "up" && obchNovy(), // K74
+      sat = top === "char" && obchNovy(), // K75
       offH = shut ? '<div class="sh-off"><div class="k21off">' + ai("nowifi") + "<div><b>" + TXT30.shopH + "</b><span>" + TXT30.shopL + "</span></div></div></div>" : "",
-      nab = shut || dil ? "" : nabH(), // K51
+      nab = shut || dil || sat ? "" : nabH(), // K51 (Šatna si ho kreslí sama)
       say0 = ov.querySelector(".sh-root .n8say"); // hláška (odmítnutý nákup) přežije překreslení
-    ov.innerHTML = dil ? '<div class="sh-root dil">' + dilH(fx, offH) + "</div>" :
+    ov.innerHTML = dil ? '<div class="sh-root dil">' + dilH(fx, offH) + "</div>" : sat ? '<div class="sh-root dil sat">' + satH(offH) + "</div>" :
       '<div class="sh-root' + (nab ? " nabOn" : "") + '">' +
       shHead() +
       nab +
@@ -20792,7 +20976,7 @@ body.tight .sh-root .sh-grid.k17g {
     const dlS = document.getElementById("dlS");
     if (dlS)
       dlS.addEventListener("click", () => {
-        tab = "char";
+        tab = sat ? "up" : "char"; // K75: Dílna ↔ Šatna
         pick = null;
         showShop();
       });
@@ -20855,7 +21039,8 @@ body.tight .sh-root .sh-grid.k17g {
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null;
     const gr = ov.querySelector(".sh-grid");
     gr.scrollTop = sy;
-    ov.querySelectorAll(".sh-cd canvas").forEach((c) => thumb(c, c.dataset.c, c.dataset.i));
+    if (sat && !gr1) { const c = gr.querySelector(".pk"); if (c && c.offsetTop + c.offsetHeight > gr.offsetTop + gr.clientHeight) gr.scrollTop = c.offsetTop - gr.offsetTop - (gr.clientHeight - c.offsetHeight) / 2; } // K75: vybraný kus je hned vidět
+    ov.querySelectorAll(".sh-cd canvas").forEach((c) => thumb(satC(c), c.dataset.c, c.dataset.i));
     const mo = document.getElementById("k17more"),
       moUp = () => mo && mo.classList.toggle("end", gr.scrollTop + gr.clientHeight >= gr.scrollHeight - 4);
     if (mo) {
@@ -20867,11 +21052,12 @@ body.tight .sh-root .sh-grid.k17g {
         gr.scrollBy({ top: cd ? cd.offsetHeight + 10 : 120, behavior: "smooth" });
       });
     }
-    const pv = document.getElementById("pv");
+    const pv = document.getElementById("pv"),
+      pvC = satC(pv);
     (function an() {
       if (screen !== "shop" || !pv.isConnected) return;
       if (st !== "play") flame += 0.033;
-      thumb(pv, cat, id, 1, vv ? vv[0] : null);
+      thumb(pvC, cat, id, 1, vv ? vv[0] : null);
       pvRaf = setTimeout(an, 33);
     })();
     const save = () => {
