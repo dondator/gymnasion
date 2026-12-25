@@ -223,3 +223,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   Vzory, které poslal a rozebral jsem po snímcích: The Iron Games („Stay here for N seconds…“, hlas + skákající slova, dávky střihů po 0,2 s střídané se záběry 2–3 s, konec navazuje na začátek = smyčka), POV + písnička, trailer Jetpack Joyride.
   Záběry se točí přímo ze hry: `nastroje/natoc.js` (krokuje hru, snímky z plátna 1920×1080 při `nr-gfx` high, `window.__nohud` schová lištu a nápovědu – jen při file:, v hra.html u `akHud()`/`nvDraw()`).
   Zatím umí záběr „blesk těsně mine + náraz“. Střih (výřez 9:16 kolem Santy, přiblížení, slova Baloo 2, zvuky z test/zvuky) je zatím skript mimo repozitář. Zkušební 3,5 s poslány Dominikovi, čeká se na jeho ano/ne.
+- Videa (26. 12. ~0:20): zkušební záběr s kamerou, zpomalením a skákajícími slovy Dominik odmítl („hrůza“, suché, neodpovídá hře, „trefil mě blesk a spadl jsem“ je nuda). Trailer se ODKLÁDÁ.
+  Nový směr od něj: obyčejné video z hraní – souvislý zajímavý úsek z JEHO nahrávky (ne autopilot, ne zoomy, ne nápisy přes hru) s prostřihy na cutscény kvůli příběhu.
+  Posláno: 36 s na šířku = úvodní scéna natočená ze hry (`nastroje/natoc-scena.js`, 5,5 s) + 3. část nahrávky 86–111 s (bouře, saně, blesk) + finále z 4. části 143–148,5 s s názvem a adresou. Čeká se na jeho ano/ne.
