@@ -17361,7 +17361,7 @@ body.tight .sh-root .sh-grid.k17g {
         { h1: C.h1, p1: C.p1, open: C.open, h2: C.h2, p2: t ? C.pT : C.pG, wear: t ? C.wear : C.ok, title: t, titleN: t && N8U.TI[t], ti: C.ti, gi: C.gi, err: C.err },
       );
     }
-    // K73: okno „Co je nového“ – po updatu jednou každému, kdo už hrál (nový hráč ho nevidí). Texty v NOVE; prázdné it = vypnuto.
+    // K73: okno „Co je nového“ – po updatu jednou každému, kdo už hrál (nový hráč ho nevidí). Texty v NOVE; prázdné it = vypnuto; ostra: false = jen zkušební verze (update 1.1 vyšel potichu, okno přijde s 1.3).
     let novT = 0;
     function novCheck() {
       clearTimeout(novT);
@@ -17370,7 +17370,7 @@ body.tight .sh-root .sh-grid.k17g {
       try { seen = localStorage.getItem(k) || ""; fl = +localStorage.getItem("xm:" + SID + ":fl") || 0; } catch (e) {}
       // sady kontrol (Playwright) okno nevidí, aby jim nepřekáželo; test73.js si ho zapne klíčem nove-ukaz
       try { if (navigator.webdriver && !localStorage.getItem("nove-ukaz")) return; } catch (e) {}
-      if (!NOVE.it.length || seen === NOVE.v || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
+      if (!NOVE.it.length || (!ZKUS && !NOVE.ostra) || seen === NOVE.v || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
       if (!fl) { try { localStorage.setItem(k, NOVE.v); } catch (e) {} return; }
       if ((S.info && ((S.info.vanoce && !S.vanX) || (S.info.chyba && !S.chyX))) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (novT = setTimeout(novCheck, 1500));
       const host = ov.querySelector(".ak-st");
@@ -17526,7 +17526,7 @@ body.tight .sh-root .sh-grid.k17g {
     later: "Titul máš nasazený.", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
   };
   // K73: novinky posledního updatu (v = číslo verze). Při každém updatu přepsat; it prázdné = okno se neukáže.
-  const NOVE = { v: "1.1", h: "Co je nového", ok: "Jdu hrát", it: ["Za nahlášenou chybu můžeš dostat odměnu: dárky nebo vzácný titul.", "Chybu nahlásíš v Nastavení přes Napsat autorovi."] };
+  const NOVE = { v: "1.1", ostra: false, h: "Co je nového", ok: "Jdu hrát", it: ["Za nahlášenou chybu můžeš dostat odměnu: dárky nebo vzácný titul.", "Chybu nahlásíš v Nastavení přes Napsat autorovi."] };
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář", [VAN26.frame]: VAN26.frameN };
     const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", helper: "Santa's Little Helper", [VAN26.title]: VAN26.titleN };
