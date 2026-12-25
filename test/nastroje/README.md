@@ -1427,3 +1427,13 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
 ## K73 (25. 12.) – okno „Co je nového“
 - `NOVE = { v, h, ok, it }` (nad `N8U`): při každém updatu přepsat `v` a `it`; prázdné `it` = vypnuto. `novCheck()` ho v menu ukáže jednou (klíč `xm:<sid>:nove`),
   jen hráči s aspoň jedním letem, až po vánočním dárku a odměnách. Sady kontrol (Playwright, `navigator.webdriver`) ho nevidí; `test73.js` (11) si ho zapne klíčem `nove-ukaz`.
+
+## K74 – Dílna (nový obchod, za přepínačem)
+- Přepínač `obchNovy()` (začátek skriptu v `hra.html`): true jen ve zkušební verzi (`ZKUS`) a s klíčem `nr-obchod` = `novy` v localStorage. Adresa `?obchod=novy`
+  klíč nastaví, `?obchod=stary` smaže (umí to `hra.html` i přihlášení `index.html`). Výchozí = starý obchod beze změny; v ostré hře přepínač nejde zapnout.
+- Dílna (blok „K74“ před `showShop`): `dilH(fx, shut)` obrazovka, `dilCol(u, fx)` sloupec jednoho vylepšení; úrovně, hodnoty a ceny z `UPG`. Kreslí ji `showShop` místo
+  záložky `up`, takže nákup (`.sh-buy[data-u]` → `PEN.buy`), hlášky serveru, zavřený obchod bez internetu a Zpět jsou tytéž jako ve starém obchodě. Texty `TXT74`.
+- V novém režimu: řada výbavy v menu má čtvrté tlačítko Dílna (`dilSl`) jen s číslem `dilN()` = kolik vylepšení má na další úroveň dost dárků (= žlutá tlačítka v Dílně);
+  číslo srovnává `akSlpNo` → `dilRe`. Obchod v menu i po letu otevře Dílnu, modré tlačítko Obchod v ní vede do starého obchodu (Postavy, Gadgety, Na let), dokud není
+  Šatna; je vidět, až když jsou odemčené Postavy. U Obchodu v menu není červená vlaječka „Vánoční kusy“, záložka má místo červené tečky žluté číslo.
+- Kontroly: `node test74.js` (64, podvržený server; `OUT=složka` → `menu`, `dilna`, `dilna-chybi`, `dilna-vse`, `dilna-offline`).
