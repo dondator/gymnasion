@@ -215,3 +215,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   založené po spuštění nebo s letem po spuštění (asi 10 žáků, kteří hráli jen v hodině 15.–16. 12., Dominika ve statistikách mátlo). Seznam Účty je beze změny.
 - Rozhodnuto 25. 12. ~20:25: jméno hry zatím otevřené (Parcel Rocket nejblíž, ale špatně se vyslovuje; lepší jméno vzejde z příběhu/postavy nového kabátu – nenavrhovat znovu dřív).
   Rámeček Brána 1 schválen. Celá obrazovka na počítači: nic se nestaví (přepínač v Nastavení stačí), z 1.1 vyškrtnuto. Opravy: Dominik pošle hlášení.
+- 25. 12. ~22:40: Dominik pustil `nr8_server.sql` (K76 + K77 běží na ostré databázi, čísla dávají smysl). Hlášení od hráče = jen postřeh (konec roku 1 těžký kvůli honbě za dárky), nic se neopravuje;
+  1.1 tedy = odměny za chyby + měření, čeká jen na Dominikovo ano k vydání. Klip 15 s hotový ve dvou formátech (šířka 1920×1080, výška 1080×1920), čeká na schválení:
+  7 záběrů z jeho nahrávek (les, vesnice, saně ve městě, blesk, pól, Rudý měsíc, dílna), titulky Baloo 2, zvuk souvislý z 2. části od 88. s. Adresa v klipu: dondator.github.io/gymnasion.
