@@ -200,3 +200,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - K74 Dílna (nový obchod, panel 3 návrhu) je v main za přepínačem: `?obchod=novy` zapne, `?obchod=stary` vypne (klíč `nr-obchod`), funguje jen ve zkušební verzi.
   Výchozí je starý obchod. Čeká na Dominikovo posouzení na telefonu (drobné písmo řady výbavy nad Hrát). Další části: Šatna (panel 4), dnešní karty (panel 5).
 - Návrhy na leden (zásobní postavy, úrovně gadgetů, záchranný kód): `test/nastroje/podklady/navrhy/leden-navrhy.md`, u každého jedna otázka pro Dominika.
+- K75 Šatna (panel 4 návrhu) je v main za stejným přepínačem; Dílna ↔ Šatna jedním tlačítkem, řada výbavy nad Hrát má v novém režimu čitelné popisky.
+  Zbývá v novém režimu: gadgety a zamčený Náskok/Štít pořád vedou do starého obchodu; řada výbavy PO LETU má na telefonu popisky asi 7,6 px (upravit stejně jako v menu);
+  dnešní karty (panel 5) nejsou postavené, potřebují server. `test75.js` má občas nestabilní kontrolu „Chybí se vejde“ (1280×720), napodruhé projde.
