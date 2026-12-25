@@ -1574,9 +1574,10 @@ begin
                max(l.p1) filter (where l.rezim = 'k' and l.yr = 1) as p1 from l group by l.user_id),
   a as (select h.z, f.d0, coalesce(f.n, 0) as n, coalesce(f.yr >= 2 or f.p1 >= 80, false) as ves, coalesce(f.yr >= 2 or f.p1 >= 480, false) as rok1,
                exists (select 1 from dd where dd.user_id = h.id and dd.d = f.d0 + 1) as v1,
-               exists (select 1 from dd where dd.user_id = h.id and dd.d >= f.d0 + 7) as v7
+               exists (select 1 from dd where dd.user_id = h.id and dd.d >= f.d0 + 7) as v7,
+               coalesce((select dd.m from dd where dd.user_id = h.id and dd.d = f.d0), 0) >= 1 as m1   -- K76: aspoň minuta letu první den
         from h left join f on f.user_id = h.id),
-  g as (select grouping(a.z) as vse, a.z, count(*) as reg, count(*) filter (where a.n >= 1) as let1, count(*) filter (where a.n >= 10) as let10,
+  g as (select grouping(a.z) as vse, a.z, count(*) as reg, count(*) filter (where a.n >= 1) as let1, count(*) filter (where a.n >= 10) as let10, count(*) filter (where a.m1) as min1,
                count(*) filter (where a.ves) as vesnice, count(*) filter (where a.rok1) as rok1,
                count(*) filter (where a.d0 < nr_dnes() - 1) as den_z, count(*) filter (where a.d0 < nr_dnes() - 1 and a.v1) as den_n,
                count(*) filter (where a.d0 < nr_dnes() - 7) as tyden_z, count(*) filter (where a.d0 < nr_dnes() - 7 and a.v7) as tyden_n
@@ -1584,7 +1585,7 @@ begin
   m as (select grouping(h.z) as vse, h.z, percentile_cont(0.5) within group (order by dd.n) as lety,
                percentile_cont(0.5) within group (order by dd.m) as minuty
         from dd join h on h.id = dd.user_id where dd.d > nr_dnes() - p_dni group by grouping sets ((h.z), ()))
-  select coalesce(jsonb_agg(jsonb_build_object('vse', g.vse = 1, 'zdroj', g.z, 'reg', g.reg, 'let1', g.let1, 'let10', g.let10,
+  select coalesce(jsonb_agg(jsonb_build_object('vse', g.vse = 1, 'zdroj', g.z, 'reg', g.reg, 'let1', g.let1, 'min1', g.min1, 'let10', g.let10,
            'vesnice', g.vesnice, 'rok1', g.rok1, 'den', round(100.0 * g.den_n / nullif(g.den_z, 0)), 'den_z', g.den_z,
            'tyden', round(100.0 * g.tyden_n / nullif(g.tyden_z, 0)), 'tyden_z', g.tyden_z,
            'lety', round(m.lety::numeric, 1), 'minuty', round(m.minuty::numeric, 1)) order by g.vse desc, g.reg desc, g.z), '[]') into j

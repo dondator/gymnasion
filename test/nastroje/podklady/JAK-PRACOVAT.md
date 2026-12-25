@@ -206,3 +206,8 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - STUDIO (25. 12. odpoledne): nad vývojem hry je teď plán studia Ostrakon Games s branami, fázemi a pravidly; odkazy a rozhodnutí jsou v `test/nastroje/podklady/studio/README.md`.
   Pořadí prací se řídí jím: nejdřív měření návratnosti a update 1.1, potom hraní bez registrace, první minuta, angličtina a nová adresa (update 1.3), teprve potom nový kabát.
   Dnešní karty, úrovně gadgetů, záchranný kód a vzhledy roků 6 a 7 jsou odložené až po veřejném startu.
+- K76 (25. 12. večer, jen test/): učitelská stránka má rámeček „Brána 1“ (10 letů ≥ 50 %, návrat druhý den ≥ 20 %, po týdnu ≥ 8 %, minuta letu ≥ 80 % = práh brány 2; podle zdroje)
+  a řádek „Minuta letu“ v trychtýři; `nr_u_test` vrací navíc `min1` (aspoň minuta letu první den). Návrat podle zdroje měřil už K34. Vzhled čeká na Dominikovo ano
+  (obrázek dostal v chatu). Do ostré hry půjde s updatem 1.1 (celý `nr8_server.sql` + vydani.js). Místní Postgres: /tmp/pgd, PGHOST=/tmp/pg8 PGPORT=5455, sady serveru 33× OK.
+- Jména a známky ověřené 25. 12. večer: viz `studio/README.md`. Čeká se na Dominikův výběr jména hry.
+- Zbývá z 1.1: celá obrazovka na počítači (zjistit od Dominika, co přesně vadí), opravy z prvních hlášení (chybí seznam hlášení), potom klip 15 s (složka Video na ploše, přístup zatím nevyžádán).
