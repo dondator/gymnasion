@@ -197,3 +197,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   Smazané jednorázové skripty návrhů: kolo2–5.js, obchod-maketa.js, sceny-hra.js. Ostatní nástroje jsou popsané v README a používají se.
   Rozdělení `hra.html` na části a balíček vzhledu pro únorový kabát až v lednu. Přepis od nuly ne.
 - Čerstvý klon nemá pre-commit hook (pojistka ostré hry): před commitem vždy `git status`, mimo `test/` jen s vědomým `OSTRA=1`.
+- K74 Dílna (nový obchod, panel 3 návrhu) je v main za přepínačem: `?obchod=novy` zapne, `?obchod=stary` vypne (klíč `nr-obchod`), funguje jen ve zkušební verzi.
+  Výchozí je starý obchod. Čeká na Dominikovo posouzení na telefonu (drobné písmo řady výbavy nad Hrát). Další části: Šatna (panel 4), dnešní karty (panel 5).
+- Návrhy na leden (zásobní postavy, úrovně gadgetů, záchranný kód): `test/nastroje/podklady/navrhy/leden-navrhy.md`, u každého jedna otázka pro Dominika.
