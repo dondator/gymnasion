@@ -1,6 +1,6 @@
 # Vánoční rozvážka – jak pracovat (pro nový chat)
 
-Stav k 18. 12. 2026 odpoledne. Plán a historie rozhodnutí: https://claude.ai/artifact/6ykn3YXuxdqpFGYrp3q8NZ
+Stav k 18. 12. 2026 odpoledne. Plán (aktuální stav): https://claude.ai/artifact/6ykn3YXuxdqpFGYrp3q8NZ, starší historie: podklady/archiv/
 
 ## Závazná pravidla od Dominika
 - Měnit se smí jen složka `test/` v repozitáři dondator/gymnasion. Ostrá hra v kořeni se nikdy neupravuje ručně: vyrábí ji `node test/nastroje/vydani.js`
@@ -193,6 +193,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - Zapomenutá hesla: učitelská stránka → Hráč → Nové heslo. Měnit jen ověřeným (žák z Teams, známý z vlastního kanálu), cizím až se záchranným kódem.
 - Tlačítko „nejde se mi zaregistrovat“ se nestaví, dokud data neukážou, že se někdo zasekl.
 - OBCHOD NÁVRH 3: schválený obrázek je v `test/nastroje/podklady/navrhy/obchod-navrh3.png` (Dominik ho 25. 12. poslal znovu; skript návrhu se nedochoval). Stavět v test/ po částech (Dílna → Šatna → denní karty), starý obchod nechat přepínatelný pro srovnání.
-- Úklid: plán v Claude Docs má 180 tisíc znaků a nejde přečíst naráz → zkrátit na aktuální stav + archiv. Rozdělení `hra.html` na části a balíček vzhledu
-  pro únorový kabát až v lednu, ne v prvním týdnu po spuštění. Přepis od nuly ne.
+- Úklid 25. 12.: plán v Claude Docs je zkrácený na aktuální stav (odkazy, pravidla, stav, fronta); celá starší historie je v `test/nastroje/podklady/archiv/plan-do-2026-12-24.md`.
+  Smazané jednorázové skripty návrhů: kolo2–5.js, obchod-maketa.js, sceny-hra.js. Ostatní nástroje jsou popsané v README a používají se.
+  Rozdělení `hra.html` na části a balíček vzhledu pro únorový kabát až v lednu. Přepis od nuly ne.
 - Čerstvý klon nemá pre-commit hook (pojistka ostré hry): před commitem vždy `git status`, mimo `test/` jen s vědomým `OSTRA=1`.
