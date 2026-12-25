@@ -31863,10 +31863,10 @@ body.tight .sh-root .sh-grid.k17g {
     camOff();
     g.textAlign = "left";
     g.globalAlpha = 1;
-    if (st !== "menu" && !won && st !== "home" && st !== "pdone" && st !== "intro" && !(st === "dead" && ov.style.display !== "none")) {
+    if (st !== "menu" && !won && st !== "home" && st !== "pdone" && st !== "intro" && !(st === "dead" && ov.style.display !== "none") && !(location.protocol === "file:" && window.__nohud)) { // __nohud: natáčení záběrů (nastroje/natoc.js)
       akHud();
     }
-    if (st === "play") nvDraw();
+    if (st === "play" && !(location.protocol === "file:" && window.__nohud)) nvDraw();
   }
   let last = 0;
   // krok snímku v s: nejvýš 0,033 a NIKDY záporný. Po pauze a druhé šanci se „last“ nastaví na performance.now(),

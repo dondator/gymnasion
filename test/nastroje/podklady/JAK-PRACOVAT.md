@@ -218,3 +218,8 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - 25. 12. ~22:40: Dominik pustil `nr8_server.sql` (K76 + K77 běží na ostré databázi, čísla dávají smysl). Hlášení od hráče = jen postřeh (konec roku 1 těžký kvůli honbě za dárky), nic se neopravuje;
   1.1 tedy = odměny za chyby + měření, čeká jen na Dominikovo ano k vydání. Klip 15 s hotový ve dvou formátech (šířka 1920×1080, výška 1080×1920), čeká na schválení:
   7 záběrů z jeho nahrávek (les, vesnice, saně ve městě, blesk, pól, Rudý měsíc, dílna), titulky Baloo 2, zvuk souvislý z 2. části od 88. s. Adresa v klipu: dondator.github.io/gymnasion.
+- Videa (26. 12. ~0:15): první klip sestříhaný z nahrávek obrazovky Dominik odmítl („slabota“). Nový směr schválen: mluvené video se slibem („Zůstaň dvacet vteřin a tuhle hru si můžeš hned zahrát. Zdarma.“),
+  skákající slova uprostřed dolní půlky (ne popisky nahoře), háček = blesk těsně mine + náraz, po smrti se zvuk ztlumí, hudba musí být, hlas spíš Dominikův (zkusit i ElevenLabs), učitel ani žáci v háčku NEBUDOU.
+  Vzory, které poslal a rozebral jsem po snímcích: The Iron Games („Stay here for N seconds…“, hlas + skákající slova, dávky střihů po 0,2 s střídané se záběry 2–3 s, konec navazuje na začátek = smyčka), POV + písnička, trailer Jetpack Joyride.
+  Záběry se točí přímo ze hry: `nastroje/natoc.js` (krokuje hru, snímky z plátna 1920×1080 při `nr-gfx` high, `window.__nohud` schová lištu a nápovědu – jen při file:, v hra.html u `akHud()`/`nvDraw()`).
+  Zatím umí záběr „blesk těsně mine + náraz“. Střih (výřez 9:16 kolem Santy, přiblížení, slova Baloo 2, zvuky z test/zvuky) je zatím skript mimo repozitář. Zkušební 3,5 s poslány Dominikovi, čeká se na jeho ano/ne.
