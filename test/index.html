@@ -221,6 +221,12 @@ function show(id) {
 // k účtu (nr_zdroj – jen jednou a jen u nového účtu) a tady smaže. Neplatná značka se ignoruje.
 const ZK = "gy-zdroj";
 try {
+  // K74: přepínač nového obchodu (hra ho čte jen ve zkušební verzi, viz obchNovy() v hra.html)
+  try {
+    const q = new URLSearchParams(location.search).get("obchod");
+    if (ZKUS && q === "novy") localStorage.setItem("nr-obchod", q);
+    if (ZKUS && q === "stary") localStorage.removeItem("nr-obchod");
+  } catch (e) {}
   const z = (new URLSearchParams(location.search).get("z") || "").toLowerCase();
   if (/^[a-z0-9-]{1,16}$/.test(z)) localStorage.setItem(ZK, JSON.stringify({ z, t: Date.now() }));
 } catch (e) {}
