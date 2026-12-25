@@ -230,3 +230,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   dokud si o to Dominik neřekne. Vlastní střihový program se nestaví. Claude dodává jen podklady: čisté záběry ze hry bez lišty (1920×1080, 60 snímků/s) a zvuky.
   Nástroje: `natoc-let.js` (let v úseku 0–11 roku 1, autopilot míří na dárky a uhýbá bleskům), `natoc-scena.js` (cutscény), `natoc.js` (blesk těsně mine + náraz). Záběry jsou němé.
   Dodáno do jeho složky Plocha/Video/Záběry ze hry: 5 letů po 15 s (les, město, bouře s blesky, polární záře, Santova dílna), 5 scén (úvod, konce lesa/města/mraků, finále a útěk), složky zvuky a hudba.
+- 26. 12. ~0:30: obrázek k příspěvku schválen („skvělý“): 1080×1350, název, věta příběhu, snímek z JEHO hraní v lese (s lištou, chtěl hraní, ne cutscénu), tři body,
+  `tinyurl.com/rozvazka` (ověřeno, vede na hru) + `dondator.github.io/gymnasion`, QR na `…/gymnasion/?z=qr` (nová značka zdroje „qr“). Písmo Baloo 2, barvy hry. Soubor má Dominik z chatu (prispevek-A.png).
+  Další na řadě: jeho „ano“ k vydání 1.1 (odměny za chyby + K76/K77 v ucitel.html; SQL už pustil), ukázka ve třídách 4.–6. 1., pozorování pěti žáků.
