@@ -203,3 +203,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - K75 Šatna (panel 4 návrhu) je v main za stejným přepínačem; Dílna ↔ Šatna jedním tlačítkem, řada výbavy nad Hrát má v novém režimu čitelné popisky.
   Zbývá v novém režimu: gadgety a zamčený Náskok/Štít pořád vedou do starého obchodu; řada výbavy PO LETU má na telefonu popisky asi 7,6 px (upravit stejně jako v menu);
   dnešní karty (panel 5) nejsou postavené, potřebují server. `test75.js` má občas nestabilní kontrolu „Chybí se vejde“ (1280×720), napodruhé projde.
+- STUDIO (25. 12. odpoledne): nad vývojem hry je teď plán studia Ostrakon Games s branami, fázemi a pravidly; odkazy a rozhodnutí jsou v `test/nastroje/podklady/studio/README.md`.
+  Pořadí prací se řídí jím: nejdřív měření návratnosti a update 1.1, potom hraní bez registrace, první minuta, angličtina a nová adresa (update 1.3), teprve potom nový kabát.
+  Dnešní karty, úrovně gadgetů, záchranný kód a vzhledy roků 6 a 7 jsou odložené až po veřejném startu.
