@@ -867,15 +867,23 @@ end $$;
 -- =====================================================================
 -- FUNKCE PRO UČITELE (stránka test/ucitel.html; fungují jen pro účet s rolí teacher)
 -- =====================================================================
+-- K77: statistiky pro učitele počítají jen hru po spuštění. Účty založené dřív (hodiny 15.–16. 12.), které od spuštění neletěly, se nepočítají;
+-- vrátí se samy prvním letem. Lety před spuštěním se nepočítají nikomu.
+create or replace function public.nr_od() returns timestamptz language sql stable set search_path = public as
+$$ select coalesce((select (v #>> '{}')::timestamptz from nr_cfg where k = 'spusteno'), '-infinity'::timestamptz) $$;
+create or replace function public.nr_pocitany(p_uid uuid) returns boolean language sql stable set search_path = public as
+$$ select exists (select 1 from profiles p where p.id = p_uid and p.role <> 'teacher'
+     and (p.created_at >= nr_od() or exists (select 1 from nr_let l where l.user_id = p.id and l.t0 >= nr_od()))) $$;
+
 create or replace function public.nr_u_prehled() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare j jsonb;
 begin
   perform nr_u();
-  with d as (select distinct user_id, (t0 at time zone 'Europe/Prague')::date as d from nr_let where stav in ('ok', 'k')),
+  with d as (select distinct user_id, (t0 at time zone 'Europe/Prague')::date as d from nr_let where stav in ('ok', 'k') and t0 >= nr_od()),
        f as (select user_id, min(d) as d0 from d group by user_id)
   select jsonb_build_object(
-    'hracu', (select count(*) from profiles where role <> 'teacher'),
+    'hracu', (select count(*) from profiles where nr_pocitany(id)),
     'dnes', (select count(distinct user_id) from d where d.d = nr_dnes()),
     'tyden', (select count(distinct user_id) from d where d.d >= nr_tyden(nr_dnes())),
     'navrat_den', (select round(100.0 * count(*) filter (where exists (select 1 from d x where x.user_id = f.user_id and x.d = f.d0 + 1)) / nullif(count(*), 0))
@@ -1566,9 +1574,9 @@ language plpgsql stable security definer set search_path = public as $$
 declare j jsonb;
 begin
   perform nr_u();
-  with h as (select p.id, pr.zdroj as z from profiles p left join nr_profil pr on pr.user_id = p.id where p.role <> 'teacher'),
+  with h as (select p.id, pr.zdroj as z from profiles p left join nr_profil pr on pr.user_id = p.id where nr_pocitany(p.id)),
   l as (select l.user_id, (l.t0 at time zone 'Europe/Prague')::date as d, l.rezim, l.yr, l.p1,
-               greatest(0, least(coalesce(l.dur, 0), coalesce(l.p1, 0) - l.p0)) as s from nr_let l where l.stav in ('ok', 'k')),
+               greatest(0, least(coalesce(l.dur, 0), coalesce(l.p1, 0) - l.p0)) as s from nr_let l where l.stav in ('ok', 'k') and l.t0 >= nr_od()),
   dd as (select l.user_id, l.d, count(*) as n, sum(l.s) / 60.0 as m from l group by l.user_id, l.d),
   f as (select l.user_id, min(l.d) as d0, count(*) as n, max(l.yr) filter (where l.rezim = 'k') as yr,
                max(l.p1) filter (where l.rezim = 'k' and l.yr = 1) as p1 from l group by l.user_id),

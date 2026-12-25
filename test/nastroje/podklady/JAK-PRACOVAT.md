@@ -211,3 +211,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   (obrázek dostal v chatu). Do ostré hry půjde s updatem 1.1 (celý `nr8_server.sql` + vydani.js). Místní Postgres: /tmp/pgd, PGHOST=/tmp/pg8 PGPORT=5455, sady serveru 33× OK.
 - Jména a známky ověřené 25. 12. večer: viz `studio/README.md`. Čeká se na Dominikův výběr jména hry.
 - Zbývá z 1.1: celá obrazovka na počítači (zjistit od Dominika, co přesně vadí), opravy z prvních hlášení (chybí seznam hlášení), potom klip 15 s (složka Video na ploše, přístup zatím nevyžádán).
+- K77 (25. 12. ~20:30, jen test/, čeká na SQL s 1.1): `nr_od()` = čas spuštění, `nr_pocitany(uid)`; `nr_u_prehled` a `nr_u_test` počítají jen lety po spuštění a jen účty
+  založené po spuštění nebo s letem po spuštění (asi 10 žáků, kteří hráli jen v hodině 15.–16. 12., Dominika ve statistikách mátlo). Seznam Účty je beze změny.
+- Rozhodnuto 25. 12. ~20:25: jméno hry zatím otevřené (Parcel Rocket nejblíž, ale špatně se vyslovuje; lepší jméno vzejde z příběhu/postavy nového kabátu – nenavrhovat znovu dřív).
+  Rámeček Brána 1 schválen. Celá obrazovka na počítači: nic se nestaví (přepínač v Nastavení stačí), z 1.1 vyškrtnuto. Opravy: Dominik pošle hlášení.
