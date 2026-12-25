@@ -18,7 +18,8 @@ U("hotovo", "Základ", "Co už stojí", "Hotovo k 25. 12. 2026", False, [
   ("test", "Čeká ve zkušební verzi", "Postavené a vyzkoušené, do ostré hry půjdou v updatech.", [
     "Odměny za nahlášené chyby|C", "Okno Co je nového|C", "Nový obchod: Dílna|C", "Nový obchod: Šatna|C"]),
   ("plan", "Plán studia", None, [
-    "Cíle, rozpočet a hranice domluvené|S", "Research se zdroji|C", "Plán studia a pravidla|C", "Tahle cesta|C"]),
+    "Cíle, rozpočet a hranice domluvené|S", "Research se zdroji|C", "Plán studia a pravidla|C", "Tahle cesta|C",
+    "Rozhodnuto 25. 12.: start 18. 3. 2027, jméno studia zůstává, kosmetika za ceny v korunách|D"]),
 ]),
 U("f0", "Fáze 0", "Tichý test", "25. 12. – 17. 1.", True, [
   ("vlny", "První vlny hráčů", "Každá vlna má vlastní odkaz, takže je vidět, odkud kdo přišel.", [
@@ -45,8 +46,9 @@ U("f1", "Fáze 1", "Základ veřejné verze", "4. 1. – 7. 2.", True, [
   ("en", "Angličtina", "Podmínka pro Reddit, itch.io i CrazyGames.", [
     "Všechny texty hry do jednoho slovníku|C", "Anglický překlad|C", "Projít anglické texty|D", "Přepínač jazyka v nastavení|C"]),
   ("jmeno", "Jméno a adresa", "Přesun na novou adresu je nejlevnější teď, dokud je hráčů málo.", [
-    "Ověřit ochranné známky kolem slova Ostrakon|C", "Rozhodnout jméno studia|D", "Vybrat jméno hry z návrhů|D",
-    "Koupit doménu u českého registrátora|D", "Přesunout hru na Cloudflare Pages a novou adresu|S", "Stará adresa přesměruje na novou|C"]),
+    "Ověřit ochranné známky kolem slova Ostrakon|C", "Rozhodnout jméno studia|D", "Vybrat anglické jméno hry z ověřených návrhů|D",
+    "Koupit doménu u českého registrátora|D", "Přesunout hru na Cloudflare Pages a novou adresu|S", "Stará adresa přesměruje na novou|C",
+    "Anglické návrhy jména ověřit na App Storu a v rejstřících známek|C"]),
   ("udaje", "Osobní údaje a provoz", "Tohle platí už pro bezplatnou hru.", [
     "Stránka o osobních údajích se jménem a kontaktem|S", "Ověřit, že databáze běží v regionu EU|D",
     "Ověřit tarif ElevenLabs u hudby a zvuků|D", "Pravidelná záloha databáze|C", "Podmínky hry na jednu stránku|C"]),
@@ -130,7 +132,7 @@ U("prop", V, "Propagace", "Videa od 11. 1., start 18. 3.", False, [
     "Discord, až si o něj hráči řeknou|D"]),
 ]),
 U("studio", V, "Studio Ostrakon Games", "Jméno a účty do poloviny ledna", False, [
-  ("nazev", "Jméno studia", "Celé jméno Ostrakon Games nikdo nepoužívá. Samotné slovo Ostrakon ale patří festivalu mangy a anime v Ostravě, který má i aplikaci na Google Play.", [
+  ("nazev", "Jméno studia", "Celé jméno Ostrakon Games nikdo nepoužívá. Samotné slovo Ostrakon ale patří festivalu mangy a anime v Ostravě, který má i aplikaci na Google Play. Rozhodnuto 25. 12.: jméno zůstává, známky se ještě ověří.", [
     "Vybrat název: Ostrakon Games|D", "Ověřit známky u ÚPV a EUIPO|C", "Rozhodnout: nechat, nebo změnit|D",
     "Ověřit volná jména účtů na sítích|D"]),
   ("logo", "Logo", None, [
@@ -161,6 +163,7 @@ U("insp", V, "Co si vzít z jiných her", "Podle researche", False, [
 ]
 json.dump(plan, open("plan.json", "w", encoding="utf8"), ensure_ascii=False, indent=0)
 done = ["hotovo.hra.0","hotovo.hra.1","hotovo.hra.2","hotovo.hra.3","hotovo.hra.4","hotovo.test.0","hotovo.test.1","hotovo.test.2","hotovo.test.3",
-        "hotovo.plan.0","hotovo.plan.1","hotovo.plan.2","hotovo.plan.3","studio.nazev.0","insp.wd.1"]
+        "hotovo.plan.0","hotovo.plan.1","hotovo.plan.2","hotovo.plan.3","hotovo.plan.4","studio.nazev.0","insp.wd.1",
+        "f1.jmeno.1","studio.nazev.2","penize.prodej.6"]
 json.dump({"v": 1, "updated": "2026-12-25", "done": {k: True for k in done}}, open("state.json", "w", encoding="utf8"), ensure_ascii=False)
 print("plan.json a state.json zapsány")
