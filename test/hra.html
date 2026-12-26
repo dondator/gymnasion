@@ -8269,7 +8269,7 @@ body.tight .sh-root .sh-grid.k17g {
             } else if (a.paused && now - cur.tp > 700) pl(cur);
             else if (o.v === 0 && o.to === 0) {
               // chystání dopředu: další kapitola, nebo druhé kolo téže skladby
-              const nx = st === "play" && t > PEND - PRE && (K21.fly || (yMode && pas < 3)) ? KAP[(pas + 1) % 4] : left < PRE ? cur.k : "";
+              const nx = st === "play" && t > PE() - PRE && (K21.fly || (yMode && pas < 3)) ? KAP[(pas + 1) % 4] : left < PRE ? cur.k : "";
               if (nx && !isBad(nx) && (o.k !== nx || o.a.currentTime > 0.05)) load(o, nx, 0);
             }
           }
@@ -10515,7 +10515,7 @@ body.tight .sh-root .sh-grid.k17g {
     ZT = [0, CHT, 2 * CHT],
     TEND = PEND,
     CM = [1, 1.25, 1.5, 2];
-  const zoneAt = (tt) => Math.max(0, Math.min(2, Math.floor(tt / CHT)));
+  const zoneAt = (tt) => Math.max(0, Math.min(2, Math.floor(tt / PE3()))); // K82: v Rudém měsíci úsek = 10 s
   let pas = 0,
     pasU = Math.max(0, Math.min(4, +LS.get("xm-santa-pas", 0) || 0)),
     pasSel = Math.min(pasU, 3),
@@ -10564,6 +10564,35 @@ body.tight .sh-root .sh-grid.k17g {
   // je Rudý měsíc (do návratu do menu), k = kolo (1 = obtížnost roku 1, 2 = roku 2 …), kT = stuha „Kolo N“ za letu,
   // S = uložený nejlepší výsledek týdne a dne (xm-santa-k21), wb0 = rekord týdne před tímto letem.
   const K21 = { on: false, fly: false, k: 1, kT: 0, S: null, wb0: 0, res: null, pos: 0 };
+  // >>> K82 – NOVÝ RUDÝ MĚSÍC (26. 12.): kolo = 4 krajiny po RMP.P s, obtížnost roste plynule s časem letu T (s od startu přes všechna
+  // kola, ne skokem na hranici kola). Hlavní páka je rychlost: v(T) = YVMAX − (YVMAX − v0)·e^(−T/tv), tedy čím rychleji, tím pomaleji
+  // přidává. Rozestupy překážek jsou v sekundách (gT): g1 + (g0 − g1)·e^(−T/tg) = lehký začátek, potom stálé; teprve u stropu rychlosti
+  // (od T = tc) rozestupy pomalu houstnou (÷ (1 + dK·(T − tc)), nejvýš ÷ dMx) a přibývá zvláštních překážek (sK, nejvýš × sMx).
+  // Rozehřátí: prvních w s jen sloupy od země a od stropu, kratší (len0 → 1 za lenT s), brány vyšší (gh0 px → 0 za ghT s), zvláštní
+  // překážky od podílu s0 → 1 za sT s, první koule nejdřív v b0 s. V = verze pravidel (server jinou verzi do Týdne nepočítá).
+  // Skóre jen z uletěného času: 500·p + 2·p² (p v s; počítá se celočíselně z tisícin, stejně jako nr_skore_rm na serveru).
+  // Laděno botem (README K82). Příběh a roky tohle nečtou: PE() a PE3() vrací mimo Rudý měsíc PEND a CHT.
+  const RMP = { V: 2, P: 30, v0: 300, tw: 40, tv: 170, g0: 4.6, g1: 2.4, tg: 40, tc: 300, dK: 0.004, dMx: 1.6, w: 90, c0: 0, cMx: 0.5, cT: 270, len0: 0.5, lenT: 150, gh0: 60, ghT: 150, s0: 0, sT0: 60, sT: 420, sK: 0.003, sMx: 1.4, b0: 150, bl0: 3, blT: 420, lt0: 240, ltw0: 0.6, ltwT: 500 };
+  const PE = () => (K21.fly ? RMP.P : PEND),
+    PE3 = () => (K21.fly ? RMP.P / 3 : CHT);
+  // čas letu od startu (s) v čase kapitoly tt
+  const rmT = (tt) => ((K21.k - 1) * 4 + pas) * RMP.P + Math.max(0, Math.min(RMP.P, tt == null ? t : tt));
+  const rmV = (T) => YVMAX - (YVMAX - RMP.v0) * Math.exp(-Math.max(0, T - RMP.tw) / RMP.tv),
+    rmCap = (T) => Math.min(RMP.dMx, 1 + RMP.dK * Math.max(0, T - RMP.tc)),
+    rmG = (T) => (RMP.g1 + (RMP.g0 - RMP.g1) * Math.exp(-T / RMP.tg)) / rmCap(T),
+    rmE = (k, T) => {
+      if (T == null) T = rmT();
+      if (k === "cc") return RMP.c0 + (RMP.cMx - RMP.c0) * Math.max(0, Math.min(1, (T - RMP.w) / RMP.cT));
+      if (k === "bl") return RMP.bl0 + (1 - RMP.bl0) * Math.min(1, T / RMP.blT);
+      if (k === "ltW") return RMP.ltw0 * (1 - Math.min(1, T / RMP.ltwT));
+      return k === "len" ? RMP.len0 + (1 - RMP.len0) * Math.min(1, T / RMP.lenT) : k === "gh" ? RMP.gh0 * (1 - Math.min(1, T / RMP.ghT)) : Math.min(RMP.sMx, (RMP.s0 + (1 - RMP.s0) * Math.max(0, Math.min(1, (T - RMP.sT0) / (RMP.sT - RMP.sT0)))) * (1 + RMP.sK * Math.max(0, T - RMP.tc)));
+    };
+  // skóre z pozice p (s od startu): celá čísla z tisícin sekundy, aby hra i server daly přesně totéž
+  const rmSc = (p) => {
+    const q = Math.round(Math.max(0, p) * 1000);
+    return Math.floor((250000 * q + q * q) / 500000);
+  };
+  // <<< K82
   // obtížnost (laděno botem)
   // Obtížnost po pasážích: [začátek, konec pasáže], mezi tím lineárně podle t/PEND.
   // gT = čas mezi skupinami překážek v sekundách (ne v pixelech), aby rychlost nedělala hru nehratelnou.
@@ -10727,7 +10756,7 @@ body.tight .sh-root .sh-grid.k17g {
   // nová mechanika úseku (zi), která se v něm ukazuje poprvé: cedulka + v prvním úseku kapitoly samostatně
   const NEW6 = { 3: "lc", 4: "bob", 6: "spin", 7: "lt", 9: "mg" },
     SOLO6 = { 3: "lc", 6: "spin", 9: "mg" };
-  const forest1 = () => (!yMode || (K21.fly && K21.k < 2)) && pas === 0 && t < CHT;
+  const forest1 = () => (K21.fly ? K21.k < 2 && pas === 0 && t < RMP.w : !yMode && pas === 0 && t < CHT); // K82: rozehřátí Rudého měsíce
   // K57 – LEHČÍ ZAČÁTEK ROKU 1 (jen příběh; roky 2+ a Rudý měsíc berou F1 / FS / DF přímo a tohle se jich netýká).
   // 13 hodnot = začátek úseku 1.1, 1.2 … 4.3 a konec cesty, mezi nimi plynule. gT, bl = násobek rozestupů překážek a koulí,
   // v = násobek rychlosti, gh = o kolik px je vyšší mezera pevné brány,
@@ -10944,7 +10973,7 @@ body.tight .sh-root .sh-grid.k17g {
       dist = distAt(t);
       nextObs = dist + 700;
       nextPU = t + 12;
-      nextBall = (!yMode || K21.fly) && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : t + 6;
+      nextBall = K21.fly ? RMP.b0 : !yMode && pas === 0 ? Math.max(2 * CHT + 4, t + 6) : t + 6; // K82: první koule Rudého měsíce v RMP.b0 s
       zi = pas * 3 + s0;
       zone = PAS[pas].look[s0];
       scN = zi;
@@ -11168,7 +11197,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (r3z === -2 || (r3z < 0 && k6Spawn(x))) return;
     // k6f = nová mechanika úseku vynucená samostatně (po chvíli klidu), viz k6Spawn
     const k6f = K6.force,
-      kind = k6f === "spin" ? 0.99 : rnd() * (forest1() ? zw[1] : 1);
+      kind = k6f === "spin" ? 0.99 : rnd() * (K21.fly ? zw[1] + (1 - zw[1]) * rmE("cc") : forest1() ? zw[1] : 1); // K82: volných trámů přibývá s časem letu
     K6.force = "";
     let o;
     if (kind < zw[0]) {
@@ -11200,7 +11229,7 @@ body.tight .sh-root .sh-grid.k17g {
     let gated = false;
     if (o.k === "ch" && rnd() < dfv("gate")) {
       gated = true;
-      const gh = FS[ch].gh ? dfv("gh") : DF.gh[ch] + (yMode ? 0 : e57("gh")), // K57
+      const gh = FS[ch].gh ? dfv("gh") : DF.gh[ch] + (yMode ? (K21.fly ? rmE("gh") : 0) : e57("gh")), // K57, K82
         h = GROUND - (o.y - o.len / 2) - CEIL + 10 - gh;
       if (h > 60) {
         const o2 = { k: "ic", x, y: CEIL - 10 + h / 2, len: h, a: Math.PI / 2, spin: 0, min: 999 };
@@ -11330,7 +11359,8 @@ body.tight .sh-root .sh-grid.k17g {
     K6.due = k;
     const nx = t + (k === "lt" ? 5 : R(4, 6.5));
     // K43: v lese a ve městě roku 4 nový úsek pauzu mezi vlnami nezkrátí (jinak by vln bylo moc a bylo by to odpočívadlo)
-    if (!LT.ph) LT.next = k43On() && pas < 2 && t > 1 && t % PEND > 1 ? Math.max(nx, LT.next) : nx;
+    // K82: v Rudém měsíci (úsek 10 s) se první vlna plánuje jen na začátku kapitoly
+    if (!LT.ph && !(K21.fly && zi % 3)) LT.next = k43On() && pas < 2 && t > 1 && t % PE() > 1 ? Math.max(nx, LT.next) : nx;
   }
   // které zvláštní hrozby jsou právě na obrazovce
   function k6Kinds() {
@@ -11634,7 +11664,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (boostTo > 0 || storyCalm() || sledT > 0) return false;
     const dur = LT.prep + 1, // K61: ve vlně čas kapitoly stojí, běží jen příprava, než odletí poslední překážky
       // příprava se vejde do úseku; klid po vlně se nepotká s klidem na konci kapitoly ani se závěrečnou bouří na pólu
-      end = Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9);
+      end = K21.fly ? RMP.P - 3.6 - LT.kr[pas] : Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9); // K82
     return t + dur < end;
   }
   // K61: odměna za přežitou vlnu: po ní chvíle klidu (LT.ky, LT.kr) a v ní dvě až tři řady dárků. Postup už zase běží.
@@ -12528,7 +12558,7 @@ body.tight .sh-root .sh-grid.k17g {
       } catch (e) {}
     // K20: GYW.flight se volá až na konci fin() (souhrn letu die.k7 a dárky die.gEarn už jsou spočítané)
     // K53: t běží v každé kapitole od nuly i v příběhu; bez pas × PEND server od 2. kapitoly lety odmítal (cíl před startem)
-    const n8pos = K21.fly ? k21Pos() : pas * PEND + (passDone || won ? PEND : t);
+    const n8pos = K21.fly ? k21End() : pas * PEND + (passDone || won ? PEND : t);
     maxTg();
     fin.pm = maxT;
     if (!yMode && t > maxT) {
@@ -12818,7 +12848,7 @@ body.tight .sh-root .sh-grid.k17g {
     zoneT = Math.max(0, zoneT - dt);
     prStep(dt * bk, v);
     if (k6Step(dt, v)) return;
-    if (t >= PEND) {
+    if (t >= PE()) {
       if (K21.fly && pas === 3) {
         k21Round();
         return;
@@ -13005,7 +13035,7 @@ body.tight .sh-root .sh-grid.k17g {
       const f0 = pas === 0;
       balls.push({ w: f0 ? 1.5 : 1.1, y, x: VW + 30, fired: false });
       // K16: v roce les jako 3. úsek roku 1 (čas yTe), koule podle hustoty roku (yDnK)
-      nextBall = t + (pas === 0 ? (Math.max(3.2, R(6, 10) - (yMode ? yTe(t) : t) * 0.03) * DF.bl[0] * 1.35 * (yMode ? 1 : e57("bl"))) / (yMode ? yDnK() : 1) : (dfv("bl") * R(0.8, 1.25)) / (yMode ? yDnK() : 1));
+      nextBall = t + (pas === 0 ? (Math.max(3.2, R(6, 10) - (yMode ? yTe(t) : t) * 0.03) * DF.bl[0] * 1.35 * (yMode ? (K21.fly ? rmE("bl") : 1) : e57("bl"))) / (yMode ? yDnK() : 1) : (dfv("bl") * R(0.8, 1.25)) / (yMode ? yDnK() : 1));
     }
     for (const b of balls) {
       if (!b.fired) {
@@ -13989,12 +14019,13 @@ body.tight .sh-root .sh-grid.k17g {
   // údaje ke zprávě: v pauze místo letu, jinak nejdál odemčené místo; zařízení bez čehokoli osobního
   function ohCtx() {
     const fly = st === "play",
-      p = fly ? pas * PEND + t : pasU >= 4 ? ycU * YH : Math.min(secU, 11) * CHT;
+      pe = fly ? PE() : PEND,
+      p = fly ? pas * pe + t : pasU >= 4 ? ycU * YH : Math.min(secU, 11) * CHT;
     return {
       verze: OHV,
       rok: K21.fly ? K21.k || 1 : fly ? (yMode ? yFl : 1) : pasU >= 4 ? yr : 1,
-      kap: Math.min(4, Math.floor(p / PEND) + 1),
-      pul: p % PEND >= PEND / 2 ? 2 : 1,
+      kap: Math.min(4, Math.floor(p / pe) + 1),
+      pul: p % pe >= pe / 2 ? 2 : 1,
       let: S12.fl,
       w: innerWidth,
       h: innerHeight,
@@ -15353,12 +15384,13 @@ body.tight .sh-root .sh-grid.k17g {
     // K39: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
     yL = () => (K21.fly || yP() < 2 ? 0 : Math.min(7, yP())),
     yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
-    yDnK = () => (yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())),
+    yDnK = () => (K21.fly ? rmCap(rmT()) : yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())), // K82: Rudý měsíc houstne až u stropu rychlosti
     ySpc = (v) => (yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
     yLtK = () => (yL() ? Y16.lN[yL()][pas] : k43On() ? Y16.lN[4][pas] : 1), // K60: blesky od kola 4 jako v roce 4
     yCalm = () => (yL() ? Y16.cN[yL()] : 0),
     // K21: kolo 1 Rudého měsíce = rok 1 v čase kapitoly (tt), od kola 2 jako rok N
-    yTe = (tt) => (K21.fly && K21.k < 2 ? Math.max(0, Math.min(PEND, tt)) : 2 * CHT + Math.max(0, Math.min(PEND, tt)) / 3);
+    // K82: Rudý měsíc = 3. úsek kapitoly roztažený přes RMP.P s (ve všech kolech)
+    yTe = (tt) => (K21.fly ? 2 * CHT + (Math.max(0, Math.min(RMP.P, tt)) / RMP.P) * CHT : 2 * CHT + Math.max(0, Math.min(PEND, tt)) / 3);
   // hodnota roku 1 v kapitole p v čase tt (stejně jako dfv mimo rok)
   function y1v(k, p, tt) {
     const F = FS[p];
@@ -15381,9 +15413,8 @@ body.tight .sh-root .sh-grid.k17g {
     return Math.min(Y16.VMAX, DF.v[3][1] * f * yVK(N));
   }
   function yV(tt) {
-    const u = Math.max(0, Math.min(1, tt / PEND));
-    // K21: kolo 1 Rudého měsíce má rychlosti roku 1 (DF.v), další kola jako rok N
-    let v = K21.fly && K21.k < 2 ? DF.v[pas][0] + (DF.v[pas][1] - DF.v[pas][0]) * u : yVAt(yP(), pas, tt);
+    if (K21.fly) return rmV(rmT(tt)); // K82: rychlost Rudého měsíce jen podle času letu
+    let v = yVAt(yP(), pas, tt);
     // let přes hranici kapitol: rychlost se srovná plynule během prvních Y16.carry s (žádné cuknutí)
     if (yVc && tt < Y16.carry) v = yVc + ((v - yVc) * Math.max(0, tt)) / Y16.carry;
     return v;
@@ -15401,8 +15432,17 @@ body.tight .sh-root .sh-grid.k17g {
   const k43On = () => yMode && (K21.fly ? K21.k >= 4 : yP() === 4); // K60: v Rudém měsíci od kola 4
   function ydv(k) {
     const q4 = k43On() && K43LT[pas] && K43LT[pas][k];
-    if (q4) return q4[0] + (q4[1] - q4[0]) * Math.max(0, Math.min(1, t / PEND));
+    if (q4) return q4[0] + (q4[1] - q4[0]) * Math.max(0, Math.min(1, t / PE()));
     let v = y1v(k, R3M.fz >= 0 && R3M.K[k] ? R3M.fz : pas, yTe(t)); // K42: cizí překážka má hodnoty své kapitoly
+    if (K21.fly) {
+      // K82: druhy překážek podle kapitoly (tabulky roku 1), míra podle času letu
+      if (k === "gT") return rmG(rmT());
+      if (k === "lw") return rmT() < RMP.lt0 ? 0 : v;
+      if (k === "bl") return v * rmE("bl");
+      if (k === "ltW") return v + rmE("ltW");
+      if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) return Math.min(0.65, v * rmE("sN"));
+      return k === "mL" ? v * rmE("len") : k === "gh" ? v + rmE("gh") : v;
+    }
     if (k === "gT") v /= yDnK();
     else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, ySpc(v));
     else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const e = Y16.eN[yL()]; v = k === "bl" ? v * e.bl[pas] : k === "gh" ? v + e.gh[pas] : v * e.len[pas]; } // K78
@@ -15564,11 +15604,14 @@ body.tight .sh-root .sh-grid.k17g {
   // přechod do další pasáže bez zastavení
   function yNextPas() {
     msCheck();
-    yVc = baseV(t);
+    yVc = K21.fly ? 0 : baseV(t);
     pas++;
-    t -= PEND;
-    nextBall -= PEND;
-    nextPU -= PEND;
+    {
+      const pe = PE();
+      t -= pe;
+      nextBall -= pe;
+      nextPU -= pe;
+    }
     zi = pas * 3;
     zone = PAS[pas].look[0];
     zoneT = 3;
@@ -15602,9 +15645,9 @@ body.tight .sh-root .sh-grid.k17g {
     prizes: "Odměny týdne",
     pz: ["1. místo", "2. místo", "3. místo", "4.–10. místo", "Účast (3 dny)"],
     no: "Tady neplatí:",
-    noL: "vylepšení ani výbava",
+    noL: "vylepšení, Náskok, Štít",
     yes: "Platí:",
-    yesL: "postava, pohon, stopa",
+    yesL: "postava, pohon, stopa, gadget",
     rules: ["Start vždy<br>v lese", "Jeden pád<br>= konec", "Pokusů,<br>kolik chceš"],
     route: ["Les", "Město", "Mraky", "Pól"],
     loop: "↻ dokola",
@@ -15628,13 +15671,11 @@ body.tight .sh-root .sh-grid.k17g {
   };
   const t21 = (k, o) => String(TXT21[k]).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
   // kolo a čas v kapitole → pozice od startu (s) a skóre; stejné vzorce má server (nr_skore_rm)
-  const k21Pos = () => (K21.k - 1) * 4 * PEND + pas * PEND + Math.max(0, Math.min(PEND, t));
-  function k21Sc(k, p, tt) {
-    if (k >= 2) return yScAt(k, p, tt);
-    const q = p * PEND + Math.max(0, Math.min(PEND, tt)),
-      s = Math.min(12, Math.floor(q / CHT));
-    return s >= 12 ? SVC[12] : Math.floor(SVC[s] + SV[s] * Math.min(1, (q - s * CHT) / CHT));
-  }
+  // K82: kapitola má RMP.P s, kolo 4 kapitoly; skóre rmSc jen z pozice
+  const k21Pos = () => rmT();
+  const k21Sc = (k, p, tt) => rmSc(((k - 1) * 4 + p) * RMP.P + Math.max(0, Math.min(RMP.P, tt)));
+  // po pádu platí pozice na desetiny sekundy: tu dostane server (N8.end), takže skóre ve hře a na serveru je stejné číslo
+  const k21End = () => Math.round(k21Pos() * 10) / 10;
   // týden = od pondělí (místní datum; k7Today umí podstrčený den)
   function k21Mon(ds) {
     const d = new Date(ds + "T12:00:00");
@@ -15645,7 +15686,8 @@ body.tight .sh-root .sh-grid.k17g {
     const td = k7Today(),
       wk = k21Mon(td);
     let S = K21.S || LS.get("xm-santa-k21", null) || {};
-    if (S.w !== wk) S = { w: wk, wb: 0, wk: 0, n: 0, days: [], d: td, db: 0 };
+    // K82: rekord nahraný podle starých pravidel (bez v nebo jiná verze) se nepočítá
+    if (S.w !== wk || (S.v || 1) !== RMP.V) S = { v: RMP.V, w: wk, wb: 0, wk: 0, n: 0, days: [], d: td, db: 0 };
     if (S.d !== td) {
       S.d = td;
       S.db = 0;
@@ -15654,8 +15696,9 @@ body.tight .sh-root .sh-grid.k17g {
     return S;
   }
   // rekord týdne: místní, nebo ze serveru (jiné zařízení), co je víc
-  const k21Wb = () => Math.max(k21Load().wb || 0, +((N8.st().info || {}).rm_tyden || 0) || 0);
+  const k21Wb = () => Math.max(k21Load().wb || 0, (N8.rmOn() && +((N8.st().info || {}).rm_tyden || 0)) || 0);
   function k21Fin(sc) {
+    sc = rmSc(k21End());
     const S = k21Load(),
       nw = sc > K21.wb0 && sc > 0;
     if (sc > S.wb) {
@@ -15666,18 +15709,18 @@ body.tight .sh-root .sh-grid.k17g {
     S.n = (S.n || 0) + 1;
     if (S.days.indexOf(S.d) < 0) S.days.push(S.d);
     LS.set("xm-santa-k21", S);
-    K21.res = { sc, k: K21.k, nw, wb: Math.max(K21.wb0, sc), pos: k21Pos(), pas, t };
+    K21.res = { sc, k: K21.k, nw, wb: Math.max(K21.wb0, sc), pos: k21End(), pas, t };
   }
   // konec pólu: další kolo od lesa, rychlejší (stuha „Kolo N“ místo uvedení kapitoly)
   function k21Round() {
     msCheck();
-    yVc = baseV(t);
+    yVc = 0; // K82: rychlost je spojitá v čase letu
     K21.k++;
     if (R3.z[0] !== kolN(K21.k)) rokPal(kolN(K21.k)); // jen při skoku bez předchozího kroku (zkoušky); jinak vzhled připravil rokStep
     pas = 0;
-    t -= PEND;
-    nextBall -= PEND;
-    nextPU -= PEND;
+    t -= RMP.P;
+    nextBall -= RMP.P;
+    nextPU -= RMP.P;
     zi = 0;
     zone = PAS[0].look[0];
     zoneT = 3;
@@ -15842,6 +15885,9 @@ body.tight .sh-root .sh-grid.k17g {
       "</b> " +
       TXT21.yesL +
       "</div></div>" +
+      '<div class="ak-slots k21sl">' +
+      gadSlotsH(true) +
+      "</div>" +
       '<div class="ak-row"><div class="ak-rl"></div><button class="ak-btn main go k21go" id="go">' +
       ai("play") +
       TXT21.go +
@@ -15904,7 +15950,7 @@ body.tight .sh-root .sh-grid.k17g {
       two = (R.k || 1) >= 2;
     let h = '<div class="ak-chap k21s' + (two ? " k2" : "") + '" data-k="' + (R.k || 1) + '">';
     for (let k = 0; k < 4; k++) {
-      const u = k < R.pas ? 1 : k > R.pas ? 0 : Math.max(0, Math.min(1, R.t / PEND)),
+      const u = k < R.pas ? 1 : k > R.pas ? 0 : Math.max(0, Math.min(1, R.t / RMP.P)),
         here = k === R.pas;
       h +=
         '<div class="' +
@@ -16077,8 +16123,8 @@ body.tight .sh-root .sh-grid.k17g {
   function prStep(dt, v) {
     if (K21.fly) rokStep();
     if (!PR.on) {
-      if (!yMode || !(pas < 3 || K21.fly) || t >= PEND) return;
-      const m = PX + baseV(t) * (PEND - t + 0.6 * Math.min(sledT, PEND - t)),
+      if (!yMode || !(pas < 3 || K21.fly) || t >= PE()) return;
+      const m = PX + baseV(t) * (PE() - t + 0.6 * Math.min(sledT, PE() - t)),
         L = Math.round(baseV(t) * PR.T);
       if (m > VW + L / 2 + 60) return;
       PR.L = L;
@@ -16094,7 +16140,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (LT.ph) PR.lt = dist; // kde skončila bouřka (klid se počítá i od ní)
     if (PR.m > PX) {
-      const r = PEND - t;
+      const r = PE() - t;
       if (r > 0) PR.m = PX + ((PR.m - PX) * r) / (r + dt);
       else PR.m = PX + v * r;
     } else PR.m -= v * dt;
@@ -16120,7 +16166,7 @@ body.tight .sh-root .sh-grid.k17g {
     return nextObs > dist;
   }
   // koule, holubi, kulové blesky: žádná, která by k Santovi doletěla v klidu (varování 1,1–1,5 s + let asi 0,7 s)
-  const prHoldBall = () => PR.on && PR.m > PX && PEND - t < 2.8;
+  const prHoldBall = () => PR.on && PR.m > PX && PE() - t < 2.8;
   // řetězy a ledové brány patří jen do své kapitoly; před hranicí ani do klidu (řetěz vzniká až o 300 px dál než překážka)
   const prNoK6 = (x) => PR.on && (PR.m > PX ? x + 300 > PR.m - PR.cA * baseV(t) : false);
   // přelet hranice (yNextPas, k21Round)
@@ -16132,7 +16178,7 @@ body.tight .sh-root .sh-grid.k17g {
   // první snímek přechodu už nic velkého nekreslí. Volá drawWorldBack (potřebuje kameru světa). Hotové vrstvy se do začátku
   // přechodu „osahávají“, aby je úklid pruhů nesmazal.
   function prPre() {
-    if (st !== "play" || !yMode || !(pas < 3 || K21.fly) || t < PEND - PR.pre || t >= PEND) {
+    if (st !== "play" || !yMode || !(pas < 3 || K21.fly) || t < PE() - PR.pre || t >= PE()) {
       PR.q = null;
       return;
     }
@@ -17197,7 +17243,8 @@ body.tight .sh-root .sh-grid.k17g {
         });
     }
     // K21: Rudý měsíc – server ho umí, když nr_info hlásí měřítko 'rm' (nr8_server.sql s blokem K21)
-    const rmOn = () => on() && (S.info || {}).meritko === "rm";
+    // K82: a jen když má server stejnou verzi pravidel (rm_v); jinak se hraje bez žebříčku jako bez připojení
+    const rmOn = () => on() && (S.info || {}).meritko === "rm" && +(S.info || {}).rm_v === RMP.V;
     function rmStart() {
       PEN.begin();
       S.p0 = 0;
@@ -17210,7 +17257,7 @@ body.tight .sh-root .sh-grid.k17g {
         if (can() && (S.avail === null || !navigator.onLine)) S.off = TX.off;
         return;
       }
-      S.run = rpc("nr_rm_start")
+      S.run = rpc("nr_rm_start", { p_v: RMP.V })
         .then((d) => {
           if (d && d.ok) return d.id;
           S.off = TX.rej + ((d && d.duvod) || "");
@@ -19241,8 +19288,8 @@ body.tight .sh-root .sh-grid.k17g {
   let gadOwn = LS.get("xm-santa-gad", []) || [],
     gadSel = (LS.get("xm-santa-gsel", []) || []).filter((g2) => gadOwn.indexOf(g2) >= 0).slice(0, 1);
   const gadHas = (id) => gadSel[0] === id;
-  // Rudý měsíc je jen o umu: vybraný gadget v něm nemá žádný účinek (26. 12.). gadHas = co je vybrané (obchod), gadFx = co platí v letu.
-  const gadFx = (id) => !K21.fly && gadHas(id);
+  // gadHas = co je vybrané (obchod), gadFx = co platí v letu. K82: gadget platí i v Rudém měsíci (ráno 26. 12. byl vypnutý).
+  const gadFx = (id) => gadHas(id);
   function gadBuy(id) {
     const x = GAD.find((q) => q.id === id);
     if (!x || !unl().gad || gadOwn.indexOf(id) >= 0) return false;
@@ -28392,7 +28439,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (n || R3.yr || kolN(K21.k + 1)) rokBase();
     if (pas === 3) {
       const m = kolN(K21.k + 1);
-      if (t > PEND - PR.pre - 0.5 && R3.z[0] !== m) {
+      if (t > PE() - PR.pre - 0.5 && R3.z[0] !== m) {
         rokZ(m, 0, 3);
         PR.q = null;
       }
@@ -31384,13 +31431,13 @@ body.tight .sh-root .sh-grid.k17g {
       k = K21.fly ? 900 + pas : (yMode ? 100 : 0) + q;
     if (k === BLK.k) return BLK;
     BLK.k = k;
-    BLK.a = K21.fly ? pas * PEND : q * L;
-    BLK.b = BLK.a + (K21.fly ? PEND : L);
+    BLK.a = K21.fly ? pas * RMP.P : q * L;
+    BLK.b = BLK.a + (K21.fly ? RMP.P : L);
     return BLK;
   }
   function lisU() {
     const B = lisBl();
-    return Math.max(0, Math.min(1, (pas * PEND + Math.min(t, PEND) - B.a) / (B.b - B.a)));
+    return Math.max(0, Math.min(1, (pas * PE() + Math.min(t, PE()) - B.a) / (B.b - B.a)));
   }
   const lpPc = (u) => Math.floor(u * 100 + 1e-6);
   const PCT = { n: -1, s: "" };
@@ -32212,13 +32259,13 @@ body.tight .sh-root .sh-grid.k17g {
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),
       // K21: Rudý měsíc – stav (on, fly, kolo k, stuha kT, uložený týden S, rekord týdne před letem wb0, výsledek res)
-      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: { x: W / 2 - 124, y: 9, w: 248, h: 37, lab: k40Kolo() }, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t) }),
+      k21: () => ({ on: K21.on, fly: K21.fly, k: K21.k, kT: K21.kT, S: Object.assign({}, k21Load()), wb0: K21.wb0, res: K21.res, rk: K21.rk || 0, yMode, pas, t, score: score(), pos: K21.fly ? k21Pos() : 0, show: k21Show(), open: k21Open(), hud: { x: W / 2 - 124, y: 9, w: 248, h: 37, lab: k40Kolo() }, screen, lvF: ["mag", "x2", "sled", "gval", "met"].map(lvF), magD: magD(), x2D: x2D(), sledD: sledD(), met: EF.met(lvF("met")), v: baseV(t), RM: RMP, pe: PE(), gT: K21.fly ? rmG(rmT()) : 0, dn: K21.fly ? rmCap(rmT()) : 1 }),
       // pre = obrazovka před startem, go = start letu (jako tlačítko Letět), sc = skóre (kolo, kapitola, čas), round = konec pólu
       // K32: přechod mezi kapitolami (stav, PR = konstanty, kind = barvy úlomků, pz = kapitola pod Santou, f = podíl nové krajiny)
       rok3: (n) => (n == null ? { z: R3.z.slice(), a: R3.a, b: R3.b, G: R3.G, sck: sc.map((o) => o.z), yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
       k32: () => ({ kind: slKind, lcs, fx, sky: skyC, on: PR.on, lo: PR.lo, hd: PR.hd, qi: PR.qi, qn: PR.q ? PR.q.length : 0, pz: prPas(PX), f: prF(PX), m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, PR }),
       
-      k79: () => K79.st, k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
+      k79: () => K79.st, k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, scP: rmSc, v: rmV, g: rmG, e: rmE, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
       postup: { sc: postupSc, at: postupAt, my: postupMy },
