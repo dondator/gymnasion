@@ -152,7 +152,7 @@
         sync: k17Sync,
         flag: k17SetFlag,
         tone: (L) => k17Look(L || loadout()),
-        trail: (k, n) => { const L = loadout(), sd = seed; seed = 7; K17.fp = k17Tone(L).fl; K17.pa = k17Look(L).pal; const r = []; for (let i = 0; i < (n || 20); i++) r.push(k === "fire" ? mkTrail("fire", 0, 0) : k17Trail(k, 0, 0, L)); seed = sd; return r.map((p) => ({ c: p.c, sh: p.sh })); },
+        trail: (k, n) => { const L = loadout(), sd = seed; seed = 7; K17.fp = k92Tone(L).fl; K17.pa = k92Pal(L); const r = []; for (let i = 0; i < (n || 20); i++) r.push(k === "fire" ? mkTrail("fire", 0, 0) : k17Trail(k, 0, 0, L)); seed = sd; return r.map((p) => ({ c: p.c, sh: p.sh })); },
         reload: () => location.reload(),
       },
       k7day: (d) => {

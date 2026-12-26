@@ -895,23 +895,25 @@
     const pk = {
       // lízátková raketa: bílo-červené proužky, zelená mašle
       hul: (c, T, fl) => {
-        const cx = -27;
-        k17Poly(c, "#17995C", [cx - 9, 6, cx - 19, 22, cx - 8, 18]);
-        k17Poly(c, "#1FBF74", [cx + 9, 6, cx + 18, 22, cx + 8, 18]);
+        // K92: proužky v barvě pohonu (výchozí červená), mašle zelená; u zelené hole červená
+        const cx = -27,
+          G = T.b === "#1FBF74" ? ["#C81C28", "#F0303A", "#FF9AA0"] : ["#17995C", "#1FBF74", "#7CE6AE"];
+        k17Poly(c, G[0], [cx - 9, 6, cx - 19, 22, cx - 8, 18]);
+        k17Poly(c, G[1], [cx + 9, 6, cx + 18, 22, cx + 8, 18]);
         k17R(c, "#FFFFFF", cx - 10, -30, 20, 49, 10);
         c.save();
         c.beginPath();
         c.roundRect(cx - 10, -30, 20, 49, 10);
         c.clip();
-        for (let i = 0; i < 6; i++) k17Poly(c, "#F0303A", [cx - 12, -28 + i * 11, cx + 12, -38 + i * 11, cx + 12, -32.5 + i * 11, cx - 12, -22.5 + i * 11]);
+        for (let i = 0; i < 6; i++) k17Poly(c, T.b, [cx - 12, -28 + i * 11, cx + 12, -38 + i * 11, cx + 12, -32.5 + i * 11, cx - 12, -22.5 + i * 11]);
         c.fillStyle = "rgba(5,13,46,.16)";
         c.fillRect(cx + 3.5, -31, 8, 52);
         c.restore();
-        k17Poly(c, "#1FBF74", [cx, -8, cx - 11, -14, cx - 11, -2]);
-        k17Poly(c, "#17995C", [cx, -8, cx + 11, -14, cx + 11, -2]);
-        k17C(c, "#7CE6AE", cx, -8, 3.4);
+        k17Poly(c, G[1], [cx, -8, cx - 11, -14, cx - 11, -2]);
+        k17Poly(c, G[0], [cx, -8, cx + 11, -14, cx + 11, -2]);
+        k17C(c, G[2], cx, -8, 3.4);
         k17R(c, "#6F83BD", cx - 6, 18, 12, 4, 1.5);
-        if (fl) k17Flame(c, cx, 22, 1.2, TONE.warm.fl);
+        if (fl) k17Flame(c, cx, 22, 1.2, T.fl);
       },
       // svazek balónků: bez plamene, houpe se
       balon: (c, T) => {
@@ -1143,6 +1145,9 @@
         ["balon", "Balónky", 1, 8000, { pev: 1, nofl: 1, at: [-16, 12] }],
         ["ohnost", "Prskavka", 2, 24000, { pev: 1, at: [-27, 23] }],
         ["motyl", "Motýlí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-24, 12] }],
+        // K92: dva pohony s vlastním pohybem; set = postava, ke které patří (kresba je u pack() v bloku K92)
+        ["draci", "Dračí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-34, 4], set: "rytir", k92: 1 }],
+        ["delo", "Lodní dělo", 2, 24000, { pev: 1, at: [-41, 22], set: "pirat", k92: 1 }],
       ],
       trail: [
         ["cukr", "Cukroví", 1, 8000, { lim: 1, pev: 1 }],
@@ -1161,3 +1166,78 @@
     }
     return { ch, hd, ab, pk, tr, shp: shpN, IT, on, at };
   })();
+  // >>> K92 – BARVY POHONŮ (27. 12.). Barva pohonu se už neřídí postavou: každý pohon má svou výchozí barvu a několik barev ke koupi
+  // (u každého typu jiný výběr). Barva = varianta pohonu (SHOP[..][4], sel.v["rocket:id"], vlastnictví "v:rocket:id:barva", v look jako pv).
+  // PB = barvy (stejný tvar jako TONE: b/b2 plocha a stín, t lem, l světlá, fl plamen, p částice), PBN = název a kolečko v obchodě.
+  // Ceny barev drží i server (nr_pen_cenik → barvy, nákup druhem „barva“). Starší barvy rakety (red … rainbow) zůstávají těm, kdo je mají.
+  const PB = {
+    cervena: TONE.warm,
+    ledova: TONE.ice,
+    zlata: TONE.gold,
+    modra: { b: "#2B5BE0", b2: "#1B3FA8", t: "#FFD21F", l: "#CFE0FF", fl: ["#2B5BE0", "#3D8BFF", "#9CC8FF", "#FFFFFF"], p: ["#9CC8FF", "#3D8BFF", "#FFFFFF", "#FFD21F"] },
+    zelena: { b: "#1FBF74", b2: "#14895A", t: "#FFD21F", l: "#D6FFE9", fl: ["#14895A", "#1FBF74", "#A8F5C8", "#FFFFFF"], p: ["#A8F5C8", "#1FBF74", "#FFFFFF", "#FFD21F"] },
+    fialova: { b: "#8B3FD9", b2: "#5F23A8", t: "#FFD21F", l: "#EBD9FF", fl: ["#6A2BC0", "#B05CFF", "#E2C6FF", "#FFFFFF"], p: ["#E2C6FF", "#B05CFF", "#FFFFFF", "#FFD21F"] },
+    ruzova: { b: "#FF6FA5", b2: "#D9457F", t: "#FFFFFF", l: "#FFE3F1", fl: ["#D9457F", "#FF6FA5", "#FFC2DA", "#FFFFFF"], p: ["#FFC2DA", "#FF6FA5", "#FFFFFF", "#FFE3F1"] },
+    cerna: { b: "#2A3550", b2: "#161D33", t: "#F0303A", l: "#C9D3EA", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#F0303A", "#C9D3EA"] },
+    tyrkys: { b: "#1FB5A8", b2: "#117F78", t: "#FFD21F", l: "#D2FFF8", fl: ["#117F78", "#1FB5A8", "#9FF2E6", "#FFFFFF"], p: ["#9FF2E6", "#1FB5A8", "#FFFFFF", "#FFD21F"] },
+    oranz: { b: "#FF8A1F", b2: "#D4620A", t: "#FFFFFF", l: "#FFE9CC", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#FFE9CC"] },
+    // lodní dělo: černé železo se zlatými obručemi
+    zelezo: { b: "#3A4668", b2: "#232C4A", t: "#FFD21F", l: "#AEBBE0", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#AEBBE0"] },
+  };
+  const PBN = {
+    cervena: ["Červená", "#F0303A", 1000],
+    modra: ["Modrá", "#2B5BE0", 1000],
+    zelena: ["Zelená", "#1FBF74", 1000],
+    ledova: ["Ledová", "#6FCBF5", 1000],
+    tyrkys: ["Tyrkysová", "#1FB5A8", 1000],
+    oranz: ["Oranžová", "#FF8A1F", 1000],
+    fialova: ["Fialová", "#8B3FD9", 1500],
+    ruzova: ["Růžová", "#FF6FA5", 1500],
+    zlata: ["Zlatá", "#FFD21F", 2000],
+    cerna: ["Černá", "#2A3550", 2500],
+    zelezo: ["Železná", "#3A4668", 0],
+  };
+  const K92 = {
+    // pohon: [výchozí barva, barvy ke koupi]
+    B: {
+      rk: ["cervena", ["modra", "zelena", "fialova", "ruzova", "cerna"]],
+      jet: ["cervena", ["ledova", "tyrkys", "oranz", "cerna"]],
+      prop: ["cervena", ["ledova", "zelena", "zlata"]],
+      twin: ["cervena", ["ledova", "fialova", "zlata", "cerna"]],
+      wing: ["cervena", ["ledova", "zelena", "ruzova", "zlata"]],
+      star: ["cervena", ["ledova", "tyrkys", "fialova", "zlata"]],
+      hul: ["cervena", ["zelena", "ruzova"]],
+      draci: ["cervena", ["zelena", "ledova", "fialova", "cerna"]],
+      delo: ["zelezo", ["cervena", "tyrkys", "zlata"]],
+    },
+    // sety: pohon → postava; kdo má na sobě obojí, tomu pohon za letu jiskří v barvě setu
+    SET: { draci: ["rytir", "#FFD21F"], delo: ["pirat", "#1FB5A8"] },
+    ZAKL: "zakl", // id výchozí barvy (u základní rakety z dřívějška „grey“)
+  };
+  for (const id in K92.B) {
+    const it = SHOP.rocket[1].find((x) => x[0] === id);
+    if (!it) continue; // kus v zásobě
+    const B = K92.B[id],
+      old = id === "rk" ? it[4].slice(1) : [];
+    // varianta: [id, název, cena, kolečko, –, skrytá, 1 = barva K92 ke koupi]
+    it[4] = [[id === "rk" ? "grey" : K92.ZAKL, PBN[B[0]][0], 0, PBN[B[0]][1]]].concat(
+      B[1].map((v) => [v, PBN[v][0], PBN[v][2], PBN[v][1], 0, 0, 1]),
+      old,
+    );
+  }
+  // barva pohonu pro kreslení: koupená barva, jinak výchozí barva pohonu (neznámá nebo cizí barva = výchozí)
+  function k92Tone(L) {
+    const id = (L && L.pack) || "rk",
+      B = K92.B[id];
+    if (id === "comet") return TONE.leg;
+    if (!B) return TONE.warm;
+    return PB[B[1].indexOf(L.pv) >= 0 ? L.pv : B[0]];
+  }
+  // jiskry z plamene: [hlavní, doplňková] barva pohonu
+  const k92Pal = (L) => {
+    const T = k92Tone(L);
+    return [T.b, T.t];
+  };
+  // má hráč na sobě celý set (postava i pohon)?
+  const k92Set = (L) => !!L && !!K92.SET[L.pack] && K92.SET[L.pack][0] === L.char;
+  // <<< K92

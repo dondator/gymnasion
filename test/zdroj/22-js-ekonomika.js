@@ -251,7 +251,7 @@
     }
     function apply(w) {
       if (!w || typeof w !== "object" || w.d == null) return;
-      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, med: Array.isArray(w.med) ? w.med : null };
+      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, kv: w.kv | 0, med: Array.isArray(w.med) ? w.med : null };
       LS.set("xm-santa-pen", W);
       if (medMax() !== mm) mm = medMax(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
       S().pen = true;
@@ -503,6 +503,9 @@
         }
       }
     for (const m of MEDS) m.t.forEach((x, i) => (med[medKey(m, i)] = m.r[i]));
+    // K92: barvy pohonů ("rocket:rk:modra": cena); kupují se druhem „barva“, do kolekce se nepočítají
+    const barvy = {};
+    for (const it of SHOP.rocket[1]) for (const v of it[4] || []) if (v[6]) barvy["rocket:" + it[0] + ":" + v[0]] = v[2];
     let ach = 0;
     for (const c of ["char", "rocket", "trail"]) for (const it of SHOP[c][1]) if (it[5] && it[5].ach && !it[5].old) ach++;
     return {
@@ -511,6 +514,7 @@
       rev: REVC.slice(),
       gad,
       kos,
+      barvy,
       lim,
       denni: K7D.gift.slice(),
       lvl: { z: lvlGift(1), k: lvlGift(2) - lvlGift(1), max: lvlGift(999) },

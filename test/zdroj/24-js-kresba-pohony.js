@@ -3,6 +3,107 @@
   // (tělo střed [0,2], poloměr 17; pohon na zádech vlevo). Plamen: k17Flame(x, začátek y, šířka, barvy zvenku dovnitř).
   const K17P = { jet: 1, prop: 1, twin: 1, wing: 1, star: 1, comet: 1 };
   for (const q of K59.IT.rocket) if (K59.on("rocket", q[0])) K17P[q[0]] = q[4].nofl ? 2 : 1; // 2 = bez plamene
+  // >>> K92 – DVA POHONY S VLASTNÍM POHYBEM (kresba; data v K59.IT, barvy PB). u = 1 pohon táhne (hráč drží), 0 = klesá.
+  // Pohyb jen z času „flame“ (žádné přechody barev ani nové stavy), takže funguje i v obchodě, v menu a z předkreslených obrázků (méně efektů).
+  // Dračí křídla (set k Rytíři): při tahu rychle mávají, při klesání roztažená plachtí. Bez plamene.
+  K59.pk.draci = (c, T, fl, u) => {
+    const fp = Math.sin(flame * 30),
+      a = (0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.62) * u, // úhel křídla, kladný = nahoru
+      sp = 1.07 - 0.2 * u * (0.5 + fp * 0.5), // nahoře se křídlo trochu složí
+      K = T.t === "#FFFFFF" ? T.l : T.t,
+      wing = (rot, col, col2, k, back) => {
+        c.save();
+        c.translate(-11, -7);
+        c.rotate(rot);
+        c.scale(k * sp, k);
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(1, -3);
+        c.lineTo(-19, -13);
+        c.lineTo(-55, -7);
+        c.quadraticCurveTo(-45, -1, -47, 11);
+        c.quadraticCurveTo(-37, 7, -32, 19);
+        c.quadraticCurveTo(-23, 11, -12, 16);
+        c.quadraticCurveTo(-8, 8, 2, 6);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = col2;
+        c.lineCap = c.lineJoin = "round";
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(1, -2);
+        c.lineTo(-19, -12.5);
+        c.lineTo(-54, -6.6);
+        c.moveTo(-19, -12.5);
+        c.lineTo(-46.5, 10);
+        c.moveTo(-19, -12.5);
+        c.lineTo(-31.5, 18);
+        c.stroke();
+        if (!back) k17Poly(c, K, [-21.5, -12.5, -22.5, -21.5, -15.5, -14]);
+        c.restore();
+      };
+    wing(a + 0.3 + 0.14 * u * fp, T.b2, shd(T.b2, 0.78), 0.92, 1);
+    wing(a, T.b, T.b2, 1, 0);
+    k17C(c, T.b2, -12, -6, 5.4);
+    k17C(c, K, -12.8, -6.8, 2.3);
+  };
+  // Lodní dělo (set k Pirátovi): hlaveň míří dolů dozadu; při tahu střílí v rytmu (záblesk, kouř, zpětný ráz), jinak z ní jen stoupá dým
+  K59.pk.delo = (c, T, fl) => {
+    const p = (flame * 5) % 1,
+      kick = fl ? Math.max(0, 1 - p * 3.2) : 0,
+      K = T.t === "#FFFFFF" ? T.l : T.t,
+      W = "#8A5A34",
+      W2 = "#6B4226",
+      ga = c.globalAlpha;
+    // lafeta na zádech
+    k17Body(c, W, W2, -31, -14, 17, 27, 4, 0.36);
+    k17R(c, W2, -31, -4, 17, 3.5, 0);
+    k17C(c, "#44568F", -22.5, 9, 3.6);
+    c.save();
+    c.translate(-25, -1);
+    c.rotate(0.62);
+    c.translate(0, -kick * 4.5);
+    // kouř a záblesk u ústí
+    if (fl) {
+      for (let i = 0; i < 3; i++) {
+        const q = (p + i / 3) % 1;
+        c.globalAlpha = ga * (1 - q) * 0.75;
+        k17C(c, i === 1 ? "#C9D3EA" : "#FFFFFF", Math.sin(i * 2.1 + 1) * 6 * q, 30 + q * 30, 4 + q * 7);
+      }
+      c.globalAlpha = ga;
+      if (p < 0.42) {
+        const z = 1 - p / 0.42;
+        k17Star(c, T.fl[1], 0, 31, 8 + 9 * z, 4 + 3 * z, 7, 0.3);
+        k17Star(c, T.fl[2], 0, 30, 5 + 6 * z, 2.4 + 2 * z, 7, 0.75);
+        k17C(c, T.fl[3], 0, 28.5, 2.2 + 2.4 * z);
+      }
+      k17Star(c, K, -7 + Math.sin(flame * 23) * 3, 32 + p * 24, 3.2 * (1 - p * 0.6), 1.2, 4, 0);
+    } else {
+      const q = (flame * 1.3) % 1;
+      c.globalAlpha = ga * (1 - q) * 0.5;
+      k17C(c, "#FFFFFF", Math.sin(flame * 3) * 2, 29 + q * 15, 2.5 + q * 3.5);
+      c.globalAlpha = ga;
+    }
+    // hlaveň (k ústí se zužuje), tmavší pravá strana
+    k17C(c, T.b2, 0, -26.5, 4.2);
+    k17Poly(c, T.b, [-9.5, -22, 9.5, -22, 7, 23, -7, 23]);
+    k17Poly(c, T.b2, [2, -22, 9.5, -22, 7, 23, 2, 23]);
+    k17R(c, T.b, -8.5, -25, 17, 6, 3);
+    k17R(c, K, -10, -15, 20, 4, 1.5);
+    k17R(c, K, -8.6, 3, 17.2, 3.5, 1.5);
+    k17R(c, T.b, -8.5, 19, 17, 8, 2.5);
+    k17R(c, T.b2, 2, 19, 6.5, 8, [0, 2.5, 2.5, 0]);
+    k17R(c, K, -8.5, 17.5, 17, 3, 1.5);
+    c.fillStyle = "#050D2E";
+    c.beginPath();
+    c.ellipse(0, 26.6, 5.6, 2, 0, 0, 7);
+    c.fill();
+    k17C(c, T.l, -4.6, -9, 1.7);
+    c.restore();
+    // popruh přes hlaveň
+    k17Poly(c, W2, [-33, -9, -15, -4.5, -15, -0.5, -33, -5]);
+  };
+  // <<< K92
   function k17Flame(c, x, y0, k, F) {
     const f = 16 + Math.sin(flame * 40) * 5 + Math.sin(flame * 67 + x) * 2,
       s = Math.sin(flame * 53 + x) * 1.4,
@@ -63,11 +164,13 @@
     c.restore();
   }
   function k17Pack(c, L, o, id) {
-    const T = id === "comet" ? TONE.leg : k17Tone(L),
+    // K92: barva podle pohonu (k92Tone), ne podle postavy; u = 1 pohon táhne (stoupá), 0 = klesá
+    const T = k92Tone(L),
       fl = o.flame,
+      u = k17U(o),
       MT = "#6F83BD",
       MT2 = "#44568F";
-    if (K59.pk[id]) return K59.pk[id](c, T, fl);
+    if (K59.pk[id]) return K59.pk[id](c, T, fl, u);
     if (id === "jet") {
       // raketový batoh: hranatá bedna s víkem, boční ploutvička, jedna široká tryska dolů
       k17Poly(c, T.b2, [-36, 0, -45, 15, -36, 12]);
@@ -82,13 +185,22 @@
       if (fl) k17Flame(c, -24, 23, 1.25, T.fl);
     } else if (id === "prop") {
       // vrtulový batoh: kulatý batoh, stožár, vrtule se točí (zúžení listů podle cos), bez plamene
+      // K92: při klesání se vrtule točí pomalu (listy jsou vidět), při tahu rychle a nad ní je rozmazaný kotouč
       const bx = -31,
         by = -47,
-        w = 3 + 21 * Math.abs(Math.cos(flame * 55));
+        w = 3 + 21 * Math.abs(Math.cos(flame * (u > 0.5 ? 55 : 13)));
       k17R(c, MT, bx - 2, by + 2, 4, 32, 1);
       k17Body(c, T.b, T.b2, -37, -15, 24, 29, 10, 0.32);
       k17R(c, T.t === "#FFFFFF" ? T.l : T.t, -37, -4, 24, 5, 0);
       k17R(c, MT2, -33, 5, 14, 5, 2);
+      if (u > 0.5) {
+        c.globalAlpha *= 0.4;
+        c.fillStyle = T.l;
+        c.beginPath();
+        c.ellipse(bx, by, 25, 4.2, 0, 0, 7);
+        c.fill();
+        c.globalAlpha /= 0.4;
+      }
       c.fillStyle = T.l;
       c.beginPath();
       c.ellipse(bx, by, w, 3.3, 0, 0, 7);
@@ -120,10 +232,22 @@
       rk(-35, -25, 16, 0);
     } else if (id === "wing") {
       // křídla s tryskou: dvě šikmá lomená křídla dozadu, malý motor s tryskou
+      // K92: při tahu se křídla sklopí dozadu, při klesání se roztáhnou a lehce se chvějí
+      const wa = 0.17 * (1 - u) + Math.sin(flame * 9) * 0.035 * (1 - u) - 0.24 * u;
+      c.save();
+      c.translate(-15, -4);
+      c.rotate(wa * 1.35);
+      c.translate(15, 4);
       k17Poly(c, T.b2, [-12, -14, -46, -34, -58, -33, -47, -18, -18, -4]);
+      c.restore();
+      c.save();
+      c.translate(-15, -1);
+      c.rotate(wa);
+      c.translate(15, 1);
       k17Poly(c, T.b, [-12, -7, -50, -22, -62, -18, -51, -5, -17, 5]);
       k17Poly(c, T.t === "#FFFFFF" ? "#FFFFFF" : T.t, [-50, -22, -62, -18, -59, -14, -48, -18]);
       k17Poly(c, T.l, [-20, -3, -48, -12, -50, -8, -21, 1]);
+      c.restore();
       k17Body(c, "#EEF3FF", "#C8D6F7", -34, -6, 15, 20, 6, 0.4);
       k17Poly(c, MT, [-31, 13, -22, 13, -20, 18, -33, 18]);
       if (fl) k17Flame(c, -26.5, 17, 0.9, T.fl);
@@ -336,15 +460,21 @@
   }
   // malé efekty pohonů K17 za letu (jiskry hvězdného motoru a komety); vlastní náhoda, hra se nemění
   function k17Fx(pk, px, py) {
-    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop")) return;
+    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop" && pk !== "delo" && pk !== "draci")) return;
     const sd = seed;
     seed = K17.cs;
     try {
       // vrtulový batoh: vzduch od vrtule dolů
       if (pk === "prop") {
         if (rnd() < 0.2) parts.push({ x: px - 31 + R(-14, 14), y: py - 44, vx: R(-60, 0), vy: R(60, 160), l: R(0.25, 0.5), s: R(4, 7), sh: "o", g: 0, c: "#D5E2FF" });
+      } else if (pk === "delo" || pk === "draci") {
+        // K92: dělo kouří z hlavně; celý set (postava i pohon) jiskří v barvě setu
+        const L = loadout(),
+          d = pk === "delo";
+        if (d && rnd() < 0.3) parts.push({ x: px - 42 + R(-3, 3), y: py + 24 + R(-2, 4), vx: R(-170, -90), vy: R(30, 110), l: R(0.35, 0.65), s: R(7, 12), sh: "o", g: -40, c: "rgba(226,232,246,.7)" });
+        if (k92Set(L) && rnd() < 0.28) parts.push({ x: px + (d ? -42 : -40) + R(-10, 6), y: py + (d ? 26 : R(-22, 10)), vx: R(-170, -80), vy: R(-10, 90), l: R(0.35, 0.6), s: R(4.5, 7), sh: "*", g: 50, c: rnd() < 0.4 ? "#FFFFFF" : K92.SET[pk][1] });
       } else if (rnd() < 0.3) {
-        const T = pk === "comet" ? TONE.leg : k17Tone(loadout());
+        const T = k92Tone(loadout());
         parts.push({ x: px + (pk === "star" ? -29 : -27) + R(-6, 6), y: py + R(16, 30), vx: R(-150, -80), vy: R(20, 90), l: R(0.3, 0.55), s: R(4, 6.5), sh: "*", g: 40, c: rnd() < 0.5 ? "#FFFFFF" : T.p[0] });
       }
     } finally {
@@ -949,8 +1079,11 @@
       // raketa ve stylu Arkáda: plné barvy, dvoubarevné stínování, okénko, pruhy (souřadnice návrhu, viz ART)
       // K17: základní raketa (bez dřív koupené barvy) se přebarví do palety postavy: špička a ploutve = hlavní barva,
       // horní pruh = doplňková (pro červeného Santu vychází původní vzhled)
-      const def = !L.pv || L.pv === "grey",
-        kp = k17Look(L).pal,
+      // K92: barva už není podle postavy, ale podle barvy rakety (výchozí červená = dřívější vzhled u červeného Santy);
+      // starší celobarevné rakety (red, cyan, pink, gold, black, rainbow) se kreslí jako dřív
+      const T92 = k92Tone(L),
+        def = !L.pv || !/^(red|cyan|pink|gold|black|rainbow)$/.test(L.pv),
+        kp = [T92.b, T92.t],
         rk = def ? "#EEF3FF" : vCol("rocket", "rk", L.pv)[0],
         rk2 = def ? "#C8D6F7" : shd(rk),
         cap = def ? kp[0] : { red: "#FFF1C2", cyan: "#FFFFFF", pink: "#FFE3F1", gold: "#FFF7D6", black: "#FFAE2B", rainbow: "#FFFFFF" }[L.pv] || "#F0303A",
@@ -1004,6 +1137,6 @@
       c.roundRect(44, 200, 26, 8, 2);
       c.fill();
       c.restore();
-      if (fl) k17Flame(c, -24.5, 22, 1, sel.trail === "ice" && !o.pv ? TONE.ice.fl : def ? k17Tone(L).fl : TONE.warm.fl);
+      if (fl) k17Flame(c, -24.5, 22, 1, sel.trail === "ice" && !o.pv ? TONE.ice.fl : def ? T92.fl : TONE.warm.fl);
     }
   }

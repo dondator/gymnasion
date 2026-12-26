@@ -4406,7 +4406,37 @@ body.tight #wrap {
   background: #ffd21f;
 }
 .sh-vb.lk i {
-  opacity: 0.45;
+  opacity: 1;
+}
+/* K92: barvy pohonů – větší kolečka, nekoupená barva má v rohu zámek */
+.sh-vb {
+  position: relative;
+  width: 27px;
+  height: 27px;
+  padding: 3.5px;
+}
+.sh-vs {
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.sh-vb i {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4);
+}
+.sh-vb svg {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: #0c1b4d;
+  color: #fff;
+}
+.k17tg .k17x.in.k92s,
+.stG .k17x.in.k92s {
+  background: #0c1b4d;
+  color: #ffd21f;
 }
 .sh-vn {
   font-size: 10.5px;
@@ -6466,6 +6496,10 @@ body.tight .sh-root .sh-grid.k17g {
 .sat .sh-vb,.sat .sh-vb.on{width:44px;height:44px;padding:9px;background:none}
 .sat .sh-vb i{box-shadow:0 0 0 2px #0c1b4d}
 .sat .sh-vb.on i{box-shadow:0 0 0 2px #0c1b4d,0 0 0 5px #ffd21f}
+/* K92: víc barev pohonu – menší kolečka, další sloupec doleva, zámek u kolečka */
+.sat .sh-vs{flex-wrap:wrap-reverse;max-height:206px;align-content:flex-start}
+.sat .sh-vb,.sat .sh-vb.on{width:34px;height:34px;padding:6px}
+.sat .sh-vb svg{right:2px;bottom:2px}
 .sat .stO{position:absolute;left:73px;bottom:8px;width:132px;box-sizing:border-box;padding:4px 6px;border-radius:12px;background:#0c1b4d;color:#a9bef0;font-size:12.5px;line-height:15px;font-weight:700;text-align:center}
 .sat .stO.x{color:#d4f5ff}
 .stR{position:absolute;left:222px;right:0;top:0;height:257px;display:flex;flex-direction:column}
@@ -8538,12 +8572,14 @@ body.tight .sh-root .sh-grid.k17g {
           0,
           0,
           [
-            ["grey", "Podle postavy", 0, "#94a3b8"],
-            ["red", "Červená", 200, "#ef4444"],
-            ["cyan", "Ledová", 200, "#22d3ee"],
-            ["pink", "Růžová", 200, "#ec4899"],
-            ["gold", "Zlatá", 600, "#eab308"],
-            ["black", "Černá", 750, "#1f2937"],
+            // K92: první = výchozí barva (červená, dřív „Podle postavy“); barvy ke koupi doplňuje blok K92 (kosmetika-data).
+            // Starší celobarevné rakety se neprodávají od K17, kdo je má, tomu zůstávají.
+            ["grey", "Červená", 0, "#F0303A"],
+            ["red", "Celá červená", 200, "#ef4444"],
+            ["cyan", "Celá ledová", 200, "#22d3ee"],
+            ["pink", "Celá růžová", 200, "#ec4899"],
+            ["gold", "Celá zlatá", 600, "#eab308"],
+            ["black", "Celá černá", 750, "#1f2937"],
             ["rainbow", "Duhová", 1500, "rainbow"],
           ],
           { auto: 1 },
@@ -9482,23 +9518,25 @@ body.tight .sh-root .sh-grid.k17g {
     const pk = {
       // lízátková raketa: bílo-červené proužky, zelená mašle
       hul: (c, T, fl) => {
-        const cx = -27;
-        k17Poly(c, "#17995C", [cx - 9, 6, cx - 19, 22, cx - 8, 18]);
-        k17Poly(c, "#1FBF74", [cx + 9, 6, cx + 18, 22, cx + 8, 18]);
+        // K92: proužky v barvě pohonu (výchozí červená), mašle zelená; u zelené hole červená
+        const cx = -27,
+          G = T.b === "#1FBF74" ? ["#C81C28", "#F0303A", "#FF9AA0"] : ["#17995C", "#1FBF74", "#7CE6AE"];
+        k17Poly(c, G[0], [cx - 9, 6, cx - 19, 22, cx - 8, 18]);
+        k17Poly(c, G[1], [cx + 9, 6, cx + 18, 22, cx + 8, 18]);
         k17R(c, "#FFFFFF", cx - 10, -30, 20, 49, 10);
         c.save();
         c.beginPath();
         c.roundRect(cx - 10, -30, 20, 49, 10);
         c.clip();
-        for (let i = 0; i < 6; i++) k17Poly(c, "#F0303A", [cx - 12, -28 + i * 11, cx + 12, -38 + i * 11, cx + 12, -32.5 + i * 11, cx - 12, -22.5 + i * 11]);
+        for (let i = 0; i < 6; i++) k17Poly(c, T.b, [cx - 12, -28 + i * 11, cx + 12, -38 + i * 11, cx + 12, -32.5 + i * 11, cx - 12, -22.5 + i * 11]);
         c.fillStyle = "rgba(5,13,46,.16)";
         c.fillRect(cx + 3.5, -31, 8, 52);
         c.restore();
-        k17Poly(c, "#1FBF74", [cx, -8, cx - 11, -14, cx - 11, -2]);
-        k17Poly(c, "#17995C", [cx, -8, cx + 11, -14, cx + 11, -2]);
-        k17C(c, "#7CE6AE", cx, -8, 3.4);
+        k17Poly(c, G[1], [cx, -8, cx - 11, -14, cx - 11, -2]);
+        k17Poly(c, G[0], [cx, -8, cx + 11, -14, cx + 11, -2]);
+        k17C(c, G[2], cx, -8, 3.4);
         k17R(c, "#6F83BD", cx - 6, 18, 12, 4, 1.5);
-        if (fl) k17Flame(c, cx, 22, 1.2, TONE.warm.fl);
+        if (fl) k17Flame(c, cx, 22, 1.2, T.fl);
       },
       // svazek balónků: bez plamene, houpe se
       balon: (c, T) => {
@@ -9730,6 +9768,9 @@ body.tight .sh-root .sh-grid.k17g {
         ["balon", "Balónky", 1, 8000, { pev: 1, nofl: 1, at: [-16, 12] }],
         ["ohnost", "Prskavka", 2, 24000, { pev: 1, at: [-27, 23] }],
         ["motyl", "Motýlí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-24, 12] }],
+        // K92: dva pohony s vlastním pohybem; set = postava, ke které patří (kresba je u pack() v bloku K92)
+        ["draci", "Dračí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-34, 4], set: "rytir", k92: 1 }],
+        ["delo", "Lodní dělo", 2, 24000, { pev: 1, at: [-41, 22], set: "pirat", k92: 1 }],
       ],
       trail: [
         ["cukr", "Cukroví", 1, 8000, { lim: 1, pev: 1 }],
@@ -9748,6 +9789,81 @@ body.tight .sh-root .sh-grid.k17g {
     }
     return { ch, hd, ab, pk, tr, shp: shpN, IT, on, at };
   })();
+  // >>> K92 – BARVY POHONŮ (27. 12.). Barva pohonu se už neřídí postavou: každý pohon má svou výchozí barvu a několik barev ke koupi
+  // (u každého typu jiný výběr). Barva = varianta pohonu (SHOP[..][4], sel.v["rocket:id"], vlastnictví "v:rocket:id:barva", v look jako pv).
+  // PB = barvy (stejný tvar jako TONE: b/b2 plocha a stín, t lem, l světlá, fl plamen, p částice), PBN = název a kolečko v obchodě.
+  // Ceny barev drží i server (nr_pen_cenik → barvy, nákup druhem „barva“). Starší barvy rakety (red … rainbow) zůstávají těm, kdo je mají.
+  const PB = {
+    cervena: TONE.warm,
+    ledova: TONE.ice,
+    zlata: TONE.gold,
+    modra: { b: "#2B5BE0", b2: "#1B3FA8", t: "#FFD21F", l: "#CFE0FF", fl: ["#2B5BE0", "#3D8BFF", "#9CC8FF", "#FFFFFF"], p: ["#9CC8FF", "#3D8BFF", "#FFFFFF", "#FFD21F"] },
+    zelena: { b: "#1FBF74", b2: "#14895A", t: "#FFD21F", l: "#D6FFE9", fl: ["#14895A", "#1FBF74", "#A8F5C8", "#FFFFFF"], p: ["#A8F5C8", "#1FBF74", "#FFFFFF", "#FFD21F"] },
+    fialova: { b: "#8B3FD9", b2: "#5F23A8", t: "#FFD21F", l: "#EBD9FF", fl: ["#6A2BC0", "#B05CFF", "#E2C6FF", "#FFFFFF"], p: ["#E2C6FF", "#B05CFF", "#FFFFFF", "#FFD21F"] },
+    ruzova: { b: "#FF6FA5", b2: "#D9457F", t: "#FFFFFF", l: "#FFE3F1", fl: ["#D9457F", "#FF6FA5", "#FFC2DA", "#FFFFFF"], p: ["#FFC2DA", "#FF6FA5", "#FFFFFF", "#FFE3F1"] },
+    cerna: { b: "#2A3550", b2: "#161D33", t: "#F0303A", l: "#C9D3EA", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#F0303A", "#C9D3EA"] },
+    tyrkys: { b: "#1FB5A8", b2: "#117F78", t: "#FFD21F", l: "#D2FFF8", fl: ["#117F78", "#1FB5A8", "#9FF2E6", "#FFFFFF"], p: ["#9FF2E6", "#1FB5A8", "#FFFFFF", "#FFD21F"] },
+    oranz: { b: "#FF8A1F", b2: "#D4620A", t: "#FFFFFF", l: "#FFE9CC", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#FFE9CC"] },
+    // lodní dělo: černé železo se zlatými obručemi
+    zelezo: { b: "#3A4668", b2: "#232C4A", t: "#FFD21F", l: "#AEBBE0", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#AEBBE0"] },
+  };
+  const PBN = {
+    cervena: ["Červená", "#F0303A", 1000],
+    modra: ["Modrá", "#2B5BE0", 1000],
+    zelena: ["Zelená", "#1FBF74", 1000],
+    ledova: ["Ledová", "#6FCBF5", 1000],
+    tyrkys: ["Tyrkysová", "#1FB5A8", 1000],
+    oranz: ["Oranžová", "#FF8A1F", 1000],
+    fialova: ["Fialová", "#8B3FD9", 1500],
+    ruzova: ["Růžová", "#FF6FA5", 1500],
+    zlata: ["Zlatá", "#FFD21F", 2000],
+    cerna: ["Černá", "#2A3550", 2500],
+    zelezo: ["Železná", "#3A4668", 0],
+  };
+  const K92 = {
+    // pohon: [výchozí barva, barvy ke koupi]
+    B: {
+      rk: ["cervena", ["modra", "zelena", "fialova", "ruzova", "cerna"]],
+      jet: ["cervena", ["ledova", "tyrkys", "oranz", "cerna"]],
+      prop: ["cervena", ["ledova", "zelena", "zlata"]],
+      twin: ["cervena", ["ledova", "fialova", "zlata", "cerna"]],
+      wing: ["cervena", ["ledova", "zelena", "ruzova", "zlata"]],
+      star: ["cervena", ["ledova", "tyrkys", "fialova", "zlata"]],
+      hul: ["cervena", ["zelena", "ruzova"]],
+      draci: ["cervena", ["zelena", "ledova", "fialova", "cerna"]],
+      delo: ["zelezo", ["cervena", "tyrkys", "zlata"]],
+    },
+    // sety: pohon → postava; kdo má na sobě obojí, tomu pohon za letu jiskří v barvě setu
+    SET: { draci: ["rytir", "#FFD21F"], delo: ["pirat", "#1FB5A8"] },
+    ZAKL: "zakl", // id výchozí barvy (u základní rakety z dřívějška „grey“)
+  };
+  for (const id in K92.B) {
+    const it = SHOP.rocket[1].find((x) => x[0] === id);
+    if (!it) continue; // kus v zásobě
+    const B = K92.B[id],
+      old = id === "rk" ? it[4].slice(1) : [];
+    // varianta: [id, název, cena, kolečko, –, skrytá, 1 = barva K92 ke koupi]
+    it[4] = [[id === "rk" ? "grey" : K92.ZAKL, PBN[B[0]][0], 0, PBN[B[0]][1]]].concat(
+      B[1].map((v) => [v, PBN[v][0], PBN[v][2], PBN[v][1], 0, 0, 1]),
+      old,
+    );
+  }
+  // barva pohonu pro kreslení: koupená barva, jinak výchozí barva pohonu (neznámá nebo cizí barva = výchozí)
+  function k92Tone(L) {
+    const id = (L && L.pack) || "rk",
+      B = K92.B[id];
+    if (id === "comet") return TONE.leg;
+    if (!B) return TONE.warm;
+    return PB[B[1].indexOf(L.pv) >= 0 ? L.pv : B[0]];
+  }
+  // jiskry z plamene: [hlavní, doplňková] barva pohonu
+  const k92Pal = (L) => {
+    const T = k92Tone(L);
+    return [T.b, T.t];
+  };
+  // má hráč na sobě celý set (postava i pohon)?
+  const k92Set = (L) => !!L && !!K92.SET[L.pack] && K92.SET[L.pack][0] === L.char;
+  // <<< K92
   // <<< K59
   const COL = () => {
     let n = 0,
@@ -13298,8 +13414,8 @@ body.tight .sh-root .sh-grid.k17g {
     }[pk] || (K59.at(pk) || {}).at || [-26, 22];
     // K17: náhoda hry se spotřebuje vždy stejně (jako u jisker); jiné stopy berou vlastní náhodu kosmetiky K17.cs
     const L = loadout();
-    K17.fp = k17Tone(L).fl;
-    K17.pa = k17Look(L).pal;
+    K17.fp = k92Tone(L).fl;
+    K17.pa = k92Pal(L);
     const b = mkTrail("fire", PX + o[0], y + o[1]);
     if (sel.trail === "fire") return parts.push(b);
     const sd = seed;
@@ -20901,7 +21017,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     function apply(w) {
       if (!w || typeof w !== "object" || w.d == null) return;
-      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, med: Array.isArray(w.med) ? w.med : null };
+      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, kv: w.kv | 0, med: Array.isArray(w.med) ? w.med : null };
       LS.set("xm-santa-pen", W);
       if (medMax() !== mm) mm = medMax(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
       S().pen = true;
@@ -21153,6 +21269,9 @@ body.tight .sh-root .sh-grid.k17g {
         }
       }
     for (const m of MEDS) m.t.forEach((x, i) => (med[medKey(m, i)] = m.r[i]));
+    // K92: barvy pohonů ("rocket:rk:modra": cena); kupují se druhem „barva“, do kolekce se nepočítají
+    const barvy = {};
+    for (const it of SHOP.rocket[1]) for (const v of it[4] || []) if (v[6]) barvy["rocket:" + it[0] + ":" + v[0]] = v[2];
     let ach = 0;
     for (const c of ["char", "rocket", "trail"]) for (const it of SHOP[c][1]) if (it[5] && it[5].ach && !it[5].old) ach++;
     return {
@@ -21161,6 +21280,7 @@ body.tight .sh-root .sh-grid.k17g {
       rev: REVC.slice(),
       gad,
       kos,
+      barvy,
       lim,
       denni: K7D.gift.slice(),
       lvl: { z: lvlGift(1), k: lvlGift(2) - lvlGift(1), max: lvlGift(999) },
@@ -21718,6 +21838,10 @@ body.tight .sh-root .sh-grid.k17g {
     sel: "Vybráno",
     gone: "Už se neprodává",
     auto: "Barvy ladí s postavou",
+    // K92
+    soon: "Brzy",
+    buyV: "Koupit barvu",
+    set: "Set: ",
   };
   // pořadí v mřížce: podle vzácnosti (běžná → legendární), v ní podle ceny, kusy za výkon na konci své vzácnosti;
   // dole starší kusy, které hráč vlastní
@@ -21758,8 +21882,43 @@ body.tight .sh-root .sh-grid.k17g {
     if (sel[cat] === id) return "on";
     if (has(cat, id)) return "own";
     if (m.ach) return "lk";
+    if (m.k92 && !k92Srv()) return "soon"; // K92: server tenhle kus ještě nezná
     return k17Sale(cat, id) ? "buy" : "gone";
   }
+  // >>> K92 – BARVY POHONŮ V OBCHODĚ. Kolečka pod náhledem: výchozí barva, barvy ke koupi a starší barvy, které hráč má.
+  // Klepnutí barvu ukáže na postavě; koupená se rovnou nasadí, nekoupenou koupí velké tlačítko (jen k pohonu, který hráč má).
+  // k92Srv: nové pohony a barvy jdou koupit bez serveru, nebo když je jeho ceník zná (nr_pen_json → kv ≥ 2); jinak „Brzy“.
+  const k92Srv = () => !PEN.srv() || ((PEN.st().W || {}).kv | 0) >= 2;
+  const k92Vs = (cat, id) => {
+    const vs = vars(cat, id);
+    return vs ? vs.filter((q) => !q[5] && (q === vs[0] || q[6] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [];
+  };
+  const k92Bg = (cat, q) => (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[3]);
+  // řada koleček; nekoupená barva má zámek
+  const k92Sw = (cat, id, vo, vv) =>
+    vo.length > 1
+      ? '<div class="sh-vs">' +
+        vo.map((q) => '<button class="sh-vb' + (q[0] === vv[0] ? " on" : "") + (hasV(cat, id, q[0]) ? "" : " lk") + '" data-v="' + q[0] + '" aria-label="' + q[1] + '"><i style="background:' + k92Bg(cat, q) + '">' + (hasV(cat, id, q[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") +
+        "</div>"
+      : "";
+  // štítek setu u pohonu (Set: Rytíř) i u jeho postavy (Set: Dračí křídla)
+  function k92SetTag(cat, id) {
+    let n = "";
+    if (cat === "rocket" && K92.SET[id]) n = item("char", K92.SET[id][0])[1];
+    else if (cat === "char") for (const p in K92.SET) if (K92.SET[p][0] === id && K59.on("rocket", p)) n = item("rocket", p)[1];
+    return n ? '<em class="k17x in k92s">' + TXT17.set + n + "</em>" : "";
+  }
+  // nákup barvy (hra hned, server potvrdí; odmítnutí vrátí stav serveru)
+  function k92Buy(cat, id, v) {
+    const q = (vars(cat, id) || []).find((x) => x[0] === v);
+    if (!q || !q[6] || !has(cat, id) || hasV(cat, id, v) || !k92Srv() || bank < q[2]) return false;
+    bank -= q[2];
+    statSpend(q[2]);
+    own.push("v:" + cat + ":" + id + ":" + v);
+    PEN.buy("barva", cat + ":" + id + ":" + v, 0);
+    return true;
+  }
+  // <<< K92
   const k17Tag = (it) => '<em class="k17r" style="--rc:' + RAR[it[2]][1] + '">' + RAR[it[2]][0] + "</em>";
   function shCard(cat, it) {
     const m = it[5] || {},
@@ -21777,14 +21936,14 @@ body.tight .sh-root .sh-grid.k17g {
           ? '<small class="k17s own">' + TXT17.pick + "</small>"
           : s === "lk"
             ? '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>"
-            : s === "gone"
-              ? '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>"
+            : s === "gone" || s === "soon"
+              ? '<small class="k17s lk"><span>' + (s === "soon" ? TXT17.soon : TXT17.gone) + "</span></small>"
               : '<small class="k17s buy' + (cn > bank ? " no" : "") + '">' + (nb ? "<s>" + akN(it[3]) + "</s>" : "") + gi() + " " + akN(cn) + "</small>";
     return (
       '<button class="sh-cd k17c' +
       (s === "on" ? " on" : "") +
       (pk ? " pk" : "") +
-      (s === "lk" || s === "buy" || s === "gone" ? " lock" : "") +
+      (s === "lk" || s === "buy" || s === "gone" || s === "soon" ? " lock" : "") +
       '" data-i="' +
       it[0] +
       '" style="--rc:' +
@@ -21882,8 +22041,8 @@ body.tight .sh-root .sh-grid.k17g {
       K17PV.parts = K17PV.parts.filter((p) => p.l > 0);
       if (tr !== "fire" || hasFl)
         for (let i = 0; i < 2; i++) {
-          K17.fp = k17Tone(L).fl;
-          K17.pa = k17Look(L).pal;
+          K17.fp = k92Tone(L).fl;
+          K17.pa = k92Pal(L);
           const p = tr === "fire" ? mkTrail("fire", em[0], em[1]) : k17Trail(tr, em[0], em[1], L);
           p.x += R(-3, 3);
           K17PV.parts.push(p);
@@ -21967,8 +22126,8 @@ body.tight .sh-root .sh-grid.k17g {
       // vzorek stopy: šikmý pruh částic zprava nahoře doleva dolů
       const sd = seed;
       seed = id.length * 977 + id.charCodeAt(0);
-      K17.fp = k17Tone(L).fl;
-      K17.pa = k17Look(L).pal;
+      K17.fp = k92Tone(L).fl;
+      K17.pa = k92Pal(L);
       const f0 = flame,
         n = id === "aur" ? 26 : 11;
       for (let i = 0; i < n; i++) {
@@ -22029,29 +22188,15 @@ body.tight .sh-root .sh-grid.k17g {
       vs = vars(cat, id),
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null,
       on = sel[cat] === id && (!vs || curV(cat, id) === vv[0]);
-    // K17: barvy se neprodávají; přepínač jen když hráč dřív nějakou barvu koupil (starší kusy)
-    let sw = "";
-    const vo = vs ? vs.filter((q) => !q[5] && (q === vs[0] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [];
-    if (o && vo.length > 1) {
-      sw = '<div class="sh-vs">';
-      for (const q of vo)
-        sw +=
-          '<button class="sh-vb' +
-          (q[0] === vv[0] ? " on" : "") +
-          '" data-v="' +
-          q[0] +
-          '" title="' +
-          q[1] +
-          '"><i style="background:' +
-          (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[0] === "grey" && cat === "rocket" ? "conic-gradient(#F0303A,#FFD21F,#6FCBF5,#F0303A)" : q[3]) +
-          '"></i></button>';
-      sw += '</div><div class="sh-vn">' + vv[1] + "</div>";
-    }
-    const st = on ? "on" : o ? "own" : m.ach ? "lk" : k17Sale(cat, id) ? "buy" : "gone",
-      cn = o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
-      pr = (cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
+    // K92: kolečka barev pohonu (výchozí, ke koupi, starší koupené); u postav jen dřív koupené barvy (K17)
+    const vo = k92Vs(cat, id),
+      bv = o && vv && !hasV(cat, id, vv[0]); // prohlíží si barvu, kterou nemá
+    const sw = vo.length > 1 && (o || cat === "rocket") ? k92Sw(cat, id, vo, vv) + '<div class="sh-vn">' + vv[1] + "</div>" : "";
+    const st = on ? "on" : bv ? "bv" : o ? "own" : m.ach ? "lk" : m.k92 && !k92Srv() ? "soon" : k17Sale(cat, id) ? "buy" : "gone",
+      cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
+      pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -22062,6 +22207,7 @@ body.tight .sh-root .sh-grid.k17g {
       '</b><div class="k17tg">' +
       k17Tag(it) +
       (m.lim ? '<em class="k17x in">' + TXT17.lim + "</em>" : m.old ? '<em class="k17x in old">' + TXT17.old + "</em>" : "") +
+      k92SetTag(cat, id) +
       "</div>" +
       sw +
       note +
@@ -22071,11 +22217,11 @@ body.tight .sh-root .sh-grid.k17g {
           ? '<button class="sh-buy sh-act" id="actB">' + TXT17.pick + "</button>"
           : st === "lk"
             ? '<button class="sh-buy lk sh-act" disabled>' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></button>"
-            : st === "gone"
-              ? '<button class="sh-buy lk sh-act" disabled><span>' + TXT17.gone + "</span></button>"
+            : st === "gone" || st === "soon" || (bv && !k92Srv())
+              ? '<button class="sh-buy lk sh-act" disabled><span>' + (st === "gone" ? TXT17.gone : TXT17.soon) + "</span></button>"
               : miss > 0
                 ? '<button class="sh-buy no sh-act" disabled><span>' + pr + "</span><small>" + TXT4.miss + " " + akN(miss) + "</small></button>"
-                : '<button class="sh-buy sh-act" id="actB"><span>' + pr + "</span></button>") +
+                : '<button class="sh-buy sh-act" id="actB"><span>' + (bv ? TXT17.buyV + " " : "") + pr + "</span></button>") +
       '</div><div class="sh-sr"><div class="sh-sub">';
     for (const [c, n] of [
       ["char", TXT4.subChar],
@@ -22189,6 +22335,7 @@ body.tight .sh-root .sh-grid.k17g {
         own: () => '<small class="k17s own">' + TXT17.pick + "</small>",
         lk: () => '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>",
         gone: () => '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>",
+        soon: () => '<small class="k17s lk"><span>' + TXT17.soon + "</span></small>",
         buy: () => '<small class="k17s buy' + (c > bank ? " no" : "") + '">' + satPr(c, it[3]) + "</small>",
       }[s]();
     return (
@@ -22201,15 +22348,16 @@ body.tight .sh-root .sh-grid.k17g {
     );
   }
   // velké tlačítko vpravo dole: koupit / chybí / použít / vybráno / zamčeno
-  function satAct(cat, id, st) {
+  function satAct(cat, id, st, vv) {
     const it = item(cat, id),
-      c = NAB.cena(cat + ":" + id, it[3]),
-      ps = '<span class="dlP">' + satPr(c, it[3]) + "</span>";
+      c = st === "bv" ? vv[2] : NAB.cena(cat + ":" + id, it[3]), // K92: bv = barva pohonu
+      ps = '<span class="dlP">' + satPr(c, st === "bv" ? c : it[3]) + "</span>";
     if (st === "on") return '<div class="dlK stA ok">' + shSvg(SHI.ok) + TXT17.sel + "</div>";
     if (st === "own") return '<button class="sh-buy dlK stA us" id="actB">' + TXT75.use + "</button>";
-    if (st !== "buy") return '<div class="sh-buy dlK stA lk">' + (st === "lk" ? shSvg(SHI.lock) + "<span>" + K17.ACH[it[5].ach] : "<span>" + TXT17.gone) + "</span></div>";
+    if (st === "soon") return '<div class="sh-buy dlK stA lk"><span>' + TXT17.soon + "</span></div>";
+    if (st !== "buy" && st !== "bv") return '<div class="sh-buy dlK stA lk">' + (st === "lk" ? shSvg(SHI.lock) + "<span>" + K17.ACH[it[5].ach] : "<span>" + TXT17.gone) + "</span></div>";
     return c <= bank
-      ? '<button class="sh-buy dlK stA" id="actB"><b>' + TXT75.buy + "</b>" + ps + "</button>"
+      ? '<button class="sh-buy dlK stA" id="actB"><b>' + (st === "bv" ? TXT17.buyV : TXT75.buy) + "</b>" + ps + "</button>"
       : '<button class="sh-buy dlK stA no" id="actB" aria-disabled="true">' + ps + "<b>" + TXT74.miss + " " + akN(c - bank) + '</b><i class="dlM"><i style="width:' + Math.floor((bank / c) * 100) + '%"></i></i></button>';
   }
   function satH(shut) {
@@ -22230,18 +22378,20 @@ body.tight .sh-root .sh-grid.k17g {
       G = K65G[k65Of(cat, id)],
       vs = vars(cat, id),
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null,
-      // starší koupené barvy (K17): přepínač jen tomu, kdo je má
-      vo = vs && has(cat, id) ? vs.filter((q) => !q[5] && (q === vs[0] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [],
-      st = sel[cat] === id && (!vs || curV(cat, id) === vv[0]) ? "on" : has(cat, id) ? "own" : k17State(cat, id),
+      // K92: barvy pohonu (výchozí, ke koupi, starší koupené); u postav jen dřív koupené barvy tomu, kdo je má
+      vo = has(cat, id) || cat === "rocket" ? k92Vs(cat, id) : [],
+      st0 = sel[cat] === id && (!vs || curV(cat, id) === vv[0]) ? "on" : has(cat, id) ? (vv && !hasV(cat, id, vv[0]) ? "bv" : "own") : k17State(cat, id),
+      st = st0 === "bv" && !k92Srv() ? "soon" : st0,
       nb = nabH();
     let h =
       hd(shCol()) +
       '<div class="stB"><div class="stP"><canvas id="pv" width="424" height="316" data-s="1.55"></canvas><b class="stN sh-pn">' + it[1] + '</b><div class="stG">' + k17Tag(it) +
-      (m.lim ? '<em class="stX">' + shSvg(SHI75.snow) + TXT17.lim + "</em>" : m.old ? '<em class="stX old">' + TXT17.old + "</em>" : "") + "</div>" +
-      (vo.length > 1 ? '<div class="sh-vs">' + vo.map((q) => '<button class="sh-vb' + (q[0] === vv[0] ? " on" : "") + '" data-v="' + q[0] + '" aria-label="' + q[1] + '"><i style="background:' + (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[0] === "grey" && cat === "rocket" ? "conic-gradient(#F0303A,#FFD21F,#6FCBF5,#F0303A)" : q[3]) + '"></i></button>').join("") + "</div>" : "") +
+      (m.lim ? '<em class="stX">' + shSvg(SHI75.snow) + TXT17.lim + "</em>" : m.old ? '<em class="stX old">' + TXT17.old + "</em>" : "") +
+      k92SetTag(cat, id) + "</div>" +
+      k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {
@@ -22254,7 +22404,7 @@ body.tight .sh-root .sh-grid.k17g {
     h += '</div></div></div><div class="stF"><div class="stT">';
     for (const [c, n] of [["char", TXT4.subChar], ["rocket", TXT4.subRocket], ["trail", TXT4.subTrail]])
       h += '<button class="sh-sb' + (c === tab ? " on" : "") + '" data-t="' + c + '">' + shSvg(SHI75[c]) + n + "</button>";
-    return h + "</div>" + satAct(cat, id, st) + '</div><div class="dlL stL">' + dB + bB + "</div>";
+    return h + "</div>" + satAct(cat, id, st, vv) + '</div><div class="dlL stL">' + dB + bB + "</div>";
   }
   // <<< K75
   function showShop(fx) {
@@ -22420,6 +22570,10 @@ body.tight .sh-root .sh-grid.k17g {
     const a = document.getElementById("actB");
     if (a)
       a.addEventListener("click", () => {
+        // K92: pohon hráč má, prohlíží si barvu, kterou nemá = tlačítko kupuje barvu
+        if (has(cat, id) && vs && !hasV(cat, id, vv[0])) {
+          if (!k92Buy(cat, id, vv[0])) return shShake(a);
+        }
         if (!has(cat, id)) {
           const c = NAB.cena(cat + ":" + id, it[3]); // K51: nabídka dne
           if (!k17Sale(cat, id) || bank < c) return shShake(a);
@@ -22539,6 +22693,107 @@ body.tight .sh-root .sh-grid.k17g {
   // (tělo střed [0,2], poloměr 17; pohon na zádech vlevo). Plamen: k17Flame(x, začátek y, šířka, barvy zvenku dovnitř).
   const K17P = { jet: 1, prop: 1, twin: 1, wing: 1, star: 1, comet: 1 };
   for (const q of K59.IT.rocket) if (K59.on("rocket", q[0])) K17P[q[0]] = q[4].nofl ? 2 : 1; // 2 = bez plamene
+  // >>> K92 – DVA POHONY S VLASTNÍM POHYBEM (kresba; data v K59.IT, barvy PB). u = 1 pohon táhne (hráč drží), 0 = klesá.
+  // Pohyb jen z času „flame“ (žádné přechody barev ani nové stavy), takže funguje i v obchodě, v menu a z předkreslených obrázků (méně efektů).
+  // Dračí křídla (set k Rytíři): při tahu rychle mávají, při klesání roztažená plachtí. Bez plamene.
+  K59.pk.draci = (c, T, fl, u) => {
+    const fp = Math.sin(flame * 30),
+      a = (0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.62) * u, // úhel křídla, kladný = nahoru
+      sp = 1.07 - 0.2 * u * (0.5 + fp * 0.5), // nahoře se křídlo trochu složí
+      K = T.t === "#FFFFFF" ? T.l : T.t,
+      wing = (rot, col, col2, k, back) => {
+        c.save();
+        c.translate(-11, -7);
+        c.rotate(rot);
+        c.scale(k * sp, k);
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(1, -3);
+        c.lineTo(-19, -13);
+        c.lineTo(-55, -7);
+        c.quadraticCurveTo(-45, -1, -47, 11);
+        c.quadraticCurveTo(-37, 7, -32, 19);
+        c.quadraticCurveTo(-23, 11, -12, 16);
+        c.quadraticCurveTo(-8, 8, 2, 6);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = col2;
+        c.lineCap = c.lineJoin = "round";
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(1, -2);
+        c.lineTo(-19, -12.5);
+        c.lineTo(-54, -6.6);
+        c.moveTo(-19, -12.5);
+        c.lineTo(-46.5, 10);
+        c.moveTo(-19, -12.5);
+        c.lineTo(-31.5, 18);
+        c.stroke();
+        if (!back) k17Poly(c, K, [-21.5, -12.5, -22.5, -21.5, -15.5, -14]);
+        c.restore();
+      };
+    wing(a + 0.3 + 0.14 * u * fp, T.b2, shd(T.b2, 0.78), 0.92, 1);
+    wing(a, T.b, T.b2, 1, 0);
+    k17C(c, T.b2, -12, -6, 5.4);
+    k17C(c, K, -12.8, -6.8, 2.3);
+  };
+  // Lodní dělo (set k Pirátovi): hlaveň míří dolů dozadu; při tahu střílí v rytmu (záblesk, kouř, zpětný ráz), jinak z ní jen stoupá dým
+  K59.pk.delo = (c, T, fl) => {
+    const p = (flame * 5) % 1,
+      kick = fl ? Math.max(0, 1 - p * 3.2) : 0,
+      K = T.t === "#FFFFFF" ? T.l : T.t,
+      W = "#8A5A34",
+      W2 = "#6B4226",
+      ga = c.globalAlpha;
+    // lafeta na zádech
+    k17Body(c, W, W2, -31, -14, 17, 27, 4, 0.36);
+    k17R(c, W2, -31, -4, 17, 3.5, 0);
+    k17C(c, "#44568F", -22.5, 9, 3.6);
+    c.save();
+    c.translate(-25, -1);
+    c.rotate(0.62);
+    c.translate(0, -kick * 4.5);
+    // kouř a záblesk u ústí
+    if (fl) {
+      for (let i = 0; i < 3; i++) {
+        const q = (p + i / 3) % 1;
+        c.globalAlpha = ga * (1 - q) * 0.75;
+        k17C(c, i === 1 ? "#C9D3EA" : "#FFFFFF", Math.sin(i * 2.1 + 1) * 6 * q, 30 + q * 30, 4 + q * 7);
+      }
+      c.globalAlpha = ga;
+      if (p < 0.42) {
+        const z = 1 - p / 0.42;
+        k17Star(c, T.fl[1], 0, 31, 8 + 9 * z, 4 + 3 * z, 7, 0.3);
+        k17Star(c, T.fl[2], 0, 30, 5 + 6 * z, 2.4 + 2 * z, 7, 0.75);
+        k17C(c, T.fl[3], 0, 28.5, 2.2 + 2.4 * z);
+      }
+      k17Star(c, K, -7 + Math.sin(flame * 23) * 3, 32 + p * 24, 3.2 * (1 - p * 0.6), 1.2, 4, 0);
+    } else {
+      const q = (flame * 1.3) % 1;
+      c.globalAlpha = ga * (1 - q) * 0.5;
+      k17C(c, "#FFFFFF", Math.sin(flame * 3) * 2, 29 + q * 15, 2.5 + q * 3.5);
+      c.globalAlpha = ga;
+    }
+    // hlaveň (k ústí se zužuje), tmavší pravá strana
+    k17C(c, T.b2, 0, -26.5, 4.2);
+    k17Poly(c, T.b, [-9.5, -22, 9.5, -22, 7, 23, -7, 23]);
+    k17Poly(c, T.b2, [2, -22, 9.5, -22, 7, 23, 2, 23]);
+    k17R(c, T.b, -8.5, -25, 17, 6, 3);
+    k17R(c, K, -10, -15, 20, 4, 1.5);
+    k17R(c, K, -8.6, 3, 17.2, 3.5, 1.5);
+    k17R(c, T.b, -8.5, 19, 17, 8, 2.5);
+    k17R(c, T.b2, 2, 19, 6.5, 8, [0, 2.5, 2.5, 0]);
+    k17R(c, K, -8.5, 17.5, 17, 3, 1.5);
+    c.fillStyle = "#050D2E";
+    c.beginPath();
+    c.ellipse(0, 26.6, 5.6, 2, 0, 0, 7);
+    c.fill();
+    k17C(c, T.l, -4.6, -9, 1.7);
+    c.restore();
+    // popruh přes hlaveň
+    k17Poly(c, W2, [-33, -9, -15, -4.5, -15, -0.5, -33, -5]);
+  };
+  // <<< K92
   function k17Flame(c, x, y0, k, F) {
     const f = 16 + Math.sin(flame * 40) * 5 + Math.sin(flame * 67 + x) * 2,
       s = Math.sin(flame * 53 + x) * 1.4,
@@ -22599,11 +22854,13 @@ body.tight .sh-root .sh-grid.k17g {
     c.restore();
   }
   function k17Pack(c, L, o, id) {
-    const T = id === "comet" ? TONE.leg : k17Tone(L),
+    // K92: barva podle pohonu (k92Tone), ne podle postavy; u = 1 pohon táhne (stoupá), 0 = klesá
+    const T = k92Tone(L),
       fl = o.flame,
+      u = k17U(o),
       MT = "#6F83BD",
       MT2 = "#44568F";
-    if (K59.pk[id]) return K59.pk[id](c, T, fl);
+    if (K59.pk[id]) return K59.pk[id](c, T, fl, u);
     if (id === "jet") {
       // raketový batoh: hranatá bedna s víkem, boční ploutvička, jedna široká tryska dolů
       k17Poly(c, T.b2, [-36, 0, -45, 15, -36, 12]);
@@ -22618,13 +22875,22 @@ body.tight .sh-root .sh-grid.k17g {
       if (fl) k17Flame(c, -24, 23, 1.25, T.fl);
     } else if (id === "prop") {
       // vrtulový batoh: kulatý batoh, stožár, vrtule se točí (zúžení listů podle cos), bez plamene
+      // K92: při klesání se vrtule točí pomalu (listy jsou vidět), při tahu rychle a nad ní je rozmazaný kotouč
       const bx = -31,
         by = -47,
-        w = 3 + 21 * Math.abs(Math.cos(flame * 55));
+        w = 3 + 21 * Math.abs(Math.cos(flame * (u > 0.5 ? 55 : 13)));
       k17R(c, MT, bx - 2, by + 2, 4, 32, 1);
       k17Body(c, T.b, T.b2, -37, -15, 24, 29, 10, 0.32);
       k17R(c, T.t === "#FFFFFF" ? T.l : T.t, -37, -4, 24, 5, 0);
       k17R(c, MT2, -33, 5, 14, 5, 2);
+      if (u > 0.5) {
+        c.globalAlpha *= 0.4;
+        c.fillStyle = T.l;
+        c.beginPath();
+        c.ellipse(bx, by, 25, 4.2, 0, 0, 7);
+        c.fill();
+        c.globalAlpha /= 0.4;
+      }
       c.fillStyle = T.l;
       c.beginPath();
       c.ellipse(bx, by, w, 3.3, 0, 0, 7);
@@ -22656,10 +22922,22 @@ body.tight .sh-root .sh-grid.k17g {
       rk(-35, -25, 16, 0);
     } else if (id === "wing") {
       // křídla s tryskou: dvě šikmá lomená křídla dozadu, malý motor s tryskou
+      // K92: při tahu se křídla sklopí dozadu, při klesání se roztáhnou a lehce se chvějí
+      const wa = 0.17 * (1 - u) + Math.sin(flame * 9) * 0.035 * (1 - u) - 0.24 * u;
+      c.save();
+      c.translate(-15, -4);
+      c.rotate(wa * 1.35);
+      c.translate(15, 4);
       k17Poly(c, T.b2, [-12, -14, -46, -34, -58, -33, -47, -18, -18, -4]);
+      c.restore();
+      c.save();
+      c.translate(-15, -1);
+      c.rotate(wa);
+      c.translate(15, 1);
       k17Poly(c, T.b, [-12, -7, -50, -22, -62, -18, -51, -5, -17, 5]);
       k17Poly(c, T.t === "#FFFFFF" ? "#FFFFFF" : T.t, [-50, -22, -62, -18, -59, -14, -48, -18]);
       k17Poly(c, T.l, [-20, -3, -48, -12, -50, -8, -21, 1]);
+      c.restore();
       k17Body(c, "#EEF3FF", "#C8D6F7", -34, -6, 15, 20, 6, 0.4);
       k17Poly(c, MT, [-31, 13, -22, 13, -20, 18, -33, 18]);
       if (fl) k17Flame(c, -26.5, 17, 0.9, T.fl);
@@ -22872,15 +23150,21 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // malé efekty pohonů K17 za letu (jiskry hvězdného motoru a komety); vlastní náhoda, hra se nemění
   function k17Fx(pk, px, py) {
-    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop")) return;
+    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop" && pk !== "delo" && pk !== "draci")) return;
     const sd = seed;
     seed = K17.cs;
     try {
       // vrtulový batoh: vzduch od vrtule dolů
       if (pk === "prop") {
         if (rnd() < 0.2) parts.push({ x: px - 31 + R(-14, 14), y: py - 44, vx: R(-60, 0), vy: R(60, 160), l: R(0.25, 0.5), s: R(4, 7), sh: "o", g: 0, c: "#D5E2FF" });
+      } else if (pk === "delo" || pk === "draci") {
+        // K92: dělo kouří z hlavně; celý set (postava i pohon) jiskří v barvě setu
+        const L = loadout(),
+          d = pk === "delo";
+        if (d && rnd() < 0.3) parts.push({ x: px - 42 + R(-3, 3), y: py + 24 + R(-2, 4), vx: R(-170, -90), vy: R(30, 110), l: R(0.35, 0.65), s: R(7, 12), sh: "o", g: -40, c: "rgba(226,232,246,.7)" });
+        if (k92Set(L) && rnd() < 0.28) parts.push({ x: px + (d ? -42 : -40) + R(-10, 6), y: py + (d ? 26 : R(-22, 10)), vx: R(-170, -80), vy: R(-10, 90), l: R(0.35, 0.6), s: R(4.5, 7), sh: "*", g: 50, c: rnd() < 0.4 ? "#FFFFFF" : K92.SET[pk][1] });
       } else if (rnd() < 0.3) {
-        const T = pk === "comet" ? TONE.leg : k17Tone(loadout());
+        const T = k92Tone(loadout());
         parts.push({ x: px + (pk === "star" ? -29 : -27) + R(-6, 6), y: py + R(16, 30), vx: R(-150, -80), vy: R(20, 90), l: R(0.3, 0.55), s: R(4, 6.5), sh: "*", g: 40, c: rnd() < 0.5 ? "#FFFFFF" : T.p[0] });
       }
     } finally {
@@ -23485,8 +23769,11 @@ body.tight .sh-root .sh-grid.k17g {
       // raketa ve stylu Arkáda: plné barvy, dvoubarevné stínování, okénko, pruhy (souřadnice návrhu, viz ART)
       // K17: základní raketa (bez dřív koupené barvy) se přebarví do palety postavy: špička a ploutve = hlavní barva,
       // horní pruh = doplňková (pro červeného Santu vychází původní vzhled)
-      const def = !L.pv || L.pv === "grey",
-        kp = k17Look(L).pal,
+      // K92: barva už není podle postavy, ale podle barvy rakety (výchozí červená = dřívější vzhled u červeného Santy);
+      // starší celobarevné rakety (red, cyan, pink, gold, black, rainbow) se kreslí jako dřív
+      const T92 = k92Tone(L),
+        def = !L.pv || !/^(red|cyan|pink|gold|black|rainbow)$/.test(L.pv),
+        kp = [T92.b, T92.t],
         rk = def ? "#EEF3FF" : vCol("rocket", "rk", L.pv)[0],
         rk2 = def ? "#C8D6F7" : shd(rk),
         cap = def ? kp[0] : { red: "#FFF1C2", cyan: "#FFFFFF", pink: "#FFE3F1", gold: "#FFF7D6", black: "#FFAE2B", rainbow: "#FFFFFF" }[L.pv] || "#F0303A",
@@ -23540,7 +23827,7 @@ body.tight .sh-root .sh-grid.k17g {
       c.roundRect(44, 200, 26, 8, 2);
       c.fill();
       c.restore();
-      if (fl) k17Flame(c, -24.5, 22, 1, sel.trail === "ice" && !o.pv ? TONE.ice.fl : def ? k17Tone(L).fl : TONE.warm.fl);
+      if (fl) k17Flame(c, -24.5, 22, 1, sel.trail === "ice" && !o.pv ? TONE.ice.fl : def ? T92.fl : TONE.warm.fl);
     }
   }
   // ---------- VZHLED POSTAV „ARKÁDA“ (pomocné tvary a barvy; souřadnice Santy a rakety jsou z návrhu grafika-les.html,
@@ -33529,7 +33816,7 @@ body.tight .sh-root .sh-grid.k17g {
         sync: k17Sync,
         flag: k17SetFlag,
         tone: (L) => k17Look(L || loadout()),
-        trail: (k, n) => { const L = loadout(), sd = seed; seed = 7; K17.fp = k17Tone(L).fl; K17.pa = k17Look(L).pal; const r = []; for (let i = 0; i < (n || 20); i++) r.push(k === "fire" ? mkTrail("fire", 0, 0) : k17Trail(k, 0, 0, L)); seed = sd; return r.map((p) => ({ c: p.c, sh: p.sh })); },
+        trail: (k, n) => { const L = loadout(), sd = seed; seed = 7; K17.fp = k92Tone(L).fl; K17.pa = k92Pal(L); const r = []; for (let i = 0; i < (n || 20); i++) r.push(k === "fire" ? mkTrail("fire", 0, 0) : k17Trail(k, 0, 0, L)); seed = sd; return r.map((p) => ({ c: p.c, sh: p.sh })); },
         reload: () => location.reload(),
       },
       k7day: (d) => {
