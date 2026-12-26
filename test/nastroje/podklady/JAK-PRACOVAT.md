@@ -233,3 +233,17 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - 26. 12. ~0:30: obrázek k příspěvku schválen („skvělý“): 1080×1350, název, věta příběhu, snímek z JEHO hraní v lese (s lištou, chtěl hraní, ne cutscénu), tři body,
   `tinyurl.com/rozvazka` (ověřeno, vede na hru) + `dondator.github.io/gymnasion`, QR na `…/gymnasion/?z=qr` (nová značka zdroje „qr“). Písmo Baloo 2, barvy hry. Soubor má Dominik z chatu (prispevek-A.png).
   Další na řadě: jeho „ano“ k vydání 1.1 (odměny za chyby + K76/K77 v ucitel.html; SQL už pustil), ukázka ve třídách 4.–6. 1., pozorování pěti žáků.
+
+## Stav 26. 12. 2026 ráno (noční práce, vše jen v test/, ostrá hra beze změny)
+- Dominik 26. 12. kolem 1:00: hra je moc těžká (kamarádka skončila ve Vesnici, on sám uvázl v roce 2), gadget v Rudém měsíci nemá fungovat, po letu Rudého měsíce chce tabulku a posun.
+  Zadání na noc: vyvážit tak, aby se i slabší hráč dostal do pozdějších roků a hra se ztěžovala postupně; Rudý měsíc každý týden trochu jiný; dodělat další roky. Jen test/.
+- HOTOVO v main (test/): K78 měkčí obtížnost roků 1–7 (README K78, tabulka před/po), Rudý měsíc bez gadgetu, K79 tabulka týdne a posun po letu Rudého měsíce,
+  okno Co je nového jen ve zkušební verzi (`NOVE.ostra`), takže 1.1 vyjde potichu.
+- NÁVRHY, nestavěno: `navrhy/rudy-mesic-twisty.md` (týdenní obměny Rudého měsíce). Větev `roky67` (worktree /home/claude/wt/roky67): vzhled roku 6 Perníkový svět a 7 Hvězdná cesta,
+  NESLOUČENO, čeká na Dominikovo ano nad obrázky (/home/claude/out/roky67).
+- UPDATE 1.1 = odměny za chyby (K72) + měření (K76, K77) + K78 + Rudý měsíc bez gadgetu + K79. SQL se nemění (Dominik ho pustil 25. 12. ve 22:40).
+  Ostrá verze je vyrobená nanečisto ve worktree /home/claude/wt/v11 (větev `vydani-1.1`, nepushnuto). Po Dominikově „ano“: v hlavním klonu `node test/nastroje/vydani.js`,
+  `node test/nastroje/vydani.test.js`, `OSTRA=1 git commit`, značka `v1.1`, push. Rudý měsíc se podle pravidla mění na přelomu týdne: gadget a K79 nahrát nejlíp v pondělí ráno,
+  nebo hned, když Dominik řekne (hráčů je zatím pár).
+- Místní Postgres pro `spust.sh`: binárky z npm `@embedded-postgres/linux-x64` (/tmp/epg), uživatel `pg`, /tmp/pgd, PGHOST=/tmp/pg8 PGPORT=5455. Sady serveru 26. 12.: VŠE OK.
+- Čerstvý klon: `python3 podklady/mer-tabulka.py` = rychlá tabulka obtížnosti.

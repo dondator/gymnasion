@@ -1467,3 +1467,33 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   a 844×390: stará pozice před dojezdem, 5 řádků kolem hráče, fialový řádek, štítek se šipkou a počtem míst, žádný pruh a slot gadgetu,
   bez posunu, první trojice, posun o 4 při „méně efektů“, bez připojení, klasika bez K79, vejde se a písmo aspoň 12 px).
 - `node k79shot.js složka` – obrázky `posun`, `bezposunu`, `offline`, `prvni`, `dole` (+ `-844`) a `posun-start` (uprostřed dojezdu).
+
+## K78: obtížnost pro všechny – měkčí roky 1–7 (26. 12.)
+**Hodnoty `K57E` a `Y16` z K57 tímto neplatí.** Důvod: první hráčka skončila ve Vesnici, majitel sám uvázl v roce 2; měření K57 ukazovalo totéž (průměrný hráč rok 1 nedohrál,
+roky 3+ prošel jen bot pro). Nové pravidlo: příběh (rok 1) dohraje i průměrný hráč, roky 2–4 jsou pro toho, kdo se hraním zlepšil, strop pro dobrého hráče je kolem roku 7.
+- **Rok 1 = `K57E`**: zmírnění už nekončí v 4.3, drží se celý rok (rozestupy × 2,1–2,5, rychlost × 0,89–0,92 od Vesnice, vyšší mezera bran, kratší překážky, míň zvláštních překážek).
+- **Roky 2–7 = `Y16`** (`vN`, `dN`, `sN`, `lN` + nová tabulka `eN` = rozestup koulí `bl`, mezera pevné brány `gh`, délka překážek `len`; čte ji `ydv`). Rychlost 0,95–0,97 základní,
+  hustota pod 1, nad mraky a na pólu víc zmírněno (tam se lámal dolet). Rok 8 a dál: řádek 7 × (1 + `dK7` 0,04 × (N − 7)), strop `dMx` 2,2 (rok 37).
+- **Rudý měsíc beze změny** (`yL()` = 0 nečte `eN`, `K57E` je jen příběh); hlídá `test16.js` 10g3 a 10g4. Server se nemění (bloky `yBl` stejné).
+- Průletnost: hustoty jsou všude nižší než ověřené hodnoty K57 (nejvíc 1,43 ve stropu roku 37 proti dřívějším 2,75), `prulet.js` znovu neběžel.
+- Měření (bot se nezlepšuje; pokusy na celý rok = součet bloků, režim `zivoty`, n 120–150; roky 2+ s výbavou roku podle `KIT` v `mer57.js`):
+
+| rok | nováček / průměrný / dobrý – dřív | nováček / průměrný / dobrý – teď | o něco lepší než průměr – teď |
+|---|---|---|---|
+| 1 (bez výbavy) | 4 230 / 872 / 49 | 422 / 119 / 23 | – |
+| 2 | – / 22 928 / 120 | – / 235 / 13 | 40 |
+| 3 | – / – / přes 100 000 | – / – / 14 | 319 |
+| 4 | – / – / přes 600 000 | – / – / 22 | 611 |
+| 5 | neprůchozí | – / – / 85 | – |
+| 6 | neprůchozí | – / – / 92 | – |
+| 7 | neprůchozí | – / – / asi 950 | – |
+| 8 | neprůchozí | – / – / asi 920 | – |
+
+  Bot pro prolétá roky 2–8 na 1–2 pokusy na blok (dřív rok 7 asi 190 pokusů): pro nejlepší hráče strop zatím není, přijde až s růstem `dK7` v dalších rocích.
+  Úseky roku 1 teď (nováček): 1,5 · 3,6 · 5,8 · 6,9 · 7,0 · 9,1 · 13 · 20 · 48 · 28 · 62 · 217; průměrný: 1,9 · 3,5 · 4,9 · 4,6 · 4,7 · 4,6 · 5,6 · 8,3 · 14 · 12 · 20 · 35.
+- Nástroj: `python3 podklady/mer-tabulka.py štítek n "rok:úroveň:kit,…" [cfg.json]` (obal nad `mer57.js` + `tab57.js`, řádek na skupinu; úrovně `nc`, `avg`, `x-0.5`, `good`, `pro`).
+- Neověřeno: režim `primo` (skutečné lety s výbavou; `zivoty` u roků 3–7 podhodnocuje o 15–60 %) a hlavně skuteční hráči. Po ukázce ve třídách 4.–6. 1. porovnat s trychtýřem na učitelské stránce.
+
+## Rudý měsíc bez gadgetu (26. 12.)
+- `gadFx(id)` = `!K21.fly && gadHas(id)`: všechny herní účinky gadgetu se ptají `gadFx`, obchod dál `gadHas`. Slot gadgetu před startem Rudého měsíce i po letu zmizel,
+  text pravidel: „Tady neplatí: vylepšení ani výbava · Platí: postava, pohon, stopa“. `test21.js` A2, A9, A11.

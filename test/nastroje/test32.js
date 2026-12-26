@@ -57,7 +57,7 @@ const boot = async (low) => {
       const g = out.map(([a, b]) => b - a);
       return { min: +Math.min(...g).toFixed(2), max: +Math.max(...g).toFixed(2), avg: +(g.reduce((x, y) => x + y) / g.length).toFixed(2), a: Math.max(...out.map((q) => q[0])), b: Math.min(...out.map((q) => q[1])), m: +Math.max(...mm).toFixed(2), balls, wrong, dl: out.filter((q) => q[1] - q[0] > 4) };
     }, c);
-    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid 1,85–3,8 s (průměr do 3), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.85 && r.max <= 3.8 && r.avg <= 3 && r.a <= -0.5 && r.b >= 0.2 && !r.balls && !r.wrong, r);
+    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid 1,85–3,8 s (průměr do 3,4; K78 řidší trať), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.85 && r.max <= 3.8 && r.avg <= 3.4 && r.a <= -0.5 && r.b >= 0.2 && !r.balls && !r.wrong, r);
   }
   // 2) předkreslení a žádný skok
   for (const c of CASES.slice(0, 3).concat([['rm', 3]])) {

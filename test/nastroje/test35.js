@@ -42,7 +42,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     // ---------- 2) správná obtížnost
     let a = await fly(page, 8, 0, 0, 300);
     const v3 = await page.evaluate(() => { const D = __t.y16do; return [D.yVAt(3, 0, 0), __t.y16().Y16.dN[3][0]]; });
-    ok('rok 3 · Les: rychlost a hustota roku 3', a.st === 'play' && a.yr === 3 && a.pas === 0 && a.t === 0 && Math.abs(a.v - v3[0]) < 0.5 && Math.round(a.v) === 661 && a.dn === v3[1], [a, v3]);
+    ok('rok 3 · Les: rychlost a hustota roku 3', a.st === 'play' && a.yr === 3 && a.pas === 0 && a.t === 0 && Math.abs(a.v - v3[0]) < 0.5 && Math.round(a.v) === 581 && a.dn === v3[1], [a, v3]);
     ok('holý let: bez štítu, náskoku, druhé šance a pomocné ruky', a.sh === 0 && a.boost === 0 && a.rev === true && !a.hhOn, a);
     ok('gadget a vylepšení podle skutečného stavu', a.gad.join() === 'star' && a.upl.mag === 2 && a.upl.gval === 1, a);
     ok('pád: zápis pokusu', a.scr === 'merEnd' && a.last[0] === 3 && a.last[1] === 0 && a.last[2] === 'h' && a.last[3] === 0 && Math.abs(a.last[4] - a.sim) < 0.2 && a.last[5] === 1 && !!a.last[7] && /^\d{10}$/.test(a.last[8]) && a.last[9] === 'star' && a.last[10] === '20010' && a.last[11] === v3[1], [a.last, a.sim]);
