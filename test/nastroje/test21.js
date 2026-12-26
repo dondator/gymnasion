@@ -457,6 +457,13 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
       // výkon: kreslení cedulek v průměru za snímek (600 snímků, cedulky na obrazovce)
       const pf = await ev(() => { const t = __t; t.menu(); t.k21do.pre(); window.__frz = true; window.__god = true; document.getElementById('go').click(); t.k84do.pf(1); let on = 0; const t0 = performance.now(); for (let i = 0; i < 600; i++) { t.step(1 / 60); t.draw(); on += t.k84().vis ? 1 : 0; } const all = (performance.now() - t0) / 600, p = t.k84().pf; t.k84do.pf(0); return { ms: p.ms / p.n, n: p.n, on, all }; });
       ok(`I10 ${n}: výkon: kreslení cedulek v průměru pod 0,3 ms na snímek (2 % z 16,7 ms; bez grafické karty)`, pf.n === 600 && pf.on > 100 && pf.ms < 0.3, pf);
+      // žádná kolize: bez nesmrtelnosti po zemi skrz dvě cedulky a lucernu (překážky a koule se průběžně odklízejí, ať rozhodují jen cedulky)
+      await pre(tab([['Klára', 6.3], ['Ty', 5.6], ['Ondra', 5]]), 5.6, null);
+      const col = await ev(() => { window.__frz = true; window.__god = false; __t.set('norev', 1); document.getElementById('go').click(); const t = __t; let n = 0, yMax = 0, near = 0;
+        while (t.g().st === 'play' && t.k21().pos < 7.5 && n++ < 2000) { const G = t.g(); G.obs.length = 0; G.balls.length = 0; t.hold(false); t.step(1 / 60); if (n % 10 === 0) t.draw(); yMax = Math.max(yMax, t.g().y); const k = t.k84(); for (const g of k.G.concat(k.me ? [k.me] : [])) if (Math.abs(g.x - k.PX) < 30) near++; }
+        const k = t.k84(); window.__god = true; return { st: t.g().st, pos: t.k21().pos, yMax, ti: k.ti, near, signs: k.G.length + (k.me ? 1 : 0) }; });
+      ok(`I4b ${n}: žádná kolize: Santa bez nesmrtelnosti proletí po zemi skrz 2 cedulky a lucernu a letí dál`, col.st === 'play' && col.pos >= 7.5 && col.ti === 3 && col.signs === 3 && col.near >= 9 && col.yMax > 440, col);
+      await ev(() => { window.__frz = false; __t.menu(); });
       // 2) jsem první, rekord přede mnou; a méně efektů
       await pre(tab([['Ty', 12], ['Klára', 9], ['Ondra', 6]]), 12, null, 1);
       await go();

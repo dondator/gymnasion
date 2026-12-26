@@ -1633,3 +1633,65 @@ před a po (15 letů, 846 překážek, 6 909 záznamů).
   gadgety Kouzelný zvoneček a Magnetická čepice se v Rudém měsíci spouští po 30 s místo po 40 s (o něco silnější); snímací nástroje `k21shot.js`, `k21shot2.js`, `k79shot.js`, `rm60shot.js`, `prechodperf.js`
   a `server/test/kolo3.js` ještě počítají s kapitolou 120 s (`setT(119.98)`) – před použitím upravit na `T.k21().pe`; blesky od kola 4 ve všech kapitolách (K60) jsou jediná věc,
   která přibude na hranici kola (T = 360 s).
+
+## K84: Rudý měsíc – soupeři v letu, mety týdne, první let dne (26. 12.)
+Cíl (majitel): hráč v Rudém měsíci nemá skončit po jednom letu. Za letu vidí, koho a za kolik sekund předletí, po letu kolik sekund chybělo
+na vyšší místo, a má tři osobní mety týdne a malý dárek za první let dne. **Obtížnost, vzorec skóre, pravidla kol (K82), příběh a obrazovky
+mimo Rudý měsíc se nezměnily**: `ROKY='[0,2,3,5,7,-1]' LETU=3 node trat.js` dává stejný otisk před a po (18 letů, 1 341 překážek, 11 060 záznamů)
+a `K84=1 ROKY='[-1]' LETU=3 node trat.js` (lety s tabulkou Týden, 24 cedulek) stejný otisk jako bez tabulky.
+
+**Soupeři v letu** (blok `K84` ve `hra.html`, před `// <<< K21`; jen Rudý měsíc)
+- Data: řádky Týdne, které hra stahuje před startem (`k21PreLb`, při záložce Dnes zvlášť `k21Board("week")`) a po letu (`k79Fill`) → `k84Rows` → `K84.W`.
+  Za letu žádný dotaz. Tabulka (`nr_zebricek`) vrací 10 nejlepších a hráče se dvěma nad a pod ním, takže cedulek je nejvýš 14. Avatar (`look`) server
+  vrací už od K17; řádek bez něj nebo s neznámou postavou dostane výchozí hlavičku Santy (`k84Av`). Server se kvůli tomu neměnil.
+- Poloha: skóre → čas letu `rmP(sc)` = (√(250 000 + 8·sc) − 500) / 4 (obrácené `500·p + 2·p²`) → dráha `rmD(T)` = integrál `rmV`. Místo na obrazovce
+  `k84X`: z času letu × skutečná rychlost (sedí i se saněmi), 150 px před pravým okrajem se cedulka ukotví do dráhy a jede se zemí. Za vlny blesků
+  (čas letu stojí) se nové cedulky neukotvují; ukotvená projede dřív, než hráč soupeře opravdu dorovná (nejvýš o délku vlny).
+- `k84Start` (volá `reset`): cíle `K84.T` = soupeři + vlastní rekord týdne (`K21.wb0`), seřazené podle skóre. Cedulky `K84.G`: soupeř s časem pod
+  `K84.P0` = 4 s žádnou nemá (stála by na Santovi), soupeři blíž než `K84.MIN` = 250 px se seskupí do jedné (první z nich + štítek „+N“; tabulka má nejvýš 244 px).
+- Kresba: `k84Sign` = tmavě modrá tabulka na kůlu u země (hlavička 28 px, pořadí, přezdívka nejvýš 124 px, závěj), bez tvrdého stínu a červené,
+  jeden předkreslený obrázek (`akSpr`). `k84Lamp` = vlastní rekord týdne: lucerna na tyči jako značka nejdelšího letu z příběhu (`recMarker`, ten se
+  v Rudém měsíci nekreslí, takže značka je jen jedna), stuha fialová s „TY“; po překonání svítí naplno. Kreslí `k84Draw` v `draw()` hned za zemí,
+  tedy před dárky, překážkami a Santou. Při „méně efektů“ bez záře, světelného pruhu a podkladu tabulky. Nad mraky stojí o 12 px výš (kůl je v oblaku).
+- Ukazatel `k84Hud` (volá `lisHud`): vpravo od pruhu kola (x 612–892 z 960, stejná výška a barvy), hlavička, přezdívka, „N. místo“ a „za N s“
+  (celé sekundy do dorovnání, čas letu). Vlastní rekord = fialová dlaždice TY a „Tvůj rekord“; když už nad hráčem nikdo není, „Jsi první · tvůj rekord“;
+  po všem „Jsi první · Nový rekord týdne“. Leží tam, kam najíždí karta splněné mise (`mskDraw`) – po dobu karty se nekreslí.
+- Předletění `k84Step` (krok hry, jen když čas letu běží): skóre letu > skóre soupeře → hláška pod pruhem (fialová s hlavičkou, `k84Toast`):
+  „Tomáš je za tebou · 3. místo“ (bez skloňování a rodu, proto ne „Předletěl jsi Tomáše“), víc hráčů do 1 s = jedna hláška „Petr a 2 další jsou za tebou“;
+  vlastní rekord = žlutá „Nový rekord týdne“. Ukazatel poskočí a ukáže dalšího.
+- Bez serveru, bez připojení (`navigator.onLine`), se serverem jiné verze pravidel a s prázdnou tabulkou je `K84.on` false a nekreslí se nic.
+- Po pádu (K79): karta „Kdyby týden skončil teď“ říká odstup ve vteřinách: „do 2. místa chybělo 6 s“ (při novém rekordu; jinak „chybí“ – odstup se počítá
+  z rekordu týdne, `k84Gap`), body pod tím menším písmem (na telefonu se kvůli místu neukazují).
+
+**Mety týdne a první let dne**
+- Server (`nr8_server.sql`, blok `K84`; `nr9_rudy_mesic.sql` ho obsahuje): `nr_cfg` `rm_mety` = `[[37200,300],[120000,1000],[330000,3000]]` (Bronz 60 s,
+  Stříbro 150 s, Zlato 300 s letu) a `rm_den` = `{"s":20,"d":200}`. `nr_rm_bonus(uid, let)` volá `nr_let_konec` u letu ve stavu `ok` (a `nr_u_rozhodni`
+  po schválení letu z karantény): za každou metu, jejíž skóre let dosáhl, jednou za týden; první let dne aspoň `s` sekund jednou denně. Den a týden podle
+  Prahy z `t1` letu. Proti dvojímu připsání: deník `nr_pen_pohyb` má jedinečné `(user_id, cid)`, `cid` = `rmm:<pondělí>:<meta>` a `rmd:<den>`, druh `rmm` / `rmd`;
+  `let_id` se nevyplňuje (podle něj `nr_pen_let` pozná už připsaný let), číslo letu je v `info`. Odpověď letu má `rm_mety` = `[{m, d}]`, `rm_den` a konto (`pen`)
+  už s odměnou. `nr_info.rm_mety` = `{p, mam, den: {s, d, je}}`. Funkce jsou vnitřní (hra je volat nesmí). Vypnutí: `rm_mety` = `[]`, `rm_den.d` = 0.
+- Měření (`bot.js`, podíl jednotlivých letů, které metu dají; 150 / 150 / 80 letů): avg Bronz 44 %, Stříbro 0,7 %, Zlato 0; good 84 % / 55 % / 0,7 %; pro 100 % / 100 % / 66 %.
+  Bronz tedy průměrný hráč dá skoro jistě během pár letů, Stříbro je pro dobrého, Zlato jen pro výborného. Navržené hodnoty proto zůstaly.
+- Hra před startem (`k21Pre`, jen když `k84Info()` najde `nr_info.rm_mety`; pak má obrazovka třídu `.m84`): tři dlaždice `.k84m` mezi měsícem a pravidly
+  (medaile `K12MED`, jméno, odměna, stav: „splněno“ zeleně, první nesplněná zvýrazněná s „chybí N s“ podle rekordu týdne, jinak „od N s letu“); měsíc
+  a postava jsou menší (`.k21mo`), tři pravidla jsou nízký řádek. Vlevo od Letět žlutý štítek `.k84d` „První let dne +200“, dokud není vybrán.
+  Bez `rm_mety` (starší SQL, host, bez připojení) je obrazovka přesně jako dřív.
+- Po letu (`showEnd` → `onRows` → `k84Cards`): oslavné karty `.p3c.k84c` „Meta týdne: Stříbro +1 000“ (fialová s medailí) a „První let dne +200“ (modrá),
+  součet dárků vlevo se o ně zvýší (`K84.endB`), `nr_info.rm_mety` v paměti se srovná hned. Při návratu na obrazovku se karty neopakují.
+  Dárky přičte server; hra konto přebírá z odpovědi (`PEN.done` / `PEN.apply`).
+- Kolik přiteče: průměrný hráč Bronz 300 + 200 za každý den, kdy letí (3 dny = 900, 7 dní = 1 700 za týden); dobrý + 1 000 (1 900–2 700); výborný + 3 000
+  (nejvýš 5 700). Pro srovnání: účast v týdnu 1 000, 4.–10. místo 3 000.
+
+**Kontroly a nástroje**
+- `node test21.js` – 194 (nové I1–I23 a I4b v 1280×720 a 844×390: cíle a obrácený vzorec, `rmD` proti součtu rychlosti, seskupení, cedulka u Santy v okamžiku
+  předletění, rozestupy, žádná kolize – Santa bez nesmrtelnosti po zemi skrz cedulky, ukazatel mezi pruhem a pauzou a jeho odpočet, hlášky, výkon,
+  nic bez připojení / s prázdnou tabulkou / v klasice, mety a štítek před startem ve třech stavech, vejde se, karty po letu, součet, odstup ve vteřinách;
+  B10 a H5 přepsané na vteřiny). Výkon: `k84Draw` 0,10–0,18 ms na snímek bez grafické karty (kontrola hlídá 0,3 ms); cedulky dál než 6 s letu se nepočítají.
+- Server: `test/server/test/mety.test.sql` (31 kontrol, spouští `spust.sh`), `n8e2e.js` (+3: mety a štítek ze serveru, let dostal Bronz a první let dne,
+  konto ve hře = konto na serveru). Ručně: starý `nr8_server.sql` (8295e22) + `nr9_rudy_mesic.sql` = nový `nr8_server.sql` ve všech funkcích, právech, sloupcích a `rm_*`.
+- `node k84shot.js složka [jen]` – obrázky `let`, `predlet`, `dve`, `rekord`, `les`, `mraky`, `prvni`, `malo`, `pred`, `pred-hotovo`, `pred-bez`, `po`, `po-2`, `po-zlato` (+ `-844`).
+  Háčky `__t.k84()` (stav, cíle, cedulky s polohou, ukazatel, hlášky) a `__t.k84do` (`P`, `D`, `gap`, `rows`, `pf`).
+- **Slabé / neověřeno**: skuteční hráči (jestli cedulky čtou za letu a jestli mety opravdu táhnou k dalšímu pokusu); soupeři pod 10. místem a dál než dva od hráče
+  cedulku nemají (tabulka je nevrací); za vlny blesků a při saních spuštěných těsně před cedulkou projede cedulka o chvilku dřív, než hláška přijde; ve městě
+  je tmavý kůl proti domům skoro neviditelný (tabulka čitelná je); na telefonu má text na cedulce asi 11 px; ukazatel překrývá horních 15 px překážek od stropu
+  stejně jako pruh kola; meta se přiděluje podle letu, takže let v karanténě ji dostane až po schválení a hráč o tom kartu neuvidí (dárky ano).
