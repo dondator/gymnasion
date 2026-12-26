@@ -38,7 +38,7 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK    ' : 'CHYBA
     // Pravidlo se proto hlídá na součtu kol 3–5 (každá kapitola má cizí překážky, dohromady 16–40 %) a kolo samo má volnější meze.
     if (k >= 3) { MIX.n = MIX.n.map((x, i) => x + r.n[i]); MIX.fz = MIX.fz.map((x, i) => x + r.fz[i]); }
     ok(`kolo ${k}: ${k < 3 ? 'žádné cizí překážky' : 'cizí překážky aspoň ve třech kapitolách ze čtyř, v kole 10–45 %'}`, k < 3 ? P === 0 : r.fz.filter((x) => x > 0).length >= 3 && P > 0.1 && P < 0.45, [r.fz, r.n]);
-    ok(`kolo ${k}: blesky ${k < 3 ? 'žádné (K82: až od 240 s letu)' : k < 4 ? 'jen nad mraky a na pólu' : 've všech kapitolách'}`, k < 3 ? r.w.join('') === '0000' : (k < 4 ? r.w[0] + r.w[1] === 0 : r.w[0] > 0 && r.w[1] > 0) && r.w[2] > 0 && r.w[3] > 0, r.w);
+    ok(`kolo ${k}: blesky ${k < 2 ? 'žádné (K88: až od 150 s letu)' : k < 4 ? 'jen nad mraky a na pólu' : 've všech kapitolách'}`, k < 2 ? r.w.join('') === '0000' : (k < 4 ? r.w[0] + r.w[1] === 0 : r.w[0] > 0 && r.w[1] > 0) && r.w[2] > 0 && r.w[3] > 0, r.w);
     ok(`přechod do kola ${k + 1}: nebe i podíl vzhledu plynule (nejvýš 4 z 255 a 0,02 za snímek), konec celý ve vzhledu dalšího kola`, r.k2 === k + 1 && r.sky <= 4 && r.ab <= 0.02 && r.end === M.repeat(13), [r.sky, r.ab, r.end]);
     if (L !== M) ok(`přechod do kola ${k + 1}: nejdřív les, pak zbytek`, r.looks[0] === L.repeat(13) && r.looks[1] === M.repeat(3) + L.repeat(10), r.looks);
   }

@@ -1838,3 +1838,4 @@ po 30 s je dlouhé.
   neukázalo jediný skok obrazu kromě záblesků vlny blesků. Co je vidět a může tak působit: v lese se po 10 s střídá Les → Vesnice → Vánice (mlha ztlumí hory a měsíc
   během 3 s) a hned potom přijíždí město. Čeká se na záznam obrazovky od majitele.
 - **Kontroly**: `test21.js`, `test4.js`, `test12.js`, `test16.js`, `test60.js`, `test32.js` (klid na hranici v Rudém měsíci: mez 4,8 s, viz komentář), `test33.js`, serverové `spust.sh`.
+- **Okno „Co je nového“ 1.1.1** (`NOVE.v`): Rudý měsíc přituhuje rychleji a tabulka týdne od nuly, mety blíž, pytel, drobnosti + jedna řádka z 1.1. Ukáže se znovu všem.
