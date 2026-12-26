@@ -1634,7 +1634,7 @@ před a po (15 letů, 846 překážek, 6 909 záznamů).
   a `server/test/kolo3.js` ještě počítají s kapitolou 120 s (`setT(119.98)`) – před použitím upravit na `T.k21().pe`; blesky od kola 4 ve všech kapitolách (K60) jsou jediná věc,
   která přibude na hranici kola (T = 360 s).
 
-## K84: pořadí u poháru hned po načtení menu (26. 12.)
+## K86: pořadí u poháru hned po načtení menu (26. 12.)
 - **Příčina čárky:** pohár (`GYW.posH`, `#gyPs`) ukazuje místo v žebříčku **Celkem** z proměnné `myPos`, která žila jen v paměti stránky. První menu
   vzniká dřív, než server odpoví na `nr_info` (`N8.on()` je ještě false), takže `fillPos` nic nenačetl a menu se už nepřekreslilo; číslo doplnilo až
   další menu nebo rozkliknutý žebříček. Navíc se kvůli jednomu číslu při každém návratu do menu stahoval celý žebříček (`nr_zebricek`).
