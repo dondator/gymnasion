@@ -21,6 +21,11 @@ $P -d nr8_test -f "$S/nr8_server.sql" >/dev/null 2>&1
 $P -d nr8_test -f "$S/nr8_server.sql" >/dev/null 2>&1   # podruhé: musí projít bez chyby
 dump > /tmp/nr8_po.txt
 if diff -q /tmp/nr8_pred.txt /tmp/nr8_po.txt >/dev/null; then echo "OK  ostrá databáze beze změny (schéma i práva)"; else echo "SELHALO: nr8_server.sql změnil existující objekty"; diff /tmp/nr8_pred.txt /tmp/nr8_po.txt | head; exit 1; fi
+# K82: malý soubor nr9_rudy_mesic.sql = výtah z nr8_server.sql (nr9-vyrob.py); po plném serveru nesmí nic změnit a jde pustit znovu
+if python3 "$D/nr9-vyrob.py" --tisk | diff -q - "$S/nr9_rudy_mesic.sql" >/dev/null; then echo "OK  nr9_rudy_mesic.sql odpovídá nr8_server.sql"; else echo "SELHALO: nr9_rudy_mesic.sql neodpovídá nr8_server.sql (pusť python3 test/server/test/nr9-vyrob.py)" | tee -a "$V"; fi
+fdump() { psql -U postgres -At -d nr8_test -c "select p.oid::regprocedure||':'||md5(pg_get_functiondef(p.oid))||':'||coalesce(array_to_string(p.proacl,','),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'nr\_%' and p.prokind='f' order by 1" -c "select k||'='||v from nr_cfg where k like 'rm\_%' order by 1"; }
+fdump > /tmp/nr9_pred.txt
+if $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr9_pred.txt >/dev/null; then echo "OK  nr9_rudy_mesic.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr9_rudy_mesic.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
