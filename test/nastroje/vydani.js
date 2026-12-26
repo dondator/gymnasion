@@ -34,6 +34,8 @@ location.replace("./" + (location.search ? location.search + "&" : "?") + "v=${v
 `;
 
 function vyrob() {
+  // hra.html je výrobek z test/zdroj (slozit.js): ručně změněná nebo nesložená hra se nevydá
+  if (!require('./slozit.js').stejne()) konec('test/hra.html neodpovídá částem v test/zdroj/. Spusť node test/nastroje/slozit.js (nebo přenes ruční změnu do částí).');
   const V = new Map();
   const HLAVA = ['<html lang="cs">\n<head>\n', '<html lang="cs">\n<head>\n' + ZNAK + '\n'], JS = ['src="../js/sb.js"', 'src="js/sb.js"'];
   V.set('hra.html', uprav('hra.html', [HLAVA, JS,

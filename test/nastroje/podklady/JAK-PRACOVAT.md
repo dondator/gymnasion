@@ -260,3 +260,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   pravidla C1, ukazatel soupeře bez hlášky, Rudý měsíc týdenní, nekonečný režim po roce 3 až v 1.2, roky 6 a 7 (větev roky67) čekají na rozhodnutí.
 - Na 1.2: nekonečný režim, týdenní obměny Rudého měsíce (navrhy/rudy-mesic-twisty.md), roky 6 a 7, osm postav ze zásoby jako zapíchnutí soupeři, výlučná odměna týdne (rámeček/titul).
 - Dominik chce vidět, co se děje: před každou větší prací jedna věta co a jak dlouho, seznam úkolů, vzhled vždy nejdřív obrázkem a stavět až po jeho ano.
+
+## Stav 26. 12. 2026 noc – 1.1.1 venku, hra rozdělená na části
+- 1.1.1 v ostré hře, SQL nr10 puštěné, majitel ověřil. Od teď se upravuje `test/zdroj/` a skládá `slozit.js` (README K89), návrhy a rozdělané věci jdou do náhledů (`nahled.js`).
+- Plné kontroly jen před ostrou hrou. Nic z dalšího updatu není schválené ke stavbě: nejdřív rozsah, pak obrázky, pak ano.

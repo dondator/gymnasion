@@ -1,0 +1,16 @@
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>window.supabase = window.supabase || { createClient: () => undefined }; /* knihovna se nenačetla (bez připojení): sb = undefined, hra běží dál bez serveru */</script>
+<script src="../js/sb.js"></script>
+</head>
+<body>
+<div id="bgx" aria-hidden="true"></div>
+<div id="saf"></div>
+<div id="wrap">
+ <canvas id="c" width="960" height="540"></canvas>
+ <div id="ov"></div>
+ <button id="akPb" aria-label="Pauza"></button>
+ <div id="tstB">ZKUŠEBNÍ VERZE</div>
+ <div class="tchp" id="tchP"><button data-p="0" data-t="0">1</button><button data-p="1" data-t="0">2</button><button data-p="2" data-t="0">3</button><button data-p="3" data-t="0">4</button><button data-p="3" data-t="112">Domů</button><b class="tsep"></b><button data-s="i" data-p="0" data-t="0">Úvod</button><button data-s="e" data-p="0" data-t="115" title="Konec 1. pasáže">K1</button><button data-s="e" data-p="1" data-t="115" title="Konec 2. pasáže">K2</button><button data-s="e" data-p="2" data-t="115" title="Konec 3. pasáže">K3</button><button data-s="h" data-p="3" data-t="115">Domov</button><b class="tsep"></b><button data-s="log">Záznam</button></div>
+ <button class="fsb" id="fsB" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+

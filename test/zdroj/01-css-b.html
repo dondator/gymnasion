@@ -1,0 +1,72 @@
+/* K64: pokračování pozadí hry do pruhů kolem herní plochy (blok K64 ve skriptu) */
+#bgx {
+  position: fixed;
+  z-index: -1;
+  left: var(--gx, 50%);
+  top: var(--gy, 50%);
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#bgx.rot {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+#bgx svg,
+#bgx canvas {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: visible;
+}
+#bgx i {
+  position: absolute;
+  inset: -100vmax;
+  background: rgba(5, 13, 46, 0.84);
+  display: none;
+}
+#bgx.menu .m,
+#bgx.end .e,
+#bgx.let canvas,
+#bgx.tma i {
+  display: block;
+}
+#saf {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body.tight {
+  padding: 0;
+}
+body.tight #wrap {
+  border-radius: 0;
+}
+#tstB {
+  position: absolute;
+  left: 3px;
+  bottom: 4px;
+  z-index: 9;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 700 8px/1.1 Arial, sans-serif;
+  letter-spacing: 0.06em;
+  color: #fde68a;
+  background: rgba(8, 14, 30, 0.6);
+  border-radius: 4px;
+  padding: 5px 2px;
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body {
+    padding: 0;
+  }
+  #wrap {
+    width: min(100vw, calc(100vh * 16 / 9));
+    width: min(100vw, calc(100dvh * 16 / 9));
+    border-radius: 0;
+  }
+  .note {
+    display: none;
+  }
+}

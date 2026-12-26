@@ -1839,3 +1839,14 @@ po 30 s je dlouhé.
   během 3 s) a hned potom přijíždí město. Čeká se na záznam obrazovky od majitele.
 - **Kontroly**: `test21.js`, `test4.js`, `test12.js`, `test16.js`, `test60.js`, `test32.js` (klid na hranici v Rudém měsíci: mez 4,8 s, viz komentář), `test33.js`, serverové `spust.sh`.
 - **Okno „Co je nového“ 1.1.1** (`NOVE.v`): Rudý měsíc přituhuje rychleji a tabulka týdne od nuly, mety blíž, pytel, drobnosti + jedna řádka z 1.1. Ukáže se znovu všem.
+
+## K89: hra rozdělená na části a náhledy (26. 12. noc)
+- **Upravuje se `test/zdroj/`** (42 částí: hlavička, 6 kusů stylů, skript podle témat), nikdy přímo `test/hra.html`. Po úpravě `node test/nastroje/slozit.js` (zkontroluje
+  syntaxi a složí hru; chyba řekne část a řádek), `--kontrola` = sedí hra s částmi?, `--kde 15686` = řádek z prohlížeče → část. Části jsou kusy jednoho skriptu se společnými
+  proměnnými, ne moduly; pořadí určuje číslo v názvu. Po rozdělení je `hra.html` bajt po bajtu stejná jako předtím (vydání 1.1.1).
+- `vydani.js` odmítne vydat hru, která neodpovídá částem.
+- **Náhledy**: `node test/nastroje/nahled.js jméno [--hra=jiná/hra.html]` → `test/nahled-jméno.html` + seznam `test/nahledy.html`; scénář v `nastroje/nahledy/jméno.js`
+  (`nazev`, `popis`, `start(T)` = rovnou správná obrazovka). Vlastní úložiště, bez přihlášení a bez serveru; do ostré hry se nevydává. `--smaz jméno` po rozhodnutí.
+  Rozdělaná věc = vlastní pracovní strom, do hlavní větve jde jen náhled z ní (`--hra=`).
+- **Zjištěno pro další úpravy (nestavěno)**: mezera v dárcích u ledové brány v Rudém měsíci = `mgRow` začíná `if (K21.fly) return;` (K47, kvůli srovnatelnosti výsledků).
+  Krátké cutscény = `csShort`: od roku 2 vždy zkrácená verze (konec kapitoly 2,1 s místo 6–7 s, ve finále Krampus nesvázaný `K.tied = 0`).
