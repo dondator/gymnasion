@@ -1807,3 +1807,34 @@ Po sloučení K81–K86 našly plné kontroly chyby v 7 sadách. Dvě věci byly
 **Průzkum ostatních sad s Rudým měsícem** (`grep "Rudý měsíc|k21"`): `test16`, `test21`, `test32`, `test60` přepsal už K82; `test42` (kolo 1 bez cizích překážek, 150 s letu,
 přes 30 překážek), `test43` K60 (kolo 4 bouře), `test48` (vzhled kol) měří stav, ne čas kapitoly – v pořádku; `test40` 9 a 10 skáčou o 20 s (uvnitř kapitoly). Kromě `test60` a `test62` (výše)
 žádná další kontrola „naprázdno“ nalezena. Neupraveno: snímací nástroje `k21shot.js`, `k21shot2.js`, `k79shot.js`, `rm60shot.js`, `prechodperf.js` (viz K82).
+
+## K88: oprava 1.1.1 – strmější Rudý měsíc (pravidla verze 3), pytel, prolnutí hudby (26. 12. večer)
+Důvod (majitel po prvním večeru s 1.1): Rudý měsíc je moc dlouho lehký (jeho let 400 000 = přes 5,5 minuty), pytel po nárazu skoro nebolí, prolnutí hudby
+po 30 s je dlouhé.
+- **Rudý měsíc, `RMP.V` = 3** (server `nr_rm_v()` = 3, `rm_od_3`): stejné vzorce jako K82, jen rychlejší časy.
+
+| co | K82 (verze 2) | K88 (verze 3) |
+|---|---|---|
+| rozehřátí na rychlosti 300 (`tw`) | 40 s | 15 s |
+| zrychlování (`tv`) | 170 | 125 |
+| rozestupy `g0` → `g1` za `tg` | 4,6 → 2,4 s, 40 | 4,2 → 2,4 s, 20 |
+| houstnutí u stropu od `tc`, `dK` | 270 s, 0,6 % / s | 120 s, 1,4 % / s (strop `dMx` 1,6 beze změny) |
+| jen sloupy do `w`, volné trámy za `cT` | 90 s, 270 s | 55 s, 150 s |
+| délka a mezera brány (`lenT`, `ghT`) | 150 s | 70 s |
+| zvláštní překážky `sT0` → `sT`, `sK` | 60 → 300 s, 0,6 % | 35 → 160 s, 1,2 % |
+| koule `b0`, `blT` | 150 s, 300 s | 80 s, 160 s |
+| blesky `lt0`, `ltwT` | 240 s, 500 s | 150 s, 300 s |
+
+  Měření (`node bot.js '{"rm":1,"lvl":"…","n":200,"maxT":3000}'`, délka letu v s, medián a p25–p75): avg **47,5** (26–67; dřív 61), good **104** (82–131; dřív 162),
+  pro **215** (168–277; dřív 329). Skóre medián 28 285 / 73 937 / 188 976. Cíl majitele: 45 s / 2 min / 3–3,5 min (good vyšel o něco kratší). Skuteční hráči neověřeni.
+  Průletnost při nové hustotě: viz příkaz v K82 (strop hustoty `dMx` se nezměnil, začíná dřív = při nižší rychlosti).
+- **Mety týdne**: prahy 45 s, 105 s, 210 s letu = `[[26550,300],[74550,1000],[193200,3000]]` (dřív 60 / 150 / 300 s). Server přepíše jen staré výchozí hodnoty.
+- **Server**: `nr8_server.sql` (blok K82/K84 upravený) a malý soubor pro majitele `nr10_rudy_mesic_v3.sql` (3 řádky; pustit těsně před nahráním hry).
+  Rozehraný týden začíná pro všechny od nuly (`rm_od_3` = začátek týdne nasazení), nic se nemaže.
+- **Pytel navíc**: po upuštění pytle (první náraz) už se dárky nenásobí – `k4Earn`: `gadFx("bag2") && GG.bag2 > 0`. Dřív se dál násobilo vše nasbírané po nárazu.
+  Popis v obchodě: „… upustíš pytel s dárky i s dvojnásobkem a letíš dál“. `test4.js` 4h.
+- **Hudba**: v Rudém měsíci prolnutí mezi skladbami 1 s (jinde dál `XCH` 3 s).
+- **Blikání krajiny v Rudém měsíci (hlášeno majitelem) – NENALEZENO**: 8 minut letu snímek po snímku (krok 1/60 s i skutečný čas, se soupeři i bez, 844×390)
+  neukázalo jediný skok obrazu kromě záblesků vlny blesků. Co je vidět a může tak působit: v lese se po 10 s střídá Les → Vesnice → Vánice (mlha ztlumí hory a měsíc
+  během 3 s) a hned potom přijíždí město. Čeká se na záznam obrazovky od majitele.
+- **Kontroly**: `test21.js`, `test4.js`, `test12.js`, `test16.js`, `test60.js`, `test32.js` (klid na hranici v Rudém měsíci: mez 4,8 s, viz komentář), `test33.js`, serverové `spust.sh`.

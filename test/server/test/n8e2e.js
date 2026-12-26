@@ -149,7 +149,7 @@ function rpc(fn, args) {
   t(/^rm:(ok|k):\d+/.test(R), 'let Rudého měsíce zapsaný na serveru: ' + R);
   // K82: skóre ve hře = skóre na serveru (stejná pozice na desetiny, stejný vzorec) a let má verzi pravidel 2
   const rmc = await page.evaluate(() => ({ sc: __t.k21().res && __t.k21().res.sc, pos: __t.k21().res && __t.k21().res.pos }));
-  t(R === 'rm:ok:' + rmc.sc && psql(`select pv || ':' || p1 from nr_let order by id desc limit 1`) === '2:' + rmc.pos, 'Rudý měsíc: skóre hry = skóre serveru, verze 2: ' + JSON.stringify(rmc) + ' / ' + R);
+  t(R === 'rm:ok:' + rmc.sc && psql(`select pv || ':' || p1 from nr_let order by id desc limit 1`) === '3:' + rmc.pos, 'Rudý měsíc: skóre hry = skóre serveru, verze 2: ' + JSON.stringify(rmc) + ' / ' + R);
   t(psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`) === cel0, 'Celkem beze změny');
   // K84: server připsal Bronz (300) a první let dne (200); hra to ukáže kartami a srovná konto i stav met
   await page.waitForFunction(() => __t.k84().res, null, { timeout: 20000 }).catch(() => {});

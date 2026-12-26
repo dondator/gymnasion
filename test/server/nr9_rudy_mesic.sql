@@ -13,10 +13,12 @@ alter table public.nr_let add column if not exists pv int not null default 1;
 
 -- >>> K82 RUDÝ MĚSÍC, PRAVIDLA VERZE 2 (kolo = 4 krajiny po 30 s, obtížnost roste s časem letu; hra: RMP v test/hra.html)
 -- Verze pravidel, kterou server počítá do Týdne a Dne. Hra ji posílá při startu letu (nr_rm_start) a čte v nr_info (rm_v).
-create or replace function public.nr_rm_v() returns int language sql immutable as $$ select 2 $$;
+-- K88 (26. 12. večer): verze 3 = strmější růst obtížnosti (hra RMP.V = 3); rozehraný týden začíná znovu od nuly
+create or replace function public.nr_rm_v() returns int language sql immutable as $$ select 3 $$;
 -- Od kdy platí (začátek týdne, ve kterém se tahle verze nainstalovala; zapíše se jen jednou). Lety starších pravidel od té chvíle
 -- do tabulky Týden a Dnes nepatří = rozehraný týden začíná pro všechny od nuly. Starší týdny (už uzavřené) zůstávají, jak byly.
 insert into public.nr_cfg(k, v) values ('rm_od_2', to_jsonb(nr_ts(nr_tyden(nr_dnes())))) on conflict (k) do nothing;
+insert into public.nr_cfg(k, v) values ('rm_od_3', to_jsonb(nr_ts(nr_tyden(nr_dnes())))) on conflict (k) do nothing;
 create or replace function public.nr_rm_od() returns timestamptz
 language sql stable security definer set search_path = public as $$
   select coalesce((nr_c('rm_od_' || nr_rm_v()) #>> '{}')::timestamptz, '-infinity'::timestamptz) $$;
@@ -33,11 +35,13 @@ language sql immutable as $$
 -- <<< K82
 
 -- >>> K84 RUDÝ MĚSÍC: METY TÝDNE A PRVNÍ LET DNE (dárky přiděluje server při konci platného letu; hra je jen ukazuje)
--- rm_mety = [[skóre, dárky], …] Bronz, Stříbro, Zlato (60 s, 150 s, 300 s letu; skóre = nr_skore_rm). Každá meta jednou za týden.
+-- rm_mety = [[skóre, dárky], …] Bronz, Stříbro, Zlato (K88: 45 s, 105 s, 210 s letu; do K88 60 s, 150 s, 300 s; skóre = nr_skore_rm). Každá meta jednou za týden.
 -- rm_den  = první platný let dne aspoň s sekund dá jednou denně d dárků. Den i týden podle Prahy. Mění se jedním řádkem v nr_cfg.
 -- Proti dvojímu připsání: deník nr_pen_pohyb má jedinečné (user_id, cid); cid = 'rmm:<pondělí>:<meta>' a 'rmd:<den>'.
 -- Do sloupce let_id se nepíše (podle něj nr_pen_let pozná už připsaný let), číslo letu je v info.
-insert into public.nr_cfg(k, v) values ('rm_mety', '[[37200,300],[120000,1000],[330000,3000]]'), ('rm_den', '{"s":20,"d":200}') on conflict (k) do nothing;
+insert into public.nr_cfg(k, v) values ('rm_mety', '[[26550,300],[74550,1000],[193200,3000]]'), ('rm_den', '{"s":20,"d":200}') on conflict (k) do nothing;
+-- K88: staré výchozí prahy (pravidla verze 2) přepíše novými; ručně změněné prahy nechá být
+update public.nr_cfg set v = '[[26550,300],[74550,1000],[193200,3000]]' where k = 'rm_mety' and v = '[[37200,300],[120000,1000],[330000,3000]]'::jsonb;
 
 -- co hráč tento týden a dnes už má: {p: prahy, mam: [čísla splněných met], den: {s, d, je}}
 create or replace function public.nr_rm_mety_stav(p_uid uuid) returns jsonb

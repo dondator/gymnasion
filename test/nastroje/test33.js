@@ -266,7 +266,7 @@ async function hudba() {
     ok(nm + ': začíná lesem', full(m, 'les'), m);
     for (let p = 0; p < (rm ? 4 : 3); p++) {
       const A = KAP[p], B = KAP[(p + 1) % 4];
-      await G.page.evaluate((rm) => window.__t.setT(rm ? 28.8 : 118.8), rm); /* Rudý měsíc má od K82 kapitolu 30 s; skladba se mění s krajinou (Dominik 26. 12.: ne jedna skladba na kolo) */ await G.page.waitForFunction((B) => window.__fx.SFX._mu().want === B, B, { polling: 15, timeout: 60000 }); await W(G.page, 1500); m = await G.mu();
+      await G.page.evaluate((rm) => window.__t.setT(rm ? 28.8 : 118.8), rm); /* Rudý měsíc má od K82 kapitolu 30 s; skladba se mění s krajinou (Dominik 26. 12.: ne jedna skladba na kolo) */ await G.page.waitForFunction((B) => window.__fx.SFX._mu().want === B, B, { polling: 15, timeout: 60000 }); await W(G.page, rm ? 500 : 1500); /* K88: v Rudém měsíci trvá prolnutí 1 s */ m = await G.mu();
       ok(`${nm}: ${A} → ${B}, uprostřed prolnutí znějí obě`, m.want === B && on(m, A) && on(m, B), m);
       await W(G.page, 2600); m = await G.mu();
       ok(`${nm}: ${B} hraje sama`, full(m, B) && !on(m, A), m);

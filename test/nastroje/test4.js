@@ -91,7 +91,7 @@ const fs = require('fs');
     fresh({ gad: 'bag2', sec: 3 }); gifts(12); const gB = K().gifts; wall();
     ok('4g pytel navíc: při prvním nárazu přijde o dárky a letí dál', gB === 12 && G().st === 'play' && K().gifts === 0 && K().gb === 0 && !!K().GG.sack, { gB, g: K().gifts });
     run(100); T.k5set(FAR); gifts(6); wall(); run(5);
-    ok('4h pytel navíc: druhý náraz je konec, dárky z nového pytle se zdvojnásobí', G().st === 'dead' && T.gb().gEarn === 12, T.gb());
+    ok('4h pytel navíc: druhý náraz je konec, po upuštění pytle už se dárky nenásobí (K88)', G().st === 'dead' && T.gb().gEarn === 6 && T.gb().bag === 0, T.gb());
     fresh({ gad: 'cap', sec: 3 });
     ok('4i magnetická čepice: magnet na začátku úseku', K().magT >= K().GADK.cap - 1, K().magT);
     T.setT(39.8); T.k5set(FAR); const mg0 = K().magT; run(30);

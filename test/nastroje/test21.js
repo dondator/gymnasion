@@ -93,13 +93,13 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok('A19 skóre = vzorec serveru (500·p + 2·p², přesně, stále roste, přes kola bez skoku)', !r4.length, r4);
     // K82 obtížnost podle času letu: lehký začátek, rozestupy se ustálí, u stropu rychlosti houstnou; nic neskáče na hranici kola
     const r4b = await ev(() => {
-      const D = __t.k21do, R = __t.k21().RM, o = { v: [0, 10, 40, 60, 165, 330, 600, 3000].map((T) => Math.round(D.v(T))), g: [0, 30, 120, 270, 600].map((T) => +D.g(T).toFixed(2)), step: 0, vmono: true, cc: [D.e('cc', 0), D.e('cc', R.w), D.e('cc', 1e4)], sN: [D.e('sN', 0), D.e('sN', 60), D.e('sN', 300)], V: R.V, P: R.P };
+      const D = __t.k21do, R = __t.k21().RM, o = { v: [0, 10, 40, 60, 165, 330, 600, 3000].map((T) => Math.round(D.v(T))), g: [0, 30, 120, 270, 600].map((T) => +D.g(T).toFixed(2)), step: 0, vmono: true, cc: [D.e('cc', 0), D.e('cc', R.w), D.e('cc', 1e4)], sN: [D.e('sN', 0), D.e('sN', 30), D.e('sN', 300)], V: R.V, P: R.P };
       for (let T = 0; T < 1200; T += 0.5) { const a = D.v(T), b = D.v(T + 0.5); if (b < a) o.vmono = false; o.step = Math.max(o.step, b - a, Math.abs(D.g(T + 0.5) - D.g(T)) * 100); }
       return o;
     });
-    ok('A19b rychlost: 300 px/s prvních 40 s, potom plynule ke stropu 880 (čím rychleji, tím pomaleji), nikdy přes něj', r4b.v[0] === 300 && r4b.v[1] === 300 && r4b.v[2] === 300 && r4b.v[3] > 330 && r4b.v[3] < 400 && r4b.v[4] > r4b.v[3] && r4b.v[5] > r4b.v[4] && r4b.v[5] - r4b.v[4] < 2 * (r4b.v[4] - r4b.v[3]) + 80 && r4b.v[7] <= 880 && r4b.v[7] > 870 && r4b.vmono, r4b);
-    ok('A19c rozestupy: začátek aspoň 4 s, ve 120 s kolem 2,5 s, u stropu rychlosti houstnou nejvýš na 1,5 s; změna plynulá', r4b.g[0] >= 4 && r4b.g[1] < r4b.g[0] && r4b.g[2] > 2.3 && r4b.g[2] < 2.8 && r4b.g[4] >= 1.45 && r4b.g[4] < r4b.g[3] && r4b.step < 12, r4b);
-    ok('A19d rozehřátí: zpočátku žádné volné trámy ani zvláštní překážky, přibývají s časem; verze pravidel 2, kapitola 30 s', r4b.cc[0] === 0 && r4b.cc[1] === 0 && r4b.cc[2] > 0.3 && r4b.sN[0] === 0 && r4b.sN[1] === 0 && r4b.sN[2] >= 1 && r4b.V === 2 && r4b.P === 30, r4b);
+    ok('A19b rychlost: 300 px/s prvních 15 s (K88), potom plynule ke stropu 880 (čím rychleji, tím pomaleji), nikdy přes něj', r4b.v[0] === 300 && r4b.v[1] === 300 && r4b.v[2] > 380 && r4b.v[2] < 430 && r4b.v[3] > r4b.v[2] && r4b.v[3] < 500 && r4b.v[4] > r4b.v[3] && r4b.v[5] > r4b.v[4] && r4b.v[5] - r4b.v[4] < 2 * (r4b.v[4] - r4b.v[3]) + 80 && r4b.v[7] <= 880 && r4b.v[7] > 870 && r4b.vmono, r4b);
+    ok('A19c rozestupy: začátek aspoň 4 s, ve 120 s kolem 2,5 s, potom (K88: od 120 s) houstnou nejvýš na 1,5 s; změna plynulá', r4b.g[0] >= 4 && r4b.g[1] < r4b.g[0] && r4b.g[2] > 2.3 && r4b.g[2] < 2.8 && r4b.g[4] >= 1.45 && r4b.g[3] < r4b.g[2] && r4b.g[4] <= r4b.g[3] && r4b.step < 12, r4b);
+    ok('A19d rozehřátí: zpočátku žádné volné trámy ani zvláštní překážky, přibývají s časem; verze pravidel 3, kapitola 30 s', r4b.cc[0] === 0 && r4b.cc[1] === 0 && r4b.cc[2] > 0.3 && r4b.sN[0] === 0 && r4b.sN[1] === 0 && r4b.sN[2] >= 1 && r4b.V === 3 && r4b.P === 30, r4b);
     // HUD: u poháru rekord týdne, ne klasický rekord; měsíc rudý
     const r5 = await ev(() => { const T = __t; window.__god = false; T.n8die(); T.menu(); window.__god = true; T.k21do.go(); return T.k21().wb0; });
     const wb = (await ev(() => __t.k21())).S.wb;
@@ -343,7 +343,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     const W0 = mk([['Klára', 971340, 7], ['Tomáš', 948900, 5], ['Bára Nováková', 943200, 3], ['Jan Maximilián Dlouhý', 941480, 2], ['Ondra', 929760, 4], ['Ty', 600, 1], ['Eliška', 400, 1], ['Petr', 300, 1], ['Adéla', 200, 1]]);
     // let: odpověď serveru d podstrčená před nárazem, tabulka W po něm; kolik = délka letu ve snímcích
     const fly = async (d, W, fr, wb, lo) => {
-      await ev(([W0, lo, wb]) => { const T = __t; T.k21do.set({ S: { v: 2, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); T.set('gad', 'bomb'); __fx.setLowFx(!!lo); T.lbBoard(W0 ? { week: W0, day: W0, all: W0 } : null); T.menu(); T.k21do.pre(); }, [W, lo, wb]);
+      await ev(([W0, lo, wb]) => { const T = __t; T.k21do.set({ S: { v: 3, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); T.set('gad', 'bomb'); __fx.setLowFx(!!lo); T.lbBoard(W0 ? { week: W0, day: W0, all: W0 } : null); T.menu(); T.k21do.pre(); }, [W, lo, wb]);
       await page.waitForTimeout(300);
       await ev(([d, fr]) => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); for (let i = 0; i < fr; i++) T.step(1 / 60); window.__god = false; T.lb(d); T.n8die(); window.__frz = false; }, [d, fr]);
       await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k79() && __t.k79().st !== undefined && !document.querySelector('#k79L .k21em'), null, { timeout: 15000 }).catch(() => {});
@@ -423,7 +423,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     const WT = [['Klára', 31], ['Jan Maximilián Dlouhý', 24.5], ['Bára Nováková', 19.3], ['Viktorie', 19.15], ['Petr', 19], ['Ty', 15], ['Ondra', 11], ['Eliška', 7.5], ['Matěj', 2]];
     const INFO = (mam, je) => ({ rm_mety: { p: [[37200, 300], [120000, 1000], [330000, 3000]], mam, den: { s: 20, d: 200, je } } });
     const mkPre = (page) => async (W, wbp, info, lo) => {
-      await page.evaluate(([W, wb, info, lo]) => { const T = __t; T.k21do.set({ S: { v: 2, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); __fx.setLowFx(!!lo); T.k84do.rows(null); T.lbBoard(W ? { week: W, day: W, all: W } : null); T.n8().info = info || null; T.menu(); T.k21do.pre(); }, [W, wbp ? rmSc(wbp) : 0, info, lo]);
+      await page.evaluate(([W, wb, info, lo]) => { const T = __t; T.k21do.set({ S: { v: 3, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); __fx.setLowFx(!!lo); T.k84do.rows(null); T.lbBoard(W ? { week: W, day: W, all: W } : null); T.n8().info = info || null; T.menu(); T.k21do.pre(); }, [W, wbp ? rmSc(wbp) : 0, info, lo]);
       await page.waitForTimeout(350);
     };
     // rozložení: hlavní bloky uvnitř plochy, žádné dva se nepřekrývají ani nedotýkají (mezera aspoň 3,5 jednotky plochy 1280×720), text nepřetéká
@@ -528,7 +528,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
       await pre(W, 310, INFO([1, 2, 3], true));
       const p2 = await ev(PRE), b2 = await ev(BOX, [SELP, CLP, SKP]);
       ok(`I16 ${n}: vše splněno a první let dne vybrán: tři fajfky, „Všechny mety splněny“, plný pruh, štítek není`, p2.rows.join() === 'ok:Bronz ✓,ok:Stříbro ✓,ok:Zlato ✓' && p2.ft === 'Všechny mety splněny' && p2.bar === 100 && p2.day === null && !b2.out.length && !b2.over.length && !b2.clip.length, [p2, b2]);
-      await pre(W, 131, { meritko: 'rm', rm_v: 2 });
+      await pre(W, 131, { meritko: 'rm', rm_v: 3 });
       const p3 = await ev(PRE), b3 = await ev(BOX, [SELP, CLP, SKP]);
       ok(`I17 ${n}: server bez met (starší SQL): karta met ani štítek nejsou, rozložení drží (cesta, pravidla a ikony na stejném místě)`, !p3.rows.length && p3.mh === null && p3.day === null && p3.tiles.length === 4 && p3.tileX.join() === p1.tileX.join() && p3.ruY.join() === p1.ruY.join() && p3.icY.join() === p1.icY.join() && b3.n === 10 && !b3.out.length && !b3.over.length && !b3.clip.length, [p3, b3]);
       // 5) po letu: karta met vlevo (nová meta zvýrazněná), karta prvního letu dne, součet dárků, odstup ve vteřinách
@@ -581,7 +581,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
       const R = {};
       await pre(W, 131, INFO([1], false)); R.pred = await ev(BOX, [SELP, CLP, SKP]);
       await pre(tab(WT.filter((q) => q[0] !== 'Ty')), 0, INFO([], false)); R.nic = await ev(BOX, [SELP, CLP, SKP]);
-      await pre(W, 131, { meritko: 'rm', rm_v: 2 }); R.stary = await ev(BOX, [SELP, CLP, SKP]);
+      await pre(W, 131, { meritko: 'rm', rm_v: 3 }); R.stary = await ev(BOX, [SELP, CLP, SKP]);
       await pre(null, 131, null); R.off = await ev(BOX, [SELP, CLP, SKP]);
       const offM = await ev(() => !!document.querySelector('.k85m, .k84d'));
       ok(`I24 ${n}: před startem (mety rozpracované / bez rekordu / starší server / bez připojení) se nic nepřekrývá ani nedotýká a nic nepřetéká; bez připojení karta met ani štítek nejsou`, R.pred.n === 13 && R.nic.n === 13 && R.stary.n === 10 && R.off.n === 10 && !offM && !bad2(R.pred) && !bad2(R.nic) && !bad2(R.stary) && !bad2(R.off), R);

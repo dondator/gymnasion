@@ -215,7 +215,7 @@ begin
   perform pg_temp.ok(nr_skore_rm(0) = 0 and nr_skore_rm(60) = 37200 and nr_skore_rm(120) = 88800 and nr_skore_rm(610) = 1049200, 'rm: skóre verze 2 (60 s = 37 200, kolo 1 = 88 800)');
   perform pg_temp.ok(nr_skore_rm(0.1) = 50 and nr_skore_rm(119.9) < nr_skore_rm(120) and nr_skore_rm(120) < nr_skore_rm(120.1) and nr_skore_rm(-5) = 0 and nr_skore_rm(null) = 0, 'rm: skóre roste přes hranici kola bez skoku');
   perform pg_temp.ok((select bool_and(nr_skore_rm(p / 10.0) < nr_skore_rm((p + 1) / 10.0)) from generate_series(0, 14400) p), 'rm: delší let je vždy lepší (po 0,1 s do 24 minut)');
-  perform pg_temp.ok(nr_rm_v() = 2 and (nr_c('rm_od_2') #>> '{}')::timestamptz = nr_ts(nr_tyden(nr_dnes())), 'rm: verze pravidel 2 platí od začátku tohoto týdne');
+  perform pg_temp.ok(nr_rm_v() = 3 and (nr_c('rm_od_3') #>> '{}')::timestamptz = nr_ts(nr_tyden(nr_dnes())), 'rm: verze pravidel 2 platí od začátku tohoto týdne');
   -- Bára: klasický let 0 → 95 (Celkem), pak Rudý měsíc
   perform pg_temp.jako(a);
   r := nr_let_start(1, 0); i := (r->>'id')::bigint; perform pg_temp.posun(i, 100);
@@ -225,15 +225,15 @@ begin
   perform pg_temp.posun(i, 10);
   -- K82: stará hra verzi neposílá (nebo pošle 1): let se neotevře, nic se nezapíše
   n := (select count(*) from nr_let);
-  r := nr_rm_start(); perform pg_temp.ok((r->>'ok')::boolean = false and r->>'duvod' like 'Rudý měsíc má nová pravidla%' and (r->>'rm_v')::int = 2, 'rm: start bez verze (stará hra) odmítnut: ' || (r->>'duvod'));
+  r := nr_rm_start(); perform pg_temp.ok((r->>'ok')::boolean = false and r->>'duvod' like 'Rudý měsíc má nová pravidla%' and (r->>'rm_v')::int = 3, 'rm: start bez verze (stará hra) odmítnut: ' || (r->>'duvod'));
   r := nr_rm_start(1); perform pg_temp.ok((r->>'ok')::boolean = false and (select count(*) from nr_let) = n, 'rm: start se starou verzí nic nezapíše');
-  r := nr_rm_start(3); perform pg_temp.ok((r->>'ok')::boolean = false, 'rm: start s novější verzí, než zná server, odmítnut');
-  perform pg_temp.ok((nr_info()->>'rm_v')::int = 2, 'rm: nr_info hlásí verzi pravidel');
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.ok(i is not null and (select rezim = 'rm' and pv = 2 from nr_let where id = i), 'rm: start vždy od lesa, let má verzi pravidel 2');
+  r := nr_rm_start(4); perform pg_temp.ok((r->>'ok')::boolean = false, 'rm: start s novější verzí, než zná server, odmítnut');
+  perform pg_temp.ok((nr_info()->>'rm_v')::int = 3, 'rm: nr_info hlásí verzi pravidel');
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.ok(i is not null and (select rezim = 'rm' and pv = 3 from nr_let where id = i), 'rm: start vždy od lesa, let má verzi pravidel 2');
   r := nr_let_konec(i, 300, '{"st":40,"sd":90}'); perform pg_temp.ok(r->>'stav' = 'x', 'rm: rychlejší než čas odmítnut');
-  r := nr_rm_start(2); perform pg_temp.ok((r->>'ok')::boolean = false and r->>'duvod' like 'Příliš%', 'rm: příliš rychle za sebou');
+  r := nr_rm_start(3); perform pg_temp.ok((r->>'ok')::boolean = false and r->>'duvod' like 'Příliš%', 'rm: příliš rychle za sebou');
   update nr_let set t0 = t0 - interval '5 seconds' where user_id = a::uuid;
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.posun(i, 620);
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.posun(i, 620);
   r := nr_let_konec(i, 610, '{"st":300,"sd":90}');
   perform pg_temp.ok(r->>'stav' = 'ok' and r->>'rezim' = 'rm' and (r->>'skore')::int = nr_skore_rm(610) and (r->>'skore')::int = 1049200, 'rm: let 610 s (kolo 6), skóre ' || (r->>'skore'));
   perform pg_temp.ok((r->>'novy_rekord')::boolean and (r->>'tyden_misto')::int = 1 and (r->>'tyden_misto_pred') is null, 'rm: nový rekord týdne, 1. místo');
@@ -250,12 +250,12 @@ begin
   perform pg_temp.ok((select (s->>'fl')::int from nr_stat where user_id = a::uuid) = 2, 'rm: let se počítá do statistik');
   -- horší let rekord nezmění
   update nr_let set t0 = t0 - interval '5 seconds' where user_id = a::uuid;
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.posun(i, 50);
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.posun(i, 50);
   r := nr_let_konec(i, 40, '{"st":30,"sd":90}');
   perform pg_temp.ok(not (r->>'novy_rekord')::boolean and (r->>'rekord')::int = nr_skore_rm(610), 'rm: horší let rekord nemění');
   -- Kuba lepší: Bára 2.
   perform pg_temp.jako(b);
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.posun(i, 800);
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.posun(i, 800);
   r := nr_let_konec(i, 790, '{"st":300,"sd":90}');
   perform pg_temp.ok((r->>'tyden_misto')::int = 1 and (r->>'hracu')::int = 2, 'rm: Kuba 1. ze 2');
   perform pg_temp.jako(a);
@@ -284,9 +284,9 @@ begin
   perform pg_temp.ok(nr_info()->>'rm_tyden' is null, 'rm v2: nr_info nemá rekord týdne ze starých pravidel');
   perform pg_temp.ok(nr_karta('Kuba')->'rm' = 'null'::jsonb, 'rm v2: karta hráče bez místa ze starých pravidel');
   perform pg_temp.ok((select posun from nr_poradi(w - interval '7 days', w, false) where user_id = b::uuid) = 66000, 'rm v2: minulý týden (před změnou) zůstává, jak byl');
-  perform pg_temp.ok(nr_rm_plati(1, w - interval '1 second') and not nr_rm_plati(1, w) and nr_rm_plati(2, now()) and not nr_rm_plati(null, now()), 'rm v2: nr_rm_plati – stará verze jen před začátkem týdne změny');
+  perform pg_temp.ok(nr_rm_plati(1, w - interval '1 second') and not nr_rm_plati(1, w) and nr_rm_plati(3, now()) and not nr_rm_plati(2, now()) and not nr_rm_plati(null, now()), 'rm v2: nr_rm_plati – stará verze jen před začátkem týdne změny');
   -- Kuba letí podle nových pravidel: 60 s = 37 200; je to nový rekord týdne, i když starý let měl 285 000
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.posun(i, 70);
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.posun(i, 70);
   r := nr_let_konec(i, 60, '{"st":40,"sd":90}');
   perform pg_temp.ok(r->>'stav' = 'ok' and (r->>'skore')::int = 37200 and (r->>'novy_rekord')::boolean and (r->>'rekord_pred') is null and (r->>'tyden_misto')::int = 1 and (r->>'hracu')::int = 1,
     'rm v2: první let nových pravidel je rekord týdne a 1. místo z 1: ' || (r->>'skore'));
@@ -304,8 +304,8 @@ begin
   update nr_let set p1 = 250, sc1 = nr_skore_rm(250) where id = i;
   perform pg_temp.ok((select konec from nr_u_hrac('Kuba') where skore = nr_skore_rm(250)) = 'Rudý měsíc · kolo 3' and (select letu from nr_u_konce_dal(7) where druh = 'rm' and rok = 3) = 1, 'rm v2: 250 s = kolo 3 (i v přehledu konců)');
   -- nr9_rudy_mesic.sql jde pustit znovu a datum platnosti nepřepíše
-  insert into nr_cfg(k, v) values ('rm_od_2', to_jsonb(now())) on conflict (k) do nothing;
-  perform pg_temp.ok((nr_c('rm_od_2') #>> '{}')::timestamptz = w, 'rm v2: začátek platnosti se opakovaným spuštěním nemění');
+  insert into nr_cfg(k, v) values ('rm_od_3', to_jsonb(now())) on conflict (k) do nothing;
+  perform pg_temp.ok((nr_c('rm_od_3') #>> '{}')::timestamptz = w, 'rm v2: začátek platnosti se opakovaným spuštěním nemění');
   update nr_cfg set v = '"posun"' where k = 'meritko';
 end $$;
 

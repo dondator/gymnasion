@@ -13,10 +13,10 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1, 'xm:T-host:best': 40472,
 const rmSc = (p) => { const q = Math.round(p * 1000); return Math.floor((250000 * q + q * q) / 500000); };
 // tabulka týdne: [jméno, čas letu v s, skin]
 const tab = (a) => a.map(([n, p, c]) => [n, rmSc(p), c]).sort((x, y) => y[1] - x[1]).map(([n, s, c], i) => ({ pos: i + 1, display_name: n, score: s, lvl: 3, look: c ? JSON.stringify({ c }) : '', is_me: n === 'Dominik' }));
-const INFO = (mam, je) => ({ meritko: 'rm', rm_v: 2, rm_mety: { p: [[37200, 300], [120000, 1000], [330000, 3000]], mam, den: { s: 20, d: 200, je } } });
-const INFO0 = { meritko: 'rm', rm_v: 2 };
+const INFO = (mam, je) => ({ meritko: 'rm', rm_v: 3, rm_mety: { p: [[37200, 300], [120000, 1000], [330000, 3000]], mam, den: { s: 20, d: 200, je } } });
+const INFO0 = { meritko: 'rm', rm_v: 3 };
 const init = ([wb, W, info, low]) => { const T = __t; T.k7day('2026-12-23'); T.k7do.set({ L: { lvl: 2, st: 12 }, Y: { last: '2026-12-22', st: 4, best: 4 } }); T.set('nFl', 30); T.sec(7); T.bank(2450);
-  T.k21do.set({ S: { v: 2, w: '2026-12-21', wb, wk: 1, n: 6, days: ['2026-12-21'], d: '2026-12-23', db: wb }, rk: 4 }); T.lbBoard(W ? { week: W, day: W, all: W } : null); if (info) T.n8().info = info; __fx.setLowFx(!!low); T.menu(); };
+  T.k21do.set({ S: { v: 3, w: '2026-12-21', wb, wk: 1, n: 6, days: ['2026-12-21'], d: '2026-12-23', db: wb }, rk: 4 }); T.lbBoard(W ? { week: W, day: W, all: W } : null); if (info) T.n8().info = info; __fx.setLowFx(!!low); T.menu(); };
 const killToast = () => { const k = () => document.querySelectorAll('.bdgt').forEach((e) => (e.style.display = 'none')); k(); setInterval(k, 30); };
 const fly = ([T]) => { const t = __t; window.__frz = true; window.__god = true; let n = 0;
   while (t.k21().pos < T - 1e-6 && n++ < 90000) t.step(1 / 60);

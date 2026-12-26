@@ -23,7 +23,7 @@ create or replace function pg_temp.let(p numeric, sum jsonb default '{"st":40,"s
 declare r jsonb; i bigint;
 begin
   perform pg_temp.pred(5);
-  r := nr_rm_start(2); i := (r->>'id')::bigint;
+  r := nr_rm_start(3); i := (r->>'id')::bigint;
   if i is null then raise exception 'start: %', r; end if;
   perform pg_temp.pred(ceil(p)::int + 1);
   return nr_let_konec(i, p, sum) || jsonb_build_object('id', i);
@@ -36,9 +36,10 @@ declare r jsonb; i bigint; j bigint; v bigint; a text := '00000000-0000-0000-000
 begin
   perform pg_temp.jako(a);
   s := nr_info()->'rm_mety';
-  perform pg_temp.ok(s->'p' = '[[37200,300],[120000,1000],[330000,3000]]'::jsonb and s->'mam' = '[]'::jsonb and (s->'den'->>'d')::int = 200 and (s->'den'->>'s')::int = 20 and (s->'den'->>'je')::boolean = false,
+  perform pg_temp.ok(s->'p' = '[[26550,300],[74550,1000],[193200,3000]]'::jsonb and s->'mam' = '[]'::jsonb and (s->'den'->>'d')::int = 200 and (s->'den'->>'s')::int = 20 and (s->'den'->>'je')::boolean = false,
     'mety: nr_info hlásí prahy, nic splněno, první let dne nevybrán');
-  perform pg_temp.ok(nr_skore_rm(60) = 37200 and nr_skore_rm(150) = 120000 and nr_skore_rm(300) = 330000, 'mety: prahy = 60 s, 150 s a 300 s letu');
+  perform pg_temp.ok(nr_skore_rm(45) = 26550 and nr_skore_rm(105) = 74550 and nr_skore_rm(210) = 193200, 'mety: prahy = 45 s, 105 s a 210 s letu (K88)');
+  update nr_cfg set v = '[[37200,300],[120000,1000],[330000,3000]]' where k = 'rm_mety';   -- zbytek souboru měří na prazích 60 / 150 / 300 s
 
   -- krátký let (10 s): žádná meta, první let dne až od 20 s
   r := pg_temp.let(10);
@@ -74,7 +75,7 @@ begin
   -- neplatný let: postup rychlejší než čas na serveru
   perform pg_temp.jako(b);
   perform pg_temp.pred(5);
-  r := nr_rm_start(2); i := (r->>'id')::bigint; perform pg_temp.pred(20);
+  r := nr_rm_start(3); i := (r->>'id')::bigint; perform pg_temp.pred(20);
   r := nr_let_konec(i, 400, '{"st":40,"sd":120}');
   perform pg_temp.ok(r->>'stav' = 'x' and not (r ? 'rm_mety') and pg_temp.d() = 0 and not exists (select 1 from nr_pen_pohyb where user_id = b::uuid), 'mety: neplatný let (stav x) nic nedostane');
   perform pg_temp.ok(nr_rm_bonus(b::uuid, i) = '{"rm_mety":[],"rm_den":0}'::jsonb and pg_temp.d() = 0, 'mety: ani přímým voláním');
@@ -121,5 +122,5 @@ begin
   update nr_pen_pohyb set cid = cid || ':x' where user_id = c::uuid and druh in ('rmm', 'rmd');
   r := pg_temp.let(310, '{"st":200,"sd":120}');
   perform pg_temp.ok(r->'rm_mety' = '[]'::jsonb and (r->>'rm_den')::int = 0 and pg_temp.d() = v, 'mety: prázdné rm_mety a rm_den.d = 0 = vypnuto');
-  update nr_cfg set v = '[[37200,300],[120000,1000],[330000,3000]]' where k = 'rm_mety'; update nr_cfg set v = '{"s":20,"d":200}' where k = 'rm_den';
+  update nr_cfg set v = '[[26550,300],[74550,1000],[193200,3000]]' where k = 'rm_mety'; update nr_cfg set v = '{"s":20,"d":200}' where k = 'rm_den';
 end $$;
