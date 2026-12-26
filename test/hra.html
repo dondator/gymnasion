@@ -16904,7 +16904,7 @@ body.tight .sh-root .sh-grid.k17g {
   };
   // jmenovka nad postavou: pořadí a přezdívka; první tři místa medaile s číslem, korunka a rámeček v barvě medaile; vlastní rekord žlutá „TY · tvůj rekord“.
   // Počátek = špička šipky (střed dole). q: { pos, nm, me, n: počet dalších ve skupině }
-  function k85Tag(q) {
+  function k85TagM(q) {
     const F = K85.F,
       me = q.me,
       m = me ? null : K85.M[q.pos],
@@ -16913,8 +16913,14 @@ body.tight .sh-root .sh-grid.k17g {
       pl = q.n ? "+" + q.n : "",
       pw = pl ? Math.ceil(akTW(F.s, pl)) + 14 : 0,
       cw = me ? akTW(F.s, TXT84.meS) + 8 : m ? 28 : rk ? akTW(F.n, rk) + 5 : 0,
-      w = Math.ceil(akTW(me ? F.b : F.n, nm) + cw + 22 + (pw ? pw + 5 : 0)),
-      h = me ? 36 : 32,
+      w = Math.ceil(akTW(me ? F.b : F.n, nm) + cw + 22 + (pw ? pw + 5 : 0));
+    // hw = půlka šířky obrázku (vlastní rekord má vedle lucernu), up / dn = kolik místa nad a pod špičkou šipky
+    return { me, m, nm, rk, pl, pw, cw, w, pos: q.pos, h: me ? 36 : 32, hw: Math.max(Math.ceil(w / 2) + 4, me ? 90 : 0), up: me ? 52 : m ? 70 : 48, dn: me ? 18 : 2 };
+  }
+  function k85Tag(T) {
+    const F = K85.F,
+      { me, m, nm, rk, pl, pw, cw, w, h } = T,
+      q = T,
       x0 = -w / 2,
       yt = -11 - h,
       bd = m ? m[0] : me ? "#C28400" : "#3158C4",
@@ -16981,7 +16987,7 @@ body.tight .sh-root .sh-grid.k17g {
       L = q.z.L,
       gy = P === 2 ? GROUND - 8 : GROUND + 2 + Math.sin((x + dist) / 70) * 4 + Math.sin((x + dist) / 23) * 1.5,
       ZS = K85.ZS,
-      top = k85Spr("f" + L.char + "|" + L.cv + "|" + q.z.pz + q.z.fl + P + bin + "|" + w.lk + (w.gc ? w.gc[0] + w.gc[1] : "") + (low ? "l" : ""), x, gy, 240, 232, 120, 168, () => {
+      top = k85Spr("f" + L.char + "|" + L.cv + "|" + q.z.pz + q.z.fl + P + bin + "|" + w.lk + (w.gc ? w.gc[0] + w.gc[1] : "") + (low ? "l" : ""), x, gy, 216, P === 2 ? 152 : 106, 108, 92, () => {
         const Q = (ROKPAL[w.lk] && ROKPAL[w.lk].gr) || GR0;
         g.scale(ZS, ZS);
         return rokAs(w.lk, () => k85One({ L, pz: q.z.pz, fl: q.z.fl, P, bin, G: Q, T: w.gc, I: w.lk ? [BGICE.b[0], BGICE.sea, BGICE.sh] : ["#2B86CC", "#1B5FA0", "#5FB4E0"], low }));
@@ -16990,9 +16996,10 @@ body.tight .sh-root .sh-grid.k17g {
       lx = q.me ? (K85POZ[q.z.pz].r[0] * (q.z.fl ? -1 : 1) > 0 ? -1 : 1) * 66 : 0;
     // tyč lucerny až k zemi (délka podle místa, proto mimo obrázek)
     if (q.me) akRR("#4A3220", x + lx - 2.5, gy + ya + 6, 5, -ya - 3 + (P === 2 ? 12 : 0), 2);
-    o.w = k85Spr("t" + (q.me ? "me" + (lit ? 1 : 0) + (q.z.pz + "" + q.z.fl) + P : q.pos + "|" + q.nm + "|" + (o.n || 0)) + (low ? "l" : ""), x, gy + ya, 270, 96, 135, 76, () => {
+    const T = o.tm || (o.tm = k85TagM({ pos: q.pos, nm: q.nm, me: q.me, n: o.n }));
+    o.w = k85Spr("t" + (q.me ? "me" + (lit ? 1 : 0) + (q.z.pz + "" + q.z.fl) + P : q.pos + "|" + q.nm + "|" + (o.n || 0)) + (low ? "l" : ""), x, gy + ya, T.hw * 2, T.up + T.dn, T.hw, T.up, () => {
       if (q.me) k85Lant(lx, 8, lit, low); // lucerna na tyči vedle (na straně bez rakety)
-      return k85Tag({ pos: q.pos, nm: q.nm, me: q.me, n: o.n });
+      return k85Tag(T);
     });
     o.y = gy;
     o.top = gy + ya - 11 - (q.me ? 36 : 32);

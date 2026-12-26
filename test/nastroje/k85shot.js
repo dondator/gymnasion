@@ -1,6 +1,7 @@
 // K85: obrázky Rudého měsíce – soupeři „zapíchnutí hlavou“, nová obrazovka před startem a po letu. node k85shot.js složka [jen]
 // let: les, mesto, mraky, pol (tři soupeři a „TY“, různé skiny a pózy, ve městě kupa sněhu i kontejner), kolo3-les, kolo3-pol, kolo4-mesto,
-//   kolo4-mraky (barvy vzhledu kola), skupina (seskupení „+N“), malo (méně efektů), skiny (přehled všech skinů a póz)
+//   kolo4-mraky (barvy vzhledu kola), skupina (seskupení „+N“), blizko (vlastní rekord těsně u soupeře: jmenovka „TY“ o patro výš),
+//   rekord (ukazatel po překonání vlastního rekordu), malo (méně efektů), skiny (přehled všech skinů, póz a podkladů)
 // před startem: pred (mety rozpracované), pred-hotovo (všechny splněné), pred-stary (server bez met), pred-off (bez připojení)
 // po letu: po-a (rekord + nová meta + posun), po-b (bez rekordu), po-off (bez připojení), po-stary (server bez met)
 // každý ve velikostech 1280×720 a 844×390 (-844); před startem a po letu i 667×375 (-667) a 390×844 otočeně (-390)
@@ -32,6 +33,8 @@ const LET = [
   ['kolo4-mesto', 399.06, tab(TOP.concat([['Viktorie', 399.78, 'deer'], ['Zuzka', 399.42, 'pernik2'], ['Dominik', 399.06], ['Lucka', 398.7, 'pern']])), 398.55],
   ['kolo4-mraky', 429.06, tab(TOP.concat([['Zuzka', 429.78, 'snow'], ['Viktorie', 429.42, 'astro'], ['Dominik', 429.06], ['Lucka', 428.7, 'pirat']])), 428.55],
   ['skupina', 30, tab(TOP.concat([['Petr', 48.6, 'medved'], ['Viktorie', 48.4, 'astro'], ['Adam', 48.2, 'ninja'], ['Ondra', 46.9, 'snow'], ['Eliška', 45.9, 'santaZ'], ['Dominik', 30]])), 46.6],
+  ['blizko', 21.9, tab(TOP.concat([['Jana', 23.4, 'astro'], ['Dominik', 21.9], ['Kuba', 21.6, 'shiba'], ['Ondra', 20.7, 'snow']])), 20.5],
+  ['rekord', 21.2, tab(TOP.concat([['Jana', 24.4, 'astro'], ['Dominik', 21.2], ['Kuba', 22.6, 'shiba'], ['Ondra', 20.7, 'snow']])), 21.7],
   ['malo', 22.5, tab(TOP.concat([['Jana', 23.4, 'astro'], ['Dominik', 22.5], ['Kuba', 21.6, 'shiba'], ['Ondra', 20.7, 'snow']])), 20.2, 1],
 ];
 const VPS = [[{ width: 1280, height: 720 }, ''], [{ width: 844, height: 390 }, '-844']];
