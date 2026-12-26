@@ -1,7 +1,7 @@
 // K92-menu: snímky menu (stav konta nahoře), let dárků k počitadlu a okna Medaile. node k92shot.js [co]   (OUT=složka)
 const { open } = require('./h.js');
 const OUT = process.env.OUT || '/home/claude/out/k92/menu', CO = process.argv[2] || 'vse';
-const X = 'xm:T-host:';
+const X = 'xm:T-host:', NAB = { kus: 'char:peng', cena: 6300, puvodni: 9000, sleva: 30, konec: Date.parse('2026-12-27T23:00') };
 const LS0 = { [X + 'intro']: 1, [X + 'tut']: 3, [X + 'fl']: 60, [X + 'pas']: 4, [X + 'sec']: 12, [X + 'yr']: 2, [X + 'yck']: [2, 6], [X + 'y16']: 1, [X + 'y27']: 1 };
 const VP = [['1280x720', { width: 1280, height: 720 }], ['844x390', { width: 844, height: 390 }, 1], ['667x375', { width: 667, height: 375 }, 1], ['390x844', { width: 390, height: 844 }, 1]];
 (async () => {
@@ -9,11 +9,16 @@ const VP = [['1280x720', { width: 1280, height: 720 }], ['844x390', { width: 844
     const { browser, page, errs } = await open(vp, { touch, ls: LS0, now: '2026-12-27T18:00', name: 'Dominik', wait: 700 });
     const ev = (f, a) => page.evaluate(f, a), W = (t) => page.waitForTimeout(t), shot = (q) => page.screenshot({ path: `${OUT}/${q} ${n}.png` });
     const menu = (o) => ev((o) => { const T = __t; document.querySelectorAll('.mapw,.k7w,.gybd').forEach((e) => e.remove()); T.bank(o.bank == null ? 12450 : o.bank); T.k7do.set({ Y: { last: '2026-12-26', st: 2, best: 2, gift: o.got ? '2026-12-27' : '', gd: 3 } }); T.menu(); if (o.pos) T.pos92(o.pos); }, o).then(() => W(300));
+    // lišta se stavem konta: celá na ploše, nedotýká se panelu se jménem, karty nabídky, otázky ani loga (mezera aspoň 4 px plochy 1280)
+    const lista = () => ev(() => { const R = (e) => e.getBoundingClientRect(), b = document.getElementById('mnBk'), S = R(document.querySelector('.ak-st')), B = R(b), rot = innerHeight > innerWidth, k = (rot ? S.height : S.width) / 1280, m = 4 * k;
+      const bl = [];
+      for (const q of ['.mnTL', '#nabC', '#nabC .k7dt', '.oh-q', '.ak-logo', '.odb', '.k19rc', '#k21C', '.mnN>u']) for (const e of document.querySelectorAll(q)) { const r = R(e); if (r.width && r.left < B.right + m && r.right > B.left - m && r.top < B.bottom + m && r.bottom > B.top - m) bl.push(q); }
+      return { vid: B.width > 0 && B.left >= S.left && B.right <= S.right && B.top >= S.top && B.bottom <= S.bottom, blizko: bl, t: b.textContent, nab: !!document.getElementById('nabC'), q: !!document.querySelector('.oh-q') }; });
     if (CO === 'vse' || CO === 'menu') {
-      await menu({}); await shot('Menu');
-      const L = await ev(() => { const p = document.querySelector('.mnTR'), R = (e) => e.getBoundingClientRect(), k = [...p.querySelectorAll('.mnBk,#gyPs,#bdgB,#akSetB')].map(R), P = R(p); return { n: k.length, in: k.every((r) => r.left >= P.left - 0.5 && r.right <= P.right + 0.5 && r.top >= P.top - 0.5 && r.bottom <= P.bottom + 0.5), gap: k.slice(1).map((r, i) => Math.round((r.left - k[i].right) / (P.width / 392))) }; });
-      console.log(n, 'panel', JSON.stringify(L));
-      if (n !== '390x844') { await menu({ bank: 1234567, pos: 1234 }); await shot('Menu velka cisla'); const L2 = await ev(() => { const p = document.querySelector('.mnTR'), R = (e) => e.getBoundingClientRect(), k = [...p.querySelectorAll('.mnBk,#gyPs,#bdgB,#akSetB')].map(R), P = R(p); return { in: k.every((r) => r.left >= P.left - 0.5 && r.right <= P.right + 0.5), gap: k.slice(1).map((r, i) => Math.round((r.left - k[i].right) / (P.width / 392))), mf: p.style.getPropertyValue('--mf'), mg: p.style.getPropertyValue('--mg') }; }); console.log(n, 'velka', JSON.stringify(L2)); }
+      await menu({}); await shot('Menu'); console.log(n, 'menu', JSON.stringify(await lista()));
+      await ev((NAB) => { __t.nabidka(NAB); __t.menu(); }, NAB); await W(300); await shot('Menu s nabidkou dne'); console.log(n, 'nabidka', JSON.stringify(await lista()));
+      await ev(() => { __t.nabidka(null); __t.bank(1234567); __t.menu(); __t.pos92(1234); }); await W(300); if (n === '1280x720') await shot('Menu velka cisla'); console.log(n, 'velka', JSON.stringify(await lista()));
+      await ev((NAB) => { __t.nabidka(NAB); __t.bank(12450); __t.menu(); document.querySelector('.ak-menu').insertAdjacentHTML('beforeend', '<div class="oh-q in-q"><button class="svx">x</button><p>Na ploše se hraje nejlíp – přes celou obrazovku.</p><button class="oh-in" data-in>Přidat na plochu</button></div>'); }, NAB); await W(200); if (n !== '667x375') await shot('Menu s otazkou hra na plochu'); console.log(n, 'otazka', JSON.stringify(await lista()));
     }
     if ((CO === 'vse' || CO === 'let') && n !== '667x375') {
       await menu({});

@@ -733,14 +733,20 @@
 .ak-st.mn .k19ri::after{inset:-14px -26px -30px}
 #ov .mn .mnTR #gyPs{min-width:64px;justify-content:flex-start}
 #ov .ak-menu.mn .bdgt{top:140px}
-/* K92: stav konta v pravém panelu (pytel + počet), medaile jen ikona; --mg a --mf nastavuje mnFit, když se obsah nevejde */
+/* K92 (varianta B): stav konta = malá lišta vlevo pod panelem se jménem; medaile v pravém panelu jen ikona.
+   Kvůli liště je levá karta (Nabídka dne) o 54 px níž a její obrázek nižší, otázky v menu (Baví tě to?, hra na plochu) taky níž. */
+#ov .mn .mnBk{position:absolute;left:36px;top:132px;display:flex;align-items:center;gap:8px;height:46px;padding:4px 18px 0 12px;box-sizing:border-box;border-radius:16px;background:var(--ak-panel);box-shadow:0 5px 0 var(--ak-deep);color:#fff;font-size:27px;line-height:1;white-space:nowrap;z-index:1}
+#ov .mn .mnBk .ak-ic{font-size:32px;margin-top:-6px}
+#ov .mn .mnBk.bump{animation:akBump .22s}
+#ov .mn.bk .mnC.l{top:210px;gap:11px;padding-bottom:14px}
+.mn.bk .mnC.l .mnI{height:124px}
+.mn.bk .mnC.l .mnI>canvas{width:137px!important;height:120px!important;bottom:2px!important}
+.mn.bk .mnC.l .mnI>.ak-ic{width:80px;height:80px;bottom:12px}
+#ov .mn.bk .oh-q{top:196px}
 #ov .mn .mnTR .tl2{gap:var(--mg,26px)}
-#ov .mn .mnTR .mnBk{display:flex;align-items:center;gap:8px;height:60px;padding:4px 0 0;box-sizing:border-box;color:#fff;font-size:var(--mf,28px);white-space:nowrap;flex:none}
-#ov .mn .mnTR .mnBk .ak-ic{font-size:38px;margin-top:-6px}
-#ov .mn .mnTR .mnBk.bump{animation:akBump .22s}
 #ov .mn .mnTR .ak-chip{font-size:var(--mf,28px)}
-#ov .mn .mnTR .bdgb{padding:4px 4px 0 0}
-#ov .mn .mnTR .bdgb .ak-dot{right:-8px;top:2px}
+#ov .mn .mnTR .bdgb{padding:4px 22px 0}
+#ov .mn .mnTR .bdgb .ak-dot{right:10px;top:2px}
 /* <<< K50 */
 /* K18: mapa roku 2+ – dlaždice kapitol jsou tlačítka (rok 2: půlky, roky 3–4: 4, roky 5–6: 2 po dvou kapitolách, rok 7+: jedna s pruhem) */
 .ak-st .mpk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:24px;padding:46px 14px 24px;background:var(--ak-blue);color:#fff;box-shadow:0 8px 0 var(--ak-blue-d);text-align:center;transition:transform .06s,box-shadow .06s}

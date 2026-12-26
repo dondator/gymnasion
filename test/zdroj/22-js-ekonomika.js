@@ -488,6 +488,7 @@
     for (const m of MEDS)
       if (m.sk) (o[m.sk[0]] = o[m.sk[0]] || [])[m.sk[1]] = m.t[0];
       else o[m.id] = m.t.slice();
+    for (const k in MED_OLD) o[k] = [1]; // zrušené konce pasáží: server je dál ověřuje a platí dřív splněné
     o.hv = { z: lvlNeed(1), k: lvlNeed(2) - lvlNeed(1), max: lvlNeed(999), let: 6, dm: K7D.dmStars };
     return o;
   }

@@ -76,7 +76,7 @@
       N("rm", "k21C", "rm", k21MoonH(56), '<b class="k21h">' + TXT21.name + "</b>", '<u class="k21l">' + k21CardL() + "</u>") +
       N("mapa", "mapB", "ma", mnMap, "<b>" + TXTU.map + "</b>") +
       N("mise", "misB", "mi", mnMis, "<b>" + TXT7.ms + "</b>", D && '<u class="l' + (D.done ? " g" : "") + '">' + TXT7.dm + " " + (D.done ? ai("check") : Math.min(D.n, Math.floor(D.p)) + "/" + D.n) + "</u>") +
-      // K92: stav konta je nahoře v pravém panelu (mnBkH); dlaždice má jen nápis jako Mise a Mapa
+      // K92: stav konta je v liště pod jménem (mnBkH); dlaždice má jen nápis jako Mise a Mapa
       N("obchod", "shopO", "sh", mnSho, "<b>" + TXTU.shop + "</b>" + (canUp() ? '<i class="ak-dot"></i>' : ""), xm && !obchNovy() && '<u class="r">' + xm + "</u>") +
       // K63: nejbližší zamčená věc na svém budoucím místě
       (L ? '<div class="mnN ' + L + ' lk" id="odN">' + ai("lock") + "<b>" + q.n + "</b><u>" + q.l + "</u></div>" : "")
@@ -166,7 +166,7 @@
         const amt = k7GiftTake();
         if (!amt) return;
         SFX.play("claim");
-        // K69: dárek z obrázku se rozletí k počitadlu konta (K92: nahoře), karta ukáže zítřek a pak se prolne do další
+        // K69: dárek z obrázku se rozletí k počitadlu konta (K92: lišta pod jménem), karta ukáže zítřek a pak se prolne do další
         const n = lowFx ? 4 : 10;
         flyTo(s, e.querySelector(".mnI"), 0.5, 0.6, n, amt, 0, (a) => SK.add(a));
         e.classList.add("vzat");
@@ -214,14 +214,15 @@
     const rec = Math.max(best, ybest),
       nx = odNx() || {},
       sl = mnVidi("vybava") || nx.id === "naskok",
-      tl = mnVidi("pohar") || mnVidi("med") || mnVidi("obchod");
+      tl = mnVidi("pohar") || mnVidi("med"),
+      bk = mnVidi("obchod"); // K92: lišta se stavem konta pod jménem
     ov.innerHTML =
-      '<div class="ak-st scr ak-menu mn' + (sl ? " sl" : "") + '">' +
+      '<div class="ak-st scr ak-menu mn' + (sl ? " sl" : "") + (bk ? " bk" : "") + '">' +
       akScene("menu") +
       '<div class="mnTop mnTL"></div><div class="ak-top">' +
       akProfile(rec, 1) +
-      '</div><div class="mnTop mnTR' + (tl ? "" : " one") + '">' +
-      (tl ? '<div class="tl2">' + (mnVidi("obchod") ? mnBkH() : "") + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
+      "</div>" + (bk ? mnBkH() : "") + '<div class="mnTop mnTR' + (tl ? "" : " one") + '">' +
+      (tl ? '<div class="tl2">' + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
       '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + "</button></div></div>" +
       '<div class="ak-logo"><span class="l1">' + TXTU.logo1 + '</span><span class="l2">' + TXTU.logo2 + "</span></div>" +
       '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
@@ -255,11 +256,11 @@
       inMenu(); // K64: „Přidej si hru na plochu“
     }
   }
-  // K92: stav konta (pytel + počet dárků) vlevo v pravém horním panelu; sem letí dárky z denního dárku a oken (flyTo) a číslo
-  // se tu přičítá (SK). id sackN zůstalo, na obrazovce po letu je dál v tlačítku Obchod (tam horní panel není).
+  // K92 (varianta B, majitel 27. 12. večer): stav konta (pytel + počet dárků) je malá lišta VLEVO pod panelem se jménem; sem letí
+  // dárky z denního dárku a oken (flyTo) a číslo se tu přičítá (SK). id sackN zůstalo, na obrazovce po letu je dál v tlačítku
+  // Obchod (tam horní panely nejsou). Karta Nabídka dne a otázky pod ní jsou kvůli liště níž a nabídka menší (.mn.bk v CSS).
   const mnBkH = () => '<span class="mnBk" id="mnBk" aria-label="' + TXTU.bag + '">' + ai("bag") + '<span id="sackN">' + akN(SK.v) + "</span></span>";
-  // panel má pevnou šířku: když se dárky, pořadí, medaile a kolečko nevejdou (statisíce dárků, čtyřmístné pořadí), zmenší se
-  // nejdřív mezery a pak písmo. Volá se po vykreslení menu a po každé změně čísla.
+  // pravý panel má pevnou šířku: kdyby se pořadí, medaile a kolečko nevešly, zmenší se nejdřív mezery a pak písmo (pojistka)
   function mnFit() {
     const p = ov.querySelector(".mn .mnTR"),
       t = p && p.querySelector(".tl2"),
@@ -434,7 +435,6 @@
     paint() {
       const e = document.getElementById("sackN");
       if (e) e.textContent = akN(this.v);
-      if (e && e.parentNode.id === "mnBk") mnFit(); // K92
       akSlpNo();
     },
     set(v) {
@@ -447,7 +447,7 @@
       this.paint();
     },
   };
-  // vpravo nahoře jen ozubené kolo (a celá obrazovka); pytel s počtem dárků je po letu v tlačítku Obchod, v menu v panelu (K92)
+  // vpravo nahoře jen ozubené kolo (a celá obrazovka); pytel s počtem dárků je po letu v tlačítku Obchod, v menu v liště pod jménem (K92)
   const akTR = () =>
     '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' +
     TXTU.settings +
@@ -660,7 +660,7 @@
         '<path d="M20 5l4-12 8 8 8-8 4 12z" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="-7.500" r="2" fill="#fde68a"/><circle cx="40" cy="-7.500" r="2" fill="#fde68a"/><circle cx="32" cy="0" r="2.2" fill="#ef4444"/>';
     return h + "</svg>";
   }
-  // dárky letí k počitadlu konta: v menu nahoře v pravém panelu (K92, #mnBk), po letu v tlačítku Obchod (#shopO);
+  // dárky letí k počitadlu konta: v menu k liště pod jménem (K92, #mnBk), po letu do tlačítka Obchod (#shopO);
   // nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo
   function flyTo(root, src, fx, fy, n, amount, delay, onAdd, cls) {
     const sk = root.querySelector("#mnBk") || root.querySelector("#shopO");
