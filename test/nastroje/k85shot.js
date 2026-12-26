@@ -76,5 +76,42 @@ async function start(vp, suf, wb, W, info, low) {
     if (errs.length) console.log('chyby:', errs);
     await browser.close();
   }
+  // před startem a po letu; čtyři velikosti (390×844 = telefon nastojato, hra se otočí)
+  const VP4 = VPS.concat([[{ width: 667, height: 375 }, '-667'], [{ width: 390, height: 844 }, '-390']]);
+  const WEEK = tab([['Klára', 204, 'peng'], ['Tomáš', 96, 'robot'], ['Bára Nováková', 71.5, 'elf'], ['Dominik', 52], ['Ondra', 44, 'snow'], ['Eliška', 31, 'santaG'], ['Matěj', 19, 'ninja']]);
+  const WEEKP = tab([['Klára', 204, 'peng'], ['Tomáš', 196, 'robot'], ['Bára Nováková', 171.5, 'elf'], ['Dominik', 131], ['Ondra', 44, 'snow'], ['Eliška', 31, 'santaG'], ['Matěj', 19, 'ninja']]);
+  const PRED = { pred: [131, WEEKP, INFO([1], false)], 'pred-hotovo': [310, WEEKP, INFO([1, 2, 3], true)], 'pred-nic': [0, WEEKP.filter((r) => !r.is_me), INFO([], false)], 'pred-stary': [131, WEEKP, INFO0], 'pred-off': [131, null, null] };
+  for (const [vp, suf] of VP4) for (const nm of Object.keys(PRED)) {
+    if (only && only !== nm && only !== 'pred') continue;
+    const [wbp, W, info] = PRED[nm];
+    const { browser, page, errs, ev } = await start(vp, suf, wbp ? rmSc(wbp) : 0, W, info, 0);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: OUT + '/' + nm + suf + '.png' });
+    if (errs.length) console.log('chyby:', errs);
+    await browser.close();
+  }
+  // po letu: a = nový rekord 152 s (Bronz z dřívějška, Stříbro teď, první let dne, posun 4. → 2.), b = bez rekordu, off = bez připojení, stary = server bez met
+  const PO = { 'po-a': [131, 152.3, INFO([1], false), { rank: 2, rank_old: 4, new_best: true, total: 24, passed: [], passed_n: 2, meta: [{ m: 2, d: 1000 }], den: 200 }],
+    'po-b': [52, 47.2, INFO([], true), { rank: 4, rank_old: 4, new_best: false, total: 24, passed: [], passed_n: 0, meta: [], den: 0 }],
+    'po-zlato': [131, 301, INFO([], false), { rank: 1, rank_old: 4, new_best: true, total: 24, passed: [], passed_n: 3, meta: [{ m: 1, d: 300 }, { m: 2, d: 1000 }, { m: 3, d: 3000 }], den: 200 }],
+    'po-stary': [131, 152.3, INFO0, { rank: 2, rank_old: 4, new_best: true, total: 24, passed: [], passed_n: 2 }],
+    'po-off': [52, 47.2, null, null] };
+  for (const [vp, suf] of VP4) for (const nm of Object.keys(PO)) {
+    if (only && only !== nm && only !== 'po') continue;
+    const [wbp, T, info, d] = PO[nm], off = nm === 'po-off';
+    const { browser, page, errs, ev } = await start(vp, suf, rmSc(wbp), off ? null : WEEK, info, 0);
+    await ev(() => { window.__god = true; __t.set('norev', 1); document.getElementById('go').click(); });
+    await page.waitForTimeout(400);
+    await ev(fly, [T]);
+    const sc = await ev((d) => { window.__frz = false; window.__god = false; if (d) __t.lb(d); __t.n8die(); return __t.k21().res.sc; }, d);
+    if (!off) await ev((W) => __t.lbBoard({ week: W, all: W }), WEEK.map((r) => (r.is_me && d.new_best ? Object.assign({}, r, { score: sc }) : r)).sort((x, y) => y.score - x.score).map((r, i) => Object.assign({}, r, { pos: i + 1 })));
+    await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 });
+    await page.waitForTimeout(2600);
+    await page.screenshot({ path: OUT + '/' + nm + suf + '.png' });
+    if (nm === 'po-a' || nm === 'po-zlato') { await page.waitForTimeout(3600); await page.screenshot({ path: OUT + '/' + nm + '-2' + suf + '.png' }); }
+    console.log(nm + suf, JSON.stringify(await ev(() => ({ k79: __t.k79().st, res: __t.k84().res, endB: __t.k84().endB }))));
+    if (errs.length) console.log('chyby:', errs);
+    await browser.close();
+  }
   console.log('hotovo', OUT);
 })();

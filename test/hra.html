@@ -5901,7 +5901,6 @@ body.tight .sh-root .sh-grid.k17g {
 .p3 .yrt{font-size:28px;padding:11px 15px 6px;margin-right:16px}
 .p3nr{position:absolute;left:40px;top:106px;display:flex;align-items:center;height:42px;padding:5px 20px 0;border-radius:14px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d);font-size:23px;letter-spacing:.05em;text-transform:uppercase;transform:rotate(-2deg);box-sizing:border-box;white-space:nowrap}
 .p3:not(.qk) .p3nr{animation:akPop .35s .9s cubic-bezier(.2,.9,.3,1.5) both}
-.p3nr.rm{background:#7A3CF0;color:#fff;box-shadow:0 5px 0 #45199C}
 /* K81: celý rok jako jedna cesta (.p3y): ikony všech pasáží + domek, dřív hotové zeleně, tenhle let žlutě od STARTu po portrét, zbytek tlumeně */
 .p3y{position:relative;width:1160px;height:252px;margin-top:48px}
 .p3ys{position:absolute;top:calc(92px + var(--w)*.47 - 8px);height:16px;border-radius:8px;box-shadow:0 4px 0 var(--ak-deep)}
@@ -6005,26 +6004,74 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .p3dr .ak-mt{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ov .p3 .p3dr .k11b{position:relative;left:auto;top:auto;transform:none;width:100%;margin-top:auto}
 /* <<< K62 */
-/* >>> K84 – Rudý měsíc před startem: mety týdne (tři dlaždice mezi měsícem a pravidly) a štítek prvního letu dne; platí jen s .m84 */
-#ov .ak-st.k21p.m84 .k21hero{transform:translateY(9px) scale(.458)}
-.k21p.m84 .k21mo{transform:translate(640px,303px) scale(.47) translate(-640px,-300px)}
-.k21p.m84 .k21ru{top:508px;gap:8px}
-.k21p.m84 .k21rl{height:48px;flex-direction:row;gap:7px;border-radius:14px;font-size:15.5px;text-align:left;padding:3px 4px 0 8px;justify-content:flex-start}
-.k21p.m84 .k21rl u{font-size:22px;height:22px;flex:none}.k21p.m84 .k21rl u .ak-ic{width:20px;height:20px}
-.k84m{position:absolute;left:440px;top:386px;width:400px;display:flex;gap:8px}
-.k84t{flex:1;min-width:0;height:112px;box-sizing:border-box;border-radius:18px;background:#12276A;display:grid;grid-template-columns:38px 1fr;grid-template-rows:38px 30px 26px;align-items:center;padding:8px 8px 0 10px;text-align:left;white-space:nowrap}
-.k84t>i{font-style:normal;display:flex;align-items:center;justify-content:center;width:36px;height:38px}.k84t>i svg{width:36px;height:36px}
-.k84t>b{font-size:19px;color:#fff;padding:5px 0 0 5px;font-weight:800;letter-spacing:-.01em}
-.k84t>strong{grid-column:1/3;display:flex;align-items:center;gap:5px;font-size:23px;line-height:1;color:#FFD21F;padding-top:4px}.k84t>strong .ak-ic{width:21px;height:21px;margin-top:-6px}
-.k84t>span{grid-column:1/3;display:flex;align-items:center;gap:5px;font-size:16.5px;color:#A9BEF0}.k84t>span .ak-ic{width:17px;height:17px;margin-top:-4px}
-.k84t.nx{background:#27439A;box-shadow:0 0 0 3px #FFD21F inset}.k84t.nx>span{color:#fff}
-.k84t.ok{background:#0F5A44}.k84t.ok>strong{color:#BFEFD9}.k84t.ok>span{color:#fff}
+/* >>> K84 – Rudý měsíc: štítek prvního letu dne před startem, karta prvního letu dne a odstup ve vteřinách po letu */
 .k84d{position:absolute;right:832px;top:592px;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:5px 26px 0 16px;border-radius:14px 0 0 14px;background:#FFD21F;color:#050D2E;font-size:20px;font-weight:800;white-space:nowrap;box-shadow:0 6px 0 #C28400;transform:rotate(-3deg);transform-origin:100% 50%}
 .k84d b{font-size:24px}.k84d .ak-ic{width:24px;height:24px;margin-top:-6px}
-.k14s .k84t>b{font-size:20px}.k14s .k84t>span{font-size:17.5px;letter-spacing:-.03em}.k14s.k21p.m84 .k21rl{font-size:17px;justify-content:center;text-align:center;padding:3px 2px 0}.k14s.k21p.m84 .k21rl u{display:none}.k14s .k84d{font-size:22px}
-.p3c.k84c{background:#7A3CF0;box-shadow:0 6px 0 #45199C}.p3c.k84c.dn{background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d)}
+.k14s .k84d{font-size:22px}
+.p3c.k84c.dn{background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d)}
 #ov .k79p p small{display:block;font-size:18px;color:#7C9AE8;margin-top:1px}#ov .k14s .k79p p small{display:none;font-size:23px}
 /* <<< K84 */
+/* >>> K85 – Rudý měsíc před startem (rozložení „cesta místo kruhu“): rudý měsíc za nápisem, cesta čtyř krajin se smyčkou zpět, tři pravidla
+   v řádku, sedm ikon (co neplatí / platí), karta met týdne pod odměnami; po letu karta met vlevo a štítek NOVÝ REKORD před „Kolo N“ */
+.k21p .k21rb{top:150px;z-index:2}
+.k21p .k21pr .k21ph{margin-bottom:8px}
+.k21p .k21pr .k21r{height:34px;margin-bottom:4px;font-size:21px;border-radius:12px}
+.k85w{position:absolute;left:414px;top:256px;width:452px;height:152px;font-weight:800;white-space:nowrap}
+.k85w>svg{position:absolute;left:0;top:0;width:452px;height:152px}
+.k85ti{position:absolute;top:12px;width:74px;height:70px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 5px 0 #050D2E;padding:4px}
+.k85ti>svg{display:block;width:66px;height:62px;border-radius:10px}
+.k85ti>b{position:absolute;left:-12px;top:78px;width:98px;text-align:center;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:#D5E2FF}
+.k85ti>u{position:absolute;left:-12px;top:-11px;background:#FFD21F;color:#050D2E;font-size:13px;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;padding:4px 7px 1px;border-radius:8px;box-shadow:0 3px 0 #C28400;transform:rotate(-6deg)}
+.k85lp{position:absolute;left:50%;top:126px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#12276A;color:#FFD21F;font-size:16px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px 3px 9px;border-radius:13px;box-shadow:0 4px 0 #050D2E}
+.k85lp svg{width:20px;height:20px;margin-top:-3px}
+.k85ru{position:absolute;left:420px;top:428px;width:440px;display:flex;gap:8px;font-weight:800;text-align:left}
+.k85ru>div{flex:1;display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.08;color:#fff;min-width:0}
+.k85ru>div u{flex:none;width:30px;height:30px;border-radius:9px;background:#1B2F7A;display:flex;align-items:center;justify-content:center;color:#FFD21F;text-decoration:none;font-size:22px;line-height:1}
+.k85ru>div u .ak-ic{width:19px;height:19px}
+.k85ru>div span{padding-top:3px}
+.k85ic{position:absolute;left:468px;top:486px;width:344px;height:60px;box-sizing:border-box;padding-top:9px;border-radius:18px;background:#0A1740;box-shadow:0 0 0 2px #27439A inset;display:flex;align-items:flex-start;justify-content:center;gap:5px}
+.k85ic>i{position:relative;width:40px;height:42px;border-radius:11px;background:#1B2F7A;display:flex;align-items:center;justify-content:center;flex:none}
+.k85ic>i>svg{width:29px;height:29px}
+.k85ic>i>u{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 2px #0A1740;background:#1FBF74}
+.k85ic>i>u .ak-ic{width:13px;height:13px}
+.k85ic>i.no{background:#0A1740}.k85ic>i.no>u{background:#F0303A}
+.k85ic>s{width:2px;height:34px;background:#27439A;border-radius:1px;margin:4px 5px 0;flex:none}
+/* karta met týdne: před startem malá pod odměnami, po letu velká vlevo (.po) */
+.k85mh{position:absolute;left:890px;top:386px;font-size:17px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#A9BEF0;white-space:nowrap}
+.k85m{position:absolute;left:890px;top:412px;width:336px;height:128px;box-sizing:border-box;padding:5px 12px 0;border-radius:18px;background:#12276A;box-shadow:0 5px 0 #050D2E;font-weight:800;text-align:left;white-space:nowrap}
+.k85m h4{display:none;margin:0;font:inherit}
+.k85m .r{position:relative;display:flex;align-items:center;gap:8px;height:31px;margin:0 -6px 2px;padding:0 6px;border-radius:10px;font-size:21px;color:#fff}
+.k85m .r>i{display:flex;position:relative;z-index:1}.k85m .r>i svg{width:27px;height:27px}
+.k85m .r>b{flex:1;padding-top:4px}
+.k85m .r>em{font-style:normal;display:flex;align-items:center;gap:5px;color:#FFD21F;padding-top:4px}.k85m .r>em .ak-ic{width:19px;height:19px;margin-top:-5px}
+.k85m .r.ok>em{padding-top:0}.k85m .r.ok>em .ak-ic{width:22px;height:22px;margin:0}
+.k85m .r.nx{background:#27439A;box-shadow:0 0 0 2px #FFD21F inset}
+.k85m .r.nw{background:#7A3CF0;box-shadow:0 0 0 3px #FFD21F inset}
+.k85m .r.of>b{color:#A9BEF0}.k85m .r.of>em{color:#C9A227}
+.k85m .ln{display:none}
+.k85m .f{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:17px;color:#A9BEF0}.k85m .f u{text-decoration:none;color:#fff}
+.k85m .bar{position:relative;flex:1;height:10px;border-radius:5px;background:#050D2E}.k85m .bar>u{position:absolute;left:0;top:0;height:10px;border-radius:5px;background:#FFD21F}
+.k85m .bar>s{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:#A9BEF0}
+.k85m.po{left:36px;top:94px;width:300px;height:312px;padding:13px 14px 0;box-shadow:0 6px 0 var(--ak-deep)}
+.k85m.po h4{display:block;margin:0 0 6px;font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice)}
+.k85m.po .rs{position:relative}
+.k85m.po .r{gap:9px;height:60px;margin:0 -8px 4px;padding:0 8px;border-radius:13px;font-size:23px}
+.k85m.po .r>i svg{width:44px;height:44px}
+.k85m.po .r>b,.k85m.po .r>em{padding-top:5px}.k85m.po .r>em .ak-ic{width:21px;height:21px;margin-top:-6px}
+.k85m.po .r.ok>em .ak-ic{width:24px;height:24px;margin:0}
+.k85m.po .r.nx{background:none;box-shadow:none}
+.k85m.po .ln{display:block;position:absolute;left:27px;top:30px;width:6px;height:128px;border-radius:3px;background:#27439A}.k85m.po .ln u{position:absolute;left:0;top:0;width:6px;border-radius:3px;background:#5FE3A8}
+.k85m.po .f{display:block;margin-top:12px;font-size:21px;color:var(--ak-ice)}
+.k85m.po .bar{height:16px;border-radius:8px;margin-top:7px}.k85m.po .bar>u{height:16px;border-radius:8px}.k85m.po .bar>s{width:4px;height:22px}
+#ov .p3.k21e .p3h{position:relative}
+#ov .p3.k21e .p3h .p3nr{left:auto;right:calc(100% + 26px);top:15px;text-shadow:none;line-height:normal}
+#ov .p3.k21e .p3got{margin-top:8px}
+.k14s .k85ti>b{font-size:21px;letter-spacing:0}.k14s .k85ti>u{font-size:16px}.k14s .k85lp{font-size:19px}
+.k14s .k85ru>div{font-size:17.5px;letter-spacing:-.03em;gap:5px}.k14s .k85ru>div u{width:24px;height:24px;background:none}
+.k14s .k85mh{font-size:20px;letter-spacing:.06em}.k14s .k85m .r{font-size:23px}.k14s .k85m .f{font-size:20px;letter-spacing:-.02em}
+.k14s.k21p .k21pr .k21r{font-size:23px}
+.k14s .k85m.po h4{font-size:23px;letter-spacing:.04em}.k14s .k85m.po .r{font-size:25px}.k14s .k85m.po .f{font-size:23px;letter-spacing:0}
+/* <<< K85 */
 /* >>> K50 – HLAVNÍ MENU (24. 12.): platí jen pro .ak-menu.mn (Rudý měsíc před startem má .ak-menu.k21p a zůstává) */
 .mn .mnTop{position:absolute;top:26px;width:392px;height:92px;border-radius:26px;background:var(--ak-panel);box-shadow:0 6px 0 var(--ak-deep);box-sizing:border-box}
 .mn .mnTL{left:36px}
@@ -6295,17 +6342,6 @@ body.tight .sh-root .sh-grid.k17g {
 .k21r .ak-ic{width:22px;height:22px;margin-top:-4px;flex:none}
 .k21r b{color:#fff;font-weight:800}.k21pr .k21r b{color:#FFD21F}
 .k21em{font-size:19px;line-height:1.25;color:#A9BEF0;padding:10px 4px 14px;white-space:normal}
-.k21rt{position:absolute;left:404px;top:190px;width:472px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
-.k21rt b{padding:9px 11px 5px;border-radius:12px;font-weight:800}
-.k21rt b.k21lp{background:#12276A;color:#FFD21F}
-.k21rt i{font-style:normal;color:#6E8CDB;font-size:22px}
-#ov .ak-st .k21hero{transform:translateY(24px) scale(.56);transform-origin:50% 50%;clip-path:none}
-.k21ru{position:absolute;left:440px;top:428px;width:400px;display:flex;gap:10px}
-.k21rl{flex:1;background:#12276A;border-radius:18px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:17px;text-align:center;line-height:1.05;padding:4px 6px 0}
-.k21rl u{text-decoration:none;font-size:28px;line-height:1;color:#FFD21F;height:28px;display:flex;align-items:center}
-.k21rl u .ak-ic{width:26px;height:26px}
-.k21nt{background:#0A1740;border:2px solid #27439A;border-radius:16px;padding:11px 14px 8px;font-size:16.5px;line-height:1.3;color:#A9BEF0;margin-top:12px;white-space:nowrap}
-.k21nt b{color:#fff}
 #ov .ak-st .ak-slots.k21sl{left:872px;top:556px;width:auto}
 .k21sl .ak-slab{color:var(--ak-blue-d)}/* K56: popisek leží na sněhu, světle modrý nebyl čitelný */
 .ak-rib.k21{filter:drop-shadow(0 7px 0 #45199C)}
@@ -6522,8 +6558,6 @@ body.tight .sh-root .sh-grid.k17g {
 .k14s .k21wl{font-size:24px}
 .k14s .k21l{font-size:19px;top:52px}
 .k14s .k21r{font-size:25px}
-.k14s .k21rl{font-size:19px}
-.k14s .k21nt{font-size:18px;white-space:normal}
 .k14s .k21if p{font-size:20px;white-space:normal}
 /* K79: Rudý měsíc po letu – tabulka týdne (okno 5 řádků kolem hráče), posun o místa, karta „Kdyby týden skončil teď“ */
 #ov .p3.k21e .p3a{padding-top:14px}
@@ -13439,8 +13473,8 @@ body.tight .sh-root .sh-grid.k17g {
       h +=
         akStars([[593, 43, 7], [550, 120, 5], [849, 99, 7], [454, 402, 5], [1255, 303, 6], [27, 323, 6], [838, 442, 5], [300, 150, 5], [1100, 110, 5]], "#fff") +
         akStars([[612, 72, 5], [302, 472, 5], [842, 238, 5], [332, 422, 4], [420, 250, 4], [860, 520, 4]], "#A9BEF0") +
-        // K21: na obrazovce Rudého měsíce menší rudý měsíc pod postavou
-        (kind === "rm" ? '<g class="k21mo" transform="translate(640 318) scale(.575) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g>" : '<g class="ak-mo">' + mo + "</g>") +
+        // K85: na obrazovce Rudého měsíce malý rudý měsíc se září jako kulisa za nápisem (bez postavy)
+        (kind === "rm" ? '<g class="k21mo"><circle cx="640" cy="182" r="69" fill="#2A1240"/><circle cx="640" cy="182" r="62" fill="#4A1838"/><g transform="translate(640 182) scale(.35) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g></g>" : '<g class="ak-mo">' + mo + "</g>") +
         '<path d="M0 548 Q170 470 340 520 T660 500 T980 486 T1280 520 V720 H0Z" fill="#142C74"/><path d="M0 600 Q210 540 430 586 T870 572 T1280 566 V720H0Z" fill="#1B3A96"/>' +
         akTree(168, 528, 56, 90) +
         akTree(1068, 530, 62, 100) +
@@ -15669,13 +15703,14 @@ body.tight .sh-root .sh-grid.k17g {
     day: "Dnes",
     prizes: "Odměny týdne",
     pz: ["1. místo", "2. místo", "3. místo", "4.–10. místo", "Účast (3 dny)"],
-    no: "Tady neplatí:",
-    noL: "vylepšení, Náskok, Štít",
-    yes: "Platí:",
-    yesL: "postava, pohon, stopa, gadget",
+    no: "Tady neplatí",
+    noL: ["vylepšení", "Náskok", "Štít"],
+    yes: "Platí",
+    yesL: ["postava", "pohon", "stopa", "gadget"],
     rules: ["Start vždy<br>v lese", "Jeden pád<br>= konec", "Pokusů,<br>kolik chceš"],
     route: ["Les", "Město", "Mraky", "Pól"],
-    loop: "↻ dokola",
+    start: "Start",
+    loop: "dokola",
     go: "Letět",
     recNew: "Nový rekord týdne · kolo {k}",
     rec: "Rekord týdne {n} · kolo {k}",
@@ -15861,7 +15896,7 @@ body.tight .sh-root .sh-grid.k17g {
       rc = ["#14506B", "#2B5BE0", "#5A6FC0", "#2F8FB8"],
       M84 = k84Info(); // K84: mety týdne a první let dne (jen když je server zná)
     ov.innerHTML =
-      '<div class="ak-st scr ak-menu k21p' + (M84 ? " m84" : "") + '">' +
+      '<div class="ak-st scr ak-menu k21p">' +
       akScene("rm") +
       '<div class="ak-top"><button class="ak-chip sq ak-back" id="k21Bk" aria-label="' +
       TXT21.back +
@@ -15886,32 +15921,13 @@ body.tight .sh-root .sh-grid.k17g {
       '</button><span class="k21end">' +
       ai("time") +
       '<span id="k21Lf"></span></span></div><div class="k21rows" id="k21Rows"></div></div>' +
-      '<div class="k21rt">' +
-      TXT21.route.map((n, i) => '<b style="background:' + rc[i] + '">' + n + "</b>").join("<i>›</i>") +
-      '<i>›</i><b class="k21lp">' +
-      TXT21.loop +
-      "</b></div>" +
-      '<div class="k21pm"></div>' +
-      '<button class="ak-hero k21hero" data-look="1" aria-label="' +
-      TXTU.look +
-      '"><canvas id="ech" width="560" height="800"></canvas></button>' +
-      '<div class="k21ru">' +
-      ["play", "x", "loop"].map((k, i) => '<div class="k21rl"><u>' + (k === "loop" ? "∞" : ai(k)) + "</u><span>" + TXT21.rules[i] + "</span></div>").join("") +
-      "</div>" +
-      (M84 ? k84PreH(M84) + k84DayH(M84) : "") +
+      k85PreH() +
       '<div class="k21pr"><div class="k21ph">' +
       TXT21.prizes +
       "</div>" +
       TXT21.pz.map((n, i) => '<div class="k21r"><span>' + n + "</span>" + ai("gift") + "<b>" + akN(pz[i]) + "</b></div>").join("") +
-      '<div class="k21nt"><b>' +
-      TXT21.no +
-      "</b> " +
-      TXT21.noL +
-      "<br><b>" +
-      TXT21.yes +
-      "</b> " +
-      TXT21.yesL +
-      "</div></div>" +
+      "</div>" +
+      (M84 ? k85MetyH(M84, { wb: k21Wb() }) + k84DayH(M84) : "") +
       '<div class="ak-slots k21sl">' +
       gadSlotsH(true) +
       "</div>" +
@@ -15939,7 +15955,6 @@ body.tight .sh-root .sh-grid.k17g {
     );
     k21PreLb(root);
     if (k21Sc0 !== "week") k21Board("week").then((r) => k84Rows(r.rows)); // K84: cedulky potřebují Týden, i když je otevřená záložka Dnes
-    heroLoop("rm");
     k7Menu();
     featMenu();
   }
@@ -16152,11 +16167,11 @@ body.tight .sh-root .sh-grid.k17g {
     meS: "tvůj rekord",
     mety: "Mety týdne",
     mN: ["Bronz", "Stříbro", "Zlato"],
-    have: "splněno",
-    miss: "chybí {n} s",
-    from: "od {n} s letu",
+    mG: ["Bronzu", "Stříbra", "Zlata"],
+    to: "do {m} chybí",
+    from2: "{m}: od {n} s letu",
+    all: "Všechny mety splněny",
     day: "První let dne",
-    metaH: "Meta týdne: {n}",
     gap: "do {m}. místa chybí",
     gapB: "do {m}. místa chybělo",
     pts: "{n} bodů",
@@ -17092,34 +17107,67 @@ body.tight .sh-root .sh-grid.k17g {
     if (!m || !Array.isArray(m.p) || m.p.length !== 3 || m.p.some((q) => !Array.isArray(q) || !(+q[0] > 0) || !(+q[1] > 0))) return null;
     return { p: m.p.map((q) => [+q[0], +q[1]]), mam: Array.isArray(m.mam) ? m.mam.map(Number) : [], den: m.den && +m.den.d > 0 ? { d: +m.den.d, s: +m.den.s || 0, je: !!m.den.je } : null };
   }
-  // blok tří met na obrazovce před startem (mezi měsícem a pravidly); první nesplněná je zvýrazněná a říká, kolik sekund chybí
-  function k84PreH(I) {
-    const wb = k21Wb(),
-      nx = [0, 1, 2].find((i) => I.mam.indexOf(i + 1) < 0);
+  // K85: karta met týdne (před startem malá pod odměnami, po letu velká vlevo: o.po). Tři řádky s medailí: splněná má fajfku, právě získaná
+  // (o.nw = čísla met z odpovědi letu) je zvýrazněná fialově, před startem je zvýrazněná nejbližší nesplněná. Pod nimi kolik sekund letu
+  // chybí k další metě (podle rekordu týdne o.wb) a pruh 0 → Zlato se značkami Bronzu a Stříbra.
+  function k85MetyH(I, o) {
+    const wb = o.wb || 0,
+      nw = o.nw || [],
+      nx = [0, 1, 2].find((i) => I.mam.indexOf(i + 1) < 0),
+      P = I.p.map((q) => rmP(q[0])),
+      done = I.mam.filter((m) => m >= 1 && m <= 3).length,
+      row = (q, i) => {
+        const ok = I.mam.indexOf(i + 1) >= 0,
+          c = nw.indexOf(i + 1) >= 0 ? "nw" : ok ? "ok" : i === nx ? "nx" : "of";
+        return '<div class="r ' + c + '" data-m="' + (i + 1) + '"><i>' + K12MED(i + 1) + "</i><b>" + TXT84.mN[i] + "</b><em>" + (c === "ok" ? ai("check") : "+" + akN(q[1]) + ai("gift")) + "</em></div>";
+      },
+      ft =
+        nx == null
+          ? TXT84.all
+          : wb > 0 && wb >= I.p[nx][0]
+            ? t84("from2", { m: TXT84.mN[nx], n: Math.round(P[nx]) })
+            : t84("to", { m: TXT84.mG[nx] }) + " <u>" + k84Gap(wb, I.p[nx][0]) + "\u00a0s</u>";
     return (
-      '<div class="k84m" id="k84M" role="group" aria-label="' + TXT84.mety + '">' +
-      I.p
-        .map((q, i) => {
-          const ok = I.mam.indexOf(i + 1) >= 0,
-            s = Math.round(rmP(q[0])),
-            ms = wb > 0 && wb < q[0] ? k84Gap(wb, q[0]) : 0;
-          return (
-            '<div class="k84t' + (ok ? " ok" : i === nx ? " nx" : "") + '" data-m="' + (i + 1) + '"><i>' + K12MED(i + 1) + "</i><b>" + TXT84.mN[i] + "</b><strong>+" + akN(q[1]) + ai("gift") + "</strong><span>" +
-            (ok ? ai("check") + TXT84.have : i === nx && ms ? t84("miss", { n: ms }) : t84("from", { n: s })) + "</span></div>"
-          );
-        })
-        .join("") +
-      "</div>"
+      (o.po ? "" : '<div class="k85mh">' + TXT84.mety + "</div>") +
+      '<div class="k85m' + (o.po ? " po" : "") + '" id="k85M" role="group" aria-label="' + TXT84.mety + '"><h4>' + TXT84.mety + '</h4><div class="rs"><div class="ln"><u style="height:' + (done >= 3 ? 128 : done >= 2 ? 64 : 0) + 'px"></u></div>' +
+      I.p.map(row).join("") +
+      '</div><div class="f"><span>' + ft + '</span><div class="bar"><u style="width:' + Math.round(Math.max(0, Math.min(1, rmP(wb) / P[2])) * 100) + '%"></u><s style="left:' + Math.round((P[0] / P[2]) * 100) + '%"></s><s style="left:' + Math.round((P[1] / P[2]) * 100) + '%"></s></div></div></div>'
+    );
+  }
+  // K85: střed obrazovky před startem – cesta čtyř krajin se smyčkou zpět, tři pravidla v řádku, sedm ikon (neplatí × / platí fajfka)
+  const k85Ic = () => ({
+    up: '<g color="#FFD21F">' + SHI.up + "</g>",
+    head: SHI.head,
+    sh: SHI.sh,
+    char: '<g color="#FFFFFF">' + SHI.char + "</g>",
+    pack: '<path d="M12 1.500c3.200 2.600 4.700 6 4.700 10v5.500H7.300v-5.500c0-4 1.500-7.400 4.700-10z" fill="#E4ECFF"/><circle cx="12" cy="9.500" r="2.300" fill="#2B5BE0"/><path d="M7.300 12.500l-3.300 4v3.500l3.300-2zM16.700 12.500l3.300 4v3.500l-3.300-2z" fill="#F0303A"/><path d="M9.500 18h5L12 23z" fill="#FFD21F"/>',
+    trail: '<path d="M16.500 2l1.800 4.200 4.200 1.800-4.200 1.800-1.800 4.200-1.800-4.200L10.500 8l4.200-1.800z" fill="#FFD21F"/><circle cx="9" cy="14.500" r="2.800" fill="#FFAE2B"/><circle cx="4.800" cy="19" r="2" fill="#F2B400"/><circle cx="2" cy="22" r="1.100" fill="#C28400"/>',
+    gad: '<g color="#B9ACF5">' + SHI.gad + "</g>",
+  });
+  function k85PreH() {
+    const IC = k85Ic(),
+      ic = (k, i, no) => '<i class="' + (no ? "no" : "ya") + '" role="img" aria-label="' + (no ? TXT21.no : TXT21.yes) + ": " + (no ? TXT21.noL : TXT21.yesL)[i] + '"><svg viewBox="0 0 24 24">' + IC[k] + "</svg><u>" + ai(no ? "x" : "check") + "</u></i>";
+    return (
+      '<div class="k85w" role="img" aria-label="' + TXT21.route.join(" → ") + " → " + TXT21.loop + '"><svg viewBox="0 0 452 152" aria-hidden="true">' +
+      '<path d="M75 47H378" fill="none" stroke="#3158C4" stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round"/>' +
+      '<path d="M415 47h14a16 16 0 0 1 16 16v64a16 16 0 0 1-16 16H23a16 16 0 0 1-16-16v-64a16 16 0 0 1 16-16h6" fill="none" stroke="#3158C4" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M23 38L40 47L23 56z" fill="#FFD21F"/>' +
+      [126, 227, 328].map((x) => '<path d="M' + (x - 6) + " 40L" + (x + 6) + " 47L" + (x - 6) + ' 54z" fill="#FFD21F"/>').join("") +
+      "</svg>" +
+      TXT21.route.map((n, i) => '<div class="k85ti" style="left:' + (38 + i * 101) + 'px"><svg viewBox="0 0 64 60">' + PIC[i] + "</svg><b>" + n + "</b>" + (i ? "" : "<u>" + TXT21.start + "</u>") + "</div>").join("") +
+      '<span class="k85lp"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14.500 3.200l5.800 1.300-1.500 5.800z" fill="currentColor"/></svg>' + TXT21.loop + "</span></div>" +
+      '<div class="k85ru">' + ["play", "x", "loop"].map((k, i) => "<div><u>" + (k === "loop" ? "∞" : ai(k)) + "</u><span>" + TXT21.rules[i] + "</span></div>").join("") + "</div>" +
+      '<div class="k85ic" id="k85I">' + ["up", "head", "sh"].map((k, i) => ic(k, i, 1)).join("") + "<s></s>" + ["char", "pack", "trail", "gad"].map((k, i) => ic(k, i, 0)).join("") + "</div>"
     );
   }
   const k84DayH = (I) => (I.den && !I.den.je ? '<div class="k84d" id="k84D">' + TXT84.day + " <b>+" + akN(I.den.d) + "</b>" + ai("gift") + "</div>" : "");
-  // po letu: co server právě připsal (odpověď letu) → oslavné karty; stav v nr_info se srovná hned, ať další start ukazuje pravdu
+  // po letu: co server právě připsal (odpověď letu). První let dne = oslavná karta; nové mety se ukážou zvýrazněné v kartě met vlevo
+  // (K85, k85MetyH – zvláštní kartu nemají). Stav v nr_info se srovná hned, ať další start ukazuje pravdu.
   function k84Cards(d) {
     const M = d && Array.isArray(d.meta) ? d.meta.filter((q) => q && +q.m >= 1 && +q.m <= 3 && +q.d > 0) : [],
       den = d ? +d.den || 0 : 0,
       C = [];
     if (!M.length && !den) return C;
-    for (const q of M) C.push({ c: "k84c", svg: K12MED(+q.m), h: t84("metaH", { n: TXT84.mN[q.m - 1] }), r: '<em class="p3g">+' + akN(+q.d) + ai("gift") + "</em>" });
     if (den) C.push({ c: "k84c dn", ic: "check", h: TXT84.day, r: '<em class="p3g">+' + akN(den) + ai("gift") + "</em>" });
     K84.res = { meta: M.map((q) => +q.m), den };
     K84.endB = M.reduce((a, q) => a + +q.d, 0) + den;
@@ -20159,7 +20207,7 @@ body.tight .sh-root .sh-grid.k17g {
       medNew = [];
     }
     SK.v = bank;
-    const badge = isBest ? '<div class="p3nr">' + TXTU.ribBest + "</div>" : R21 ? '<div class="p3nr rm">' + TXT21.name + "</div>" : "",
+    const badge = isBest ? '<div class="p3nr">' + TXTU.ribBest + "</div>" : "", // K85: v Rudém měsíci bez rekordu žádný štítek
       // K81: celý rok jako jedna cesta. Ikony všech pasáží roku a domek; px(q) = střed q-té ikony. Dřív hotové (před startem letu) zeleně,
       // tenhle let žlutě od ikony se štítkem START po portrét, zbytek tlumeně. Poloha v poslední pasáži = podíl mezery mezi ikonami
       // (yX), takže je znát i 9 %. U portrétu není procento (je v nadpisu), ale cíl: jméno příští pasáže.
@@ -20189,9 +20237,9 @@ body.tight .sh-root .sh-grid.k17g {
     ov.innerHTML =
       '<div class="ak-st scr ak-end p3' + (R21 ? " k21e" : "") + (quiet ? " qk" : "") + (next ? " p3nxt" : "") + (isLowFx() ? " p3lo" : "") + '">' +
       akScene("end") +
-      '<div class="p3a">' + badge +
+      '<div class="p3a">' + (R21 ? "" : badge) +
       (R21
-        ? '<div class="p3h">' + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
+        ? '<div class="p3h">' + badge + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
         : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + path()) +
       '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn + (R21 ? K84.endB : 0) : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
       '<div class="p3b">' + ones[0] + (next ? BT("next", TXTU.next) : BT("retry", TXTU.again)) + ones[1] + "</div>" +
@@ -20262,6 +20310,11 @@ body.tight .sh-root .sh-grid.k17g {
           C84.forEach(add);
           if (C84.length && $(".p3sum span") && endSumDone) $(".p3sum span").textContent = "+" + akN(earn + K84.endB);
         }
+        // K85: karta met týdne vlevo (jen se serverem, který mety zná, a s připojením); nově získané jsou v ní zvýrazněné
+        const M84 = rows && k84Info(),
+          om = $("#k85M");
+        if (om) om.remove();
+        if (M84) $(".p3a").insertAdjacentHTML("afterend", k85MetyH(M84, { po: 1, wb: k21Wb(), nw: (K84.res && K84.res.meta) || [] }));
         // K79: tabulka týdne kolem hráče, posun o místa, karta „Kdyby týden skončil teď“
         return k79Fill(root, rows, d, { sc, best: isBest, k: K21.res.k, quiet });
       }
