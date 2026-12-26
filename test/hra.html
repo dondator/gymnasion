@@ -10708,13 +10708,13 @@ body.tight .sh-root .sh-grid.k17g {
   // v = násobek rychlosti, gh = o kolik px je vyšší mezera pevné brány,
   // len = násobek největší délky komínů, visících věcí a trámů, gy = o kolik px dál od stropu a země vedou řady dárků, sN = násobek podílu zvláštních překážek a bran.
   const K57E = {
-    gT: [1.25, 1.7, 2, 2, 1.9, 1.8, 1.65, 1.45, 1.3, 1.2, 1.1, 1, 1],
-    bl: [1.6, 1.6, 1.6, 1.5, 1.4, 1.35, 1.3, 1.2, 1.15, 1.1, 1.05, 1, 1],
-    v: [1, 0.96, 0.93, 0.92, 0.93, 0.94, 0.95, 0.97, 0.98, 0.99, 1, 1, 1],
-    gh: [60, 60, 60, 55, 45, 38, 30, 22, 15, 8, 0, 0, 0],
-    len: [0.65, 0.65, 0.68, 0.72, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1],
+    gT: [1.4, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.5, 2.5, 2.4, 2.3, 2.2, 2.1],
+    bl: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.6, 1.6, 1.5],
+    v: [1, 0.96, 0.93, 0.9, 0.89, 0.89, 0.9, 0.9, 0.9, 0.9, 0.91, 0.92, 0.92],
+    gh: [60, 60, 60, 60, 58, 56, 54, 50, 46, 42, 38, 34, 30],
+    len: [0.65, 0.65, 0.65, 0.65, 0.68, 0.7, 0.74, 0.78, 0.8, 0.82, 0.84, 0.86, 0.88],
     gy: [80, 80, 75, 60, 45, 30, 20, 10, 0, 0, 0, 0, 0],
-    sN: [0.5, 0.5, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1],
+    sN: [0.5, 0.5, 0.45, 0.4, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.75],
   };
   const e57 = (k, tt) => {
     const z = Math.max(0, Math.min(11.999, pas * 3 + (tt == null ? t : tt) / CHT)),
@@ -15307,15 +15307,21 @@ body.tight .sh-root .sh-grid.k17g {
     // K57 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = konec úseku z roku 1). Laděno na bota pro S VYLEPŠENÍMI:
     // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
     // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
-    vN: { 2: 1.04, 3: 1.08, 4: 1.11, 5: 1.13, 6: 1.155, 7: 1.175 },
-    dN: { 2: [2.1, 2, 1.55, 1.65], 3: [2.28, 2.17, 1.66, 1.6], 4: [2.75, 2.69, 1.83, 1.88], 5: [2.3, 2.05, 1.54, 1.54], 6: [2.56, 2.22, 1.68, 1.71], 7: [1.65, 1.25, 0.85, 0.85] },
-    sN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
-    lN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [0, 0.5, 1, 0.75], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
+    vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.97 },
+    dN: { 2: [0.8, 0.8, 0.65, 0.6], 3: [0.79, 0.74, 0.57, 0.48], 4: [0.86, 0.81, 0.64, 0.56], 5: [0.81, 0.77, 0.54, 0.45], 6: [0.91, 0.86, 0.63, 0.54], 7: [0.65, 0.6, 0.41, 0.33] },
+    sN: { 2: [0.75, 0.75, 0.7, 0.7], 3: [0.74, 0.73, 0.65, 0.62], 4: [0.77, 0.76, 0.69, 0.67], 5: [0.76, 0.74, 0.62, 0.6], 6: [0.79, 0.77, 0.69, 0.66], 7: [0.7, 0.69, 0.54, 0.52] },
+    lN: { 2: [1, 1, 0.5, 0.5], 3: [1, 1, 0.45, 0.42], 4: [0, 0.4, 0.6, 0.5], 5: [1, 1, 0.42, 0.4], 6: [1, 1, 0.48, 0.46], 7: [1, 1, 0.34, 0.32] },
     cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
-    dK7: 0.02, dMx: 1.06,
-    // K78 – měkčí rok 2 (jen příběh, řádek = kapitola): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera pevné brány,
-    // len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E). Roky 3+ a Rudý měsíc beze změny.
-    e2: { bl: [1, 1, 1, 1], gh: [0, 0, 0, 0], len: [1, 1, 1, 1] } };
+    dK7: 0.04, dMx: 2.2,
+    // K78 – měkčí roky 2+ (jen příběh; řádek = rok, sloupce = kapitoly): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera
+    // pevné brány, len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E) a rok od roku slábne.
+    // Rudý měsíc beze změny (yL() = 0). Rok 8 a dál = řádek 7.
+    eN: { 2: { bl: [1.4, 1.4, 1.6, 1.6], gh: [28, 28, 28, 28], len: [0.88, 0.88, 0.88, 0.88] },
+      3: { bl: [1.41, 1.44, 1.68, 1.72], gh: [29, 30, 31, 33], len: [0.88, 0.87, 0.87, 0.86] },
+      4: { bl: [1.36, 1.39, 1.61, 1.65], gh: [26, 27, 29, 30], len: [0.89, 0.88, 0.88, 0.87] },
+      5: { bl: [1.39, 1.42, 1.71, 1.75], gh: [27, 29, 32, 34], len: [0.88, 0.88, 0.86, 0.86] },
+      6: { bl: [1.33, 1.36, 1.62, 1.66], gh: [24, 26, 29, 30], len: [0.89, 0.89, 0.88, 0.87] },
+      7: { bl: [1.5, 1.53, 1.84, 1.87], gh: [34, 36, 38, 39], len: [0.86, 0.85, 0.85, 0.84] } } };
   const YVMAX = Y16.VMAX;
   const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
     ySpK = () => yVK(yP()),
@@ -15374,7 +15380,7 @@ body.tight .sh-root .sh-grid.k17g {
     let v = y1v(k, R3M.fz >= 0 && R3M.K[k] ? R3M.fz : pas, yTe(t)); // K42: cizí překážka má hodnoty své kapitoly
     if (k === "gT") v /= yDnK();
     else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, ySpc(v));
-    else if (yL() === 2 && (k === "bl" || k === "gh" || k === "mL")) v = k === "bl" ? v * Y16.e2.bl[pas] : k === "gh" ? v + Y16.e2.gh[pas] : v * Y16.e2.len[pas]; // K78
+    else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const e = Y16.eN[yL()]; v = k === "bl" ? v * e.bl[pas] : k === "gh" ? v + e.gh[pas] : v * e.len[pas]; } // K78
     return v;
   }
   // Skóre roku (skóre C): jen postup, plynule. Rok N začíná přesně na konci roku N − 1 (rok 2 na součtu SV = dohraný
