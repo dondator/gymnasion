@@ -6065,7 +6065,7 @@ body.tight .sh-root .sh-grid.k17g {
 .k85m.po .bar{height:16px;border-radius:8px;margin-top:7px}.k85m.po .bar>u{height:16px;border-radius:8px}.k85m.po .bar>s{width:4px;height:22px}
 #ov .p3.k21e .p3h{position:relative}
 #ov .p3.k21e .p3h .p3nr{left:auto;right:calc(100% + 26px);top:15px;text-shadow:none;line-height:normal}
-#ov .p3.k21e .p3got{margin-top:8px}
+#ov .p3.k21e .p3a .p3got{margin-top:10px}
 .k14s .k85ti>b{font-size:21px;letter-spacing:0}.k14s .k85ti>u{font-size:16px}.k14s .k85lp{font-size:19px}
 .k14s .k85ru>div{font-size:17.5px;letter-spacing:-.03em;gap:5px}.k14s .k85ru>div u{width:24px;height:24px;background:none}
 .k14s .k85mh{font-size:20px;letter-spacing:.06em}.k14s .k85m .r{font-size:23px}.k14s .k85m .f{font-size:20px;letter-spacing:-.02em}
@@ -33389,7 +33389,7 @@ body.tight .sh-root .sh-grid.k17g {
       
       k84: () => ({ on: K84.on, W: K84.W, T: K84.T.map((q) => ({ nm: q.nm, sc: q.sc, p: q.p, me: !!q.me, pos: q.pos })), ti: K84.ti, mi: K84.mi, vis: K84.vis || 0, hud: K84.hud, log: K84.log.slice(), res: K84.res, endB: K84.endB, info: k84Info(), pf: K84.pf || null,
         G: K84.G.map((s) => ({ nm: s.q.nm, n: s.n, p: s.p, d: s.d, a: s.a, w: s.w || 0, x: st === "menu" ? null : k84X(s, true), y: s.y, top: s.top, P: s.P, lk: s.lk, z: { pz: s.q.z.pz, fl: s.q.z.fl, bin: s.q.z.bin, char: s.q.z.L.char, cv: s.q.z.L.cv } })),
-        me: K84.me ? { p: K84.me.p, d: K84.me.d, x: k84X(K84.me, true), y: K84.me.y, top: K84.me.top, P: K84.me.P, up: K84.me.up || 0, w: K84.me.w || 0, z: { pz: K84.me.q.z.pz, fl: K84.me.q.z.fl, bin: K84.me.q.z.bin, char: K84.me.q.z.L.char, cv: K84.me.q.z.L.cv } } : null, gy: GROUND + 4, PX, VW, spr: K85.C.size, mk: K85.mk, CN: K85.CN, K }),
+        me: K84.me ? { p: K84.me.p, d: K84.me.d, x: k84X(K84.me, true), y: K84.me.y, top: K84.me.top, P: K84.me.P, up: K84.me.up || 0, w: K84.me.w || 0, z: { pz: K84.me.q.z.pz, fl: K84.me.q.z.fl, bin: K84.me.q.z.bin, char: K84.me.q.z.L.char, cv: K84.me.q.z.L.cv } } : null, gy: GROUND + 4, PX, VW, spr: K85.C.size, mk: K85.mk, CN: K85.CN, K, ts: toasts.map((q) => q.txt) }),
       // K85: přehled postav na cizí plátno (items: [{ c, cv, pz, fl, P, bin, x, y, s }]), póza z přezdívky, skin z dat
       k85do: { pose: k85Pose, look: k85Look, poz: K85POZ.map((z) => z.n), ids: () => SHOP.char[1].map((q) => q[0]).concat(ZASOBA.char.map((q) => (Array.isArray(q) ? q[0] : q))),
         gal: (cv, items) => { const g0 = g; g = cv.getContext("2d"); try { for (const it of items) { g.save(); g.translate(it.x, it.y); g.scale(it.s, it.s); k85One({ L: k85Look({ c: it.c, cv: it.cv }), pz: it.pz || 0, fl: it.fl || 0, P: it.P || 0, bin: it.bin, G: GR0, T: BGT[6].gc, I: ["#2B86CC", "#1B5FA0", "#5FB4E0"] }); g.restore(); } } finally { g = g0; } } },

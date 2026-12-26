@@ -138,7 +138,7 @@ function rpc(fn, args) {
   const cel0 = psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`);
   await page.evaluate(() => __t.k21do.pre());
   await page.waitForTimeout(700);
-  const q84 = await page.evaluate(() => ({ info: __t.k84().info, tiles: document.querySelectorAll('.k84m .k84t').length, ok: document.querySelectorAll('.k84m .k84t.ok').length, day: !!document.querySelector('.k84d') }));
+  const q84 = await page.evaluate(() => ({ info: __t.k84().info, tiles: document.querySelectorAll('.k85m .r').length, ok: document.querySelectorAll('.k85m .r.ok').length, day: !!document.querySelector('.k84d') }));
   t(q84.info && q84.info.mam.length === 0 && q84.info.den.je === false && q84.tiles === 3 && q84.ok === 0 && q84.day, 'K84: před startem tři mety a štítek prvního letu dne ze serveru (nr_info.rm_mety): ' + JSON.stringify(q84.info));
   await page.evaluate(() => { __t.k21do.go(); });
   await page.waitForTimeout(2500);
