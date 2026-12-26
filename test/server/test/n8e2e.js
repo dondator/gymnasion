@@ -150,6 +150,28 @@ function rpc(fn, args) {
   // K79: místo řádku .p3wk karta „Kdyby týden skončil teď“ (.k79p: místo v <strong>, odměna v <b>)
   const wk = await page.evaluate(() => { const c = document.querySelector('.k79p'); return c ? ((c.querySelector('strong') || {}).textContent || '') + ' ' + ((c.querySelector('b') || {}).textContent || '') : ''; }).then((x) => x.replace(/\s/g, ' ')), o1 = +psql(`select (v->>0)::int from nr_cfg where k = 'odm_tyden'`) || 0;
   t(/^1\. místo \+[\d ]+/.test(wk) && (!o1 || +wk.split('+')[1].replace(/\D/g, '') === o1), 'po letu místo v týdnu a odměna: ' + wk + ' / server ' + o1);
+  // K82 nová hra × starý server (hra nahraná dřív než SQL): nr_info nemá rm_v a nr_rm_start(p_v) neexistuje. Hra nesmí spadnout:
+  // Rudý měsíc ukáže „Bez připojení“, let se odehraje a nikam se neposílá; po nasazení SQL (rm_v = 2) se sama chytí.
+  const n1 = psql(`select count(*) from nr_let where rezim = 'rm'`);
+  await page.evaluate(() => { window.__rpcNew = window.__rpc; window.__rpcLog = [];
+    window.__rpc = async (fn, a) => { window.__rpcLog.push(fn); if (fn === 'nr_rm_start') return { data: null, error: { message: 'Could not find the function public.nr_rm_start(p_v) in the schema cache' } };
+      const r = await window.__rpcNew(fn, a); if (fn === 'nr_info' && r && r.data) delete r.data.rm_v; return r; };
+    __t.menu(); __t.n8do.probe(); });
+  await page.waitForTimeout(1200);
+  t(await page.evaluate(() => __t.n8().avail === true && !__t.n8do.rmOn()), 'nová hra × starý server: server běží, ale Rudý měsíc hra bez shody verze nezapne');
+  await page.evaluate(() => { __t.k21do.pre(); });
+  await page.waitForTimeout(900);
+  t(await page.evaluate(() => /Bez připojení/.test((document.querySelector('#k21Rows .k21off') || {}).textContent || '')), 'nová hra × starý server: před startem „Bez připojení“ místo žebříčku');
+  await page.evaluate(() => { __t.k21do.go(); });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { for (let i = 0; i < 300; i++) __t.step(1 / 60); });
+  await page.evaluate(() => __t.n8die());
+  await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k79() && __t.k79().st === 'off', null, { timeout: 20000 }).catch(() => {});
+  const os = await page.evaluate(() => ({ st: __t.k79() && __t.k79().st, log: window.__rpcLog.filter((f) => f === 'nr_rm_start' || f === 'nr_let_konec' || f === 'nr_let_start'), scr: __t.econ().screen }));
+  t(os.scr === 'end' && os.st === 'off' && !os.log.length && psql(`select count(*) from nr_let where rezim = 'rm'`) === n1, 'nová hra × starý server: let se odehrál, nikam se neposlal, po letu „Bez připojení“: ' + JSON.stringify(os));
+  await page.evaluate(() => { window.__rpc = window.__rpcNew; __t.menu(); __t.n8do.probe(); });
+  await page.waitForTimeout(1200);
+  t(await page.evaluate(() => __t.n8do.rmOn()), 'po nasazení SQL (rm_v = 2) hra Rudý měsíc zase pozná');
   psql(`update nr_cfg set v = '"posun"' where k = 'meritko'`);
   await page.evaluate(() => { __t.menu(); __t.n8do.probe(); });
   await page.waitForTimeout(800);

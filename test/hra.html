@@ -15333,7 +15333,7 @@ body.tight .sh-root .sh-grid.k17g {
     yFromP = 0,
     yHc = 0;
   const yOldOn = () => yOld >= 2 && yOld < yr;
-  // K21: v Rudém měsíci je „rok“ obtížnosti číslo kola a celé kolo je jeden blok bez záchytného bodu
+  // K21: v Rudém měsíci je „rok“ číslo kola (od K82 jen pro vzhled, míchání a blesky; obtížnost jde podle času letu) a celé kolo je jeden blok bez záchytného bodu
   const yP = () => (K21.fly ? K21.k : yOldOn() ? yOld : yr);
   const yK = () => Math.max(0, yP() - 2);
   const YH = PEND / 2;
@@ -15627,8 +15627,10 @@ body.tight .sh-root .sh-grid.k17g {
   // <<< K16
   // >>> K21 – RUDÝ MĚSÍC (týdenní soutěž, schváleno 18. 12. večer, návrh /home/claude/out/tt3)
   // Samostatný režim: start vždy v lese, bez záchytných bodů a bez oživení přes les → město → mraky → pól a zase od lesa
-  // („kolo 2“, „kolo 3“…). Kolo N má obtížnost roku N (kolo 1 = rok 1 v jednom letu, kolo 2 = rok 2 …; yP/yTe/yV v K16)
-  // a skóre roku N (k21Sc = nr_skore na serveru: kolo 1 jako rok 1, pak yScAt). Jeden pád = konec. Neplatí vylepšení
+  // („kolo 2“, „kolo 3“…). K82 (26. 12., pravidla verze 2, blok „K82“ u deklarace K21): kapitola má 30 s, kolo 2 minuty; obtížnost
+  // roste plynule s časem letu (RMP: rychlost ke stropu 880, rozestupy v sekundách, u stropu houstne), ne podle kola; skóre jen
+  // z uletěného času (rmSc = nr_skore_rm na serveru). Číslo kola dál určuje vzhled, míchání překážek (od kola 3) a blesky ve všech
+  // kapitolách (od kola 4; K60). Dřív: kolo N = obtížnost a skóre roku N, kolo 1 = celý rok 1 (8 minut). Jeden pád = konec. Neplatí vylepšení
   // (lvF), Náskok a Štít (k4Start), pomocná ruka ani druhá šance; postava, pohon, stopa a gadget ano. Dárky a mise
   // jako v klasice. Let nemění postup klasické hry (best, ybest, maxT, bdp, záchytné body, tot) – jen rekord týdne a dne
   // (xm-santa-k21) a na serveru let druhu „rm“ (nr_rm_start), který je měřítkem Týdne a Dne (nr_cfg meritko = 'rm').

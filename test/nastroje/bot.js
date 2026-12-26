@@ -5,6 +5,8 @@
 // rok 5+ celá cesta = domov); "ysel" = začátek bloku v půlkách (0–7);
 // ve výpisu passBlk = podíl letů, které doletěly na konec bloku. "hhOn":1 = let s pomocnou rukou (štít zdarma
 // jako po 5 nárazech v témže bloku / úseku). "t0":s = start roku posunutý o s (jen měření, třeba okno 0–40 s).
+// K82: kapitola Rudého měsíce má 30 s, kolo 120 s. "rmp":{"tv":200} = zkušební hodnoty RMP, "sol":[[0,0.1],[6,0.15],[12,0.2]] + "god":1 = hledač průletné cesty
+// (prulet.js) nad letem; ve výpisu zdi = kolikrát se cesta nenašla (má být 0). Měření: {"rm":1,"lvl":"avg","n":200,"maxT":3000}.
 // Rudý měsíc (K60): {"rm":1} = let od kola 1; "rk":3 = začátek kola 3 (hustota, rychlost i pravidla kola), "rp":2 = od kapitoly 2 (0–3);
 // "stopAtPas":true = konec kapitoly, "stopAtRk":true = konec kola. Ve výpisu rm = kde lety skončily, medián a 90. percentil skóre.
 const { open } = require('./h.js');
