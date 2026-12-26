@@ -76,7 +76,8 @@
       N("rm", "k21C", "rm", k21MoonH(56), '<b class="k21h">' + TXT21.name + "</b>", '<u class="k21l">' + k21CardL() + "</u>") +
       N("mapa", "mapB", "ma", mnMap, "<b>" + TXTU.map + "</b>") +
       N("mise", "misB", "mi", mnMis, "<b>" + TXT7.ms + "</b>", D && '<u class="l' + (D.done ? " g" : "") + '">' + TXT7.dm + " " + (D.done ? ai("check") : Math.min(D.n, Math.floor(D.p)) + "/" + D.n) + "</u>") +
-      N("obchod", "shopO", "sh", mnSho, '<span class="ak-shn">' + ai("bag") + '<span id="sackN">' + akN(SK.v) + "</span></span>" + (canUp() ? '<i class="ak-dot"></i>' : ""), xm && !obchNovy() && '<u class="r">' + xm + "</u>") +
+      // K92: stav konta je nahoře v pravém panelu (mnBkH); dlaždice má jen nápis jako Mise a Mapa
+      N("obchod", "shopO", "sh", mnSho, "<b>" + TXTU.shop + "</b>" + (canUp() ? '<i class="ak-dot"></i>' : ""), xm && !obchNovy() && '<u class="r">' + xm + "</u>") +
       // K63: nejbližší zamčená věc na svém budoucím místě
       (L ? '<div class="mnN ' + L + ' lk" id="odN">' + ai("lock") + "<b>" + q.n + "</b><u>" + q.l + "</u></div>" : "")
     );
@@ -165,7 +166,7 @@
         const amt = k7GiftTake();
         if (!amt) return;
         SFX.play("claim");
-        // K69: dárek z obrázku se rozletí do Obchodu, karta ukáže zítřek a pak se prolne do další
+        // K69: dárek z obrázku se rozletí k počitadlu konta (K92: nahoře), karta ukáže zítřek a pak se prolne do další
         const n = lowFx ? 4 : 10;
         flyTo(s, e.querySelector(".mnI"), 0.5, 0.6, n, amt, 0, (a) => SK.add(a));
         e.classList.add("vzat");
@@ -213,14 +214,14 @@
     const rec = Math.max(best, ybest),
       nx = odNx() || {},
       sl = mnVidi("vybava") || nx.id === "naskok",
-      tl = mnVidi("pohar") || mnVidi("med");
+      tl = mnVidi("pohar") || mnVidi("med") || mnVidi("obchod");
     ov.innerHTML =
       '<div class="ak-st scr ak-menu mn' + (sl ? " sl" : "") + '">' +
       akScene("menu") +
       '<div class="mnTop mnTL"></div><div class="ak-top">' +
       akProfile(rec, 1) +
       '</div><div class="mnTop mnTR' + (tl ? "" : " one") + '">' +
-      (tl ? '<div class="tl2">' + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
+      (tl ? '<div class="tl2">' + (mnVidi("obchod") ? mnBkH() : "") + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
       '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + "</button></div></div>" +
       '<div class="ak-logo"><span class="l1">' + TXTU.logo1 + '</span><span class="l2">' + TXTU.logo2 + "</span></div>" +
       '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
@@ -245,6 +246,7 @@
     mnOffer();
     SK.set(bank);
     rotMenu();
+    mnFit();
     const nove = !!od().b;
     odMenu();
     // nejvýš jedna bublina naráz: nejdřív „Odemčeno“
@@ -252,6 +254,23 @@
       ohMenu(); // K34: „Baví tě to?“
       inMenu(); // K64: „Přidej si hru na plochu“
     }
+  }
+  // K92: stav konta (pytel + počet dárků) vlevo v pravém horním panelu; sem letí dárky z denního dárku a oken (flyTo) a číslo
+  // se tu přičítá (SK). id sackN zůstalo, na obrazovce po letu je dál v tlačítku Obchod (tam horní panel není).
+  const mnBkH = () => '<span class="mnBk" id="mnBk" aria-label="' + TXTU.bag + '">' + ai("bag") + '<span id="sackN">' + akN(SK.v) + "</span></span>";
+  // panel má pevnou šířku: když se dárky, pořadí, medaile a kolečko nevejdou (statisíce dárků, čtyřmístné pořadí), zmenší se
+  // nejdřív mezery a pak písmo. Volá se po vykreslení menu a po každé změně čísla.
+  function mnFit() {
+    const p = ov.querySelector(".mn .mnTR"),
+      t = p && p.querySelector(".tl2"),
+      r = p && p.querySelector(".ak-tr");
+    if (!t || !r) return;
+    const cs = getComputedStyle(p),
+      av = () => p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - r.offsetWidth - 8;
+    p.style.removeProperty("--mg");
+    p.style.removeProperty("--mf");
+    for (const g of [18, 12]) if (t.offsetWidth > av()) p.style.setProperty("--mg", g + "px");
+    for (let f = 26; f >= 18 && t.offsetWidth > av(); f -= 2) p.style.setProperty("--mf", f + "px");
   }
   // <<< K50
   // >>> K64 – HRA NA PLOŠE: tlačítko v Nastavení (dokud hra neběží z plochy) a jednou bublina v menu od 3. letu. Kde to prohlížeč umí
@@ -415,6 +434,7 @@
     paint() {
       const e = document.getElementById("sackN");
       if (e) e.textContent = akN(this.v);
+      if (e && e.parentNode.id === "mnBk") mnFit(); // K92
       akSlpNo();
     },
     set(v) {
@@ -427,7 +447,7 @@
       this.paint();
     },
   };
-  // vpravo nahoře jen ozubené kolo (a celá obrazovka); pytel s počtem dárků je v tlačítku Obchod
+  // vpravo nahoře jen ozubené kolo (a celá obrazovka); pytel s počtem dárků je po letu v tlačítku Obchod, v menu v panelu (K92)
   const akTR = () =>
     '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' +
     TXTU.settings +
@@ -640,9 +660,10 @@
         '<path d="M20 5l4-12 8 8 8-8 4 12z" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="-7.500" r="2" fill="#fde68a"/><circle cx="40" cy="-7.500" r="2" fill="#fde68a"/><circle cx="32" cy="0" r="2.2" fill="#ef4444"/>';
     return h + "</svg>";
   }
-  // dárky letí do tlačítka Obchod (stav konta): nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo
+  // dárky letí k počitadlu konta: v menu nahoře v pravém panelu (K92, #mnBk), po letu v tlačítku Obchod (#shopO);
+  // nejvýš 28 ikon úměrně počtu, zbytek dopočítá číslo
   function flyTo(root, src, fx, fy, n, amount, delay, onAdd, cls) {
-    const sk = root.querySelector("#shopO");
+    const sk = root.querySelector("#mnBk") || root.querySelector("#shopO");
     if (!sk || !src || amount <= 0) return;
     if (src.offsetWidth == null) src = src.parentElement; // K69: ikona (SVG) nezná svou polohu, dárky by letěly z „NaN“ a nebyly vidět
     const k = Math.max(1, n <= 10 ? Math.round(n) : Math.min(28, Math.round(10 + (n - 10) * 0.3)));

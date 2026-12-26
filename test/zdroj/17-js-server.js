@@ -256,6 +256,7 @@
       myPos = n || myPos;
       const b = document.querySelector("#gyPs .gypn2");
       if (b && myPos) b.textContent = myPos + ".";
+      if (b) mnFit(); // K92: delší pořadí se musí vejít vedle počtu dárků
     }
     // odpověď nr_info: celkem = moje místo (null = v žebříčku ještě nejsem → čárka); starší server klíč nemá → false
     function posInfo(d) {
@@ -695,7 +696,7 @@
                 SFX.play("claim");
                 if (d.pen) PEN.apply(d.pen);
                 const sn = document.getElementById("sackN");
-                if (sn) sn.textContent = bank;
+                if (sn) SK.set(bank);
               }
               done(true);
               return rpc("nr_info").then((i) => { S.info = i; S.kosm = (i && i.kosm) || S.kosm; }).catch(() => {});
@@ -726,7 +727,7 @@
                 SFX.play("claim");
                 if (d.pen) PEN.apply(d.pen);
                 const sn = document.getElementById("sackN");
-                if (sn) sn.textContent = bank;
+                if (sn) SK.set(bank);
               }
               if (t && S.kosm && S.kosm.tituly && S.kosm.tituly.indexOf(t) < 0) S.kosm.tituly.push(t);
               done(true);
@@ -779,7 +780,7 @@
               LS.set("xm-santa-bank", bank);
               if (d.veci && d.veci.stopa === "korunky") LS.set("xm-santa-n8k", 1);
               const sn = document.getElementById("sackN");
-              if (sn) sn.textContent = bank;
+              if (sn) SK.set(bank);
               save();
             }
             w.remove();

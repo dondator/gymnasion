@@ -42,6 +42,8 @@
       menu: showMenu,
       end: showEnd,
       lb: (d) => GYW && GYW.fake(d),
+      v92: () => ({ X: V92, vz: S12.vz, N: V92N }), // K92: stav výzev v letu
+      pos92: (n) => GYW && GYW.setPos(n), // K92: pořadí u poháru pro zkoušku šířky panelu
       // K11: stav žebříčku po letu (st: load/ok/empty, rows = jména v okně, me = můj řádek, from = odkud vyjel, anim, done)
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),

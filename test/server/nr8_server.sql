@@ -1142,8 +1142,10 @@ begin perform nr_u(); return query select * from nr_sin_slavy order by 1; end $$
 -- kolekce (při nákupu kosmetiky). Útrata jen přes nr_pen_kup podle ceníku nr_pen_cenik (stejný jako ve hře – test29.js).
 -- =====================================================================
 -- ceník: přepsaný z test/hra.html (penCenik); test/nastroje/test29.js hlídá, že se shoduje
+-- K92 (27. 12.): jedna medaile za každý rok – home = rok 1, yr1…yr5 = roky 2, 3, 4, 5 a 7 (stará id, vyšší odměny), yr6 = rok 6 (nová);
+-- výzvy na jedno splnění vvzd…vdec. p1 až p3 (konce pasáží roku 1) hra už nenabízí, v ceníku zůstávají pro dřív splněné a starší hru.
 create or replace function public.nr_pen_cenik() returns jsonb language sql immutable as
-$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"char:medved":9000,"char:sob2":8000,"char:pernik2":5000,"char:cert":24000,"char:rytir":30000,"char:pirat":36000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"rocket:hul":8000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000,"trail:cukr":8000,"trail:silv":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15","char:sob2":"2027-01-15","char:pernik2":"2027-01-15","rocket:hul":"2027-01-15","trail:cukr":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":1000,"yr1":2000,"yr2":4000,"yr3":7000,"yr4":12000,"yr5":20000,"lv1":300,"lv2":1000,"lv3":3000,"lv4":5000,"lv5":10000,"dm1":200,"dm2":600,"dm3":1500,"dm4":3000,"dm5":7000,"st1":200,"st2":600,"st3":1500,"st4":3000,"st5":7000,"gt1":150,"gt2":800,"gt3":3000,"gt4":6000,"gt5":13000,"ch1":150,"ch2":800,"ch3":3000,"ch4":4500,"ch5":9000,"nr1":150,"nr2":800,"nr3":3000,"nr4":4500,"nr5":9000,"rw1":150,"rw2":800,"rw3":3000,"rw4":4500,"rw5":9000,"g11":150,"g12":500,"g13":2000,"g14":4000,"g15":8000,"fl1":100,"fl2":500,"fl3":2000,"fl4":4000,"fl5":8000}}'::jsonb $c$;
+$c$ select '{"up":{"mag":[150,400,1000,2400,5000],"x2":[150,400,1000,2400,5000],"sled":[180,450,1100,2600,5400],"gval":[200,500,1200,2800,5800],"met":[200,500,1200,2800,5800]},"one":{"head":80,"sh":[120,500]},"rev":[150,450,1350],"gad":{"bag2":4000,"cap":5000,"glove":5000,"star":6000,"coat":6000,"bell":8000,"bomb":10000},"kos":{"char:santaB":1500,"char:santaG":1500,"char:peng":9000,"char:robot":12000,"char:astro":30000,"char:ninja":36000,"char:elf":5000,"char:snow":8000,"char:mumie":15000,"char:ghost":24000,"char:medved":9000,"char:sob2":8000,"char:pernik2":5000,"char:cert":24000,"char:rytir":30000,"char:pirat":36000,"rocket:jet":1500,"rocket:prop":1500,"rocket:twin":8000,"rocket:wing":8000,"rocket:star":24000,"rocket:hul":8000,"trail:snow":1500,"trail:conf":1500,"trail:stars":8000,"trail:gifts":8000,"trail:aur":24000,"trail:cukr":8000,"trail:silv":24000},"lim":{"char:elf":"2027-01-15","char:snow":"2027-01-15","char:sob2":"2027-01-15","char:pernik2":"2027-01-15","rocket:hul":"2027-01-15","trail:cukr":"2027-01-15"},"denni":[150,200,300,400,500,700,1500],"lvl":{"z":100,"k":50,"max":1000},"col":{"z":200,"k":150,"po":3,"ach":4},"cil":{"kap":250,"domov":1000,"rok":1500},"med":{"p1":200,"p2":400,"p3":600,"home":3000,"yr1":5000,"yr2":8000,"yr3":12000,"yr4":16000,"yr6":20000,"yr5":25000,"vvzd":1500,"vtes":2000,"vkom":2000,"vrm":2500,"vbez":3000,"vukl":3000,"vhol":4000,"vdec":6000,"lv1":300,"lv2":1000,"lv3":3000,"lv4":5000,"lv5":10000,"dm1":200,"dm2":600,"dm3":1500,"dm4":3000,"dm5":7000,"st1":200,"st2":600,"st3":1500,"st4":3000,"st5":7000,"gt1":150,"gt2":800,"gt3":3000,"gt4":6000,"gt5":13000,"ch1":150,"ch2":800,"ch3":3000,"ch4":4500,"ch5":9000,"nr1":150,"nr2":800,"nr3":3000,"nr4":4500,"nr5":9000,"rw1":150,"rw2":800,"rw3":3000,"rw4":4500,"rw5":9000,"g11":150,"g12":500,"g13":2000,"g14":4000,"g15":8000,"fl1":100,"fl2":500,"fl3":2000,"fl4":4000,"fl5":8000}}'::jsonb $c$;
 
 -- řádek peněženky (založí prázdný)
 create or replace function public.nr_pen_radek(p_uid uuid) returns nr_penize
@@ -1156,9 +1158,10 @@ begin
 end $$;
 
 -- ms = kolik stupňů medailí ceník zná (K46: 5); podle toho hra nabídne vyzvednutí 4. a 5. stupně
+-- mv = verze ceníku medailí (K92: 2 = medaile za roky s novými odměnami + výzvy); hra je bez mv >= 2 nenabídne k vyzvednutí
 create or replace function public.nr_pen_json(p_uid uuid) returns jsonb
 language sql security definer set search_path = public as $$
-  select jsonb_build_object('d', darky, 'own', own, 'gad', gad, 'up', up, 'one', one, 'col', col, 'ms', 5,
+  select jsonb_build_object('d', darky, 'own', own, 'gad', gad, 'up', up, 'one', one, 'col', col, 'ms', 5, 'mv', 2,
     'med', (select coalesce(jsonb_agg(k), '[]') from jsonb_object_keys(med) k))   -- K53: vyplacené stupně medailí
   from nr_penize where user_id = p_uid $$;
 
@@ -1289,8 +1292,10 @@ end $$;
 -- ---------- K53: OVĚŘENÍ MEDAILÍ ----------
 -- Prahy stupňů = MEDS ve hře (test29.js C3 hlídá shodu; po změně ve hře přepsat i tady). hv = hvězdy na úrovně: z + k za úroveň,
 -- nejvýš max; let = nejvíc hvězd z misí za let (1 + 2 + 3), dm = hvězdy za misi dne.
+-- K92: yr = roky 2, 3, 4, 5, 7 a 6 (v tomto pořadí: yr1…yr5 jsou stará id, yr6 přibyl). Výzvy (v…) mají práh 1; co o nich server ví,
+-- je v nr_med_ma (V92N ve hře: 60 s bez země, 6 těsných průletů v úseku, 8 komínů za sebou, 20 dárků v úseku, 120 s Rudého měsíce).
 create or replace function public.nr_med_prahy() returns jsonb language sql immutable as
-$p$ select '{"p1":[1],"p2":[1],"p3":[1],"home":[1],"yr":[2,3,4,5,7],"lv":[5,10,20,50,120],"dm":[3,7,15,30,75],"st":[3,7,14,30,60],"gt":[4000,15000,50000,180000,600000],"ch":[100,350,1000,3500,12000],"nr":[100,400,1200,4000,12000],"rw":[150,600,2000,7000,25000],"g1":[400,800,1400,2000,2600],"fl":[50,200,700,2200,7000],"hv":{"z":20,"k":5,"max":80,"let":6,"dm":5}}'::jsonb $p$;
+$p$ select '{"p1":[1],"p2":[1],"p3":[1],"home":[1],"yr":[2,3,4,5,7,6],"vvzd":[1],"vtes":[1],"vkom":[1],"vrm":[1],"vbez":[1],"vukl":[1],"vhol":[1],"vdec":[1],"lv":[5,10,20,50,120],"dm":[3,7,15,30,75],"st":[3,7,14,30,60],"gt":[4000,15000,50000,180000,600000],"ch":[100,350,1000,3500,12000],"nr":[100,400,1200,4000,12000],"rw":[150,600,2000,7000,25000],"g1":[400,800,1400,2000,2600],"fl":[50,200,700,2200,7000],"hv":{"z":20,"k":5,"max":80,"let":6,"dm":5}}'::jsonb $p$;
 
 -- kam hráč doletěl v klasické hře: (rok − 1) × 480 + sekundy v roce; lety v pořádku + lety bez připojení (nr_stat.off)
 create or replace function public.nr_med_dal(p_uid uuid) returns numeric
@@ -1324,7 +1329,19 @@ begin
     'gt', coalesce((s->>'g')::numeric, 0) + coalesce((o->>'g')::numeric, 0), 'ch', coalesce((s->>'del')::numeric, 0) + coalesce((o->>'del')::numeric, 0),
     'nr', coalesce((s->>'near')::numeric, 0) + coalesce((o->>'near')::numeric, 0), 'rw', coalesce((s->>'row')::numeric, 0) + coalesce((o->>'row')::numeric, 0),
     'g1', greatest(coalesce((s->>'gMx')::numeric, 0), coalesce((o->>'gMx')::numeric, 0)),
-    'fl', coalesce((s->>'fl')::numeric, 0) + coalesce((o->>'fl')::numeric, 0));
+    'fl', coalesce((s->>'fl')::numeric, 0) + coalesce((o->>'fl')::numeric, 0))
+    -- K92 výzvy (1 = může být, 0 = nemůže). Server je za letu neměří. Dvě ověří celé z letů, které viděl: vrm (let Rudého měsíce
+    -- aspoň 120 s) a vdec (let roku 2+ od začátku až domů; druhou šanci v něm nepozná). U ostatních hlídá nutnou podmínku z vlastních
+    -- součtů (nejdelší let, nejvíc těsných průletů, komínů a dárků v jednom letu, kam hráč doletěl) a zbytku věří: každá jde jednou
+    -- a všech šest dohromady dá nejvýš 15 500 dárků.
+    || jsonb_build_object(
+      'vvzd', (greatest(coalesce((s->>'lng')::numeric, 0), coalesce((o->>'lng')::numeric, 0)) >= 60)::int,
+      'vtes', (greatest(coalesce((s->>'nearMx')::numeric, 0), coalesce((o->>'nearMx')::numeric, 0)) >= 6)::int,
+      'vkom', (greatest(coalesce((s->>'delMx')::numeric, 0), coalesce((o->>'delMx')::numeric, 0)) >= 8)::int,
+      'vukl', (greatest(coalesce((s->>'gMx')::numeric, 0), coalesce((o->>'gMx')::numeric, 0)) >= 20)::int,
+      'vbez', (dal >= 120)::int, 'vhol', (dal >= 480)::int,
+      'vrm', (exists (select 1 from nr_let l where l.user_id = p_uid and l.rezim = 'rm' and l.stav = 'ok' and l.p1 >= 120))::int,
+      'vdec', (exists (select 1 from nr_let l where l.user_id = p_uid and l.rezim = 'k' and l.stav = 'ok' and l.yr >= 2 and l.p0 = 0 and l.p1 >= 480))::int);
 end $$;
 
 -- let bez připojení do statistik pro medaile (nr_stat.off; do žebříčků ani do „nej“ ne). Volá se po zápisu letu do deníku.

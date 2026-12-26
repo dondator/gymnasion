@@ -110,19 +110,22 @@ begin
   -- medaile (K53): každý stupeň jednou, částka ze serveru a jen když na něj hráč podle serveru má. Hráč má za sebou Les (let do 120 s).
   v := pg_temp.d();
   r := nr_pen_med(array['p1', 'yr3', 'neni', 'yr6', 'p2'], 'M1');
-  perform pg_temp.ok((r->>'pripsano')::int = 200 and pg_temp.d() = v + 200 and jsonb_array_length(r->'ne') = 2 and r->'pen'->'med' = '["p1"]', 'med: dokončený Les ano; rok 4 a Velkoměsto, kam nedoletěl, ne');
+  perform pg_temp.ok((r->>'pripsano')::int = 200 and pg_temp.d() = v + 200 and jsonb_array_length(r->'ne') = 3 and r->'pen'->'med' = '["p1"]', 'med: dokončený Les ano; roky 4 a 6 a Velkoměsto, kam nedoletěl, ne');
   r := nr_pen_med(array['p1'], 'M2');
   perform pg_temp.ok((r->>'pripsano')::int = 0 and r->'ne' = '[]' and pg_temp.d() = v + 200, 'pen: medaile podruhé nic');
-  perform pg_temp.ok((r->'pen'->>'ms')::int = 5, 'pen: peněženka hlásí 5 stupňů medailí');
-  perform pg_temp.ok((select count(*) = 54 and sum(value::int) = 195650 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 54 stupňů, součet 195 650');
-  perform pg_temp.ok((select count(*) = 54 from jsonb_each(nr_med_prahy()) e, jsonb_array_elements(case when e.key = 'hv' then '[]' else e.value end)
+  perform pg_temp.ok((r->'pen'->>'ms')::int = 5 and (r->'pen'->>'mv')::int = 2, 'pen: peněženka hlásí 5 stupňů medailí a ceník medailí verze 2 (K92)');
+  -- K92: 45 stupňů řad + 7 roků + 8 výzev + 3 zrušené konce pasáží (pro dřív splněné) = 63
+  perform pg_temp.ok((select count(*) = 63 and sum(value::int) = 262650 from jsonb_each_text(nr_pen_cenik()->'med')), 'pen: 63 medailí v ceníku, součet 262 650');
+  perform pg_temp.ok((select (m->>'home')::int = 3000 and (m->>'yr1')::int = 5000 and (m->>'yr2')::int = 8000 and (m->>'yr3')::int = 12000 and (m->>'yr4')::int = 16000 and (m->>'yr6')::int = 20000 and (m->>'yr5')::int = 25000
+    from (select nr_pen_cenik()->'med' as m) q), 'K92: medaile za roky 1 až 7 = 3 000, 5 000, 8 000, 12 000, 16 000, 20 000, 25 000');
+  perform pg_temp.ok((select count(*) = 63 from jsonb_each(nr_med_prahy()) e, jsonb_array_elements(case when e.key = 'hv' then '[]' else e.value end)
     ) and (select bool_and(nr_pen_cenik()->'med' ? case when jsonb_array_length(e.value) = 1 then e.key else e.key || o.i end)
       from jsonb_each(nr_med_prahy()) e, jsonb_array_elements(case when e.key = 'hv' then '[]' else e.value end) with ordinality o(x, i)), 'med: každý stupeň ceníku má práh');
-  -- podvodník: nový účet bez letů pošle všech 54 stupňů naráz
+  -- podvodník: nový účet bez letů pošle všech 63 medailí naráz
   perform pg_temp.jako(b);
   r := nr_pen_med((select array_agg(k) from jsonb_object_keys(nr_pen_cenik()->'med') k), 'MP');
-  perform pg_temp.ok((r->>'pripsano')::int = 0 and jsonb_array_length(r->'ne') = 54 and pg_temp.d() = 0 and not exists (select 1 from nr_pen_pohyb where user_id = b::uuid and druh = 'med'),
-    'med: podvodník s 0 lety dostane 0 z 195 650 a nic se nezaúčtuje');
+  perform pg_temp.ok((r->>'pripsano')::int = 0 and jsonb_array_length(r->'ne') = 63 and pg_temp.d() = 0 and not exists (select 1 from nr_pen_pohyb where user_id = b::uuid and druh = 'med'),
+    'med: podvodník s 0 lety dostane 0 z 262 650 a nic se nezaúčtuje');
   perform pg_temp.jako(a);
   -- poctivý hráč: součty ze serveru; 5 % chybějících letů nevadí, víc ano; odmítnutý stupeň jde vyzvednout později
   update nr_stat set s = '{"fl":48,"g":15000,"gMx":1400,"del":340,"near":80,"row":600}', off = '{}' where user_id = a::uuid;
@@ -143,10 +146,36 @@ begin
   -- roky: domů v roce 2 až po dokončeném roce 2; let v karanténě se nepočítá
   insert into nr_let(user_id, yr, p0, p1, sc1, stav, t0, t1) values (a::uuid, 1, 360, 480, 285000, 'ok', now(), now()), (a::uuid, 2, 420, 480, 813000, 'k', now(), now());
   r := nr_pen_med(array['home','yr1'], 'M7');
-  perform pg_temp.ok((r->>'pripsano')::int = 1000 and (r->>'kar')::int >= 1, 'med: Santa je doma ano, rok 2 jen v karanténě ne');
+  perform pg_temp.ok((r->>'pripsano')::int = 3000 and (r->>'kar')::int >= 1, 'med: rok 1 ano (K92: 3 000), rok 2 jen v karanténě ne');
   update nr_let set stav = 'ok' where user_id = a::uuid and yr = 2;
   r := nr_pen_med(array['yr1','yr2'], 'M8');
-  perform pg_temp.ok((r->>'pripsano')::int = 2000, 'med: rok 2 po schválení letu zaplacený, rok 3 ne');
+  perform pg_temp.ok((r->>'pripsano')::int = 5000, 'med: rok 2 po schválení letu zaplacený (K92: 5 000), rok 3 ne');
+  r := nr_pen_med(array['home','yr1'], 'M8b');
+  perform pg_temp.ok((r->>'pripsano')::int = 0, 'K92: rok vyzvednutý dřív se podruhé neplatí');
+  -- K92 rok 6 (nová medaile yr6) až po šesti dokončených rocích; rok 7 (yr5) po sedmi
+  insert into nr_let(user_id, yr, p0, p1, sc1, stav, t0, t1) values (a::uuid, 6, 420, 479, 1, 'ok', now(), now());
+  r := nr_pen_med(array['yr6'], 'M8c');
+  perform pg_temp.ok((r->>'pripsano')::int = 0 and r->'ne'->0->>'k' = 'yr6', 'K92: rok 6 bez doletu domů ne');
+  update nr_let set p1 = 480 where user_id = a::uuid and yr = 6;
+  r := nr_pen_med(array['yr6', 'yr5'], 'M8d');
+  perform pg_temp.ok((r->>'pripsano')::int = 20000 and r->'ne'->0->>'k' = 'yr5', 'K92: rok 6 po doletu domů 20 000, rok 7 ještě ne');
+  delete from nr_let where user_id = a::uuid and yr = 6;
+  -- K92 výzvy: server zná jen nutné podmínky. Hráč a má nejvíc 1 400 dárků a 80 těsných průletů v letu neznámo (nearMx chybí), lety do 480 s
+  v := pg_temp.d();
+  r := nr_pen_med(array['vukl','vbez','vhol','vtes','vkom','vvzd','vrm','vdec'], 'V1');
+  perform pg_temp.ok((r->>'pripsano')::int = 3000 + 3000 + 4000 and (select string_agg(x->>'k', ',') from jsonb_array_elements(r->'ne') x) = 'vtes,vkom,vvzd,vrm,vdec',
+    'K92 výzvy: co součty serveru připouští (dárky v letu, dokončená pasáž, domov), se zaplatí; ostatní čekají');
+  update nr_stat set s = s || '{"nearMx":6,"delMx":8,"lng":59}' where user_id = a::uuid;
+  r := nr_pen_med(array['vtes','vkom','vvzd'], 'V2');
+  perform pg_temp.ok((r->>'pripsano')::int = 2000 + 2000 and r->'ne'->0->>'k' = 'vvzd', 'K92 výzvy: 6 těsných průletů a 8 komínů v letu stačí, nejdelší let 59 s na minutu bez země ne');
+  -- Rudý měsíc 2 minuty a celý rok jedním letem ověří server z letů, které viděl
+  insert into nr_let(user_id, yr, p0, p1, sc1, dur, stav, t0, t1, rezim) values (a::uuid, 1, 0, 119, 1, 119, 'ok', now(), now(), 'rm'), (a::uuid, 2, 60, 480, 1, 420, 'ok', now(), now(), 'k');
+  r := nr_pen_med(array['vrm','vdec'], 'V3');
+  perform pg_temp.ok((r->>'pripsano')::int = 0, 'K92 výzvy: 119 s Rudého měsíce a rok 2 od záchytného bodu nestačí');
+  insert into nr_let(user_id, yr, p0, p1, sc1, dur, stav, t0, t1, rezim) values (a::uuid, 1, 0, 121, 1, 121, 'ok', now(), now(), 'rm'), (a::uuid, 2, 0, 480, 1, 480, 'ok', now(), now(), 'k');
+  r := nr_pen_med(array['vrm','vdec','vrm'], 'V4');
+  perform pg_temp.ok((r->>'pripsano')::int = 2500 + 6000, 'K92 výzvy: 2 minuty Rudého měsíce a rok 2 jedním letem zaplacené, každá jednou');
+  delete from nr_let where user_id = a::uuid and (rezim = 'rm' or (yr = 2 and p0 in (0, 60)));
   perform nr_profil_uloz(null, null, null, 1, 99);
   perform pg_temp.ok((select p.med = (select count(*) from jsonb_object_keys(z.med)) and p.med < 54 from nr_profil p join nr_penize z using (user_id) where user_id = a::uuid), 'profil: počet medailí = vyplacené na serveru, i když hra pošle 99');
 
@@ -165,7 +194,7 @@ begin
   perform pg_temp.ok((select (off->>'air')::int = 3600 from nr_stat where user_id = b::uuid), 'med: bez připojení nejvýš hodina letů za den');
   update nr_stat set off = '{"dal":480}' where user_id = b::uuid; delete from nr_pen_pohyb where user_id = b::uuid;
   r := nr_pen_let_off('{"cid":"R2","dur":490,"yr":2,"p0":0,"p1":480,"ear":{"g":0}}'); r := nr_pen_med(array['home','yr1'], 'R3');
-  perform pg_temp.ok((r->>'pripsano')::int = 1000, 'med: dokončený rok 2 jen z letu s připojením');
+  perform pg_temp.ok((r->>'pripsano')::int = 3000, 'med: dokončený rok 2 jen z letu s připojením');
   delete from nr_let where user_id = b::uuid; delete from nr_stat where user_id = b::uuid; delete from nr_pen_pohyb where user_id = b::uuid; update nr_penize set med = '{}', darky = 0 where user_id = b::uuid;
   perform pg_temp.jako(a);
   delete from nr_stat where user_id = a::uuid;
