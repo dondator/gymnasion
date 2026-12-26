@@ -45,12 +45,40 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   ok('návrat: stará hra v kořeni bajt po bajtu', r.k === 0 && ['index.html', 'rozvazka.html', 'diag.html', 'js/sb.js'].every((f) => fs.readFileSync(path.join(A, f)).equals(fs.readFileSync(path.join(KOR, 'stara', f)))) && /unregister/.test(fs.readFileSync(path.join(A, 'sw.js'), 'utf8')) && !fs.existsSync(path.join(A, 'manifest.webmanifest')), r.o);
   sp('--do=' + A); ok('po návratu jde znovu vydat', otisk(A) === o1);
 
+  // 1b) K83: seznam souborů pro hraní bez připojení a verze mezipaměti v sw.js
+  const swCti = (d) => fs.readFileSync(path.join(d, 'sw.js'), 'utf8'), pole = (s, j) => JSON.parse(new RegExp(j + ' = (\\[[^\\]]*\\])').exec(s)[1]);
+  const verze = (s) => /const P = "([^"]+)", V = "([^"]+)", VH = "([^"]+)"/.exec(s).slice(1), SWA = swCti(A), VA = verze(SWA);
+  const SOUBORY = pole(SWA, 'SOUBORY'), HUDBA = pole(SWA, 'HUDBA'), CIZI = pole(SWA, 'CIZI');
+  const disk = otisk(A).split('\n').map((q) => q.split(':')[0]).filter((f) => !/^stara\//.test(f) && !['sw.js', 'ucitel.html', 'diag.html', 'js/sync.js', 'js/vzhled.js'].includes(f));
+  ok('sw.js: seznam = skutečné soubory vydání (vše kromě sw.js, učitelské stránky a staré hry), hudba zvlášť', SOUBORY.concat(HUDBA).sort().join() === disk.sort().join() && HUDBA.length > 0 && HUDBA.every((f) => /^hudba\/\w+\.mp3$/.test(f)) && HUDBA[0] === 'hudba/menu.mp3' && !SOUBORY.some((f) => /^hudba\//.test(f)) && ['hra.html', 'index.html', 'js/sb.js', 'manifest.webmanifest', 'rok-0.jpg', 'icon-192.png'].every((f) => SOUBORY.includes(f)), { navic: SOUBORY.concat(HUDBA).filter((f) => !disk.includes(f)), chybi: disk.filter((f) => !SOUBORY.concat(HUDBA).includes(f)) });
+  ok('sw.js: cizí adresy = knihovna Supabase a písmo, přesně ty, které stránky načítají', CIZI.length === 2 && CIZI.every((u) => /^https:\/\/(cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[\d.]+\/|fonts\.googleapis\.com\/css2\?family=Baloo\+2)/.test(u) && ['hra.html', 'index.html'].every((f) => fs.readFileSync(path.join(A, f), 'utf8').includes('"' + u + '"'))), CIZI);
+  ok('sw.js: vlastní mezipaměť ostré hry s otiskem obsahu, /test/ a /stara/ vynechává, platný JavaScript', VA[0] === 'rozvazka-ostra-' && /^[0-9a-f]{12}$/.test(VA[1]) && /^[0-9a-f]{12}$/.test(VA[2]) && /\(test\|stara\)/.test(SWA) && /VYROBENO/.test(SWA) && (() => { try { execFileSync('node', ['--check', path.join(A, 'sw.js')]); return true; } catch (e) { return false; } })(), VA);
+  const SWT = fs.readFileSync(path.join(KOR, 'test', 'sw.js'), 'utf8');
+  ok('zkušební sw.js: prázdný seznam (chová se jako dřív), vlastní předpona mezipaměti', verze(SWT)[0] === 'rozvazka-test-' && !pole(SWT, 'SOUBORY').length && !pole(SWT, 'HUDBA').length && !pole(SWT, 'CIZI').length && !/\(test\|stara\)/.test(SWT));
+  {
+    // verze se mění s obsahem: kopie test/ s drobnými změnami
+    const K2 = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vyd-k83-')), 'gymnasion'), B = path.join(path.dirname(K2), 'cil'), V2 = path.join(K2, 'test', 'nastroje', 'vydani.js');
+    fs.cpSync(path.join(KOR, 'test'), path.join(K2, 'test'), { recursive: true }); fs.mkdirSync(path.join(K2, 'js')); fs.copyFileSync(path.join(KOR, 'js', 'sb.js'), path.join(K2, 'js', 'sb.js'));
+    const vyd = () => { execFileSync('node', [V2, '--do=' + B], { encoding: 'utf8' }); return verze(swCti(B)); };
+    const v0 = vyd(); ok('verze mezipaměti je daná jen obsahem (jiné místo, stejné soubory = stejná verze)', v0.join() === VA.join(), [v0, VA]);
+    fs.appendFileSync(path.join(K2, 'test', 'rok-0.jpg'), 'x'); const v1 = vyd();
+    ok('změna obrázku: nová verze mezipaměti hry, hudba zůstává', v1[1] !== v0[1] && v1[2] === v0[2], [v0, v1]);
+    fs.appendFileSync(path.join(K2, 'test', 'hudba', 'les.mp3'), 'x'); const v2 = vyd();
+    ok('změna skladby: nová verze mezipaměti hudby, hra zůstává', v2[1] === v1[1] && v2[2] !== v1[2], [v1, v2]);
+    fs.appendFileSync(path.join(B, 'js', 'sb.js'), '\n'); const v3 = vyd();
+    ok('změna js/sb.js: nová verze mezipaměti hry', v3[1] !== v2[1] && v3[2] === v2[2], [v2, v3]);
+    fs.writeFileSync(path.join(K2, 'test', 'zvuky', 'novy-a.mp3'), 'x'); fs.writeFileSync(path.join(K2, 'test', 'hudba', 'nova.mp3'), 'x'); const v4 = vyd(), S4 = swCti(B);
+    ok('nový zvuk a nová skladba se do seznamu dostanou samy', pole(S4, 'SOUBORY').includes('zvuky/novy-a.mp3') && pole(S4, 'HUDBA').includes('hudba/nova.mp3') && v4[1] !== v3[1] && v4[2] !== v3[2], [pole(S4, 'HUDBA')]);
+    fs.rmSync(path.dirname(K2), { recursive: true });
+  }
+
   // 2) stránky přes http
-  let kor = KOR; const chybi = [];
+  let kor = KOR, bezSite = false; const chybi = [], dotazy = [];
   const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', webmanifest: 'application/manifest+json' };
   const srv = http.createServer((q, s) => {
     let u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/gymnasion\//, ''); if (!u || u.endsWith('/')) u += 'index.html';
-    const f = path.join(kor, path.normalize(u));
+    if (bezSite) return q.socket.destroy(); // K83: bez připojení
+    const f = path.join(kor, path.normalize(u)); dotazy.push(u + (q.headers.range ? ' [' + q.headers.range + ']' : ''));
     if (!fs.existsSync(f)) { chybi.push(u); s.writeHead(404); return s.end(); }
     s.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'text/plain', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(s);
   });
@@ -102,6 +130,30 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   // stará karta s přihlášením staré hry (gy-user) se do nové hry bez přihlašovací stránky nedostane
   await p.evaluate(() => sessionStorage.removeItem('gy-user-vr')); await p.goto(O + 'hra.html'); await p.waitForSelector('#f:not([hidden]), #in:not([hidden])'); ok('hra bez přihlášení (nebo se starým gy-user) vrátí na přihlášení', !/hra\.html/.test(p.url()), p.url());
   await ctx.close();
+
+  // 2b) K83: po první návštěvě je v mezipaměti celý seznam a hudba; Range z mezipaměti; hudba bez připojení
+  ({ ctx, p } = await novy());
+  await p.evaluate(() => Promise.all(['rozvazka-ostra-v1', 'rozvazka-test-v1'].map((k) => caches.open(k).then((c) => c.put('x', new Response('x'))))));
+  await p.goto(O); await p.waitForSelector('#host:not([hidden])'); await p.evaluate(() => navigator.serviceWorker.ready); dotazy.length = 0;
+  await p.click('#host'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
+  ok('hudba se do mezipaměti nestahuje dřív, než je hra otevřená', !dotazy.some((q) => /^hudba\/\w+\.mp3$/.test(q)), dotazy.filter((q) => /^hudba/.test(q)));
+  const SWK = fs.readFileSync(path.join(KOR, 'sw.js'), 'utf8'), VK = verze(SWK), SK = pole(SWK, 'SOUBORY'), HK = pole(SWK, 'HUDBA');
+  const cti = () => p.evaluate(async (O) => { const o = {}; for (const k of await caches.keys()) o[k] = (await (await caches.open(k)).keys()).map((r) => r.url.replace(O, '')); return o; }, O);
+  let MZ = {}; for (let i = 0; i < 120; i++) { MZ = await cti(); if ((MZ[VK[0] + 'hudba-' + VK[2]] || []).length === HK.length && SK.every((f) => (MZ[VK[0] + 'hra-' + VK[1]] || []).includes(f))) break; await p.waitForTimeout(500); }
+  ok('mezipaměť po první návštěvě: celý seznam souborů a všechny skladby, jména s verzí ze sw.js', SK.every((f) => (MZ[VK[0] + 'hra-' + VK[1]] || []).includes(f)) && HK.every((f) => (MZ[VK[0] + 'hudba-' + VK[2]] || []).includes(f)) && (MZ[VK[0] + 'hra-' + VK[1]] || []).includes(''), Object.fromEntries(Object.entries(MZ).map(([k, L]) => [k, L.length])));
+  ok('stará mezipaměť ostré hry (v1) je smazaná, zkušební verze zůstala', !MZ['rozvazka-ostra-v1'] && !!MZ['rozvazka-test-v1'], Object.keys(MZ));
+  ok('skladby se stáhly celé (bez Range), každá jednou', HK.every((f) => dotazy.filter((q) => q === f).length === 1), dotazy.filter((q) => /^hudba/.test(q)));
+  const rng = () => p.evaluate(async () => { const r = await fetch('hudba/menu.mp3', { headers: { Range: 'bytes=10-29' } }), d = new Uint8Array(await r.arrayBuffer()); return { s: r.status, cr: r.headers.get('content-range'), cl: r.headers.get('content-length'), d: [...d] }; });
+  const menu = fs.readFileSync(path.join(KOR, 'hudba', 'menu.mp3')), chce = { s: 206, cr: 'bytes 10-29/' + menu.length, cl: '20', d: [...menu.subarray(10, 30)] };
+  let RG = await rng(); ok('požadavek Range na skladbu: 206 vyříznutá z mezipaměti (server tohoto testu Range neumí)', JSON.stringify(RG) === JSON.stringify(chce), RG);
+  bezSite = true; srv.closeAllConnections(); await ctx.setOffline(true); const eK = errs.length;
+  await p.reload(); await p.waitForSelector('#go', { timeout: 15000 }).catch(() => {});
+  ok('bez připojení: hra se otevře z mezipaměti', !!(await p.$('#go')));
+  RG = await rng(); ok('bez připojení: Range na skladbu dál 206', JSON.stringify(RG) === JSON.stringify(chce), RG);
+  const AU = await p.evaluate(() => new Promise((f) => { const a = new Audio('hudba/les.mp3'); a.onloadedmetadata = () => f({ d: a.duration, e: null }); a.onerror = () => f({ d: 0, e: a.error && a.error.code }); setTimeout(() => f({ d: 0, e: 'čas' }), 8000); }));
+  ok('bez připojení: <audio> skladbu načte (duration > 0)', AU.d > 0 && !AU.e, AU);
+  ok('bez připojení: bez chyb na stránce', errs.length === eK, errs.slice(eK));
+  bezSite = false; await ctx.close();
 
   // 3) zkušební verze vedle ostré: vlastní service worker i postup, po spuštění na server nesahá
   for (const spu of [0, 1]) {

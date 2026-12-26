@@ -739,7 +739,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
   3 s prolnutí, konec skladby → její začátek 2 s, 10 s předem se chystá další. Opakovaný pokus do minuty pokračuje tam, kde skladba přestala;
   po přeletu do další kapitoly začíná od začátku. Vypnutí a skrytá karta = ticho a zastavení (pauza jen ztlumí, K55).
 - Chybějící nebo nenačtený soubor: ticho, zkusí se až po události `online` nebo novém načtení. Prohlížeč k němu sám vypíše jeden řádek 404.
-- `sw.js` složku `hudba/` vynechává (čte se po částech, odpověď 206 do mezipaměti uložit nejde) → bez připojení je hra bez hudby.
+- Do K83 `sw.js` složku `hudba/` vynechával (čte se po částech, odpověď 206 do mezipaměti uložit nejde) a bez připojení byla hra bez hudby.
+  Od K83 ostrá hra stáhne skladby celé na pozadí a části z nich vyřezává sama (oddíl K83). Zkušební verze hudbu dál neukládá.
 - Kontroly: `node test33.js` (zvuky vykreslené a změřené, hudba přes místní http server se zkušebními tóny, ~1,5 min);
   `OUT=složka` uloží tabulku `zvuky.md`, každý zvuk jako WAV a `vse.wav`. Háčky `__fx.SFX._snd`, `_chain`, `_mu()`, `_thr()`.
 - Obtížnost (bot pro, n = 60, 22. 12.): rok 2 celý E 21 → 23, rok 3 celý 18 → 17 (před = větev hustota34 bez přechodu).
@@ -874,7 +875,8 @@ Spouští se přes Node s Playwrightem a Chromem, hru otevírají ze souboru (be
 - **Po spuštění** (`nr_info.spusteno`) zkušební verze server nepoužívá (`S.ven`): účty, žebříčky a peněženky jsou společné a zkušební postup by se
   přes zálohu dostal do ostré hry. Server navíc od spuštění bere jen postup verze 4.
 - Bez knihovny Supabase (bez připojení, blokovaná síť) je `sb` undefined místo chyby; dřív se hra vůbec neotevřela.
-- Kontroly: `node vydani.test.js` (http pod /gymnasion/, stará adresa, manifest, service worker, přihlášení, `?z=`, verze postupu, návrat);
+- Kontroly: `node vydani.test.js` (http pod /gymnasion/, stará adresa, manifest, service worker, přihlášení, `?z=`, verze postupu, návrat;
+  od K83 i seznam souborů a verze mezipaměti v `sw.js`, Range z mezipaměti, hudba bez připojení);
   `OSTRA=1 node <sada>.js` pustí sady proti ostré verzi v kořeni (test, click, ui, prihlaseni, test34, test29, test4, test5, test16, test17). `test35.js` (měření) jen proti test/.
 ## K39: obtížnost roků – střídání délky a náročnosti (23. 12.)
 **Hodnoty `vN` a `dN` nahrazuje K57 (konec souboru), struktura bloků platí.**
@@ -1497,3 +1499,60 @@ roky 3+ prošel jen bot pro). Nové pravidlo: příběh (rok 1) dohraje i prům�
 ## Rudý měsíc bez gadgetu (26. 12.)
 - `gadFx(id)` = `!K21.fly && gadHas(id)`: všechny herní účinky gadgetu se ptají `gadFx`, obchod dál `gadHas`. Slot gadgetu před startem Rudého měsíce i po letu zmizel,
   text pravidel: „Tady neplatí: vylepšení ani výbava · Platí: postava, pohon, stopa“. `test21.js` A2, A9, A11.
+
+## K83: hra bez připojení – úplná mezipaměť a hudba (26. 12.)
+Cíl: hráč hru jednou otevře s internetem a pak hraje bez něj (vlak), včetně hudby, obrázků a pod svým účtem.
+
+**Co bylo špatně (změřeno `offline.test.js` proti starému `sw.js`)**
+- Service worker ukládal jen to, co si stránka vyžádala, když už ji řídil: po první návštěvě `hra.html`, `js/sb.js`, 9 zvuků a jedna ikona.
+  Chyběla přihlašovací stránka (načte se dřív, než worker začne řídit) → **nové spuštění bez připojení skončilo chybovou stránkou prohlížeče**
+  (hra při prázdném `sessionStorage` posílá na `./`). Hrát šlo jen v kartě, která zůstala otevřená z téhož dne.
+- Hudba žádná (`hudba/` se vynechávala), obrázky roků na mapě jen pokud si hráč mapu otevřel s připojením, zbylé zvuky ne.
+- Z cizích adres jde písmo Baloo 2 (`fonts.googleapis.com` + `fonts.gstatic.com`) a knihovna Supabase (`cdn.jsdelivr.net`). Worker je
+  přeskakoval → bez připojení náhradní písmo (Trebuchet / Arial) a `sb` undefined (hra běží, ale po návratu signálu nic neodešle až do obnovení stránky).
+- Přihlášený hráč: `index.html` čte profil ze serveru; bez připojení skončil u formuláře a zbyl mu jen host (jiný postup).
+  Se skutečnou knihovnou a vypršelým klíčem navíc stránka visela na „Načítám…“ přes 10 s (knihovna zkouší klíč obnovit; déle neměřeno).
+
+**Jak to funguje teď**
+- `test/sw.js` je šablona; `vydani.js` do ostrého `sw.js` doplní `SOUBORY` (vše, co vydání zapisuje, kromě `sw.js`, `ucitel.html` a hudby,
+  plus `js/sb.js`), `HUDBA` (skladby, `menu.mp3` první) a `CIZI` (adresa knihovny a písma vyčtená z `hra.html` / `index.html`; nejsou-li
+  právě dvě, vydání skončí chybou). Seznam se čte ze skutečného obsahu `test/`, ručně se nepíše – nový zvuk nebo skladba se do něj dostanou samy.
+- Verze: `V` = otisk (sha1, 12 znaků) obsahu `SOUBORY` + adres `CIZI`, `VH` = otisk skladeb. Mezipaměti `rozvazka-ostra-hra-<V>` a
+  `rozvazka-ostra-hudba-<VH>`. Změna hry → nové `V` → worker stáhne základ znovu a při aktivaci smaže všechny ostatní mezipaměti
+  s předponou `rozvazka-ostra-` (i starou `…-v1`); **skladby se po úpravě hry nestahují znovu**, jen když se změní samy.
+- Kdy se stahuje: základ (2,2 MB) při instalaci workeru (`zaklad()`, po 4 souborech, dotaz `no-cache` = server jen potvrdí, že se nezměnilo;
+  chyba instalaci nezastaví). Hudba (10,9 MB) až na pozadí: `dopln()` se spustí prvním požadavkem stránky, počká 4 s (`ODKLAD`), doplní,
+  co v základu chybí, a pak stáhne skladby jednu po druhé celé (bez Range). Co už uložené je, se nestahuje; po dokončení `dopln()` nedělá nic.
+  Nepovedlo se (výpadek) → další pokus nejdřív za minutu. S úsporou dat v telefonu (`navigator.connection.saveData`) se hudba předem nestahuje.
+- Odpovědi: `hudba/` z mezipaměti, je-li tam (jinak síť jako dřív); na hlavičku `Range` vrací `vyrez()` **206** s `Content-Range`,
+  `Content-Length`, `Accept-Ranges` vyříznutou z uloženého souboru (i `bytes=0-1`, `bytes=-N`; mimo soubor 416) – to potřebuje `<audio>` v Safari.
+  Ostatní soubory hry dál **nejdřív síť**, mezipaměť jako záloha: hned při chybě sítě, nebo po 5 s bez odpovědi (`CEKEJ`, slabý signál).
+  Klíč v mezipaměti je adresa bez `?…` (`?v=2`, `?z=` jsou tatáž stránka), `index.html` se ukládá i jako adresa složky.
+  Knihovna a písmo: z mezipaměti, jinak síť s CORS a uložit (soubory písma `latin` a `latin-ext` se stáhnou rovnou z popisu písma).
+  Kontrola `integrity` knihovny funguje i nad odpovědí z mezipaměti. `/test/` a `/stara/` ostrý worker dál vynechává.
+- Zkušební verze (`test/sw.js` tak, jak je): seznamy prázdné, předpona `rozvazka-test-`, chová se jako dřív (navíc si uloží písmo). Úplná
+  mezipaměť je jen v ostré hře.
+- `vydani.js --zpet`: odhlašovací worker maže všechny mezipaměti `rozvazka-ostra-…`.
+- **Přihlášení bez připojení** (`index.html`, blok K83): po úspěšném načtení profilu si stránka uloží `gy-ja-vr` (zkušební `gy-ja-test`)
+  = `{id, display_name}`. Když profil přečíst nejde (bez připojení, slabý signál do 6 s, knihovna chybí) a v zařízení pořád je přihlášení
+  `gy-auth`, pustí hráče pod jeho účtem („Hraješ jako …“). Bez připojení se na knihovnu vůbec nečeká. „Jiný hráč“, smazaný profil a
+  zablokování poznámku mažou. Hra pak běží jako dřív bez serveru: dárky do fronty (K30), obchod zavřený, Rudý měsíc bez žebříčku.
+- `hra.html` se neměnila.
+
+**Kontroly**
+- `node offline.test.js` (47; `UKAZ=1` vypíše obsah mezipaměti, `OUT=složka` snímky `offline-*.png`): vyrobí ostrou verzi do dočasné složky,
+  server s Range jako Pages; první návštěva → mezipaměť úplná, hudba až po otevření menu a každá skladba jedním požadavkem, Range
+  (100-199, 0-, 0-1, -50, za koncem, 416), druhá návštěva bez požadavku na hudbu, `/test/` a `/stara/` mimo; **bez připojení**: obnovení,
+  knihovna, písmo, 12 obrázků, 24 zvuků, mapa, let klasiky se skladbou kapitoly, nové spuštění → přihlášení → host, adresy `?v=2`,
+  `rozvazka.html`; nové vydání (výměna mezipaměti, hudba zůstane); přihlášený hráč bez připojení (účet, obchod zavřený, Rudý měsíc, „Jiný hráč“).
+  `KNIHOVNA=cesta/supabase.js node offline.test.js` (48) = totéž se skutečnou knihovnou supabase-js z npm a vypršelým klíčem.
+- `node vydani.test.js` (48): navíc seznam = soubory na disku, cizí adresy, otisk verze (obrázek mění jen `V`, skladba jen `VH`, `js/sb.js` `V`),
+  nový soubor v seznamu, mezipaměť po první návštěvě, smazání `…-v1`, Range 206 ze serveru, který Range neumí, `<audio>` bez připojení.
+- Obě sady čtou ostrou verzi: `vydani.test.js` z kořene (musí být vyrobený z aktuálního `test/`), `offline.test.js` si ji vyrábí sama.
+
+**Neověřeno / pozor**
+- iPhone a Safari (Range z workeru, 7denní mazání úložiště u stránek, které nejsou na ploše), skutečný GitHub Pages a skutečný Supabase.
+- První návštěva stáhne skladbu menu dvakrát (jednou ji čte `<audio>` ze sítě, jednou worker do mezipaměti); celkem asi 13 MB dat na pozadí.
+- Hráč, který odejde ze sítě dřív, než se hudba dostahuje (do pár desítek sekund na Wi-Fi), má bez připojení jen skladby, které se stihly.
+- Obrázek `prihlaseni-bg.jpg` má v pravém dolním rohu zapečený štítek „ZKUŠEBNÍ VERZE“ (ve zkušební verzi ho překrývá skutečný štítek,
+  v ostré hře je vidět). S K83 nesouvisí, neopravováno.
