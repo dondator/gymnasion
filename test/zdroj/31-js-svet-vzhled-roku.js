@@ -266,7 +266,8 @@
   }
   const R3FS = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "fillStyle");
   function r3Ctx(x) {
-    if (R3.on) Object.defineProperty(x, "fillStyle", { configurable: true, get: () => R3FS.get.call(x), set: (c) => R3FS.set.call(x, r3Col(c)) });
+    const f = R3.on ? r3Col : R6 ? r6Col : null; // K80: rok 6 přebarvuje stejnou cestou (modré do perníkové)
+    if (f) Object.defineProperty(x, "fillStyle", { configurable: true, get: () => R3FS.get.call(x), set: (c) => R3FS.set.call(x, f(c)) });
   }
   // t = 12 úseků, city / ice = panorama a kry, star = nejvíc hvězd, aur = polární záře, gr = země a kouř
   const ROKPAL = {
@@ -275,10 +276,14 @@
   // rok 4 se z noční sady dopočítá při prvním použití (r4Mk). w = přepsané hodnoty WL, společné nebo pole po úsecích (u roku 3 jen strop hvězd a aur)
   let R4 = false,
     R2 = false, // K64 rok 2 „Soumrak“ (r2Mk)
-    R5 = false; // K48 rok 5 „Cesta zpět“ (r5Mk)
+    R5 = false, // K48 rok 5 „Cesta zpět“ (r5Mk)
+    R6 = false, // K80 rok 6 „Perníkový svět“ (r6Mk)
+    R7 = false; // K80 rok 7 „Hvězdná cesta“ (r7Mk)
   const ROKW = ["star", "aur", "storm", "sun", "big", "fog", "city"];
-  const rokN = (n) => (n === 2 || n === 4 || n === 5 || ROKPAL[n] ? n : 0); // rok (kolo) bez vlastní sady = noc
-  const rokQ = (n) => ROKPAL[n] || (n === 2 ? (ROKPAL[2] = r2Mk()) : n === 4 ? (ROKPAL[4] = r4Mk()) : n === 5 ? (ROKPAL[5] = r5Mk()) : null);
+  const rokN = (n) => (n >= 2 && n <= 7 ? n : 0); // rok (kolo) bez vlastní sady = noc
+  const rokVz = (n) => (n > 7 ? 2 + ((n - 8) % 6) : n); // K80: rok 8 a další střídají vzhledy roků 2–7 dokola (8 = Soumrak, 9 = Svítání …)
+  const ROKMK = { 2: () => r2Mk(), 4: () => r4Mk(), 5: () => r5Mk(), 6: () => r6Mk(), 7: () => r7Mk() };
+  const rokQ = (n) => ROKPAL[n] || (ROKMK[n] ? (ROKPAL[n] = ROKMK[n]()) : null);
   // společné barvy (město, blízké domy, led) a přepínače pro vzhled n; za letu se smí volat i vícekrát za snímek
   function rokGl(n) {
     const Q = rokQ(n);
@@ -287,6 +292,8 @@
     R4 = n === 4;
     R5 = n === 5;
     R2 = n === 2;
+    R6 = n === 6;
+    R7 = n === 7;
     // vždy nejdřív základní (noční) hodnoty, přes ně sada roku: při přímém přepnutí roků se barvy nesmíchají
     Object.assign(BGCITY, R3.N.c, Q ? Q.city : null);
     Object.assign(BGNEAR, R3.N.n, Q ? Q.near : null);
@@ -360,7 +367,9 @@
   }
   // K60: vzhled dalšího kola Rudého měsíce bez záseku. Kousek před předkreslením (PR.pre) ho dostanou jen úseky lesa, po přechodu
   // společné barvy, a až z obrazu odjedou poslední kulisy pólu, i zbytek úseků. Volá prStep, tedy každý krok letu.
-  const kolN = (k) => (k === 2 ? 0 : rokN(k)); // K64: Soumrak je jen v klasickém roce 2, kolo 2 Rudého měsíce zůstává noční
+  // K64: Soumrak je jen v klasickém roce 2, kolo 2 Rudého měsíce zůstává noční. K80: stejně tak kola 6 a další (Perníkový svět a
+  // Hvězdná cesta jsou jen v klasické hře)
+  const kolN = (k) => (k === 2 || k > 5 ? 0 : rokN(k));
   function rokStep() {
     const n = kolN(K21.k);
     if (n || R3.yr || kolN(K21.k + 1)) rokBase();
@@ -377,7 +386,7 @@
   }
   // rok, jehož vzhled má tento let mít (0 = noc): v klasické hře rok, v Rudém měsíci kolo (K60), v příběhu noc. Přepíná se v
   // reset() = začátek letu, menuScene() = menu (vždy noc) a v Rudém měsíci plynule mezi koly (rokStep)
-  const rokLook = () => (yMode && !(K21.fly && yP() === 2) ? yP() : 0),
+  const rokLook = () => (yMode ? (K21.fly ? kolN(yP()) : rokVz(yP())) : 0),
     rokVzhled = (menu) => rokPal(menu ? 0 : rokLook());
   // slunce nízko nad obzorem: měkký kotouč ze tří plných kruhů, předkreslený
   function r3Sun(a) {
@@ -437,11 +446,11 @@
   }
   // blízké kulisy s pevnými barvami (domky, kry, iglú, lucerny): při předkreslení se přetřou ocelovou tmou
   const r4Tint = (fn, a) =>
-    R4 || R2
+    R4 || R2 || R7
       ? () => {
           fn();
           g.globalCompositeOperation = "source-atop";
-          g.fillStyle = R2 ? "rgba(66,44,120,.28)" : "rgba(24,28,50," + (a || 0.45) + ")";
+          g.fillStyle = R7 ? "rgba(10,8,44,.46)" : R2 ? "rgba(66,44,120,.28)" : "rgba(24,28,50," + (a || 0.45) + ")";
           g.fillRect(-400, -500, 800, 1000);
           g.globalCompositeOperation = "source-over";
         }

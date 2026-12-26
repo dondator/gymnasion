@@ -33,7 +33,7 @@
       e57v,
       // K16: roky (stav a přímá volání)
       y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(yHalfAt(pas, t)) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
-      rok: () => ({ R4, R5, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43
+      rok: () => ({ R4, R5, R6, R7, vz: rokVz, kol: kolN, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43
       y16do: { yBl, yBlOf, yBlStart, yBlEnd, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, yStartMax, yHK, yHalfAt, yVAt, y1v, ydv, yLtK, yCalm, ySelBack, yV: (tt) => baseV(tt) },
       gb: () => Object.assign({ gEarn: die.gEarn }, GB),
       // krok 4: stav ekonomiky a přímé volání (jen pro zkoušky)

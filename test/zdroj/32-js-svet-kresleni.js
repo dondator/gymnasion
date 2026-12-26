@@ -24,6 +24,262 @@
     }
   }
   // <<< K64
+  // >>> K80 – ROK 6 „PERNÍKOVÝ SVĚT“ A ROK 7 „HVĚZDNÁ CESTA“: vlastní vzhled kulis stejnou cestou jako roky 2–5 (rokPal -> R6 / R7,
+  // barvy = ROKPAL[6] / ROKPAL[7], dopočítané z noční sady při prvním použití). Herní vrstva, trať a sníh na zemi se nemění.
+  // Rudý měsíc tyhle vzhledy nemá (kolN), rok 8 a další je střídají s roky 2–5 (rokVz).
+  // ROK 6: modré kulisy do tlumené perníkové hnědé (tmavé = perník, světlé = krémová poleva), teplá švestková obloha
+  const R6M = {};
+  function r6Col(h) {
+    if (typeof h !== "string" || h[0] !== "#" || h.length !== 7) return h;
+    if (R6M[h]) return R6M[h];
+    const c = bgRgb(h),
+      l = c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2,
+      q = 18 + l * 0.6;
+    let o = h;
+    if (c[2] === Math.max(...c) && c[2] - c[0] > 24) o = hx((l >= 150 ? [l * 1.04, l * 0.9, l * 0.72] : [q * 1.24, q * 0.78, q * 0.68]).map((v) => Math.max(0, Math.min(255, Math.round(v)))));
+    return (R6M[h] = o);
+  }
+  const R6ICE = ["#A88C74", "#BCA088", "#E6D4BA"]; // poleva na vzdáleném, středním a nejbližším kopci
+  function r6Mk() {
+    const map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map(r6Col) : r6Col(x)])),
+      SKY = { hills: ["#1E0E28", "#6C3644"], city: ["#1A0C24", "#5E2E40"], cloud: ["#221030", "#7C4250"], ice: ["#1C0E2A", "#5E3448"] },
+      t = R3.N.t.map((T, i) => Object.assign(map(T), { sky: SKY[i > 8 ? "ice" : T.k] }));
+    for (const T of t) {
+      if (T.m) [T.m[2], T.m[3]] = ["#C8B094", "#AC9278"]; // čepice hor = poleva
+      if (T.ft) T.ft[2] = "#C8B094";
+      if (T.tp) [T.tp[2], T.tp[3]] = ["#D2BCA0", "#B49C82"];
+    }
+    // nad mraky: šlehačka a cukrová vata, tlumeně, ať z nich překážky vystupují
+    Object.assign(t[6], { c: ["#4E2A3C", "#70404E", "#9A646C"], pf: ["#AE7E80", "#946668"], gc: ["#FFF6EA", "#EFD3C4"] });
+    Object.assign(t[7], { c: ["#38202E", "#50303E", "#74505A"], pf: ["#7E5C62", "#68494F"], gc: ["#CDB3AC", "#AC9088"] });
+    Object.assign(t[8], { c: ["#48263A", "#6A3C4C", "#94606A"], pf: ["#A8787C", "#8E6064"], gc: ["#FFF6EA", "#EFD3C4"] });
+    const ice = map(R3.N.i);
+    Object.assign(ice, { b: ["#9A8072", "#7C6458", "#C8B4A0"], sea: "#34192A", fl: "#8A6A5E", sh: "#C4AC9C" });
+    [ice.m[2], ice.m[3]] = ["#C8B094", "#AC9278"];
+    return {
+      t,
+      city: Object.assign(map(R3.N.c), { sn: "#C8B094" }),
+      near: Object.assign(map(R3.N.n), { sn: "#BCA488" }),
+      ice,
+      // fog zůstává: řídí vločky, ty berou náhodu a změnila by se trať
+      w: R3.N.w.map((w) => ({ star: Math.min(0.55, w.star || 0), aur: 0, sun: 0, big: w.big, fog: w.fog, storm: Math.min(0.2, w.storm || 0), city: Math.min(0.5, w.city || 0) })),
+      gr: { ice: ["#FFF8EE", "#EAD3C0", "#FFFFFF"], snow: ["#FFFFFF", "#F2DFCC", "#FFFFFF"], str: ["#F2DFCC", "#8A5642", "#2C1420", "#D6BCA4"], sm: ["#A88C84", "#BEA39A"] },
+    };
+  }
+  // poleva stékající z hřebene kopce: pruh se zaoblenými kapkami (v předkresleném pruhu; mimo rok 6 nic). Vrací funkci výšky.
+  function r6Ice(w, P, f, i) {
+    if (!R6) return f;
+    const d = [13, 16, 20][i],
+      n = Math.round(P / d),
+      D = P / n;
+    g.fillStyle = R6ICE[i];
+    g.beginPath();
+    g.moveTo(-D, f(-D) - 1);
+    for (let x = 0; x <= w + D; x += 12) g.lineTo(x, f(x) - 1);
+    for (let k = Math.ceil(w / D) + 1; k >= 0; k--) {
+      const x = k * D,
+        m = (((k % n) + n) % n) * 2.399, // délka kapky se po periodě pruhu opakuje
+        dr = D * (0.3 + 0.3 * Math.abs(Math.sin(m)) + (Math.sin(m * 1.7) > 0.72 ? 0.55 : 0));
+      g.quadraticCurveTo(x - D * 0.5, f(x - D * 0.5) + dr * 1.5, x - D, f(x - D) + D * 0.16);
+    }
+    g.fill();
+    return f;
+  }
+  // vzdálené cukroví na hřebeni: perníkový stromeček s polevou, želé bonbon, lízátko (druh podle výšky, tlumené barvy)
+  function r6Far(x, yb, h, pal) {
+    const v = Math.floor(h * 7) % 5,
+      ic = pal[2];
+    if (v < 3) {
+      bgPoly(pal[0], [x, yb - h, x + h * 0.32, yb, x - h * 0.32, yb]);
+      bgPoly(pal[1], [x, yb - h, x + h * 0.32, yb, x + h * 0.06, yb]);
+      g.strokeStyle = ic;
+      g.lineWidth = Math.max(1.6, h * 0.06);
+      g.lineJoin = "round";
+      g.beginPath();
+      for (const u of [0.36, 0.68]) {
+        const hw = h * 0.32 * u,
+          yy = yb - h + h * u;
+        g.moveTo(x - hw, yy);
+        for (let k = 1; k <= 4; k++) g.lineTo(x - hw + (hw * k) / 2, yy + (k % 2 ? h * 0.09 : 0));
+      }
+      g.stroke();
+      g.fillStyle = ic;
+      g.beginPath();
+      g.arc(x, yb - h, h * 0.075, 0, 7);
+      g.fill();
+    } else if (v === 3) {
+      const r = h * 0.36;
+      g.fillStyle = "#7C3C54";
+      g.beginPath();
+      g.ellipse(x, yb, r, h * 0.62, 0, Math.PI, 0);
+      g.fill();
+      g.fillStyle = "#642E46";
+      g.beginPath();
+      g.ellipse(x, yb, r, h * 0.62, 0, -Math.PI / 2, 0);
+      g.lineTo(x + r * 0.2, yb);
+      g.ellipse(x + r * 0.2, yb, r * 0.2, h * 0.62, 0, 0, -Math.PI / 2, true);
+      g.fill();
+      g.fillStyle = ic;
+      g.beginPath();
+      g.ellipse(x, yb - h * 0.5, r * 0.62, h * 0.14, 0, Math.PI, 0);
+      g.fill();
+    } else {
+      const r = h * 0.3;
+      g.fillStyle = ic;
+      g.fillRect(x - 1.2, yb - h + r, 2.4, h - r);
+      g.fillStyle = "#4C7466";
+      g.beginPath();
+      g.arc(x, yb - h + r, r, 0, 7);
+      g.fill();
+      g.strokeStyle = ic;
+      g.lineWidth = Math.max(1.4, r * 0.24);
+      g.beginPath();
+      g.arc(x, yb - h + r, r * 0.52, 0.6, 5.2);
+      g.stroke();
+    }
+  }
+  // ROK 7: hluboký vesmírný večer. Modré kulisy do tmavé chladné modrofialové, obloha skoro černá, hodně hvězd a Mléčná dráha.
+  function r7Col(h) {
+    if (typeof h !== "string" || h[0] !== "#" || h.length !== 7) return h;
+    const c = bgRgb(h);
+    if (c[2] < Math.max(...c) || c[2] - c[0] <= 24) return h; // teplá okna, kmeny a sníh zůstávají
+    return hx([c[0] * 0.56 + 12, c[1] * 0.42 + 8, c[2] * 0.6 + 18].map((v) => Math.max(0, Math.min(255, Math.round(v)))));
+  }
+  function r7Mk() {
+    const map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map(r7Col) : r7Col(x)])),
+      SKY = { hills: ["#02030E", "#1B1758"], city: ["#02030C", "#17134E"], cloud: ["#03041A", "#241E6A"], ice: ["#02040F", "#141E56"] },
+      t = R3.N.t.map((T, i) => Object.assign(map(T), { sky: SKY[i > 8 ? "ice" : T.k] }));
+    for (const T of t) {
+      if (T.m) [T.m[2], T.m[3]] = ["#8A90D6", "#6C74BE"]; // čepice hor chytají světlo hvězd
+      if (T.tp) [T.tp[2], T.tp[3]] = ["#8088CC", "#646CB4"];
+    }
+    Object.assign(t[6], { c: ["#16145A", "#24207A", "#3C38A0"], pf: ["#4A48B0", "#38369A"], gc: ["#E6E4FF", "#B8B6EC"] });
+    Object.assign(t[7], { c: ["#10102E", "#1A1A46", "#2C2C66"], pf: ["#36367A", "#2A2A66"], gc: ["#A6A8D6", "#8486BC"] });
+    Object.assign(t[8], { c: ["#121054", "#201C74", "#38349C"], pf: ["#4644AC", "#343296"], gc: ["#E6E4FF", "#B8B6EC"] });
+    const ice = map(R3.N.i);
+    [ice.m[2], ice.m[3]] = ["#8A90D6", "#6C74BE"];
+    return {
+      t,
+      city: map(R3.N.c),
+      near: map(R3.N.n),
+      ice,
+      // fog zůstává: řídí vločky, ty berou náhodu a změnila by se trať
+      w: R3.N.w.map((w) => ({ star: 1.5, aur: 0, sun: 0, big: 1, fog: w.fog, storm: 0, city: Math.min(0.3, w.city || 0) })),
+      gr: GR0,
+    };
+  }
+  // Mléčná dráha a pole drobných hvězd: jedno pomocné plátno, kreslí se jen do uložené oblohy (bgSkyPaint), za snímek nic
+  const R7C = { c: null, S: 0 };
+  function r7Sky(c) {
+    const S = Math.round(Math.abs(c.getTransform().a) * 1000) / 1000 || 1,
+      H = GROUND + 18;
+    if (!R7C.c || R7C.S !== S) {
+      const cc = R7C.c || (R7C.c = document.createElement("canvas")),
+        r = bgRnd(707),
+        gs = () => (r() + r() + r() - 1.5) / 1.5; // přibližně zvonové rozdělení −1 … 1
+      cc.width = Math.ceil((VW + 2) * S);
+      cc.height = Math.ceil(H * S);
+      R7C.S = S;
+      const x = cc.getContext("2d");
+      x.setTransform(S, 0, 0, S, 0, 0);
+      // pás běží zleva dole doprava nahoru (planeta je vpravo vedle něj)
+      x.translate(330, 150);
+      x.rotate(-0.5);
+      const blob = (col, n, wd, r0, r1) => {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const X = (r() - 0.5) * 1100,
+            R = r0 + r() * (r1 - r0),
+            Y = gs() * wd * (0.7 + 0.3 * Math.cos(X / 260));
+          x.moveTo(X + R * 1.7, Y);
+          x.ellipse(X, Y, R * 1.7, R, 0, 0, 7);
+        }
+        x.fill("nonzero");
+      };
+      blob("rgba(58,52,150,.17)", 44, 34, 34, 62);
+      blob("rgba(86,70,176,.16)", 48, 25, 22, 44);
+      blob("rgba(128,92,190,.15)", 44, 16, 13, 28);
+      blob("rgba(180,132,208,.13)", 34, 9, 8, 17);
+      blob("rgba(216,176,228,.12)", 46, 4, 4, 9);
+      for (const [col, n, wd, s0, s1] of [["rgba(150,160,230,.7)", 300, 44, 0.5, 1], ["rgba(255,255,255,.85)", 170, 36, 0.6, 1.25], ["rgba(240,200,236,.8)", 60, 30, 0.6, 1.1]]) {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const X = (r() - 0.5) * 1120,
+            Y = gs() * wd * 1.5,
+            q = s0 + r() * (s1 - s0);
+          x.rect(X, Y, q * 1.6, q * 1.6);
+        }
+        x.fill();
+      }
+      // hvězdy mimo pás po celé obloze (dole řidší, tam je stejně krajina)
+      x.setTransform(S, 0, 0, S, 0, 0);
+      for (const [col, n, s0, s1] of [["rgba(130,146,224,.75)", 190, 0.5, 1.1], ["rgba(255,255,255,.9)", 90, 0.6, 1.4]]) {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const q = s0 + r() * (s1 - s0);
+          x.rect(r() * VW, r() * r() * 400, q * 1.6, q * 1.6);
+        }
+        x.fill();
+      }
+    }
+    c.drawImage(R7C.c, 0, 0, VW + 2, H);
+  }
+  // planeta s prstencem na místě měsíce (předkreslený obrázek)
+  function r7Planet(L, mA) {
+    const R = L.big ? 60 : 44,
+      B = Math.ceil(R * 2.1) + 2;
+    g.globalAlpha = mA;
+    spr("pl7" + (L.big ? 1 : 0), 800, 112, B * 2, B * 2, B, B, () => {
+      const ring = (a0, a1) => {
+        for (const [c, rr, lw] of [["#544EA8", 1.86, 0.2], ["#9A94E0", 1.62, 0.13], ["#6C66C0", 1.42, 0.07]]) {
+          g.strokeStyle = c;
+          g.lineWidth = R * lw;
+          g.beginPath();
+          g.ellipse(0, 0, R * rr, R * rr * 0.26, -0.42, a0, a1);
+          g.stroke();
+        }
+      };
+      ring(Math.PI, Math.PI * 2); // zadní půlka prstence
+      g.fillStyle = "#A498E2";
+      g.beginPath();
+      g.arc(0, 0, R, 0, 7);
+      g.fill();
+      g.save();
+      g.clip();
+      g.rotate(-0.42);
+      for (const [c, y, h] of [["#BCB2EE", -0.62, 0.2], ["#8E80D4", -0.18, 0.16], ["#B2A6E8", 0.16, 0.1], ["#8072C8", 0.42, 0.22]]) {
+        g.fillStyle = c;
+        g.fillRect(-R * 1.2, R * y, R * 2.4, R * h);
+      }
+      g.rotate(0.42);
+      // stín na odvrácené straně
+      g.fillStyle = "rgba(30,22,96,.5)";
+      g.beginPath();
+      g.arc(0, 0, R * 1.02, -Math.PI / 2 + 0.5, Math.PI / 2 + 0.5);
+      g.arc(-R * 0.62, R * 0.34, R * 1.2, Math.PI / 2 - 0.25, -Math.PI / 2 + 0.75, true);
+      g.fill();
+      g.restore();
+      ring(0, Math.PI); // přední půlka
+    });
+    g.globalAlpha = 1;
+    return true;
+  }
+  // padající hvězda: jednou za čas krátká tenká čára vysoko na obloze (jen čas, žádná náhoda; v úsporném režimu se bgSkyFx nevolá)
+  function r7Shoot() {
+    const n = Math.floor(flame / 7.3),
+      u = (flame - n * 7.3) / 0.7;
+    if (u >= 1 || n % 3 === 2) return;
+    const x = 110 + ((n * 337) % 560) + u * 230,
+      y = 26 + ((n * 89) % 96) + u * 96,
+      l = 78 * Math.min(1, u * 4) * Math.min(1, (1 - u) * 2.5);
+    g.globalAlpha = 0.85;
+    bgPoly("#AEB8F2", [x, y - 1.1, x + 1.6, y + 0.6, x - l * 0.92, y - l * 0.385]);
+    g.globalAlpha = 1;
+  }
+  // <<< K80
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
   function bgMk(key, top, h, P, fn) {
     const S0 = Math.round(K * CAM.z * 1000) / 1000,
@@ -125,6 +381,7 @@
     return f;
   }
   function bgFarTree(x, yb, h, pal) {
+    if (R6) return r6Far(x, yb, h, pal); // K80: cukroví místo smrčků
     const u = h / 100,
       X = (v) => x + (v - 30) * u,
       Y = (v) => yb - (100 - v) * u;
@@ -352,7 +609,7 @@
   // nízký živý plot se sněhem a lucernami (město, nejbližší pruh)
   function bgHedge(w, P, base, bot, seed) {
     const r = bgRnd(seed),
-      f = bgHill(w, P, R4 ? "#1B1F3C" : R5 ? r5Col("#101C5E") : R2 ? r2Col("#101C5E") : "#101C5E", base, 4, 2, 3, 7, 1, bot);
+      f = bgHill(w, P, R4 ? "#1B1F3C" : R5 ? r5Col("#101C5E") : R2 ? r2Col("#101C5E") : R7 ? r7Col("#101C5E") : "#101C5E", base, 4, 2, 3, 7, 1, bot);
     for (let rep = 0; rep < 2; rep++) {
       const r2 = bgRnd(seed + 5);
       for (let x = 60; x < P - 40; x += 150 + r2() * 120) {
@@ -431,9 +688,9 @@
       add = (id, par, top, bot, P, fn, lo) => L.push({ id: "z" + z + id + (lk ? "k" + lk : ""), par, top, h: bot - top, P, fn, lo });
     if (T.k === "hills") {
       add("m", 0.03, 176, 406, 1500, (w, P) => bgMount(w, P, 384, 406, T.m, 11 + z * 7, 1));
-      add("a", 0.07, 326, 444, 1320, (w, P) => bgRow(w, P, bgHill(w, P, T.h[0], 386, 13, 6, 2, 5, 0.6 + z, 444), 21 + z, 22, 40, T.ft, T.vil));
-      add("b", 0.14, 368, 468, 1200, (w, P) => bgRow(w, P, bgHill(w, P, T.h[1], 427, 11, 5, 3, 7, 2.1 + z, 468), 31 + z, 30, 46, T.ft, T.vil), 1);
-      add("c", 0.24, 440, 488, 1080, (w, P) => bgHill(w, P, T.h[2], 455, 8, 3, 2, 5, 4 + z, 488), 1);
+      add("a", 0.07, 326, 444, 1320, (w, P) => bgRow(w, P, r6Ice(w, P, bgHill(w, P, T.h[0], 386, 13, 6, 2, 5, 0.6 + z, 444), 0), 21 + z, 22, 40, T.ft, T.vil));
+      add("b", 0.14, 368, 468, 1200, (w, P) => bgRow(w, P, r6Ice(w, P, bgHill(w, P, T.h[1], 427, 11, 5, 3, 7, 2.1 + z, 468), 1), 31 + z, 30, 46, T.ft, T.vil), 1);
+      add("c", 0.24, 440, 488, 1080, (w, P) => r6Ice(w, P, bgHill(w, P, T.h[2], 455, 8, 3, 2, 5, 4 + z, 488), 2), 1);
     } else if (T.k === "city") {
       add("f", 0.04, 180, 438, 1560, (w, P) => bgSkyline(w, P, 420, 438, T.cs[0], 41 + z, BGCITY, 0));
       add("n", 0.1, 150, 468, 1440, (w, P) => bgSkyline(w, P, 452, 468, T.cs[1], 51 + z, BGCITY, 1), 1);
@@ -446,7 +703,7 @@
       const mb = lk === 3 ? 420 : 410; // K42: na světlé obloze by mezi horami a mořem svítil proužek
       add("m", 0.03, 196, mb, 1500, (w, P) => bgMount(w, P, 392, mb, BGICE.m, 101 + z, 0.85));
       add("b", 0.09, 316, 470, 1380, (w, P) => bgBergs(w, P, 418, 470, 111 + z, BGICE.b, 36, 96, BGICE.sea, BGICE.fl), 1);
-      add("c", 0.24, 446, 488, 1080, (w, P) => bgHill(w, P, BGICE.sh, 459, 5, 3, 2, 5, 4 + z, 488), 1);
+      add("c", 0.24, 446, 488, 1080, (w, P) => r6Ice(w, P, bgHill(w, P, BGICE.sh, 459, 5, 3, 2, 5, 4 + z, 488), 2), 1);
     }
     return (BG.zc[z] = { T, L });
   }
@@ -524,6 +781,7 @@
     c.lineTo(0, bot);
     c.fill();
     if (st > 0.02) bgStars(c, st);
+    if (R7) r7Sky(c); // K80: Mléčná dráha a drobné hvězdy, předkreslené
   }
   // blikající jiskry, pruhy mraků na obloze, záře nad městem, polární záře, vzdálené blesky
   function bgSkyFx(L) {
@@ -562,6 +820,7 @@
       g.globalAlpha = 1;
     }
     const kb = 1 - R3.b; // rok 4: mraky a záblesk kreslí r4Sky (v přechodu kol se prolínají)
+    if (R7) return r7Shoot(); // K80: čistá hvězdná obloha bez pruhů mraků, občas padající hvězda
     if (kb < 0.02) return;
     // pruhy mraků
     const c3 = col(1.22);
@@ -893,7 +1152,7 @@
     } else if (k === "bg") {
       const w = q4(o.w),
         h = q4(o.h);
-      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
+      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : R6 ? ["#A88E7E", "#886E60", "#D6C4B0"] : R7 ? ["#262C74", "#1A1E58", "#5A60B0"] : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
     } else if (k === "ig") {
       const s = Math.round(o.s / 2) * 2;
       spr("ig" + s, x, 490, s * 2 + 4, s + 4, s + 2, s + 2, r4Tint(() => bgIgloo(s)));
@@ -931,6 +1190,7 @@
       g.globalAlpha = 1;
     }
     if (BOD2 === 2) bod2Sky(); // BOD2-NÁVRH
+    if (lowFx && R7) spr("st7", 0, 0, VW, 400, 0, 0, () => bgStars(g, 1.5)); // K80: úsporná Hvězdná cesta má aspoň stojící hvězdy (jeden obrázek)
     const mA = (1 - (0.7 - 0.5 * R3.c) * fx.fog - fx.storm * 0.85);
     if (R2) r2Sky();
     if (PR.on) {

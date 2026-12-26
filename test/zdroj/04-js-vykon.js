@@ -79,10 +79,12 @@
       if (K21.fly) return rmMoon(lk, mA);
       if (lk === 3) return r3Sun(mA);
     }
+    if (!K21.fly && lk === 7) return r7Planet(L, mA); // K80: Hvězdná cesta má místo měsíce planetu s prstencem
+    if (!K21.fly && lk === 6) return moonDr("6" + (L.big ? 1 : 0) + (lowFx ? 1 : 0), 800, 112, L.big ? 66 : 46, mA, MOONC.p); // K80: měsíc jako máslová sušenka
     // K21: v Rudém měsíci je měsíc červený s červenou září (barvy z návrhu), v klasické hře žlutý
     return moonDr((L.big ? 1 : 0) + "" + (lowFx ? 1 : 0) + (K21.fly ? "r" : ""), 800, 112, L.big ? 66 : 46, mA, K21.fly ? MOONC.r : MOONC.y);
   }
-  const MOONC = { r: ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"], y: ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"] };
+  const MOONC = { r: ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"], y: ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"], p: ["rgba(214,150,110,", "#FFE6BE", "#F4CE96", "#DDA868", "#EABB80"] };
   function moonDr(key, mx, my, R, mA, MC) {
     const R2 = Math.ceil(R * (lowFx ? 1 : 1.74)) + 2;
     g.globalAlpha = mA;
