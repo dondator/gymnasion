@@ -56,15 +56,21 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
     for (const k of ['zap', 'thunder', 'far']) __fx.SFX.rec.sel[k] = ''; const S = __fx.SFX._snd, L = []; // počítají se tónové zvuky, nahrávky (K64 výchozí) vypnout
     for (const n of ['zap', 'thunder']) S[n] = (c, d, t, a) => L.push(n + (a || ''));
     let ms = 1e6; performance.now = () => ms; const O = [];
-    for (const k of ['r4', 'r2', 'rm']) {
-      if (k === 'rm') { __t.menu(); __t.k21do.go(); for (let p = 0; p < 2; p++) { __t.setT(119.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(82); } else { __go(k === 'r4' ? 4 : 2, k === 'r4' ? 0 : 4); }
+    const KDE = {};
+    for (const k of ['r4', 'r2', 'rm', 'rm1']) {
+      // K87: v Rudém měsíci jsou od K82 blesky až od 240 s letu = kolo 3, kapitoly Nad mraky a Pól (jedna vlna na kapitolu, 4–6,5 s po začátku).
+      // 'rm' = doletí se (skoky na konec 30s kapitol) na začátek Nad mraky v kole 3 a letí se 75 s přes Mraky i Pól; 'rm1' = Nad mraky v kole 1: tam blesky být nesmí.
+      const rm = k === 'rm' || k === 'rm1';
+      if (rm) { __t.menu(); __t.k21do.go(); const pe = __t.k21().pe; for (let p = 0; p < (k === 'rm' ? 10 : 2); p++) { __t.setT(pe - 0.01); for (let i = 0; i < 3; i++) __t.step(1 / 60); } KDE[k] = [__t.k21().k, __t.k21().pas, pe]; } else { __go(k === 'r4' ? 4 : 2, k === 'r4' ? 0 : 4); }
       L.length = 0; ms += 5000; let w = 0, b = 0, ph = 0, s = 0;
-      for (let i = 0; i < 60 * 34; i++) { const G = __t.g(); __t.hold(G.y > 250); __t.step(1 / 60); ms += 1000 / 60; const Q = __k6.g().LT, u = Q.cur && Q.cur.w <= 0; if (Q.ph && !ph) w++; if (u && !s) b++; ph = Q.ph; s = u; }
-      O.push([k, w, b, L.filter((x) => x === 'thunder0.3').length, L.filter((x) => x === 'zap').length, L.filter((x) => x === 'thunder').length]);
+      for (let i = 0; i < 60 * (k === 'rm' ? 75 : k === 'rm1' ? 28 : 34); i++) { const G = __t.g(); __t.hold(G.y > 250); __t.step(1 / 60); ms += 1000 / 60; const Q = __k6.g().LT, u = Q.cur && Q.cur.w <= 0; if (Q.ph && !ph) w++; if (u && !s) b++; ph = Q.ph; s = u; }
+      O.push([k, w, b, L.filter((x) => x === 'thunder0.3').length, L.filter((x) => x === 'zap').length, L.filter((x) => x === 'thunder').length].concat(rm ? [KDE[k].concat([__t.k21().k, __t.k21().pas])] : []));
     }
     return O;
   });
-  ok(zv.every((q) => q[1] > 0 && q[2] > 1 && q[3] === q[1] && q[4] === q[2] && q[5] === q[2]), 'zvuk blesku a hromu: rok 4 les, rok 2 a Rudý měsíc nad mraky', zv);
+  const zr = zv.find((q) => q[0] === 'rm'), z1 = zv.find((q) => q[0] === 'rm1');
+  ok(zv.filter((q) => q[0] !== 'rm1').every((q) => q[1] > 0 && q[2] > 1 && q[3] === q[1] && q[4] === q[2] && q[5] === q[2]) && zr[6].join() === '3,2,30,3,3' && zr[1] === 2 && zr[2] >= 6, 'zvuk blesku a hromu: rok 4 les, rok 2 nad mraky a Rudý měsíc v kole 3 (Nad mraky i Pól, v každé kapitole jedna vlna)', zv);
+  ok(z1[6].slice(0, 2).join() === '1,2' && z1.slice(1, 6).every((x) => x === 0), 'Rudý měsíc, kolo 1 Nad mraky (60–90 s letu): žádné blesky ani jejich zvuk (K82: až od 240 s)', z1);
   // celý rok 4 najednou až domů, s kreslením; pak v úsporném režimu les a pól
   const c = await page.evaluate(() => { __go(4, 0); let i = 0, w = 0, ph = 0, look = true; for (; i < 60 * 800; i++) { const G = __t.g(); if (G.st !== 'play') break; __t.hold(G.y + G.vy * 0.13 > 250 + 90 * Math.sin(i / 60)); __t.step(1 / 60); if (i % 5 === 0) { __t.draw(); __t.post(); } const q = __k6.g().LT.ph; if (q && !ph) w++; ph = q; look = look && __t.rok().R4; } const s0 = __t.g().st; for (let k = 0; k < 900; k++) { __t.step(1 / 60); if (k % 5 === 0) { __t.draw(); __t.post(); } } return [s0, __t.g().st, Math.round(i / 60), w, look]; });
   ok(c[0] === 'home' && c[4], `celý rok 4 bez zastavení až domů (${c[2]} s, ${c[3]} vln)`, c);

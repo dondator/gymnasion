@@ -59,8 +59,13 @@ const helpers = () => {
       __fx.setLowFx(true); yr(2); T.start(); T.setT(59.9); T.draw(); A = []; run(1.2, () => A.push(S().an)); __fx.setLowFx(false);
       ok('4c méně efektů: jen krátké prolnutí, bez chyby', A.some((q) => q >= 0) && A[A.length - 1] === -1, A.length);
       // Rudý měsíc
-      T.menu(); T.k21do.go(); k = at(60); ok('5 Rudý měsíc: kapitola 50 %, bez hlášky', k.s === '50 %' && T.k21().hud.lab === 'KOLO 1', k);
-      T.setT(118); run(3); k = S(); ok('5b přelet kapitoly bez „Uloženo“', !k.toasts.length, k);
+      // K87: kapitola Rudého měsíce má od K82 30 s (dřív 120 s: půlka byla v 60. s a přelet ve 118. s)
+      T.menu(); T.k21do.go(); const pe = T.k21().pe; k = at(pe / 2); const k5 = at(pe / 4); ok('5 Rudý měsíc: kapitola 30 s, v půlce 50 %, ve čtvrtině 25 %, bez hlášky', pe === 30 && k.s === '50 %' && k5.s === '25 %' && !k.toasts.length && !k5.toasts.length && T.k21().hud.lab === 'KOLO 1', [pe, k, k5]);
+      // celá kapitola i s přeletem do další a přes úseky po 10 s: žádná hláška postupu („Uloženo“, název pasáže, procenta)
+      { const god = window.__god, ts = [], ps = new Set(); window.__god = true; T.k13do.set({ toasts: [] });
+        for (const s of [0.5, 9.5, 14.5, 19.5, 28.5]) { T.setT(s); run(s > 28 ? 3 : 1.2, () => { const q = S(); ps.add(T.k21().pas); for (const x of q.toasts) ts.push(x); }); }
+        k = S(); window.__god = god;
+        ok('5b Rudý měsíc: celá kapitola, úseky po 10 s i přelet do další bez „Uloženo“ a jiných hlášek postupu', !ts.length && ps.size === 2 && T.k21().pas === 1 && T.k21().fly, [ts.slice(0, 5), [...ps], k]); }
       return out;
     });
     for (const [n, c, x] of R) ok(n, c, x);
