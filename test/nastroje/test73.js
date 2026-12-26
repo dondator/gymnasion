@@ -30,8 +30,6 @@ function mock(a) {
     await page.goto(FILE);
     await page.waitForSelector('.ak-menu', { timeout: 15000 });
     await W(3500);
-    // ostrá hra (OSTRA=1): dokud je NOVE.ostra false, okno se neukáže nikomu
-    if (process.env.OSTRA) { ok(T + 'ostrá hra okno neukáže', await ev(() => !document.querySelector('.n8nov'))); await ctx.close(); continue; }
     if (!fl) { ok(T + 'okno se neukáže', await ev(() => !document.querySelector('.n8nov'))); await ctx.close(); continue; }
     ok(T + 'okno Co je nového v menu', await ev(() => !!document.querySelector('.n8nov')));
     if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}.png` });

@@ -254,59 +254,6 @@ async function hudba() {
   ok('hudba: bez chyb na stránce', !G.errs.length, G.errs);
   await G.ctx.close();
 
-  // K87: Rudý měsíc má od K82 kapitolu 30 s a kolo 2 min. Skladba se drží celé kolo (kolo 1 les, 2 mesto, 3 mraky, 4 pol, 5 zase les)
-  // a mění se jen na hranici kola prolnutím 3 s. Dřív tu kontrola skákala na 118,8 s kapitoly (stará délka 120 s) a čekala změnu s kapitolou.
-  // Po celou dobu se 30× za s zapisuje [kolo, kapitola, [skladba, hlasitost]…], takže se hlídá celý průběh, ne jen okamžiky.
-  async function rudy(G) {
-    const p = G.page, nm = 'Rudý měsíc';
-    await p.evaluate(() => { window.__R = []; window.__ri = setInterval(() => { const k = window.__t.k21(), m = window.__fx.SFX._mu(); window.__R.push([k.k, k.pas, m.want, m.els.filter((e) => e.playing && e.v > 0).map((e) => [e.k, +e.v.toFixed(3)]), m.clk]); }, 33); });
-    const cut = () => p.evaluate(() => window.__R.splice(0));
-    const kde = () => p.evaluate(() => { const k = window.__t.k21(); return [k.k, k.pas]; });
-    // skok těsně před konec kapitoly a čekání, až hra přejde do další (za vlny blesků čas kapitoly stojí → počká se)
-    const hop = async (T) => { const a = await kde(); await p.waitForFunction(([a, T]) => { const k = window.__t.k21(); if (k.k !== a[0] || k.pas !== a[1]) return true; if (k.t < T) window.__t.setT(T); return false; }, [a, T], { polling: 30, timeout: 90000 }); };
-    const jen = (R, k) => R.length > 5 && R.every((r) => r[2] === k && r[3].length === 1 && r[3][0][0] === k && r[3][0][1] > 0.99);
-    // rozbor prolnutí A → B ze záznamu: délka souběhu, nejtišší místo, tři skladby naráz, useknutí
-    const mix = (R, A, B) => {
-      const two = R.filter((r) => r[3].length > 1), g = (v) => Math.sin((v * Math.PI) / 2);
-      let cutV = 0; for (let i = 1; i < R.length; i++) for (const [k, v] of R[i - 1][3]) if (!R[i][3].some((x) => x[0] === k)) cutV = Math.max(cutV, v);
-      return { n: R.length, s: two.length ? +(two[two.length - 1][4] - two[0][4]).toFixed(2) : 0, min: +Math.min(...R.map((r) => Math.sqrt(r[3].reduce((q, x) => q + g(x[1]) ** 2, 0)))).toFixed(2), max: +Math.max(...R.map((r) => Math.sqrt(r[3].reduce((q, x) => q + g(x[1]) ** 2, 0)))).toFixed(2),
-        tri: R.filter((r) => r[3].length > 2).length, cizi: R.filter((r) => r[3].some((x) => x[0] !== A && x[0] !== B)).length, cut: +cutV.toFixed(2), ticho: R.filter((r) => !r[3].length).length };
-    };
-    await cut();
-    // kolo 1: přes tři hranice kapitol (les → město → mraky → pól) hraje pořád skladba lesa, sama a naplno
-    for (let i = 0; i < 3; i++) { await hop(29.6); await W(p, 1200); }
-    let R = await cut(), k = await kde(), m = await G.mu();
-    ok(nm + ': kolo 1 – přes tři změny kapitol po 30 s hraje pořád les, sama a naplno', k.join() === '1,3' && jen(R, 'les') && new Set(R.map((r) => r[1])).size === 4, [k, R.length, R.filter((r) => !(r[3].length === 1 && r[3][0][0] === 'les')).slice(0, 5)]);
-    // hranice kol 1 → 2 → 3: prolnutí do skladby dalšího kola
-    for (let n = 1; n <= 2; n++) {
-      const A = KAP[n - 1], B = KAP[n];
-      await p.evaluate(() => window.__t.setT(28.8)); await p.waitForFunction((B) => window.__fx.SFX._mu().want === B, B, { polling: 15, timeout: 60000 }); await W(p, 1500); m = await G.mu(); k = await kde();
-      ok(`${nm}: kolo ${n} → ${n + 1} = ${A} → ${B}, uprostřed prolnutí znějí obě`, k.join() === (n + 1) + ',0' && m.want === B && on(m, A) && on(m, B), [k, m]);
-      await W(p, 2600); m = await G.mu(); R = await cut();
-      ok(`${nm}: ${B} hraje sama`, full(m, B) && !on(m, A), m);
-      const x = mix(R, A, B);
-      console.log('     ' + nm + ' ' + A + ' → ' + B + ': ' + JSON.stringify(x));
-      ok(`${nm}: ${A} → ${B} čistě – souběh asi 3 s, žádné ticho, žádná třetí skladba, nic se neutne, síla stálá`, x.s > 2.4 && x.s < 4 && !x.ticho && !x.tri && !x.cizi && x.cut < 0.25 && x.min > 0.85 && x.max < 1.15, x);
-      // uvnitř nového kola se s kapitolou zase nic nemění
-      await hop(29.6); await W(p, 1500); R = await cut(); k = await kde();
-      ok(`${nm}: kolo ${n + 1} – po změně kapitoly hraje dál ${B}, sama`, k.join() === (n + 1) + ',1' && jen(R.slice(-30), B) && !R.some((r) => r[3].some((y) => y[0] !== A && y[0] !== B)), [k, R.slice(-3)]);
-      for (let i = 0; i < 2; i++) await hop(29.6);
-    }
-    // kola 4 a 5: pol a pak zase les (dokola)
-    for (const [n, B] of [[4, 'pol'], [5, 'les']]) {
-      await hop(29.6); await W(p, 4500); m = await G.mu(); k = await kde();
-      ok(`${nm}: kolo ${n} hraje ${B}, sama`, k[0] === n && full(m, B) && m.els.filter((e) => e.playing && e.v > 0).length === 1, [k, m]);
-      if (n === 4) for (let i = 0; i < 3; i++) await hop(29.6);
-    }
-    // pád uprostřed kola (kapitola Mraky v kole 5, skladba les): doznívá skladba kola, pak menu; skladba kapitoly (mraky) se neozve
-    for (let i = 0; i < 2; i++) await hop(29.6);
-    await W(p, 800); await cut(); k = await kde();
-    await p.evaluate(() => { window.__god = false; window.__t.set('norev', true); window.__t.n8die(); });
-    await naMenu(p); await W(p, 3200); R = await cut(); m = await G.mu();
-    const x = mix(R, 'les', 'menu');
-    ok(nm + ': pád v kapitole Mraky – doznívá skladba kola (les), pak menu; jiná skladba se neozve', k[1] === 2 && !x.cizi && !x.tri && !x.ticho && full(m, 'menu') && !on(m, 'les'), [k, x, m]);
-    await p.evaluate(() => clearInterval(window.__ri));
-  }
   await prechody();
   // rok 2: přelet kapitol za letu, a Rudý měsíc
   for (const rm of [false, true]) {
@@ -317,10 +264,9 @@ async function hudba() {
     await G.page.evaluate((rm) => { const T = window.__t; window.__god = true; T.pause(false); if (rm) T.k21do.go(); else { T.set('yr', 2); T.set('yPick', true); T.start(); } }, rm);
     await W(G.page, 2500); m = await G.mu();
     ok(nm + ': začíná lesem', full(m, 'les'), m);
-    if (rm) { await rudy(G); ok(nm + ': bez chyb', !G.errs.length, G.errs); await G.ctx.close(); continue; }
-    for (let p = 0; p < 3; p++) {
+    for (let p = 0; p < (rm ? 4 : 3); p++) {
       const A = KAP[p], B = KAP[(p + 1) % 4];
-      await G.page.evaluate(() => window.__t.setT(118.8)); await G.page.waitForFunction((B) => window.__fx.SFX._mu().want === B, B, { polling: 15, timeout: 60000 }); await W(G.page, 1500); m = await G.mu();
+      await G.page.evaluate((rm) => window.__t.setT(rm ? 28.8 : 118.8), rm); /* Rudý měsíc má od K82 kapitolu 30 s; skladba se mění s krajinou (Dominik 26. 12.: ne jedna skladba na kolo) */ await G.page.waitForFunction((B) => window.__fx.SFX._mu().want === B, B, { polling: 15, timeout: 60000 }); await W(G.page, 1500); m = await G.mu();
       ok(`${nm}: ${A} → ${B}, uprostřed prolnutí znějí obě`, m.want === B && on(m, A) && on(m, B), m);
       await W(G.page, 2600); m = await G.mu();
       ok(`${nm}: ${B} hraje sama`, full(m, B) && !on(m, A), m);
