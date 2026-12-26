@@ -26,3 +26,8 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 
 ## Přání k práci
 - co nejrychlejší úpravy a návrhy s malou spotřebou: části (README K89), náhledy jedné věci, obrázek před stavbou, plné kontroly jen před ostrou hrou, vždy říct, co běží
+
+## Doplněno 27. 12. v noci
+- Kostlivec, Mimozemšťan, Perník, Sob, Šiba a Kapybara jsou ve starém vzhledu („jen kuličky“) → překreslit do nového (větev k92-postavy).
+- Zásoba (Lyžař, Polárnice, Anděl, Mikuláš, Kuchař, Zajíček, Včelka, Kuřátko) se líbí; chce další postavy a ke každé pohon do setu, vydávat postavu a pohon ZÁROVEŇ jako celý set (první dva: Rytíř + Dračí křídla, Pirát + Lodní dělo).
+- Dárky v menu: vlevo pod jménem (varianta B), karta nabídky vlevo se zmenší.
