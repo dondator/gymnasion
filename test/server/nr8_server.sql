@@ -65,7 +65,7 @@ end $$;
 -- K52 (24. 12., prověrka): karanténa nesmí chytat poctivé hráče a má chytit let, který by člověk sotva dal. Přepíše se jen jednou.
 --  k_letu_hod 40 → 240: začátečník s lety po 15 s má víc než 40 letů za hodinu běžně (pak by čekaly na učitele)
 --  k_mezera_ms 40 → 5: hra měří po snímcích (1 snímek = 8–17 ms) a stačila by jediná krátká mezera za celý let
---  k_rm_s: Rudý měsíc delší než 3 celá kola (1 440 s) čeká na kontrolu
+--  k_rm_s: Rudý měsíc delší než 1 440 s (24 minut; od K82 = 12 kol) čeká na kontrolu
 insert into public.nr_cfg(k, v) values ('k_rm_s', '1440') on conflict (k) do nothing;
 -- K53 ověření medailí: med_rez = o kolik smí být součet na serveru menší než práh (ztracené lety), med_off_s = kolik sekund letů bez
 -- připojení se za den započítá do medailí
@@ -117,6 +117,8 @@ do $$ begin
   alter table public.nr_let add constraint nr_let_rezim check (rezim in ('k', 'rm'));
 exception when duplicate_object then null;
 end $$;
+-- K82: verze pravidel Rudého měsíce, podle kterých se let hrál (1 = do 26. 12. 2026: kolo 480 s, 2 = kola po 120 s, obtížnost podle času)
+alter table public.nr_let add column if not exists pv int not null default 1;
 create index if not exists nr_let_user_t on public.nr_let(user_id, t1);
 create index if not exists nr_let_rezim_t on public.nr_let(rezim, t1);
 create index if not exists nr_let_stav_t on public.nr_let(stav, t1);
@@ -215,11 +217,26 @@ begin
   return floor(base + r0 * (1 + rk * (p_yr - 2)) * p);
 end $$;
 
--- K21: skóre Rudého měsíce (stejné jako k21Sc ve hře): kolo N = floor(p / 480) + 1 má skóre roku N, kolo 1 jako rok 1
-create or replace function public.nr_skore_rm(p_pos numeric) returns int
+-- >>> K82 RUDÝ MĚSÍC, PRAVIDLA VERZE 2 (kolo = 4 krajiny po 30 s, obtížnost roste s časem letu; hra: RMP v test/hra.html)
+-- Verze pravidel, kterou server počítá do Týdne a Dne. Hra ji posílá při startu letu (nr_rm_start) a čte v nr_info (rm_v).
+create or replace function public.nr_rm_v() returns int language sql immutable as $$ select 2 $$;
+-- Od kdy platí (začátek týdne, ve kterém se tahle verze nainstalovala; zapíše se jen jednou). Lety starších pravidel od té chvíle
+-- do tabulky Týden a Dnes nepatří = rozehraný týden začíná pro všechny od nuly. Starší týdny (už uzavřené) zůstávají, jak byly.
+insert into public.nr_cfg(k, v) values ('rm_od_2', to_jsonb(nr_ts(nr_tyden(nr_dnes())))) on conflict (k) do nothing;
+create or replace function public.nr_rm_od() returns timestamptz
 language sql stable security definer set search_path = public as $$
-  select nr_skore((floor(greatest(0, coalesce(p_pos, 0)) / 480) + 1)::int,
-                  greatest(0, coalesce(p_pos, 0)) - floor(greatest(0, coalesce(p_pos, 0)) / 480) * 480) $$;
+  select coalesce((nr_c('rm_od_' || nr_rm_v()) #>> '{}')::timestamptz, '-infinity'::timestamptz) $$;
+-- počítá se let (verze pv, konec t1) do tabulek Rudého měsíce?
+create or replace function public.nr_rm_plati(p_pv int, p_t timestamptz) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(p_pv, 1) >= nr_rm_v() or p_t < nr_rm_od() $$;
+-- Skóre Rudého měsíce (stejné jako rmSc ve hře; hlídá test/server/test/skore.test.js): jen z uletěného času p (s od startu),
+-- 500·p + 2·p², počítáno v celých číslech z tisícin sekundy (q = p × 1000): floor((250000·q + q²) / 500000). Delší let je vždy lepší.
+create or replace function public.nr_skore_rm(p_pos numeric) returns int
+language sql immutable as $$
+  select ((250000 * q + q * q) / 500000)::int
+  from (select round(least(30000, greatest(0, coalesce(p_pos, 0))) * 1000)::bigint as q) x $$;
+-- <<< K82
 
 -- název místa pro „Nejdál“
 create or replace function public.nr_nejdal_txt(p_yr int, p_pos numeric) returns text
@@ -332,6 +349,7 @@ create or replace function public.nr_poradi(a timestamptz, b timestamptz, p_den 
 returns table(user_id uuid, posun int, kdy timestamptz, misto int)
 language plpgsql stable security definer set search_path = public as $$
 declare m text := coalesce(nr_c('meritko') #>> '{}', 'posun'); n int := case when p_den then 3 else 10 end;
+  rv int := nr_rm_v(); od timestamptz := nr_rm_od();
 begin
   if m = 'posun' then return query select * from nr_posun(a, b); return; end if;
   if m = 'rm' then
@@ -340,7 +358,8 @@ begin
     with l as (
       select l.user_id, l.sc1, l.t1, row_number() over (partition by l.user_id order by l.sc1 desc, l.t1) as rn
       from nr_let l join profiles p on p.id = l.user_id
-      where l.stav = 'ok' and l.rezim = 'rm' and not p.blocked and l.t1 >= a and l.t1 < b and l.sc1 > 0)
+      where l.stav = 'ok' and l.rezim = 'rm' and not p.blocked and l.t1 >= a and l.t1 < b and l.sc1 > 0
+        and (l.pv >= rv or l.t1 < od))   -- K82: jen lety podle platných pravidel
     select l.user_id, l.sc1, l.t1, (rank() over (order by l.sc1 desc, l.t1 asc))::int from l where l.rn = 1;
     return;
   end if;
@@ -496,7 +515,10 @@ begin
 end $$;
 
 -- ---------- LET RUDÉHO MĚSÍCE: START (K21) – vždy od lesa (p0 = 0), bez záchytných bodů a bez kontroly postupu ----------
-create or replace function public.nr_rm_start() returns jsonb
+-- K82: p_v = verze pravidel, podle kterých hra letí. Stará hra ji neposílá (= 1) a let se jí neotevře: dostane ok = false s důvodem,
+-- hraje dál, jen se let nikam nezapíše (stejně jako let bez připojení).
+drop function if exists public.nr_rm_start();
+create or replace function public.nr_rm_start(p_v int default 1) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare u uuid := nr_hrac(); i bigint;
 begin
@@ -504,11 +526,14 @@ begin
      and exists (select 1 from nr_let where t0 < nr_ts(nr_dnes())) then
     perform nr_uzaverka();
   end if;
+  if coalesce(p_v, 1) <> nr_rm_v() then
+    return jsonb_build_object('ok', false, 'duvod', 'Rudý měsíc má nová pravidla. Načti hru znovu.', 'rm_v', nr_rm_v());
+  end if;
   if exists (select 1 from nr_let where user_id = u and t0 > now() - interval '2 seconds') then
     return jsonb_build_object('ok', false, 'duvod', 'Příliš rychle za sebou.');
   end if;
   update nr_let set stav = 'opusten' where user_id = u and stav = 'run';
-  insert into nr_let(user_id, yr, p0, sc0, rezim) values (u, 1, 0, 0, 'rm') returning id into i;
+  insert into nr_let(user_id, yr, p0, sc0, rezim, pv) values (u, 1, 0, 0, 'rm', nr_rm_v()) returning id into i;
   return jsonb_build_object('ok', true, 'id', i);
 end $$;
 
@@ -532,6 +557,10 @@ begin
   if p_pos is null or p_pos < l.p0 or (l.rezim = 'k' and p_pos > 480) or p_pos > 480 * 99
      or (l.rezim = 'k' and l.yr = 1 and p_pos > (floor(l.p0 / 120) + 1) * 120) then
     v_stav := 'x'; v_duvod := 'Neplatný cíl letu';
+  end if;
+  -- K82: let Rudého měsíce otevřený podle starých pravidel (před nasazením nové verze) se do Týdne nepočítá
+  if v_stav = 'ok' and l.rezim = 'rm' and l.pv <> nr_rm_v() then
+    v_stav := 'x'; v_duvod := 'Rudý měsíc má nová pravidla. Načti hru znovu.';
   end if;
   -- postup musí odpovídat času, který uplynul na serveru
   fl := coalesce(p_pos, l.p0) - l.p0;
@@ -566,7 +595,7 @@ begin
   sc := case when v_stav = 'x' then null when l.rezim = 'rm' then nr_skore_rm(p_pos) else nr_skore(l.yr, p_pos) end;
   -- K21: Rudý měsíc – rekord a pořadí týdne před letem (pořadí podle měřítka Týdne, výchozí 'rm')
   if l.rezim = 'rm' then
-    select max(q.sc1) into mx_ok from nr_let q where q.user_id = u and q.rezim = 'rm' and q.stav = 'ok' and q.t1 >= nr_ts(nr_tyden(nr_dnes()));
+    select max(q.sc1) into mx_ok from nr_let q where q.user_id = u and q.rezim = 'rm' and q.stav = 'ok' and q.t1 >= nr_ts(nr_tyden(nr_dnes())) and nr_rm_plati(q.pv, q.t1);
     select * into pw from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) where user_id = u;
     c_ok := pw.misto;
   end if;
@@ -658,11 +687,12 @@ begin
     'chyba', (select jsonb_build_object('id', id, 'darky', darky, 'titul', veci->>'titul') from nr_odmena where user_id = u and druh like 'ch%' and vyzvednuto is null order by id limit 1),
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
+    'rm_v', nr_rm_v(),   -- K82: verze pravidel Rudého měsíce; hra s jinou verzí lety neposílá a žebříček neukazuje
     'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
     'ohlasy', true,   -- K34: server umí zpětnou vazbu (nr_ohlas_posli)
     'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
     'celkem', (select misto from nr_celkem() where user_id = u),
-    'rm_tyden', (select max(sc1) from nr_let where user_id = u and rezim = 'rm' and stav = 'ok' and t1 >= nr_ts(nr_tyden(nr_dnes()))));
+    'rm_tyden', (select max(sc1) from nr_let where user_id = u and rezim = 'rm' and stav = 'ok' and t1 >= nr_ts(nr_tyden(nr_dnes())) and nr_rm_plati(pv, t1)));
 end $$;
 
 -- poslední uzavřený týden: konečné pořadí (10 nejlepších + hráč) a moje odměna
@@ -976,7 +1006,7 @@ begin
   perform nr_u();
   return query select l.t0, l.stav, l.duvod,
     case when l.rezim = 'rm' then 'Rudý měsíc' else nr_nejdal_txt(l.yr, l.p0) end,
-    case when l.rezim = 'rm' then 'Rudý měsíc · kolo ' || (floor(coalesce(l.p1, 0) / 480) + 1) else nr_nejdal_txt(l.yr, l.p1) end,
+    case when l.rezim = 'rm' then 'Rudý měsíc · kolo ' || (floor(coalesce(l.p1, 0) / (case when l.pv >= 2 then 120 else 480 end)) + 1) else nr_nejdal_txt(l.yr, l.p1) end,
     l.sc1, l.dur, l.sum
   from nr_let l join profiles p on p.id = l.user_id where p.display_name = p_jmeno or p.login_slug = lower(p_jmeno)
   order by l.t0 desc limit 30;
@@ -1608,7 +1638,8 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   perform nr_u();
   return query
-  with l as (select l.id, l.rezim, l.yr, l.p1 from nr_let l
+  with l as (select l.id, l.rezim, l.yr, l.p1, (floor(l.p1 / (case when l.pv >= 2 then 120 else 480 end)))::int + 1 as kolo   -- K82: kolo má 120 s
+             from nr_let l
              where l.stav in ('ok', 'k') and l.p1 is not null and l.t1 > now() - make_interval(days => p_dni)),
   r as (select 2 as y union select 3 union select 4 union select distinct l.yr from l where l.rezim = 'k' and l.yr >= 5),
   b as (select r.y, x.od, x.i::int as i, coalesce(lead(x.od) over (partition by r.y order by x.i), 480) as do_
@@ -1616,8 +1647,8 @@ begin
   select 'rok'::text, b.y, b.i, count(l.id) from b left join l on l.rezim = 'k' and l.yr = b.y and l.p1 >= b.od and l.p1 < b.do_ group by b.y, b.i
   union all
   select 'rm'::text, k.k, 1, count(l.id)
-  from generate_series(1, (select floor(max(l.p1) / 480)::int + 1 from l where l.rezim = 'rm')) k(k)
-    left join l on l.rezim = 'rm' and floor(l.p1 / 480)::int + 1 = k.k group by k.k
+  from generate_series(1, (select max(l.kolo) from l where l.rezim = 'rm')) k(k)
+    left join l on l.rezim = 'rm' and l.kolo = k.k group by k.k
   order by 1 desc, 2, 3;
 end $$;
 
@@ -1628,7 +1659,7 @@ do $$ declare f text; begin
     execute 'revoke all on function ' || f || ' from public, anon, authenticated';
   end loop;
 end $$;
-grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb), public.nr_rm_start(),
+grant execute on function public.nr_minuly_tyden(), public.nr_let_start(int, int), public.nr_let_konec(bigint, numeric, jsonb), public.nr_rm_start(int),
   public.nr_zebricek(text), public.nr_info(), public.nr_profil_uloz(text, text, text, int, int), public.nr_karta(text),
   public.nr_postup_uloz(jsonb, int, bigint), public.nr_postup_nacti(), public.nr_postup_smaz(), public.nr_odmeny(), public.nr_vyzvednout(bigint),
   public.nr_ucitel(),
@@ -1652,5 +1683,8 @@ end $$;
 
 -- K52: kdy se soubor naposledy spustil (ukáže ho nr8_predkontrola.sql)
 insert into public.nr_cfg(k, v) values ('server_at', to_jsonb(now())) on conflict (k) do update set v = excluded.v;
+
+-- K82: změnil se podpis nr_rm_start – ať si ho rozhraní Supabase hned načte (na jiné databázi příkaz nic neudělá)
+notify pgrst, 'reload schema';
 
 select 'Hotovo. Noční rozvážka – server krok 8 je nainstalovaný.' as vysledek;

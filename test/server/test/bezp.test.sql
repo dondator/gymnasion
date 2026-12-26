@@ -17,7 +17,7 @@ create or replace function pg_temp.let(rm boolean, s int, kam numeric, j jsonb) 
 declare i bigint;
 begin
   update nr_let set t0 = t0 - interval '5 seconds' where user_id = auth.uid();
-  i := ((case when rm then nr_rm_start() else nr_let_start(1, 0) end)->>'id')::bigint;
+  i := ((case when rm then nr_rm_start(2) else nr_let_start(1, 0) end)->>'id')::bigint;
   update nr_let set t0 = t0 - make_interval(secs => s) where id = i;
   return nr_let_konec(i, kam, j);
 end $$;

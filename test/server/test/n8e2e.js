@@ -141,10 +141,14 @@ function rpc(fn, args) {
   await page.waitForTimeout(3000);
   const R = psql(`select rezim || ':' || stav || ':' || coalesce(sc1, -1) from nr_let order by id desc limit 1`);
   t(/^rm:(ok|k):\d+/.test(R), 'let Rudého měsíce zapsaný na serveru: ' + R);
+  // K82: skóre ve hře = skóre na serveru (stejná pozice na desetiny, stejný vzorec) a let má verzi pravidel 2
+  const rmc = await page.evaluate(() => ({ sc: __t.k21().res && __t.k21().res.sc, pos: __t.k21().res && __t.k21().res.pos }));
+  t(R === 'rm:ok:' + rmc.sc && psql(`select pv || ':' || p1 from nr_let order by id desc limit 1`) === '2:' + rmc.pos, 'Rudý měsíc: skóre hry = skóre serveru, verze 2: ' + JSON.stringify(rmc) + ' / ' + R);
   t(psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`) === cel0, 'Celkem beze změny');
-  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.p3wk'); }, null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.k79p'); }, null, { timeout: 20000 }).catch(() => {});
   t(await page.evaluate(() => { const s = __t.k11().lb; return !!(s && s.rm && s.st === 'ok'); }), 'po letu žebříček Týden z Rudého měsíce: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
-  const wk = await page.evaluate(() => ((document.querySelector('.p3wk') || {}).textContent || '').replace(/\s/g, ' ')), o1 = +psql(`select (v->>0)::int from nr_cfg where k = 'odm_tyden'`) || 0;
+  // K79: místo řádku .p3wk karta „Kdyby týden skončil teď“ (.k79p: místo v <strong>, odměna v <b>)
+  const wk = await page.evaluate(() => { const c = document.querySelector('.k79p'); return c ? ((c.querySelector('strong') || {}).textContent || '') + ' ' + ((c.querySelector('b') || {}).textContent || '') : ''; }).then((x) => x.replace(/\s/g, ' ')), o1 = +psql(`select (v->>0)::int from nr_cfg where k = 'odm_tyden'`) || 0;
   t(/^1\. místo \+[\d ]+/.test(wk) && (!o1 || +wk.split('+')[1].replace(/\D/g, '') === o1), 'po letu místo v týdnu a odměna: ' + wk + ' / server ' + o1);
   psql(`update nr_cfg set v = '"posun"' where k = 'meritko'`);
   await page.evaluate(() => { __t.menu(); __t.n8do.probe(); });

@@ -10572,7 +10572,7 @@ body.tight .sh-root .sh-grid.k17g {
   // překážky od podílu s0 → 1 za sT s, první koule nejdřív v b0 s. V = verze pravidel (server jinou verzi do Týdne nepočítá).
   // Skóre jen z uletěného času: 500·p + 2·p² (p v s; počítá se celočíselně z tisícin, stejně jako nr_skore_rm na serveru).
   // Laděno botem (README K82). Příběh a roky tohle nečtou: PE() a PE3() vrací mimo Rudý měsíc PEND a CHT.
-  const RMP = { V: 2, P: 30, v0: 300, tw: 40, tv: 170, g0: 4.6, g1: 2.4, tg: 40, tc: 300, dK: 0.004, dMx: 1.6, w: 90, c0: 0, cMx: 0.5, cT: 270, len0: 0.5, lenT: 150, gh0: 60, ghT: 150, s0: 0, sT0: 60, sT: 420, sK: 0.003, sMx: 1.4, b0: 150, bl0: 3, blT: 420, lt0: 240, ltw0: 0.6, ltwT: 500 };
+  const RMP = { V: 2, P: 30, v0: 300, tw: 40, tv: 170, g0: 4.6, g1: 2.4, tg: 40, tc: 270, dK: 0.006, dMx: 1.6, w: 90, c0: 0, cMx: 0.5, cT: 270, len0: 0.5, lenT: 150, gh0: 60, ghT: 150, s0: 0, sT0: 60, sT: 300, sK: 0.006, sMx: 1.4, b0: 150, bl0: 3, blT: 300, lt0: 240, ltw0: 0.6, ltwT: 500 };
   const PE = () => (K21.fly ? RMP.P : PEND),
     PE3 = () => (K21.fly ? RMP.P / 3 : CHT);
   // čas letu od startu (s) v čase kapitoly tt
