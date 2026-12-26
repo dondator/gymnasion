@@ -6005,6 +6005,26 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .p3dr .ak-mt{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ov .p3 .p3dr .k11b{position:relative;left:auto;top:auto;transform:none;width:100%;margin-top:auto}
 /* <<< K62 */
+/* >>> K84 – Rudý měsíc před startem: mety týdne (tři dlaždice mezi měsícem a pravidly) a štítek prvního letu dne; platí jen s .m84 */
+#ov .ak-st.k21p.m84 .k21hero{transform:translateY(9px) scale(.458)}
+.k21p.m84 .k21mo{transform:translate(640px,303px) scale(.47) translate(-640px,-300px)}
+.k21p.m84 .k21ru{top:508px;gap:8px}
+.k21p.m84 .k21rl{height:48px;flex-direction:row;gap:7px;border-radius:14px;font-size:15.5px;text-align:left;padding:3px 4px 0 8px;justify-content:flex-start}
+.k21p.m84 .k21rl u{font-size:22px;height:22px;flex:none}.k21p.m84 .k21rl u .ak-ic{width:20px;height:20px}
+.k84m{position:absolute;left:440px;top:386px;width:400px;display:flex;gap:8px}
+.k84t{flex:1;min-width:0;height:112px;box-sizing:border-box;border-radius:18px;background:#12276A;display:grid;grid-template-columns:38px 1fr;grid-template-rows:38px 30px 26px;align-items:center;padding:8px 8px 0 10px;text-align:left;white-space:nowrap}
+.k84t>i{font-style:normal;display:flex;align-items:center;justify-content:center;width:36px;height:38px}.k84t>i svg{width:36px;height:36px}
+.k84t>b{font-size:19px;color:#fff;padding:5px 0 0 5px;font-weight:800;letter-spacing:-.01em}
+.k84t>strong{grid-column:1/3;display:flex;align-items:center;gap:5px;font-size:23px;line-height:1;color:#FFD21F;padding-top:4px}.k84t>strong .ak-ic{width:21px;height:21px;margin-top:-6px}
+.k84t>span{grid-column:1/3;display:flex;align-items:center;gap:5px;font-size:16.5px;color:#A9BEF0}.k84t>span .ak-ic{width:17px;height:17px;margin-top:-4px}
+.k84t.nx{background:#27439A;box-shadow:0 0 0 3px #FFD21F inset}.k84t.nx>span{color:#fff}
+.k84t.ok{background:#0F5A44}.k84t.ok>strong{color:#BFEFD9}.k84t.ok>span{color:#fff}
+.k84d{position:absolute;right:832px;top:592px;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:5px 26px 0 16px;border-radius:14px 0 0 14px;background:#FFD21F;color:#050D2E;font-size:20px;font-weight:800;white-space:nowrap;box-shadow:0 6px 0 #C28400;transform:rotate(-3deg);transform-origin:100% 50%}
+.k84d b{font-size:24px}.k84d .ak-ic{width:24px;height:24px;margin-top:-6px}
+.k14s .k84t>b{font-size:20px}.k14s .k84t>span{font-size:17.5px;letter-spacing:-.03em}.k14s.k21p.m84 .k21rl{font-size:17px;justify-content:center;text-align:center;padding:3px 2px 0}.k14s.k21p.m84 .k21rl u{display:none}.k14s .k84d{font-size:22px}
+.p3c.k84c{background:#7A3CF0;box-shadow:0 6px 0 #45199C}.p3c.k84c.dn{background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d)}
+#ov .k79p p small{display:block;font-size:18px;color:#7C9AE8;margin-top:1px}#ov .k14s .k79p p small{display:none;font-size:23px}
+/* <<< K84 */
 /* >>> K50 – HLAVNÍ MENU (24. 12.): platí jen pro .ak-menu.mn (Rudý měsíc před startem má .ak-menu.k21p a zůstává) */
 .mn .mnTop{position:absolute;top:26px;width:392px;height:92px;border-radius:26px;background:var(--ak-panel);box-shadow:0 6px 0 var(--ak-deep);box-sizing:border-box}
 .mn .mnTL{left:36px}
@@ -10955,6 +10975,7 @@ body.tight .sh-root .sh-grid.k17g {
       K21.wb0 = k21Wb();
       K21.res = null;
     }
+    k84Start(); // K84: soupeři v letu (jen Rudý měsíc s tabulkou Týden)
     yMode = K21.fly || (yPick && yr >= 2);
     carry = 0;
     PR.on = PR.lo = false;
@@ -12808,6 +12829,7 @@ body.tight .sh-root .sh-grid.k17g {
     const v = speed();
     dist += v * dt * bk;
     if (wt) NV.dw += v * dt * bk;
+    else if (K84.on) k84Step(); // K84: předletění soupeře
     flame += dt;
     const dp = wt ? 0 : ((v * dt * bk) / 30) * mult();
     pts += dp;
@@ -13418,7 +13440,7 @@ body.tight .sh-root .sh-grid.k17g {
         akStars([[593, 43, 7], [550, 120, 5], [849, 99, 7], [454, 402, 5], [1255, 303, 6], [27, 323, 6], [838, 442, 5], [300, 150, 5], [1100, 110, 5]], "#fff") +
         akStars([[612, 72, 5], [302, 472, 5], [842, 238, 5], [332, 422, 4], [420, 250, 4], [860, 520, 4]], "#A9BEF0") +
         // K21: na obrazovce Rudého měsíce menší rudý měsíc pod postavou
-        (kind === "rm" ? '<g transform="translate(640 318) scale(.575) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g>" : '<g class="ak-mo">' + mo + "</g>") +
+        (kind === "rm" ? '<g class="k21mo" transform="translate(640 318) scale(.575) translate(-640 -300)">' + mo.replace('fill="#FFF1C2"', 'fill="#FF7458"').replace(/#F5DF9E/g, "#E6543D") + "</g>" : '<g class="ak-mo">' + mo + "</g>") +
         '<path d="M0 548 Q170 470 340 520 T660 500 T980 486 T1280 520 V720 H0Z" fill="#142C74"/><path d="M0 600 Q210 540 430 586 T870 572 T1280 566 V720H0Z" fill="#1B3A96"/>' +
         akTree(168, 528, 56, 90) +
         akTree(1068, 530, 62, 100) +
@@ -15836,9 +15858,10 @@ body.tight .sh-root .sh-grid.k17g {
       I = N8.st().info || {},
       P = I.odmeny_tyden || [20000, 12000, 8000, 3000],
       pz = [P[0], P[1], P[2], P[3] || 3000, I.odm_ucast || 1000],
-      rc = ["#14506B", "#2B5BE0", "#5A6FC0", "#2F8FB8"];
+      rc = ["#14506B", "#2B5BE0", "#5A6FC0", "#2F8FB8"],
+      M84 = k84Info(); // K84: mety týdne a první let dne (jen když je server zná)
     ov.innerHTML =
-      '<div class="ak-st scr ak-menu k21p">' +
+      '<div class="ak-st scr ak-menu k21p' + (M84 ? " m84" : "") + '">' +
       akScene("rm") +
       '<div class="ak-top"><button class="ak-chip sq ak-back" id="k21Bk" aria-label="' +
       TXT21.back +
@@ -15875,6 +15898,7 @@ body.tight .sh-root .sh-grid.k17g {
       '<div class="k21ru">' +
       ["play", "x", "loop"].map((k, i) => '<div class="k21rl"><u>' + (k === "loop" ? "∞" : ai(k)) + "</u><span>" + TXT21.rules[i] + "</span></div>").join("") +
       "</div>" +
+      (M84 ? k84PreH(M84) + k84DayH(M84) : "") +
       '<div class="k21pr"><div class="k21ph">' +
       TXT21.prizes +
       "</div>" +
@@ -15914,6 +15938,7 @@ body.tight .sh-root .sh-grid.k17g {
       }),
     );
     k21PreLb(root);
+    if (k21Sc0 !== "week") k21Board("week").then((r) => k84Rows(r.rows)); // K84: cedulky potřebují Týden, i když je otevřená záložka Dnes
     heroLoop("rm");
     k7Menu();
     featMenu();
@@ -15927,6 +15952,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (lf) lf.textContent = k21Left(k21Until(sc === "day"));
     L.innerHTML = '<div class="k21em">' + TXT8.load + "</div>";
     k21Board(sc).then((r) => {
+      if (sc === "week") k84Rows(r.rows); // K84: zásoba pro cedulky soupeřů v letu
       if (!L.isConnected || k21Sc0 !== sc) return;
       const S = k21Load(),
         my = sc === "day" ? S.db : k21Wb(),
@@ -15996,6 +16022,7 @@ body.tight .sh-root .sh-grid.k17g {
         Nn.innerHTML = o.best ? t21("recNew", { k: o.k }) : TXT79.fl + "<b>" + akN(o.sc) + "</b>· " + TXT79.wb + "<b>" + akN(Math.max(rec || 0, wb, o.sc)) + "</b>";
       };
     K79.st = { st: "off", n: 0, me: -1, up: 0, anim: false };
+    k84Rows(rows); // K84: čerstvá tabulka pro další pokus (Znovu startuje bez obrazovky před startem)
     if (!rows) {
       L.classList.add("off");
       L.innerHTML = k21OffH() + (wb > 0 ? row("–", GU.name || TXT21.me, wb, 1) : "");
@@ -16025,7 +16052,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (old) old.remove();
       root.querySelector(".p3a").insertAdjacentHTML(
         "afterend",
-        '<div class="k79p"><h4>' + TXT21.ifEnd + "</h4><strong>" + t21("place", { n: p.pos }) + "</strong>" + (p.g ? "<b>+" + akN(p.g) + ai("gift") + "</b>" : "") + "<p>" + (p.pos === 1 ? TXT21.top : p.up ? TXT79.need.replace("{m}", p.up.pos) + " <u>" + akN(p.up.n) + "</u>" : "") + "</p></div>"
+        '<div class="k79p"><h4>' + TXT21.ifEnd + "</h4><strong>" + t21("place", { n: p.pos }) + "</strong>" + (p.g ? "<b>+" + akN(p.g) + ai("gift") + "</b>" : "") + "<p>" + (p.pos === 1 ? TXT21.top : p.up ? t84(o.best ? "gapB" : "gap", { m: p.up.pos }) + " <u>" + k84Gap(me.score, me.score + p.up.n) + "\u00a0s</u><small>" + t84("pts", { n: akN(p.up.n) }) + "</small>" : "") + "</p></div>"
       );
     }
     K79.st = { st: "ok", n: W.length, me: wi, up: k, from: wi + kk, anim, pos: W.map((q) => q.pos) };
@@ -16104,6 +16131,409 @@ body.tight .sh-root .sh-grid.k17g {
     g.restore();
     g.textAlign = "left";
   }
+  // >>> K84 – RUDÝ MĚSÍC: SOUPEŘI V LETU, METY TÝDNE, PRVNÍ LET DNE (26. 12.). Důvod letět znovu: hráč za letu vidí, koho a kdy předletí.
+  // Data = řádky Týdne, které hra stahuje před startem a po letu (K84.W; za letu žádný dotaz). Skóre soupeře → čas letu (rmP, obrácený
+  // vzorec skóre) → dráha (rmD, integrál rychlosti rmV). V krajině stojí u země cedulky (k84Sign: hlavička, pořadí, přezdívka; blízké
+  // se seskupí do jedné s „+N“) a vlastní rekord týdne jako lucerna se stuhou „TY“ (k84Lamp, místo lucerny rekordu z příběhu).
+  // Kreslí se za herní vrstvou (před dárky a překážkami), nejsou překážka a trať ani její náhodu nemění. Vpravo od pruhu kola ukazatel
+  // nejbližšího soupeře (k84Hud: za kolik sekund ho dorovnám), při předletění hláška pod pruhem (k84Step). Bez serveru, bez připojení
+  // a s prázdnou tabulkou se nekreslí nic. Mety týdne a první let dne přiděluje server (nr_rm_bonus), hra je jen ukazuje:
+  // před startem k84PreH (nr_info.rm_mety), po letu karty k84Cards (odpověď letu rm_mety, rm_den).
+  const K84 = { on: false, W: null, T: [], G: [], me: null, ti: 0, MIN: 250, P0: 4, bump: -9, log: [], av: new Map(), endB: 0, res: null, ms: 0 };
+  const TXT84 = {
+    me: "TY",
+    za: "za",
+    place: "{n}. místo",
+    rec: "Tvůj rekord",
+    recS: "rekord týdne",
+    first: "Jsi první",
+    firstS: "tvůj rekord",
+    recNew: "Nový rekord týdne",
+    past: "{nm} je za tebou · {n}. místo",
+    past1: "{nm} a 1 další jsou za tebou · {n}. místo",
+    past2: "{nm} a {k} další jsou za tebou · {n}. místo",
+    past5: "{nm} a {k} dalších je za tebou · {n}. místo",
+    mety: "Mety týdne",
+    mN: ["Bronz", "Stříbro", "Zlato"],
+    have: "splněno",
+    miss: "chybí {n} s",
+    from: "od {n} s letu",
+    day: "První let dne",
+    metaH: "Meta týdne: {n}",
+    gap: "do {m}. místa chybí",
+    gapB: "do {m}. místa chybělo",
+    pts: "{n} bodů",
+  };
+  const t84 = (k, o) => String(TXT84[k]).replace(/\{(\w+)\}/g, (m, q) => (o && o[q] != null ? o[q] : ""));
+  // skóre → čas letu v s (obrácený vzorec 500·p + 2·p²); čas letu → uletěná dráha v px při rychlosti rmV (bez saní a vln blesků)
+  const rmP = (sc) => (Math.sqrt(250000 + 8 * Math.max(0, sc)) - 500) / 4;
+  const rmD = (T) => {
+    const a = Math.max(0, Math.min(T, RMP.tw)),
+      b = Math.max(0, T - RMP.tw);
+    return RMP.v0 * a + YVMAX * b - (YVMAX - RMP.v0) * RMP.tv * (1 - Math.exp(-b / RMP.tv));
+  };
+  // o kolik sekund delší let je potřeba ze skóre a na skóre b (celé sekundy, aspoň 1)
+  const k84Gap = (a, b) => Math.max(1, Math.ceil(rmP(b) - rmP(a) - 1e-6));
+  // řádky Týdne do zásoby (před startem a po letu); null = bez serveru
+  const k84Rows = (rows) => (K84.W = rows && rows.length ? rows.map((r) => ({ nm: r.display_name || "", sc: +r.score || 0, me: !!r.is_me, look: r.look || "", pos: r.pos })) : null);
+  // hlavička hráče (plátno 30 px ve 2×); bez uloženého vzhledu výchozí Santa
+  function k84Av(look) {
+    let c = K84.av.get(look || "");
+    if (c !== undefined) return c;
+    c = null;
+    try {
+      const o = look ? (typeof look === "string" ? JSON.parse(look) : look) : null;
+      if (o && o.c && item("char", o.c)[0] === o.c) c = k17Ava(o.c, o.cv, 30, { px: 2 });
+    } catch (e) {}
+    if (!c)
+      try {
+        c = k17Ava("santa", "red", 30, { px: 2 });
+      } catch (e) {}
+    if (K84.av.size > 60) K84.av.clear();
+    K84.av.set(look || "", c);
+    return c;
+  }
+  const k84Cut = (f, s, mw) => {
+    s = String(s || "");
+    if (akTW(f, s) <= mw) return s;
+    while (s.length > 1 && akTW(f, s + "…") > mw) s = s.slice(0, -1);
+    return s.trim() + "…";
+  };
+  // start letu: cíle seřazené podle skóre (soupeři + vlastní rekord týdne) a cedulky seskupené podle dráhy
+  function k84Start() {
+    K84.on = false;
+    K84.T = [];
+    K84.G = [];
+    K84.me = null;
+    K84.ti = 0;
+    K84.bump = -9;
+    K84.log = [];
+    K84.endB = 0;
+    K84.res = null;
+    K84.vis = 0;
+    K84.hud = K84.lt = null;
+    const fb = GYW && GYW.fakeGet(),
+      rows = K84.W;
+    if (!K21.fly || !rows || !((fb && fb.week) || (N8.rmOn() && navigator.onLine !== false))) return;
+    const T = rows.filter((r) => !r.me && r.sc > 0).map((r) => ({ nm: r.nm, sc: r.sc, p: rmP(r.sc), look: r.look, pos: r.pos }));
+    if (K21.wb0 > 0) T.push({ me: 1, nm: TXT84.me, sc: K21.wb0, p: rmP(K21.wb0) });
+    if (!T.length) return;
+    T.sort((a, b) => a.sc - b.sc || (a.me ? 1 : 0) - (b.me ? 1 : 0));
+    K84.T = T;
+    K84.mi = T.findIndex((q) => q.me);
+    let c = null;
+    for (const q of T) {
+      if (q.p < K84.P0) continue; // u startu by stála na Santovi
+      const d = rmD(q.p);
+      if (q.me) {
+        K84.me = { d, p: q.p, a: null };
+        continue;
+      }
+      if (c && d - c.d < K84.MIN) c.n++;
+      else K84.G.push((c = { d, p: q.p, q, n: 0, i: K84.G.length, a: null }));
+    }
+    K84.on = true;
+  }
+  // místo na obrazovce: z času letu (přesně sedí i se saněmi), u pravého okraje se ukotví do dráhy a dál jede se zemí
+  function k84X(o, wt) {
+    if (o.a != null) return PX + o.a - dist;
+    const T = rmT();
+    if (o.p - T > 6) return 1e9; // dál než 6 s letu: na obrazovce být nemůže (ani se saněmi), nepočítá se
+    const v0 = rmV(T),
+      x = PX + (rmD(o.p) - rmD(T)) * (v0 > 0 ? speed() / v0 : 1);
+    if (x < VW + 150 && !wt && st === "play") o.a = dist + x - PX;
+    return x;
+  }
+  // cedulka soupeře: tlumená tabulka na kůlu u země (kulisa, ne překážka – bez tvrdého stínu, nízká, tmavě modrá)
+  function k84Sign(s, x, low) {
+    const f = "800 16px 'Baloo 2',Arial",
+      f2 = "800 13px 'Baloo 2',Arial",
+      rk = s.q.pos ? s.q.pos + "." : "",
+      nm = k84Cut(f, s.q.nm, 124),
+      rw = rk ? akTW(f, rk) + 4 : 0,
+      pl = s.n ? "+" + s.n : "",
+      pw = pl ? akTW(f2, pl) + 12 : 0,
+      w = Math.ceil(42 + rw + akTW(f, nm) + (pw ? pw + 7 : 0) + 12),
+      gy = GROUND + 4 - (pas === 2 ? 12 : 0);
+    s.w = w;
+    akSpr("k84s" + s.i + (low ? "l" : ""), x, gy, w + 8, 98, w / 2 + 4, 92, () => {
+      akRR("#1A3488", -2.5, -46, 5, 48, 1.5);
+      akRR("#0A1740", 0, -46, 2.5, 48, 1);
+      if (!low) akRR("#050D2E", -w / 2, -79, w, 38, 12);
+      akRR("#27439A", -w / 2, -82, w, 38, 12);
+      akRR("#12276A", -w / 2 + 2, -80, w - 4, 34, 10);
+      const av = k84Av(s.q.look);
+      if (av) g.drawImage(av, -w / 2 + 6, -77, 28, 28);
+      g.font = f;
+      g.textAlign = "left";
+      let tx = -w / 2 + 42;
+      if (rk) {
+        g.fillStyle = "#7C9AE8";
+        g.fillText(rk, tx, -57.5);
+        tx += rw;
+      }
+      g.fillStyle = "#D5E2FF";
+      g.fillText(nm, tx, -57.5);
+      if (pl) {
+        akRR("#27439A", w / 2 - pw - 8, -73, pw, 20, 10);
+        g.font = f2;
+        g.fillStyle = "#D5E2FF";
+        g.fillText(pl, w / 2 - pw - 2, -58.5);
+      }
+      // závěj u paty
+      g.fillStyle = "#D5E2FF";
+      g.beginPath();
+      g.ellipse(0, -1, 12, 4.5, 0, 0, 7);
+      g.fill();
+    });
+  }
+  // vlastní rekord týdne: lucerna na tyči jako značka nejdelšího letu z příběhu, stuha fialová s „TY“; po překonání se rozsvítí naplno
+  function k84Lamp(x, low, lit) {
+    const gy = GROUND + 4 - (pas === 2 ? 12 : 0);
+    if (!low) {
+      g.globalAlpha = lit ? 0.16 : 0.09;
+      g.fillStyle = "#fde68a";
+      g.fillRect(x - 3, CEIL, 6, gy - 150 - CEIL);
+      g.globalAlpha = 1;
+    }
+    akSpr("k84m" + (low ? "l" : "") + (lit ? 1 : 0), x, gy, 110, 190, 24, 184, () => {
+      const top = -150;
+      g.fillStyle = "#5b3a24";
+      g.fillRect(-4, top, 8, -top);
+      g.fillStyle = "#3f2717";
+      g.fillRect(1, top, 3, -top);
+      g.fillStyle = "#f8fafc";
+      g.beginPath();
+      g.ellipse(0, top, 8, 4, 0, 0, 7);
+      g.fill();
+      if (!low) {
+        g.globalAlpha = lit ? 0.34 : 0.12;
+        g.fillStyle = "#fde047";
+        g.beginPath();
+        g.arc(0, top - 14, 18, 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      g.fillStyle = "#1f2937";
+      g.fillRect(-6, top - 24, 12, 3);
+      g.fillRect(-5, top - 4, 10, 3);
+      g.fillStyle = lit ? "#fde68a" : "#d9b860";
+      g.fillRect(-4, top - 21, 8, 17);
+      g.fillStyle = lit ? "#fff7d6" : "#f0dc9a";
+      g.fillRect(-2, top - 17, 4, 9);
+      // stuha (vlaštovčí ocas) v barvě Rudého měsíce
+      const bx = 4,
+        by = top + 10;
+      akPoly(K21C.pd, [bx, by + 2, bx + 62, by + 4, bx + 52, by + 20, bx + 62, by + 36, bx, by + 34]);
+      akPoly(K21C.p, [bx, by, bx + 60, by + 2, bx + 50, by + 17, bx + 60, by + 32, bx, by + 32]);
+      g.strokeStyle = K21C.pl;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(bx, by + 3);
+      g.lineTo(bx + 57, by + 5);
+      g.moveTo(bx, by + 29);
+      g.lineTo(bx + 57, by + 29);
+      g.stroke();
+      g.font = "800 17px 'Baloo 2',Arial";
+      g.textAlign = "center";
+      g.fillStyle = "#FFFFFF";
+      g.fillText(TXT84.me, bx + 25, by + 22.5);
+      g.textAlign = "left";
+      g.fillStyle = "#eef3fa";
+      g.beginPath();
+      g.ellipse(0, -1, 20, 6, 0, 0, 7);
+      g.fill();
+    });
+  }
+  function k84Draw() {
+    if (!K84.on || !K21.fly || st === "menu") return;
+    const t0 = K84.pf ? performance.now() : 0,
+      low = isLowFx(),
+      wt = nvWait() || LT.frz;
+    let n = 0;
+    if (K84.me) {
+      const x = k84X(K84.me, wt);
+      if (x > -100 && x < VW + 40) k84Lamp(x, low, K84.mi >= 0 && K84.ti > K84.mi), n++;
+    }
+    for (const s of K84.G) {
+      const x = k84X(s, wt);
+      if (x > -120 && x < VW + 120) k84Sign(s, x, low), n++;
+    }
+    K84.vis = n;
+    if (K84.pf) (K84.pf.ms += performance.now() - t0), K84.pf.n++;
+  }
+  // krok letu: koho hráč právě předletěl (skóre letu je vyšší než jeho) → hláška pod pruhem a ukazatel přeskočí na dalšího
+  function k84Step() {
+    const T = K84.T;
+    if (K84.ti >= T.length) return;
+    const sc = score();
+    if (sc <= T[K84.ti].sc) return;
+    let n = 0,
+      first = null,
+      rec = false;
+    while (K84.ti < T.length && sc > T[K84.ti].sc) {
+      const q = T[K84.ti++];
+      if (q.me) rec = true;
+      else {
+        n++;
+        first = first || q;
+      }
+    }
+    K84.bump = flame;
+    const pl = 1 + T.slice(K84.ti).filter((q) => !q.me).length;
+    if (n) {
+      // hráči těsně za sebou (do 1 s) = jedna hláška, která se doplní („Petr a 2 další…“), ne tři pod sebou
+      const lt = K84.lt && K84.lt.q.l > 1.8 && toasts.indexOf(K84.lt.q) >= 0 ? K84.lt : null;
+      if (lt) {
+        n += lt.n;
+        first = lt.first;
+      }
+      const txt = t84(n < 2 ? "past" : n < 3 ? "past1" : n < 6 ? "past2" : "past5", { nm: first.nm, k: n - 1, n: pl }),
+        e = { k: "past", nm: first.nm, n, pl, txt, T: Math.round(rmT() * 10) / 10 };
+      if (lt) {
+        lt.q.txt = txt;
+        lt.q.tt = null;
+        lt.q.l = 2.8;
+        lt.n = n;
+        K84.log[lt.li] = e;
+      } else {
+        const q = { l: 2.8, txt, z: 1, k84: first };
+        toasts.push(q);
+        K84.lt = { q, n, first, li: K84.log.length };
+        K84.log.push(e);
+      }
+    }
+    if (rec) {
+      toasts.push({ l: 2.8, txt: TXT84.recNew, z: 1, ck: 1 });
+      K84.log.push({ k: "rec", pl, txt: TXT84.recNew, T: Math.round(rmT() * 10) / 10 });
+    }
+  }
+  // hláška o předletění: fialová pilulka s hlavičkou předletěného
+  function k84Toast(q, ty) {
+    const f = AKF.t,
+      w = akTW(f, q.tt) + 52,
+      x = W / 2 - w / 2,
+      av = k84Av(q.k84.look);
+    g.globalAlpha = Math.max(0, Math.min(1, q.l * 2.5));
+    akRR(K21C.pd, x, ty + 3, w, 27, 13.5);
+    akRR(K21C.p, x, ty, w, 27, 13.5);
+    if (av) g.drawImage(av, x + 5, ty + 3, 21, 21);
+    g.font = f;
+    g.fillStyle = AK.w;
+    g.fillText(q.tt, x + 33, ty + 19);
+  }
+  // ukazatel nejbližšího soupeře vpravo od pruhu kola (tam, kam najíždí karta splněné mise – ta má přednost)
+  function k84Hud() {
+    K84.hud = null;
+    if (!K84.on || (st !== "play" && st !== "dead") || (k7Q[0] && k7F)) return;
+    const T = K84.T,
+      q = T[K84.ti],
+      opp = T.slice(K84.ti).filter((o) => !o.me).length,
+      fN = AKF.t,
+      fS = "700 13px 'Baloo 2',Arial",
+      fC = AKF.b;
+    let nm, sub, cd = "", subC = AK.wl, tile = 0;
+    if (!q) {
+      nm = TXT84.first;
+      sub = TXT84.recNew;
+      subC = AK.y;
+      tile = 2;
+    } else {
+      cd = String(Math.max(1, Math.ceil(q.p - rmT() - 1e-6)));
+      if (q.me) {
+        nm = opp ? TXT84.rec : TXT84.first;
+        sub = opp ? t84("place", { n: opp + 1 }) : TXT84.firstS;
+        tile = 1;
+      } else {
+        nm = k84Cut(fN, q.nm, 122);
+        sub = q.pos ? t84("place", { n: q.pos }) : "";
+      }
+    }
+    const tw = Math.max(akTW(fN, nm), akTW(fS, sub)),
+      cw = cd ? akTW(fS, TXT84.za) + 5 + akNW(fC, cd) + 3 + akTW(fC, "s") : 0,
+      w = Math.ceil(42 + tw + (cw ? 14 + cw : 0) + 13),
+      x = 892 - w,
+      b = isLowFx() ? 0 : Math.max(0, 1 - (flame - K84.bump) / 0.3),
+      y0 = 6 - 5 * Math.sin(b * Math.PI);
+    K84.hud = { x, y: 6, w, h: 43, nm, sub, cd, tile };
+    akRR(AK.sh, x, y0 + 3, w, 40, 12);
+    akRR(AK.nv, x, y0, w, 40, 12);
+    if (tile) {
+      akRR(tile === 2 ? AK.y : K21C.p, x + 6, y0 + 6, 28, 28, 8);
+      g.font = "800 13px 'Baloo 2',Arial";
+      g.fillStyle = tile === 2 ? AK.sh : AK.w;
+      g.textAlign = "center";
+      g.fillText(tile === 2 ? "1." : TXT84.me, x + 20, y0 + 25);
+      g.textAlign = "left";
+    } else {
+      const av = k84Av(q.look);
+      if (av) g.drawImage(av, x + 6, y0 + 6, 28, 28);
+    }
+    g.font = fN;
+    g.fillStyle = AK.w;
+    g.fillText(nm, x + 42, y0 + 18.5);
+    g.font = fS;
+    g.fillStyle = subC;
+    g.fillText(sub, x + 42, y0 + 33);
+    if (cd) {
+      let cx = x + w - 13 - cw;
+      g.fillStyle = AK.wl;
+      g.fillText(TXT84.za, cx, y0 + 27);
+      cx += akTW(fS, TXT84.za) + 5;
+      g.font = fC;
+      g.fillStyle = AK.y;
+      for (const ch of cd) {
+        g.fillText(ch, cx, y0 + 27.5);
+        cx += akTW(fC, ch);
+      }
+      g.fillText("s", cx + 3, y0 + 27.5);
+    }
+  }
+  // ---- mety týdne a první let dne (stav ze serveru: nr_info.rm_mety = { p: [[skóre, dárky] × 3], mam: [1, 2], den: { s, d, je } }) ----
+  function k84Info() {
+    const m = (N8.st().info || {}).rm_mety;
+    if (!m || !Array.isArray(m.p) || m.p.length !== 3 || m.p.some((q) => !Array.isArray(q) || !(+q[0] > 0) || !(+q[1] > 0))) return null;
+    return { p: m.p.map((q) => [+q[0], +q[1]]), mam: Array.isArray(m.mam) ? m.mam.map(Number) : [], den: m.den && +m.den.d > 0 ? { d: +m.den.d, s: +m.den.s || 0, je: !!m.den.je } : null };
+  }
+  // blok tří met na obrazovce před startem (mezi měsícem a pravidly); první nesplněná je zvýrazněná a říká, kolik sekund chybí
+  function k84PreH(I) {
+    const wb = k21Wb(),
+      nx = [0, 1, 2].find((i) => I.mam.indexOf(i + 1) < 0);
+    return (
+      '<div class="k84m" id="k84M" role="group" aria-label="' + TXT84.mety + '">' +
+      I.p
+        .map((q, i) => {
+          const ok = I.mam.indexOf(i + 1) >= 0,
+            s = Math.round(rmP(q[0])),
+            ms = wb > 0 && wb < q[0] ? k84Gap(wb, q[0]) : 0;
+          return (
+            '<div class="k84t' + (ok ? " ok" : i === nx ? " nx" : "") + '" data-m="' + (i + 1) + '"><i>' + K12MED(i + 1) + "</i><b>" + TXT84.mN[i] + "</b><strong>+" + akN(q[1]) + ai("gift") + "</strong><span>" +
+            (ok ? ai("check") + TXT84.have : i === nx && ms ? t84("miss", { n: ms }) : t84("from", { n: s })) + "</span></div>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+  const k84DayH = (I) => (I.den && !I.den.je ? '<div class="k84d" id="k84D">' + TXT84.day + " <b>+" + akN(I.den.d) + "</b>" + ai("gift") + "</div>" : "");
+  // po letu: co server právě připsal (odpověď letu) → oslavné karty; stav v nr_info se srovná hned, ať další start ukazuje pravdu
+  function k84Cards(d) {
+    const M = d && Array.isArray(d.meta) ? d.meta.filter((q) => q && +q.m >= 1 && +q.m <= 3 && +q.d > 0) : [],
+      den = d ? +d.den || 0 : 0,
+      C = [];
+    if (!M.length && !den) return C;
+    for (const q of M) C.push({ c: "k84c", svg: K12MED(+q.m), h: t84("metaH", { n: TXT84.mN[q.m - 1] }), r: '<em class="p3g">+' + akN(+q.d) + ai("gift") + "</em>" });
+    if (den) C.push({ c: "k84c dn", ic: "check", h: TXT84.day, r: '<em class="p3g">+' + akN(den) + ai("gift") + "</em>" });
+    K84.res = { meta: M.map((q) => +q.m), den };
+    K84.endB = M.reduce((a, q) => a + +q.d, 0) + den;
+    const R = (N8.st().info || {}).rm_mety;
+    if (R) {
+      if (Array.isArray(R.mam)) for (const q of M) if (R.mam.indexOf(+q.m) < 0) R.mam.push(+q.m);
+      if (den && R.den) R.den.je = true;
+    }
+    return C;
+  }
+  // ===================== konec bloku K84 =====================
   // <<< K21
   // >>> K32 – PLYNULÝ PŘECHOD MEZI KAPITOLAMI BEZ BRÁNY (roky 2+ a Rudý měsíc)
   // Mezi kapitolami je pás země široký PR.L px, jede rychlostí světa a jeho střed projede Santou přesně v t = PEND.
@@ -17326,7 +17756,8 @@ body.tight .sh-root .sh-grid.k17g {
             // K21: odpověď letu Rudého měsíce – pořadí v Týdnu (měřítko 'rm' = nejlepší let týdne)
             const up = d.novy_rekord && d.tyden_misto_pred != null && d.tyden_misto < d.tyden_misto_pred ? d.tyden_misto_pred - d.tyden_misto : 0;
             if (S.info && d.rekord) S.info.rm_tyden = d.rekord;
-            return { score: d.skore, best: d.rekord, old_best: d.rekord_pred || 0, new_best: !!d.novy_rekord, rank: d.tyden_misto, rank_old: d.tyden_misto_pred, total: d.hracu, day_rank: d.den_misto, week_rank: d.tyden_misto, passed: [], passed_n: up, _rm: true };
+            if (!(pe && d.pen) && d.pen && PEN.srv()) PEN.apply(d.pen); // K84: mety připsané letu bez položky peněženky
+            return { meta: d.rm_mety, den: d.rm_den, score: d.skore, best: d.rekord, old_best: d.rekord_pred || 0, new_best: !!d.novy_rekord, rank: d.tyden_misto, rank_old: d.tyden_misto_pred, total: d.hracu, day_rank: d.den_misto, week_rank: d.tyden_misto, passed: [], passed_n: up, _rm: true };
           }
           const rows = (d.okoli || []).map(row),
             mi = rows.findIndex((r) => r.is_me);
@@ -19165,7 +19596,7 @@ body.tight .sh-root .sh-grid.k17g {
       (R21
         ? '<div class="p3h">' + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
         : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + path()) +
-      '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
+      '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn + (R21 ? K84.endB : 0) : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
       '<div class="p3b">' + ones[0] + (next ? BT("next", TXTU.next) : BT("retry", TXTU.again)) + ones[1] + "</div>" +
       '<div class="p3sq">' + akSq("akHome", "home", TXTU.home).replace("</button>", ((od().b && od().b !== "naskok") || od().n.length ? '<i class="odt"></i>' : "") + "</button>") + (mnVidi("mapa") ? akSq("mapB", "map", TXTU.map) : "") + (next ? akSq("goR", "retry", TXTU.again) : "") + "</div>" +
       (buy
@@ -19207,11 +19638,13 @@ body.tight .sh-root .sh-grid.k17g {
         if (!cs.isConnected) return;
         const u = Math.min(1, (performance.now() - t0) / 900),
           e = 1 - Math.pow(1 - u, 3);
-        cs.textContent = "+" + akN(Math.round(earn * e));
+        cs.textContent = "+" + akN(Math.round(earn * e) + (R21 ? K84.endB : 0));
         if (cn) cn.textContent = akN(Math.round(sc * e));
         if (u < 1) setTimeout(an, 33);
+        else endSumDone = true;
       })();
     }
+    let endSumDone = !!quiet;
     const D = $(".p3d");
     // Náskok a Štít se představí tady u Znovu, až doběhnou oslavy (v menu leží pod Hrát, kam se bublina nevejde)
     const naskok = () => {
@@ -19226,6 +19659,12 @@ body.tight .sh-root .sh-grid.k17g {
     const onRows = (rows, d) => {
       if (!root.isConnected) return;
       if (R21) {
+        // K84: mety týdne a první let dne, které server právě připsal → oslavné karty a součet dárků
+        if (!quiet && !K84.res) {
+          const C84 = k84Cards(d);
+          C84.forEach(add);
+          if (C84.length && $(".p3sum span") && endSumDone) $(".p3sum span").textContent = "+" + akN(earn + K84.endB);
+        }
         // K79: tabulka týdne kolem hráče, posun o místa, karta „Kdyby týden skončil teď“
         return k79Fill(root, rows, d, { sc, best: isBest, k: K21.res.k, quiet });
       }
@@ -31368,6 +31807,11 @@ body.tight .sh-root .sh-grid.k17g {
         tyN += 27;
         continue;
       }
+      if (q.k84) {
+        k84Toast(q, toastY(q, tyN));
+        tyN += 34;
+        continue;
+      }
       const ty = toastY(q, tyN),
         done = !!q.ck,
         w = akTW(AKF.t, q.tt) + (q.z ? 30 : 66),
@@ -31740,6 +32184,7 @@ body.tight .sh-root .sh-grid.k17g {
     lisTile(x0 - 16, yy, pas);
     lisTile(x0 + bw + 16, yy, pas + 1);
     lisKolo(x0 - 41, yy);
+    k84Hud(); // K84: nejbližší soupeř před hráčem
   }
   // >>> BOD2-NÁVRH – tři velmi nenápadné značky záchytného bodu k výběru, jen ze souboru (?bod2=1..3). Po výběru smazat i s voláními.
   // Místo se určí jednou, za pravým okrajem, a jede se zemí. d = místo v ujeté dráze, b = bod (s roku), hit = čas průletu.
@@ -31997,6 +32442,7 @@ body.tight .sh-root .sh-grid.k17g {
         recMarker(fxp, flame - rmT0);
       }
     }
+    if (K84.on) k84Draw(); // K84: cedulky soupeřů a vlastní rekord týdne (za herní vrstvou)
     if (BOD2) bod2Step(); // BOD2-NÁVRH
     for (const p of prs) present(p);
     for (const o of obs) drawOb(o);
@@ -32296,6 +32742,9 @@ body.tight .sh-root .sh-grid.k17g {
       rok3: (n) => (n == null ? { z: R3.z.slice(), a: R3.a, b: R3.b, G: R3.G, sck: sc.map((o) => o.z), yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
       k32: () => ({ kind: slKind, lcs, fx, sky: skyC, on: PR.on, lo: PR.lo, hd: PR.hd, qi: PR.qi, qn: PR.q ? PR.q.length : 0, pz: prPas(PX), f: prF(PX), m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, PR }),
       
+      k84: () => ({ on: K84.on, W: K84.W, T: K84.T.map((q) => ({ nm: q.nm, sc: q.sc, p: q.p, me: !!q.me, pos: q.pos })), ti: K84.ti, mi: K84.mi, vis: K84.vis || 0, hud: K84.hud, log: K84.log.slice(), res: K84.res, endB: K84.endB, info: k84Info(), pf: K84.pf || null,
+        G: K84.G.map((s) => ({ nm: s.q.nm, n: s.n, p: s.p, d: s.d, a: s.a, w: s.w || 0, x: st === "menu" ? null : k84X(s, true) })), me: K84.me ? { p: K84.me.p, d: K84.me.d, x: k84X(K84.me, true) } : null, gy: GROUND + 4, PX, VW }),
+      k84do: { P: rmP, D: rmD, gap: k84Gap, rows: k84Rows, pf: (v) => (K84.pf = v ? { ms: 0, n: 0 } : null), off: (v) => (K84.on = !v && K84.T.length > 0) },
       k79: () => K79.st, k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, scP: rmSc, v: rmV, g: rmG, e: rmE, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),

@@ -196,7 +196,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     // K79 (26. 12.): místo pruhu 4 krajin je po letu tabulka týdne (okno 5 řádků kolem hráče), pruh se už nekreslí
     ok(`B8 ${n}: po letu stuha, rekord týdne v Podrobnostech, tabulka Týden (řádky 2.–6.) místo pruhu krajin`, /^(Rudý měsíc|Nový rekord)$/.test(e.rib) && /rekord týdne · kolo 1/i.test(e.rec) && e.strip === 0 && e.tb === 'Týden' && e.rows === '2.3.4.5.6.' && e.lb === 'Týden', e);
     ok(`B9 ${n}: fialové Znovu a vlastní řádek, bez Náskoku a Štítu`, e.go === 'rgb(122, 60, 240)' && e.me === 'rgb(122, 60, 240)' && e.sl === 0, e);
-    ok(`B10 ${n}: karta „Kdyby týden skončil teď“: místo, odměna, kolik chybí`, /Kdyby týden skončil teď/.test(e.iff) && /4\. místo/.test(e.iff) && /3\s000/.test(e.iff) && /do 3\. místa chybí 1\s721/.test(e.iff), e);
+    ok(`B10 ${n}: karta „Kdyby týden skončil teď“: místo, odměna, kolik chybí`, /Kdyby týden skončil teď/.test(e.iff) && /4\. místo/.test(e.iff) && /3\s000/.test(e.iff) && /do 3\. místa chybělo 3\ss1\s721 bodů/.test(e.iff), e);
     const q = await ev(LAY, ['.p3h', '.k79', '.k79p', '.p3sum', '.p3nr', '#p3M', '#go', '.p3sq', '#shopO']);
     ok(`B11 ${n}: po letu uvnitř plochy, bez překryvů a přetečení textu`, !q.out.length && !q.over.length && !q.clip.length, q);
     if (OUT && n === 'pc') await page.screenshot({ path: OUT + '/k21-poletu-' + n + '.png' });
@@ -375,7 +375,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok(`H2 ${n}: tabulka týdne: 5 řádků kolem hráče (2.–6.), hráč uprostřed, řádky pod sebou po 49`, a1.pos === '2.3.4.5.6.' && a1.mi === 2 && a1.st.n === 5 && !a1.meTf && a1.rows.every((y, i) => !i || Math.abs(y - a1.rows[i - 1] - 49 * (vp.height / 720)) < 1.5), a1);
     ok(`H3 ${n}: řádek hráče fialově zvýrazněný`, a1.meBg === 'rgb(122, 60, 240)', a1.meBg);
     ok(`H4 ${n}: zelený štítek se šipkou nahoru a počtem míst „2“ (CSS trojúhelník, žádný znak ani emoji)`, a1.u === '2' && a1.uBg === 'rgb(31, 191, 116)' && a1.uVis === 'visible' && a1.uAft === '11px' && !a1.emoji && a1.st.up === 2, a1);
-    ok(`H5 ${n}: pod tabulkou „Nový rekord týdne · kolo 1“ žlutě, karta odměny s místem a tím, kolik chybí`, /^Nový rekord týdne · kolo 1$/.test(a1.note) && a1.noteC === 'rgb(255, 210, 31)' && /4\. místo/.test(a1.card) && /3\s000/.test(a1.card) && /do 3\. místa chybí 1\s722/.test(a1.card), a1);
+    ok(`H5 ${n}: pod tabulkou „Nový rekord týdne · kolo 1“ žlutě, karta odměny s místem a tím, kolik chybí`, /^Nový rekord týdne · kolo 1$/.test(a1.note) && a1.noteC === 'rgb(255, 210, 31)' && /4\. místo/.test(a1.card) && /3\s000/.test(a1.card) && /do 3\. místa chybělo 4\ss1\s722 bodů/.test(a1.card), a1);
     ok(`H6 ${n}: žádný pruh kapitol, žádný slot gadgetu; Znovu fialové, Domů / Mapa / Podrobnosti na místě`, a1.strip === 0 && a1.slot === 0 && a1.go === 'rgb(122, 60, 240)' && a1.btn === 'true,true,true,true', a1);
     let q = await ev(LAY2, SEL);
     ok(`H7 ${n}: posun – vše uvnitř plochy, nic se nepřekrývá ani nepřetéká, nejmenší písmo aspoň 12 px`, !q.out.length && !q.over.length && !q.clip.length && a1.fmin >= 12, [q, a1.fmin]);
@@ -412,6 +412,127 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok(`H13 ${n}: klasický let po letu nemá tabulku týdne ani kartu odměny (cesta pasáží zůstala)`, await ev(() => !document.querySelector('.k79,.k79p,.k21e') && !!document.querySelector('.p3y') && document.querySelectorAll('.p3yn').length >= 9));
     allErrs.push(...errs.map((x) => 'K79 ' + n + ': ' + x));
     await browser.close();
+  }
+  // ---------- I) K84 (26. 12.): soupeři v letu (cedulky, ukazatel, předletění), mety týdne a první let dne
+  {
+    const rmSc = (p) => { const q = Math.round(p * 1000); return Math.floor((250000 * q + q * q) / 500000); };
+    const LK = ['{"c":"peng"}', '{"c":"robot"}', '', '{"c":"elf"}', '{"c":"neexistuje"}', 'rozbité', '{"c":"snow"}'];
+    const tab = (a) => a.slice().sort((x, y) => y[1] - x[1]).map(([nm, p], i) => ({ pos: i + 1, display_name: nm, score: rmSc(p), lvl: 2, look: LK[i % LK.length], is_me: nm === 'Ty' }));
+    // časy letu soupeřů (s): Matěj 2 s je před hranicí P0 (cedulku nemá), Bára + Viktorie + Petr jsou u sebe (jedna cedulka +2)
+    const WT = [['Klára', 31], ['Jan Maximilián Dlouhý', 24.5], ['Bára Nováková', 19.3], ['Viktorie', 19.15], ['Petr', 19], ['Ty', 15], ['Ondra', 11], ['Eliška', 7.5], ['Matěj', 2]];
+    const INFO = (mam, je) => ({ rm_mety: { p: [[37200, 300], [120000, 1000], [330000, 3000]], mam, den: { s: 20, d: 200, je } } });
+    for (const [n, vp, touch] of [['pc', { width: 1280, height: 720 }], ['tl', { width: 844, height: 390 }, 1]]) {
+      const { browser, page, errs } = await open(vp, { name: 'Ty', ls: Object.assign({ 'xm-santa-k21': null }, LS0), touch });
+      const ev = (f, a) => page.evaluate(f, a);
+      const pre = async (W, wbp, info, lo) => {
+        await ev(([W, wb, info, lo]) => { const T = __t; T.k21do.set({ S: { v: 2, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); __fx.setLowFx(!!lo); T.k84do.rows(null); T.lbBoard(W ? { week: W, day: W, all: W } : null); T.n8().info = info || null; T.menu(); T.k21do.pre(); }, [W, wbp ? rmSc(wbp) : 0, info, lo]);
+        await page.waitForTimeout(350);
+      };
+      const go = () => ev(() => { window.__frz = true; window.__god = true; __t.set('norev', 1); document.getElementById('go').click(); });
+      // let po snímcích do času T (s); vrací, co se cestou stalo: polohu první cedulky v okamžiku předletění, největší šířku ukazatele…
+      const flyTo = (T) => ev((T) => { const t = __t, o = { cross: [], hudMax: 0, hudMinX: 999, cds: [], vis: 0, tiles: {} }; let ti = t.k84().ti, n = 0;
+        while (t.k21().pos < T - 1e-6 && n++ < 20000) { const k0 = t.k84(), T0 = t.k21().pos; t.step(1 / 60); if (n % 6 === 0) t.draw(); const k = t.k84();
+          if (k.ti > ti) { t.draw(); const q = k0.T[ti], g = k.G.find((s) => Math.abs(s.p - q.p) < 1e-9); o.cross.push({ nm: q.nm, me: q.me, T: t.k21().pos, p: q.p, x: q.me ? (k.me || {}).x : g ? g.x : null, v: t.k21().v, PX: k.PX }); ti = k.ti; }
+          if (k.hud) { o.hudMax = Math.max(o.hudMax, k.hud.x + k.hud.w); o.hudMinX = Math.min(o.hudMinX, k.hud.x); o.tiles[k.hud.nm + '|' + k.hud.sub] = 1; if (n % 30 === 0 && k.T[k.ti]) o.cds.push([+k.hud.cd, Math.ceil(k.T[k.ti].p - T0 - 1e-6), Math.ceil(k.T[k.ti].p - t.k21().pos - 1e-6)]); }
+          o.vis = Math.max(o.vis, k.vis); }
+        t.draw(); return o; }, T);
+      // 1) cedulky: počet, poloha podle skóre, seskupení
+      const W = tab(WT);
+      await pre(W, 15, INFO([], false));
+      await go();
+      const k0 = await ev(() => { const k = __t.k84(), d = __t.k84do; return { k, chk: k.T.map((q) => [Math.abs(d.P(q.sc) - q.p) < 1e-9, __t.k21do.scP(q.p) - q.sc]), D: [0, 10, 40, 100, 300].map((T) => { let s = 0; for (let i = 0; i < T * 200; i++) s += __t.k21do.v((i + 0.5) / 200) / 200; return [Math.round(s), Math.round(d.D(T))]; }), g: { o: __t.g().obs.length, b: __t.g().balls.length, p: __t.g().prs.length } }; });
+      ok(`I1 ${n}: cíle = 8 soupeřů + vlastní rekord, seřazené podle skóre; čas z obráceného vzorce skóre`, k0.k.on && k0.k.T.length === 9 && k0.k.T.every((q, i, A) => !i || A[i - 1].sc <= q.sc) && k0.k.T.filter((q) => q.me).length === 1 && k0.chk.every((c) => c[0] && Math.abs(c[1]) <= 1), [k0.k.T, k0.chk]);
+      ok(`I2 ${n}: dráha rmD = integrál rychlosti rmV (0, 10, 40, 100, 300 s)`, k0.D.every((q) => Math.abs(q[0] - q[1]) <= 2), k0.D);
+      ok(`I3 ${n}: cedulky: Matěj (2 s) žádnou, tři u sebe jedna s „+2“, vlastní rekord zvlášť (lucerna TY)`, k0.k.G.map((g) => g.nm + '+' + g.n).join() === 'Eliška+0,Ondra+0,Petr+2,Jan Maximilián Dlouhý+0,Klára+0' && !!k0.k.me && Math.abs(k0.k.me.p - 15) < 0.01, k0.k.G);
+      ok(`I4 ${n}: cedulky nejsou překážky, koule ani dárky (seznamy trati beze změny)`, k0.g.o === 0 && k0.g.b === 0 && k0.g.p === 0, k0.g);
+      const f1 = await flyTo(32.5);
+      const tol = (c) => Math.abs(c.x - c.PX) <= c.v / 60 + 3;
+      ok(`I5 ${n}: cedulka stojí tam, kde hráč soupeře předletí (v okamžiku předletění je u Santy; 5 cedulek + lucerna)`, f1.cross.length === 9 && f1.cross.filter((c) => c.x != null).length === 6 && f1.cross.filter((c) => c.x != null).every(tol) && f1.cross.every((c) => c.T - c.p >= -1e-6 && c.T - c.p < 0.05), f1.cross);
+      const k1 = await ev(() => __t.k84());
+      ok(`I6 ${n}: cedulky se neslévají: rozestup aspoň 250 px a tabulka nejvýš 244 px`, k1.G.every((g, i, A) => (!i || g.d - A[i - 1].d >= 250) && g.w > 0 && g.w <= 244), k1.G.map((g) => [Math.round(g.d), g.w]));
+      ok(`I7 ${n}: ukazatel v liště: vpravo od pruhu kola (x ≥ 612), vlevo od pauzy (≤ 893), odpočet = sekundy do dorovnání`, f1.hudMinX >= 612 && f1.hudMax <= 893 && f1.cds.length > 20 && f1.cds.every((c) => c[0] === c[1] || c[0] === c[2]), [f1.hudMinX, f1.hudMax, f1.cds.slice(0, 6)]);
+      const lg = k1.log.map((q) => q.txt);
+      ok(`I8 ${n}: předletění: hláška se jménem a místem, tři naráz v jedné, vlastní rekord „Nový rekord týdne“`, lg.join('|') === 'Matěj je za tebou · 8. místo|Eliška je za tebou · 7. místo|Ondra je za tebou · 6. místo|Nový rekord týdne|Petr a 2 další jsou za tebou · 3. místo|Jan Maximilián Dlouhý je za tebou · 2. místo|Klára je za tebou · 1. místo', lg);
+      ok(`I9 ${n}: ukazatel přeskakuje na dalšího; vlastní rekord „Tvůj rekord“, na konci „Jsi první · Nový rekord týdne“`, ['Eliška|8. místo', 'Ondra|7. místo', 'Tvůj rekord|6. místo', 'Petr|5. místo', 'Klára|1. místo'].every((q) => f1.tiles[q]) && k1.hud && k1.hud.nm === 'Jsi první' && k1.hud.sub === 'Nový rekord týdne' && !k1.hud.cd && k1.ti === 9, [Object.keys(f1.tiles), k1.hud]);
+      // výkon: kreslení cedulek v průměru za snímek (600 snímků, cedulky na obrazovce)
+      const pf = await ev(() => { const t = __t; t.menu(); t.k21do.pre(); window.__frz = true; window.__god = true; document.getElementById('go').click(); t.k84do.pf(1); let on = 0; const t0 = performance.now(); for (let i = 0; i < 600; i++) { t.step(1 / 60); t.draw(); on += t.k84().vis ? 1 : 0; } const all = (performance.now() - t0) / 600, p = t.k84().pf; t.k84do.pf(0); return { ms: p.ms / p.n, n: p.n, on, all }; });
+      ok(`I10 ${n}: výkon: kreslení cedulek v průměru pod 0,3 ms na snímek (2 % z 16,7 ms; bez grafické karty)`, pf.n === 600 && pf.on > 100 && pf.ms < 0.3, pf);
+      // 2) jsem první, rekord přede mnou; a méně efektů
+      await pre(tab([['Ty', 12], ['Klára', 9], ['Ondra', 6]]), 12, null, 1);
+      await go();
+      const f2 = await flyTo(10);
+      const k2 = await ev(() => __t.k84());
+      ok(`I11 ${n}: jsem první: „Jsi první · tvůj rekord“ s odpočtem; při „méně efektů“ se cedulky kreslí taky`, k2.hud && k2.hud.nm === 'Jsi první' && k2.hud.sub === 'tvůj rekord' && k2.hud.cd === '2' && f2.vis >= 1 && f2.cross.length === 2, [k2.hud, f2.vis]);
+      await ev(() => __fx.setLowFx(false));
+      // 3) bez serveru, prázdná tabulka, klasika: nic
+      const offs = [];
+      for (const W0 of [null, []]) { await pre(W0, 15, null); await go(); const f = await flyTo(4); const k = await ev(() => __t.k84()); offs.push([k.on, k.hud, f.vis, k.G.length, k.log.length]); }
+      await ev(() => { const T = __t; T.menu(); T.k84do.rows([{ pos: 1, display_name: 'Klára', score: 5000 }]); window.__frz = true; T.start(); for (let i = 0; i < 120; i++) { T.step(1 / 60); T.draw(); } });
+      const kc = await ev(() => __t.k84());
+      ok(`I12 ${n}: bez připojení, s prázdnou tabulkou a v klasickém letu se nekreslí nic`, offs.every((q) => q[0] === false && q[1] == null && q[2] === 0 && q[3] === 0 && q[4] === 0) && kc.on === false && !kc.hud, [offs, kc.on, kc.hud]);
+      await ev(() => { window.__frz = false; __t.menu(); });
+      // 4) před startem: mety a první let dne
+      const PRE = () => { const st = document.querySelector('#ov .ak-st'), S = st.getBoundingClientRect(), R = (e) => e.getBoundingClientRect(), k = S.width / 1280, cs = (e) => getComputedStyle(e);
+        const sel = ['.k84m', '.k21ru', '#go', '.k21rt', '.k21pl', '.k21pr', '.k21rb', '.k21sl'], els = sel.map((s) => [s, st.querySelector(s)]).filter((q) => q[1]), out = [], over = [], clip = [];
+        for (const [s, e] of els.concat([['.k84d', st.querySelector('.k84d')]].filter((q) => q[1]))) { const r = R(e); if (r.left < S.left - 1 || r.top < S.top - 1 || r.right > S.right + 1 || r.bottom > S.bottom + 1) out.push(s); }
+        for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) { const a = R(els[i][1]), b = R(els[j][1]); if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) over.push(els[i][0] + ' × ' + els[j][0]); }
+        for (const e of st.querySelectorAll('.k84t, .k84t b, .k84t strong, .k84t span, .k21rl')) { const r = R(e), p = R(e.closest('.k84t, .k21rl')); if (e.scrollWidth > e.clientWidth + 1 || r.right > p.right + 1 || r.bottom > p.bottom + 1) clip.push(e.className || e.tagName); }
+        const d = st.querySelector('.k84d'), go = R(st.querySelector('#go')), mo = st.querySelector('.k21mo'), mr = mo && R(mo), m = st.querySelector('.k84m');
+        let fmin = 99; st.querySelectorAll('.k84m *, .k84d, .k84d *').forEach((e) => { if ([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) fmin = Math.min(fmin, parseFloat(cs(e).fontSize) * k); });
+        return { m84: st.classList.contains('m84'), tiles: [...st.querySelectorAll('.k84t')].map((e) => (e.classList.contains('ok') ? 'ok' : e.classList.contains('nx') ? 'nx' : '-') + ':' + e.textContent.replace(/\s+/g, ' ')), day: d ? d.textContent.replace(/\s+/g, ' ') : null, dayVis: d ? (go.left - R(d).left) / k : 0, dayTxt: d ? R(d.querySelector('.ak-ic')).right <= go.left + 1 : null,
+          moon: mr && m ? R(m).top - mr.bottom : null, ru: Math.round(R(st.querySelector('.k21rl')).height / k), emoji: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(st.textContent.replace('∞', '')), fmin: Math.round(fmin * 10) / 10, out, over, clip }; };
+      await pre(W, 131, INFO([1], false));
+      const p1 = await ev(PRE);
+      ok(`I13 ${n}: před startem tři mety: Bronz splněno, Stříbro zvýrazněné s „chybí 19 s“, Zlato „od 300 s letu“`, p1.m84 && p1.tiles.length === 3 && /^ok:Bronz\+300 ?splněno$/.test(p1.tiles[0]) && /^nx:Stříbro\+1\s000 ?chybí 19 s$/.test(p1.tiles[1]) && /^-:Zlato\+3\s000 ?od 300 s letu$/.test(p1.tiles[2]), p1.tiles);
+      ok(`I14 ${n}: štítek „První let dne +200“ vedle tlačítka Letět, celý text vidět`, /^První let dne \+200$/.test((p1.day || '').trim()) && p1.dayVis > 150 && p1.dayTxt === true, [p1.day, p1.dayVis, p1.dayTxt]);
+      ok(`I15 ${n}: před startem se vše vejde: nic mimo plochu, bez překryvů a přetečení, měsíc nad metami, písmo aspoň ${touch ? 8.5 : 15} px, žádné emoji`, !p1.out.length && !p1.over.length && !p1.clip.length && p1.moon >= 0 && p1.fmin >= (touch ? 8.5 : 15) && !p1.emoji, p1);
+      await pre(W, 310, INFO([1, 2, 3], true));
+      const p2 = await ev(PRE);
+      ok(`I16 ${n}: vše splněno a první let dne vybrán: tři „splněno“, štítek není`, p2.tiles.every((q) => /^ok:.*splněno$/.test(q)) && p2.day === null && !p2.out.length && !p2.over.length && !p2.clip.length, p2);
+      await pre(W, 131, { meritko: 'rm', rm_v: 2 });
+      const p3 = await ev(PRE);
+      ok(`I17 ${n}: server bez met (starší SQL): mety ani štítek nejsou, obrazovka jako dřív (pravidla 92 px)`, !p3.m84 && !p3.tiles.length && p3.day === null && p3.ru === 92 && !p3.over.length, p3);
+      // 5) po letu: karty mety a prvního letu dne, součet dárků, odstup ve vteřinách
+      await pre(W, 15, INFO([1], false));
+      await go();
+      await flyTo(22);
+      const sc = await ev((d) => { window.__god = false; __t.lb(d); __t.n8die(); window.__frz = false; return __t.k21().res.sc; }, { rank: 3, rank_old: 6, new_best: true, total: 9, passed: [], passed_n: 3, meta: [{ m: 2, d: 1000 }], den: 200 });
+      await ev((W2) => __t.lbBoard({ week: W2, all: W2 }), tab(WT.map((q) => (q[0] === 'Ty' ? ['Ty', 22] : q))).map((r) => (r.is_me ? Object.assign(r, { score: sc }) : r)));
+      await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
+      // oslavné karty jdou po dvou za sebou (první může být splněná mise): sbírá se 10 s, co se ukázalo, a jestli něco zakryly
+      await ev(() => { const seen = (window.__c84 = { t: [], cls: [], over: false }), st = document.querySelector('#ov .ak-st'), R = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 6 && a.right > b.left + 6 && a.top < b.bottom - 6 && a.bottom > b.top + 6; // 6 px: karta při naskočení na okamžik přeroste (akPop)
+        const iv = setInterval(() => { if (!st.isConnected) return clearInterval(iv); const S = R(st); for (const c of st.querySelectorAll('.p3cel .p3c:not(.out)')) { const x = c.textContent.replace(/\s+/g, ' '); if (seen.t.indexOf(x) < 0) { seen.t.push(x); seen.cls.push(c.className); }
+          for (const q of ['#go', '.k79', '.k79p']) { const e = st.querySelector(q); if (e && hit(R(c), R(e))) seen.over = q; } if (R(c).right > S.right + 1 || R(c).left < S.left - 1) seen.over = 'mimo plochu'; } }, 120); });
+      await page.waitForFunction(() => window.__c84.t.some((x) => /První let dne/.test(x)), null, { timeout: 12000 }).catch(() => {});
+      await page.waitForTimeout(900);
+      const e1 = await ev(() => { const st = document.querySelector('#ov .ak-st'), S = st.getBoundingClientRect(), R = (e) => e.getBoundingClientRect(), C = [...st.querySelectorAll('.p3cel .p3c')], sum = st.querySelector('.p3sum'), go = st.querySelector('#go'), k79 = st.querySelector('.k79'), card = st.querySelector('.k79p');
+        const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        return { cards: window.__c84.t.filter((x) => !/Mise|Úroveň|medaile|Odemčeno/.test(x)), cls: window.__c84.cls.filter((c) => /k84c/.test(c)), cOver: window.__c84.over, sum: sum.textContent.replace(/\s/g, ''), res: __t.k84().res, endB: __t.k84().endB, info: __t.n8().info.rm_mety, card: card ? card.textContent.replace(/\s+/g, ' ') : '', small: card && card.querySelector('small') && getComputedStyle(card.querySelector('small')).display !== 'none' ? Math.round(parseFloat(getComputedStyle(card.querySelector('small')).fontSize) * S.width / 1280 * 10) / 10 : 0,
+          out: C.concat([sum, card]).some((e) => { const r = R(e); return r.left < S.left - 1 || r.right > S.right + 1 || r.bottom > S.bottom + 1; }), over: hit(R(card), R(k79)) || hit(R(card), R(go)) }; });
+      const earn = +e1.sum.replace(/\D/g, '');
+      ok(`I18 ${n}: po letu oslavné karty „Meta týdne: Stříbro +1 000“ a „První let dne +200“`, e1.cards.length === 2 && /^Meta týdne: Stříbro ?\+1\s000$/.test(e1.cards[0]) && /^První let dne ?\+200$/.test(e1.cards[1]) && e1.cls.length === 2 && JSON.stringify(e1.res) === '{"meta":[2],"den":200}', e1);
+      ok(`I19 ${n}: součet dárků po letu obsahuje i mety (aspoň 1 200) a stav met je hned srovnaný (Stříbro mám, první let dne vybrán)`, e1.endB === 1200 && earn >= 1200 && e1.info.mam.join() === '1,2' && e1.info.den.je === true, [e1.sum, e1.info]);
+      ok(`I20 ${n}: odstup i ve vteřinách: „do 2. místa chybělo 3 s“, body menším písmem (na telefonu se kvůli místu neukazují); karty nic nezakrývají`, /do 2\. místa chybělo 3\ss ?[\d\s]+ bodů/.test(e1.card) && (touch ? e1.small === 0 : e1.small >= 17) && !e1.out && !e1.over && !e1.cOver, e1);
+      await ev(() => { __t.end(true); });
+      await page.waitForTimeout(500);
+      const e2 = await ev(() => ({ cards: document.querySelectorAll('.p3cel .p3c').length, sum: +document.querySelector('.p3sum').textContent.replace(/\D/g, '') }));
+      ok(`I21 ${n}: návrat na obrazovku po letu: karty se neopakují, součet zůstává`, e2.cards === 0 && e2.sum === earn, e2);
+      await ev(() => { __t.menu(); __t.k21do.pre(); });
+      await page.waitForTimeout(300);
+      const p4 = await ev(PRE);
+      ok(`I22 ${n}: další start: Stříbro splněno, Zlato další („chybí“), štítek prvního letu dne zmizel`, /^ok:/.test(p4.tiles[1]) && /^nx:Zlato.*chybí \d+ s$/.test(p4.tiles[2]) && p4.day === null, p4);
+      // odpověď letu bez met (starší server) a let bez odměny: žádné karty, žádná chyba
+      await pre(W, 15, INFO([1], true));
+      await go();
+      await flyTo(8);
+      await ev((d) => { window.__god = false; __t.lb(d); __t.n8die(); window.__frz = false; }, { rank: 6, rank_old: 6, new_best: false, total: 9, passed: [], passed_n: 0 });
+      await page.waitForFunction(() => __t.econ().screen === 'end' && document.querySelector('.k79p'), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(700);
+      const e3 = await ev(() => ({ c: document.querySelectorAll('.p3cel .k84c').length, res: __t.k84().res, endB: __t.k84().endB, card: (document.querySelector('.k79p') || {}).textContent || '', W: !!__t.k84().W }));
+      ok(`I23 ${n}: let bez odměny: žádná karta mety; odstup „chybí“ (ne „chybělo“); tabulka uložená pro další pokus`, e3.c === 0 && e3.res === null && e3.endB === 0 && /do 5\. místa chybí \d+\ss/.test(e3.card) && e3.W, e3);
+      allErrs.push(...errs.map((x) => 'K84 ' + n + ': ' + x));
+      await browser.close();
+    }
   }
   ok('D1 bez chyb na stránce', !allErrs.length, allErrs.slice(0, 5));
   console.log(L.join('\n'));
