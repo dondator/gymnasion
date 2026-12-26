@@ -33,8 +33,10 @@
   const csSeen = (k) => !!CS.seen[C3.Y + ":" + k];
   // klepnutím jde přeskočit scéna už viděná v tomto roce a každá scéna od roku 2 (první zhlédnutí v roce 1 jen tlačítkem)
   const csFree = (k) => tScn || C3.Y >= 2 || (csSeen(k) && !CS.done) || C3.short;
-  // krátká verze: scéna už v tomto roce viděná, nebo rok 2 a dál (CS.force: 1 = vždy plná, 2 = vždy krátká, pro nástroje)
-  const csShort = (k) => (CS.force ? CS.force === 2 : !tScn && (C3.Y >= 2 || csSeen(k)));
+  // K90: každá scéna se v každém roce hraje jednou, a to celá; podruhé ve stejném roce se přeskočí (csRep). short = už viděná.
+  // (CS.force: 1 = vždy plná, 2 = krátká verze jako do K89, jen pro nástroje)
+  const csShort = (k) => (CS.force ? CS.force === 2 : !tScn && csSeen(k)),
+    csRep = () => C3.short && !CS.force;
   function csMark(k) {
     if (tScn || csSeen(k)) return;
     CS.seen[C3.Y + ":" + k] = 1;
@@ -1396,7 +1398,7 @@
     for (const p of prs) p.x -= v * dt;
     csFxStep(dt, v);
     csFallStep(dt, v);
-    if ((T > C3.end || PD.skip) && !passDone) {
+    if ((T > C3.end || PD.skip || csRep()) && !passDone) {
       passDone = true;
       CS.fall.length = 0;
       SFX.play("chapter");

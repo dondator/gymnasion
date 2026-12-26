@@ -341,7 +341,7 @@
         : yScAt(yFl, pas, t)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
-  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
+  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, let: 0, bag: 0 }; // K90: let = odměna za samotný let
   const GBV = { row: 2, del: 1, near: 1, smash: 1 };
   function gAdd(n, key) {
     n = Math.round(n);
@@ -349,7 +349,7 @@
     GB[key] += n;
     k5Add(n, key);
   }
-  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash + GB.val + GB.bag;
+  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash + GB.val + GB.let + GB.bag;
   // vzdálenost, kterou by hráč uletěl od začátku pasáže do času tt (start od záchytného bodu)
   function distAt(tt) {
     let d = 0;
@@ -402,7 +402,7 @@
     dist = 0;
     secP0 = 0;
     hhOn = false;
-    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
+    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, let: 0, bag: 0 };
     pts = 0;
     rawP = -1;
     gifts = 0;

@@ -8,7 +8,7 @@ const IDS = ['obchod', 'mise', 'postavy', 'rm', 'naskok', 'gadgety'];
 // let bez překážek na sec sekund od začátku úseku; to = kolik úseků přeletět
 const fly = ([to, sec]) => { const T = __t, e = () => T.k5set({ obs: [], prs: [], balls: [] }); window.__god = true; T.set('norev', 1); T.start(); T.set('tut', 3);
   for (let i = 0; i < 60 * 60 * 9 && T.econ().secU < to; i++) { if (T.g().st === 'play') e(); else if (i % 20 === 0 && T.csTap) T.csTap(); if (T.econ().screen === 'end') { document.getElementById('go').click(); } T.step(1 / 60); }
-  if (sec) { for (let i = 0; i < 60 * sec; i++) { e(); T.step(1 / 60); } } window.__god = false; T.n8die(); T.end(); return T.econ().screen; };
+  if (sec) { for (let i = 0; i < 60 * sec; i++) { e(); T.step(1 / 60); } } window.__god = false; const pd = T.g().st !== 'play'; for (let i = 0; i < 600 && T.g().st === 'pdone'; i++) { if (i % 20 === 19) T.csTap(); T.step(1 / 60); } if (!pd) { T.n8die(); T.end(); } return T.econ().screen; }; // K90: konec kapitoly ukáže obrazovku po letu sám, podruhé ji nevolat
 const menu = () => { const v = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; const o = __t.od();
   return { l: o.l, nx: o.nx, b: o.b, n: o.n.join(), vid: [['obchod', '#shopO'], ['mise', '#misB'], ['postavy', '.mnHt:not(#odN)'], ['rm', '#k21C'], ['naskok', '[data-one=head]'], ['gadgety', '[data-gs]']].filter((q) => v(q[1])).map((q) => q[0]).join(), zam: [...document.querySelectorAll('#odN')].map((e) => e.textContent), bub: [...document.querySelectorAll('.odb')].map((e) => e.querySelector('b').textContent), tec: document.querySelectorAll('.mn .odt').length, go: v('#go'), dar: v('#pfDaily'), map: v('#mapB'), poh: v('#gyPs'), med: v('#bdgB') }; };
 // překryvy v menu: tlačítka mezi sebou, bublina přes tlačítko, texty mimo zamčený prvek
@@ -27,9 +27,9 @@ const lay = () => { const S = document.querySelector('.ak-st').getBoundingClient
       await ev(() => __t.menu()); let m = await ev(menu);
       ok(`${vn} A0 nový hráč: Santa, Hrát, Nastavení a jeden zámek (Obchod)`, m.l === 0 && !m.vid && m.go && !m.dar && !m.map && !m.poh && !m.med && m.zam.length === 1 && /Obchod.*prvním letu/.test(m.zam[0]) && !m.bub.length, m);
       await snim(page, 'od0');
-      const kdy = { 1: 1, 3: 2, 8: 3, 15: 4, 20: 5, 30: 6 }; let L = 0;
-      for (let i = 1; i <= 30; i++) {
-        if (!kdy[i] && i !== 2 && i !== 29) { await ev(() => { __t.set('norev', 1); __t.start(); __t.set('tut', 3); __t.n8die(); __t.end(); }); continue; }
+      const kdy = { 1: 1, 5: 2, 12: 3, 20: 4, 28: 5, 40: 6 } /* K90 */; let L = 0;
+      for (let i = 1; i <= 40; i++) {
+        if (!kdy[i] && i !== 2 && i !== 39) { await ev(() => { __t.set('norev', 1); __t.start(); __t.set('tut', 3); __t.n8die(); __t.end(); }); continue; }
         await ev(fly, [0, 2]); const n = kdy[i];
         if (!n) { const o = await ev(() => __t.od()); ok(`${vn} A let ${i}: nic nového`, o.l === L, o); continue; }
         L = n; await page.waitForFunction(() => document.querySelector('.p3c'), null, { timeout: 15000 }).catch(() => 0);
@@ -47,7 +47,7 @@ const lay = () => { const S = document.querySelector('.ak-st').getBoundingClient
     // B) první let rovnou přes pět úseků: souhrn po letu, v menu jedna bublina, ostatní tečky
     {
       const { browser, page, errs } = await otevri({ 'xm:T-host:tut': 3 }), ev = (f, a) => page.evaluate(f, a);
-      const s = await ev(fly, [2, 5]); await page.waitForFunction(() => document.querySelector('.p3c'), null, { timeout: 15000 }).catch(() => 0);
+      const s = await ev(fly, [3, 5]); await page.waitForFunction(() => [...document.querySelectorAll('.p3c')].some((q) => /^Odemčeno/.test(q.textContent)), null, { timeout: 15000 }).catch(() => 0);
       let e = await ev(() => ({ o: __t.od(), c: [...document.querySelectorAll('.p3c')].map((q) => q.textContent), w: [...document.querySelectorAll('.p3c')].every((q) => q.getBoundingClientRect().right < innerWidth) }));
       ok(`${vn} B1 dlouhý první let: jedna oslava „Odemčeno: Obchod, Mise, Postavy, Rudý měsíc“`, s === 'end' && e.o.l === 4 && e.c.filter((t) => t === 'OdemčenoObchod, Mise, Postavy, Rudý měsíc').length === 1 && e.w, e);
       await snim(page, 'dlouhy-poletu');
@@ -58,13 +58,13 @@ const lay = () => { const S = document.querySelector('.ak-st').getBoundingClient
       await ev(() => __t.menu()); m = await ev(menu); ok(`${vn} B4 znovu v menu: tečky zůstaly jen u neotevřených`, m.tec === 2 && !m.bub.length, m);
       await page.click('#shopO'); await page.waitForTimeout(300); const t = await ev(() => [...document.querySelectorAll('.sh-tab')].map((e) => e.dataset.t + (e.classList.contains('lk') ? '!' : '')).join()); ok(`${vn} B5 obchod: jen odemčené záložky a nejbližší zamčená`, t === 'up,one!,char', t);
       // dál až za Předměstí: Náskok a Štít i Gadgety naráz → bublina v menu na Obchodu
-      await ev(() => __t.menu()); await ev(fly, [4, 3]); await ev(() => __t.menu()); await page.waitForTimeout(500); m = await ev(menu); q = await ev(lay);
+      await ev(() => __t.menu()); await ev(fly, [5, 3]); await ev(() => __t.menu()); await page.waitForTimeout(500); m = await ev(menu); q = await ev(lay);
       ok(`${vn} B6 dva kroky naráz: bublina Gadgety, všechno odemčeno, žádný zámek`, m.l === 6 && m.bub.join() === 'Gadgety' && !m.zam.length && !q.hit.length, [m, q]); await snim(page, 'dlouhy-menu2');
       ok(`${vn} B chyby stránky`, !errs.length, errs.slice(0, 2)); await browser.close();
     }
     if (vn === '1280') {
       // C) starý hráč, postup z jiného zařízení, koupený gadget, nedokončený let
-      for (const [n, ls, l] of [['bez letů s rekordem', { best: 5000 }, 1], ['40 letů, Les', { fl: 40, sec: 0 }, 6], ['2 lety, za Vesnicí', { fl: 2, sec: 2, pas: 0 }, 4], ['rok 3', { fl: 9, sec: 12, pas: 4, yr: 3 }, 6], ['koupený gadget', { fl: 9, sec: 3, pas: 1, gad: ['cap'] }, 6], ['záloha z jiného zařízení', { fl: 40, sec: 3, pas: 1, odk: { l: 0, f: 0, b: '', n: [] } }, 6]]) {
+      for (const [n, ls, l] of [['bez letů s rekordem', { best: 5000 }, 1], ['40 letů, Les', { fl: 40, sec: 0 }, 6], ['2 lety, za Vánicí', { fl: 2, sec: 3, pas: 1 }, 4], ['rok 3', { fl: 9, sec: 12, pas: 4, yr: 3 }, 6], ['koupený gadget', { fl: 9, sec: 3, pas: 1, gad: ['cap'] }, 6], ['záloha z jiného zařízení', { fl: 40, sec: 3, pas: 1, odk: { l: 0, f: 0, b: '', n: [] } }, 6]]) {
         const L = { 'xm:T-host:tut': 3 }; for (const k in ls) L['xm:T-host:' + k] = ls[k];
         const { browser, page } = await otevri(L); await page.evaluate(() => __t.menu()); const m = await page.evaluate(menu);
         ok(`C ${n}: odemčeno ${l} kroků, bez bublin a teček`, m.l === l && !m.bub.length && !m.tec, m); await browser.close();

@@ -145,6 +145,7 @@
   // souprava po dosednutí a pevná místa finále
   const csGy = () => GROUND + 6 - 66 * CH.s;
   function homeFull(dt) {
+    if (csRep() && homeT > 0.1) storySkip(); // K90: finále už v tomto roce viděné
     const T = homeT,
       V = C3.V,
       S = C3.S,

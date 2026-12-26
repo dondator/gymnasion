@@ -127,11 +127,11 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     });
     ok('A24 skóre přes konec kola 1 do kola 2 snímek po snímku: neklesá, kolem 980 b/s (žádný skok)', r7.k0 === 1 && r7.k1 === 2 && !r7.down && r7.jump <= 40 && r7.a > 86000 && r7.b < 91000, r7);
     // K63: Rudý měsíc se odemkne za Vesnicí; dokud je na řadě, je na jeho místě zámek s větou
-    const lk = await ev(() => { const T = __t; T.set('gad', null); T.set('nFl', 3); T.sec(1); T.menu(); const b = document.getElementById('odN'); const o = { has: !!document.getElementById('k21C'), txt: b && b.textContent, open: T.k21().open }; b && b.click(); o.scr = T.econ().screen; o.on = T.k21().on; return o; });
-    ok('A25 před dokončením Vesnice: jen zámek „Odemkne se za Vesnicí“', !lk.has && /Rudý měsíc.*Odemkne se za Vesnicí/.test(lk.txt) && !lk.open, lk);
+    const lk = await ev(() => { const T = __t; T.set('gad', null); T.set('nFl', 3); T.sec(2); T.menu(); const b = document.getElementById('odN'); const o = { has: !!document.getElementById('k21C'), txt: b && b.textContent, open: T.k21().open }; b && b.click(); o.scr = T.econ().screen; o.on = T.k21().on; return o; });
+    ok('A25 před dokončením Vánice: jen zámek „Odemkne se za Vánicí“ (K90)', !lk.has && /Rudý měsíc.*Odemkne se za Vánicí/.test(lk.txt) && !lk.open, lk);
     ok('A26 klepnutí na zámek do režimu nepustí', lk.scr === 'menu' && !lk.on, lk);
-    const ul = await ev(() => { const T = __t; T.sec(2); T.menu(); const b = document.getElementById('k21C'); return { lk: b.classList.contains('lk'), moon: !!b.querySelector('.k21m'), open: T.k21().open }; });
-    ok('A27 po dokončení Vesnice (2 úseky) odemčeno', !ul.lk && ul.moon && ul.open, ul);
+    const ul = await ev(() => { const T = __t; T.sec(3); T.menu(); const b = document.getElementById('k21C'); return { lk: b.classList.contains('lk'), moon: !!b.querySelector('.k21m'), open: T.k21().open }; });
+    ok('A27 po dokončení Vánice (3 úseky) odemčeno', !ul.lk && ul.moon && ul.open, ul);
     // 19. 12.: cenovka slotu Náskok / Štít podle konta (28 dárků jako na fotce: Náskok 60, Štít 80 → ztlumené, klepnutí nekoupí)
     const sl = await ev(() => {
       const T = __t; T.sec(7); T.set('gad', null); T.set('one', { head: 0, sh: 0 }); T.bank(28); T.menu();
@@ -224,7 +224,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
   {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { first: 1, ls: { 'xm:T-host:intro': 1 } });
     ok('C1 nový hráč: menu bez karty Rudý měsíc', await page.evaluate(() => !document.getElementById('k21C')));
-    ok('C2 po Lese je na jeho místě zámek, za Vesnicí karta', await page.evaluate(() => { const T = __t; T.sec(1); T.menu(); const a = !document.getElementById('k21C') && /Rudý měsíc/.test(document.getElementById('odN').textContent); T.sec(2); T.menu(); return a && !!document.getElementById('k21C') && !/Rudý měsíc/.test((document.getElementById('odN') || {}).textContent || ''); }));
+    ok('C2 po Vesnici je na jeho místě zámek, za Vánicí karta', await page.evaluate(() => { const T = __t; T.sec(2); T.menu(); const a = !document.getElementById('k21C') && /Rudý měsíc/.test(document.getElementById('odN').textContent); T.sec(3); T.menu(); return a && !!document.getElementById('k21C') && !/Rudý měsíc/.test((document.getElementById('odN') || {}).textContent || ''); }));
     allErrs.push(...errs);
     await browser.close();
   }

@@ -9911,7 +9911,7 @@ window.__NAHLED = true;
     buy: "Koupit", ready: "Připraveno", giveBack: "Vrátit", noShield: "Ne s Bombou a Pytlem navíc",
     gad: {
       bomb: ["Bomba", "Jednou za let rozstřelí překážku, do které bys narazil"],
-      bag2: ["Pytel navíc", "Dvakrát víc dárků z letu. Při prvním nárazu upustíš pytel s dárky i s dvojnásobkem a letíš dál"],
+      bag2: ["Pytel navíc", "Dvakrát víc dárků. Nárazem přijdeš o všechno v pytli, ale letíš dál"],
       cap: ["Magnetická čepice", "Na začátku každého úseku magnet"],
       bell: ["Kouzelný zvoneček", "Na začátku každého úseku náhodný bonus"],
       star: ["Vánoční hvězda", "Komíny dávají pětkrát víc dárků"],
@@ -10928,7 +10928,7 @@ window.__NAHLED = true;
         : yScAt(yFl, pas, t)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
-  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
+  let GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, let: 0, bag: 0 }; // K90: let = odměna za samotný let
   const GBV = { row: 2, del: 1, near: 1, smash: 1 };
   function gAdd(n, key) {
     n = Math.round(n);
@@ -10936,7 +10936,7 @@ window.__NAHLED = true;
     GB[key] += n;
     k5Add(n, key);
   }
-  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash + GB.val + GB.bag;
+  const gbSum = () => GB.x2 + GB.row + GB.del + GB.near + GB.smash + GB.val + GB.let + GB.bag;
   // vzdálenost, kterou by hráč uletěl od začátku pasáže do času tt (start od záchytného bodu)
   function distAt(tt) {
     let d = 0;
@@ -10989,7 +10989,7 @@ window.__NAHLED = true;
     dist = 0;
     secP0 = 0;
     hhOn = false;
-    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, bag: 0 };
+    GB = { x2: 0, row: 0, del: 0, near: 0, smash: 0, val: 0, let: 0, bag: 0 };
     pts = 0;
     rawP = -1;
     gifts = 0;
@@ -11516,9 +11516,8 @@ window.__NAHLED = true;
   }
   // K47: výjimka z „dárek nikdy v překážce“: řada u ledové brány pokračuje i její mezerou. Doplní stojící dárky, které k6Gifts
   // kvůli bráně samé vynechal (kvůli jiné překážce ne). Barva bez rnd(), aby se nezměnila náhoda, a tím trať.
-  // Rudý měsíc zůstává beze změny (srovnatelné výsledky).
+  // K90: i v Rudém měsíci (skóre je jen z uletěného času, dárky ho nemění).
   function mgRow(x, mg) {
-    if (K21.fly) return;
     const id = rowId,
       yy = mg.gc0;
     for (let i = 0; i < 6; i++) {
@@ -20192,7 +20191,7 @@ window.__NAHLED = true;
       E = (lab, g) => (g > 0 ? '<span class="x" data-g="' + g + '">' + lab + " <b>+" + akN(g) + "</b>" + ai("gift") + "</span>" : "");
     return (
       '<div class="p3vs">' +
-      C("gift", TXTU.rGift, gf, gf + gb.x2 + gb.val + gb.bag) + C("row", TXTU.rRow, n.row, gb.row) + C("chim", TXTU.rChim, n.del, gb.del) + C("near", TXTU.rNear, n.near, gb.near) +
+      C("gift", TXTU.rGift, gf, gf + gb.x2 + gb.val + (gb.let || 0) + gb.bag) + C("row", TXTU.rRow, n.row, gb.row) + C("chim", TXTU.rChim, n.del, gb.del) + C("near", TXTU.rNear, n.near, gb.near) +
       C("smash", TXTU.rSmash, n.smash, gb.smash) + C("bonus", TXTU.k18pu, X.pu, 0) + C("k14gold", TXTU.k18gold, X.goldN, X.gold) + C("star", TXTU.k18st, X.st, 0) +
       '</div><div class="p3ex">' + E(X.won ? (yMode ? TXTU.k14yr : TXTU.k14home) : TXTU.k11ch, X.chp) + E(TXTU.k18lv, X.lvG) + E(TXTU.k11bdg, X.bdg) + "</div>"
     );
@@ -20676,11 +20675,11 @@ window.__NAHLED = true;
   // Uloženo xm-santa-odk = { l: kolik kroků, f: počet letů při uložení, b: čekající bublina, n: věci s tečkou }.
   const ODK = [
     { id: "obchod", fl: 1, n: "Obchod", l: "Odemkne se po prvním letu", b: "Za dárky z letů si tu vylepšíš výbavu.", at: "#shopO" },
-    { id: "mise", fl: 3, n: "Mise", l: "Odemknou se po 3. letu", b: "Splň úkol a získej hvězdy na novou úroveň.", at: "#misB" },
-    { id: "postavy", sec: 1, fl: 8, n: "Postavy", l: "Odemknou se za Lesem", b: "Klepni na Santu a vyber si, kdo poletí. Každý den je jedna věc ve slevě.", at: ".mnHt" },
-    { id: "rm", sec: 2, fl: 15, n: "Rudý měsíc", l: "Odemkne se za Vesnicí", b: "Leť, co nejdál to jde, a poměř se s ostatními.", at: "#k21C" },
-    { id: "naskok", sec: 3, fl: 20, n: "Náskok a Štít", l: "Odemknou se za Vánicí", b: "Kup si pomoc na příští let.", at: "[data-one=head]" },
-    { id: "gadgety", sec: 4, fl: 30, n: "Gadgety", l: "Odemknou se za Předměstím", b: "V obchodě si pořídíš věc, která ti pomůže v každém letu.", at: "[data-gs]" },
+    { id: "mise", fl: 5, n: "Mise", l: "Odemknou se po 5. letu", b: "Splň úkol a získej hvězdy na novou úroveň.", at: "#misB" },
+    { id: "postavy", sec: 2, fl: 12, n: "Postavy", l: "Odemknou se za Vesnicí", b: "Klepni na Santu a vyber si, kdo poletí. Každý den je jedna věc ve slevě.", at: ".mnHt" },
+    { id: "rm", sec: 3, fl: 20, n: "Rudý měsíc", l: "Odemkne se za Vánicí", b: "Leť, co nejdál to jde, a poměř se s ostatními.", at: "#k21C" },
+    { id: "naskok", sec: 4, fl: 28, n: "Náskok a Štít", l: "Odemknou se za Předměstím", b: "Kup si pomoc na příští let.", at: "[data-one=head]" },
+    { id: "gadgety", sec: 5, fl: 40, n: "Gadgety", l: "Odemknou se za Centrem", b: "V obchodě si pořídíš věc, která ti pomůže v každém letu.", at: "[data-gs]" },
   ];
   let OD = null;
   function odCil() {
@@ -21264,7 +21263,10 @@ window.__NAHLED = true;
   }
   // dárky z letu do banky; pytel navíc je zdvojnásobí
   function k4Earn() {
-    GB.bag = 0;
+    GB.bag = GB.let = 0;
+    // K90: odměna za samotný let (aspoň 5 s ve vzduchu): 5 dárků + 1 za každé 2 s, nejvýš 60. Vejde se do stropu dárků z letu na serveru.
+    const F = die.k7 && die.k7.F;
+    if (F && F.t >= 5) GB.let = Math.min(60, 5 + Math.floor(F.t / 2));
     if (gadFx("bag2") && GG.bag2 > 0) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2); // K88: po upuštění pytle už se nenásobí
     return gifts + gbSum();
   }
@@ -26425,11 +26427,12 @@ window.__NAHLED = true;
   }
   function bdgOpen(pg) {
     const n = medCnt(),
-      L = MEDS.map(medCard),
       w = k7Win(k12Head(K12MED(3), TXT12.med, '<b class="k12hk">' + n + "<i>/" + MEDN + "</i></b>" + k14BkH()) + '<div class="k12b"></div>', "k8bdg k12w k12m");
     if (!w) return;
-    // strana 1: příběh + 4 řady (po pěti stupních), strana 2: zbylých 6 řad (2 sloupce × 4 řádky). Otevře se strana s první medailí k vyzvednutí.
-    const P = [MEDS.slice(0, 8), MEDS.slice(8)];
+    // K90: pořadí při otevření okna: k vyzvednutí, rozdělané, celé hotové až nakonec (dřív hotové příběhové držely první místa). 2 strany po 8.
+    const pr = (m) => (medPend(m) ? 0 : medLv(m) >= m.t.length ? 2 : 1),
+      S = MEDS.map((m, i) => [pr(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]),
+      P = [S.slice(0, 8), S.slice(8)];
     if (pg == null) pg = P[0].some((m) => medPend(m)) || !P[1].some((m) => medPend(m)) ? 0 : 1;
     const go = k12Pager(w, P.map((q) => '<div class="k12g">' + q.map(medCard).join("") + "</div>"), pg);
     // vyzvednutí: dárky letí do Obchodu (číslo SK), karta přejde do stavu „získáno“; dvojí klepnutí nic nezdvojí
@@ -26681,6 +26684,7 @@ window.__NAHLED = true;
   // souprava po dosednutí a pevná místa finále
   const csGy = () => GROUND + 6 - 66 * CH.s;
   function homeFull(dt) {
+    if (csRep() && homeT > 0.1) storySkip(); // K90: finále už v tomto roce viděné
     const T = homeT,
       V = C3.V,
       S = C3.S,
@@ -27091,8 +27095,10 @@ window.__NAHLED = true;
   const csSeen = (k) => !!CS.seen[C3.Y + ":" + k];
   // klepnutím jde přeskočit scéna už viděná v tomto roce a každá scéna od roku 2 (první zhlédnutí v roce 1 jen tlačítkem)
   const csFree = (k) => tScn || C3.Y >= 2 || (csSeen(k) && !CS.done) || C3.short;
-  // krátká verze: scéna už v tomto roce viděná, nebo rok 2 a dál (CS.force: 1 = vždy plná, 2 = vždy krátká, pro nástroje)
-  const csShort = (k) => (CS.force ? CS.force === 2 : !tScn && (C3.Y >= 2 || csSeen(k)));
+  // K90: každá scéna se v každém roce hraje jednou, a to celá; podruhé ve stejném roce se přeskočí (csRep). short = už viděná.
+  // (CS.force: 1 = vždy plná, 2 = krátká verze jako do K89, jen pro nástroje)
+  const csShort = (k) => (CS.force ? CS.force === 2 : !tScn && csSeen(k)),
+    csRep = () => C3.short && !CS.force;
   function csMark(k) {
     if (tScn || csSeen(k)) return;
     CS.seen[C3.Y + ":" + k] = 1;
@@ -28454,7 +28460,7 @@ window.__NAHLED = true;
     for (const p of prs) p.x -= v * dt;
     csFxStep(dt, v);
     csFallStep(dt, v);
-    if ((T > C3.end || PD.skip) && !passDone) {
+    if ((T > C3.end || PD.skip || csRep()) && !passDone) {
       passDone = true;
       CS.fall.length = 0;
       SFX.play("chapter");

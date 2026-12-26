@@ -1850,3 +1850,13 @@ po 30 s je dlouhé.
   Rozdělaná věc = vlastní pracovní strom, do hlavní větve jde jen náhled z ní (`--hra=`).
 - **Zjištěno pro další úpravy (nestavěno)**: mezera v dárcích u ledové brány v Rudém měsíci = `mgRow` začíná `if (K21.fly) return;` (K47, kvůli srovnatelnosti výsledků).
   Krátké cutscény = `csShort`: od roku 2 vždy zkrácená verze (konec kapitoly 2,1 s místo 6–7 s, ve finále Krampus nesvázaný `K.tied = 0`).
+
+## K90: malý update 1.1.2, část beze změny vzhledu (27. 12., jen zkušební verze)
+- **Dárky skrz ledovou bránu i v Rudém měsíci** (`mgRow` bez výjimky; skóre je jen z času, trať stejná). `test47.js` 5.
+- **Cutscény**: `csShort` = scéna už v tomto roce viděná. Poprvé v každém roce celá (finále 7,2 s + útěk 7,5 s i od roku 2), podruhé se přeskočí (`csRep`). `testcs.js` 2d–2f, 4c, 4d.
+  Přechody krajin od roku 2 dál scénu nemají (let se nepřerušuje); vlastní scény po letech patří do 1.2.
+- **Medaile**: pořadí při otevření = k vyzvednutí, rozdělané, hotové (`bdgOpen`).
+- **Odměna za let** `GB.let` = 5 + 1 za každé 2 s, nejvýš 60, od 5 s letu; je v dárcích z letu, vejde se do stropu serveru (`pen_let_s`, `pen_let_k`), SQL není potřeba.
+- **Odemykání** (`ODK`): Mise 5 letů, Postavy za Vesnicí / 12, Rudý měsíc za Vánicí / 20, Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40 (dřív 3, 8, 15, 20, 30 a o úsek dřív).
+  Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
+- **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.

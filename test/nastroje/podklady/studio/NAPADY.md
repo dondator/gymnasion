@@ -1,0 +1,28 @@
+# Nápady majitele k Vánoční rozvážce (od 26. 12. 2026)
+Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐ čeká na schválení obrázku · 1.2 / potom = kam patří · ✖ zamítnuto.
+
+## Malý update 1.1.2 (do konce roku)
+- ✔ dárky i skrz ledovou bránu v Rudém měsíci · ✔ celé cutscény jednou v každém roce, podruhé žádná · ✔ hotové medaile až na konci seznamu, neblokují místo
+- ✔ karta Pytel navíc (text se vejde) · ✔ malá odměna za každý let · ✔ odemykání po jedné věci a dál od sebe
+- ◐ hra bez účtu, účet až po několika letech · ◐ dárky nahoře v liště, medaile jen ikona, dole jen „Obchod“ · ◐ medaile: jedna za rok + těžké jednorázové výzvy
+- ◐ pevné barvy raket, kupují se zvlášť, jdou kombinovat s každou postavou · ◐ vzhled roků 6 a 7 (dnes vypadají jako rok 1), větev roky67
+- ◐ po posledním roce „pokračování brzy“ a volba kteréhokoli roku od začátku (mapa až po dohrání?)
+
+## 1.2 (do 17. 1.) – příběh: každý rok vlastní cutscény a nové pravidlo; Rudý měsíc = jen kdo doletí nejdál. Nic není schválené ke stavbě.
+- dnešní novinky roku 1 rozložit do prvních 2 roků (např. blesky až v roce 2) · rok 3 rozcestí (těžší cesta = víc dárků) · rok 4 bouře a vítr · rok 5 tma s lucernou
+- rok 6 perníková vesnice: doručování před dveře – potřebuje jiný nápad na ovládání (✖ let sám + klepnutí shodí dárek) · rok 7 souboj s Krampusem, menší souboj i dřív
+- 7 let stačí · dárky od roku 2 postupně míň napovídají cestu, u pohyblivých bran a řetězů neprozrazují
+- mise a úroveň úplně jinak: úroveň z letů, ne z hvězdiček; tři mise, splněnou odkliknout; mise mají měnit styl hry · úrovně gadgetů (pytel ztrácí 100 / 75 / 50 %)
+- týdenní obměny Rudého měsíce (např. gadget týdne) · obchod: ať má hráč proč kupovat; vylepšení ať jsou v letu vidět · pohony s vlastním pohybem (křídla mávají)
+- žebříček: stačí první desítka a moje místo · Zombík a odměny za roky promyslet
+
+## Potom
+- režim ve stylu Geometry Dash: pevné levely, jedno tlačítko, různé ovládání; sem patří obrácená tíže (líbí se moc)
+- plná hra mimo Vánoce: místo Santy doručovatel, balíčky před dveře nebo dopisy do schránek; komíny jako vedlejší režim
+- výlučná odměna týdne (rámeček, titul), zásobní postavy
+
+## Zamítnuto
+- ✖ nekonečný režim (stačí Rudý měsíc) · ✖ poskoky · ✖ zmenšení · ✖ sob místo letu · ✖ sněhová koule (jako saně) · klikatý let: zatím ne
+
+## Přání k práci
+- co nejrychlejší úpravy a návrhy s malou spotřebou: části (README K89), náhledy jedné věci, obrázek před stavbou, plné kontroly jen před ostrou hrou, vždy říct, co běží

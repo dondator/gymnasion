@@ -409,9 +409,8 @@
   }
   // K47: výjimka z „dárek nikdy v překážce“: řada u ledové brány pokračuje i její mezerou. Doplní stojící dárky, které k6Gifts
   // kvůli bráně samé vynechal (kvůli jiné překážce ne). Barva bez rnd(), aby se nezměnila náhoda, a tím trať.
-  // Rudý měsíc zůstává beze změny (srovnatelné výsledky).
+  // K90: i v Rudém měsíci (skóre je jen z uletěného času, dárky ho nemění).
   function mgRow(x, mg) {
-    if (K21.fly) return;
     const id = rowId,
       yy = mg.gc0;
     for (let i = 0; i < 6; i++) {

@@ -152,7 +152,7 @@
     buy: "Koupit", ready: "Připraveno", giveBack: "Vrátit", noShield: "Ne s Bombou a Pytlem navíc",
     gad: {
       bomb: ["Bomba", "Jednou za let rozstřelí překážku, do které bys narazil"],
-      bag2: ["Pytel navíc", "Dvakrát víc dárků z letu. Při prvním nárazu upustíš pytel s dárky i s dvojnásobkem a letíš dál"],
+      bag2: ["Pytel navíc", "Dvakrát víc dárků. Nárazem přijdeš o všechno v pytli, ale letíš dál"],
       cap: ["Magnetická čepice", "Na začátku každého úseku magnet"],
       bell: ["Kouzelný zvoneček", "Na začátku každého úseku náhodný bonus"],
       star: ["Vánoční hvězda", "Komíny dávají pětkrát víc dárků"],

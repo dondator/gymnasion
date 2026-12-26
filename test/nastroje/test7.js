@@ -169,7 +169,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
   }
   // ---------------- 4) obrazovka po letu: rozpis sedí, nová úroveň; 5) karta hráče; 8) rozložení ve 4 velikostech
   for (const [n, vp, touch] of [['pc', { width: 1280, height: 720 }], ['tl', { width: 844, height: 390 }, 1], ['sm', { width: 667, height: 375 }, 1], ['tp', { width: 390, height: 844 }, 1]]) {
-    const { browser, page, errs } = await open(vp, { touch, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3 }) });
+    const { browser, page, errs } = await open(vp, { touch, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 5 }) });
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     const inside = (sel) => ev((sel) => { const r = document.querySelector('.ak-st').getBoundingClientRect(); const bad = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).filter((e) => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1; }); return bad.map((e) => e.className); }, sel);
@@ -236,7 +236,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
   // ---------------- 9) obrazovka po letu dotykem: každé tlačítko reaguje na PRVNÍ klepnutí, i během doplňování
   // pruhu a oslavy nové úrovně; šipka zpět vede do menu hry (ne ze hry ven na index.html)
   for (const [n, vp] of [['tp', { width: 390, height: 844 }], ['tl', { width: 844, height: 390 }]]) {
-    const { browser, page, errs } = await open(vp, { touch: true, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 3 }) });
+    const { browser, page, errs } = await open(vp, { touch: true, ls: Object.assign({}, LS0, { 'xm:T-host:fl': 5 }) }); // K90: mise od 5. letu
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     // úsek 3.x: sloty gadgetů a věcí na let jsou odemčené (i po letu)

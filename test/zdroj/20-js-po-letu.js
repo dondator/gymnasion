@@ -97,7 +97,7 @@
       E = (lab, g) => (g > 0 ? '<span class="x" data-g="' + g + '">' + lab + " <b>+" + akN(g) + "</b>" + ai("gift") + "</span>" : "");
     return (
       '<div class="p3vs">' +
-      C("gift", TXTU.rGift, gf, gf + gb.x2 + gb.val + gb.bag) + C("row", TXTU.rRow, n.row, gb.row) + C("chim", TXTU.rChim, n.del, gb.del) + C("near", TXTU.rNear, n.near, gb.near) +
+      C("gift", TXTU.rGift, gf, gf + gb.x2 + gb.val + (gb.let || 0) + gb.bag) + C("row", TXTU.rRow, n.row, gb.row) + C("chim", TXTU.rChim, n.del, gb.del) + C("near", TXTU.rNear, n.near, gb.near) +
       C("smash", TXTU.rSmash, n.smash, gb.smash) + C("bonus", TXTU.k18pu, X.pu, 0) + C("k14gold", TXTU.k18gold, X.goldN, X.gold) + C("star", TXTU.k18st, X.st, 0) +
       '</div><div class="p3ex">' + E(X.won ? (yMode ? TXTU.k14yr : TXTU.k14home) : TXTU.k11ch, X.chp) + E(TXTU.k18lv, X.lvG) + E(TXTU.k11bdg, X.bdg) + "</div>"
     );

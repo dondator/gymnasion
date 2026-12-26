@@ -445,11 +445,12 @@
   }
   function bdgOpen(pg) {
     const n = medCnt(),
-      L = MEDS.map(medCard),
       w = k7Win(k12Head(K12MED(3), TXT12.med, '<b class="k12hk">' + n + "<i>/" + MEDN + "</i></b>" + k14BkH()) + '<div class="k12b"></div>', "k8bdg k12w k12m");
     if (!w) return;
-    // strana 1: příběh + 4 řady (po pěti stupních), strana 2: zbylých 6 řad (2 sloupce × 4 řádky). Otevře se strana s první medailí k vyzvednutí.
-    const P = [MEDS.slice(0, 8), MEDS.slice(8)];
+    // K90: pořadí při otevření okna: k vyzvednutí, rozdělané, celé hotové až nakonec (dřív hotové příběhové držely první místa). 2 strany po 8.
+    const pr = (m) => (medPend(m) ? 0 : medLv(m) >= m.t.length ? 2 : 1),
+      S = MEDS.map((m, i) => [pr(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]),
+      P = [S.slice(0, 8), S.slice(8)];
     if (pg == null) pg = P[0].some((m) => medPend(m)) || !P[1].some((m) => medPend(m)) ? 0 : 1;
     const go = k12Pager(w, P.map((q) => '<div class="k12g">' + q.map(medCard).join("") + "</div>"), pg);
     // vyzvednutí: dárky letí do Obchodu (číslo SK), karta přejde do stavu „získáno“; dvojí klepnutí nic nezdvojí

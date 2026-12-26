@@ -17,11 +17,11 @@
   // Uloženo xm-santa-odk = { l: kolik kroků, f: počet letů při uložení, b: čekající bublina, n: věci s tečkou }.
   const ODK = [
     { id: "obchod", fl: 1, n: "Obchod", l: "Odemkne se po prvním letu", b: "Za dárky z letů si tu vylepšíš výbavu.", at: "#shopO" },
-    { id: "mise", fl: 3, n: "Mise", l: "Odemknou se po 3. letu", b: "Splň úkol a získej hvězdy na novou úroveň.", at: "#misB" },
-    { id: "postavy", sec: 1, fl: 8, n: "Postavy", l: "Odemknou se za Lesem", b: "Klepni na Santu a vyber si, kdo poletí. Každý den je jedna věc ve slevě.", at: ".mnHt" },
-    { id: "rm", sec: 2, fl: 15, n: "Rudý měsíc", l: "Odemkne se za Vesnicí", b: "Leť, co nejdál to jde, a poměř se s ostatními.", at: "#k21C" },
-    { id: "naskok", sec: 3, fl: 20, n: "Náskok a Štít", l: "Odemknou se za Vánicí", b: "Kup si pomoc na příští let.", at: "[data-one=head]" },
-    { id: "gadgety", sec: 4, fl: 30, n: "Gadgety", l: "Odemknou se za Předměstím", b: "V obchodě si pořídíš věc, která ti pomůže v každém letu.", at: "[data-gs]" },
+    { id: "mise", fl: 5, n: "Mise", l: "Odemknou se po 5. letu", b: "Splň úkol a získej hvězdy na novou úroveň.", at: "#misB" },
+    { id: "postavy", sec: 2, fl: 12, n: "Postavy", l: "Odemknou se za Vesnicí", b: "Klepni na Santu a vyber si, kdo poletí. Každý den je jedna věc ve slevě.", at: ".mnHt" },
+    { id: "rm", sec: 3, fl: 20, n: "Rudý měsíc", l: "Odemkne se za Vánicí", b: "Leť, co nejdál to jde, a poměř se s ostatními.", at: "#k21C" },
+    { id: "naskok", sec: 4, fl: 28, n: "Náskok a Štít", l: "Odemknou se za Předměstím", b: "Kup si pomoc na příští let.", at: "[data-one=head]" },
+    { id: "gadgety", sec: 5, fl: 40, n: "Gadgety", l: "Odemknou se za Centrem", b: "V obchodě si pořídíš věc, která ti pomůže v každém letu.", at: "[data-gs]" },
   ];
   let OD = null;
   function odCil() {
@@ -605,7 +605,10 @@
   }
   // dárky z letu do banky; pytel navíc je zdvojnásobí
   function k4Earn() {
-    GB.bag = 0;
+    GB.bag = GB.let = 0;
+    // K90: odměna za samotný let (aspoň 5 s ve vzduchu): 5 dárků + 1 za každé 2 s, nejvýš 60. Vejde se do stropu dárků z letu na serveru.
+    const F = die.k7 && die.k7.F;
+    if (F && F.t >= 5) GB.let = Math.min(60, 5 + Math.floor(F.t / 2));
     if (gadFx("bag2") && GG.bag2 > 0) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2); // K88: po upuštění pytle už se nenásobí
     return gifts + gbSum();
   }

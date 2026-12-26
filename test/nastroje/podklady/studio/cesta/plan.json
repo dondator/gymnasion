@@ -1033,69 +1033,141 @@
 ]
 },
 {
-"id": "upd.u12",
-"name": "1.2 · do 17. 1.",
-"note": "Dohodnuto 26. 12.: klasika je pohodová cesta za dárky, Rudý měsíc těžká týdenní soutěž s obměnou.",
+"id": "upd.u112",
+"name": "1.1.2 · do 31. 12.",
+"note": "Malý update před tím, než hra půjde mezi lidi. Potom už jen vážné chyby a sbírání názorů.",
 "items": [
 {
-"id": "upd.u12.0",
-"t": "Nekonečný režim po roce 3: čas a dárky, vlastní žebříček",
+"id": "upd.u112.0",
+"t": "Dárky i skrz ledovou bránu",
 "w": "Claude"
 },
 {
+"id": "upd.u112.1",
+"t": "Celé cutscény jednou v každém roce",
+"w": "Claude"
+},
+{
+"id": "upd.u112.2",
+"t": "Hotové medaile neblokují místo",
+"w": "Claude"
+},
+{
+"id": "upd.u112.3",
+"t": "Odměna za každý let",
+"w": "Claude"
+},
+{
+"id": "upd.u112.4",
+"t": "Odemykání po jedné věci",
+"w": "Claude"
+},
+{
+"id": "upd.u112.5",
+"t": "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7",
+"w": "Dominik"
+},
+{
+"id": "upd.u112.6",
+"t": "Hra bez účtu, účet až po několika letech",
+"w": "Claude"
+},
+{
+"id": "upd.u112.7",
+"t": "Dárky nahoře, medaile jako ikona",
+"w": "Claude"
+},
+{
+"id": "upd.u112.8",
+"t": "Medaile za roky a těžké výzvy",
+"w": "Claude"
+},
+{
+"id": "upd.u112.9",
+"t": "Barvy raket v obchodě",
+"w": "Claude"
+},
+{
+"id": "upd.u112.10",
+"t": "Vzhled roků 6 a 7",
+"w": "Claude"
+},
+{
+"id": "upd.u112.11",
+"t": "Po posledním roce Pokračování brzy a volba roku",
+"w": "Spolu"
+},
+{
+"id": "upd.u112.12",
+"t": "Plné kontroly a nahrání do ostré hry",
+"w": "Spolu"
+},
+{
+"id": "upd.u112.13",
+"t": "Dát hru pěti lidem a sledovat, kde přestanou",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "upd.u12",
+"name": "1.2 · do 17. 1.",
+"note": "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.",
+"items": [
+{
+"id": "upd.u12.0",
+"t": "Dohodnout příběh a pravidla po letech",
+"w": "Spolu"
+},
+{
 "id": "upd.u12.1",
-"t": "Týdenní obměny Rudého měsíce",
+"t": "Dnešní novinky rozložit do roků 1 a 2",
 "w": "Claude"
 },
 {
 "id": "upd.u12.2",
-"t": "Vzhled roků 6 a 7 podle obrázků",
-"w": "Spolu"
+"t": "Rok 3: rozcestí",
+"w": "Claude"
 },
 {
 "id": "upd.u12.3",
-"t": "Mise: aby dávaly smysl a byl důvod je otevřít",
-"w": "Spolu"
+"t": "Rok 4: vítr",
+"w": "Claude"
 },
 {
 "id": "upd.u12.4",
-"t": "První minuta a rychlé „znovu“",
+"t": "Rok 5: tma s lucernou",
 "w": "Claude"
 },
 {
 "id": "upd.u12.5",
-"t": "Zvuk sbírání",
-"w": "Claude"
+"t": "Rok 6: doručování, najít ovládání",
+"w": "Spolu"
 },
 {
 "id": "upd.u12.6",
-"t": "Rozhodnout nový obchod po zkoušce na telefonu",
-"w": "Dominik"
+"t": "Rok 7: souboj s Krampusem",
+"w": "Claude"
 },
 {
 "id": "upd.u12.7",
-"t": "Zásobní postava každý týden",
-"w": "Claude"
+"t": "Mise a úroveň hráče úplně jinak",
+"w": "Spolu"
 },
 {
 "id": "upd.u12.8",
-"t": "Výlučná odměna týdne: rámeček nebo titul",
-"w": "Claude"
+"t": "Úrovně gadgetů a novinky v obchodě",
+"w": "Spolu"
 },
 {
 "id": "upd.u12.9",
-"t": "Nejdřív: rozdělit hru na části a náhledy jedné změny na vlastní adrese",
+"t": "Týdenní obměny Rudého měsíce",
 "w": "Claude"
 },
 {
 "id": "upd.u12.10",
-"t": "Mise: splněnou odkliknout, těžší mise, úroveň jinak než z hvězdiček",
-"w": "Spolu"
-},
-{
-"id": "upd.u12.11",
-"t": "Úrovně gadgetů a novinky v obchodě",
-"w": "Spolu"
+"t": "Dárky postupně míň napovídají",
+"w": "Claude"
 }
 ]
 },

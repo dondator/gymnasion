@@ -111,10 +111,14 @@ U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
   ("u111", "1.1.1 · rychlá oprava", "Po prvním večeru s 1.1: Rudý měsíc byl moc dlouho lehký. Pravidla verze 3, tabulka Týden začne znovu od nuly.", [
     "Strmější Rudý měsíc: cíle 45 s, 2 minuty, 3 až 3,5 minuty|C", "Pytel navíc: náraz vezme dárky i dvojnásobek|C", "Hudba v Rudém měsíci: prolnutí 1 s|C",
     "Blikání krajiny v Rudém měsíci: poslat záznam obrazovky|D", "Vyzkoušet ve zkušební verzi a říct ano|D", "Pustit SQL nr10_rudy_mesic_v3 a nahrát|S"]),
-  ("u12", "1.2 · do 17. 1.", "Dohodnuto 26. 12.: klasika je pohodová cesta za dárky, Rudý měsíc těžká týdenní soutěž s obměnou.", [
-    "Nekonečný režim po roce 3: čas a dárky, vlastní žebříček|C", "Týdenní obměny Rudého měsíce|C", "Vzhled roků 6 a 7 podle obrázků|S", "Mise: aby dávaly smysl a byl důvod je otevřít|S",
-    "První minuta a rychlé „znovu“|C", "Zvuk sbírání|C", "Rozhodnout nový obchod po zkoušce na telefonu|D", "Zásobní postava každý týden|C", "Výlučná odměna týdne: rámeček nebo titul|C",
-    "Nejdřív: rozdělit hru na části a náhledy jedné změny na vlastní adrese|C", "Mise: splněnou odkliknout, těžší mise, úroveň jinak než z hvězdiček|S", "Úrovně gadgetů a novinky v obchodě|S"]),
+  ("u112", "1.1.2 · do 31. 12.", "Malý update před tím, než hra půjde mezi lidi. Potom už jen vážné chyby a sbírání názorů.", [
+    "Dárky i skrz ledovou bránu|C", "Celé cutscény jednou v každém roce|C", "Hotové medaile neblokují místo|C", "Odměna za každý let|C", "Odemykání po jedné věci|C",
+    "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7|D", "Hra bez účtu, účet až po několika letech|C", "Dárky nahoře, medaile jako ikona|C",
+    "Medaile za roky a těžké výzvy|C", "Barvy raket v obchodě|C", "Vzhled roků 6 a 7|C", "Po posledním roce Pokračování brzy a volba roku|S", "Plné kontroly a nahrání do ostré hry|S",
+    "Dát hru pěti lidem a sledovat, kde přestanou|D"]),
+  ("u12", "1.2 · do 17. 1.", "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.", [
+    "Dohodnout příběh a pravidla po letech|S", "Dnešní novinky rozložit do roků 1 a 2|C", "Rok 3: rozcestí|C", "Rok 4: vítr|C", "Rok 5: tma s lucernou|C", "Rok 6: doručování, najít ovládání|S", "Rok 7: souboj s Krampusem|C",
+    "Mise a úroveň hráče úplně jinak|S", "Úrovně gadgetů a novinky v obchodě|S", "Týdenní obměny Rudého měsíce|C", "Dárky postupně míň napovídají|C"]),
   ("u13", "1.3 · do 31. 1.", None, [
     "Hraní bez registrace|C", "Angličtina s přepínačem|C", "Nová adresa|S", "Karta s výsledkem ke sdílení|C", "Okno Co je nového|C"]),
   ("u20", "2.0 · 18. 3.", "Veřejný start.", [

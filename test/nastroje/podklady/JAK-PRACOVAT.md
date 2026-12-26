@@ -264,3 +264,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 26. 12. 2026 noc – 1.1.1 venku, hra rozdělená na části
 - 1.1.1 v ostré hře, SQL nr10 puštěné, majitel ověřil. Od teď se upravuje `test/zdroj/` a skládá `slozit.js` (README K89), návrhy a rozdělané věci jdou do náhledů (`nahled.js`).
 - Plné kontroly jen před ostrou hrou. Nic z dalšího updatu není schválené ke stavbě: nejdřív rozsah, pak obrázky, pak ano.
+
+## Stav 27. 12. 2026 noc – update 1.1.2 rozdělaný
+- Hotová část beze změny vzhledu (README K90), jen zkušební verze. Obrázky ke schválení poslané: hra bez účtu, dárky nahoře, medaile, barvy raket, roky 6 a 7 (náhledy `nahled-rok-6`, `nahled-rok-7`).
+- Všechny nápady majitele a co zamítl: `studio/NAPADY.md` (číst první). 1.2 = příběh po letech, zatím jen k probrání.

@@ -52,11 +52,11 @@ const INIT = () => {
   r = await page.evaluate(() => { const a = cs.run(6, (s) => s.st !== 'pdone'); return { st: a.st, T: a.homeT, seen: cs.seen(), ls: cs.ls('csseen') }; });
   chk('2c po dohrání scény je zapsáno 1:e0 (i v úložišti)', r.st === 'dead' && Math.abs(r.T - 6.0) < 0.1 && r.seen['1:e0'] === 1 && r.ls && r.ls['1:e0'] === 1, { T: +r.T.toFixed(2), seen: r.seen });
   r = await page.evaluate(() => cs.chapter(0));
-  chk('2d konec lesa podruhé v témže roce: krátká verze 2,1 s', r.st === 'pdone' && r.short === true && r.end === 2.1, { short: r.short, end: r.end });
+  chk('2d konec lesa podruhé v témže roce: už viděná (K90)', r.st === 'pdone' && r.short === true && r.end === 2.1, { short: r.short, end: r.end });
   r = await page.evaluate(() => { const a = cs.run(1.0); return { st: a.st, btn: a.btn, bar: a.bar, free: window.__t.cs().free }; });
-  chk('2e krátká verze má pruhy a jde přeskočit klepnutím, bez tlačítka', r.st === 'pdone' && r.bar > 0.99 && !r.btn && r.free === true, r);
+  chk('2e už viděná scéna se nehraje, hned obrazovka po letu (K90)', r.st === 'dead' && !r.btn, r);
   r = await page.evaluate(() => { const a = cs.run(3, (s) => s.st !== 'pdone'); return { st: a.st, T: a.homeT }; });
-  chk('2f krátká verze skončí sama po 2,1 s', r.st === 'dead' && Math.abs(r.T - 2.1) < 0.1, { T: +r.T.toFixed(2) });
+  chk('2f přeskočení nezabere ani 0,1 s', r.st === 'dead' && r.T < 0.1, { T: +r.T.toFixed(2) });
   r = await page.evaluate(() => { cs.chapter(0); cs.run(0.5); window.__t.csTap(); const a = cs.run(0.1); return { st: a.st, T: a.homeT }; });
   chk('2g krátkou verzi klepnutí přeskočí hned (po 0,35 s)', r.st === 'dead' && r.T < 0.7, r);
   r = await page.evaluate(() => cs.chapter(1));
@@ -88,14 +88,14 @@ const INIT = () => {
   });
   chk('3g rok 1 hraný znovu po odemčení roku 2: krátké finále, bez útěku, rok se nemění', r.short === true && r.Y === 1 && r.st === 'dead' && r.yr === 2, r);
 
-  // ---------- 4) rok 2 a dál: i první zhlédnutí je krátké a jde přeskočit hned
+  // ---------- 4) rok 2 a dál: první zhlédnutí v každém roce je celé (K90) a jde přeskočit hned
   // v Dalším roce kapitoly navazují bez přerušení (yNextPas), scéna je až finále
   r = await page.evaluate(() => { const T = window.__t; T.set('yr', 2); T.set('yPick', true); T.start(); T.set('tut', 3); T.setT(118); const p0 = T.g().pas; let sc = 0; for (let i = 0; i < 60 * 5; i++) { T.hold(T.g().y > 250); T.step(1 / 60); if (T.scT().st !== 'play') sc++; } T.hold(false); return { p0, p1: T.g().pas, sc, st: T.scT().st }; });
   chk('4a v roce 2 konec kapitoly let nepřeruší (žádná scéna)', r.p1 === r.p0 + 1 && r.sc === 0 && r.st === 'play', r);
   r = await page.evaluate(() => { window.__t.set('yr', 2); const a = cs.finale(false); return { st: a.st, short: a.short, hEnd: a.hEnd, Y: a.Y, yEnd: a.yEnd }; });
-  chk('4c finále roku 2: krátká verze 2,8 s + útěk 3,6 s', r.st === 'home' && r.short === true && r.hEnd === 2.8 && r.yEnd === 3.6 && r.Y === 2, r);
-  r = await page.evaluate(() => { const a = cs.run(4, (s) => s.st !== 'home'); const b = cs.run(5, (s) => s.st !== 'ynew'); return { a: a.st, yr: a.yr, b: b.st, T: b.ynT, seen: cs.seen() }; });
-  chk('4d po finále roku 2 útěk, rok 3; evidence rozlišuje rok (2:h a 2:n vedle 1:h)', r.a === 'ynew' && r.yr === 3 && r.b === 'dead' && Math.abs(r.T - 3.6) < 0.1 && r.seen['2:h'] === 1 && r.seen['2:n'] === 1 && r.seen['1:h'] === 1, r);
+  chk('4c finále roku 2: celá verze 7,2 s + útěk 7,5 s (K90)', r.st === 'home' && r.short === false && r.hEnd === 7.2 && r.yEnd === 7.5 && r.Y === 2, r);
+  r = await page.evaluate(() => { const a = cs.run(9, (s) => s.st !== 'home'); const b = cs.run(9, (s) => s.st !== 'ynew'); return { a: a.st, yr: a.yr, b: b.st, T: b.ynT, seen: cs.seen() }; });
+  chk('4d po finále roku 2 útěk, rok 3; evidence rozlišuje rok (2:h a 2:n vedle 1:h)', r.a === 'ynew' && r.yr === 3 && r.b === 'dead' && Math.abs(r.T - 7.5) < 0.1 && r.seen['2:h'] === 1 && r.seen['2:n'] === 1 && r.seen['1:h'] === 1, r);
   r = await page.evaluate(() => { window.__t.set('yr', 3); cs.finale(false); cs.run(0.5); window.__t.csTap(); const a = cs.run(0.1); return { st: a.st, yr: a.yr, ov: window.__t.econ().ovd }; });
   chk('4e finále v roce 3 jde odklepnout hned, přeskočí se i útěk', r.st === 'dead' && r.yr === 4 && r.ov !== 'none', r);
   r = await page.evaluate(() => { const T = window.__t; T.start(); return T.scT().st; });

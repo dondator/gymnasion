@@ -52,7 +52,7 @@ const C = (n, v, x) => { v ? ok++ : bad++; console.log((v ? 'OK   ' : 'CHYBA ') 
   C('řada u brány bez díry: 6 stojících dárků (rok 1: 4.1–4.3, roky 2–7)', r.one.every((n) => n === 20), r.one.join(' '));
   C('celá řada jde sebrat bez nárazu ve všech 24 fázích brány', r.fly.every((f) => f[0] === 24), r.fly.map((f) => f[0]).join(' '));
   C('konec ledu nikdy nezakryje dárek (poloměr asi 17)', r.fly.every((f) => f[1] >= 17), 'nejblíž ' + r.fly.map((f) => f[1]).join(' ') + ' px, úhyb hráče nejvýš ' + r.fly.map((f) => f[2]).join(' ') + ' px');
-  C('Rudý měsíc, kola 1–5: brány bez doplňování (v mezeře dva stojící dárky nebo nic, podle zásahu sloupu; kolem brány 4 krajní dárky řady); v kolech 1–2 jen na Pólu, první až po 90 s letu', r.rm.br >= 5 && !r.rm.bad && !r.rm.vz && r.rm.rada >= r.rm.br * 0.7 && !r.rm.jinde && r.rm.t0 >= 90, JSON.stringify(r.rm));
+  C('Rudý měsíc, kola 1–5: řada dárků pokračuje i mezerou brány (K90, dřív v Rudém měsíci ne); v kolech 1–2 jen na Pólu, první nejdřív po 60 s letu', r.rm.br >= 5 && r.rm.vz >= r.rm.br * 0.7 && r.rm.rada >= r.rm.br * 0.7 && !r.rm.jinde && r.rm.t0 >= 60, JSON.stringify(r.rm));
   if (process.argv[2]) {
     const S = [];
     for (const i of [0, 1]) {

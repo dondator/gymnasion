@@ -224,7 +224,7 @@
       '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + "</button></div></div>" +
       '<div class="ak-logo"><span class="l1">' + TXTU.logo1 + '</span><span class="l2">' + TXTU.logo2 + "</span></div>" +
       '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
-      (mnVidi("prevlek") ? '<span class="mnHt">' + ai("swap") + TXT50.look + "</span>" : nx.id === "postavy" ? '<span class="mnHt" id="odN">' + ai("lock") + nx.n + " se odemknou za Lesem</span>" : "") +
+      (mnVidi("prevlek") ? '<span class="mnHt">' + ai("swap") + TXT50.look + "</span>" : nx.id === "postavy" ? '<span class="mnHt" id="odN">' + ai("lock") + nx.n + " se odemknou " + nx.l.replace("Odemknou se ", "") + "</span>" : "") +
       mnGoH() +
       (mnVidi("vybava") ? hbsH() : nx.id === "naskok" ? '<div class="ak-slots' + (obchNovy() ? " dl4" : "") + '"><div class="odS" id="odN">' + ai("lock") + "<b>" + nx.n + "</b><u>" + nx.l + "</u></div></div>" : "") +
       mnBtns() +
