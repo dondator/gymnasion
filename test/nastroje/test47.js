@@ -32,10 +32,19 @@ const C = (n, v, x) => { v ? ok++ : bad++; console.log((v ? 'OK   ' : 'CHYBA ') 
     // 5) Rudý měsíc beze změny: celé kolo, v mezeře brány dva stojící dárky nebo žádný (nic se nedoplňuje)
     out.rm = { br: 0, bad: 0, two: 0 }; window.__god = true;
     T.menu(); T.sec(12); T.set('yr', 3); T.set('k21on', true); T.k21do.go(); T.pause(false); const seen = new Set();
-    for (let i = 0; i < 60 * 800 && T.g().st === 'play' && (T.k21().k < 2 || T.g().t < 15); i++) { // K61: ve vlnách blesků čas kola stojí
+    // K87: od K82 má kolo 2 minuty a zvláštní překážky přibývají s časem letu (0 do 60 s → plně ve 300 s). V kole 1 je na Pólu (90–120 s) nejvýš
+    // jedna pohyblivá brána, takže kontrola neměla co měřit. Letí se pět kol (600 s); out.rm.kde = brány podle kola, out.rm.jinde = brány mimo Pól
+    // v kolech 1 a 2 (od kola 3 se kapitoly míchají, K60). Brány Rudého měsíce teď berou tabulku 3. úseku Pólu (mezera 210–218, výkyv 70–82), kde
+    // sloup v krajní poloze zasahuje až k výšce řady (mezera / 2 − výkyv < 24 + 18) → mezera je vždy bez dárků a z řady zbývají 4 krajní.
+    // Dřív (kolo 1 = rok 1 s úseky 4.1 a 4.2) v ní občas dva stály; „two“ proto už není podmínka. Hlídá se: nic doplněného (mgRow), počet v mezeře
+    // odpovídá vzorci obBlocks (out.rm.vz = neshody), a řada kolem brány opravdu vzniká (out.rm.rada = brány se 4 krajními dárky).
+    { let s = 47; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+    out.rm.kde = [0, 0, 0, 0, 0, 0]; out.rm.jinde = 0; out.rm.t0 = -1; out.rm.vz = 0; out.rm.rada = 0;
+    for (let i = 0; i < 60 * 1000 && T.g().st === 'play' && T.k21().k < 6; i++) { // K61: ve vlnách blesků čas kola stojí
       T.k5set({ y: 60, vy: 0, magT: 0, sledT: 0 }); T.step(1 / 60); if (i % 24 === 0) T.draw(); const G = T.g();
       
-      for (const o of G.obs) if (o.mg && !seen.has(o.mg)) { seen.add(o.mg); out.rm.br++; const q = G.prs.filter((p) => Math.abs(p.x - o.x) < 30); if (q.length === 2) out.rm.two++; if ((q.length && q.length !== 2) || q.some((p) => Math.abs(p.y - o.mg.gc0) > 0.01)) out.rm.bad++; }
+      for (const o of G.obs) if (o.mg && !seen.has(o.mg)) { seen.add(o.mg); out.rm.br++; out.rm.kde[T.k21().k]++; if (G.pas !== 3 && T.k21().k < 3) out.rm.jinde++;
+        { const q2 = G.prs.filter((p) => Math.abs(p.x - o.x) < 30).length, ma = o.mg.gh / 2 - o.mg.amp - 24 - 18 > 0, R4 = G.prs.filter((p) => Math.abs(p.x - o.x) > 30 && Math.abs(p.x - o.x) < 100 && Math.abs(p.y - o.mg.gc0) < 0.01); if ((q2 === 2) !== ma) out.rm.vz++; if (R4.length === 4 && R4.every((p) => p.r === R4[0].r)) out.rm.rada++; } if (out.rm.t0 < 0) out.rm.t0 = Math.round(T.k21().pos); const q = G.prs.filter((p) => Math.abs(p.x - o.x) < 30); if (q.length === 2) out.rm.two++; if ((q.length && q.length !== 2) || q.some((p) => Math.abs(p.y - o.mg.gc0) > 0.01)) out.rm.bad++; }
     }
     T.set('k21on', false); window.__god = false;
     return out;
@@ -43,7 +52,7 @@ const C = (n, v, x) => { v ? ok++ : bad++; console.log((v ? 'OK   ' : 'CHYBA ') 
   C('řada u brány bez díry: 6 stojících dárků (rok 1: 4.1–4.3, roky 2–7)', r.one.every((n) => n === 20), r.one.join(' '));
   C('celá řada jde sebrat bez nárazu ve všech 24 fázích brány', r.fly.every((f) => f[0] === 24), r.fly.map((f) => f[0]).join(' '));
   C('konec ledu nikdy nezakryje dárek (poloměr asi 17)', r.fly.every((f) => f[1] >= 17), 'nejblíž ' + r.fly.map((f) => f[1]).join(' ') + ' px, úhyb hráče nejvýš ' + r.fly.map((f) => f[2]).join(' ') + ' px');
-  C('Rudý měsíc: brány jako dřív (v mezeře dva stojící dárky nebo nic, nic se nedoplňuje)', r.rm.br > r.rm.two && !r.rm.bad && r.rm.two > 0, JSON.stringify(r.rm));
+  C('Rudý měsíc, kola 1–5: brány bez doplňování (v mezeře dva stojící dárky nebo nic, podle zásahu sloupu; kolem brány 4 krajní dárky řady); v kolech 1–2 jen na Pólu, první až po 90 s letu', r.rm.br >= 5 && !r.rm.bad && !r.rm.vz && r.rm.rada >= r.rm.br * 0.7 && !r.rm.jinde && r.rm.t0 >= 90, JSON.stringify(r.rm));
   if (process.argv[2]) {
     const S = [];
     for (const i of [0, 1]) {
