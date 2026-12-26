@@ -1,0 +1,1439 @@
+[
+{
+"id": "hotovo",
+"eb": "Základ",
+"name": "Co už stojí",
+"goal": "Hotovo k 25. 12. 2026",
+"main": false,
+"steps": [
+{
+"id": "hotovo.hra",
+"name": "Hra je venku",
+"note": "Vánoční rozvážka běží od 24. 12. 2026 v prohlížeči na mobilu i počítači.",
+"items": [
+{
+"id": "hotovo.hra.0",
+"t": "Vánoční rozvážka spuštěná 24. 12.",
+"w": "Spolu"
+},
+{
+"id": "hotovo.hra.1",
+"t": "Učitelská stránka se statistikami",
+"w": "Claude"
+},
+{
+"id": "hotovo.hra.2",
+"t": "Vlastní odkaz pro každou vlnu hráčů",
+"w": "Claude"
+},
+{
+"id": "hotovo.hra.3",
+"t": "Zpráva žákům přes Teams 25. 12.",
+"w": "Dominik"
+},
+{
+"id": "hotovo.hra.4",
+"t": "Nahrávky z hraní pro videa",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "hotovo.test",
+"name": "Čeká ve zkušební verzi",
+"note": "Postavené a vyzkoušené, do ostré hry půjdou v updatech.",
+"items": [
+{
+"id": "hotovo.test.0",
+"t": "Odměny za nahlášené chyby",
+"w": "Claude"
+},
+{
+"id": "hotovo.test.1",
+"t": "Okno Co je nového",
+"w": "Claude"
+},
+{
+"id": "hotovo.test.2",
+"t": "Nový obchod: Dílna",
+"w": "Claude"
+},
+{
+"id": "hotovo.test.3",
+"t": "Nový obchod: Šatna",
+"w": "Claude"
+}
+]
+},
+{
+"id": "hotovo.plan",
+"name": "Plán studia",
+"note": null,
+"items": [
+{
+"id": "hotovo.plan.0",
+"t": "Cíle, rozpočet a hranice domluvené",
+"w": "Spolu"
+},
+{
+"id": "hotovo.plan.1",
+"t": "Research se zdroji",
+"w": "Claude"
+},
+{
+"id": "hotovo.plan.2",
+"t": "Plán studia a pravidla",
+"w": "Claude"
+},
+{
+"id": "hotovo.plan.3",
+"t": "Tahle cesta",
+"w": "Claude"
+},
+{
+"id": "hotovo.plan.4",
+"t": "Rozhodnuto 25. 12.: start 18. 3. 2027, jméno studia zůstává, kosmetika za ceny v korunách",
+"w": "Dominik"
+}
+]
+}
+]
+},
+{
+"id": "f0",
+"eb": "Fáze 0",
+"name": "Tichý test",
+"goal": "25. 12. – 17. 1.",
+"main": true,
+"steps": [
+{
+"id": "f0.vlny",
+"name": "První vlny hráčů",
+"note": "Každá vlna má vlastní odkaz, takže je vidět, odkud kdo přišel.",
+"items": [
+{
+"id": "f0.vlny.0",
+"t": "Poslat odkaz přátelům a rodině",
+"w": "Dominik"
+},
+{
+"id": "f0.vlny.1",
+"t": "Příspěvek s příběhem do české skupiny",
+"w": "Dominik"
+},
+{
+"id": "f0.vlny.2",
+"t": "Večer 25. 12. poslat snímek učitelské stránky",
+"w": "Dominik"
+},
+{
+"id": "f0.vlny.3",
+"t": "4.–6. 1. ukázat hru ve třídách: pět minut na projektoru a QR kód",
+"w": "Dominik"
+},
+{
+"id": "f0.vlny.4",
+"t": "Poprosit pár žáků, ať odkaz pošlou do třídní skupiny",
+"w": "Dominik"
+},
+{
+"id": "f0.vlny.5",
+"t": "Obrázek k příspěvku s QR kódem",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "f0.mereni",
+"name": "Měření návratnosti",
+"note": "Bez těchhle čísel nejde projít žádnou bránou. Data už server má, chybí je jen spočítat a ukázat.",
+"items": [
+{
+"id": "f0.mereni.0",
+"t": "Návrat druhý den a po týdnu podle zdroje na učitelské stránce",
+"w": "Claude"
+},
+{
+"id": "f0.mereni.1",
+"t": "Kolik lidí odehraje první minutu a 10 letů",
+"w": "Claude"
+},
+{
+"id": "f0.mereni.2",
+"t": "Pustit SQL pro měření podle postupu",
+"w": "Dominik"
+},
+{
+"id": "f0.mereni.3",
+"t": "Každou neděli zapsat čísla do plánu",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "f0.pozor",
+"name": "Pozorování prvních her",
+"note": "Pět pozorování odhalí většinu problémů. Jen se dívej a nic neraď.",
+"items": [
+{
+"id": "f0.pozor.0",
+"t": "Vybrat pět žáků, kteří hru neznají",
+"w": "Dominik"
+},
+{
+"id": "f0.pozor.1",
+"t": "Sledovat jejich první minuty a zapsat, kde se zasekli",
+"w": "Dominik"
+},
+{
+"id": "f0.pozor.2",
+"t": "Poslat poznámky",
+"w": "Dominik"
+},
+{
+"id": "f0.pozor.3",
+"t": "Seznam oprav prvních minut podle poznámek",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f0.klip",
+"name": "Krátké video",
+"note": "Stříháš ty v CapCutu nebo DaVinci Resolve. Claude dodává jen čisté záběry ze hry a zvuky. Velké trailery jsou odložené.",
+"items": [
+{
+"id": "f0.klip.0",
+"t": "Čisté záběry ze hry a zvuky pro střih",
+"w": "Claude"
+},
+{
+"id": "f0.klip.1",
+"t": "Sestříhat krátké video",
+"w": "Dominik"
+},
+{
+"id": "f0.klip.2",
+"t": "Přidat ke skupinovému příspěvku",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f0.brana",
+"name": "Brána 1",
+"note": "Když neprojde: opravit první minuty a měřit znovu do 31. 1. Když ani potom ne, veřejná verze se nestaví.",
+"items": [
+{
+"id": "f0.brana.0",
+"t": "17. 1. vyhodnotit čísla a poznámky z pozorování",
+"w": "Spolu"
+},
+{
+"id": "f0.brana.1",
+"t": "Rozhodnout: pokračovat, opravit, nebo skončit",
+"w": "Dominik"
+}
+]
+}
+],
+"gate": "17. 1. projde, když aspoň polovina registrovaných odletí 10 letů, druhý den se vrátí asi 20 %, po týdnu asi 8 % a nikdo z pěti pozorovaných neskončí do dvou minut."
+},
+{
+"id": "f1",
+"eb": "Fáze 1",
+"name": "Základ veřejné verze",
+"goal": "4. 1. – 7. 2.",
+"main": true,
+"steps": [
+{
+"id": "f1.host",
+"name": "Hraní bez registrace",
+"note": "Cizí člověk se kvůli jedné hře neregistruje a Reddit ani portály takovou hru nepřijmou.",
+"items": [
+{
+"id": "f1.host.0",
+"t": "Návrh obrazovek: hraj hned, účet až pro žebříček",
+"w": "Claude"
+},
+{
+"id": "f1.host.1",
+"t": "Schválit návrh",
+"w": "Dominik"
+},
+{
+"id": "f1.host.2",
+"t": "Postup hosta uložený v zařízení a převod do účtu při registraci",
+"w": "Claude"
+},
+{
+"id": "f1.host.3",
+"t": "Vyzkoušet na telefonu i počítači",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f1.prvni",
+"name": "První minuta",
+"note": "Úspěšné webové hry udrží 80 % příchozích aspoň minutu.",
+"items": [
+{
+"id": "f1.prvni.0",
+"t": "Viditelná nápověda ovládání",
+"w": "Claude"
+},
+{
+"id": "f1.prvni.1",
+"t": "První úsek, ve kterém se nedá prohrát",
+"w": "Claude"
+},
+{
+"id": "f1.prvni.2",
+"t": "„Znovu“ jedním klepnutím do dvou vteřin",
+"w": "Claude"
+},
+{
+"id": "f1.prvni.3",
+"t": "Jednodušší obrazovka po letu",
+"w": "Claude"
+},
+{
+"id": "f1.prvni.4",
+"t": "Schválit obrázky a vyzkoušet",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f1.en",
+"name": "Angličtina",
+"note": "Podmínka pro Reddit, itch.io i CrazyGames.",
+"items": [
+{
+"id": "f1.en.0",
+"t": "Všechny texty hry do jednoho slovníku",
+"w": "Claude"
+},
+{
+"id": "f1.en.1",
+"t": "Anglický překlad",
+"w": "Claude"
+},
+{
+"id": "f1.en.2",
+"t": "Projít anglické texty",
+"w": "Dominik"
+},
+{
+"id": "f1.en.3",
+"t": "Přepínač jazyka v nastavení",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f1.jmeno",
+"name": "Jméno a adresa",
+"note": "Přesun na novou adresu je nejlevnější teď, dokud je hráčů málo.",
+"items": [
+{
+"id": "f1.jmeno.0",
+"t": "Ověřit ochranné známky kolem slova Ostrakon",
+"w": "Claude"
+},
+{
+"id": "f1.jmeno.1",
+"t": "Rozhodnout jméno studia",
+"w": "Dominik"
+},
+{
+"id": "f1.jmeno.2",
+"t": "Vybrat anglické jméno hry z ověřených návrhů",
+"w": "Dominik"
+},
+{
+"id": "f1.jmeno.3",
+"t": "Koupit doménu u českého registrátora",
+"w": "Dominik"
+},
+{
+"id": "f1.jmeno.4",
+"t": "Přesunout hru na Cloudflare Pages a novou adresu",
+"w": "Spolu"
+},
+{
+"id": "f1.jmeno.5",
+"t": "Stará adresa přesměruje na novou",
+"w": "Claude"
+},
+{
+"id": "f1.jmeno.6",
+"t": "Anglické návrhy jména ověřit na App Storu a v rejstřících známek",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f1.udaje",
+"name": "Osobní údaje a provoz",
+"note": "Tohle platí už pro bezplatnou hru.",
+"items": [
+{
+"id": "f1.udaje.0",
+"t": "Stránka o osobních údajích se jménem a kontaktem",
+"w": "Spolu"
+},
+{
+"id": "f1.udaje.1",
+"t": "Ověřit, že databáze běží v regionu EU",
+"w": "Dominik"
+},
+{
+"id": "f1.udaje.2",
+"t": "Ověřit tarif ElevenLabs u hudby a zvuků",
+"w": "Dominik"
+},
+{
+"id": "f1.udaje.3",
+"t": "Pravidelná záloha databáze",
+"w": "Claude"
+},
+{
+"id": "f1.udaje.4",
+"t": "Podmínky hry na jednu stránku",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f1.sdil",
+"name": "Sdílení",
+"note": "Hry se šíří výsledkem, který chce hráč ukázat nebo překonat.",
+"items": [
+{
+"id": "f1.sdil.0",
+"t": "Tři návrhy karty s výsledkem",
+"w": "Claude"
+},
+{
+"id": "f1.sdil.1",
+"t": "Vybrat návrh",
+"w": "Dominik"
+},
+{
+"id": "f1.sdil.2",
+"t": "Odkaz s výzvou „poraz mě“",
+"w": "Claude"
+},
+{
+"id": "f1.sdil.3",
+"t": "Žebříček party nebo třídy",
+"w": "Claude"
+}
+]
+}
+]
+},
+{
+"id": "f2",
+"eb": "Fáze 2",
+"name": "Nový kabát",
+"goal": "18. 1. – 28. 2.",
+"main": true,
+"steps": [
+{
+"id": "f2.navrh",
+"name": "Návrh městečka",
+"note": "Stejná hra, nový svět: kurýr s raketou doručuje balíky. Všechno odemčené hráčům zůstává.",
+"items": [
+{
+"id": "f2.navrh.0",
+"t": "Příběh na pár vět: kdo doručuje, proč a kdo mu to kazí",
+"w": "Spolu"
+},
+{
+"id": "f2.navrh.1",
+"t": "Čtyři kapitoly a jejich překážky jako obrázky",
+"w": "Claude"
+},
+{
+"id": "f2.navrh.2",
+"t": "Schválit, nebo vrátit",
+"w": "Dominik"
+},
+{
+"id": "f2.navrh.3",
+"t": "Co se doručuje a kam: schránky, verandy, balkony",
+"w": "Spolu"
+},
+{
+"id": "f2.navrh.4",
+"t": "Jak se převedou postavy a postup hráčů",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f2.stavba",
+"name": "Stavba světa",
+"note": "Zároveň se hra rozdělí na části, aby byl každý další kabát levnější.",
+"items": [
+{
+"id": "f2.stavba.0",
+"t": "Rozdělit hru na části a oddělit balíček vzhledu",
+"w": "Claude"
+},
+{
+"id": "f2.stavba.1",
+"t": "Kapitola 1",
+"w": "Claude"
+},
+{
+"id": "f2.stavba.2",
+"t": "Kapitoly 2 až 4",
+"w": "Claude"
+},
+{
+"id": "f2.stavba.3",
+"t": "Příběhové scény",
+"w": "Claude"
+},
+{
+"id": "f2.stavba.4",
+"t": "Vyzkoušet každou kapitolu hned po dokončení",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f2.zvuk",
+"name": "Hudba a zvuky",
+"note": "Claude výsledek neslyší. Vybíráš poslechem ty.",
+"items": [
+{
+"id": "f2.zvuk.0",
+"t": "Tři varianty hudby ke každé kapitole",
+"w": "Claude"
+},
+{
+"id": "f2.zvuk.1",
+"t": "Vybrat poslechem",
+"w": "Dominik"
+},
+{
+"id": "f2.zvuk.2",
+"t": "Zvuk sbírání s proměnnou výškou a stoupající řadou",
+"w": "Claude"
+},
+{
+"id": "f2.zvuk.3",
+"t": "Srovnat hlasitost celku",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f2.v20",
+"name": "Verze 2.0 ve zkoušce",
+"note": null,
+"items": [
+{
+"id": "f2.v20.0",
+"t": "Celá hra česky i anglicky",
+"w": "Claude"
+},
+{
+"id": "f2.v20.1",
+"t": "Zkouška celé hry na telefonu a počítači",
+"w": "Dominik"
+},
+{
+"id": "f2.v20.2",
+"t": "Načtení do 10 vteřin a plynulý chod na slabém notebooku",
+"w": "Claude"
+},
+{
+"id": "f2.v20.3",
+"t": "Plné sady kontrol",
+"w": "Claude"
+}
+]
+}
+]
+},
+{
+"id": "f3",
+"eb": "Fáze 3",
+"name": "Beta a příprava startu",
+"goal": "1. 3. – 14. 3.",
+"main": true,
+"steps": [
+{
+"id": "f3.beta",
+"name": "Beta s cizími hráči",
+"note": "Poprvé hrají lidé, kteří tě neznají. Cíl je 200 až 500 nových hráčů.",
+"items": [
+{
+"id": "f3.beta.0",
+"t": "Stránka na itch.io s přiznáním AI",
+"w": "Spolu"
+},
+{
+"id": "f3.beta.1",
+"t": "Příspěvek na r/playmygame",
+"w": "Dominik"
+},
+{
+"id": "f3.beta.2",
+"t": "Pozvat českou skupinu a první hráče",
+"w": "Dominik"
+},
+{
+"id": "f3.beta.3",
+"t": "Opravy z bety",
+"w": "Claude"
+},
+{
+"id": "f3.beta.4",
+"t": "Čísla bety každé tři dny",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f3.trailer",
+"name": "Trailery",
+"note": "Hlavní na 30 až 35 vteřin a čtyři krátké, každý na šířku i na výšku. Stříháš ty, Claude dodává záběry ze hry.",
+"items": [
+{
+"id": "f3.trailer.0",
+"t": "Scénář hlavního traileru jako obrázky s časy",
+"w": "Claude"
+},
+{
+"id": "f3.trailer.1",
+"t": "Schválit scénář",
+"w": "Dominik"
+},
+{
+"id": "f3.trailer.2",
+"t": "Tři varianty hudby k poslechu",
+"w": "Claude"
+},
+{
+"id": "f3.trailer.3",
+"t": "Hlavní trailer",
+"w": "Dominik"
+},
+{
+"id": "f3.trailer.4",
+"t": "Čtyři krátké trailery",
+"w": "Dominik"
+},
+{
+"id": "f3.trailer.5",
+"t": "Anglická verze",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "f3.media",
+"name": "Podklady pro start",
+"note": "Český vzor: hra Hádej cenu měla za čtyři týdny 47 000 hráčů jen díky streamerům, bez placené reklamy.",
+"items": [
+{
+"id": "f3.media.0",
+"t": "Stránka hry na vlastní adrese",
+"w": "Claude"
+},
+{
+"id": "f3.media.1",
+"t": "Podklady pro média: text, obrázky, trailer",
+"w": "Claude"
+},
+{
+"id": "f3.media.2",
+"t": "Seznam českých streamerů a youtuberů",
+"w": "Spolu"
+},
+{
+"id": "f3.media.3",
+"t": "Zpráva streamerům s výzvou v Rudém měsíci",
+"w": "Dominik"
+},
+{
+"id": "f3.media.4",
+"t": "Zpráva pro CzechCrunch a herní weby",
+"w": "Dominik"
+},
+{
+"id": "f3.media.5",
+"t": "Přidat hru na Visiongame.cz",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f3.brana",
+"name": "Brána 2",
+"note": "Když neprojde: start se posune a opravuje se nejslabší číslo.",
+"items": [
+{
+"id": "f3.brana.0",
+"t": "14. 3. vyhodnotit čísla bety",
+"w": "Spolu"
+},
+{
+"id": "f3.brana.1",
+"t": "Rozhodnout o startu 18. 3.",
+"w": "Dominik"
+}
+]
+}
+],
+"gate": "14. 3. projde, když z 200 až 500 nových hráčů hraje 80 % aspoň minutu, návštěva trvá průměrně 10 minut, druhý den se vrátí 10–15 % a po týdnu asi 6 %."
+},
+{
+"id": "f4",
+"eb": "Fáze 4",
+"name": "Veřejný start",
+"goal": "čtvrtek 18. 3. 2027",
+"main": true,
+"steps": [
+{
+"id": "f4.den",
+"name": "Den startu",
+"note": "Týden před velikonočními prázdninami, aby byl čas na opravy, než budou mít lidé volno.",
+"items": [
+{
+"id": "f4.den.0",
+"t": "Verze 2.0 do ostré hry",
+"w": "Spolu"
+},
+{
+"id": "f4.den.1",
+"t": "Trailer na YouTube, TikTok a Instagram",
+"w": "Dominik"
+},
+{
+"id": "f4.den.2",
+"t": "Příspěvek na r/WebGames",
+"w": "Dominik"
+},
+{
+"id": "f4.den.3",
+"t": "Příspěvek do českých skupin",
+"w": "Dominik"
+},
+{
+"id": "f4.den.4",
+"t": "Stránka na itch.io veřejně",
+"w": "Dominik"
+},
+{
+"id": "f4.den.5",
+"t": "Odeslat zprávy streamerům a médiím",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "f4.tyden",
+"name": "Týden po startu",
+"note": null,
+"items": [
+{
+"id": "f4.tyden.0",
+"t": "Každý den odpovědět hráčům",
+"w": "Dominik"
+},
+{
+"id": "f4.tyden.1",
+"t": "Opravy do 24 hodin",
+"w": "Claude"
+},
+{
+"id": "f4.tyden.2",
+"t": "Dvě videa z reakcí a rekordů",
+"w": "Spolu"
+},
+{
+"id": "f4.tyden.3",
+"t": "Čísla každý večer",
+"w": "Claude"
+},
+{
+"id": "f4.tyden.4",
+"t": "První malý update s oknem Co je nového",
+"w": "Claude"
+}
+]
+}
+]
+},
+{
+"id": "f5",
+"eb": "Fáze 5",
+"name": "Růst",
+"goal": "od 22. 3. 2027",
+"main": true,
+"steps": [
+{
+"id": "f5.rytmus",
+"name": "Pravidelný rytmus",
+"note": "Tempo, které jeden člověk udrží dlouhodobě.",
+"items": [
+{
+"id": "f5.rytmus.0",
+"t": "Rudý měsíc každý týden s malou obměnou",
+"w": "Claude"
+},
+{
+"id": "f5.rytmus.1",
+"t": "Nová postava nebo pohon každý týden",
+"w": "Claude"
+},
+{
+"id": "f5.rytmus.2",
+"t": "Jeden obsahový update za dva týdny",
+"w": "Spolu"
+},
+{
+"id": "f5.rytmus.3",
+"t": "Dvě krátká videa týdně",
+"w": "Dominik"
+},
+{
+"id": "f5.rytmus.4",
+"t": "Malá velikonoční událost",
+"w": "Claude"
+}
+]
+},
+{
+"id": "f5.portal",
+"name": "Herní portály",
+"note": "CrazyGames nepovoluje vlastní účty ani obchod, proto zvláštní sestavení. Poki chce hru i na výšku a pětiletou exkluzivitu, vynecháváme.",
+"items": [
+{
+"id": "f5.portal.0",
+"t": "Sestavení bez účtů a obchodu",
+"w": "Claude"
+},
+{
+"id": "f5.portal.1",
+"t": "Přihláška do základního spuštění CrazyGames",
+"w": "Dominik"
+},
+{
+"id": "f5.portal.2",
+"t": "Vyhodnotit čísla z portálu",
+"w": "Spolu"
+},
+{
+"id": "f5.portal.3",
+"t": "Newgrounds",
+"w": "Dominik"
+},
+{
+"id": "f5.portal.4",
+"t": "Microsoft Store jako webová aplikace",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "f5.soutez",
+"name": "Soutěže a obchody",
+"note": "Google Play stojí 25 USD a chce 12 testerů na 14 dní. App Store je nejdražší cesta a jde poslední.",
+"items": [
+{
+"id": "f5.soutez.0",
+"t": "Přihláška do České hry roku",
+"w": "Dominik"
+},
+{
+"id": "f5.soutez.1",
+"t": "Google Play, jen když čísla drží",
+"w": "Spolu"
+},
+{
+"id": "f5.soutez.2",
+"t": "App Store, až po Google Play",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "f5.dal",
+"name": "Co dál",
+"note": null,
+"items": [
+{
+"id": "f5.dal.0",
+"t": "Vyhodnotit bránu 3",
+"w": "Spolu"
+},
+{
+"id": "f5.dal.1",
+"t": "Rozhodnout o platbách ve hře",
+"w": "Dominik"
+},
+{
+"id": "f5.dal.2",
+"t": "Další vzhled světa na léto",
+"w": "Spolu"
+},
+{
+"id": "f5.dal.3",
+"t": "Rozhodnout, kdy se vrátí Night of the Herms",
+"w": "Dominik"
+}
+]
+}
+],
+"gate": "Nejdřív v květnu. Projde, když čtyři týdny po sobě hraje aspoň 3 000 lidí měsíčně, po týdnu se vrací 6 % a po měsíci 2 %. Teprve potom platby ve hře."
+},
+{
+"id": "upd",
+"eb": "Vedle cesty",
+"name": "Updaty hry",
+"goal": "Co vyjde a kdy",
+"main": false,
+"steps": [
+{
+"id": "upd.u11",
+"name": "1.1 · do 3. 1.",
+"note": "Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3.",
+"items": [
+{
+"id": "upd.u11.0",
+"t": "Odměny za nahlášené chyby",
+"w": "Claude"
+},
+{
+"id": "upd.u11.1",
+"t": "Opravy z prvních hlášení: žádné nebyly potřeba",
+"w": "Claude"
+},
+{
+"id": "upd.u11.2",
+"t": "Celá obrazovka na počítači: stačí přepínač v Nastavení",
+"w": "Dominik"
+},
+{
+"id": "upd.u11.3",
+"t": "Měření návratnosti",
+"w": "Claude"
+},
+{
+"id": "upd.u11.4",
+"t": "Pustit SQL a říct ano",
+"w": "Dominik"
+},
+{
+"id": "upd.u11.5",
+"t": "Plné kontroly a připravená ostrá verze",
+"w": "Claude"
+},
+{
+"id": "upd.u11.6",
+"t": "Nahrát do ostré hry a ověřit",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "upd.u12",
+"name": "1.2 · do 17. 1.",
+"note": null,
+"items": [
+{
+"id": "upd.u12.0",
+"t": "První minuta a rychlé „znovu“",
+"w": "Claude"
+},
+{
+"id": "upd.u12.1",
+"t": "Jednodušší obrazovka po letu",
+"w": "Claude"
+},
+{
+"id": "upd.u12.2",
+"t": "Zvuk sbírání",
+"w": "Claude"
+},
+{
+"id": "upd.u12.3",
+"t": "Rozhodnout nový obchod po zkoušce na telefonu",
+"w": "Dominik"
+},
+{
+"id": "upd.u12.4",
+"t": "Zásobní postava každý týden",
+"w": "Claude"
+}
+]
+},
+{
+"id": "upd.u13",
+"name": "1.3 · do 31. 1.",
+"note": null,
+"items": [
+{
+"id": "upd.u13.0",
+"t": "Hraní bez registrace",
+"w": "Claude"
+},
+{
+"id": "upd.u13.1",
+"t": "Angličtina s přepínačem",
+"w": "Claude"
+},
+{
+"id": "upd.u13.2",
+"t": "Nová adresa",
+"w": "Spolu"
+},
+{
+"id": "upd.u13.3",
+"t": "Karta s výsledkem ke sdílení",
+"w": "Claude"
+},
+{
+"id": "upd.u13.4",
+"t": "Okno Co je nového",
+"w": "Claude"
+}
+]
+},
+{
+"id": "upd.u20",
+"name": "2.0 · 18. 3.",
+"note": "Veřejný start.",
+"items": [
+{
+"id": "upd.u20.0",
+"t": "Městečko a nový příběh",
+"w": "Claude"
+},
+{
+"id": "upd.u20.1",
+"t": "Nová hudba",
+"w": "Spolu"
+},
+{
+"id": "upd.u20.2",
+"t": "Převod postupu a odemčených věcí",
+"w": "Claude"
+},
+{
+"id": "upd.u20.3",
+"t": "Tři mise naráz v různých délkách",
+"w": "Claude"
+}
+]
+},
+{
+"id": "upd.u21",
+"name": "2.1 · Velikonoce",
+"note": null,
+"items": [
+{
+"id": "upd.u21.0",
+"t": "Velikonoční událost",
+"w": "Claude"
+},
+{
+"id": "upd.u21.1",
+"t": "Žebříček party nebo třídy",
+"w": "Claude"
+},
+{
+"id": "upd.u21.2",
+"t": "Série dní, kterou jeden vynechaný den nezruší",
+"w": "Claude"
+}
+]
+},
+{
+"id": "upd.po",
+"name": "Po startu",
+"note": "Odložené, protože hráče nepřivedou ani neudrží tolik jako věci výš.",
+"items": [
+{
+"id": "upd.po.0",
+"t": "Dnešní karty v obchodě",
+"w": "Claude"
+},
+{
+"id": "upd.po.1",
+"t": "Úrovně gadgetů",
+"w": "Claude"
+},
+{
+"id": "upd.po.2",
+"t": "Záchranný kód k heslu",
+"w": "Claude"
+},
+{
+"id": "upd.po.3",
+"t": "Vzhledy roků 6 a 7",
+"w": "Claude"
+},
+{
+"id": "upd.po.4",
+"t": "Třetí posuvník hlasitosti",
+"w": "Claude"
+}
+]
+}
+]
+},
+{
+"id": "prop",
+"eb": "Vedle cesty",
+"name": "Propagace",
+"goal": "Videa od 11. 1., start 18. 3.",
+"main": false,
+"steps": [
+{
+"id": "prop.ucty",
+"name": "Účty studia",
+"note": null,
+"items": [
+{
+"id": "prop.ucty.0",
+"t": "E-mail studia",
+"w": "Dominik"
+},
+{
+"id": "prop.ucty.1",
+"t": "Kanál na YouTube",
+"w": "Dominik"
+},
+{
+"id": "prop.ucty.2",
+"t": "Účet na TikToku",
+"w": "Dominik"
+},
+{
+"id": "prop.ucty.3",
+"t": "Účet na Instagramu",
+"w": "Dominik"
+},
+{
+"id": "prop.ucty.4",
+"t": "Profilový obrázek z loga",
+"w": "Spolu"
+},
+{
+"id": "prop.ucty.5",
+"t": "Krátký popis česky a anglicky",
+"w": "Claude"
+}
+]
+},
+{
+"id": "prop.pribeh",
+"name": "Příběh",
+"note": "Učitel udělal hru pro třídu a ta ji nechtěla přestat hrát. Tohle je to, čím se lišíš od ostatních.",
+"items": [
+{
+"id": "prop.pribeh.0",
+"t": "Příběh na pár vět tvými slovy, česky a anglicky",
+"w": "Dominik"
+},
+{
+"id": "prop.pribeh.1",
+"t": "Věta o AI: co dělala AI a co ty",
+"w": "Dominik"
+},
+{
+"id": "prop.pribeh.2",
+"t": "Tři snímky ze hry k příspěvkům",
+"w": "Claude"
+}
+]
+},
+{
+"id": "prop.videa",
+"name": "Krátká videa",
+"note": "15 až 30 vteřin na výšku, hra v pohybu od první vteřiny, text v obraze, spíš syrové než uhlazené. Stejný klip na všechny tři sítě.",
+"items": [
+{
+"id": "prop.videa.0",
+"t": "Čisté záběry ze hry ke každému videu",
+"w": "Claude"
+},
+{
+"id": "prop.videa.1",
+"t": "Prvních pět námětů",
+"w": "Spolu"
+},
+{
+"id": "prop.videa.2",
+"t": "Namluvit hlas",
+"w": "Dominik"
+},
+{
+"id": "prop.videa.3",
+"t": "Dvě videa týdně od 11. 1.",
+"w": "Dominik"
+},
+{
+"id": "prop.videa.4",
+"t": "Po šesti videích vyhodnotit zhlédnutí",
+"w": "Spolu"
+}
+]
+},
+{
+"id": "prop.kom",
+"name": "Komunity",
+"note": "Placená reklama do plánu nepatří: na smysluplný test je potřeba několikrát víc než 3 000 Kč.",
+"items": [
+{
+"id": "prop.kom.0",
+"t": "Účet na Redditu s historií a přečtená pravidla r/WebGames",
+"w": "Dominik"
+},
+{
+"id": "prop.kom.1",
+"t": "Najít dvě tři živé české skupiny",
+"w": "Dominik"
+},
+{
+"id": "prop.kom.2",
+"t": "Discord, až si o něj hráči řeknou",
+"w": "Dominik"
+}
+]
+}
+]
+},
+{
+"id": "studio",
+"eb": "Vedle cesty",
+"name": "Studio Ostrakon Games",
+"goal": "Jméno a účty do poloviny ledna",
+"main": false,
+"steps": [
+{
+"id": "studio.nazev",
+"name": "Jméno studia",
+"note": "Celé jméno Ostrakon Games nikdo nepoužívá. Samotné slovo Ostrakon ale patří festivalu mangy a anime v Ostravě, který má i aplikaci na Google Play. Rozhodnuto 25. 12.: jméno zůstává, známky se ještě ověří.",
+"items": [
+{
+"id": "studio.nazev.0",
+"t": "Vybrat název: Ostrakon Games",
+"w": "Dominik"
+},
+{
+"id": "studio.nazev.1",
+"t": "Ověřit známky u ÚPV a EUIPO",
+"w": "Claude"
+},
+{
+"id": "studio.nazev.2",
+"t": "Rozhodnout: nechat, nebo změnit",
+"w": "Dominik"
+},
+{
+"id": "studio.nazev.3",
+"t": "Ověřit volná jména účtů na sítích",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "studio.logo",
+"name": "Logo",
+"note": null,
+"items": [
+{
+"id": "studio.logo.0",
+"t": "Vybrat směr loga",
+"w": "Dominik"
+},
+{
+"id": "studio.logo.1",
+"t": "Finální logo: ikona, vodorovná verze, jednobarevná",
+"w": "Dominik"
+},
+{
+"id": "studio.logo.2",
+"t": "Soubory pro sítě a stránku hry",
+"w": "Claude"
+}
+]
+}
+]
+},
+{
+"id": "penize",
+"eb": "Vedle cesty",
+"name": "Peníze a právo",
+"goal": "Většina až při prvním prodeji",
+"main": false,
+"steps": [
+{
+"id": "penize.rozp",
+"name": "Rozpočet do konce února",
+"note": "Strop 3 000 Kč. Stačí asi 600 až 900 Kč.",
+"items": [
+{
+"id": "penize.rozp.0",
+"t": "Doména .cz, asi 250 Kč ročně",
+"w": "Dominik"
+},
+{
+"id": "penize.rozp.1",
+"t": "ElevenLabs, asi 150 Kč měsíčně",
+"w": "Dominik"
+},
+{
+"id": "penize.rozp.2",
+"t": "Rezerva se utrácí až po bráně 2",
+"w": "Dominik"
+}
+]
+},
+{
+"id": "penize.prodej",
+"name": "Před prvním prodejem",
+"note": "Pravidlo: za hraní síla, za peníze vzhled, mezi tím žádný převod. Odhad příjmu z kosmetiky: asi 250 USD měsíčně při 10 000 hráčích.",
+"items": [
+{
+"id": "penize.prodej.0",
+"t": "Písemně informovat ředitele školy",
+"w": "Dominik"
+},
+{
+"id": "penize.prodej.1",
+"t": "Jedna konzultace s účetní",
+"w": "Dominik"
+},
+{
+"id": "penize.prodej.2",
+"t": "Obnovit živnost, obory 56 a 66",
+"w": "Dominik"
+},
+{
+"id": "penize.prodej.3",
+"t": "Vybrat platební bránu: Paddle, nebo Stripe",
+"w": "Spolu"
+},
+{
+"id": "penize.prodej.4",
+"t": "Obchodní podmínky, tlačítko platby, potvrzení e-mailem",
+"w": "Claude"
+},
+{
+"id": "penize.prodej.5",
+"t": "Zakladatelský balíček pro první hráče",
+"w": "Spolu"
+},
+{
+"id": "penize.prodej.6",
+"t": "Rozhodnout: ceny v korunách, žádná kupovaná měna",
+"w": "Dominik"
+}
+]
+}
+]
+},
+{
+"id": "insp",
+"eb": "Vedle cesty",
+"name": "Co si vzít z jiných her",
+"goal": "Podle researche",
+"main": false,
+"steps": [
+{
+"id": "insp.jj",
+"name": "Jetpack Joyride",
+"note": "Drží hráče třemi misemi naráz: jedna na půl minuty, jedna na pár letů, jedna na půl hodiny.",
+"items": [
+{
+"id": "insp.jj.0",
+"t": "Tři mise naráz v různých délkách",
+"w": "Claude"
+}
+]
+},
+{
+"id": "insp.ss",
+"name": "Subway Surfers",
+"note": "Od roku 2013 mění prostředí každé tři týdny. To jeden člověk neudrží, ale princip pravidelné obměny ano.",
+"items": [
+{
+"id": "insp.ss.0",
+"t": "Nový vzhled světa po 6 až 8 týdnech",
+"w": "Spolu"
+},
+{
+"id": "insp.ss.1",
+"t": "Dvoutýdenní liga v žebříčku",
+"w": "Claude"
+}
+]
+},
+{
+"id": "insp.wd",
+"name": "Wordle",
+"note": "Rozšířil se výsledkem, který šel poslat jedním klepnutím, a jednou výzvou společnou pro všechny.",
+"items": [
+{
+"id": "insp.wd.0",
+"t": "Výsledek ke sdílení jedním klepnutím",
+"w": "Claude"
+},
+{
+"id": "insp.wd.1",
+"t": "Jedna výzva týdne společná pro všechny: Rudý měsíc",
+"w": "Claude"
+}
+]
+},
+{
+"id": "insp.duo",
+"name": "Duolingo",
+"note": "Série dní je malý, ale změřený přínos: návratnost po týdnu o 1,7 % vyšší.",
+"items": [
+{
+"id": "insp.duo.0",
+"t": "Série dní, kterou jeden vynechaný den nezruší",
+"w": "Claude"
+}
+]
+},
+{
+"id": "insp.smb",
+"name": "Super Meat Boy",
+"note": "Po nárazu jsi okamžitě zpátky ve hře.",
+"items": [
+{
+"id": "insp.smb.0",
+"t": "Návrat do hry do dvou vteřin",
+"w": "Claude"
+}
+]
+},
+{
+"id": "insp.hc",
+"name": "Hádej cenu",
+"note": "Česká webová hra: bez registrace, bez reklam, odkaz poslaný streamerům.",
+"items": [
+{
+"id": "insp.hc.0",
+"t": "Poslat hru streamerům s konkrétní výzvou",
+"w": "Dominik"
+}
+]
+}
+]
+}
+]

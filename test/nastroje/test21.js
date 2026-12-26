@@ -24,7 +24,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.click('#k21C');
     await page.waitForTimeout(300);
     const pre = await ev(() => ({ s: __t.econ().screen, on: __t.k21().on, go: (document.getElementById('go') || {}).textContent, sl: document.querySelectorAll('.k21sl .ak-sl1').length, one: document.querySelectorAll('.k21sl [data-one]').length, rb: (document.querySelector('.k21rb') || {}).textContent, tabs: [...document.querySelectorAll('.k21tb')].map((b) => b.textContent) }));
-    ok('A2 klepnutí na kartu: obrazovka před startem, Letět, jen slot Gadget', pre.s === 'rm' && pre.on && /Letět/.test(pre.go) && pre.sl === 1 && pre.one === 0 && pre.rb === 'Rudý měsíc' && pre.tabs.join() === 'Týden,Dnes', pre);
+    ok('A2 klepnutí na kartu: obrazovka před startem, Letět, žádný slot výbavy', pre.s === 'rm' && pre.on && /Letět/.test(pre.go) && pre.sl === 0 && pre.one === 0 && pre.rb === 'Rudý měsíc' && pre.tabs.join() === 'Týden,Dnes', pre);
     await page.click('#k21Bk');
     await page.waitForTimeout(200);
     ok('A3 šipka zpět vede do menu (klasika)', await ev(() => __t.econ().screen === 'menu' && !__t.k21().on));
@@ -40,12 +40,12 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok('A6 vylepšení bez účinku (úrovně 0 za letu)', r1.k.lvF.every((v) => v === 0), r1.k.lvF);
     ok('A7 Náskok a Štít neplatí a nespotřebují se', r1.g.shield === 0 && r1.g.boostTo === 0 && r1.one.head === 1 && r1.one.sh === 2, r1);
     ok('A8 pomocná ruka nedá štít', r1.g.shield === 0 && !r1.hhOn);
-    ok('A9 gadget funguje (Bomba v letu)', r1.gg === 1, r1.gg);
+    ok('A9 gadget neplatí (vybraná Bomba v letu není)', r1.gg === 0, r1.gg);
     ok('A10 trvání bonusů a měřič jako bez vylepšení (klasika s vylepšeními má delší / kratší)', r1.k.magD < cl.mag && r1.k.x2D < cl.x2 && r1.k.sledD < cl.sled && r1.k.met > cl.met, [r1.k, cl]);
     // náraz: žádná druhá šance (konto má dost dárků), jeden pád = konec
-    // (první náraz spotřebuje Bombu – gadget platí –, další je konec)
+    // (vybraná Bomba nezachrání nic – gadget v Rudém měsíci neplatí)
     const r2 = await ev(() => { const T = __t; let bomb = 0; for (let k = 0; k < 4 && T.g().st === 'play'; k++) { const g = T.g(); T.k5set({ obs: [{ k: 'ch', x: g.PX, y: g.y, len: 200, a: Math.PI / 2, spin: 0, min: 999 }] }); for (let i = 0; i < 20 && T.g().st === 'play'; i++) T.step(1 / 60); if (T.g().st === 'play') bomb++; } return { st: T.g().st, scr: T.econ().screen, used: T.g().usedRev, bomb }; });
-    ok('A11 náraz = konec, bez nabídky druhé šance (Bomba jeden náraz zachrání)', r2.st === 'dead' && r2.scr !== 'rev' && r2.bomb >= 1, r2);
+    ok('A11 první náraz = konec, bez druhé šance a bez Bomby', r2.st === 'dead' && r2.scr !== 'rev' && r2.bomb === 0, r2);
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(600);
     const s1 = await snap();

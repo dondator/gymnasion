@@ -24,15 +24,15 @@ U("hotovo", "Základ", "Co už stojí", "Hotovo k 25. 12. 2026", False, [
 U("f0", "Fáze 0", "Tichý test", "25. 12. – 17. 1.", True, [
   ("vlny", "První vlny hráčů", "Každá vlna má vlastní odkaz, takže je vidět, odkud kdo přišel.", [
     "Poslat odkaz přátelům a rodině|D", "Příspěvek s příběhem do české skupiny|D", "Večer 25. 12. poslat snímek učitelské stránky|D",
-    "4.–6. 1. ukázat hru ve třídách: pět minut na projektoru a QR kód|D", "Poprosit pár žáků, ať odkaz pošlou do třídní skupiny|D"]),
+    "4.–6. 1. ukázat hru ve třídách: pět minut na projektoru a QR kód|D", "Poprosit pár žáků, ať odkaz pošlou do třídní skupiny|D", "Obrázek k příspěvku s QR kódem|S"]),
   ("mereni", "Měření návratnosti", "Bez těchhle čísel nejde projít žádnou bránou. Data už server má, chybí je jen spočítat a ukázat.", [
     "Návrat druhý den a po týdnu podle zdroje na učitelské stránce|C", "Kolik lidí odehraje první minutu a 10 letů|C",
     "Pustit SQL pro měření podle postupu|D", "Každou neděli zapsat čísla do plánu|S"]),
   ("pozor", "Pozorování prvních her", "Pět pozorování odhalí většinu problémů. Jen se dívej a nic neraď.", [
     "Vybrat pět žáků, kteří hru neznají|D", "Sledovat jejich první minuty a zapsat, kde se zasekli|D", "Poslat poznámky|D",
     "Seznam oprav prvních minut podle poznámek|C"]),
-  ("klip", "Krátký klip", "15 vteřin z tvých nahrávek pro skupinu a přátele. Velké trailery přijdou až pro verzi 2.0.", [
-    "Sestřih 15 vteřin na šířku i na výšku|C", "Schválit, případně namluvit|D", "Přidat ke skupinovému příspěvku|D"]),
+  ("klip", "Krátké video", "Stříháš ty v CapCutu nebo DaVinci Resolve. Claude dodává jen čisté záběry ze hry a zvuky. Velké trailery jsou odložené.", [
+    "Čisté záběry ze hry a zvuky pro střih|C", "Sestříhat krátké video|D", "Přidat ke skupinovému příspěvku|D"]),
   ("brana", "Brána 1", "Když neprojde: opravit první minuty a měřit znovu do 31. 1. Když ani potom ne, veřejná verze se nestaví.", [
     "17. 1. vyhodnotit čísla a poznámky z pozorování|S", "Rozhodnout: pokračovat, opravit, nebo skončit|D"]),
 ], gate="17. 1. projde, když aspoň polovina registrovaných odletí 10 letů, druhý den se vrátí asi 20 %, po týdnu asi 8 % a nikdo z pěti pozorovaných neskončí do dvou minut."),
@@ -73,9 +73,9 @@ U("f3", "Fáze 3", "Beta a příprava startu", "1. 3. – 14. 3.", True, [
   ("beta", "Beta s cizími hráči", "Poprvé hrají lidé, kteří tě neznají. Cíl je 200 až 500 nových hráčů.", [
     "Stránka na itch.io s přiznáním AI|S", "Příspěvek na r/playmygame|D", "Pozvat českou skupinu a první hráče|D",
     "Opravy z bety|C", "Čísla bety každé tři dny|C"]),
-  ("trailer", "Trailery", "Hlavní na 30 až 35 vteřin a čtyři krátké, každý na šířku i na výšku.", [
+  ("trailer", "Trailery", "Hlavní na 30 až 35 vteřin a čtyři krátké, každý na šířku i na výšku. Stříháš ty, Claude dodává záběry ze hry.", [
     "Scénář hlavního traileru jako obrázky s časy|C", "Schválit scénář|D", "Tři varianty hudby k poslechu|C",
-    "Hlavní trailer|C", "Čtyři krátké trailery|C", "Anglická verze|C"]),
+    "Hlavní trailer|D", "Čtyři krátké trailery|D", "Anglická verze|S"]),
   ("media", "Podklady pro start", "Český vzor: hra Hádej cenu měla za čtyři týdny 47 000 hráčů jen díky streamerům, bez placené reklamy.", [
     "Stránka hry na vlastní adrese|C", "Podklady pro média: text, obrázky, trailer|C", "Seznam českých streamerů a youtuberů|S",
     "Zpráva streamerům s výzvou v Rudém měsíci|D", "Zpráva pro CzechCrunch a herní weby|D", "Přidat hru na Visiongame.cz|D"]),
@@ -103,9 +103,9 @@ U("f5", "Fáze 5", "Růst", "od 22. 3. 2027", True, [
     "Vyhodnotit bránu 3|S", "Rozhodnout o platbách ve hře|D", "Další vzhled světa na léto|S", "Rozhodnout, kdy se vrátí Night of the Herms|D"]),
 ], gate="Nejdřív v květnu. Projde, když čtyři týdny po sobě hraje aspoň 3 000 lidí měsíčně, po týdnu se vrací 6 % a po měsíci 2 %. Teprve potom platby ve hře."),
 U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
-  ("u11", "1.1 · do 3. 1.", "Vyjde potichu, bez oznámení.", [
-    "Odměny za nahlášené chyby|C", "Opravy z prvních hlášení|C", "Celá obrazovka na počítači|C", "Měření návratnosti|C",
-    "Pustit SQL a říct ano|D"]),
+  ("u11", "1.1 · do 3. 1.", "Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3.", [
+    "Odměny za nahlášené chyby|C", "Opravy z prvních hlášení: žádné nebyly potřeba|C", "Celá obrazovka na počítači: stačí přepínač v Nastavení|D", "Měření návratnosti|C",
+    "Pustit SQL a říct ano|D", "Plné kontroly a připravená ostrá verze|C", "Nahrát do ostré hry a ověřit|S"]),
   ("u12", "1.2 · do 17. 1.", None, [
     "První minuta a rychlé „znovu“|C", "Jednodušší obrazovka po letu|C", "Zvuk sbírání|C",
     "Rozhodnout nový obchod po zkoušce na telefonu|D", "Zásobní postava každý týden|C"]),
@@ -125,7 +125,7 @@ U("prop", V, "Propagace", "Videa od 11. 1., start 18. 3.", False, [
   ("pribeh", "Příběh", "Učitel udělal hru pro třídu a ta ji nechtěla přestat hrát. Tohle je to, čím se lišíš od ostatních.", [
     "Příběh na pár vět tvými slovy, česky a anglicky|D", "Věta o AI: co dělala AI a co ty|D", "Tři snímky ze hry k příspěvkům|C"]),
   ("videa", "Krátká videa", "15 až 30 vteřin na výšku, hra v pohybu od první vteřiny, text v obraze, spíš syrové než uhlazené. Stejný klip na všechny tři sítě.", [
-    "Šablona střihu a titulků|C", "Prvních pět námětů|S", "Namluvit hlas|D", "Dvě videa týdně od 11. 1.|D",
+    "Čisté záběry ze hry ke každému videu|C", "Prvních pět námětů|S", "Namluvit hlas|D", "Dvě videa týdně od 11. 1.|D",
     "Po šesti videích vyhodnotit zhlédnutí|S"]),
   ("kom", "Komunity", "Placená reklama do plánu nepatří: na smysluplný test je potřeba několikrát víc než 3 000 Kč.", [
     "Účet na Redditu s historií a přečtená pravidla r/WebGames|D", "Najít dvě tři živé české skupiny|D",
@@ -165,5 +165,5 @@ json.dump(plan, open("plan.json", "w", encoding="utf8"), ensure_ascii=False, ind
 done = ["hotovo.hra.0","hotovo.hra.1","hotovo.hra.2","hotovo.hra.3","hotovo.hra.4","hotovo.test.0","hotovo.test.1","hotovo.test.2","hotovo.test.3",
         "hotovo.plan.0","hotovo.plan.1","hotovo.plan.2","hotovo.plan.3","hotovo.plan.4","studio.nazev.0","insp.wd.1",
         "f1.jmeno.1","studio.nazev.2","penize.prodej.6"]
-json.dump({"v": 1, "updated": "2026-12-25", "done": {k: True for k in done}}, open("state.json", "w", encoding="utf8"), ensure_ascii=False)
-print("plan.json a state.json zapsány")
+# state.json se tady NEPŘEPISUJE: aktuální stav je v artefaktu (viz ../README.md), seznam výš je jen první stav z 25. 12.
+print("plan.json zapsán")

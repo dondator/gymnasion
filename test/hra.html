@@ -12264,7 +12264,7 @@ body.tight .sh-root .sh-grid.k17g {
       o.done = true;
       if (sledT > 0 || o.on) return;
       add(30, "near");
-      gAdd(GBV.near * (gadHas("glove") ? GADK.glove : 1), "near");
+      gAdd(GBV.near * (gadFx("glove") ? GADK.glove : 1), "near");
       N.near++;
       k5.nrS++;
       const qx = o.x + (o.nox || 0),
@@ -12274,7 +12274,7 @@ body.tight .sh-root .sh-grid.k17g {
         uy = (qy - y) / L,
         m = Math.max(20, (26 + L - (thr(o) - 18)) / 2);
       // K10: místo bílé čárky přes mezeru jen pár jisker v mezeře
-      k10Near(PX + ux * m, y + uy * m, GBV.near * (gadHas("glove") ? GADK.glove : 1));
+      k10Near(PX + ux * m, y + uy * m, GBV.near * (gadFx("glove") ? GADK.glove : 1));
     } else if (o.x < PX - 90) {
       // překážka je pryč a těsně to nebylo: série těsných průletů končí
       o.done = true;
@@ -12916,7 +12916,7 @@ body.tight .sh-root .sh-grid.k17g {
         d.done = 1;
         const tp = d.o.y - d.o.len / 2 - 8;
         add(dV() * (d.m || 1), "del");
-        gAdd(GBV.del * (gadHas("star") ? GADK.star : 1) * (d.m || 1), "del");
+        gAdd(GBV.del * (gadFx("star") ? GADK.star : 1) * (d.m || 1), "del");
         N.del++;
         juice("del", d.o.x, tp);
         spkDel(d.o.x, tp);
@@ -15312,7 +15312,10 @@ body.tight .sh-root .sh-grid.k17g {
     sN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [1, 1, 1, 1], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
     lN: { 2: [1, 1, 1, 1], 3: [1, 1, 1, 1], 4: [0, 0.5, 1, 0.75], 5: [1, 1, 1, 1], 6: [1, 1, 1, 1], 7: [1, 1, 1, 1] },
     cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
-    dK7: 0.02, dMx: 1.06 };
+    dK7: 0.02, dMx: 1.06,
+    // K78 – měkčí rok 2 (jen příběh, řádek = kapitola): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera pevné brány,
+    // len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E). Roky 3+ a Rudý měsíc beze změny.
+    e2: { bl: [1, 1, 1, 1], gh: [0, 0, 0, 0], len: [1, 1, 1, 1] } };
   const YVMAX = Y16.VMAX;
   const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
     ySpK = () => yVK(yP()),
@@ -15371,6 +15374,7 @@ body.tight .sh-root .sh-grid.k17g {
     let v = y1v(k, R3M.fz >= 0 && R3M.K[k] ? R3M.fz : pas, yTe(t)); // K42: cizí překážka má hodnoty své kapitoly
     if (k === "gT") v /= yDnK();
     else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, ySpc(v));
+    else if (yL() === 2 && (k === "bl" || k === "gh" || k === "mL")) v = k === "bl" ? v * Y16.e2.bl[pas] : k === "gh" ? v + Y16.e2.gh[pas] : v * Y16.e2.len[pas]; // K78
     return v;
   }
   // Skóre roku (skóre C): jen postup, plynule. Rok N začíná přesně na konci roku N − 1 (rok 2 na součtu SV = dohraný
@@ -15567,9 +15571,9 @@ body.tight .sh-root .sh-grid.k17g {
     prizes: "Odměny týdne",
     pz: ["1. místo", "2. místo", "3. místo", "4.–10. místo", "Účast (3 dny)"],
     no: "Tady neplatí:",
-    noL: "vylepšení, Náskok, Štít",
+    noL: "vylepšení ani výbava",
     yes: "Platí:",
-    yesL: "postava, pohon, stopa, gadget",
+    yesL: "postava, pohon, stopa",
     rules: ["Start vždy<br>v lese", "Jeden pád<br>= konec", "Pokusů,<br>kolik chceš"],
     route: ["Les", "Město", "Mraky", "Pól"],
     loop: "↻ dokola",
@@ -15807,9 +15811,6 @@ body.tight .sh-root .sh-grid.k17g {
       "</b> " +
       TXT21.yesL +
       "</div></div>" +
-      '<div class="ak-slots k21sl">' +
-      gadSlotsH(true) +
-      "</div>" +
       '<div class="ak-row"><div class="ak-rl"></div><button class="ak-btn main go k21go" id="go">' +
       ai("play") +
       TXT21.go +
@@ -19125,6 +19126,8 @@ body.tight .sh-root .sh-grid.k17g {
   let gadOwn = LS.get("xm-santa-gad", []) || [],
     gadSel = (LS.get("xm-santa-gsel", []) || []).filter((g2) => gadOwn.indexOf(g2) >= 0).slice(0, 1);
   const gadHas = (id) => gadSel[0] === id;
+  // Rudý měsíc je jen o umu: vybraný gadget v něm nemá žádný účinek (26. 12.). gadHas = co je vybrané (obchod), gadFx = co platí v letu.
+  const gadFx = (id) => !K21.fly && gadHas(id);
   function gadBuy(id) {
     const x = GAD.find((q) => q.id === id);
     if (!x || !unl().gad || gadOwn.indexOf(id) >= 0) return false;
@@ -19161,8 +19164,8 @@ body.tight .sh-root .sh-grid.k17g {
   let GG = {};
   function gadStart() {
     GG = {
-      bomb: gadHas("bomb") ? 1 : 0,
-      bag2: gadHas("bag2") ? 1 : 0,
+      bomb: gadFx("bomb") ? 1 : 0,
+      bag2: gadFx("bag2") ? 1 : 0,
       fx: [],
       sack: null,
       goldZ: -1,
@@ -19173,8 +19176,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // začátek letu a každého úseku
   function gadChap() {
-    if (gadHas("cap")) magT = Math.max(magT, GADK.cap, magD());
-    if (gadHas("bell")) {
+    if (gadFx("cap")) magT = Math.max(magT, GADK.cap, magD());
+    if (gadFx("bell")) {
       const k = ["mag", "x2", "shield", "sled"][Math.floor(Math.random() * 4)];
       if (k === "mag") magT = Math.max(magT, magD());
       else if (k === "x2") x2T = Math.max(x2T, x2D());
@@ -19300,8 +19303,8 @@ body.tight .sh-root .sh-grid.k17g {
   // HUD: nabitá bomba / pytel navíc / rukavice (obrazovkové souřadnice v HUD řádku bonusů)
   function gadHud(bx) {
     const it = [];
-    if (gadHas("bomb")) it.push(["bomb", GG.bomb > 0]);
-    if (gadHas("bag2")) it.push(["bag2", GG.bag2 > 0]);
+    if (gadFx("bomb")) it.push(["bomb", GG.bomb > 0]);
+    if (gadFx("bag2")) it.push(["bag2", GG.bag2 > 0]);
     for (const [k, on] of it) {
       g.globalAlpha = on ? 1 : 0.35;
       g.fillStyle = "rgba(8,14,30,.55)";
@@ -19338,7 +19341,7 @@ body.tight .sh-root .sh-grid.k17g {
     star: 5, // vánoční hvězda: násobek dárků za komín
     glove: 5, // teplé rukavice: násobek dárků za těsný průlet
   };
-  const k4Fall = () => (gadHas("coat") ? GADK.coat : 1);
+  const k4Fall = () => (gadFx("coat") ? GADK.coat : 1);
   let nFl = +LS.get("xm-santa-fl", 0) || 0;
   // >>> K63 – POSTUPNÉ ODEMYKÁNÍ. ODK = kroky v pevném pořadí: sec = kolik úseků příběhu musí být hotových, fl = nejpozději po kolika letech
   // (pojistka pro slabší hráče, hráči se neříká). V menu je vidět jen nejbližší zamčený krok (odNx) se zámkem a větou l, další jsou skryté.
@@ -19464,7 +19467,7 @@ body.tight .sh-root .sh-grid.k17g {
   // --- věci na jeden let: kupují se před startem, platí pro příští let a tím letem se spotřebují
   const ONEP = { head: 80, sh: [120, 500] }; // K25: dřív 60 a [80, 400]
   let ONE = Object.assign({ head: 0, sh: 0 }, LS.get("xm-santa-one", null) || {});
-  const shBlock = () => gadHas("bomb") || gadHas("bag2");
+  const shBlock = () => gadFx("bomb") || gadFx("bag2");
   const oneSave = () => {
     LS.set("xm-santa-one", ONE);
     LS.set("xm-santa-bank", bank);
@@ -19936,7 +19939,7 @@ body.tight .sh-root .sh-grid.k17g {
   // dárky z letu do banky; pytel navíc je zdvojnásobí
   function k4Earn() {
     GB.bag = 0;
-    if (gadHas("bag2")) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2);
+    if (gadFx("bag2")) GB.bag = Math.round((gifts + gbSum()) * GADK.bag2);
     return gifts + gbSum();
   }
   // ukazatel měřiče bonusu v HUD: volá se jedním řádkem u počtu dárků, (x, y) = levý horní roh, zabere 70×8
