@@ -24,7 +24,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await page.click('#k21C');
     await page.waitForTimeout(300);
     const pre = await ev(() => ({ s: __t.econ().screen, on: __t.k21().on, go: (document.getElementById('go') || {}).textContent, sl: document.querySelectorAll('.k21sl .ak-sl1').length, one: document.querySelectorAll('.k21sl [data-one]').length, rb: (document.querySelector('.k21rb') || {}).textContent, tabs: [...document.querySelectorAll('.k21tb')].map((b) => b.textContent) }));
-    ok('A2 klepnutí na kartu: obrazovka před startem, Letět, žádný slot výbavy', pre.s === 'rm' && pre.on && /Letět/.test(pre.go) && pre.sl === 0 && pre.one === 0 && pre.rb === 'Rudý měsíc' && pre.tabs.join() === 'Týden,Dnes', pre);
+    ok('A2 klepnutí na kartu: obrazovka před startem, Letět, jen slot Gadget (K82: gadget zase platí)', pre.s === 'rm' && pre.on && /Letět/.test(pre.go) && pre.sl === 1 && pre.one === 0 && pre.rb === 'Rudý měsíc' && pre.tabs.join() === 'Týden,Dnes', pre);
     await page.click('#k21Bk');
     await page.waitForTimeout(200);
     ok('A3 šipka zpět vede do menu (klasika)', await ev(() => __t.econ().screen === 'menu' && !__t.k21().on));
@@ -40,12 +40,12 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok('A6 vylepšení bez účinku (úrovně 0 za letu)', r1.k.lvF.every((v) => v === 0), r1.k.lvF);
     ok('A7 Náskok a Štít neplatí a nespotřebují se', r1.g.shield === 0 && r1.g.boostTo === 0 && r1.one.head === 1 && r1.one.sh === 2, r1);
     ok('A8 pomocná ruka nedá štít', r1.g.shield === 0 && !r1.hhOn);
-    ok('A9 gadget neplatí (vybraná Bomba v letu není)', r1.gg === 0, r1.gg);
+    ok('A9 gadget funguje (Bomba v letu; K82)', r1.gg === 1, r1.gg);
     ok('A10 trvání bonusů a měřič jako bez vylepšení (klasika s vylepšeními má delší / kratší)', r1.k.magD < cl.mag && r1.k.x2D < cl.x2 && r1.k.sledD < cl.sled && r1.k.met > cl.met, [r1.k, cl]);
     // náraz: žádná druhá šance (konto má dost dárků), jeden pád = konec
-    // (vybraná Bomba nezachrání nic – gadget v Rudém měsíci neplatí)
+    // (první náraz spotřebuje Bombu – gadget platí (K82) –, další je konec)
     const r2 = await ev(() => { const T = __t; let bomb = 0; for (let k = 0; k < 4 && T.g().st === 'play'; k++) { const g = T.g(); T.k5set({ obs: [{ k: 'ch', x: g.PX, y: g.y, len: 200, a: Math.PI / 2, spin: 0, min: 999 }] }); for (let i = 0; i < 20 && T.g().st === 'play'; i++) T.step(1 / 60); if (T.g().st === 'play') bomb++; } return { st: T.g().st, scr: T.econ().screen, used: T.g().usedRev, bomb }; });
-    ok('A11 první náraz = konec, bez druhé šance a bez Bomby', r2.st === 'dead' && r2.scr !== 'rev' && r2.bomb === 0, r2);
+    ok('A11 náraz = konec, bez nabídky druhé šance (Bomba jeden náraz zachrání)', r2.st === 'dead' && r2.scr !== 'rev' && r2.bomb >= 1, r2);
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(600);
     const s1 = await snap();
@@ -57,37 +57,49 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     ok('A14 kontrola: klasika s 2 štíty náraz přežije (štít platí jen tam)', rc.st === 'play' || rc.st === 'rev', rc);
     await ev(() => { const T = __t; T.set('norev', 1); window.__god = false; if (T.g().st === 'play') T.n8die(); });
     await page.waitForTimeout(300);
-    // kola: přes pól do kola 2, rychlejší než kolo 1, skóre navazuje; kolo 3 ještě rychlejší
+    // K82 kola: kapitola 30 s, kolo 120 s; přes pól do kola 2, skóre navazuje; rychlost roste s časem letu (ne skokem na hranici kola)
     const r3 = await ev(() => {
       const T = __t; T.menu(); T.set('norev', 1); window.__god = true; T.k21do.go();
+      const pe = T.k21().pe;
       T.setT(10); T.step(1 / 60); const v1 = T.k21().v;
-      const pass = () => { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); };
+      const pass = () => { T.setT(pe - 0.02); for (let i = 0; i < 3; i++) T.step(1 / 60); };
       for (let p = 0; p < 3; p++) pass();
       const p3 = T.k21();
-      pass();
+      T.setT(pe - 0.02); T.step(1 / 60); const vA = T.k21();
+      T.step(1 / 60); T.step(1 / 60);
       const a = T.k21();
       for (let i = 0; i < 60 * 6; i++) T.step(1 / 60);
       T.setT(10); T.step(1 / 60); const v2 = T.k21().v;
       for (let p = 0; p < 4; p++) pass();
       T.setT(10); T.step(1 / 60); const b = T.k21();
-      return { p3: [p3.pas, p3.k], a: [a.pas, a.k, a.kT, a.score], v1, v2, v3: b.v, k3: b.k, ck: T.y16().ycU, sec: T.econ().secU };
+      return { pe, p3: [p3.pas, p3.k], a: [a.pas, a.k, a.kT, a.score], vA: [vA.k, vA.pos, vA.v], vB: [a.pos, a.v], v1, v2, v3: b.v, k3: b.k, ck: T.y16().ycU, sec: T.econ().secU };
     });
-    ok('A15 po pólu začne kolo 2 v lese, stuha „Kolo 2“', r3.p3[0] === 3 && r3.p3[1] === 1 && r3.a[0] === 0 && r3.a[1] === 2 && r3.a[2] > 2, r3);
-    ok('A16 skóre navazuje: začátek kola 2 = konec kola 1 (285 000)', Math.abs(r3.a[3] - 285000) < 400, r3.a[3]);
-    ok('A17 kolo 2 je rychlejší než kolo 1, kolo 3 než kolo 2', r3.v2 > r3.v1 * 1.2 && r3.v3 > r3.v2 && r3.k3 === 3, [r3.v1, r3.v2, r3.v3]);
+    ok('A15 kapitola má 30 s; po pólu (120 s) začne kolo 2 v lese, stuha „Kolo 2“', r3.pe === 30 && r3.p3[0] === 3 && r3.p3[1] === 1 && r3.a[0] === 0 && r3.a[1] === 2 && r3.a[2] > 2, r3);
+    ok('A16 skóre navazuje: začátek kola 2 = konec kola 1 (88 800 = 500·120 + 2·120²)', Math.abs(r3.a[3] - 88800) < 100, r3.a[3]);
+    ok('A17 rychlost roste s časem letu: 10 s < 130 s < 250 s, nikdy přes strop 880', r3.v2 > r3.v1 * 1.2 && r3.v3 > r3.v2 && r3.v3 <= 880 && r3.k3 === 3, [r3.v1, r3.v2, r3.v3]);
+    ok('A17b přes hranici kola rychlost neskočí (rozdíl do 1 px/s)', r3.vA[0] === 1 && r3.vB[0] > 120 && r3.vB[0] < 120.1 && Math.abs(r3.vB[1] - r3.vA[2]) < 1, [r3.vA, r3.vB]);
     ok('A18 přelet kapitol neodemkne klasické záchytné body', r3.ck === 0 && r3.sec === 7, r3);
-    // skóre kol = vzorec serveru (nr_skore_rm): kolo 1 jako rok 1, kolo N jako rok N
+    // K82 skóre = vzorec serveru (nr_skore_rm): jen z času letu p, floor((250000·q + q²) / 500000), q = p v tisícinách s; přesně
     const r4 = await ev(() => {
-      const T = __t, S = T.SV(), Y = T.y16do, bad = [];
-      const g1 = (q) => { const s = Math.min(12, Math.floor(q / 40)); return s >= 12 ? S.SVC[12] : Math.floor(S.SVC[s] + S.SV[s] * Math.min(1, (q - s * 40) / 40)); };
-      for (let p = 0; p <= 2400; p += 7.5) {
-        const k = Math.floor(p / 480) + 1, q = p - (k - 1) * 480, pas = Math.min(3, Math.floor(q / 120)), tt = q - pas * 120;
-        const want = k === 1 ? g1(q) : Math.floor(Y.yBase(k) + Y.yRate(k) * q), got = T.k21do.sc(k, pas, tt);
-        if (Math.abs(want - got) > 1) bad.push([p, want, got]);
+      const T = __t, bad = []; let prev = -1;
+      for (let i = 0; i <= 9600; i += 3) {
+        const p = i / 4, k = Math.floor(p / 120) + 1, q = p - (k - 1) * 120, pas = Math.min(3, Math.floor(q / 30)), tt = q - pas * 30;
+        const ms = Math.round(p * 1000), want = Math.floor((250000 * ms + ms * ms) / 500000), got = T.k21do.sc(k, pas, tt);
+        if (want !== got || got < prev || got !== T.k21do.scP(p)) bad.push([p, want, got]);
+        prev = got;
       }
       return bad.slice(0, 5);
     });
-    ok('A19 skóre kol = vzorec serveru (kolo N = rok N)', !r4.length, r4);
+    ok('A19 skóre = vzorec serveru (500·p + 2·p², přesně, stále roste, přes kola bez skoku)', !r4.length, r4);
+    // K82 obtížnost podle času letu: lehký začátek, rozestupy se ustálí, u stropu rychlosti houstnou; nic neskáče na hranici kola
+    const r4b = await ev(() => {
+      const D = __t.k21do, R = __t.k21().RM, o = { v: [0, 10, 40, 60, 165, 330, 600, 3000].map((T) => Math.round(D.v(T))), g: [0, 30, 120, 270, 600].map((T) => +D.g(T).toFixed(2)), step: 0, vmono: true, cc: [D.e('cc', 0), D.e('cc', R.w), D.e('cc', 1e4)], sN: [D.e('sN', 0), D.e('sN', 60), D.e('sN', 300)], V: R.V, P: R.P };
+      for (let T = 0; T < 1200; T += 0.5) { const a = D.v(T), b = D.v(T + 0.5); if (b < a) o.vmono = false; o.step = Math.max(o.step, b - a, Math.abs(D.g(T + 0.5) - D.g(T)) * 100); }
+      return o;
+    });
+    ok('A19b rychlost: 300 px/s prvních 40 s, potom plynule ke stropu 880 (čím rychleji, tím pomaleji), nikdy přes něj', r4b.v[0] === 300 && r4b.v[1] === 300 && r4b.v[2] === 300 && r4b.v[3] > 330 && r4b.v[3] < 400 && r4b.v[4] > r4b.v[3] && r4b.v[5] > r4b.v[4] && r4b.v[5] - r4b.v[4] < 2 * (r4b.v[4] - r4b.v[3]) + 80 && r4b.v[7] <= 880 && r4b.v[7] > 870 && r4b.vmono, r4b);
+    ok('A19c rozestupy: začátek aspoň 4 s, ve 120 s kolem 2,5 s, u stropu rychlosti houstnou nejvýš na 1,5 s; změna plynulá', r4b.g[0] >= 4 && r4b.g[1] < r4b.g[0] && r4b.g[2] > 2.3 && r4b.g[2] < 2.8 && r4b.g[4] >= 1.45 && r4b.g[4] < r4b.g[3] && r4b.step < 12, r4b);
+    ok('A19d rozehřátí: zpočátku žádné volné trámy ani zvláštní překážky, přibývají s časem; verze pravidel 2, kapitola 30 s', r4b.cc[0] === 0 && r4b.cc[1] === 0 && r4b.cc[2] > 0.3 && r4b.sN[0] === 0 && r4b.sN[1] === 0 && r4b.sN[2] >= 1 && r4b.V === 2 && r4b.P === 30, r4b);
     // HUD: u poháru rekord týdne, ne klasický rekord; měsíc rudý
     const r5 = await ev(() => { const T = __t; window.__god = false; T.n8die(); T.menu(); window.__god = true; T.k21do.go(); return T.k21().wb0; });
     const wb = (await ev(() => __t.k21())).S.wb;
@@ -105,15 +117,15 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     // 19. 12.: skóre přes hranici kol snímek po snímku – roste, bez skoku (kolo 2 navazuje na skutečné skóre konce kola 1)
     const r7 = await ev(() => {
       const T = __t; T.k7day('2026-12-23'); T.menu(); T.set('norev', 1); window.__god = true; T.k21do.go();
-      for (let p = 0; p < 3; p++) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); }
-      T.setT(119.5); T.step(1 / 60);
+      for (let p = 0; p < 3; p++) { T.setT(29.98); for (let i = 0; i < 3; i++) T.step(1 / 60); }
+      T.setT(29.5); T.step(1 / 60);
       const sc = []; let k0 = T.k21().k;
       for (let i = 0; i < 90; i++) { T.step(1 / 60); const q = T.k21(); sc.push([q.k, q.score]); }
       let jump = 0, down = 0; for (let i = 1; i < sc.length; i++) { const d = sc[i][1] - sc[i - 1][1]; jump = Math.max(jump, d); if (d < 0) down++; }
       window.__god = false; T.n8die();
       return { k0, k1: sc[sc.length - 1][0], jump, down, a: sc[0][1], b: sc[sc.length - 1][1] };
     });
-    ok('A24 skóre přes konec kola 1 do kola 2 snímek po snímku: neklesá, nejvýš ~1 100 b/s (žádný skok)', r7.k0 === 1 && r7.k1 === 2 && !r7.down && r7.jump <= 60, r7);
+    ok('A24 skóre přes konec kola 1 do kola 2 snímek po snímku: neklesá, kolem 980 b/s (žádný skok)', r7.k0 === 1 && r7.k1 === 2 && !r7.down && r7.jump <= 40 && r7.a > 86000 && r7.b < 91000, r7);
     // K63: Rudý měsíc se odemkne za Vesnicí; dokud je na řadě, je na jeho místě zámek s větou
     const lk = await ev(() => { const T = __t; T.set('gad', null); T.set('nFl', 3); T.sec(1); T.menu(); const b = document.getElementById('odN'); const o = { has: !!document.getElementById('k21C'), txt: b && b.textContent, open: T.k21().open }; b && b.click(); o.scr = T.econ().screen; o.on = T.k21().on; return o; });
     ok('A25 před dokončením Vesnice: jen zámek „Odemkne se za Vesnicí“', !lk.has && /Rudý měsíc.*Odemkne se za Vesnicí/.test(lk.txt) && !lk.open, lk);
@@ -227,7 +239,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     const pre = await ev(() => { const e = document.querySelector('#k21Rows .k21off'); return { t: e ? e.textContent : '', ic: !!(e && e.querySelector('svg')), old: /není dostupný/.test(document.getElementById('k21Rows').textContent) }; });
     ok('E1 před startem bez serveru: ukazatel „Bez připojení“ s ikonou a vysvětlením (ne holá věta)', /Bez připojení/.test(pre.t) && /do žebříčku nepočítají/.test(pre.t) && pre.ic && !pre.old, pre);
     // kolo 1: pád ve Městě → jedna vrstva
-    await ev(() => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); T.setT(60); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
+    await ev(() => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); T.setT(29.98); for (let i = 0; i < 3; i++) T.step(1 / 60); T.setT(15); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(3000);
     const e1 = await ev(() => ({ off: (document.querySelector('#k11B .k21off') || {}).textContent || '', t: (document.querySelector('#k79L .k21off') || {}).textContent || '', me: (document.querySelector('#k79L .k21r.me') || {}).textContent || '', n: (document.getElementById('k79N') || {}).textContent || '', strip: document.querySelectorAll('.ak-end .k21s,.ak-end .ak-chap').length, card: !!document.querySelector('.k79p'), st: __t.k79() }));
@@ -238,7 +250,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     // kolo 2: pád v Mracích ve 2. kole → nahoře „Kolo 2“, pod tabulkou rekord s kolem 2, pruh není
     await page.click('#go');
     await page.waitForTimeout(200);
-    await ev(() => { const T = __t; window.__frz = true; window.__god = true; for (let p = 0; p < 6; p++) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } T.setT(30); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
+    await ev(() => { const T = __t; window.__frz = true; window.__god = true; for (let p = 0; p < 6; p++) { T.setT(29.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } T.setT(10); T.step(1 / 60); window.__god = false; T.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end' && /kolo 2/i.test((document.querySelector('.p3h') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(2500);
     const e2 = await ev(() => ({ rec: document.querySelector('.p3h').textContent, n: (document.getElementById('k79N') || {}).textContent || '', strip: document.querySelectorAll('.ak-end .k21s,.ak-end .ak-chap').length, off: !!document.querySelector('#k79L .k21off') }));
@@ -331,7 +343,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     const W0 = mk([['Klára', 971340, 7], ['Tomáš', 948900, 5], ['Bára Nováková', 943200, 3], ['Jan Maximilián Dlouhý', 941480, 2], ['Ondra', 929760, 4], ['Ty', 600, 1], ['Eliška', 400, 1], ['Petr', 300, 1], ['Adéla', 200, 1]]);
     // let: odpověď serveru d podstrčená před nárazem, tabulka W po něm; kolik = délka letu ve snímcích
     const fly = async (d, W, fr, wb, lo) => {
-      await ev(([W0, lo, wb]) => { const T = __t; T.k21do.set({ S: { w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); T.set('gad', 'bomb'); __fx.setLowFx(!!lo); T.lbBoard(W0 ? { week: W0, day: W0, all: W0 } : null); T.menu(); T.k21do.pre(); }, [W, lo, wb]);
+      await ev(([W0, lo, wb]) => { const T = __t; T.k21do.set({ S: { v: 2, w: '2026-12-21', wb, wk: 1, n: 1, days: ['2026-12-21'], d: '2026-12-23', db: wb } }); T.k7day('2026-12-23'); T.set('nFl', 30); T.sec(7); T.bank(5000); T.set('gad', 'bomb'); __fx.setLowFx(!!lo); T.lbBoard(W0 ? { week: W0, day: W0, all: W0 } : null); T.menu(); T.k21do.pre(); }, [W, lo, wb]);
       await page.waitForTimeout(300);
       await ev(([d, fr]) => { const T = __t; window.__frz = true; window.__god = true; T.set('norev', 1); document.getElementById('go').click(); for (let i = 0; i < fr; i++) T.step(1 / 60); window.__god = false; T.lb(d); T.n8die(); window.__frz = false; }, [d, fr]);
       await page.waitForFunction(() => __t.econ().screen === 'end' && __t.k79() && __t.k79().st !== undefined && !document.querySelector('#k79L .k21em'), null, { timeout: 15000 }).catch(() => {});
