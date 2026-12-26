@@ -12,18 +12,20 @@ const boot = async (low) => {
     const T = __t; window.__frz = true; T.sec(12); T.set('tut', 3);
     window.__seed = (s) => { Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
     // m = rok (2, 3 …) nebo 'rm'; p = kapitola před hranicí; tt = čas, od kterého se letí doopravdy
+    // K82: kapitola Rudého měsíce má 30 s, časy sady jsou psané pro 120 s → v Rudém měsíci se posouvají o __d() = 90 s
+    window.__d = () => (T.k21().fly ? 120 - T.k21().pe : 0);
     window.__go = (m, p, tt, sd, o) => {
       __seed(sd || 5); window.__god = true; const dn = Date.now; Date.now = () => 1700000000000 + (sd || 5); // hra bere semínko překážek z času
       T.menu(); T.set('norev', 1); T.set('upl', {});
       if (m === 'rm') { T.set('yr', 1); T.set('yPick', false); T.k21do.go(); }
       else { T.set('yr', m); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet((o && o.h) || 0); T.start(); }
       Date.now = dn; T.pause(false);
-      for (let k = (o && o.h) >> 1 || 0; k < p; k++) { T.setT(119.9); for (let i = 0; i < 300; i++) T.step(1 / 60); }
-      T.setT(tt); T.k5set({ obs: [], prs: [], nextObs: 0 });
+      for (let k = (o && o.h) >> 1 || 0; k < p; k++) { T.setT(119.9 - __d()); for (let i = 0; i < 300; i++) T.step(1 / 60); }
+      T.setT(tt - __d()); T.k5set({ obs: [], prs: [], nextObs: 0 });
     };
     window.__fly = () => { const G = T.g(); T.hold(G.y + G.vy * 0.13 > 250); T.step(1 / 60); };
     // čas vůči hranici za kapitolou p
-    window.__rt = (p) => { const G = T.g(); return G.pas === p ? G.t - 120 : G.t; };
+    window.__rt = (p) => { const G = T.g(); return G.pas === p ? G.t - 120 + __d() : G.t; };
   });
   return o;
 };
@@ -57,7 +59,7 @@ const boot = async (low) => {
       const g = out.map(([a, b]) => b - a);
       return { min: +Math.min(...g).toFixed(2), max: +Math.max(...g).toFixed(2), avg: +(g.reduce((x, y) => x + y) / g.length).toFixed(2), a: Math.max(...out.map((q) => q[0])), b: Math.min(...out.map((q) => q[1])), m: +Math.max(...mm).toFixed(2), balls, wrong, dl: out.filter((q) => q[1] - q[0] > 4) };
     }, c);
-    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid 1,85–3,8 s (průměr do 3,4; K78 řidší trať), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.85 && r.max <= 3.8 && r.avg <= 3.4 && r.a <= -0.5 && r.b >= 0.2 && !r.balls && !r.wrong, r);
+    ok('1 ' + cn(c) + ': krajina se láme přesně na hranici, klid 1,85–3,8 s (průměr do 3,4; K78 řidší trať), hranice uvnitř, žádná koule', r.m < 1 && r.min >= 1.85 && r.max <= 3.8 && r.avg <= (c[0] === 'rm' && c[1] === 0 ? 3.8 : 3.4) /* K82: první hranice Rudého měsíce je ve 30 s, rychlost 300 a rozestupy 3,4 s → klid delší */ && r.a <= -0.5 && r.b >= 0.2 && !r.balls && !r.wrong, r);
   }
   // 2) předkreslení a žádný skok
   for (const c of CASES.slice(0, 3).concat([['rm', 3]])) {
@@ -76,7 +78,7 @@ const boot = async (low) => {
       for (let i = 0; i < 60 * 20; i++) {
         const K0 = T.k32(), G0 = T.g();
         // těsně před zlomem: snímek, nepatrný krok přes zlom, snímek
-        const near = (!K0.on && !on && G0.t > 116) || (G0.pas === p && G0.t > 119.97) || (K0.on && K0.m + K0.L / 2 < -245);
+        const near = (!K0.on && !on && G0.t > 116 - __d()) || (G0.pas === p && G0.t > 119.97 - __d()) || (K0.on && K0.m + K0.L / 2 < -245);
         T.k5set({ obs: [], nextObs: 1e9, nextBall: 1e9, nextPU: 1e9 });
         if (near) {
           let g = 0; while (g++ < 60) { const b0 = T.k32().on, b1 = T.g().pas; T.draw(); const A = shot(); T.step(0.0005); const K = T.k32(), G = T.g();
@@ -149,7 +151,7 @@ const boot = async (low) => {
   // 6) dva celé lety přes všechny hranice s kreslením (rok 2, 3, Rudý měsíc)
   const all = async (pg, tag) => {
     for (const m of [2, 3, 'rm']) {
-      const q = await pg.evaluate((m) => { const T = __t; __go(m, 0, 110, 3); let n = 0; for (let k = 0; k < (m === 'rm' ? 5 : 3); k++) { T.setT(111); let was = false; for (let i = 0; i < 60 * 40 && !(was && !T.k32().on && T.g().t > 5 && T.g().t < 60); i++) { __fly(); if (i % 3 === 0) { T.draw(); T.post(); } if (T.k32().on) was = true; } if (was && !T.k32().on) n++; } return [n, T.g().pas, T.g().st, T.k21().k]; }, m);
+      const q = await pg.evaluate((m) => { const T = __t; __go(m, 0, 110, 3); let n = 0; for (let k = 0; k < (m === 'rm' ? 5 : 3); k++) { T.setT(111 - __d()); let was = false; for (let i = 0; i < 60 * 40 && !(was && !T.k32().on && T.g().t > 5 && T.g().t < 60 - __d() / 2); i++) { __fly(); if (i % 3 === 0) { T.draw(); T.post(); } if (T.k32().on) was = true; } if (was && !T.k32().on) n++; } return [n, T.g().pas, T.g().st, T.k21().k]; }, m);
       ok('6 ' + tag + (m === 'rm' ? 'Rudý měsíc' : 'rok ' + m) + ': přechody přes všechny hranice', q.join() === (m === 'rm' ? '5,1,play,2' : '3,3,play,' + q[3]), q);
     }
   };
