@@ -164,11 +164,21 @@ const { open } = require('./h.js');
         { const D = T.e57(), b5 = [], f = (z, k) => { yr(0); T.set('yPick', false); T.sec(z, z); T.start(); return K6.g && T.e57v(k, 1); };
           for (const k of ['gT', 'v', 'bl', 'gh', 'len', 'gy', 'sN']) if (D[k].length !== 13) b5.push(k);
           ok('10g5 rok 1 (K78): zmírnění má 13 hodnot a drží celý rok (rozestupy aspoň × 1,4, rychlost nejvýš × 1)', !b5.length && D.gT.every((x) => x >= 1.4) && D.v.every((x) => x <= 1) && Math.abs(f(2, 'gT') - D.gT[2]) < 1e-9, b5); }
-        yr(5); T.menu(); T.k21do.go(); const bad3 = [];
-        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); if (T.vel() !== Y.yV(0) || Y.ydv('gT') !== Y.y1v('gT', 0, k < 2 ? 0 : 80) / T.y16().dnK || (k === 1 && T.vel() !== 300) || Math.abs(T.y16().dnK - Math.min(1.3, 1 + 0.04 * Math.max(0, k - 2))) > 1e-9 || Y.yLtK() !== (k < 4 ? 1 : T.y16().Y16.lN[4][0])) bad3.push([k, T.y16().dnK]); }
-        { let b4 = []; for (let k = 1; k <= 14; k++) for (let p = 0; p < 4; p++) { const e = Math.min(cap, V * bands[p][0] * Math.pow(1.035, Math.max(0, k - 2))); if (Math.abs(Y.yVAt(k, p, 0) - e) > 1e-9) b4.push([k, p]); }
-          ok('10g4 Rudý měsíc: rychlost kol dál × 1,035 za kolo (tabulka vN se ho netýká)', !b4.length && Y.yCalm() === 0, b4); }
-        ok('10g3 Rudý měsíc: hustota kola 1 + 4 % za kolo, strop 1,3 (tabulky hustoty se ho netýkají; K60: podíl vícenásobných blesků od kola 4 jako rok 4)', !bad3.length, bad3);
+        // K82: Rudý měsíc má vlastní pravidla (RMP ve hře): rychlost, rozestupy i zvláštní překážky jen podle času letu T (kolo = 120 s),
+        // tabulky roků (Y16.vN / dN / sN / eN) ani zmírnění roku 1 (K57E) se ho netýkají. Dřív 10g3 / 10g4 hlídaly staré vzorce
+        // (kolo N = rok N, hustota + 4 % a rychlost × 1,035 za kolo); ty v Rudém měsíci od K82 neplatí.
+        yr(5); T.menu(); T.k21do.go(); const bad3 = [], b4 = [], R = T.k21().RM, D = T.k21do;
+        for (const k of [1, 2, 3, 6, 9, 14]) { T.k21do.set({ k }); const TT = (k - 1) * 4 * R.P, dn = Math.min(R.dMx, 1 + R.dK * Math.max(0, TT - R.tc)), g = (R.g1 + (R.g0 - R.g1) * Math.exp(-TT / R.tg)) / dn,
+            v = 880 - (880 - R.v0) * Math.exp(-Math.max(0, TT - R.tw) / R.tv);
+          if (Math.abs(T.y16().dnK - dn) > 1e-9 || Math.abs(Y.ydv('gT') - g) > 1e-9 || Math.abs(Y.ydv('gate') - Math.min(0.65, Y.y1v('gate', 0, 80) * D.e('sN', TT))) > 1e-9 || Math.abs(Y.ydv('mL') - Y.y1v('mL', 0, 80) * D.e('len', TT)) > 1e-9
+            || Y.yLtK() !== (k < 4 ? 1 : T.y16().Y16.lN[4][0]) || T.y16().yL !== undefined && T.y16().yL !== 0) bad3.push([k, T.y16().dnK, dn, Y.ydv('gT'), g]);
+          if (Math.abs(T.vel() - v) > 1e-9 || T.vel() !== Y.yV(0) || T.vel() > cap || (k === 1 && T.vel() !== 300)) b4.push([k, T.vel(), v]); }
+        { const Q = T.y16().Y16, d0 = JSON.stringify(Q.dN), v0 = JSON.stringify(Q.vN); T.k21do.set({ k: 3 }); const a = [T.vel(), Y.ydv('gT'), Y.ydv('bl')];
+          for (const n in Q.dN) { Q.dN[n] = Q.dN[n].map((x) => x * 3); Q.vN[n] *= 0.5; }
+          const b = [T.vel(), Y.ydv('gT'), Y.ydv('bl')]; Q.dN = JSON.parse(d0); Q.vN = JSON.parse(v0);
+          if (JSON.stringify(a) !== JSON.stringify(b)) bad3.push(['tabulky roků mění Rudý měsíc', a, b]); }
+        ok('10g4 Rudý měsíc (K82): rychlost jen podle času letu, ke stropu 880 (tabulka vN ani kolo ji nemění), bez klidu navíc', !b4.length && Y.yCalm() === 0, b4);
+        ok('10g3 Rudý měsíc (K82): rozestupy, hustota u stropu rychlosti a zvláštní překážky podle času letu (tabulky roků se ho netýkají; K60: podíl vícenásobných blesků od kola 4 jako rok 4)', !bad3.length, bad3);
         T.menu(); }
       // přes hranici kapitol i půlek v jednom letu bez cuknutí
       // (základní rychlost bez saní / bonusů: Y.yV = baseV)
