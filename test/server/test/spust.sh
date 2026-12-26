@@ -28,6 +28,7 @@ fdump > /tmp/nr9_pred.txt
 if $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr9_pred.txt >/dev/null; then echo "OK  nr9_rudy_mesic.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr9_rudy_mesic.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
+psql -U postgres -d nr8_test -q -f "$D/mety.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/vanoce.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/bezp.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
