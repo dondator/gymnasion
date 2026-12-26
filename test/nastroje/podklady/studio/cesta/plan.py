@@ -103,9 +103,10 @@ U("f5", "Fáze 5", "Růst", "od 22. 3. 2027", True, [
     "Vyhodnotit bránu 3|S", "Rozhodnout o platbách ve hře|D", "Další vzhled světa na léto|S", "Rozhodnout, kdy se vrátí Night of the Herms|D"]),
 ], gate="Nejdřív v květnu. Projde, když čtyři týdny po sobě hraje aspoň 3 000 lidí měsíčně, po týdnu se vrací 6 % a po měsíci 2 %. Teprve potom platby ve hře."),
 U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
-  ("u11", "1.1 · do 3. 1.", "Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3.", [
+  ("u11", "1.1 · do 3. 1.", "Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3. Od 26. 12. je v něm i lehčí obtížnost: první hráčka skončila ve Vesnici.", [
     "Odměny za nahlášené chyby|C", "Opravy z prvních hlášení: žádné nebyly potřeba|C", "Celá obrazovka na počítači: stačí přepínač v Nastavení|D", "Měření návratnosti|C",
-    "Pustit SQL a říct ano|D", "Plné kontroly a připravená ostrá verze|C", "Nahrát do ostré hry a ověřit|S"]),
+    "Pustit SQL a říct ano|D", "Plné kontroly a připravená ostrá verze|C", "Nahrát do ostré hry a ověřit|S",
+    "Lehčí obtížnost roků 1 až 7, aby se dál dostal i slabší hráč|C", "Rudý měsíc bez gadgetu a s tabulkou týdne po letu|C", "Vyzkoušet novou obtížnost na telefonu|D"]),
   ("u12", "1.2 · do 17. 1.", None, [
     "První minuta a rychlé „znovu“|C", "Jednodušší obrazovka po letu|C", "Zvuk sbírání|C",
     "Rozhodnout nový obchod po zkoušce na telefonu|D", "Zásobní postava každý týden|C"]),
