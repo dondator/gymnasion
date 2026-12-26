@@ -184,6 +184,39 @@ Posílej přesně tyto odkazy. Značka se uloží při založení účtu, pozdě
 
 ---
 
+## Update 1.1 – Rudý měsíc (nová pravidla)
+
+Rudý měsíc má nová pravidla: kolo trvá 2 minuty (4 krajiny po 30 s), začátek je lehký a hra zrychluje s časem letu. Skóre se počítá jinak, proto server potřebuje malou úpravu. **Tabulka Týden a Dnes začne pro všechny od nuly** (staré a nové skóre se nedají porovnat). Nic se nemaže: dárky, postup v příběhu, série dní ani starší týdny se nemění.
+
+Zabere to asi 2 minuty, na počítači.
+
+1. Otevři https://supabase.com, přihlas se a vyber projekt **Gymnasion**.
+2. Vlevo klikni na **SQL Editor**, pak **+** a **New query**.
+3. V nové záložce prohlížeče otevři: https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr9_rudy_mesic.sql
+   (Soubor tam bude, až ti napíšu „SQL je na GitHubu“. Má asi 280 řádků.)
+4. Klikni do textu, **Ctrl+A**, **Ctrl+C**. Vrať se do Supabase, klikni do prázdného okna a **Ctrl+V**.
+5. Klikni **Run**. Když vyskočí okno o „destructive operations“, potvrď **Run query** (soubor jednu starou funkci nahrazuje novou, nic z dat nemaže).
+6. Dole má být jeden řádek: **Hotovo. Rudý měsíc: pravidla verze 2, tabulka Týden se počítá od …** a datum pondělí tohoto týdne, 00:00.
+7. Napiš mi „Hotovo“ a ten řádek mi pošli. Já potom nahraju novou hru (nebo už je nahraná, viz níž).
+
+**Když vyskočí chyba:** nic dalšího nespouštěj a pošli mi celý červený text. Hra běží dál postaru. Soubor jde spustit znovu bez škody, datum v řádku 6 se podruhé nezmění.
+
+**Místo malého souboru jde pustit i celý `nr8_server.sql`** (jako při spuštění). Udělá totéž a k tomu ostatní funkce přepíše stejnými. Výsledek je pak obvyklé **Hotovo. Noční rozvážka – server krok 8 je nainstalovaný.**
+
+**Na pořadí nezáleží, nic se nerozbije:**
+- **Nejdřív SQL, hra až potom** (doporučuju, mezera pár minut): kdo má ještě starou hru, Rudý měsíc si zahraje, ale po letu uvidí „Tento let se nepočítá do žebříčku: Rudý měsíc má nová pravidla. Načti hru znovu.“ Tabulka Týden je prázdná, dokud někdo nepoletí v nové hře. Příběh, dárky a všechno ostatní jede normálně.
+- **Nejdřív hra, SQL až potom:** nová hra u Rudého měsíce ukazuje **Bez připojení** a lety neposílá, dokud SQL nespustíš. Hned potom se sama chytí (stačí hru znovu otevřít). Příběh jede normálně.
+
+**Ověření na telefonu (po obojím):**
+1. Otevři hru a načti ji znovu. Menu → Rudý měsíc. Vlevo má být tabulka Týden (prázdná nebo s prvními lety), ne „Bez připojení“.
+2. Pod odměnami má být: **Tady neplatí: vylepšení, Náskok, Štít · Platí: postava, pohon, stopa, gadget**. Vedle tlačítka Letět je políčko Gadget.
+3. Leť. Prvních 10 sekund skoro nic nepřilétá, po 30 sekundách přijde Město, po 2 minutách stuha **Kolo 2**.
+4. Po letu má být tvůj řádek v tabulce Týden se stejným skóre, jaké ukázala hra.
+
+**Kdyby ses chtěl vrátit ke starým pravidlům:** napiš mi a sám nic nespouštěj. Staré lety v databázi zůstaly; návrat znamená pustit starší verzi souboru SQL a nahrát starou hru.
+
+---
+
 ## Návrat ke staré hře (jen v nouzi)
 Nejdřív mi napiš. Drobnou chybu opravím rychleji, než bychom hru vraceli.
 1. **Dominik:** Supabase → New query → celý soubor https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr8_navrat.sql → Run. Výsledek: **Hotovo. Stará hra zase ukládá.**

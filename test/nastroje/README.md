@@ -1494,6 +1494,64 @@ roky 3+ prošel jen bot pro). Nové pravidlo: příběh (rok 1) dohraje i prům�
 - Nástroj: `python3 podklady/mer-tabulka.py štítek n "rok:úroveň:kit,…" [cfg.json]` (obal nad `mer57.js` + `tab57.js`, řádek na skupinu; úrovně `nc`, `avg`, `x-0.5`, `good`, `pro`).
 - Neověřeno: režim `primo` (skutečné lety s výbavou; `zivoty` u roků 3–7 podhodnocuje o 15–60 %) a hlavně skuteční hráči. Po ukázce ve třídách 4.–6. 1. porovnat s trychtýřem na učitelské stránce.
 
-## Rudý měsíc bez gadgetu (26. 12.)
+## Rudý měsíc bez gadgetu (26. 12.) – ZRUŠENO v K82 (gadget zase platí)
 - `gadFx(id)` = `!K21.fly && gadHas(id)`: všechny herní účinky gadgetu se ptají `gadFx`, obchod dál `gadHas`. Slot gadgetu před startem Rudého měsíce i po letu zmizel,
   text pravidel: „Tady neplatí: vylepšení ani výbava · Platí: postava, pohon, stopa“. `test21.js` A2, A9, A11.
+
+## K82: nový Rudý měsíc – dvouminutová kola, růst s časem (26. 12.)
+**Vzorce Rudého měsíce z K21, K27 a K60 (kolo N = obtížnost a skóre roku N, hustota + 4 % a rychlost × 1,035 za kolo) tímto neplatí.** Vzhled kol, míchání
+od kola 3 a blesky ve všech kapitolách od kola 4 (K60) zůstávají. Příběh a roky se nezměnily ani o chlup: `ROKY='[0,2,3,5,7]' LETU=3 node trat.js` dává stejný otisk
+před a po (15 letů, 846 překážek, 6 909 záznamů).
+- **Proč**: kolo 1 byl celý rok 1 v jednom letu (8 minut) na původní tvrdé obtížnosti; průměrný bot končil v lese kolem 44 s, kola 2+ neviděl nikdo, skóre všech na jednom místě.
+- **Kola**: kapitola má `RMP.P` = 30 s (Les, Město, Mraky, Pól), kolo 2 minuty, pak další kolo dokola. V kódu `PE()` = délka kapitoly a `PE3()` = délka úseku
+  (mimo Rudý měsíc vrací `PEND` 120 a `CHT` 40, takže příběh čte stejná čísla jako dřív). Úsek (vzhled krajiny uvnitř kapitoly) má v Rudém měsíci 10 s.
+- **Obtížnost = čas letu T** (s od startu přes všechna kola, `rmT()`), blok `K82` u deklarace `K21`, konstanty `RMP`:
+
+| co | vzorec | hodnoty |
+|---|---|---|
+| rychlost `rmV(T)` | 300 do `tw` = 40 s, potom 880 − 580 · e^(−(T − 40) / `tv`), `tv` = 170 („čím rychleji, tím pomaleji přidává“, strop `YVMAX` 880) | 60 s 364 · 120 s 518 · 165 s 602 · 240 s 701 · 330 s 775 · 480 s 836 · 600 s 858 |
+| rozestup překážek `rmG(T)` (s) | (2,4 + 2,2 · e^(−T / 40)) ÷ `rmCap(T)` | 0 s 4,6 · 30 s 3,4 · 60 s 2,9 · 120 s 2,5 · 270 s 2,4 · 330 s 1,76 · od 370 s 1,5 |
+| hustota u stropu `rmCap(T)` | 1 do `tc` = 270 s (rychlost 730 = 83 % stropu), pak + 0,6 % za sekundu, nejvýš × `dMx` 1,6 | dělí rozestupy překážek i koulí |
+| rozehřátí | jen sloupy od země a od stropu do `w` = 90 s, pak přibývají volné trámy (podíl 0 → `cMx` 0,5 za `cT` 270 s); délka překážek × 0,5 → 1 za 150 s; mezera pevné brány + 60 px → 0 za 150 s | první překážka kolem 4. sekundy |
+| zvláštní překážky (točení, houpání, brány, řetězy, pohyblivé brány) | podíl z tabulek kapitoly (3. úsek roku 1, `yTe`) × `rmE("sN")`: 0 do 60 s → 1 ve 300 s, od `tc` + 0,6 % za s, nejvýš × 1,4 (a strop 0,65) | |
+| koule / holubi | první nejdřív v `b0` = 150 s; rozestup × 3 → 1 ve 300 s | |
+| blesky | od `lt0` = 240 s (tedy od kola 3: Mraky a Pól; od kola 4 všude, K60), jedna vlna na kapitolu 4–6,5 s po jejím začátku, varování + 0,6 s → 0 za 500 s | |
+
+  Druh překážek dál určuje kapitola (tabulky `FS`), míru čas letu. Nic neskáče na hranici kola (test21 A17b: rychlost přes hranici do 1 px/s).
+- **Výbava**: gadget zase platí (`gadFx` = `gadHas`; slot Gadget před startem, po letu ne). V Rudém měsíci gadgety a zlatý dárek působí na začátku kapitoly
+  (po 30 s; úseky po 10 s je nespouští). Neplatí vylepšení (úroveň 0), Náskok, Štít, druhá šance, pomocná ruka. Text: „Tady neplatí: vylepšení, Náskok, Štít · Platí: postava, pohon, stopa, gadget“.
+- **Skóre** jen z uletěného času p (s): **500 · p + 2 · p²**, počítáno v celých číslech z tisícin sekundy: `floor((250000·q + q²) / 500000)`, q = p × 1000
+  (`rmSc` ve hře = `nr_skore_rm` na serveru, přesně stejné číslo). 30 s = 16 800, 60 s = 37 200, kolo 1 (120 s) = 88 800, 165 s = 136 950, 330 s = 382 800.
+  Výsledek letu se počítá z pozice na desetiny sekundy (`k21End`), kterou dostane i server. Za vlny blesků čas letu (a skóre) stojí jako dřív (K61).
+- **Měření** (`node bot.js '{"rm":1,"lvl":"…","n":200,"maxT":3000}'`, bez gadgetu, délka letu v s; „před“ = stav 8295e22):
+
+| bot | před: medián (p25–p75) | před: kam doletí (medián) | před: skóre (medián) | **po: medián (p25–p75)** | **po: kam doletí (p25 / medián / p75)** | **po: skóre p25 / medián / p75** | cíl |
+|---|---|---|---|---|---|---|---|
+| avg | 43,7 (23,1–52,8) | kolo 1 Les (všech 200) | 11 022 | **61,3 (31,4–91,3)** | kolo 1 Město / Mraky / Pól; 6 % do kola 2 | 17 703 / 38 178 / 62 349 | kolem 60 (40–80) |
+| good | 83,2 (48,4–98,5) | kolo 1 Les (všech 200) | 21 944 | **161,9 (105–194,4)** | kolo 1 Pól / kolo 2 Město / kolo 2 Mraky; 7 % do kola 3 | 74 534 / 133 335 / 172 846 | 150–180 |
+| pro | 153,3 (109,1–232,9) | kolo 1 Město (1 % do kola 2) | 47 992 | **329,4 (224,3–442,5)** | kolo 2 Pól / kolo 3 Mraky / kolo 4 Město; 11 % do kola 5+ | 212 817 / 366 671 / 531 752 | 300–360 |
+
+  Prvních 10 s přežije 92 % průměrných botů (dřív 90 %), prvních 30 s 75 % (dřív 66 %), dobrých 94 %. Průměrný bot má i na nejlehčí trati asi 1 pád na 100 s
+  (výpadky pozornosti), takže víc než 75 % ve 30 s z něj nejde dostat; skuteční hráči neověřeni. Rozptyl mezi dvěma běhy po 200 letech je asi ± 5 s (avg), ± 8 s (good), ± 20 s (pro).
+  Na co boti padají: avg a good hlavně sloupy (rychlost), pro koule, řetězy, točení a houpání (zvláštní překážky u stropu).
+- **Průletnost**: `node bot.js '{"rm":1,"god":1,"lvl":"pro","n":8,"maxT":600,"sol":[[0,0.1],[6,0.15],[12,0.2]]}'` (hledač z `prulet.js`; `"rk":5` = od kola 5):
+  0 zdí ve všech třech přísnostech za 4 800 s letu od startu (T 0–600), 4 800 s od kola 5 (T 480–1 080, hustota i rychlost na stropě) a 2 400 s od kola 11.
+  Kontrola hledače: při schválně nesmyslné hustotě (rozestup 0,04 s) zdi hlásí.
+- **Verze pravidel** `RMP.V` = 2 (server `nr_rm_v()`): hra ji posílá v `nr_rm_start(p_v)` a čte v `nr_info.rm_v`; `N8.rmOn()` platí jen při shodě. Místní rekord týdne
+  `xm-santa-k21` má `v` a bez něj (stará pravidla) se zahodí. Na serveru má let sloupec `nr_let.pv`; do Týdne a Dne se počítá jen `pv` = 2, nebo let starší než
+  začátek týdne nasazení (`nr_cfg` `rm_od_2`, zapíše se jednou) – rozehraný týden tak začíná od nuly bez mazání (série dní, účast a starší týdny zůstávají).
+  Další změna pravidel = zvednout `RMP.V` i `nr_rm_v()` a přidat `rm_od_3`.
+- **Pořadí nasazení** (ověřeno: `scenar.sql` „rm v2“, `n8e2e.js`, stará hra 8295e22 proti nové databázi ručně):
+  - **SQL dřív než hra**: stará hra volá `nr_rm_start()` bez verze → `ok: false`, „Rudý měsíc má nová pravidla. Načti hru znovu.“; let se odehraje, nezapíše se
+    (hráč vidí „Tento let se nepočítá do žebříčku: …“), dárky jdou jako z letu bez připojení. Let otevřený před nasazením a ukončený po něm = stav `x` se stejnou větou.
+  - **Hra dřív než SQL**: `nr_info` nemá `rm_v` → nová hra ukazuje u Rudého měsíce „Bez připojení“ a server o let vůbec nežádá; po nasazení SQL se chytí při dalším načtení `nr_info`.
+- **Server**: `nr8_server.sql` (blok `K82`; jde pustit opakovaně) a výtah `nr9_rudy_mesic.sql` (vyrábí `python3 test/server/test/nr9-vyrob.py`; `spust.sh` hlídá, že odpovídá
+  a že po plném serveru nic nemění; ručně ověřeno, že starý `nr8_server.sql` + `nr9` = nový `nr8_server.sql` ve všech 180 funkcích, právech a sloupcích). Postup pro majitele: `test/server/POSTUP.md`, oddíl „Update 1.1 – Rudý měsíc“.
+  Učitel: „Rudý měsíc · kolo N“ počítá u nových letů kolo po 120 s. `k_rm_s` (karanténa dlouhého letu) zůstává 1 440 s.
+- **Kontroly**: `test21.js` 146 (A2, A9, A11 zpět na gadget; A15–A19d a A24 nová pravidla: 30s kapitoly, skóre, rychlost, rozestupy, rozehřátí; E3, E4), `test16.js` 10g3 a 10g4
+  přepsané (dřív hlídaly staré vzorce kol; teď: rychlost, rozestupy a zvláštní překážky jen podle času letu a tabulky roků `Y16` se Rudého měsíce netýkají),
+  `test60.js` 28 a `test32.js` (časy pro 30s kapitoly), `skore.test.js` (9 872 pozic, přesná shoda hra × server), `scenar.sql` (verze, týden od nuly, učitel), `n8e2e.js`.
+- **Slabé / neověřeno**: skuteční hráči (laděno jen na boty, kteří se nezlepšují); hudba se v Rudém měsíci mění s kapitolou, tedy po 30 s (neposlechnuto);
+  gadgety Kouzelný zvoneček a Magnetická čepice se v Rudém měsíci spouští po 30 s místo po 40 s (o něco silnější); snímací nástroje `k21shot.js`, `k21shot2.js`, `k79shot.js`, `rm60shot.js`, `prechodperf.js`
+  a `server/test/kolo3.js` ještě počítají s kapitolou 120 s (`setT(119.98)`) – před použitím upravit na `T.k21().pe`; blesky od kola 4 ve všech kapitolách (K60) jsou jediná věc,
+  která přibude na hranici kola (T = 360 s).
