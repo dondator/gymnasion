@@ -905,8 +905,8 @@
 "steps": [
 {
 "id": "upd.u11",
-"name": "1.1 · do 3. 1.",
-"note": "Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3. Od 26. 12. je v něm i lehčí obtížnost: první hráčka skončila ve Vesnici.",
+"name": "1.1 · nahráno 26. 12.",
+"note": "Největší update od spuštění. Tabulka Týden v Rudém měsíci začala od nuly, pravidla mají verzi 2.",
 "items": [
 {
 "id": "upd.u11.0",
@@ -950,12 +950,47 @@
 },
 {
 "id": "upd.u11.8",
-"t": "Rudý měsíc bez gadgetu a s tabulkou týdne po letu",
+"t": "Rudý měsíc: tabulka týdne po letu",
 "w": "Claude"
 },
 {
 "id": "upd.u11.9",
 "t": "Vyzkoušet novou obtížnost na telefonu",
+"w": "Dominik"
+},
+{
+"id": "upd.u11.10",
+"t": "Nový Rudý měsíc: kola 2 minuty, lehký začátek, gadgety platí",
+"w": "Claude"
+},
+{
+"id": "upd.u11.11",
+"t": "Soupeři zapíchnutí v letu, mety týdne, první let dne",
+"w": "Spolu"
+},
+{
+"id": "upd.u11.12",
+"t": "Po letu celá cesta rokem",
+"w": "Spolu"
+},
+{
+"id": "upd.u11.13",
+"t": "Hra bez připojení včetně hudby",
+"w": "Claude"
+},
+{
+"id": "upd.u11.14",
+"t": "Pořadí u pohárku hned",
+"w": "Claude"
+},
+{
+"id": "upd.u11.15",
+"t": "Okno Co je nového zapnuté",
+"w": "Spolu"
+},
+{
+"id": "upd.u11.16",
+"t": "Pustit SQL nr9_rudy_mesic",
 "w": "Dominik"
 }
 ]
@@ -963,31 +998,51 @@
 {
 "id": "upd.u12",
 "name": "1.2 · do 17. 1.",
-"note": null,
+"note": "Dohodnuto 26. 12.: klasika je pohodová cesta za dárky, Rudý měsíc těžká týdenní soutěž s obměnou.",
 "items": [
 {
 "id": "upd.u12.0",
-"t": "První minuta a rychlé „znovu“",
+"t": "Nekonečný režim po roce 3: čas a dárky, vlastní žebříček",
 "w": "Claude"
 },
 {
 "id": "upd.u12.1",
-"t": "Jednodušší obrazovka po letu",
+"t": "Týdenní obměny Rudého měsíce",
 "w": "Claude"
 },
 {
 "id": "upd.u12.2",
+"t": "Vzhled roků 6 a 7 podle obrázků",
+"w": "Spolu"
+},
+{
+"id": "upd.u12.3",
+"t": "Mise: aby dávaly smysl a byl důvod je otevřít",
+"w": "Spolu"
+},
+{
+"id": "upd.u12.4",
+"t": "První minuta a rychlé „znovu“",
+"w": "Claude"
+},
+{
+"id": "upd.u12.5",
 "t": "Zvuk sbírání",
 "w": "Claude"
 },
 {
-"id": "upd.u12.3",
+"id": "upd.u12.6",
 "t": "Rozhodnout nový obchod po zkoušce na telefonu",
 "w": "Dominik"
 },
 {
-"id": "upd.u12.4",
+"id": "upd.u12.7",
 "t": "Zásobní postava každý týden",
+"w": "Claude"
+},
+{
+"id": "upd.u12.8",
+"t": "Výlučná odměna týdne: rámeček nebo titul",
 "w": "Claude"
 }
 ]
