@@ -193,10 +193,10 @@ Zabere to asi 2 minuty, na počítači.
 1. Otevři https://supabase.com, přihlas se a vyber projekt **Gymnasion**.
 2. Vlevo klikni na **SQL Editor**, pak **+** a **New query**.
 3. V nové záložce prohlížeče otevři: https://raw.githubusercontent.com/dondator/gymnasion/main/test/server/nr9_rudy_mesic.sql
-   (Soubor tam bude, až ti napíšu „SQL je na GitHubu“. Má asi 280 řádků.)
+   (Soubor tam bude, až ti napíšu „SQL je na GitHubu“. Má asi 350 řádků.)
 4. Klikni do textu, **Ctrl+A**, **Ctrl+C**. Vrať se do Supabase, klikni do prázdného okna a **Ctrl+V**.
 5. Klikni **Run**. Když vyskočí okno o „destructive operations“, potvrď **Run query** (soubor jednu starou funkci nahrazuje novou, nic z dat nemaže).
-6. Dole má být jeden řádek: **Hotovo. Rudý měsíc: pravidla verze 2, tabulka Týden se počítá od …** a datum pondělí tohoto týdne, 00:00.
+6. Dole má být jeden řádek: **Hotovo. Rudý měsíc: pravidla verze 2, tabulka Týden se počítá od …** a datum pondělí tohoto týdne, 00:00, na konci **Mety týdne: 3.**
 7. Napiš mi „Hotovo“ a ten řádek mi pošli. Já potom nahraju novou hru (nebo už je nahraná, viz níž).
 
 **Když vyskočí chyba:** nic dalšího nespouštěj a pošli mi celý červený text. Hra běží dál postaru. Soubor jde spustit znovu bez škody, datum v řádku 6 se podruhé nezmění.
@@ -212,6 +212,23 @@ Zabere to asi 2 minuty, na počítači.
 2. Pod odměnami má být: **Tady neplatí: vylepšení, Náskok, Štít · Platí: postava, pohon, stopa, gadget**. Vedle tlačítka Letět je políčko Gadget.
 3. Leť. Prvních 10 sekund skoro nic nepřilétá, po 30 sekundách přijde Město, po 2 minutách stuha **Kolo 2**.
 4. Po letu má být tvůj řádek v tabulce Týden se stejným skóre, jaké ukázala hra.
+5. Mety (viz níž): před startem jsou pod měsícem tři dlaždice Bronz, Stříbro, Zlato a vlevo od Letět žlutý štítek **První let dne +200**. Po letu delším než 20 sekund naskočí karta **První let dne +200** a dárky v Obchodě jsou o 200 vyšší; štítek před dalším startem zmizí.
+
+### Mety týdne a první let dne (součást téhož souboru)
+
+Stejný soubor `nr9_rudy_mesic.sql` zapíná i dvě malé odměny, aby měl hráč důvod letět znovu. Nic dalšího se nespouští.
+
+- **Mety týdne:** podle nejlepšího letu týdne. Bronz = let 60 s (37 200 bodů) → 300 dárků, Stříbro = 150 s (120 000) → 1 000, Zlato = 300 s (330 000) → 3 000. Každá jednou za týden, v pondělí znovu.
+- **První let dne:** první platný let Rudého měsíce v daný den (aspoň 20 s) → 200 dárků. Den i týden podle pražského času.
+- Dárky připisuje server při ukončení letu, hra je jen ukáže. Neplatný let a let podle starých pravidel nedostane nic; let, který čeká na tvoje schválení (karanténa), dostane odměnu až po schválení.
+- **Na pořadí nezáleží:** nová hra se starým SQL mety prostě neukazuje (obrazovka před startem vypadá jako dřív).
+
+**Změna hodnot (jeden řádek, platí hned, hru není potřeba nahrávat):**
+- mety: `update public.nr_cfg set v = '[[37200,300],[120000,1000],[330000,3000]]' where k = 'rm_mety';` – dvojice [skóre, dárky] pro Bronz, Stříbro, Zlato. Musí zůstat tři.
+- první let dne: `update public.nr_cfg set v = '{"s":20,"d":200}' where k = 'rm_den';` – `s` = nejkratší let v sekundách, `d` = dárky.
+- vypnout mety: `update public.nr_cfg set v = '[]' where k = 'rm_mety';` · vypnout první let dne: `d` nastav na 0.
+
+**Kolik kdo dostal** (jen pro kontrolu): `select p.display_name, q.druh, q.castka, q.at from nr_pen_pohyb q join profiles p on p.id = q.user_id where q.druh in ('rmm', 'rmd') order by q.at desc limit 50;` (`rmm` = meta, `rmd` = první let dne).
 
 **Kdyby ses chtěl vrátit ke starým pravidlům:** napiš mi a sám nic nespouštěj. Staré lety v databázi zůstaly; návrat znamená pustit starší verzi souboru SQL a nahrát starou hru.
 

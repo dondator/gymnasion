@@ -1,8 +1,9 @@
 -- =====================================================================
--- VÁNOČNÍ ROZVÁŽKA – update 1.1: nový Rudý měsíc (pravidla verze 2)
+-- VÁNOČNÍ ROZVÁŽKA – update 1.1: nový Rudý měsíc (pravidla verze 2), mety týdne a první let dne
 -- Supabase → SQL Editor → New query → vložit CELÝ soubor → Run. Jde spustit opakovaně bez škody.
 -- Co dělá: kola Rudého měsíce mají 2 minuty a skóre se počítá nově (jen z uletěného času). Lety podle starých pravidel
 -- z rozehraného týdne se do tabulek Týden a Dnes přestanou počítat = tento týden začíná pro všechny od nuly.
+-- Navíc (K84): za nejlepší let týdne tři mety (Bronz, Stříbro, Zlato) a za první let dne malý dárek; připisuje je server.
 -- Nic se nemaže: lety zůstávají v databázi, série dní, dárky, postup v příběhu ani starší týdny se nemění.
 -- Soubor je výtah z nr8_server.sql (vyrábí ho test/server/test/nr9-vyrob.py). Stejně poslouží i celý nr8_server.sql.
 -- =====================================================================
@@ -30,6 +31,50 @@ language sql immutable as $$
   select ((250000 * q + q * q) / 500000)::int
   from (select round(least(30000, greatest(0, coalesce(p_pos, 0))) * 1000)::bigint as q) x $$;
 -- <<< K82
+
+-- >>> K84 RUDÝ MĚSÍC: METY TÝDNE A PRVNÍ LET DNE (dárky přiděluje server při konci platného letu; hra je jen ukazuje)
+-- rm_mety = [[skóre, dárky], …] Bronz, Stříbro, Zlato (60 s, 150 s, 300 s letu; skóre = nr_skore_rm). Každá meta jednou za týden.
+-- rm_den  = první platný let dne aspoň s sekund dá jednou denně d dárků. Den i týden podle Prahy. Mění se jedním řádkem v nr_cfg.
+-- Proti dvojímu připsání: deník nr_pen_pohyb má jedinečné (user_id, cid); cid = 'rmm:<pondělí>:<meta>' a 'rmd:<den>'.
+-- Do sloupce let_id se nepíše (podle něj nr_pen_let pozná už připsaný let), číslo letu je v info.
+insert into public.nr_cfg(k, v) values ('rm_mety', '[[37200,300],[120000,1000],[330000,3000]]'), ('rm_den', '{"s":20,"d":200}') on conflict (k) do nothing;
+
+-- co hráč tento týden a dnes už má: {p: prahy, mam: [čísla splněných met], den: {s, d, je}}
+create or replace function public.nr_rm_mety_stav(p_uid uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('p', nr_c('rm_mety'),
+    'mam', (select coalesce(jsonb_agg((info->>'meta')::int order by (info->>'meta')::int), '[]') from nr_pen_pohyb
+            where user_id = p_uid and druh = 'rmm' and cid like 'rmm:' || nr_tyden(nr_dnes()) || ':%'),
+    'den', nr_c('rm_den') || jsonb_build_object('je', exists (select 1 from nr_pen_pohyb where user_id = p_uid and cid = 'rmd:' || nr_dnes()))) $$;
+
+-- připíše mety a první let dne za let p_let (jen platný let Rudého měsíce podle současných pravidel); vrací, co připsala
+create or replace function public.nr_rm_bonus(p_uid uuid, p_let bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare l nr_let; m jsonb := coalesce(nr_c('rm_mety'), '[]'); dc jsonb := coalesce(nr_c('rm_den'), '{}'); dn date; w date; c text;
+  got jsonb := '[]'; den int := 0; a int;
+begin
+  select * into l from nr_let where id = p_let and user_id = p_uid;
+  if not found or l.rezim <> 'rm' or l.stav <> 'ok' or l.pv <> nr_rm_v() or l.sc1 is null or l.t1 is null then
+    return jsonb_build_object('rm_mety', got, 'rm_den', 0);
+  end if;
+  dn := (l.t1 at time zone 'Europe/Prague')::date; w := nr_tyden(dn);
+  perform nr_pen_radek(p_uid);   -- zámek peněženky: dva konce letu naráz nepřipíšou totéž dvakrát
+  for i in 1..jsonb_array_length(m) loop
+    a := (m->(i - 1)->>1)::int; c := 'rmm:' || w || ':' || i;
+    if l.sc1 >= (m->(i - 1)->>0)::int and a > 0 and not exists (select 1 from nr_pen_pohyb where user_id = p_uid and cid = c) then
+      perform nr_pen_zapis(p_uid, 'rmm', a, a, c, null, dn, 0, jsonb_build_object('meta', i, 'tyden', w, 'let', p_let, 'skore', l.sc1));
+      got := got || jsonb_build_object('m', i, 'd', a);
+    end if;
+  end loop;
+  a := coalesce((dc->>'d')::int, 0); c := 'rmd:' || dn;
+  if a > 0 and coalesce(l.p1, 0) - l.p0 >= coalesce((dc->>'s')::numeric, 0)
+     and not exists (select 1 from nr_pen_pohyb where user_id = p_uid and cid = c) then
+    perform nr_pen_zapis(p_uid, 'rmd', a, a, c, null, dn, 0, jsonb_build_object('let', p_let));
+    den := a;
+  end if;
+  return jsonb_build_object('rm_mety', got, 'rm_den', den);
+end $$;
+-- <<< K84
 
 -- pořadí Týdne a Dne: jen lety podle platných pravidel
 create or replace function public.nr_poradi(a timestamptz, b timestamptz, p_den boolean default false)
@@ -99,13 +144,13 @@ begin
   return jsonb_build_object('ok', true, 'id', i);
 end $$;
 
--- konec letu: let otevřený podle starých pravidel se nepočítá; rekord týdne jen z platných letů
+-- konec letu: let otevřený podle starých pravidel se nepočítá; rekord týdne jen z platných letů; mety a první let dne
 create or replace function public.nr_let_konec(p_id bigint, p_pos numeric, p_sum jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   u uuid := nr_hrac(); l nr_let; el numeric; fl numeric; v_stav text := 'ok'; v_duvod text; sc int; lim numeric;
   st jsonb := nr_c('strop'); k text; c_old record; c_new record; n_tot int; v_above jsonb; v_passed jsonb; n_passed int;
-  okoli jsonb; mx_ok int; c_ok int; pd record; pw record; pen jsonb := '{}';
+  okoli jsonb; mx_ok int; c_ok int; pd record; pw record; pen jsonb := '{}'; bon jsonb := '{}';
 begin
   select * into l from nr_let where id = p_id for update;
   if not found or l.user_id <> u then return jsonb_build_object('ok', false, 'duvod', 'Neznámý let.'); end if;
@@ -180,7 +225,12 @@ begin
     select * into pd from nr_poradi(nr_ts(nr_dnes()), now() + interval '1 second', true) where user_id = u;
     select * into pw from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false) where user_id = u;
     select count(*) into n_tot from nr_poradi(nr_ts(nr_tyden(nr_dnes())), now() + interval '1 second', false);
-    return jsonb_build_object('ok', true, 'stav', v_stav, 'duvod', v_duvod, 'rezim', 'rm', 'skore', sc,
+    -- K84: mety týdne a první let dne (jen stav 'ok'); konto v odpovědi už je s nimi
+    if v_stav = 'ok' then
+      bon := nr_rm_bonus(u, p_id);
+      if jsonb_array_length(bon->'rm_mety') > 0 or (bon->>'rm_den')::int > 0 then pen := pen || jsonb_build_object('pen', nr_pen_json(u)); end if;
+    end if;
+    return bon || jsonb_build_object('ok', true, 'stav', v_stav, 'duvod', v_duvod, 'rezim', 'rm', 'skore', sc,
       'rekord', greatest(coalesce(mx_ok, 0), case when v_stav = 'ok' then sc else 0 end), 'rekord_pred', mx_ok,
       'novy_rekord', v_stav = 'ok' and sc > coalesce(mx_ok, 0),
       'tyden_misto', pw.misto, 'tyden_misto_pred', c_ok, 'tyden_posun', pw.posun, 'den_misto', pd.misto, 'den_posun', pd.posun, 'hracu', n_tot) || pen;
@@ -209,7 +259,7 @@ begin
     'den_posun', pd.posun, 'den_misto', pd.misto, 'tyden_posun', pw.posun, 'tyden_misto', pw.misto) || pen;
 end $$;
 
--- nr_info: hlásí verzi pravidel (rm_v) a rekord týdne jen z platných letů
+-- nr_info: hlásí verzi pravidel (rm_v), rekord týdne jen z platných letů a stav met (rm_mety)
 create or replace function public.nr_info() returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare u uuid := nr_hrac();
@@ -224,6 +274,7 @@ begin
     'kosm', nr_kosm(u), 'nej', nr_stat_poradi(u), 'odmeny_tyden', nr_c('odm_tyden'), 'odm_ucast', nr_c('odm_ucast'),
     'odm_den', nr_c('odm_den'), 'postup_v', nr_c('postup_v'), 'meritko', nr_c('meritko'),
     'rm_v', nr_rm_v(),   -- K82: verze pravidel Rudého měsíce; hra s jinou verzí lety neposílá a žebříček neukazuje
+    'rm_mety', nr_rm_mety_stav(u),   -- K84: mety týdne a první let dne (prahy, co už mám)
     'spusteno', nr_c('spusteno') is not null,   -- po spuštění přestane zkušební verze (test/) na server sahat
     'ohlasy', true,   -- K34: server umí zpětnou vazbu (nr_ohlas_posli)
     'ramecek', (select ramecek from nr_profil where user_id = u), 'titul', (select titul from nr_profil where user_id = u),
@@ -231,7 +282,7 @@ begin
     'rm_tyden', (select max(sc1) from nr_let where user_id = u and rezim = 'rm' and stav = 'ok' and t1 >= nr_ts(nr_tyden(nr_dnes())) and nr_rm_plati(pv, t1)));
 end $$;
 
--- učitel: kolo Rudého měsíce má u nových letů 120 s
+-- učitel: kolo Rudého měsíce má u nových letů 120 s; schválený let z karantény dostane mety dodatečně
 create or replace function public.nr_u_hrac(p_jmeno text)
 returns table(kdy timestamptz, stav text, duvod text, start text, konec text, skore int, delka numeric, souhrn jsonb)
 language plpgsql stable security definer set search_path = public as $$
@@ -264,12 +315,39 @@ begin
   order by 1 desc, 2, 3;
 end $$;
 
+create or replace function public.nr_u_rozhodni(p_id bigint, p_akce text) returns text
+language plpgsql security definer set search_path = public as $$
+declare l nr_let;
+begin
+  perform nr_u();
+  select * into l from nr_let where id = p_id for update;
+  if not found then return 'Let neexistuje.'; end if;
+  if p_akce = 'schvalit' then
+    if l.stav = 'k' then
+      update nr_let set stav = 'ok', rozhodl = now() where id = p_id;
+      perform nr_stat_pridej(l.user_id, l.p1 - l.p0, l.sum);
+      if l.rezim = 'rm' then perform nr_rm_bonus(l.user_id, p_id); end if;   -- K84: mety a první let dne až po schválení
+    end if;
+    return 'Schváleno.';
+  elsif p_akce = 'smazat' then
+    update nr_let set stav = 'x', duvod = coalesce(duvod, '') || ' (smazal učitel)', rozhodl = now() where id = p_id;
+    return 'Let smazán.';
+  elsif p_akce = 'blokovat' then
+    update nr_let set stav = 'x', duvod = coalesce(duvod, '') || ' (zablokován)', rozhodl = now() where user_id = l.user_id and stav = 'k';
+    update profiles set blocked = true where id = l.user_id;
+    return 'Hráč zablokován.';
+  end if;
+  return 'Neznámá akce.';
+end $$;
+
 -- kdo smí co volat (nové funkce jsou vnitřní, hra volá jen nr_rm_start)
-revoke all on function public.nr_rm_v(), public.nr_rm_od(), public.nr_rm_plati(int, timestamptz), public.nr_skore_rm(numeric), public.nr_rm_start(int) from public, anon, authenticated;
+revoke all on function public.nr_rm_v(), public.nr_rm_od(), public.nr_rm_plati(int, timestamptz), public.nr_skore_rm(numeric), public.nr_rm_start(int),
+  public.nr_rm_mety_stav(uuid), public.nr_rm_bonus(uuid, bigint) from public, anon, authenticated;
 grant execute on function public.nr_rm_start(int) to authenticated;
 
 insert into public.nr_cfg(k, v) values ('server_at', to_jsonb(now())) on conflict (k) do update set v = excluded.v;
 notify pgrst, 'reload schema';
 
 select 'Hotovo. Rudý měsíc: pravidla verze ' || public.nr_rm_v() || ', tabulka Týden se počítá od '
-       || to_char(public.nr_rm_od() at time zone 'Europe/Prague', 'DD.MM.YYYY HH24:MI') || '.' as vysledek;
+       || to_char(public.nr_rm_od() at time zone 'Europe/Prague', 'DD.MM.YYYY HH24:MI') || '. Mety týdne: '
+       || jsonb_array_length(public.nr_c('rm_mety')) || '.' as vysledek;

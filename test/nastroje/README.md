@@ -1644,3 +1644,120 @@ před a po (15 letů, 846 překážek, 6 909 záznamů).
   stahuje jen u staršího serveru, jehož `nr_info` klíč `celkem` nemá. `celkem: null` (hráč v žebříčku není) = čárka a smazaný záznam.
   Host a server bez nr8: čárka, nic se neukládá. Let Rudého měsíce (vrací místo v Týdnu) pořadí u poháru nepřepisuje.
 - **Kontroly:** `node testpohar.js` (11; `OUT=složka` → `menu.png`, `menu-844.png`).
+## K84: Rudý měsíc – soupeři v letu, mety týdne, první let dne (26. 12.)
+Cíl (majitel): hráč v Rudém měsíci nemá skončit po jednom letu. Za letu vidí, koho a za kolik sekund předletí, po letu kolik sekund chybělo
+na vyšší místo, a má tři osobní mety týdne a malý dárek za první let dne. **Obtížnost, vzorec skóre, pravidla kol (K82), příběh a obrazovky
+mimo Rudý měsíc se nezměnily**: `ROKY='[0,2,3,5,7,-1]' LETU=3 node trat.js` dává stejný otisk před a po (18 letů, 1 341 překážek, 11 060 záznamů)
+a `K84=1 ROKY='[-1]' LETU=3 node trat.js` (lety s tabulkou Týden, 21 soupeřů) stejný otisk jako bez tabulky.
+**Kresbu soupeřů (cedulky na kůlu, lucerna se stuhou), hlášky při předletění, dlaždice met před startem a oslavnou kartu mety nahradil K85** (oddíl níž);
+tady zůstává, co platí dál: data, polohy, seskupení, ukazatel, mety a první let dne na serveru.
+
+**Soupeři v letu** (blok `K84` ve `hra.html`, před `// <<< K21`; jen Rudý měsíc)
+- Data: řádky Týdne, které hra stahuje před startem (`k21PreLb`, při záložce Dnes zvlášť `k21Board("week")`) a po letu (`k79Fill`) → `k84Rows` → `K84.W`.
+  Za letu žádný dotaz. Tabulka (`nr_zebricek`) vrací 10 nejlepších a hráče se dvěma nad a pod ním, takže soupeřů je nejvýš 14. Vzhled (`look`) server
+  vrací už od K17; řádek bez něj nebo s neznámou postavou dostane výchozího Santu (hlavička v ukazateli `k84Av`, postava v krajině `k85Look`). Server se kvůli tomu neměnil.
+- Poloha: skóre → čas letu `rmP(sc)` = (√(250 000 + 8·sc) − 500) / 4 (obrácené `500·p + 2·p²`) → dráha `rmD(T)` = integrál `rmV`. Místo na obrazovce
+  `k84X`: z času letu × skutečná rychlost (sedí i se saněmi), 150 px před pravým okrajem se soupeř ukotví do dráhy a jede se zemí. Za vlny blesků
+  (čas letu stojí) se noví neukotvují; ukotvený projede dřív, než ho hráč opravdu dorovná (nejvýš o délku vlny).
+- `k84Start` (volá `reset`): cíle `K84.T` = soupeři + vlastní rekord týdne (`K21.wb0`), seřazené podle skóre. Místa v krajině `K84.G`: soupeř s časem pod
+  `K84.P0` = 4 s se nekreslí (ležel by na Santovi), soupeři blíž než `K84.MIN` = 250 px se seskupí do jednoho (první z nich + štítek „+N“ na jmenovce).
+- Kresba: viz K85 (`k85Put` v `k84Draw`, volá `draw()` hned za zemí, tedy před dárky, překážkami a Santou).
+- Ukazatel `k84Hud` (volá `lisHud`): vpravo od pruhu kola (x 612–892 z 960, stejná výška a barvy), hlavička, přezdívka, „N. místo“ a „za N s“
+  (celé sekundy do dorovnání, čas letu). Vlastní rekord = fialová dlaždice TY a „Tvůj rekord“; když už nad hráčem nikdo není, „Jsi první · tvůj rekord“;
+  po všem „Jsi první · Nový rekord týdne“; po překonání vlastního rekordu, když jsou ještě soupeři přede mnou, `K84.RT` = 2,6 s „Nový rekord týdne · N. místo“
+  (žlutá dlaždice TY, bez odpočtu). Leží tam, kam najíždí karta splněné mise (`mskDraw`) – po dobu karty se nekreslí.
+- Předletění `k84Step` (krok hry, jen když čas letu běží): skóre letu > skóre soupeře → ukazatel poskočí (0,3 s) a ukáže dalšího. **Žádná hláška pod pruhem**
+  (K85; dřív „Tomáš je za tebou · 3. místo“ a žlutá „Nový rekord týdne“). `K84.log` = záznam předletěných pro kontroly.
+- Bez serveru, bez připojení (`navigator.onLine`), se serverem jiné verze pravidel a s prázdnou tabulkou je `K84.on` false a nekreslí se nic.
+- Po pádu (K79): karta „Kdyby týden skončil teď“ říká odstup ve vteřinách: „do 2. místa chybělo 6 s“ (při novém rekordu; jinak „chybí“ – odstup se počítá
+  z rekordu týdne, `k84Gap`), body pod tím menším písmem (na telefonu se kvůli místu neukazují).
+
+**Mety týdne a první let dne**
+- Server (`nr8_server.sql`, blok `K84`; `nr9_rudy_mesic.sql` ho obsahuje): `nr_cfg` `rm_mety` = `[[37200,300],[120000,1000],[330000,3000]]` (Bronz 60 s,
+  Stříbro 150 s, Zlato 300 s letu) a `rm_den` = `{"s":20,"d":200}`. `nr_rm_bonus(uid, let)` volá `nr_let_konec` u letu ve stavu `ok` (a `nr_u_rozhodni`
+  po schválení letu z karantény): za každou metu, jejíž skóre let dosáhl, jednou za týden; první let dne aspoň `s` sekund jednou denně. Den a týden podle
+  Prahy z `t1` letu. Proti dvojímu připsání: deník `nr_pen_pohyb` má jedinečné `(user_id, cid)`, `cid` = `rmm:<pondělí>:<meta>` a `rmd:<den>`, druh `rmm` / `rmd`;
+  `let_id` se nevyplňuje (podle něj `nr_pen_let` pozná už připsaný let), číslo letu je v `info`. Odpověď letu má `rm_mety` = `[{m, d}]`, `rm_den` a konto (`pen`)
+  už s odměnou. `nr_info.rm_mety` = `{p, mam, den: {s, d, je}}`. Funkce jsou vnitřní (hra je volat nesmí). Vypnutí: `rm_mety` = `[]`, `rm_den.d` = 0.
+- Měření (`bot.js`, podíl jednotlivých letů, které metu dají; 150 / 150 / 80 letů): avg Bronz 44 %, Stříbro 0,7 %, Zlato 0; good 84 % / 55 % / 0,7 %; pro 100 % / 100 % / 66 %.
+  Bronz tedy průměrný hráč dá skoro jistě během pár letů, Stříbro je pro dobrého, Zlato jen pro výborného. Navržené hodnoty proto zůstaly.
+- Hra před startem a po letu: karta „Mety týdne“ a štítek / karta prvního letu dne – viz K85. `k84Info()` čte `nr_info.rm_mety`; bez něj (starší SQL, host,
+  bez připojení) se karta met ani štítek neukážou. `k84Cards(d)` po letu: `K84.res` = `{ meta: [čísla], den }`, `K84.endB` = součet připsaných dárků (přičte se
+  k součtu vlevo), `nr_info.rm_mety` v paměti se srovná hned; oslavnou kartu má jen „První let dne +200“ (modrá `.p3c.k84c.dn`). Dárky přičte server;
+  hra konto přebírá z odpovědi (`PEN.done` / `PEN.apply`).
+- Kolik přiteče: průměrný hráč Bronz 300 + 200 za každý den, kdy letí (3 dny = 900, 7 dní = 1 700 za týden); dobrý + 1 000 (1 900–2 700); výborný + 3 000
+  (nejvýš 5 700). Pro srovnání: účast v týdnu 1 000, 4.–10. místo 3 000.
+
+**Kontroly a nástroje**
+- `node test21.js` – 214 (I1–I25, přepsané v K85; viz tam).
+- Server: `test/server/test/mety.test.sql` (31 kontrol, spouští `spust.sh`), `n8e2e.js` (+3: mety a štítek ze serveru, let dostal Bronz a první let dne,
+  konto ve hře = konto na serveru). Ručně: starý `nr8_server.sql` (8295e22) + `nr9_rudy_mesic.sql` = nový `nr8_server.sql` ve všech funkcích, právech, sloupcích a `rm_*`.
+- Obrázky: `node k85shot.js složka [jen]` (K85; `k84shot.js` už není). Háčky `__t.k84()` (stav, cíle, místa soupeřů s polohou, krajinou a pózou, ukazatel, záznam
+  předletění, texty hlášek `ts`) a `__t.k84do` (`P`, `D`, `gap`, `rows`, `pf`).
+- **Slabé / neověřeno**: skuteční hráči (jestli jmenovky čtou za letu a jestli mety opravdu táhnou k dalšímu pokusu); soupeři pod 10. místem a dál než dva od hráče
+  se nekreslí (tabulka je nevrací); za vlny blesků a při saních spuštěných těsně před soupeřem projede postava o chvilku dřív, než ukazatel přeskočí; ukazatel překrývá horních 15 px překážek od stropu
+  stejně jako pruh kola; meta se přiděluje podle letu, takže let v karanténě ji dostane až po schválení a hráč o tom kartu neuvidí (dárky ano).
+
+## K85: Rudý měsíc – zapíchnutí soupeři, nové rozložení před startem a po letu (26. 12.)
+Majitel schválil návrhy `/home/claude/out/navrhy4/zapichnuti-*.png` (soupeři), `navrhy3/pred-B2*.png` (před startem), `navrhy2/poletu-B2-*.png` (po letu)
+a `navrhy2/pred-C1.png` (řádek sedmi ikon). Makety z větve `navrhy2` (bloky NV2–NV4) jsou přepsané načisto do hry; žádné přepínače `window.__nv`.
+**Jen Rudý měsíc; server, obtížnost, skóre, příběh a klasika se nezměnily**: `ROKY='[0,2,3,5,7,-1]' LETU=3 node trat.js` dává stejný otisk před a po
+(18 letů, 1 341 překážek, 11 060 záznamů) a `K84=1 ROKY='[-1]' LETU=3` stejný jako bez tabulky (499 překážek, 4 154 záznamů, 21 soupeřů).
+
+**Soupeři v letu = „zapíchnutý hlavou“** (blok `K85` uvnitř `K84` ve `hra.html`; logika poloh, seskupení a dat z K84 beze změny)
+- V místě, kam soupeř tento týden nejdál doletěl, trčí z podkladu jeho nohy, vedle je zabořená raketa a leží jeho poznávací věc. `k85Fig` = kresba podle skinu:
+  tabulka `K85SK` (19 záznamů včetně Santy: barva nohou, bota / kopyto / tlapka / kost / dřevěná noha, pruhy, ocas…), zvlášť tučňák, sněhulák a přízrak; Santa v šesti barvách (`K85SC`).
+  `k85Prop` = věc vedle (čepice tučňáka, šroubky robota, cylindr a mrkev sněhuláka, pirátský klobouk…; Santa čepici jen v pózách, kde spadla). Skin z `look` řádku tabulky
+  (`k85Look`); neznámý, chybějící, rozbitý a postavy ze zásoby (`ZASOBA.char`, vlastní kresbu nemají) = výchozí červený Santa. Vlastní rekord má skin hráče (`loadout()`).
+- Pózy `K85POZ` (5): rovně nahoru, do V, jedna pokrčená, kope, do O (**bez čepice na botě** – změna proti obrázku, majitel ji nechtěl); každá i zrcadlově.
+  `k85Pose(přezdívka)` = pevně z přezdívky: póza `h % 5`, zrcadlení a městský podklad z dalších bitů (stejný hráč = vždy stejně, nic náhodného za letu).
+- Podklad `k85One` podle krajiny místa (`k85Where`: od ukotvení pevně; za přechodu mezi kapitolami patří místo vpravo od hranice nové krajině): les závěj, město
+  **kupa odhrnutého sněhu nebo otevřený zelený kontejner** (podle přezdívky, obojí se střídá), mraky obláček (10 px nad čárou země, v barvách oblaků úseku `BGT[z].gc`), pól díra
+  v prasklém ledu se vzpříčenými krami. Tři vrstvy: zadní hromada, raketa a postava oříznuté v místě, kde mizí, přední okraj; přední okraj sahá pod čáru země,
+  takže nikde není useknutá hrana. Stojí na skutečné čáře země v tom místě (stejný vzorec jako `drawGround`). Barvy sněhu, ledu a vody z palety vzhledu kola
+  (`ROKPAL[n].gr`, `BGICE` přes `rokAs`): kolo 3 Svítání, 4 Bouře, 5 Cesta zpět mají jiné.
+- Jmenovka `k85Tag` nad postavou: pořadí a přezdívka (18 px, nejvýš 130 px, pak výpustka); 1.–3. místo medaile s číslem, korunka a zlatý / stříbrný / bronzový rámeček;
+  skupina má na jmenovce „+N“; vlastní rekord žlutá „TY · tvůj rekord“ s lucernou na tyči (po překonání svítí naplno). Je-li vlastní rekord do 200 px od soupeře,
+  jmenovka „TY“ je o patro výš (`up`). Na telefonu 844×390 má jméno 13 px obrazovky.
+- Kulisa: žádná kolize, kreslí `k84Draw` hned za zemí (před dárky, překážkami a Santou; nad mraky ji zčásti kryje moře oblaků), měřítko `K85.ZS` 1,15 (menší než hráč),
+  barvy postavy o `K85.MU` 10 % k tmavě modré. **Výkon**: postava s podkladem se předkreslí jednou (`k85Spr`, klíč skin + barva + póza + zrcadlení + krajina + kontejner +
+  vzhled kola + úspornost), jmenovka zvlášť (klíč pořadí + přezdívka + „+N“); za letu jen `drawImage`. Zásoba `K85.C` nejvýš `K85.CN` = 40 pláten (postava 216×106,
+  nad mraky 216×152; jmenovka podle obsahu, `k85TagM`), nejstarší se zahazuje, při změně měřítka všechna. Při „méně efektů“ bez kouře rakety, odlétlého kousku
+  a záře lucerny. Měřeno bez grafické karty (rozdíl snímku se soupeři a bez nich i s ukazatelem, 5 postav naráz na obrazovce): 1280×720 asi 0,1–0,3 ms,
+  844×390 pod 0,05 ms; měření kolísá s vytížením stroje. Běžně jsou na obrazovce 1–2 postavy; kontrola I10 hlídá průměr 0,3 ms.
+
+**Ukazatel v liště** (`k84Hud`, `k84Step`): hlášky pod pruhem („… je za tebou“, „Nový rekord týdne“) nejsou. Při předletění ukazatel jen poskočí a ukáže dalšího;
+překonaný vlastní rekord = 2,6 s stav „Nový rekord týdne · N. místo“ (nebo trvale „Jsi první · Nový rekord týdne“).
+
+**Před startem = rozložení „cesta místo kruhu“** (`k21Pre`, `k85PreH`, `k85MetyH`; CSS blok `K85`)
+- Bez Santy na měsíci (postava a doplňky se vybírají v menu): malý rudý měsíc se září je kulisa za nápisem RUDÝ MĚSÍC (`akScene("rm")`, `.k21mo`).
+- `.k85w` = cesta: čtyři obrázkové dlaždice (obrázky kapitol `PIC`) Les, Město, Mraky, Pól se šipkami, štítek START na Lese, kolem smyčka zpět se štítkem DOKOLA.
+  `.k85ru` = tři pravidla v jednom řádku. `.k85ic` = řádek sedmi ikon: vylepšení, Náskok, Štít s červeným křížkem; postava, pohon, stopa, gadget se zelenou fajfkou
+  (pohon a stopa mají nové ikony `k85Ic`; každá ikona má `aria-label` „Tady neplatí: Náskok“ / „Platí: stopa“). Textová poznámka `.k21nt` a pruh `.k21rt` zmizely.
+- Vpravo Odměny týdne (řádky nižší) a pod nimi karta `.k85m` „Mety týdne“: tři řádky s medailí, splněná má fajfku, nejbližší nesplněná je zvýrazněná, pod nimi
+  „do Stříbra chybí 19 s“ (podle rekordu týdne) a pruh 0 → Zlato se značkami Bronzu a Stříbra; všechny splněné = „Všechny mety splněny“. Dole Letět, slot Gadget,
+  štítek „První let dne +200“. Starší server bez `rm_mety` a bez připojení: karta met a štítek nejsou, zbytek stojí na stejném místě.
+
+**Po letu** (`showEnd`, `k85MetyH` s `po`)
+- Štítek NOVÝ REKORD stojí vlevo před „Kolo N“ u velkého skóre (`.p3h .p3nr`); bez rekordu tam není nic (fialový štítek „Rudý měsíc“ zrušen).
+- Vlevo karta `.k85m.po` „Mety týdne“ (jen když rozdělení met přišlo ze serveru a tabulka týdne dorazila): tři řádky spojené čarou, právě získaná meta je fialová
+  se žlutým rámečkem a odměnou, dřív splněná má fajfku; pod nimi „do Zlata chybí 148 s“ a pruh. Zvláštní oslavná karta „Meta týdne“ už není; „První let dne +200“
+  zůstává mezi oslavnými kartami. Uprostřed tabulka týdne (K79), vpravo Podrobnosti a „Kdyby týden skončil teď“ s odstupem ve vteřinách.
+- Bez připojení jako dřív: ukazatel „Bez připojení“ a vlastní řádek, karta met není.
+
+**Kontroly a nástroje**
+- `node test21.js` – 214 (I1–I25 přepsané: cíle, obrácený vzorec, `rmD`; skin z dat a výchozí Santa, póza z přezdívky; postava u Santy v okamžiku předletění; rozestupy
+  a šířka jmenovky, jméno aspoň 12 px obrazovky; podklad podle krajiny – les, město kupa i kontejner, mraky, pól – a vzhled kola 3 a 4; žádná kolize; ukazatel a jeho stavy;
+  žádná hláška pod pruhem; výkon pod 0,3 ms a počet pláten; nic bez připojení / s prázdnou tabulkou / v klasice; před startem cesta, pravidla, ikony, karta met ve třech
+  stavech a starší server; po letu karta met, štítek rekordu u skóre, součet, odstup, návrat; **I24 a I25: ve velikostech 1280×720, 844×390, 667×375 a 390×844 otočeně
+  se hlavní bloky před startem ani po letu nepřekrývají a nedotýkají** – mezera aspoň 3,5 jednotky plochy 1280×720, kromě stuhy nad cestou a štítku prvního letu dne,
+  který vyjíždí zpoza tlačítka). `test62.js`: štítek rekordu Rudého měsíce se měří zvlášť od řádku skóre. `server/test/n8e2e.js`: mety před startem se čtou z `.k85m`.
+- `node k85shot.js složka [jen]` – let `les`, `mesto`, `mraky`, `pol`, `kolo3-les`, `kolo3-pol`, `kolo4-mesto`, `kolo4-mraky`, `skupina`, `blizko`, `rekord`, `malo`
+  (+ `-844`), `skiny` (přehled všech skinů, póz a podkladů), před startem `pred`, `pred-hotovo`, `pred-nic`, `pred-stary`, `pred-off` a po letu `po-a`, `po-b`,
+  `po-zlato`, `po-stary`, `po-off` (+ `-844`, `-667`, `-390`). Háček `__t.k85do` (`pose`, `look`, `poz`, `ids`, `gal` = přehled na cizí plátno).
+- **Odchylky od schválených obrázků**: póza „do O“ nemá čepici na botě (přání majitele); voda a praskliny díry v ledu berou v kolech 3+ barvy ledu toho kola
+  (v kole 1 a 2 přesně barvy návrhu); slot Gadget je na obrázku před startem plný, ve hře podle skutečné výbavy; po letu bez rekordu není fialový štítek „Rudý měsíc“
+  (obrázek `poletu-B2-b` ho ještě má); řádek dárků a oslavných karet je po letu o 6 px níž, ať se nedotýká karty met.
+- **Slabé / neověřeno**: skuteční hráči a skutečný telefon (kresleno a měřeno jen v Chromu bez grafické karty); osm postav ze zásoby (`lyzar`, `polarnice`…) nemá
+  vlastní kresbu a kreslí se jako Santa; vlastní rekord těsně vedle soupeře se kreslí přes něj (jmenovky se nepřekryjí, postavy ano); za přechodu mezi kapitolami
+  může postava těsně u hranice ležet na podkladu sousední krajiny; nad mraky moře oblaků kryje spodek postavy víc než na obrázku návrhu; hudba ani zvuk se netýkaly.

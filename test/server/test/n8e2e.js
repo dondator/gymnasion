@@ -129,11 +129,17 @@ function rpc(fn, args) {
   t(lk.st === 'ok' && lk.me === 'Testík' && lk.rk === '1.', 'okno po letu má žebříček Celkem ze serveru: ' + JSON.stringify(lk));
   await page.evaluate(() => __t.menu());
   // K21 Rudý měsíc proti serveru: měřítko 'rm', let druhu rm, žebříček Týden a řádek s místem a odměnou (K62, dřív karta „Kdyby týden skončil teď“)
-  psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'`);
+  // K84: mety a první let dne proti serveru – pro zkoušku Bronz už od 100 bodů a první let dne od 2 s (let tady trvá asi 7 s)
+  psql(`update nr_cfg set v = '"rm"' where k = 'meritko'; update nr_let set t0 = t0 - interval '5 seconds'; update nr_cfg set v = '[[100,300],[9000000,1000],[9900000,3000]]' where k = 'rm_mety'; update nr_cfg set v = '{"s":2,"d":200}' where k = 'rm_den'`);
+  const d84 = +psql(`select coalesce(sum(darky), 0) from nr_penize`);
   await page.evaluate(() => __t.n8do.probe());
   await page.waitForTimeout(800);
   t(await page.evaluate(() => __t.n8do.rmOn()), 'hra pozná server s Rudým měsícem');
   const cel0 = psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`);
+  await page.evaluate(() => __t.k21do.pre());
+  await page.waitForTimeout(700);
+  const q84 = await page.evaluate(() => ({ info: __t.k84().info, tiles: document.querySelectorAll('.k85m .r').length, ok: document.querySelectorAll('.k85m .r.ok').length, day: !!document.querySelector('.k84d') }));
+  t(q84.info && q84.info.mam.length === 0 && q84.info.den.je === false && q84.tiles === 3 && q84.ok === 0 && q84.day, 'K84: před startem tři mety a štítek prvního letu dne ze serveru (nr_info.rm_mety): ' + JSON.stringify(q84.info));
   await page.evaluate(() => { __t.k21do.go(); });
   await page.waitForTimeout(2500);
   await page.evaluate(() => { for (let i = 0; i < 300; i++) __t.step(1 / 60); });
@@ -145,6 +151,13 @@ function rpc(fn, args) {
   const rmc = await page.evaluate(() => ({ sc: __t.k21().res && __t.k21().res.sc, pos: __t.k21().res && __t.k21().res.pos }));
   t(R === 'rm:ok:' + rmc.sc && psql(`select pv || ':' || p1 from nr_let order by id desc limit 1`) === '2:' + rmc.pos, 'Rudý měsíc: skóre hry = skóre serveru, verze 2: ' + JSON.stringify(rmc) + ' / ' + R);
   t(psql(`select coalesce(max(sc1), 0) from nr_let where rezim = 'k' and stav = 'ok'`) === cel0, 'Celkem beze změny');
+  // K84: server připsal Bronz (300) a první let dne (200); hra to ukáže kartami a srovná konto i stav met
+  await page.waitForFunction(() => __t.k84().res, null, { timeout: 20000 }).catch(() => {});
+  const r84 = await page.evaluate(() => ({ res: __t.k84().res, endB: __t.k84().endB, mam: (__t.n8().info.rm_mety || {}).mam, je: ((__t.n8().info.rm_mety || {}).den || {}).je, W: __t.pen().W && __t.pen().W.d, cards: [...document.querySelectorAll('.p3cel .k84c')].map((e) => e.textContent.replace(/\s+/g, ' ')) }));
+  const s84 = psql(`select coalesce(sum(castka), 0) || ':' || count(*) from nr_pen_pohyb where druh in ('rmm', 'rmd')`), d85 = +psql(`select coalesce(sum(darky), 0) from nr_penize`);
+  t(JSON.stringify(r84.res) === '{"meta":[1],"den":200}' && r84.endB === 500 && s84 === '500:2', 'K84: let dostal Bronz + první let dne (server 500 ve 2 zápisech, hra ' + JSON.stringify(r84.res) + ')');
+  t(r84.mam.join() === '1' && r84.je === true && r84.W === d85 && d85 - d84 >= 500, 'K84: konto ve hře = konto na serveru (' + r84.W + ' / ' + d85 + '), stav met srovnaný');
+  psql(`update nr_cfg set v = '[[37200,300],[120000,1000],[330000,3000]]' where k = 'rm_mety'; update nr_cfg set v = '{"s":20,"d":200}' where k = 'rm_den'`);
   await page.waitForFunction(() => { const s = __t.k11().lb; return s && s.st !== 'load' && document.querySelector('.k79p'); }, null, { timeout: 20000 }).catch(() => {});
   t(await page.evaluate(() => { const s = __t.k11().lb; return !!(s && s.rm && s.st === 'ok'); }), 'po letu žebříček Týden z Rudého měsíce: ' + JSON.stringify(await page.evaluate(() => __t.k11().lb && __t.k11().lb.st)));
   // K79: místo řádku .p3wk karta „Kdyby týden skončil teď“ (.k79p: místo v <strong>, odměna v <b>)
