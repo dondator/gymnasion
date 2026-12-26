@@ -1638,7 +1638,7 @@ před a po (15 letů, 846 překážek, 6 909 záznamů).
 Cíl (majitel): hráč v Rudém měsíci nemá skončit po jednom letu. Za letu vidí, koho a za kolik sekund předletí, po letu kolik sekund chybělo
 na vyšší místo, a má tři osobní mety týdne a malý dárek za první let dne. **Obtížnost, vzorec skóre, pravidla kol (K82), příběh a obrazovky
 mimo Rudý měsíc se nezměnily**: `ROKY='[0,2,3,5,7,-1]' LETU=3 node trat.js` dává stejný otisk před a po (18 letů, 1 341 překážek, 11 060 záznamů)
-a `K84=1 ROKY='[-1]' LETU=3 node trat.js` (lety s tabulkou Týden, 24 cedulek) stejný otisk jako bez tabulky.
+a `K84=1 ROKY='[-1]' LETU=3 node trat.js` (lety s tabulkou Týden, 21 cedulek) stejný otisk jako bez tabulky.
 
 **Soupeři v letu** (blok `K84` ve `hra.html`, před `// <<< K21`; jen Rudý měsíc)
 - Data: řádky Týdne, které hra stahuje před startem (`k21PreLb`, při záložce Dnes zvlášť `k21Board("week")`) a po letu (`k79Fill`) → `k84Rows` → `K84.W`.
