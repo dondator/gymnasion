@@ -88,6 +88,8 @@ const fs = require('fs');
     fresh({ gad: 'bomb', sec: 3 }); wall(); T.step(1 / 60);
     ok('4e bomba: překážka zmizí, let pokračuje, výbuch se kreslí', G().st === 'play' && G().obs.length === 0 && K().GG.fx.some((f) => f.k === 'boom'), { st: G().st, obs: G().obs.length });
     run(80); wall(); ok('4f bomba jen jednou za let', G().st === 'dead', G().st);
+    fresh({ gad: 'bomb', sec: 3 }); T.k5set({ shield: 1 }); wall(); T.step(1 / 60);
+    ok('4f2 bomba a štít (K91): první náraz vezme štít, bomba zůstane', G().st === 'play' && G().shield === 0 && K().GG.bomb === 1, { sh: G().shield, b: K().GG.bomb });
     fresh({ gad: 'bag2', sec: 3 }); gifts(12); const gB = K().gifts; wall();
     ok('4g pytel navíc: při prvním nárazu přijde o dárky a letí dál', gB === 12 && G().st === 'play' && K().gifts === 0 && K().gb === 0 && !!K().GG.sack, { gB, g: K().gifts });
     run(100); T.k5set(FAR); gifts(6); wall(); run(5);

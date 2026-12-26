@@ -12552,7 +12552,8 @@ body.tight .sh-root .sh-grid.k17g {
     }
     if (invT > 0) return false;
     k7Hit();
-    if (gadHit(ox, oy, 0)) return false;
+    // K91: štít jde první; bomba se šetří na náraz, který by štít nezachytil (dřív se spotřebovala bomba a štít zůstal)
+    if (shield <= 0 && gadHit(ox, oy, 0)) return false;
     if (shield > 0) {
       shUse();
       invT = 1.2;
