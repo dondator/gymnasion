@@ -996,6 +996,43 @@
 ]
 },
 {
+"id": "upd.u111",
+"name": "1.1.1 · rychlá oprava",
+"note": "Po prvním večeru s 1.1: Rudý měsíc byl moc dlouho lehký. Pravidla verze 3, tabulka Týden začne znovu od nuly.",
+"items": [
+{
+"id": "upd.u111.0",
+"t": "Strmější Rudý měsíc: cíle 45 s, 2 minuty, 3 až 3,5 minuty",
+"w": "Claude"
+},
+{
+"id": "upd.u111.1",
+"t": "Pytel navíc: náraz vezme dárky i dvojnásobek",
+"w": "Claude"
+},
+{
+"id": "upd.u111.2",
+"t": "Hudba v Rudém měsíci: prolnutí 1 s",
+"w": "Claude"
+},
+{
+"id": "upd.u111.3",
+"t": "Blikání krajiny v Rudém měsíci: poslat záznam obrazovky",
+"w": "Dominik"
+},
+{
+"id": "upd.u111.4",
+"t": "Vyzkoušet ve zkušební verzi a říct ano",
+"w": "Dominik"
+},
+{
+"id": "upd.u111.5",
+"t": "Pustit SQL nr10_rudy_mesic_v3 a nahrát",
+"w": "Spolu"
+}
+]
+},
+{
 "id": "upd.u12",
 "name": "1.2 · do 17. 1.",
 "note": "Dohodnuto 26. 12.: klasika je pohodová cesta za dárky, Rudý měsíc těžká týdenní soutěž s obměnou.",
@@ -1044,6 +1081,21 @@
 "id": "upd.u12.8",
 "t": "Výlučná odměna týdne: rámeček nebo titul",
 "w": "Claude"
+},
+{
+"id": "upd.u12.9",
+"t": "Nejdřív: rozdělit hru na části a náhledy jedné změny na vlastní adrese",
+"w": "Claude"
+},
+{
+"id": "upd.u12.10",
+"t": "Mise: splněnou odkliknout, těžší mise, úroveň jinak než z hvězdiček",
+"w": "Spolu"
+},
+{
+"id": "upd.u12.11",
+"t": "Úrovně gadgetů a novinky v obchodě",
+"w": "Spolu"
 }
 ]
 },
