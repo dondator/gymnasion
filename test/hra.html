@@ -6504,6 +6504,31 @@ body.tight .sh-root .sh-grid.k17g {
 .k14s .k21rl{font-size:19px}
 .k14s .k21nt{font-size:18px;white-space:normal}
 .k14s .k21if p{font-size:20px;white-space:normal}
+/* K79: Rudý měsíc po letu – tabulka týdne (okno 5 řádků kolem hráče), posun o místa, karta „Kdyby týden skončil teď“ */
+#ov .p3.k21e .p3a{padding-top:14px}
+#ov .p3.k21e .p3h{font-size:72px;height:70px}
+#ov .p3.k21e .p3got{margin-top:4px;height:66px}
+#ov .p3.k21e .p3sum{font-size:50px;height:56px}#ov .p3.k21e .p3sum .ak-ic{font-size:44px;margin-top:-10px}
+.k79{width:580px;margin-top:10px}
+.k79 .k21ph{margin-bottom:6px}.k79 .k21ph>span:first-of-type{padding-top:4px}
+.k79l{height:239px}
+.k79l .k21r{position:relative;height:43px;margin-bottom:6px;font-size:24px}
+.k79l .k21r.me{z-index:2}
+.k79l.k79a .k21r{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.k79l .k21off{margin-bottom:8px}.k79l.off{display:flex;flex-direction:column;justify-content:center}#ov .k14s .k79l .k21off b{font-size:24px}#ov .k14s .k79l .k21off span{font-size:23px}
+.k79u{flex:none;display:flex;align-items:center;gap:6px;height:29px;padding:4px 10px 0 9px;box-sizing:border-box;border-radius:10px;background:var(--ak-green);box-shadow:0 3px 0 var(--ak-green-d);color:#fff;font-style:normal;font-size:22px;line-height:1;margin:-3px 8px 0 0}
+.k79u::before{content:"";border:7px solid transparent;border-top:0;border-bottom:11px solid #fff;margin-top:-4px}
+.k79u:not(.in){visibility:hidden}.k79u.in{animation:akPop .3s cubic-bezier(.2,.9,.3,1.5) both}
+.k79n{display:flex;justify-content:center;align-items:center;height:30px;margin-top:6px;font-size:23px;color:var(--ak-ice);white-space:nowrap}
+#ov .k79n b{color:#fff;margin:0 .25em}#ov .k79n.nr{color:var(--ak-yellow)}
+.k79p{position:absolute;left:958px;top:176px;width:282px;box-sizing:border-box;border-radius:18px;background:#12276A;box-shadow:0 6px 0 var(--ak-deep);padding:14px 16px 10px;text-align:left}
+.k79p h4{margin:0 0 6px;font:inherit;font-size:19px;line-height:1.15;letter-spacing:.12em;text-transform:uppercase;color:var(--ak-ice)}
+.k79p strong{display:block;font-size:36px;line-height:1.1;color:#fff}
+#ov .k79p b{display:flex;align-items:center;gap:8px;font-size:34px;line-height:1.1;color:var(--ak-yellow)}.k79p b .ak-ic{font-size:30px;margin-top:-7px}
+#ov .k79p p{margin:6px 0 0;font-size:22px;line-height:1.2;color:var(--ak-ice);white-space:normal}#ov .k79p p u{text-decoration:none;color:#fff;white-space:nowrap}
+#ov .k14s .k79 .k21ph{font-size:23px}#ov .k14s .k79 .k21end{font-size:23px}
+.k14s .k79l .k21r{font-size:25px}.k14s .k79u{font-size:23px}.k14s .k79n{font-size:24px}
+#ov .k14s .k79p h4{font-size:23px;letter-spacing:.04em}#ov .k14s .k79p p{font-size:23px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>window.supabase = window.supabase || { createClient: () => undefined }; /* knihovna se nenačetla (bez připojení): sb = undefined, hra běží dál bez serveru */</script>
@@ -15890,6 +15915,91 @@ body.tight .sh-root .sh-grid.k17g {
     }
     return h + "</div>";
   }
+  // >>> K79 – RUDÝ MĚSÍC PO LETU: tabulka týdne a posun (26. 12.). Místo pruhu kapitol (k21Strip se po letu už nekreslí) je hlavním
+  // prvkem žebříček Týden: okno 5 řádků kolem hráče (vzhled řádků k21r z obrazovky před startem, vlastní řádek fialový).
+  // Posun: odpověď letu (rank_old) × pořadí v tabulce → řádek vyjede ze staré pozice na novou a dostane zelený štítek se šipkou
+  // a počtem míst (.k79u). Pod tabulkou řádek .k79n (nový rekord týdne · kolo N, nebo „Tento let X · rekord týdne Y“),
+  // vpravo karta .k79p „Kdyby týden skončil teď“ (k21Place). Bez serveru ukazatel k21OffH a vlastní řádek s rekordem týdne.
+  const K79 = { N: 5, H: 49, AT: 700, MOVE: 600 };
+  const TXT79 = { fl: "Tento let", wb: "rekord týdne", upA: "o {n} výš", need: "do {m}. místa chybí" };
+  const k79H = () =>
+    '<div class="k79" id="k79"><div class="k21ph">' + ai("trophy") + "<span>" + TXT21.week + '</span><span class="k21end">' + ai("time") + "<span>" + k21Left(k21Until()) + '</span></span></div><div class="k79l" id="k79L"><div class="k21em">' + TXT8.load + '</div></div><div class="k79n" id="k79N"></div></div>';
+  // okno řádků: první trojice → řádky 1–5; jinak dva nad hráčem, on, dva pod ním (při posunu o 3+ jen jeden nad ním, ať jsou vidět přeskočení)
+  function k79Win(R, mi, k) {
+    if (mi < 0 || mi < 3) return 0;
+    return Math.max(0, Math.min(mi - (k >= 3 ? 1 : 2), R.length - K79.N));
+  }
+  // o: { sc: skóre letu, best: nový rekord týdne, k: kolo, quiet }. rows = řádky Týdne (null = bez serveru), d = odpověď letu
+  function k79Fill(root, rows, d, o) {
+    const L = root.querySelector("#k79L"),
+      Nn = root.querySelector("#k79N");
+    if (!L) return;
+    const wb = k21Wb(),
+      row = (p, nm, v, me, up) => '<div class="k21r' + (me ? " me" : "") + '"><em>' + p + '</em><span class="k21n">' + esc(nm) + "</span>" + (up ? '<i class="k79u" role="img" aria-label="' + TXT79.upA.replace("{n}", up) + '">' + up + "</i>" : "") + "<b>" + akN(v) + "</b></div>",
+      note = (rec) => {
+        Nn.className = "k79n" + (o.best ? " nr" : "");
+        Nn.innerHTML = o.best ? t21("recNew", { k: o.k }) : TXT79.fl + "<b>" + akN(o.sc) + "</b>· " + TXT79.wb + "<b>" + akN(Math.max(rec || 0, wb, o.sc)) + "</b>";
+      };
+    K79.st = { st: "off", n: 0, me: -1, up: 0, anim: false };
+    if (!rows) {
+      L.classList.add("off");
+      L.innerHTML = k21OffH() + (wb > 0 ? row("–", GU.name || TXT21.me, wb, 1) : "");
+      return note(wb);
+    }
+    const R = rows.slice().sort((a, b) => a.pos - b.pos),
+      mi = R.findIndex((q) => q.is_me);
+    if (!R.length) {
+      L.innerHTML = '<div class="k21em">' + TXT8.empty + "</div>";
+      K79.st.st = "empty";
+      return note(wb);
+    }
+    const me = R[mi],
+      k = me && d && d.new_best && d.rank_old != null && d.rank_old > me.pos ? d.rank_old - me.pos : 0,
+      s = k79Win(R, mi, k),
+      W = R.slice(s, s + K79.N),
+      wi = mi - s,
+      kk = k ? Math.min(k, W.length - 1 - wi) : 0,
+      anim = k > 0 && kk > 0 && !o.quiet && !isLowFx();
+    L.innerHTML = W.map((q) => row(q.pos + ".", q.display_name || "", q.score, q.is_me, q.is_me ? k : 0)).join("");
+    note(me ? me.score : wb);
+    const E = [...L.children],
+      pill = L.querySelector(".k79u"),
+      p = k21Place(rows);
+    if (p) {
+      const old = root.querySelector(".k79p");
+      if (old) old.remove();
+      root.querySelector(".p3a").insertAdjacentHTML(
+        "afterend",
+        '<div class="k79p"><h4>' + TXT21.ifEnd + "</h4><strong>" + t21("place", { n: p.pos }) + "</strong>" + (p.g ? "<b>+" + akN(p.g) + ai("gift") + "</b>" : "") + "<p>" + (p.pos === 1 ? TXT21.top : p.up ? TXT79.need.replace("{m}", p.up.pos) + " <u>" + akN(p.up.n) + "</u>" : "") + "</p></div>"
+      );
+    }
+    K79.st = { st: "ok", n: W.length, me: wi, up: k, from: wi + kk, anim, pos: W.map((q) => q.pos) };
+    if (!anim) return pill && pill.classList.add("in");
+    // výchozí stav: hráč stojí pod přeskočenými (stará pozice nebo spodek okna), přeskočení o řádek výš se starým pořadím
+    const ty = (e, n) => (e.style.transform = n ? "translateY(" + n * K79.H + "px)" : "");
+    ty(E[wi], kk);
+    E[wi].firstChild.textContent = d.rank_old + ".";
+    for (let i = wi + 1; i <= wi + kk; i++) {
+      ty(E[i], -1);
+      E[i].firstChild.textContent = W[i].pos - 1 + ".";
+    }
+    setTimeout(() => {
+      if (!L.isConnected) return;
+      void L.offsetWidth;
+      L.classList.add("k79a");
+      E.forEach((e, i) => {
+        ty(e, 0);
+        e.firstChild.textContent = W[i].pos + ".";
+      });
+      setTimeout(() => {
+        if (!L.isConnected) return;
+        L.classList.remove("k79a");
+        pill.classList.add("in");
+        K79.st.done = true;
+      }, K79.MOVE + 40);
+    }, K79.AT);
+  }
+  // ===================== konec bloku K79 =====================
   const K21C = { p: "#7A3CF0", pd: "#45199C", pl: "#A77BFF", lab: "#B79BFF" };
   // stuha „KOLO N“ s podtitulkem po přeletu pólu (K21.kT ubývá za letu)
   function k21Rib() {
@@ -16736,7 +16846,7 @@ body.tight .sh-root .sh-grid.k17g {
       let rmMsg = "",
         rmOff = false;
       const pB = rm
-        ? pD.catch(() => null).then(() => k21Board("week")).then((r) => { rmMsg = r.msg || ""; rmOff = !r.rows; if (onRows) onRows(r.rows); return r.rows; })
+        ? pD.catch(() => null).then((d0) => k21Board("week").then((r) => { rmMsg = r.msg || ""; rmOff = !r.rows; if (onRows) onRows(r.rows, d0); return r.rows; }))
         : fakeB ? Promise.resolve(fakeB.all || []) : N8.on() ? pD.then((d) => (d && d._rows) || null) : Promise.resolve(null);
       Promise.all([pD, pB]).then(([d, B]) => {
         if (!el.isConnected) return;
@@ -18973,7 +19083,7 @@ body.tight .sh-root .sh-grid.k17g {
       akScene("end") +
       '<div class="p3a">' + badge +
       (R21
-        ? '<div class="p3h">' + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k21Strip()
+        ? '<div class="p3h">' + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
         : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + steps() + path()) +
       '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
       '<div class="p3b">' + ones[0] + (next ? BT("next", TXTU.next) : BT("retry", TXTU.again)) + ones[1] + "</div>" +
@@ -19020,7 +19130,6 @@ body.tight .sh-root .sh-grid.k17g {
         if (u < 1) setTimeout(an, 33);
       })();
     }
-    if (R21) k18Fill(root, quiet);
     const D = $(".p3d");
     // Náskok a Štít se představí tady u Znovu, až doběhnou oslavy (v menu leží pod Hrát, kam se bublina nevejde)
     const naskok = () => {
@@ -19035,9 +19144,8 @@ body.tight .sh-root .sh-grid.k17g {
     const onRows = (rows, d) => {
       if (!root.isConnected) return;
       if (R21) {
-        const p = rows && k21Place(rows);
-        if (p) $(".ak-chap").insertAdjacentHTML("afterend", '<div class="p3wk">' + ai("trophy") + p.pos + ". místo" + (p.g ? " <b>+" + akN(p.g) + "</b>" + ai("gift") : "") + (p.pos === 1 ? "" : " · " + (p.up ? "do " + p.up.pos + ". místa chybí " + akN(p.up.n) : "")) + "</div>");
-        return;
+        // K79: tabulka týdne kolem hráče, posun o místa, karta „Kdyby týden skončil teď“
+        return k79Fill(root, rows, d, { sc, best: isBest, k: K21.res.k, quiet });
       }
       if (!quiet && d && d.rank && d.rank_old != null && d.rank < d.rank_old) add({ c: "ptr", ic: "trophy", h: TXTU.k11lb, t: "Teď jsi na " + d.rank + ". místě" });
       const v = p3Riv(rows);
@@ -19048,6 +19156,7 @@ body.tight .sh-root .sh-grid.k17g {
       } else $(".p3p").insertAdjacentHTML("beforeend", '<span class="p3rl">' + p3Ava(v.look, 34, v.fr) + "<span>" + v.tx + "</span></span>");
     };
     if (GYW) GYW.endBoard($("#k11B") || document.createElement("button"), 3, quiet, !!R21, onRows);
+    else if (R21) onRows(null);
     const det = (v) => (e) => {
         e.stopPropagation();
         D.hidden = !v;
@@ -32103,7 +32212,7 @@ body.tight .sh-root .sh-grid.k17g {
       rok3: (n) => (n == null ? { z: R3.z.slice(), a: R3.a, b: R3.b, G: R3.G, sck: sc.map((o) => o.z), yr: R3.yr, on: R3.on, M: R3M, sky: BGT[zi].sky.slice(), aur: WL[10].aur } : rokPal(n === true ? 3 : +n)),
       k32: () => ({ kind: slKind, lcs, fx, sky: skyC, on: PR.on, lo: PR.lo, hd: PR.hd, qi: PR.qi, qn: PR.q ? PR.q.length : 0, pz: prPas(PX), f: prF(PX), m: PR.m, L: PR.L, q: prQ(), v: speed(), z0: PR.z0, z1: PR.z1, PR }),
       
-      k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
+      k79: () => K79.st, k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
       postup: { sc: postupSc, at: postupAt, my: postupMy },
