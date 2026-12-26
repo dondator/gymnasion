@@ -12837,7 +12837,7 @@ body.tight .sh-root .sh-grid.k17g {
       zoneT = 3;
       // K16: v roce 2+ úseky nejsou (žádná hláška); záchytné body bloků řeší yCkpt
       if (!yMode) secCross(zi);
-      gadChap();
+      if (!K21.fly) gadChap(); // K82: v Rudém měsíci (úsek 10 s) působí gadgety jen na začátku kapitoly (yNextPas, k21Round), tedy po 30 s
       k6Sec();
     }
     if (MER.on && merStep()) return; // K35: konec měřeného bloku
@@ -19349,7 +19349,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     // zlatý dárek: jednou za kapitolu v náhodné chvíli
     GG.goldZ = zi;
-    GG.goldAt = Math.floor(t / CHT) * CHT + Math.min(CHT - 6, 8 + Math.random() * 22);
+    GG.goldAt = K21.fly ? Math.min(RMP.P - 6, 6 + Math.random() * 18) : Math.floor(t / CHT) * CHT + Math.min(CHT - 6, 8 + Math.random() * 22); // K82: v Rudém měsíci jednou za kapitolu (30 s)
   }
   // vrací true = srážku zachytil gadget (krok 0 = před štítem, 1 = před Druhou šancí)
   function gadHit(ox, oy, k) {
@@ -19395,7 +19395,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (q.x < -80) GG.sack = null;
     }
     // zlatý dárek
-    if (GG.goldZ === zi && t >= GG.goldAt && GG.goldAt > 0) {
+    if ((K21.fly ? Math.floor(GG.goldZ / 3) === pas : GG.goldZ === zi) && t >= GG.goldAt && GG.goldAt > 0) {
       // jeden dárek z řady, která právě vjíždí, zezlátne
       const c = prs.filter((p) => !p.got && !p.gold && p.r && p.x > VW + 20 && p.x < VW + 420);
       if (c.length) {
