@@ -183,11 +183,11 @@ const helpers = () => {
     for (const [y, c, yb, t, sc, rec, poz] of [[2, 3, 50, 20, 'Lesem ke vsi · 33 %', 1, '1/8'], [4, 2, 0, 70, 'Mezi mrakodrapy · 16 %', 0, '4/8']]) {
       await page.evaluate(([y, c, yb, t]) => { const T = __t; T.menu(); yr(y, c); T.set('ybest', yb ? 1e7 : 0); if (yb) T.set('ybest', T.y16do.yScAt(y, c >> 1, (c & 1) * 60)); T.y16do.yStartSet(y === 2 ? 0 : c); T.start(); T.setT(t); run(0.05); window.__god = false; T.n8die(); T.end(); window.__god = true; }, [y, c, yb, t]);
       await page.waitForTimeout(1500);
-      const e = await page.evaluate(() => { const c = document.getElementById('cnt'), y = document.querySelector('.p3h .yrt'), b = document.querySelector('.ak-end').getBoundingClientRect(); return { y: y.textContent, yg: c.getBoundingClientRect().left - y.getBoundingClientRect().right, cl: document.querySelector('.p3p').className, s: c.textContent, r: !!document.querySelector('.p3nr'), l: y.getBoundingClientRect().left - b.left, rr: b.right - c.getBoundingClientRect().right }; });
+      const e = await page.evaluate(() => { const c = document.getElementById('cnt'), y = document.querySelector('.p3h .yrt'), b = document.querySelector('.ak-end').getBoundingClientRect(); return { y: y.textContent, yg: c.getBoundingClientRect().left - y.getBoundingClientRect().right, cl: y.className, s: c.textContent, r: !!document.querySelector('.p3nr'), l: y.getBoundingClientRect().left - b.left, rr: b.right - c.getBoundingClientRect().right }; });
       ok(`8 ${nm} po letu rok ${y}: „${sc}“, ${rec ? 'bez rekordu' : 'nový rekord'}, štítek „Rok ${y} · ${poz}“, vejde se`, e.s === sc && e.y === 'Rok ' + y + ' · ' + poz && e.yg > 3 && e.cl.includes('rk' + y) && e.r === !rec && e.l > 10 && e.rr > 10, e);
       if (OUT) await page.screenshot({ path: `${OUT}/k40-${nm}-konec${y}.png` });
     }
-    // 10 (K62): řada všech pasáží roku, hotové zelené, tahle žlutá, právě proletěné naskočí
+    // 10 (K62, K81): cesta celým rokem: před startem letu zelené, proletěné v tomhle letu žluté a naskočí, podíl poslední pasáže v data-u
     const N2 = ['Lesem ke vsi', 'Vsí do vánice', 'Cesta do centra', 'Mezi mrakodrapy', 'Oblaky do bouře', 'Bouří ke hvězdám', 'Kry pod září', 'Domů do dílny'];
     for (const [yy, from, to, sec, want] of [[1, 6, 6, 20, ['Oblaka']], [1, 6, 8, 18, ['Oblaka', 'Bouře', 'Hvězdná noc']], [1, 7, 8, 18, ['Bouře', 'Hvězdná noc']], [2, 4, 4, 30, N2.slice(4, 5)], [2, 4, 5, 30, N2.slice(4, 6)], [2, 3, 5, 27, N2.slice(3, 6)], [3, 2, 3, 30, N2.slice(2, 4)], [3, 2, 5, 27, N2.slice(2, 6)], [5, 0, 4, 15, N2.slice(0, 5)], [7, 0, 7, 38, N2]]) {
       await page.evaluate(([yy, from, to, sec]) => {
@@ -197,9 +197,9 @@ const helpers = () => {
         e(); T.step(1e-4); T.draw(); window.__god = false; T.n8die(); T.end(); window.__god = true;
       }, [yy, from, to, sec]);
       await page.waitForTimeout(1300);
-      const e = await page.evaluate(() => { const S = [...document.querySelectorAll('.p3st i')], c = (q) => S.map((x, i) => (x.classList.contains(q) ? i + 1 : 0)).filter(Boolean); return { n: S.length, ok: c('ok'), on: c('on'), nw: c('nw'), w: parseFloat(document.querySelector('.p3tr s i').style.width), h: document.querySelector('#cnt').textContent, y: document.querySelector('.p3h .yrt').textContent, hud: __t.k40().s }; });
+      const e = await page.evaluate(() => { const P = document.querySelector('.p3y'), S = [...P.querySelectorAll('.p3yn:not(.hm)')], c = (q) => S.map((x, i) => (x.classList.contains(q) ? i + 1 : 0)).filter(Boolean); return { n: S.length, ok: c('d'), on: c('y'), nw: c('nw'), w: +P.dataset.u * 100, z: +P.dataset.k + 1, h: document.querySelector('#cnt').textContent, y: document.querySelector('.p3h .yrt').textContent, hud: __t.k40().s }; });
       const u = (sec / (yy === 1 ? 40 : 60)) * 100, norm = (q) => q.replace(/\u00a0/g, ' '), seq = (a, b) => Array.from({ length: b - a }, (q, i) => a + i).join();
-      ok(`10 ${nm} rok ${yy}: ${from + 1}.–${to + 1}. pasáž z ${yy === 1 ? 12 : 8}, ${Math.floor(u)} %: řada, nadpis, cesta a panel za letu říkají totéž`, e.n === (yy === 1 ? 12 : 8) && e.ok.join() === seq(1, to + 1) && e.on.join() === String(to + 1) && e.nw.join() === seq(from + 1, to + 2) && Math.abs(e.w - u) < 0.2 && norm(e.h) === want[want.length - 1] + ' · ' + Math.floor(u + 0.01) + ' %' && e.hud === Math.floor(u + 0.01) + ' %' && e.y === `Rok ${yy} · ${to + 1}/${e.n}`, e);
+      ok(`10 ${nm} rok ${yy}: ${from + 1}.–${to + 1}. pasáž z ${yy === 1 ? 12 : 8}, ${Math.floor(u)} %: řada, nadpis, cesta a panel za letu říkají totéž`, e.n === (yy === 1 ? 12 : 8) && e.ok.join() === seq(1, from + 1) && e.on.join() === seq(from + 1, to + 2) && e.z === to + 1 && e.nw.join() === seq(from + 1, to + 2) && Math.abs(e.w - u) < 0.2 && norm(e.h) === want[want.length - 1] + ' · ' + Math.floor(u + 0.01) + ' %' && e.hud === Math.floor(u + 0.01) + ' %' && e.y === `Rok ${yy} · ${to + 1}/${e.n}`, e);
     }
     ok(`chyby stránky ${nm}`, !errs.length, errs);
     await browser.close();

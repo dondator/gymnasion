@@ -219,7 +219,7 @@ const crash = async (page) => { await page.evaluate(() => { __t.set('norev', tru
     });
     ok(n + ': +N = součet dlaždic a štítků v Podrobnostech = přírůstek konta, 8 dlaždic, štítek Nová úroveň', R.plus === R.bank - bank0 && R.sum === R.plus && R.n8 === 8 && R.lvRow && R.open, R);
     ok(n + ': oslavy zmizely, v Podrobnostech tři aktuální mise', !R.left && !R.done && R.msNow === R.msWant && R.msNow.split('|').length === 3, R);
-    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .p3h, .p3st, .p3n, .p3sum')).length === 0, await inside('.ak-st button, .p3h, .p3st, .p3n, .p3sum'));
+    ok(n + ': po letu se vše vejde', (await inside('.ak-st button, .p3h, .p3yn, .p3yc, .p3y .me b, .p3sum')).length === 0, await inside('.ak-st button, .p3h, .p3yn, .p3yc, .p3y .me b, .p3sum'));
     await page.screenshot({ path: OUT + `/k7-end-${n}.png` });
     const let2 = async (N) => {
       await ev((N) => { window.__k7p = __t.k7().last; window.__oe = document.querySelector('.ak-end'); window.__god = true; __t.start(); const M = __t.k7().M.m; [1, 2, 3].forEach((d, i) => (M[i] = { k: 'g', s: 1, n: N[i], d, p: 0 })); for (let i = 0; i < 60 * 3; i++) __t.step(1 / 60); __t.k5set({ gifts: 20 }); window.__god = false; }, N);
