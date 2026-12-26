@@ -247,3 +247,16 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
   nebo hned, když Dominik řekne (hráčů je zatím pár).
 - Místní Postgres pro `spust.sh`: binárky z npm `@embedded-postgres/linux-x64` (/tmp/epg), uživatel `pg`, /tmp/pgd, PGHOST=/tmp/pg8 PGPORT=5455. Sady serveru 26. 12.: VŠE OK.
 - Čerstvý klon: `python3 podklady/mer-tabulka.py` = rychlá tabulka obtížnosti.
+
+## Stav 26. 12. 2026 večer – update 1.1 připravený, čeká na „ano“
+- V main (test/) je celé 1.1: K78 lehčí obtížnost, K81 po letu cesta rokem, K82 nový Rudý měsíc (kola 2 min, růst s časem, gadgety platí, pravidla verze 2),
+  K83 hra bez připojení (úplná mezipaměť, hudba), K84 + K85 soupeři „zapíchnutí hlavou“ v letu, mety týdne, první let dne, nové rozložení před startem a po letu,
+  K86 pořadí u pohárku hned, K87 opravy po plných kontrolách (hudba v Rudém měsíci = jedna skladba na kolo). Odměny za chyby K72 a měření K76/K77 z dřívějška.
+- Plné kontroly 26. 12.: 52 sad nad test/ (7 opraveno a znovu zelených), ostrá verze nanečisto ve /home/claude/wt/v11: 15 sad + vydani.test 48 + offline.test 47, server VŠE OK.
+- Okno Co je nového: text pro 1.1 je napsaný, `NOVE.ostra` je false (čeká na Dominikovo ano k textu).
+- NASAZENÍ po „ano“: 1) Dominik pustí test/server/nr9_rudy_mesic.sql (POSTUP.md, oddíl Update 1.1), 2) Claude: `node test/nastroje/vydani.js`, `node test/nastroje/vydani.test.js`,
+  `OSTRA=1 git commit`, značka v1.1, push. Pořadí není kritické (viz POSTUP).
+- Schválené návrhy a rozhodnutí Dominika 26. 12.: soupeři A3 (zapíchnutý hlavou; ve městě střídat kupu sněhu a kontejner; póza do O bez čepice), před startem B2, po letu B2,
+  pravidla C1, ukazatel soupeře bez hlášky, Rudý měsíc týdenní, nekonečný režim po roce 3 až v 1.2, roky 6 a 7 (větev roky67) čekají na rozhodnutí.
+- Na 1.2: nekonečný režim, týdenní obměny Rudého měsíce (navrhy/rudy-mesic-twisty.md), roky 6 a 7, osm postav ze zásoby jako zapíchnutí soupeři, výlučná odměna týdne (rámeček/titul).
+- Dominik chce vidět, co se děje: před každou větší prací jedna věta co a jak dlouho, seznam úkolů, vzhled vždy nejdřív obrázkem a stavět až po jeho ano.
