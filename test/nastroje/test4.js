@@ -103,7 +103,7 @@ const fs = require('fs');
     ok('4l péřová bunda: postava padá pomaleji', v1 > 0 && v1 < v0 * 0.9, { v0, v1 });
     const up = (gad) => { fresh({ gad, sec: 3 }); T.k5set({ y: 400, vy: 0 }); for (let i = 0; i < 12; i++) { T.hold(true); T.step(1 / 60); } T.hold(false); return K().vy; };
     ok('4m péřová bunda: stoupání se nemění', Math.abs(up(null) - up('coat')) < 0.01);
-    ok('4n hvězda a rukavice: komíny a těsné průlety dávají víc dárků', K().GADK.star >= 2 && K().GADK.glove >= 2 && /gadHas\("star"\) \? GADK\.star/.test(document.documentElement.innerHTML) && /gadHas\("glove"\) \? GADK\.glove/.test(document.documentElement.innerHTML), K().GADK);
+    ok('4n hvězda a rukavice: komíny a těsné průlety dávají víc dárků', K().GADK.star >= 2 && K().GADK.glove >= 2 && /gadFx\("star"\) \? GADK\.star/.test(document.documentElement.innerHTML) && /gadFx\("glove"\) \? GADK\.glove/.test(document.documentElement.innerHTML), K().GADK);
 
     // ---- 9) K13: bonus jako událost, stupňované blesky, značka nové mechaniky
     const Q = () => T.k13(), Z = T.k13do;
