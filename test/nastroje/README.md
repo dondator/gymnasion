@@ -1761,3 +1761,49 @@ překonaný vlastní rekord = 2,6 s stav „Nový rekord týdne · N. místo“ 
 - **Slabé / neověřeno**: skuteční hráči a skutečný telefon (kresleno a měřeno jen v Chromu bez grafické karty); osm postav ze zásoby (`lyzar`, `polarnice`…) nemá
   vlastní kresbu a kreslí se jako Santa; vlastní rekord těsně vedle soupeře se kreslí přes něj (jmenovky se nepřekryjí, postavy ano); za přechodu mezi kapitolami
   může postava těsně u hranice ležet na podkladu sousední krajiny; nad mraky moře oblaků kryje spodek postavy víc než na obrázku návrhu; hudba ani zvuk se netýkaly.
+
+## K87: opravy po plných kontrolách 26. 12.
+Po sloučení K81–K86 našly plné kontroly chyby v 7 sadách. Dvě věci byly ve hře, zbytek byly kontroly psané pro stará pravidla Rudého měsíce
+(kapitola 120 s, blesky a brány už v kole 1) nebo pro starou stavbu obrazovky po letu. **Trať, obtížnost, skóre a server se nezměnily**:
+`ROKY='[0,2,3,5,7,-1]' LETU=3 node trat.js` dává stejný otisk před a po (18 letů, 1 341 překážek, 11 060 záznamů).
+
+**Hra**
+- **Podrobnosti po letu (`#p3M`) – klepací plocha** (chyba hry od K81): portrét hráče na cestě `.p3y .me` má `z-index` a ležel přes neviditelné
+  rozšíření tlačítka (`.p3m::after`), když hráč skončil vpravo pod ním; na telefonu zbylo 42 / 40 px. Portrét je jen kresba → `pointer-events:none`.
+  Teď 48 px (844×390 a 390×844 otočeně) a 46 px (667×375), po klasice i po Rudém měsíci (tam cesta není, bylo 48 / 46 i dřív). Nic se nepřekrývá, vzhled stejný.
+- **Hudba v Rudém měsíci = jedna skladba na kolo** (`MU.want`, `rmKap`): kolo 1 les, 2 mesto, 3 mraky, 4 pol, 5 zase les… Mění se jen na hranici
+  kola obvyklým prolnutím 3 s (`XCH`), další skladba se chystá 10 s předem v poslední kapitole kola. **Proč**: po K82 má kapitola 30 s a skladba se měnila
+  s kapitolou. Prolnutí samo bylo čisté (3 s z 30 = 10 %, stejná síla, žádné ticho), ale každá skladba začínala vždy od začátku, takže z 2,5min skladeb
+  (141–157 s) zněla dokola jen první půlminuta (úvod) a hudba se střídala čtyřikrát za dvě minuty. Teď hraje skladba celé kolo (120 s, bez smyčky uvnitř kola),
+  změna hudby znamená „nové kolo“ a rytmus střídání je stejný jako v příběhu (kapitola 120 s). Po pádu doznívá skladba kola (ne kapitoly), pak menu.
+  Příběh a roky beze změny. Slabina: hudba už neodpovídá krajině (v kole 1 hraje les i nad městem, mraky a pólem); průměrný hráč (let kolem 60 s) uslyší
+  v Rudém měsíci jen skladbu lesa. Neposlechnuto člověkem – ověřeno jen čísly (`test33.js`).
+
+**Kontroly (pravidla zůstala, jen se měří tam, kde podle K82 platí)**
+- `test7.js`: beze změny (hlídá 44 px; teď projde).
+- `test58.js`: rámeček avataru u portrétu na cestě hra kreslila celou dobu (`p3Ava` s `nr_info.ramecek`); kontrola ho hledala ve staré stavbě `.p3tr .me`,
+  kterou K81 nahradila `.p3y .me`. Opraven selektor, navíc hlídá, že v rámečku je obrázek. Snímky 1280×720 i 844×390 prohlédnuty: rámeček sedí, nic nekryje.
+- `test33.js` (120): osm kontrol „kapitola → kapitola“ (šest z nich padalo) nahradilo 12 kontrol nového chování: kolo 1 přes tři změny kapitol hraje jen les; hranice kol 1 → 2 → 3
+  (uprostřed znějí obě, pak nová sama; ze záznamu 30× za s: souběh 2,4–4 s, síla √(a² + b²) v 0,85–1,15, žádné ticho, žádná třetí skladba, nic se neutne);
+  uvnitř kola 2 a 3 se s kapitolou nic nemění; kolo 4 pol, kolo 5 les; pád v kapitole Mraky = doznívá skladba kola, pak menu, skladba „mraky“ se neozve.
+- `test40.js` 5 a 5b: délka kapitoly z `__t.k21().pe` (30 s), 50 % a 25 %; 5b prolétá celou kapitolu, úseky po 10 s i přelet do další a nesmí přijít žádná hláška.
+- `test43.js`: zvuk blesku a hromu se v Rudém měsíci zkouší v kole 3 (Nad mraky a Pól, 75 s letu, právě dvě vlny); nová kontrola: v kole 1 Nad mraky žádné blesky ani zvuk.
+- `test61.js`: „vlna blesků = událost k přežití“ se zkouší v kole 3 Nad mraky, kole 3 Pól a kole 4 Les (+ kontrola, že se měří opravdu tohle místo, vlna je
+  právě jedna na kapitolu a mimo vlnu skóre roste). Pravidlo v novém Rudém měsíci platí (ve vlně čas kapitoly i skóre stojí, nic nepřilétá). Kontrola „blesk míří
+  na hráče (aspoň 9 z 10)“ u úseků s méně než 10 blesky snese jeden vedle – příběh 3.2 (4 blesky) jinak padal náhodně (1 ze 3 běhů, i bez úprav K87).
+- `test47.js`: v kole 1 je na Pólu (90–120 s) nejvýš jedna pohyblivá brána, kontrola neměla co měřit. Letí se pět kol; brány berou tabulku 3. úseku Pólu
+  (mezera 210–218, výkyv 70–82), kde sloup v krajní poloze dosáhne až k výšce řady, takže **v mezeře brány v Rudém měsíci už dárky nestojí nikdy** (dřív v kole 1
+  občas dva) a z řady zbývají čtyři krajní. Hlídá se: nic doplněného (`mgRow`), počet v mezeře podle vzorce `obBlocks`, řada kolem brány vzniká, v kolech 1–2 brány jen na Pólu a až po 90 s.
+- `test62.js`: stav `rudy` skákal na 60. s kapitoly (mimo 30s kapitolu) → 20. s.
+- `test60.js` (29; v plném běhu prošla, ale jen náhodou): „kolo N: cizí překážky ve všech kapitolách, dohromady 18–40 %“ padala asi v polovině běhů i na stavu před K87
+  (5 běhů z 8, z toho na hlavní větvi 2 ze 3). Kolo má od K82 jen asi 55 překážek (13 na kapitolu), podíl cizích kolem 26 % v jednom kole kolísá mezi 14 a 41 % a jedna
+  kapitola občas vyjde bez cizí; trať se navíc běh od běhu liší (semínko překážek z času). Pravidlo se teď hlídá na součtu kol 3–5 (každá kapitola má cizí, celkem 16–40 %),
+  kolo samo má volnější meze (aspoň tři kapitoly ze čtyř, 10–45 %). „Úsporný režim: přechody do kol 3, 4 a 5“ měl strop 60 s letu, který za vln blesků
+  (čas kola stojí) občas nestačil → 150 s. Hra se kvůli tomu neměnila.
+
+**Výsledky po K87** (sady po jedné): `test7` 150 OK · `test58` 31 · `test33` 120 · `test40` vše OK · `test43` 28 · `test61` 52 · `test47` 5 · `test62` vše OK ·
+`test21` 214 · `test60` 29 (4 běhy po sobě) · `test` vše OK včetně „2.1: řetězy přilétají“ · `test5` vše OK · `click` a `ui` bez chyb na stránce.
+
+**Průzkum ostatních sad s Rudým měsícem** (`grep "Rudý měsíc|k21"`): `test16`, `test21`, `test32`, `test60` přepsal už K82; `test42` (kolo 1 bez cizích překážek, 150 s letu,
+přes 30 překážek), `test43` K60 (kolo 4 bouře), `test48` (vzhled kol) měří stav, ne čas kapitoly – v pořádku; `test40` 9 a 10 skáčou o 20 s (uvnitř kapitoly). Kromě `test60` a `test62` (výše)
+žádná další kontrola „naprázdno“ nalezena. Neupraveno: snímací nástroje `k21shot.js`, `k21shot2.js`, `k79shot.js`, `rm60shot.js`, `prechodperf.js` (viz K82).

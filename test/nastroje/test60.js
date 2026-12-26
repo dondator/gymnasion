@@ -26,25 +26,31 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK    ' : 'CHYBA
         if (c.k > r.k && G.t > 5) break; }
       r.k2 = T.k21().k; r.end = T.rok3().z.join('') + T.rok3().yr; return r; };
   });
-  const look = { 1: 0, 2: 0, 3: 3, 4: 4, 5: 5 };
+  const look = { 1: 0, 2: 0, 3: 3, 4: 4, 5: 5 }, MIX = { n: [0, 0, 0, 0], fz: [0, 0, 0, 0] };
   await page.evaluate(() => go());
   for (const k of [1, 2, 3, 4, 5]) {
     const r = await page.evaluate((k) => { if (k === 1) { __t.setT(20); __t.k21do.set({ k: 1 }); } return round(); }, k);
     const L = String(look[k]), M = String(look[k + 1] || 0), P = r.fz.reduce((a, b) => a + b, 0) / Math.max(1, r.n.reduce((a, b) => a + b, 0));
     console.log(`kolo ${k}:`, JSON.stringify(r));
     ok(`kolo ${k}: vzhled ${L === '0' ? 'noční' : ["", "", "", "svítání", "bouře", "cesta zpět"][k]} po celé kolo`, r.k === k && Object.keys(r.yr).join() === L.repeat(12), r.yr);
-    ok(`kolo ${k}: ${k < 3 ? 'žádné cizí překážky' : 'cizí překážky ve všech kapitolách, dohromady 18–40 %'}`, k < 3 ? P === 0 : r.fz.every((x) => x > 0) && P > 0.18 && P < 0.4, [r.fz, r.n]);
+    // K87: od K82 má kolo jen asi 55 překážek (13 na kapitolu), takže podíl cizích (kolem 26 %) v jednom kole kolísá mezi 14 a 41 % a jedna kapitola
+    // občas vyjde bez cizí. Původní meze pro jedno kolo (všechny kapitoly, 18–40 %) padaly náhodně asi v polovině běhů (i na stavu před K87).
+    // Pravidlo se proto hlídá na součtu kol 3–5 (každá kapitola má cizí překážky, dohromady 16–40 %) a kolo samo má volnější meze.
+    if (k >= 3) { MIX.n = MIX.n.map((x, i) => x + r.n[i]); MIX.fz = MIX.fz.map((x, i) => x + r.fz[i]); }
+    ok(`kolo ${k}: ${k < 3 ? 'žádné cizí překážky' : 'cizí překážky aspoň ve třech kapitolách ze čtyř, v kole 10–45 %'}`, k < 3 ? P === 0 : r.fz.filter((x) => x > 0).length >= 3 && P > 0.1 && P < 0.45, [r.fz, r.n]);
     ok(`kolo ${k}: blesky ${k < 3 ? 'žádné (K82: až od 240 s letu)' : k < 4 ? 'jen nad mraky a na pólu' : 've všech kapitolách'}`, k < 3 ? r.w.join('') === '0000' : (k < 4 ? r.w[0] + r.w[1] === 0 : r.w[0] > 0 && r.w[1] > 0) && r.w[2] > 0 && r.w[3] > 0, r.w);
     ok(`přechod do kola ${k + 1}: nebe i podíl vzhledu plynule (nejvýš 4 z 255 a 0,02 za snímek), konec celý ve vzhledu dalšího kola`, r.k2 === k + 1 && r.sky <= 4 && r.ab <= 0.02 && r.end === M.repeat(13), [r.sky, r.ab, r.end]);
     if (L !== M) ok(`přechod do kola ${k + 1}: nejdřív les, pak zbytek`, r.looks[0] === L.repeat(13) && r.looks[1] === M.repeat(3) + L.repeat(10), r.looks);
   }
+  { const P = MIX.fz.reduce((a, b) => a + b, 0) / Math.max(1, MIX.n.reduce((a, b) => a + b, 0));
+    ok('kola 3–5 dohromady: cizí překážky ve všech čtyřech kapitolách, celkem 16–40 %', MIX.fz.every((x) => x >= 3) && P > 0.16 && P < 0.4, [MIX.fz, MIX.n, +P.toFixed(3)]); }
   // K82: rozestupy a rychlost jdou jen podle času letu (dřív: kolo N = hustota + 4 % a rychlost × 1,035 za kolo); stejný čas = stejné hodnoty v každé kapitole
   const d = await page.evaluate(() => { const T = __t, D = T.k21do, o = []; for (const k of [2, 3, 4, 5]) for (let p = 0; p < 4; p++) { go(); T.k21do.set({ k }); for (let q = 0; q < p; q++) { T.setT(29.99); for (let i = 0; i < 3; i++) T.step(1 / 60); } T.setT(15); const TT = ((k - 1) * 4 + p) * 30 + 15; o.push(Math.abs(T.rok().dv('gT') - D.g(TT)), Math.abs(T.k21().v - D.v(TT)), T.k21().v > 880 ? 1 : 0); } return Math.max(...o); });
   ok('rozestupy a rychlost kol 2–5 podle času letu (K82)', d < 1e-6, d);
   // pád v kole 3 a uprostřed přechodu, další pokus a menu = noc; klasický rok 3 má dál slunce
   const z = await page.evaluate(() => { const T = __t, z = () => T.rok3().z.join('') + T.rok3().yr, o = []; go(); T.k21do.set({ k: 2 }); for (let p = 0; p < 3; p++) { T.setT(29.99); for (let i = 0; i < 3; i++) T.step(1 / 60); } T.setT(22); for (let i = 0; i < 60 * 8; i++) { T.step(1 / 60); if (i % 6 === 0) T.draw(); } o.push([T.k32().on, z()]); T.n8die(); for (let i = 0; i < 30; i++) { T.step(1 / 60); T.draw(); } T.k21do.go(); T.draw(); o.push([T.k21().k, z(), T.rok3().a]); T.menu(); T.step(1 / 60); T.draw(); o.push([T.k21().fly, z()]); return o; });
   ok('pád uprostřed přechodu do kola 3 → další pokus i menu mají noční vzhled', z[0][0] && z[0][1] === '3330000000000' && z[1][0] === 1 && z[1][1] === '0'.repeat(13) && z[1][2] === 0 && z[2][1] === '0'.repeat(13), z);
-  const lo = await page.evaluate(() => { __fx.setLowFx(true); go(); const o = []; for (const k of [2, 3, 4]) { __t.k21do.set({ k }); for (let p = 0; p < 3; p++) { __t.setT(29.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(20); for (let i = 0; i < 60 * 60 && !(__t.k21().k > k && __t.g().t > 8); i++) { __t.hold(__t.g().y > 250); __t.step(1 / 60); if (i % 6 === 0) { __t.draw(); __t.post(); } } o.push(__t.k21().k + ':' + __t.rok3().yr); } __fx.setLowFx(false); return o.join(); });
+  const lo = await page.evaluate(() => { __fx.setLowFx(true); go(); const o = []; for (const k of [2, 3, 4]) { __t.k21do.set({ k }); for (let p = 0; p < 3; p++) { __t.setT(29.99); for (let i = 0; i < 3; i++) __t.step(1 / 60); } __t.setT(20); for (let i = 0; i < 60 * 150 && !(__t.k21().k > k && __t.g().t > 8); i++) { /* K87: 150 s místo 60 – za vln blesků (kolo 4: Pól i Les) čas kola stojí a 60 s občas nestačilo */ __t.hold(__t.g().y > 250); __t.step(1 / 60); if (i % 6 === 0) { __t.draw(); __t.post(); } } o.push(__t.k21().k + ':' + __t.rok3().yr); } __fx.setLowFx(false); return o.join(); });
   ok('úsporný režim: přechody do kol 3, 4 a 5', lo === '3:3,4:4,5:5', lo);
   ok('bez chyb na stránce', !errs.length, errs.slice(0, 4));
   console.log(bad ? `\n${bad} CHYB z ${n}` : `\nVše v pořádku (${n})`);

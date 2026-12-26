@@ -14,7 +14,7 @@ const fly = ([m, LOOK]) => {
   const K = T.k7();
   if (m === 'novacek') { T.set('yr', 0); T.set('yPick', false); T.sec(0, 0); T.start(); T.setT(14); lb(T.SV().SV[0] * .3, T.SV().SV[0] * .4); }
   else if (m === 'kapitola') { T.set('yr', 0); T.set('yPick', false); T.sec(2, 1); T.start(); T.setT(119.8); for (let i = 0; i < 9000 && T.econ().screen !== 'end'; i++) { if (T.g().st === 'play') e(); else if (i % 30 === 0 && T.csTap) T.csTap(); T.step(1 / 60); } return T.econ().screen; }
-  else if (m === 'rudy') { T.sec(12); T.set('yr', 2); T.k21do.go(); T.setT(60); lb(5000, 9000); }
+  else if (m === 'rudy') { T.sec(12); T.set('yr', 2); T.k21do.go(); T.setT(20); lb(5000, 9000); } // K87: kapitola Rudého měsíce má 30 s (dřív setT(60) = mimo kapitolu)
   else { const [fr, to, sek] = { dlouhy: [0, 7, 57], male: [5, 5, 5.4], doma: [7, 7, 59.8] }[m] || [2, 3, 33]; T.sec(12); T.set('yr', 2); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(fr); T.set('ybest', m === 'oslavy' ? at(2) : at(7)); lb(at(to), m === 'dlouhy' ? at(to) + 1e6 : at(to) + 6000); T.start();
     for (let k = fr; k < to; k++) { T.setT((k & 1) * 60 + 59.95); for (let i = 0; i < 20; i++) { e(); T.step(1 / 60); } } T.setT((to & 1) * 60 + sek); if (m === 'doma') { for (let i = 0; i < 9000 && T.econ().screen !== 'end'; i++) { if (T.g().st === 'play') e(); else if (i % 30 === 0 && T.csTap) T.csTap(); T.step(1 / 60); } return T.econ().screen; } }
   if (m === 'oslavy') { K.M.m.forEach((q, i) => { if (q) { q.k = ['row', 'del', 'near'][i]; q.n = [12, 40, 60][i]; q.p = q.n; q.s = 0; q.d = i + 1; } }); K.L.lvl = 3; K.L.st = T.k7do.lvlNeed(3) - 1; }
