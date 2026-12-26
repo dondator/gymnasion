@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rozvážka: cesta ke hráčům</title>
+<meta name="claude:search" content="Přehled cesty hry Rozvážka od studia Ostrakon Games od tichého testu po veřejný start. Fáze, brány, updaty hry a kroky propagace s odškrtávacími seznamy, které se ukládají. Česky psaný plán projektu, roadmapa a kontrolní seznam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="css">:root{
+  /* layout: sticky studio bar with progress, then each part as a banner followed by a zigzag path of round step nodes and a dashed gate card; a tapped node opens one floating bubble */
+  --bg:#EDF0F2;--card:#FFFFFF;--ink:#16212C;--muted:#5B6773;--line:#D3DADF;--todo:#C3CCD3;--todo-shade:#A3AEB7;
+  --good:#2E8B5E;--good-shade:#1F6A46;--good-soft:#DDF0E5;
+  --bar:#13202E;--bar-ink:#F3EEE3;--bar-muted:#A7B3BE;--gold:#D9A860;
+  --display:"Marcellus",Georgia,serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0E141A;--card:#17212B;--ink:#E8EBEC;--muted:#9BA7B1;--line:#2A3642;--todo:#3A4753;--todo-shade:#27323C;
+  --good:#58B98A;--good-shade:#2F7F5A;--good-soft:#1A3328}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0E141A;--card:#17212B;--ink:#E8EBEC;--muted:#9BA7B1;--line:#2A3642;--todo:#3A4753;--todo-shade:#27323C;
+  --good:#58B98A;--good-shade:#2F7F5A;--good-soft:#1A3328}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar);color:var(--bar-ink);box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.bar-in{max-width:620px;margin:0 auto;padding:12px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.id{display:flex;align-items:center;gap:12px}
+.id svg.mark{width:46px;height:46px;flex:none}
+.names{flex:1;min-width:0}
+.studio{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.game{font-family:var(--display);font-size:23px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{position:relative;width:58px;height:58px;flex:none}
+.ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:4px}
+.seg{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.seg i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.seg.full i{background:#6FCB9B}
+.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--bar-muted)}
+.nowbtn{background:rgba(217,168,96,.16);border:1px solid var(--gold);color:var(--bar-ink);border-radius:14px;padding:5px 12px;cursor:pointer;text-align:left;font-size:14px;font-weight:600;max-width:100%}
+.nowbtn span{color:var(--gold)}
+.count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.save{font-size:13px;color:var(--bar-muted)}
+.save:empty{display:none}
+.save.warn{color:var(--gold)}
+main{max-width:620px;margin:0 auto;padding:22px 16px 220px;display:flex;flex-direction:column;gap:34px}
+.unit{display:flex;flex-direction:column;gap:26px;scroll-margin-top:190px}
+.uhead{background:var(--u);color:#fff;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 5px 0 var(--u-shade)}
+.uhead .eb{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.uhead h2{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.15;margin:0;text-wrap:balance}
+.uhead p{margin:3px 0 0;font-size:14px;opacity:.9}
+.upill{background:rgba(255,255,255,.22);border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px}
+.stop{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;scroll-margin-top:215px}
+.stop.isnow{margin-top:26px}
+.node{position:relative;width:78px;height:78px;border-radius:50%;border:0;padding:7px;cursor:pointer;transform:translateX(var(--dx));
+  background:conic-gradient(var(--good) calc(var(--p)*1%),var(--line) 0);box-shadow:0 6px 0 var(--todo-shade);transition:transform .12s,box-shadow .12s}
+.node:active{transform:translateX(var(--dx)) translateY(4px);box-shadow:0 2px 0 var(--todo-shade)}
+.core{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--todo);color:var(--ink);font-family:var(--display);font-size:25px}
+.core svg{width:30px;height:30px}
+.stop.part .node{box-shadow:0 6px 0 var(--u-shade)}
+.stop.part .core{background:var(--u-soft);color:var(--u)}
+.stop.full .node{box-shadow:0 6px 0 var(--good-shade);background:var(--good)}
+.stop.full .core{background:var(--good);color:#fff}
+.stop.isnow .node{box-shadow:0 6px 0 var(--u-shade)}
+.stop.isnow .core{background:var(--u);color:#fff}
+.stop.isnow .node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--u);opacity:.5;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.18);opacity:0}}
+.tag{position:absolute;top:-34px;left:50%;transform:translateX(calc(-50% + var(--dx)));background:var(--card);border:2px solid var(--u);color:var(--u);font-weight:700;font-size:14px;border-radius:10px;padding:1px 12px;animation:bob 1.6s ease-in-out infinite;white-space:nowrap}
+@keyframes bob{50%{margin-top:-4px}}
+.lbl{transform:translateX(var(--dx));max-width:170px;text-align:center;font-weight:600;font-size:15px;line-height:1.25}
+.lbl small{display:block;font-weight:400;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.pop{position:absolute;z-index:20;top:calc(100% + 14px);left:50%;transform:translateX(-50%);width:min(380px,100%);background:var(--card);border:2px solid var(--u);border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:translateX(-50%) translateY(-6px) scale(.97)}}
+.pop::before{content:"";position:absolute;top:-10px;left:calc(50% + var(--dx) - 9px);width:16px;height:16px;background:var(--card);border-left:2px solid var(--u);border-top:2px solid var(--u);transform:rotate(45deg)}
+.phead{display:flex;align-items:flex-start;gap:10px}
+.phead h3{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2}
+.x{border:0;background:var(--line);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;flex:none}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--good);border-radius:4px;transition:width .25s}
+.pstat{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:15px;color:var(--muted);background:var(--u-soft);border-radius:10px;padding:8px 10px}
+.items{display:flex;flex-direction:column}
+.item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.item input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--good);flex:none}
+.item label{flex:1;cursor:pointer}
+.item.on label{color:var(--muted);text-decoration:line-through}
+.who{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:1px 7px;white-space:nowrap;margin-top:2px}
+.gate{align-self:center;width:min(440px,100%);display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px dashed var(--u);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.35}
+.gate svg{width:30px;height:30px;flex:none;color:var(--u);margin-top:2px}
+.gate b{display:block;color:var(--u);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.foot{color:var(--muted);font-size:14px;margin:0;text-align:center}
+.foot a{color:inherit}
+.inst{align-self:flex-start;background:var(--gold);color:#13202E;border:0;border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="plan">[{"id":"hotovo","eb":"Základ","name":"Co už stojí","goal":"Hotovo k 25. 12. 2026","main":false,"steps":[{"id":"hotovo.hra","name":"Hra je venku","note":"Vánoční rozvážka běží od 24. 12. 2026 v prohlížeči na mobilu i počítači.","items":[{"id":"hotovo.hra.0","t":"Vánoční rozvážka spuštěná 24. 12.","w":"Spolu"},{"id":"hotovo.hra.1","t":"Učitelská stránka se statistikami","w":"Claude"},{"id":"hotovo.hra.2","t":"Vlastní odkaz pro každou vlnu hráčů","w":"Claude"},{"id":"hotovo.hra.3","t":"Zpráva žákům přes Teams 25. 12.","w":"Dominik"},{"id":"hotovo.hra.4","t":"Nahrávky z hraní pro videa","w":"Dominik"}]},{"id":"hotovo.test","name":"Čeká ve zkušební verzi","note":"Postavené a vyzkoušené, do ostré hry půjdou v updatech.","items":[{"id":"hotovo.test.0","t":"Odměny za nahlášené chyby","w":"Claude"},{"id":"hotovo.test.1","t":"Okno Co je nového","w":"Claude"},{"id":"hotovo.test.2","t":"Nový obchod: Dílna","w":"Claude"},{"id":"hotovo.test.3","t":"Nový obchod: Šatna","w":"Claude"}]},{"id":"hotovo.plan","name":"Plán studia","note":null,"items":[{"id":"hotovo.plan.0","t":"Cíle, rozpočet a hranice domluvené","w":"Spolu"},{"id":"hotovo.plan.1","t":"Research se zdroji","w":"Claude"},{"id":"hotovo.plan.2","t":"Plán studia a pravidla","w":"Claude"},{"id":"hotovo.plan.3","t":"Tahle cesta","w":"Claude"},{"id":"hotovo.plan.4","t":"Rozhodnuto 25. 12.: start 18. 3. 2027, jméno studia zůstává, kosmetika za ceny v korunách","w":"Dominik"}]}]},{"id":"f0","eb":"Fáze 0","name":"Tichý test","goal":"25. 12. – 17. 1.","main":true,"steps":[{"id":"f0.vlny","name":"První vlny hráčů","note":"Každá vlna má vlastní odkaz, takže je vidět, odkud kdo přišel.","items":[{"id":"f0.vlny.0","t":"Poslat odkaz přátelům a rodině","w":"Dominik"},{"id":"f0.vlny.1","t":"Příspěvek s příběhem do české skupiny","w":"Dominik"},{"id":"f0.vlny.2","t":"Večer 25. 12. poslat snímek učitelské stránky","w":"Dominik"},{"id":"f0.vlny.3","t":"4.–6. 1. ukázat hru ve třídách: pět minut na projektoru a QR kód","w":"Dominik"},{"id":"f0.vlny.4","t":"Poprosit pár žáků, ať odkaz pošlou do třídní skupiny","w":"Dominik"},{"id":"f0.vlny.5","t":"Obrázek k příspěvku s QR kódem","w":"Spolu"}]},{"id":"f0.mereni","name":"Měření návratnosti","note":"Bez těchhle čísel nejde projít žádnou bránou. Data už server má, chybí je jen spočítat a ukázat.","items":[{"id":"f0.mereni.0","t":"Návrat druhý den a po týdnu podle zdroje na učitelské stránce","w":"Claude"},{"id":"f0.mereni.1","t":"Kolik lidí odehraje první minutu a 10 letů","w":"Claude"},{"id":"f0.mereni.2","t":"Pustit SQL pro měření podle postupu","w":"Dominik"},{"id":"f0.mereni.3","t":"Každou neděli zapsat čísla do plánu","w":"Spolu"}]},{"id":"f0.pozor","name":"Pozorování prvních her","note":"Pět pozorování odhalí většinu problémů. Jen se dívej a nic neraď.","items":[{"id":"f0.pozor.0","t":"Vybrat pět žáků, kteří hru neznají","w":"Dominik"},{"id":"f0.pozor.1","t":"Sledovat jejich první minuty a zapsat, kde se zasekli","w":"Dominik"},{"id":"f0.pozor.2","t":"Poslat poznámky","w":"Dominik"},{"id":"f0.pozor.3","t":"Seznam oprav prvních minut podle poznámek","w":"Claude"}]},{"id":"f0.klip","name":"Krátké video","note":"Stříháš ty v CapCutu nebo DaVinci Resolve. Claude dodává jen čisté záběry ze hry a zvuky. Velké trailery jsou odložené.","items":[{"id":"f0.klip.0","t":"Čisté záběry ze hry a zvuky pro střih","w":"Claude"},{"id":"f0.klip.1","t":"Sestříhat krátké video","w":"Dominik"},{"id":"f0.klip.2","t":"Přidat ke skupinovému příspěvku","w":"Dominik"}]},{"id":"f0.brana","name":"Brána 1","note":"Když neprojde: opravit první minuty a měřit znovu do 31. 1. Když ani potom ne, veřejná verze se nestaví.","items":[{"id":"f0.brana.0","t":"17. 1. vyhodnotit čísla a poznámky z pozorování","w":"Spolu"},{"id":"f0.brana.1","t":"Rozhodnout: pokračovat, opravit, nebo skončit","w":"Dominik"}]}],"gate":"17. 1. projde, když aspoň polovina registrovaných odletí 10 letů, druhý den se vrátí asi 20 %, po týdnu asi 8 % a nikdo z pěti pozorovaných neskončí do dvou minut."},{"id":"f1","eb":"Fáze 1","name":"Základ veřejné verze","goal":"4. 1. – 7. 2.","main":true,"steps":[{"id":"f1.host","name":"Hraní bez registrace","note":"Cizí člověk se kvůli jedné hře neregistruje a Reddit ani portály takovou hru nepřijmou.","items":[{"id":"f1.host.0","t":"Návrh obrazovek: hraj hned, účet až pro žebříček","w":"Claude"},{"id":"f1.host.1","t":"Schválit návrh","w":"Dominik"},{"id":"f1.host.2","t":"Postup hosta uložený v zařízení a převod do účtu při registraci","w":"Claude"},{"id":"f1.host.3","t":"Vyzkoušet na telefonu i počítači","w":"Dominik"}]},{"id":"f1.prvni","name":"První minuta","note":"Úspěšné webové hry udrží 80 % příchozích aspoň minutu.","items":[{"id":"f1.prvni.0","t":"Viditelná nápověda ovládání","w":"Claude"},{"id":"f1.prvni.1","t":"První úsek, ve kterém se nedá prohrát","w":"Claude"},{"id":"f1.prvni.2","t":"„Znovu“ jedním klepnutím do dvou vteřin","w":"Claude"},{"id":"f1.prvni.3","t":"Jednodušší obrazovka po letu","w":"Claude"},{"id":"f1.prvni.4","t":"Schválit obrázky a vyzkoušet","w":"Dominik"}]},{"id":"f1.en","name":"Angličtina","note":"Podmínka pro Reddit, itch.io i CrazyGames.","items":[{"id":"f1.en.0","t":"Všechny texty hry do jednoho slovníku","w":"Claude"},{"id":"f1.en.1","t":"Anglický překlad","w":"Claude"},{"id":"f1.en.2","t":"Projít anglické texty","w":"Dominik"},{"id":"f1.en.3","t":"Přepínač jazyka v nastavení","w":"Claude"}]},{"id":"f1.jmeno","name":"Jméno a adresa","note":"Přesun na novou adresu je nejlevnější teď, dokud je hráčů málo.","items":[{"id":"f1.jmeno.0","t":"Ověřit ochranné známky kolem slova Ostrakon","w":"Claude"},{"id":"f1.jmeno.1","t":"Rozhodnout jméno studia","w":"Dominik"},{"id":"f1.jmeno.2","t":"Vybrat anglické jméno hry z ověřených návrhů","w":"Dominik"},{"id":"f1.jmeno.3","t":"Koupit doménu u českého registrátora","w":"Dominik"},{"id":"f1.jmeno.4","t":"Přesunout hru na Cloudflare Pages a novou adresu","w":"Spolu"},{"id":"f1.jmeno.5","t":"Stará adresa přesměruje na novou","w":"Claude"},{"id":"f1.jmeno.6","t":"Anglické návrhy jména ověřit na App Storu a v rejstřících známek","w":"Claude"}]},{"id":"f1.udaje","name":"Osobní údaje a provoz","note":"Tohle platí už pro bezplatnou hru.","items":[{"id":"f1.udaje.0","t":"Stránka o osobních údajích se jménem a kontaktem","w":"Spolu"},{"id":"f1.udaje.1","t":"Ověřit, že databáze běží v regionu EU","w":"Dominik"},{"id":"f1.udaje.2","t":"Ověřit tarif ElevenLabs u hudby a zvuků","w":"Dominik"},{"id":"f1.udaje.3","t":"Pravidelná záloha databáze","w":"Claude"},{"id":"f1.udaje.4","t":"Podmínky hry na jednu stránku","w":"Claude"}]},{"id":"f1.sdil","name":"Sdílení","note":"Hry se šíří výsledkem, který chce hráč ukázat nebo překonat.","items":[{"id":"f1.sdil.0","t":"Tři návrhy karty s výsledkem","w":"Claude"},{"id":"f1.sdil.1","t":"Vybrat návrh","w":"Dominik"},{"id":"f1.sdil.2","t":"Odkaz s výzvou „poraz mě“","w":"Claude"},{"id":"f1.sdil.3","t":"Žebříček party nebo třídy","w":"Claude"}]}]},{"id":"f2","eb":"Fáze 2","name":"Nový kabát","goal":"18. 1. – 28. 2.","main":true,"steps":[{"id":"f2.navrh","name":"Návrh městečka","note":"Stejná hra, nový svět: kurýr s raketou doručuje balíky. Všechno odemčené hráčům zůstává.","items":[{"id":"f2.navrh.0","t":"Příběh na pár vět: kdo doručuje, proč a kdo mu to kazí","w":"Spolu"},{"id":"f2.navrh.1","t":"Čtyři kapitoly a jejich překážky jako obrázky","w":"Claude"},{"id":"f2.navrh.2","t":"Schválit, nebo vrátit","w":"Dominik"},{"id":"f2.navrh.3","t":"Co se doručuje a kam: schránky, verandy, balkony","w":"Spolu"},{"id":"f2.navrh.4","t":"Jak se převedou postavy a postup hráčů","w":"Claude"}]},{"id":"f2.stavba","name":"Stavba světa","note":"Zároveň se hra rozdělí na části, aby byl každý další kabát levnější.","items":[{"id":"f2.stavba.0","t":"Rozdělit hru na části a oddělit balíček vzhledu","w":"Claude"},{"id":"f2.stavba.1","t":"Kapitola 1","w":"Claude"},{"id":"f2.stavba.2","t":"Kapitoly 2 až 4","w":"Claude"},{"id":"f2.stavba.3","t":"Příběhové scény","w":"Claude"},{"id":"f2.stavba.4","t":"Vyzkoušet každou kapitolu hned po dokončení","w":"Dominik"}]},{"id":"f2.zvuk","name":"Hudba a zvuky","note":"Claude výsledek neslyší. Vybíráš poslechem ty.","items":[{"id":"f2.zvuk.0","t":"Tři varianty hudby ke každé kapitole","w":"Claude"},{"id":"f2.zvuk.1","t":"Vybrat poslechem","w":"Dominik"},{"id":"f2.zvuk.2","t":"Zvuk sbírání s proměnnou výškou a stoupající řadou","w":"Claude"},{"id":"f2.zvuk.3","t":"Srovnat hlasitost celku","w":"Claude"}]},{"id":"f2.v20","name":"Verze 2.0 ve zkoušce","note":null,"items":[{"id":"f2.v20.0","t":"Celá hra česky i anglicky","w":"Claude"},{"id":"f2.v20.1","t":"Zkouška celé hry na telefonu a počítači","w":"Dominik"},{"id":"f2.v20.2","t":"Načtení do 10 vteřin a plynulý chod na slabém notebooku","w":"Claude"},{"id":"f2.v20.3","t":"Plné sady kontrol","w":"Claude"}]}]},{"id":"f3","eb":"Fáze 3","name":"Beta a příprava startu","goal":"1. 3. – 14. 3.","main":true,"steps":[{"id":"f3.beta","name":"Beta s cizími hráči","note":"Poprvé hrají lidé, kteří tě neznají. Cíl je 200 až 500 nových hráčů.","items":[{"id":"f3.beta.0","t":"Stránka na itch.io s přiznáním AI","w":"Spolu"},{"id":"f3.beta.1","t":"Příspěvek na r/playmygame","w":"Dominik"},{"id":"f3.beta.2","t":"Pozvat českou skupinu a první hráče","w":"Dominik"},{"id":"f3.beta.3","t":"Opravy z bety","w":"Claude"},{"id":"f3.beta.4","t":"Čísla bety každé tři dny","w":"Claude"}]},{"id":"f3.trailer","name":"Trailery","note":"Hlavní na 30 až 35 vteřin a čtyři krátké, každý na šířku i na výšku. Stříháš ty, Claude dodává záběry ze hry.","items":[{"id":"f3.trailer.0","t":"Scénář hlavního traileru jako obrázky s časy","w":"Claude"},{"id":"f3.trailer.1","t":"Schválit scénář","w":"Dominik"},{"id":"f3.trailer.2","t":"Tři varianty hudby k poslechu","w":"Claude"},{"id":"f3.trailer.3","t":"Hlavní trailer","w":"Dominik"},{"id":"f3.trailer.4","t":"Čtyři krátké trailery","w":"Dominik"},{"id":"f3.trailer.5","t":"Anglická verze","w":"Spolu"}]},{"id":"f3.media","name":"Podklady pro start","note":"Český vzor: hra Hádej cenu měla za čtyři týdny 47 000 hráčů jen díky streamerům, bez placené reklamy.","items":[{"id":"f3.media.0","t":"Stránka hry na vlastní adrese","w":"Claude"},{"id":"f3.media.1","t":"Podklady pro média: text, obrázky, trailer","w":"Claude"},{"id":"f3.media.2","t":"Seznam českých streamerů a youtuberů","w":"Spolu"},{"id":"f3.media.3","t":"Zpráva streamerům s výzvou v Rudém měsíci","w":"Dominik"},{"id":"f3.media.4","t":"Zpráva pro CzechCrunch a herní weby","w":"Dominik"},{"id":"f3.media.5","t":"Přidat hru na Visiongame.cz","w":"Dominik"}]},{"id":"f3.brana","name":"Brána 2","note":"Když neprojde: start se posune a opravuje se nejslabší číslo.","items":[{"id":"f3.brana.0","t":"14. 3. vyhodnotit čísla bety","w":"Spolu"},{"id":"f3.brana.1","t":"Rozhodnout o startu 18. 3.","w":"Dominik"}]}],"gate":"14. 3. projde, když z 200 až 500 nových hráčů hraje 80 % aspoň minutu, návštěva trvá průměrně 10 minut, druhý den se vrátí 10–15 % a po týdnu asi 6 %."},{"id":"f4","eb":"Fáze 4","name":"Veřejný start","goal":"čtvrtek 18. 3. 2027","main":true,"steps":[{"id":"f4.den","name":"Den startu","note":"Týden před velikonočními prázdninami, aby byl čas na opravy, než budou mít lidé volno.","items":[{"id":"f4.den.0","t":"Verze 2.0 do ostré hry","w":"Spolu"},{"id":"f4.den.1","t":"Trailer na YouTube, TikTok a Instagram","w":"Dominik"},{"id":"f4.den.2","t":"Příspěvek na r/WebGames","w":"Dominik"},{"id":"f4.den.3","t":"Příspěvek do českých skupin","w":"Dominik"},{"id":"f4.den.4","t":"Stránka na itch.io veřejně","w":"Dominik"},{"id":"f4.den.5","t":"Odeslat zprávy streamerům a médiím","w":"Dominik"}]},{"id":"f4.tyden","name":"Týden po startu","note":null,"items":[{"id":"f4.tyden.0","t":"Každý den odpovědět hráčům","w":"Dominik"},{"id":"f4.tyden.1","t":"Opravy do 24 hodin","w":"Claude"},{"id":"f4.tyden.2","t":"Dvě videa z reakcí a rekordů","w":"Spolu"},{"id":"f4.tyden.3","t":"Čísla každý večer","w":"Claude"},{"id":"f4.tyden.4","t":"První malý update s oknem Co je nového","w":"Claude"}]}]},{"id":"f5","eb":"Fáze 5","name":"Růst","goal":"od 22. 3. 2027","main":true,"steps":[{"id":"f5.rytmus","name":"Pravidelný rytmus","note":"Tempo, které jeden člověk udrží dlouhodobě.","items":[{"id":"f5.rytmus.0","t":"Rudý měsíc každý týden s malou obměnou","w":"Claude"},{"id":"f5.rytmus.1","t":"Nová postava nebo pohon každý týden","w":"Claude"},{"id":"f5.rytmus.2","t":"Jeden obsahový update za dva týdny","w":"Spolu"},{"id":"f5.rytmus.3","t":"Dvě krátká videa týdně","w":"Dominik"},{"id":"f5.rytmus.4","t":"Malá velikonoční událost","w":"Claude"}]},{"id":"f5.portal","name":"Herní portály","note":"CrazyGames nepovoluje vlastní účty ani obchod, proto zvláštní sestavení. Poki chce hru i na výšku a pětiletou exkluzivitu, vynecháváme.","items":[{"id":"f5.portal.0","t":"Sestavení bez účtů a obchodu","w":"Claude"},{"id":"f5.portal.1","t":"Přihláška do základního spuštění CrazyGames","w":"Dominik"},{"id":"f5.portal.2","t":"Vyhodnotit čísla z portálu","w":"Spolu"},{"id":"f5.portal.3","t":"Newgrounds","w":"Dominik"},{"id":"f5.portal.4","t":"Microsoft Store jako webová aplikace","w":"Spolu"}]},{"id":"f5.soutez","name":"Soutěže a obchody","note":"Google Play stojí 25 USD a chce 12 testerů na 14 dní. App Store je nejdražší cesta a jde poslední.","items":[{"id":"f5.soutez.0","t":"Přihláška do České hry roku","w":"Dominik"},{"id":"f5.soutez.1","t":"Google Play, jen když čísla drží","w":"Spolu"},{"id":"f5.soutez.2","t":"App Store, až po Google Play","w":"Spolu"}]},{"id":"f5.dal","name":"Co dál","note":null,"items":[{"id":"f5.dal.0","t":"Vyhodnotit bránu 3","w":"Spolu"},{"id":"f5.dal.1","t":"Rozhodnout o platbách ve hře","w":"Dominik"},{"id":"f5.dal.2","t":"Další vzhled světa na léto","w":"Spolu"},{"id":"f5.dal.3","t":"Rozhodnout, kdy se vrátí Night of the Herms","w":"Dominik"}]}],"gate":"Nejdřív v květnu. Projde, když čtyři týdny po sobě hraje aspoň 3 000 lidí měsíčně, po týdnu se vrací 6 % a po měsíci 2 %. Teprve potom platby ve hře."},{"id":"upd","eb":"Vedle cesty","name":"Updaty hry","goal":"Co vyjde a kdy","main":false,"steps":[{"id":"upd.u11","name":"1.1 · do 3. 1.","note":"Vyjde potichu, bez oznámení. Okno Co je nového zůstává vypnuté až do 1.3. Od 26. 12. je v něm i lehčí obtížnost: první hráčka skončila ve Vesnici.","items":[{"id":"upd.u11.0","t":"Odměny za nahlášené chyby","w":"Claude"},{"id":"upd.u11.1","t":"Opravy z prvních hlášení: žádné nebyly potřeba","w":"Claude"},{"id":"upd.u11.2","t":"Celá obrazovka na počítači: stačí přepínač v Nastavení","w":"Dominik"},{"id":"upd.u11.3","t":"Měření návratnosti","w":"Claude"},{"id":"upd.u11.4","t":"Pustit SQL a říct ano","w":"Dominik"},{"id":"upd.u11.5","t":"Plné kontroly a připravená ostrá verze","w":"Claude"},{"id":"upd.u11.6","t":"Nahrát do ostré hry a ověřit","w":"Spolu"},{"id":"upd.u11.7","t":"Lehčí obtížnost roků 1 až 7, aby se dál dostal i slabší hráč","w":"Claude"},{"id":"upd.u11.8","t":"Rudý měsíc bez gadgetu a s tabulkou týdne po letu","w":"Claude"},{"id":"upd.u11.9","t":"Vyzkoušet novou obtížnost na telefonu","w":"Dominik"}]},{"id":"upd.u12","name":"1.2 · do 17. 1.","note":null,"items":[{"id":"upd.u12.0","t":"První minuta a rychlé „znovu“","w":"Claude"},{"id":"upd.u12.1","t":"Jednodušší obrazovka po letu","w":"Claude"},{"id":"upd.u12.2","t":"Zvuk sbírání","w":"Claude"},{"id":"upd.u12.3","t":"Rozhodnout nový obchod po zkoušce na telefonu","w":"Dominik"},{"id":"upd.u12.4","t":"Zásobní postava každý týden","w":"Claude"}]},{"id":"upd.u13","name":"1.3 · do 31. 1.","note":null,"items":[{"id":"upd.u13.0","t":"Hraní bez registrace","w":"Claude"},{"id":"upd.u13.1","t":"Angličtina s přepínačem","w":"Claude"},{"id":"upd.u13.2","t":"Nová adresa","w":"Spolu"},{"id":"upd.u13.3","t":"Karta s výsledkem ke sdílení","w":"Claude"},{"id":"upd.u13.4","t":"Okno Co je nového","w":"Claude"}]},{"id":"upd.u20","name":"2.0 · 18. 3.","note":"Veřejný start.","items":[{"id":"upd.u20.0","t":"Městečko a nový příběh","w":"Claude"},{"id":"upd.u20.1","t":"Nová hudba","w":"Spolu"},{"id":"upd.u20.2","t":"Převod postupu a odemčených věcí","w":"Claude"},{"id":"upd.u20.3","t":"Tři mise naráz v různých délkách","w":"Claude"}]},{"id":"upd.u21","name":"2.1 · Velikonoce","note":null,"items":[{"id":"upd.u21.0","t":"Velikonoční událost","w":"Claude"},{"id":"upd.u21.1","t":"Žebříček party nebo třídy","w":"Claude"},{"id":"upd.u21.2","t":"Série dní, kterou jeden vynechaný den nezruší","w":"Claude"}]},{"id":"upd.po","name":"Po startu","note":"Odložené, protože hráče nepřivedou ani neudrží tolik jako věci výš.","items":[{"id":"upd.po.0","t":"Dnešní karty v obchodě","w":"Claude"},{"id":"upd.po.1","t":"Úrovně gadgetů","w":"Claude"},{"id":"upd.po.2","t":"Záchranný kód k heslu","w":"Claude"},{"id":"upd.po.3","t":"Vzhledy roků 6 a 7","w":"Claude"},{"id":"upd.po.4","t":"Třetí posuvník hlasitosti","w":"Claude"}]}]},{"id":"prop","eb":"Vedle cesty","name":"Propagace","goal":"Videa od 11. 1., start 18. 3.","main":false,"steps":[{"id":"prop.ucty","name":"Účty studia","note":null,"items":[{"id":"prop.ucty.0","t":"E-mail studia","w":"Dominik"},{"id":"prop.ucty.1","t":"Kanál na YouTube","w":"Dominik"},{"id":"prop.ucty.2","t":"Účet na TikToku","w":"Dominik"},{"id":"prop.ucty.3","t":"Účet na Instagramu","w":"Dominik"},{"id":"prop.ucty.4","t":"Profilový obrázek z loga","w":"Spolu"},{"id":"prop.ucty.5","t":"Krátký popis česky a anglicky","w":"Claude"}]},{"id":"prop.pribeh","name":"Příběh","note":"Učitel udělal hru pro třídu a ta ji nechtěla přestat hrát. Tohle je to, čím se lišíš od ostatních.","items":[{"id":"prop.pribeh.0","t":"Příběh na pár vět tvými slovy, česky a anglicky","w":"Dominik"},{"id":"prop.pribeh.1","t":"Věta o AI: co dělala AI a co ty","w":"Dominik"},{"id":"prop.pribeh.2","t":"Tři snímky ze hry k příspěvkům","w":"Claude"}]},{"id":"prop.videa","name":"Krátká videa","note":"15 až 30 vteřin na výšku, hra v pohybu od první vteřiny, text v obraze, spíš syrové než uhlazené. Stejný klip na všechny tři sítě.","items":[{"id":"prop.videa.0","t":"Čisté záběry ze hry ke každému videu","w":"Claude"},{"id":"prop.videa.1","t":"Prvních pět námětů","w":"Spolu"},{"id":"prop.videa.2","t":"Namluvit hlas","w":"Dominik"},{"id":"prop.videa.3","t":"Dvě videa týdně od 11. 1.","w":"Dominik"},{"id":"prop.videa.4","t":"Po šesti videích vyhodnotit zhlédnutí","w":"Spolu"}]},{"id":"prop.kom","name":"Komunity","note":"Placená reklama do plánu nepatří: na smysluplný test je potřeba několikrát víc než 3 000 Kč.","items":[{"id":"prop.kom.0","t":"Účet na Redditu s historií a přečtená pravidla r/WebGames","w":"Dominik"},{"id":"prop.kom.1","t":"Najít dvě tři živé české skupiny","w":"Dominik"},{"id":"prop.kom.2","t":"Discord, až si o něj hráči řeknou","w":"Dominik"}]}]},{"id":"studio","eb":"Vedle cesty","name":"Studio Ostrakon Games","goal":"Jméno a účty do poloviny ledna","main":false,"steps":[{"id":"studio.nazev","name":"Jméno studia","note":"Celé jméno Ostrakon Games nikdo nepoužívá. Samotné slovo Ostrakon ale patří festivalu mangy a anime v Ostravě, který má i aplikaci na Google Play. Rozhodnuto 25. 12.: jméno zůstává, známky se ještě ověří.","items":[{"id":"studio.nazev.0","t":"Vybrat název: Ostrakon Games","w":"Dominik"},{"id":"studio.nazev.1","t":"Ověřit známky u ÚPV a EUIPO","w":"Claude"},{"id":"studio.nazev.2","t":"Rozhodnout: nechat, nebo změnit","w":"Dominik"},{"id":"studio.nazev.3","t":"Ověřit volná jména účtů na sítích","w":"Dominik"}]},{"id":"studio.logo","name":"Logo","note":null,"items":[{"id":"studio.logo.0","t":"Vybrat směr loga","w":"Dominik"},{"id":"studio.logo.1","t":"Finální logo: ikona, vodorovná verze, jednobarevná","w":"Dominik"},{"id":"studio.logo.2","t":"Soubory pro sítě a stránku hry","w":"Claude"}]}]},{"id":"penize","eb":"Vedle cesty","name":"Peníze a právo","goal":"Většina až při prvním prodeji","main":false,"steps":[{"id":"penize.rozp","name":"Rozpočet do konce února","note":"Strop 3 000 Kč. Stačí asi 600 až 900 Kč.","items":[{"id":"penize.rozp.0","t":"Doména .cz, asi 250 Kč ročně","w":"Dominik"},{"id":"penize.rozp.1","t":"ElevenLabs, asi 150 Kč měsíčně","w":"Dominik"},{"id":"penize.rozp.2","t":"Rezerva se utrácí až po bráně 2","w":"Dominik"}]},{"id":"penize.prodej","name":"Před prvním prodejem","note":"Pravidlo: za hraní síla, za peníze vzhled, mezi tím žádný převod. Odhad příjmu z kosmetiky: asi 250 USD měsíčně při 10 000 hráčích.","items":[{"id":"penize.prodej.0","t":"Písemně informovat ředitele školy","w":"Dominik"},{"id":"penize.prodej.1","t":"Jedna konzultace s účetní","w":"Dominik"},{"id":"penize.prodej.2","t":"Obnovit živnost, obory 56 a 66","w":"Dominik"},{"id":"penize.prodej.3","t":"Vybrat platební bránu: Paddle, nebo Stripe","w":"Spolu"},{"id":"penize.prodej.4","t":"Obchodní podmínky, tlačítko platby, potvrzení e-mailem","w":"Claude"},{"id":"penize.prodej.5","t":"Zakladatelský balíček pro první hráče","w":"Spolu"},{"id":"penize.prodej.6","t":"Rozhodnout: ceny v korunách, žádná kupovaná měna","w":"Dominik"}]}]},{"id":"insp","eb":"Vedle cesty","name":"Co si vzít z jiných her","goal":"Podle researche","main":false,"steps":[{"id":"insp.jj","name":"Jetpack Joyride","note":"Drží hráče třemi misemi naráz: jedna na půl minuty, jedna na pár letů, jedna na půl hodiny.","items":[{"id":"insp.jj.0","t":"Tři mise naráz v různých délkách","w":"Claude"}]},{"id":"insp.ss","name":"Subway Surfers","note":"Od roku 2013 mění prostředí každé tři týdny. To jeden člověk neudrží, ale princip pravidelné obměny ano.","items":[{"id":"insp.ss.0","t":"Nový vzhled světa po 6 až 8 týdnech","w":"Spolu"},{"id":"insp.ss.1","t":"Dvoutýdenní liga v žebříčku","w":"Claude"}]},{"id":"insp.wd","name":"Wordle","note":"Rozšířil se výsledkem, který šel poslat jedním klepnutím, a jednou výzvou společnou pro všechny.","items":[{"id":"insp.wd.0","t":"Výsledek ke sdílení jedním klepnutím","w":"Claude"},{"id":"insp.wd.1","t":"Jedna výzva týdne společná pro všechny: Rudý měsíc","w":"Claude"}]},{"id":"insp.duo","name":"Duolingo","note":"Série dní je malý, ale změřený přínos: návratnost po týdnu o 1,7 % vyšší.","items":[{"id":"insp.duo.0","t":"Série dní, kterou jeden vynechaný den nezruší","w":"Claude"}]},{"id":"insp.smb","name":"Super Meat Boy","note":"Po nárazu jsi okamžitě zpátky ve hře.","items":[{"id":"insp.smb.0","t":"Návrat do hry do dvou vteřin","w":"Claude"}]},{"id":"insp.hc","name":"Hádej cenu","note":"Česká webová hra: bez registrace, bez reklam, odkaz poslaný streamerům.","items":[{"id":"insp.hc.0","t":"Poslat hru streamerům s konkrétní výzvou","w":"Dominik"}]}]}]</script>
+<script type="application/json" id="state">{"v":1,"updated":"2026-12-26","done":{"hotovo.hra.0":true,"hotovo.hra.1":true,"hotovo.hra.2":true,"hotovo.hra.3":true,"hotovo.hra.4":true,"hotovo.test.0":true,"hotovo.test.1":true,"hotovo.test.2":true,"hotovo.test.3":true,"hotovo.plan.0":true,"hotovo.plan.1":true,"hotovo.plan.2":true,"hotovo.plan.3":true,"hotovo.plan.4":true,"studio.nazev.0":true,"insp.wd.1":true,"f1.jmeno.1":true,"studio.nazev.2":true,"penize.prodej.6":true,"studio.nazev.1":true,"f1.jmeno.0":true,"f1.jmeno.6":true,"f0.mereni.0":true,"f0.mereni.1":true,"f0.mereni.2":true,"upd.u11.3":true,"f0.vlny.5":true,"f0.klip.0":true,"upd.u11.0":true,"upd.u11.1":true,"upd.u11.2":true,"upd.u11.5":true,"upd.u11.7":true,"upd.u11.8":true}}</script>
+<script id="code">(function(){
+"use strict";
+var HEAD="<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Rozvážka: cesta ke hráčům</title>\n<meta name=\"claude:search\" content=\"Přehled cesty hry Rozvážka od studia Ostrakon Games od tichého testu po veřejný start. Fáze, brány, updaty hry a kroky propagace s odškrtávacími seznamy, které se ukládají. Česky psaný plán projektu, roadmapa a kontrolní seznam.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap\" rel=\"stylesheet\">\n";
+var SVG="http://www.w3.org/2000/svg";
+var HUES=[["#4B5FA8","#35457F"],["#B07A2A","#855A1B"],["#2A7F86","#1C5C61"],["#A0475A","#763241"]];
+var DX=[0,46,74,46,0,-46,-74,-46];
+var planEl=document.getElementById("plan"),stateEl=document.getElementById("state");
+var plan=JSON.parse(planEl.textContent),state=JSON.parse(stateEl.textContent);
+if(!state.done)state.done={};
+var app=document.getElementById("app");
+var art=null,artKnown=false,dirty=false,timer=null,saveMsg="",saveWarn=false,openId=null;
+var desk=null,deskState="";
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}return null;}
+openId=ss("rozv-pop")||null;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function sv(tag,at){var e=document.createElementNS(SVG,tag);for(var k in at)e.setAttribute(k,at[k]);return e;}
+function isDone(id){return state.done[id]===true;}
+function stepStat(s){var d=0;s.items.forEach(function(it){if(isDone(it.id))d++;});return {d:d,n:s.items.length};}
+function trackStat(t){var d=0,n=0;t.steps.forEach(function(s){var x=stepStat(s);d+=x.d;n+=x.n;});return {d:d,n:n};}
+function pct(x){return x.n?Math.round(100*x.d/x.n):0;}
+function nowStep(){
+  for(var i=0;i<plan.length;i++){var t=plan[i];if(!t.main)continue;
+    for(var j=0;j<t.steps.length;j++){var x=stepStat(t.steps[j]);if(x.d<x.n)return {t:t,s:t.steps[j]};}}
+  return null;}
+function fmtDate(iso){var p=String(iso||"").split("-");return p.length===3?(Number(p[2])+". "+Number(p[1])+". "+p[0]):"";}
+function setSave(msg,warn){saveMsg=msg;saveWarn=!!warn;var e=document.getElementById("save");if(e){e.textContent=msg;e.className="save"+(warn?" warn":"");}}
+function mark(){
+  var s=sv("svg",{viewBox:"0 0 48 48","class":"mark",role:"img","aria-label":"Znak studia Ostrakon Games"});
+  s.appendChild(sv("path",{d:"M7 11 L29 4 L44 17 L39 39 L15 45 L4 29 Z",fill:"#D9A860",stroke:"#8A5A1E","stroke-width":"2","stroke-linejoin":"round"}));
+  s.appendChild(sv("path",{d:"M29 4 L31 12 M44 17 L36 20 M4 29 L11 27",stroke:"#8A5A1E","stroke-width":"1.5",fill:"none","stroke-linecap":"round"}));
+  s.appendChild(sv("circle",{cx:"18",cy:"24",r:"6.5",fill:"none",stroke:"#13202E","stroke-width":"2.6"}));
+  s.appendChild(sv("path",{d:"M36 20.5 A6.5 6.5 0 1 0 36.5 28 L36.5 25 L32 25",fill:"none",stroke:"#13202E","stroke-width":"2.6","stroke-linecap":"round","stroke-linejoin":"round"}));
+  return s;}
+function check(){var s=sv("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});s.appendChild(sv("path",{d:"M5 12.5l4.5 4.5L19 7.5",fill:"none",stroke:"currentColor","stroke-width":"3.2","stroke-linecap":"round","stroke-linejoin":"round"}));return s;}
+function gateIcon(){var s=sv("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
+  s.appendChild(sv("path",{d:"M4 21V9a8 8 0 0 1 16 0v12M4 21h16M9 21v-7h6v7",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"}));return s;}
+function goNow(){var ns=nowStep();if(!ns)return;openId=ns.s.id;ss("rozv-pop",openId);render();var e=document.getElementById("stop-"+ns.s.id);if(e)e.scrollIntoView({block:"start",behavior:"smooth"});}
+function render(){
+  app.textContent="";
+  var all={d:0,n:0};plan.forEach(function(t){var x=trackStat(t);all.d+=x.d;all.n+=x.n;});
+  var ns=nowStep();
+  var bar=el("header","bar"),bi=el("div","bar-in");
+  var id=el("div","id");id.appendChild(mark());
+  var nm=el("div","names");nm.appendChild(el("div","studio","Ostrakon Games"));nm.appendChild(el("div","game","Rozvážka"));id.appendChild(nm);
+  var ring=el("div","ring"),rs=sv("svg",{viewBox:"0 0 58 58","aria-hidden":"true"}),C=2*Math.PI*24;
+  rs.appendChild(sv("circle",{cx:"29",cy:"29",r:"24",fill:"none",stroke:"rgba(255,255,255,.16)","stroke-width":"6"}));
+  rs.appendChild(sv("circle",{cx:"29",cy:"29",r:"24",fill:"none",stroke:"#D9A860","stroke-width":"6","stroke-linecap":"round","stroke-dasharray":(C*pct(all)/100).toFixed(1)+" "+C.toFixed(1)}));
+  ring.appendChild(rs);ring.appendChild(el("b",null,pct(all)+" %"));ring.setAttribute("role","img");ring.setAttribute("aria-label","Celkem hotovo "+pct(all)+" procent");id.appendChild(ring);
+  bi.appendChild(id);
+  var segs=el("div","segs");
+  plan.forEach(function(t){var x=trackStat(t);var sg=el("div","seg"+(x.d===x.n?" full":""));sg.title=t.name+": "+x.d+" z "+x.n;var i=el("i");i.style.width=pct(x)+"%";sg.appendChild(i);segs.appendChild(sg);});
+  bi.appendChild(segs);
+  var meta=el("div","meta");
+  if(ns){var nb=el("button","nowbtn");nb.type="button";nb.appendChild(el("span",null,"Teď: "));nb.appendChild(document.createTextNode(ns.s.name));nb.addEventListener("click",function(ev){ev.stopPropagation();goNow();});meta.appendChild(nb);}
+  else meta.appendChild(el("span",null,"Všechno hotovo"));
+  meta.appendChild(el("span","count",all.d+" / "+all.n));
+  bi.appendChild(meta);
+  var se=el("div","save"+(saveWarn?" warn":""),saveMsg);se.id="save";bi.appendChild(se);
+  if(desk&&deskState==="available"){var ib=el("button","inst","Nainstalovat jako aplikaci");ib.type="button";
+    ib.addEventListener("click",function(ev){ev.stopPropagation();try{desk.install.request().then(function(){deskState="installed";render();},function(){});}catch(e){}});bi.appendChild(ib);}
+  bar.appendChild(bi);app.appendChild(bar);
+  var main=el("main");
+  plan.forEach(function(t,ti){
+    var x=trackStat(t),hue=HUES[ti%HUES.length];
+    var sec=el("section","unit");sec.id=t.id;sec.style.setProperty("--u",hue[0]);sec.style.setProperty("--u-shade",hue[1]);
+    sec.style.setProperty("--u-soft","color-mix(in srgb,"+hue[0]+" 16%,var(--card))");
+    var uh=el("div","uhead"),ul=el("div");
+    ul.appendChild(el("div","eb",t.eb||""));ul.appendChild(el("h2",null,t.name));ul.appendChild(el("p",null,t.goal));
+    uh.appendChild(ul);uh.appendChild(el("span","upill",x.d+" / "+x.n));sec.appendChild(uh);
+    var path=el("div","path");
+    t.steps.forEach(function(s,si){
+      var sx=stepStat(s),isNow=!!(ns&&ns.s.id===s.id);
+      var k=sx.d===sx.n?"full":(isNow?"isnow":(sx.d>0?"part":"todo"));
+      var stop=el("div","stop "+k+(isNow&&k!=="isnow"?" isnow":""));stop.id="stop-"+s.id;stop.style.setProperty("--dx",DX[si%DX.length]+"px");
+      if(isNow)stop.appendChild(el("div","tag","Teď"));
+      var nb=el("button","node");nb.type="button";nb.style.setProperty("--p",pct(sx));
+      nb.setAttribute("aria-expanded",openId===s.id?"true":"false");nb.setAttribute("aria-label",s.name+", hotovo "+sx.d+" z "+sx.n);
+      var core=el("span","core");if(k==="full")core.appendChild(check());else core.textContent=String(si+1);nb.appendChild(core);
+      nb.addEventListener("click",function(ev){ev.stopPropagation();openId=(openId===s.id)?null:s.id;ss("rozv-pop",openId);render();
+        if(openId){var p=document.getElementById("pop");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
+      stop.appendChild(nb);
+      var lb=el("div","lbl",s.name);lb.appendChild(el("small",null,sx.d+" / "+sx.n));stop.appendChild(lb);
+      if(openId===s.id)stop.appendChild(pop(s,sx));
+      path.appendChild(stop);});
+    sec.appendChild(path);
+    if(t.gate){var g=el("div","gate");g.appendChild(gateIcon());var gt=el("div");gt.appendChild(el("b",null,"Brána"));gt.appendChild(document.createTextNode(t.gate));g.appendChild(gt);sec.appendChild(g);}
+    main.appendChild(sec);});
+  var ft=el("p","foot","Poslední změna "+fmtDate(state.updated)+". Odškrtnutí se ukládá pro všechna zařízení. Podrobnosti a zdroje jsou v dokumentu ");
+  var fa=el("a",null,"Ostrakon Games – plán studia");fa.href="https://claude.ai/artifact/EANAvJkFvPoRoAV7Mpt9Va";ft.appendChild(fa);ft.appendChild(document.createTextNode("."));
+  main.appendChild(ft);
+  app.appendChild(main);
+}
+function pop(s,sx){
+  var p=el("div","pop");p.id="pop";p.setAttribute("role","dialog");p.setAttribute("aria-label",s.name);
+  p.addEventListener("click",function(ev){ev.stopPropagation();});
+  var h=el("div","phead");h.appendChild(el("h3",null,s.name));
+  var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","Zavřít");x.addEventListener("click",function(){openId=null;ss("rozv-pop",null);render();});h.appendChild(x);p.appendChild(h);
+  var pb=el("div","pbar"),pi=el("i");pi.style.width=pct(sx)+"%";pb.appendChild(pi);p.appendChild(pb);
+  p.appendChild(el("div","pstat","Hotovo "+sx.d+" z "+sx.n));
+  if(s.note)p.appendChild(el("p","note",s.note));
+  var its=el("div","items");
+  s.items.forEach(function(it){
+    var row=el("div","item"+(isDone(it.id)?" on":""));
+    var cb=el("input");cb.type="checkbox";cb.id="c-"+it.id;cb.checked=isDone(it.id);
+    cb.addEventListener("change",function(){toggle(it.id,cb.checked);});
+    var lb=el("label",null,it.t);lb.htmlFor=cb.id;
+    row.appendChild(cb);row.appendChild(lb);row.appendChild(el("span","who",it.w));its.appendChild(row);});
+  p.appendChild(its);return p;}
+function toggle(id,on){
+  if(on)state.done[id]=true;else delete state.done[id];
+  state.updated=new Date().toISOString().slice(0,10);
+  dirty=true;var y=window.scrollY;render();window.scrollTo(0,y);schedule();}
+function schedule(){
+  if(!artKnown){setSave("Čeká na uložení");return;}
+  if(!art){setSave("Změny se tady neuloží, stránka je jen ke čtení",true);return;}
+  setSave("Ukládám");clearTimeout(timer);timer=setTimeout(publish,1500);}
+function buildDoc(){
+  var css=document.getElementById("css").textContent,code=document.getElementById("code").textContent;
+  var st=JSON.stringify(state).replace(/</g,"\\u003c");
+  return '<!DOCTYPE html>\n<html lang="cs">\n<head>\n'+HEAD+'<style id="css">'+css+'</style>\n</head>\n<body>\n<div id="app"></div>\n'+
+    '<script type="application/json" id="plan">'+planEl.textContent+'<\/script>\n<script type="application/json" id="state">'+st+'<\/script>\n'+
+    '<script id="code">'+code+'<\/script>\n</body>\n</html>\n';}
+function publish(){
+  if(!art||!dirty)return;dirty=false;ss("rozv-y",String(window.scrollY));
+  art.publish(buildDoc()).then(function(){setSave("Uloženo");},function(err){
+    var c=String(err&&(err.code||err.message)||"");
+    if(c.indexOf("conflict")>=0)setSave("Mezitím se uložila jiná změna, načítám novou verzi",true);
+    else if(c.indexOf("not_")>=0)setSave("Změny se tady neuloží, stránka je jen ke čtení",true);
+    else{dirty=true;setSave("Uložení se nepovedlo, zkus odškrtnout znovu",true);}});}
+document.addEventListener("click",function(){if(openId){openId=null;ss("rozv-pop",null);render();}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&openId){openId=null;ss("rozv-pop",null);render();}});
+render();
+var y0=ss("rozv-y");if(y0){ss("rozv-y",null);window.scrollTo(0,Number(y0)||0);}
+if(window.claude&&typeof window.claude.use==="function"){
+  window.claude.use("artifact").then(function(a){art=a||null;artKnown=true;if(dirty)schedule();},
+    function(){artKnown=true;if(dirty)schedule();});
+  window.claude.use("desktop").then(function(d){if(!d||!d.install||typeof d.install.state!=="function")return null;desk=d;return d.install.state();})
+    .then(function(s){if(s){deskState=String(s);render();}},function(){});
+}else{artKnown=true;}
+})();
+</script>
+</body>
+</html>

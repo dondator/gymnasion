@@ -5,12 +5,15 @@
 // rok 5+ celá cesta = domov); "ysel" = začátek bloku v půlkách (0–7);
 // ve výpisu passBlk = podíl letů, které doletěly na konec bloku. "hhOn":1 = let s pomocnou rukou (štít zdarma
 // jako po 5 nárazech v témže bloku / úseku). "t0":s = start roku posunutý o s (jen měření, třeba okno 0–40 s).
+// K82: kapitola Rudého měsíce má 30 s, kolo 120 s. "rmp":{"tv":200} = zkušební hodnoty RMP, "sol":[[0,0.1],[6,0.15],[12,0.2]] + "god":1 = hledač průletné cesty
+// (prulet.js) nad letem; ve výpisu zdi = kolikrát se cesta nenašla (má být 0). Měření: {"rm":1,"lvl":"avg","n":200,"maxT":3000}.
 // Rudý měsíc (K60): {"rm":1} = let od kola 1; "rk":3 = začátek kola 3 (hustota, rychlost i pravidla kola), "rp":2 = od kapitoly 2 (0–3);
 // "stopAtPas":true = konec kapitoly, "stopAtRk":true = konec kola. Ve výpisu rm = kde lety skončily, medián a 90. percentil skóre.
 const { open } = require('./h.js');
 const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT: 400, stopAtSec: false }, JSON.parse(process.argv[2] || '{}'));
 (async () => {
   const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1 }, wait: 600 });
+  if (cfg.sol) await page.evaluate(require('./prulet.js').sol); // K82: "sol":[[0,0.1],[6,0.15],[12,0.2]] = hledač průletné cesty (prulet.js) nad letem, hlavně s "god":1
   const out = await page.evaluate((cfg) => {
     const T = window.__t;
     // pk = jak dobře hráč odhadne, kde bude mezera pohyblivé brány, až k ní doletí (0 = vůbec, 1 = přesně)
@@ -29,6 +32,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     if (cfg.y16 && T.y16) { const Y = T.y16().Y16; for (const k in cfg.y16) { if (cfg.y16[k] && typeof cfg.y16[k] === 'object') Object.assign(Y[k], cfg.y16[k]); else Y[k] = cfg.y16[k]; } } // K31: zkušební hustota roků {"dN":{"3":[1,0.9,0.9,0.9]}}
     if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13);
     if (cfg.k13L && T.k13) Object.assign(T.k13().K13L, cfg.k13L); // K13: dvojité blesky {"d0":185,"d1":225} // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
+    if (cfg.rmp && T.k21) Object.assign(T.k21().RM, cfg.rmp); // K82: zkušební hodnoty Rudého měsíce {"tv":120}
     const res = [];
     let okPrev = false;
     for (let f = 0; f < cfg.n; f++) {
@@ -43,7 +47,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       window.__god = !!cfg.god;
       if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yOld', 0); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
       if (cfg.hhOn) T.set('hh', [cfg.yr ? 100 * cfg.yr + (cfg.ysel || 0) : cfg.sel == null ? cfg.sec : cfg.sel, 5]);
-      if (cfg.rm) { T.sec(12); T.k21do.go(); if (cfg.rk > 1 || cfg.rp) { const g0 = window.__god; window.__god = true; T.k21do.set({ k: cfg.rk || 1 }); for (let p = 0; p < (cfg.rp || 0); p++) { T.setT(119.99); for (let i = 0; i < 3; i++) T.step(1 / 60); } window.__god = g0; } }
+      if (cfg.rm) { T.sec(12); T.k21do.go(); if (cfg.rk > 1 || cfg.rp) { const g0 = window.__god; window.__god = true; T.k21do.set({ k: cfg.rk || 1 }); for (let p = 0; p < (cfg.rp || 0); p++) { T.setT(T.k21().pe - 0.01); for (let i = 0; i < 3; i++) T.step(1 / 60); } window.__god = g0; } }
       else T.start();
       if (cfg.t0) T.setT(T.g().t + cfg.t0);
       const B16 = cfg.yr && T.y16 ? T.y16().B : null;
@@ -54,6 +58,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       let ltPick = null, lp = G.pas, wv = 0, wph = 0;
       let bonT = 0; // K13: čas letu s aktivním časovaným bonusem (magnet, dvojnásobné dárky, saně, sebraný štít)
       const tr = [];
+      const SO = cfg.sol ? window.__sol(cfg.sol) : null;
       const rvAt = []; // K15: čas letu, kdy bot koupil druhou šanci
       while (true) {
         G = T.g();
@@ -122,6 +127,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
         { const q2 = T.gg(); if (q2.magT > 0 || q2.x2T > 0 || q2.sledT > 0 || T.k5().k5.shT > 0) bonT += dt; }
         T.hold(cmd);
         T.step(dt);
+        if (SO) SO.step();
         if (++steps > 60 * (cfg.rm ? 4000 : 700)) break;
       }
       const E = T.econ(), S = T.state(), GBx = T.gb(), K4 = T.k4();
@@ -135,7 +141,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       }
       okPrev = T.g().st !== 'dead';
       if (cfg.stopAtBlk && T.g().st !== 'dead' && T.g().st !== 'play') fin16 = true; // domov = konec posledního bloku
-      res.push({ pg: Math.max(0, 120 * (T.g().pas - p0) + T.g().t - t0), wv, rk: cfg.rm ? T.k21().k : 0, rp: cfg.rm ? Math.round(T.k21().pos) : 0, blk: fin16 ? 1 : 0, clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
+      res.push({ sol: SO ? SO.end() : null, pg: Math.max(0, (cfg.rm ? T.k21().pe : 120) * (T.g().pas - p0) + T.g().t - t0), wv, rk: cfg.rm ? T.k21().k : 0, rp: cfg.rm ? Math.round(T.k21().pos) : 0, blk: fin16 ? 1 : 0, clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
     }
     return res;
   }, cfg);
@@ -172,6 +178,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
   { const pg = out.reduce((a, r) => a + r.pg, 0), dd = out.filter((r) => r.st === 'dead').length; summ.post = { na100: +((100 * dd) / pg).toFixed(2), done: +((n - dd) / n).toFixed(3), vln: +(out.reduce((a, r) => a + r.wv, 0) / pg * 120).toFixed(1), letNaPostup: +(out.reduce((a, r) => a + r.fl, 0) / pg).toFixed(2) }; }
   if (cfg.rm) { const sc = out.map((r) => r.sc).sort((a, b) => a - b), q = (p) => sc[Math.min(n - 1, Math.floor(n * p))], K = {}, C = {}; for (const r of out) { K[r.rk] = (K[r.rk] || 0) + 1; const c = r.rk + '.' + (r.pas + 1); C[c] = (C[c] || 0) + 1; }
     summ.rm = { kolo: K, misto: C, scMed: q(0.5), scP90: q(0.9), scMax: sc[n - 1], pass: out.filter((r) => r.st === 'play').length, sec: Math.round(out.reduce((a, r) => a + r.fl, 0)) }; }
+  if (cfg.sol) { const R = cfg.sol.map(() => []); let s = 0; for (const r of out) { s += r.sol.s; r.sol.r.forEach((b, i) => R[i].push(...b)); } summ.zdi = { s: Math.round(s), n: R.map((b) => b.length), kde: R.map((b) => b.slice(0, 8)) }; }
   summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
   if (cfg.dump) console.log(JSON.stringify(out.slice(0, cfg.dump)));

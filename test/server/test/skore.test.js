@@ -1,4 +1,4 @@
-// Shoda výpočtu skóre: hra (test/hra.html: SV, Y16, score/yBase/yScAt) × server (nr8_server.sql: nr_cfg + nr_skore).
+// Shoda výpočtu skóre: hra (test/hra.html: SV, Y16, score/yBase/yScAt, rmSc) × server (nr8_server.sql: nr_cfg + nr_skore + nr_skore_rm).
 // node test/server/test/skore.test.js   (s místním PostgreSQL navíc porovná i skutečnou funkci nr_skore: PGHOST=… PGPORT=…)
 const fs = require('fs'), path = require('path');
 const hra = fs.readFileSync(path.join(__dirname, '../../hra.html'), 'utf8');
@@ -39,14 +39,32 @@ if (process.env.PGHOST) {
   const out = execSync(`psql -U postgres -d ${process.env.PGDATABASE || 'nr8_test'} -At -F, -c "${q}"`).toString().trim().split('\n');
   for (const l of out) { const [y, p, s] = l.split(',').map(Number); const g = y === 1 ? game1(p) : gameY(y, p); t(Math.abs(s - g) <= 1, `SQL rok ${y} pozice ${p}: hra ${g}, SQL ${s}`); }
 }
-// K21 Rudý měsíc: pozice přes všechna kola, kolo N = rok N (hra k21Sc, server nr_skore_rm)
-const gameRm = (pos) => { const k = Math.floor(pos / 480) + 1, q = pos - (k - 1) * 480; return k === 1 ? game1(q) : gameY(k, q); };
-t(/function k21Sc\(k, p, tt\) \{\s*if \(k >= 2\) return yScAt\(k, p, tt\);/.test(hra), 'hra: k21Sc = skóre roku N od kola 2');
+// K82 Rudý měsíc, pravidla verze 2: skóre jen z uletěného času (hra rmSc, server nr_skore_rm), 500·p + 2·p² v celých číslech z tisícin sekundy.
+// Musí vyjít PŘESNĚ stejné číslo (žádná tolerance): hra posílá pozici na desetiny sekundy a ukazuje skóre z téže pozice (k21End).
+const rmSrc = hra.match(/const rmSc = (\(p\) => \{[\s\S]*?\n  \});/);
+t(!!rmSrc, 'hra: funkce rmSc nalezena');
+const rmSc = rmSrc ? eval('(' + rmSrc[1].replace(/\};?\s*$/, '}') + ')') : () => -1;
+t(/const k21Sc = \(k, p, tt\) => rmSc\(\(\(k - 1\) \* 4 \+ p\) \* RMP\.P \+ Math\.max\(0, Math\.min\(RMP\.P, tt\)\)\);/.test(hra), 'hra: k21Sc = rmSc z pozice (kolo, kapitola, čas)');
+t(/const k21End = \(\) => Math\.round\(k21Pos\(\) \* 10\) \/ 10;/.test(hra) && /sc = rmSc\(k21End\(\)\);/.test(hra) && /const n8pos = K21\.fly \? k21End\(\)/.test(hra), 'hra: výsledek letu i pozice pro server z téže pozice na desetiny');
+const RMV = +(hra.match(/const RMP = \{ V: (\d+), P: (\d+)/) || [])[1], RMPs = +(hra.match(/const RMP = \{ V: (\d+), P: (\d+)/) || [])[2];
+t(RMV === +(sql.match(/function public\.nr_rm_v\(\) returns int language sql immutable as \$\$ select (\d+) \$\$/) || [])[1], 'verze pravidel Rudého měsíce: hra RMP.V = server nr_rm_v()');
+t(RMPs === 30 && /case when l\.pv >= 2 then 120 else 480 end/.test(sql), 'kolo = 4 × 30 s = 120 s (hra RMP.P, server u učitele)');
+t(new RegExp('rpc\\("nr_rm_start", \\{ p_v: RMP\\.V \\}\\)').test(hra) && /\+\(S\.info \|\| \{\}\)\.rm_v === RMP\.V/.test(hra), 'hra: posílá verzi pravidel a bez shody verze se serverem Rudý měsíc neposílá');
+// zrcadlo nr_skore_rm v JS (BigInt = celá čísla jako bigint v PostgreSQL)
+const srvRm = (p) => { const q = BigInt(Math.round(Math.min(30000, Math.max(0, p)) * 1000)); return Number((250000n * q + q * q) / 500000n); };
+const GR = [];
+for (let i = 0; i <= 14400; i += 7) GR.push(i / 10);            // desetiny, jak je posílá hra (do 24 minut)
+for (let i = 0; i <= 2400; i += 1) GR.push(i);                   // celé sekundy
+for (const p of [0.001, 0.049, 0.05, 0.051, 29.999, 30, 30.001, 119.9, 119.999, 120, 120.001, 479.9, 480, 480.1, 999.9, 3600, 29999.9, 30000]) GR.push(p);
+let prev = -1, mono = true;
+for (const p of GR.slice().sort((a, b) => a - b)) { const v = rmSc(p); if (v < prev) mono = false; prev = v; t(v === srvRm(p), `Rudý měsíc pozice ${p}: hra ${v}, zrcadlo serveru ${srvRm(p)}`); }
+t(mono, 'Rudý měsíc: skóre s pozicí nikdy neklesá');
+t(rmSc(0) === 0 && rmSc(60) === 37200 && rmSc(120) === 88800 && rmSc(165) === 136950 && rmSc(330) === 382800, 'Rudý měsíc: 60 s = 37 200, 120 s = 88 800, 165 s = 136 950, 330 s = 382 800');
 if (process.env.PGHOST) {
   const { execSync } = require('child_process');
-  const G = []; for (let p = 0; p <= 2400; p += 12.5) G.push(p);
-  const out = execSync(`psql -U postgres -d ${process.env.PGDATABASE || 'nr8_test'} -At -F, -c "${G.map((p) => `select ${p}, nr_skore_rm(${p})`).join(' union all ')}"`).toString().trim().split('\n');
-  for (const l of out) { const [p, s] = l.split(',').map(Number); t(Math.abs(s - gameRm(p)) <= 1, `SQL Rudý měsíc pozice ${p}: hra ${gameRm(p)}, SQL ${s}`); }
+  const out = execSync(`psql -U postgres -d ${process.env.PGDATABASE || 'nr8_test'} -At -F, -c "select p, nr_skore_rm(p) from unnest(array[${GR.join(',')}]::numeric[]) p"`, { maxBuffer: 1 << 26 }).toString().trim().split('\n');
+  t(out.length === GR.length, 'SQL Rudý měsíc: všechny pozice spočítané');
+  for (const l of out) { const [p, s] = l.split(',').map(Number); t(s === rmSc(p), `SQL Rudý měsíc pozice ${p}: hra ${rmSc(p)}, SQL ${s}`); }
 }
 console.log(bad ? `SELHALO ${bad}, OK ${ok}` : `OK ${ok} kontrol shody skóre`);
 process.exit(bad ? 1 : 0);
