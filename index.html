@@ -221,6 +221,12 @@ function show(id) {
 // k účtu (nr_zdroj – jen jednou a jen u nového účtu) a tady smaže. Neplatná značka se ignoruje.
 const ZK = "gy-zdroj";
 try {
+  // K74: přepínač nového obchodu (hra ho čte jen ve zkušební verzi, viz obchNovy() v hra.html)
+  try {
+    const q = new URLSearchParams(location.search).get("obchod");
+    if (ZKUS && q === "novy") localStorage.setItem("nr-obchod", q);
+    if (ZKUS && q === "stary") localStorage.removeItem("nr-obchod");
+  } catch (e) {}
   const z = (new URLSearchParams(location.search).get("z") || "").toLowerCase();
   if (/^[a-z0-9-]{1,16}$/.test(z)) localStorage.setItem(ZK, JSON.stringify({ z, t: Date.now() }));
 } catch (e) {}
@@ -232,6 +238,14 @@ async function sendZdroj() {
   } catch (e) {}
 }
 // --- stejná logika přihlášení jako v ostré hře (index.html): přezdívka + heslo, nový hráč zopakuje heslo
+// K83: hra bez připojení. Kdo se na tomhle zařízení přihlásil, toho si stránka pamatuje (jen id a přezdívku); bez připojení se profil
+// ze serveru přečíst nedá, a tak ho pustí hrát pod jeho účtem podle té poznámky. Platí jen dokud v zařízení trvá přihlášení (gy-auth);
+// odhlášení, smazaný profil nebo zablokování poznámku ruší. Na server se bez platného přihlášení stejně nic nedostane.
+const JA = ZKUS ? "gy-ja-test" : "gy-ja-vr";
+const jaUloz = (p) => { try { p ? localStorage.setItem(JA, JSON.stringify({ id: p.id, display_name: p.display_name })) : localStorage.removeItem(JA); } catch (e) {} };
+function jaCti() {
+  try { const j = JSON.parse(localStorage.getItem(JA)); return j && j.id && j.display_name && localStorage.getItem("gy-auth") ? j : null; } catch (e) { return null; }
+}
 async function loadProfile(nickTyped) {
   const { data: s } = await sb.auth.getSession();
   const user = s && s.session && s.session.user;
@@ -244,8 +258,9 @@ async function loadProfile(nickTyped) {
     p = r.data;
     await sendZdroj();
   }
-  if (!p) { await sb.auth.signOut(); return null; }
-  if (p.blocked) { await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }
+  if (!p) { jaUloz(null); await sb.auth.signOut(); return null; }
+  if (p.blocked) { jaUloz(null); await sb.auth.signOut(); throw new Error("Účet je zablokovaný."); }
+  jaUloz(p);
   return p;
 }
 function setMsg(t, kind, fld) {
@@ -376,6 +391,7 @@ function go(id, name) {
 $("play").addEventListener("click", () => go(me.id, me.display_name));
 $("host").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
 $("out").addEventListener("click", async () => {
+  jaUloz(null);
   try { await sb.auth.signOut(); } catch (e) {}
   me = null; $("pin").value = ""; mode(false); show("f");
 });
@@ -389,8 +405,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   if (!nekdoByl()) mode(true);
   try {
     if (typeof sb === "undefined") throw new Error("Nejde se spojit se serverem. Zkontroluj internet.");
-    me = await loadProfile();
-  } catch (e) { setMsg(errCz(e)); }
+    // K83: bez připojení se nečeká (knihovna zkouší vypršelé přihlášení obnovit až půl minuty); při slabém signálu nejvýš 6 s
+    const ja = jaCti(), lp = ja && navigator.onLine === false ? Promise.resolve(null) : loadProfile();
+    lp.catch(() => {});
+    me = await (ja ? Promise.race([lp, new Promise((f) => setTimeout(f, 6000, null))]) : lp);
+    if (!me) me = jaCti(); // přihlášení v zařízení trvá, jen se nedalo ověřit
+  } catch (e) { me = /zablokovan/.test(String(e && e.message)) ? null : jaCti(); if (!me) setMsg(errCz(e)); }
   me ? openIn() : show("f");
 })();
 </script>

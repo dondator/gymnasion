@@ -44,10 +44,16 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
 .tb button{background:var(--deep);color:var(--ice)}.tb button.on{background:var(--y);color:var(--deep)}
 .fn{display:flex;flex-direction:column;gap:8px}.fn div{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;font-size:17px}.fn i{display:block;height:26px;border-radius:7px;background:#3D8BFF;min-width:3px}.fn em{font-style:normal;color:var(--ice);font-size:15px;margin-left:6px}
 .mm{color:var(--ice);font-size:15px}
+/* K76: brána 1 (čísla proti prahům z plánu studia) */
+.br{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.br div{background:var(--deep);border-radius:12px;padding:10px 14px 8px;display:flex;flex-direction:column;gap:2px}
+.br span{font-size:15px;color:var(--ice);letter-spacing:.04em}.br b{font-size:34px;line-height:1.1}.br b.jo{color:var(--g)}.br b.ne{color:var(--y)}.br b.nic{color:var(--dim)}
+.br em{font-style:normal;font-size:14px;color:var(--dim)}.br u{position:relative;display:block;height:10px;border-radius:5px;background:var(--panel);margin:4px 0 2px;text-decoration:none}
+.br u i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--y)}.br u i.jo{background:var(--g)}.br u s{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:#fff}
 .zn{display:flex;gap:10px;flex-wrap:wrap}.zn div{flex:1;min-width:210px;background:var(--deep);border-radius:12px;padding:8px 14px 6px;font-size:16px;color:var(--ice)}.zn b{color:#fff;font-size:22px;margin:0 12px 0 5px}
 .oh{background:var(--deep);border-radius:12px;padding:8px 14px 6px;margin-bottom:8px}.oh p{margin:4px 0 2px;font-size:18px;font-weight:600;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}.oh small{font-size:14px;color:var(--dim)}
+.od{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}.od button{font-size:14px;padding:4px 10px 2px}.tools.od{margin-top:8px}
 .oh .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:17px}.oh .hd small{margin-left:auto}.oh .tag.g{background:var(--panel)}.bx h2{flex-wrap:wrap}
-@media (max-width:900px){.fn div{grid-template-columns:110px 1fr 90px}.bx{overflow-x:auto}.kp{grid-template-columns:repeat(2,1fr)}.gd{grid-template-columns:1fr}}
+@media (max-width:900px){.fn div{grid-template-columns:110px 1fr 90px}.bx{overflow-x:auto}.kp{grid-template-columns:repeat(2,1fr)}.gd{grid-template-columns:1fr}.br{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/sb.js"></script>
@@ -67,6 +73,7 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
   <div class="gd">
     <div class="bx"><h2>Karanténa <span class="n" id="kn">0</span></h2><div id="kar"></div></div>
     <div class="bx"><h2>Kde lety končí <span class="tb" id="chT" hidden></span><small id="chP">7 dní, podle úseků</small></h2><div class="ch" id="ch"></div></div>
+    <div class="bx w" id="bG" hidden><h2>Brána 1 <small style="margin-left:0">vyhodnocení 17. 1. · bílá čárka = práh</small><span class="tb" id="gT"></span></h2><div class="br" id="br"></div></div>
     <div class="bx w" id="bT" hidden><h2>Přehled testu <small>návrat podle zdroje; lety a minuty = medián na hráče a den, kdy hrál (30 dní)</small></h2><div style="overflow-x:auto"><table id="tt"></table></div></div>
     <div class="bx" id="bF" hidden><h2>Kam hráči dojdou <span class="tb" id="fT"></span></h2><div class="fn" id="fn"></div><h2 style="margin-top:10px">Baví tě to? <small>známky, 60 dní</small></h2><div class="zn" id="zn"></div></div>
     <div class="bx" id="bO1" hidden><h2>Zprávy hráčů <span class="tb" id="oT"></span></h2><div id="ol" style="max-height:420px;overflow:auto"></div></div>
@@ -74,6 +81,7 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
     <div class="bx"><h2>Účty <small>nové nahoře</small></h2><div style="max-height:320px;overflow:auto"><table id="ut"></table></div></div>
     <div class="bx"><h2>Hráč</h2>
       <div class="tools"><input id="hj" placeholder="Přezdívka"><input id="hh" placeholder="Nové heslo"><button class="bt" id="bH">Nové heslo</button><button class="bl" id="bB">Zablokovat</button><button class="del" id="bO">Odblokovat</button><button class="del" id="bS">Smazat skóre</button><button class="bt" id="bL">Historie letů</button></div>
+      <div class="tools od"><span>Odměna za chybu (nahlášenou mimo hru):</span><button class="ok" data-t="mala">Malá · 300</button><button class="ok" data-t="stredni">Střední · 1 000</button><button class="ok" data-t="velka">Velká · titul</button></div>
       <div class="msg" id="hm"></div><div style="max-height:260px;overflow:auto"><table id="ht"></table></div></div>
     <div class="bx"><h2>Nastavení a Síň slávy</h2>
       <div class="tools"><button class="bl" id="bRoff">Vypnout registraci</button><button class="ok" id="bRon">Zapnout registraci</button><button class="bt" id="bZ">Záloha teď</button></div>
@@ -100,23 +108,36 @@ function konce() {
 // --- K34: přehled testu podle zdroje, trychtýř, zprávy a známky
 const ZDR = (q) => (q.vse ? "Všichni" : q.zdroj || "bez značky");
 const DR = { napad: "Nápad", chyba: "Chyba", pochvala: "Pochvala", bavi: "Baví tě to?" }, DRK = ["", "napad", "chyba", "pochvala", "bavi"], ZN = ["", "Nebaví", "Ujde", "Baví"];
+// --- K76: brána 1 – tři měřené prahy z plánu studia + první minuta (práh brány 2), podle zdroje
+let gI = 0;
+function brana() {
+  const q = tst[gI] || {}, pc = (n, z) => (z && n != null ? Math.round((100 * n) / z) : null); // min1 chybí na serveru před K76
+  const L = [["10 letů", pc(q.let10, q.reg), 50, q.reg, "registrovaných"], ["Návrat druhý den", q.den, 20, q.den_z, "hráčů, kterým už den uběhl"],
+    ["Návrat po týdnu", q.tyden, 8, q.tyden_z, "hráčů, kterým už týden uběhl"], ["Aspoň minuta letu", pc(q.min1, q.reg), 80, q.reg, "registrovaných · práh brány 2"]];
+  tabs("gT", tst.map(ZDR), gI, (i) => { gI = i; brana(); });
+  $("br").innerHTML = L.map(([l, v, c, z, p]) => { const k = v == null ? "nic" : v >= c ? "jo" : "ne"; return "<div><span>" + l + '</span><b class="' + k + '">' + (v == null ? "–" : v + " %") + "</b><u><i class=\"" + k + '" style="width:' + Math.min(100, v || 0) + '%"></i><s style="left:' + c + '%"></s></u><em>práh ' + c + " % · z " + (z || 0) + " " + p + "</em></div>"; }).join("");
+}
 function trychtyr() {
-  const q = tst[fI] || {}, L = [["Registrace", q.reg], ["1. let", q.let1], ["10 letů", q.let10], ["Konec Vesnice", q.vesnice], ["Konec roku 1", q.rok1]];
+  const q = tst[fI] || {}, L = [["Registrace", q.reg], ["1. let", q.let1], ...(q.min1 == null ? [] : [["Minuta letu", q.min1]]), ["10 letů", q.let10], ["Konec Vesnice", q.vesnice], ["Konec roku 1", q.rok1]];
   tabs("fT", tst.map(ZDR), fI, (i) => { fI = i; trychtyr(); });
   $("fn").innerHTML = L.map(([l, n]) => "<div><span>" + l + '</span><i style="width:' + (100 * (n || 0)) / Math.max(1, q.reg) + '%"></i><span>' + (n || 0) + "<em>" + Math.round((100 * (n || 0)) / Math.max(1, q.reg)) + " %</em></span></div>").join("");
 }
+// --- K72: odměna za nahlášenou chybu (malá 300 dárků, střední 1 000 dárků, velká = titul); u zprávy jen jednou
+const OT = { mala: "Malá · 300", stredni: "Střední · 1 000", velka: "Velká · titul" };
+const odmH = (o) => o.druh === "bavi" || o.odmena === undefined ? "" : '<div class="od">' + (o.odmena ? '<span class="tag g">odměněno: ' + E((OT[o.odmena] || o.odmena).toLowerCase()) + "</span>" : "<span>Odměna za chybu:</span>" + Object.keys(OT).map((t) => '<button class="ok" data-t="' + t + '" data-o="' + o.id + '">' + OT[t] + "</button>").join("")) + "</div>";
 function zpravy() {
   const k = DRK[oI], L = ohl.filter((o) => (k ? o.druh === k : o.druh !== "bavi" || o.zprava));
   tabs("oT", ["Vše", "Nápady", "Chyby", "Pochvaly", "Baví?"], oI, (i) => { oI = i; zpravy(); });
   const X = (o) => { const c = o.ctx || {}; return [c.rok && "rok " + c.rok + ", kapitola " + c.kap + (c.pul ? ", " + c.pul + ". půlka" : ""), c.let != null && c.let + " letů", c.w && c.w + " × " + c.h + (c.dotyk ? " dotyk" : ""), c.verze].filter(Boolean).join(" · "); };
-  $("ol").innerHTML = L.length ? L.map((o) => '<div class="oh"><div class="hd"><span class="tag' + (o.druh === "chyba" ? "" : " g") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span>" + E(o.jmeno) + (o.zdroj ? ' <span class="tag g">' + E(o.zdroj) + "</span>" : "") + "<small>" + D(o.kdy) + "</small></div>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<small title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</small></div>").join("") : '<div class="empty">Zatím nic.</div>';
+  $("ol").innerHTML = L.length ? L.map((o) => '<div class="oh"><div class="hd"><span class="tag' + (o.druh === "chyba" ? "" : " g") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span>" + E(o.jmeno) + (o.zdroj ? ' <span class="tag g">' + E(o.zdroj) + "</span>" : "") + "<small>" + D(o.kdy) + "</small></div>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<small title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</small>" + odmH(o) + "</div>").join("") : '<div class="empty">Zatím nic.</div>';
 }
 async function test() {
   tst = await R("nr_u_test", { p_dni: 30 });
   const v = (x, u) => (x == null ? "–" : String(x).replace(".", ",") + (u || "")), z = (x, n) => '<td class="r">' + v(x, " %") + ' <span class="mm">z ' + n + "</span></td>";
   $("tt").innerHTML = "<tr><th>Zdroj</th><th class=r>Hráčů</th><th class=r>Další den</th><th class=r>Po týdnu</th><th class=r>Letů za den</th><th class=r>Minut za den</th></tr>" + tst.map((q) => "<tr><td>" + E(ZDR(q)) + '</td><td class="r">' + q.reg + "</td>" + z(q.den, q.den_z) + z(q.tyden, q.tyden_z) + '<td class="r">' + v(q.lety) + '</td><td class="r">' + v(q.minuty) + "</td></tr>").join("");
   if (fI >= tst.length) fI = 0;
-  trychtyr();
+  if (gI >= tst.length) gI = 0;
+  trychtyr(); brana();
   const KD = await R("nr_u_konce_dal", { p_dni: 7 });
   KN[1].d = KD.filter((q) => q.druh === "rok").map((q) => ({ n: +q.letu, c: C[(q.rok - 2) % 4], l: q.rok + "." + q.blok }));
   KN[2].d = KD.filter((q) => q.druh === "rm").map((q) => ({ n: +q.letu, c: "#F0303A", l: q.rok + ". kolo" }));
@@ -125,7 +146,7 @@ async function test() {
   $("zn").innerHTML = [1, 2].map((k) => { const m = M.filter((q) => q.kolo === k); return "<div>" + (k === 1 ? "První otázka" : "Druhá otázka (po týdnu)") + "<br>" + m.map((q) => ZN[q.znamka] + "<b>" + q.pocet + "</b>").join("") + "</div>"; }).join("");
   ohl = await R("nr_u_ohlasy", { p_dni: 60 });
   zpravy();
-  ["bT", "bF", "bO1"].forEach((i) => ($(i).hidden = false));
+  ["bG", "bT", "bF", "bO1"].forEach((i) => ($(i).hidden = false));
 }
 async function load() {
   const p = await R("nr_u_prehled");
@@ -149,6 +170,15 @@ async function load() {
   $("st").innerHTML = S.length ? "<tr><th colspan=4>Síň slávy 1. verze</th></tr>" + S.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="r">' + N(q.skore) + '</td><td class="m">' + E(q.nejdal) + "</td></tr>").join("") : "";
 }
 document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-t]");
+  if (t) {
+    const o = t.dataset.o, jm = o ? null : hj();
+    if (!o && !jm) return void ($("hm").textContent = "Napiš přezdívku hráče.");
+    if (!confirm("Dát odměnu „" + OT[t.dataset.t] + "“" + (jm ? " hráči " + jm : "") + "?")) return;
+    const m = await R("nr_u_odmena_chyba", { p_jmeno: jm, p_typ: t.dataset.t, p_ohlas: o ? +o : null }).catch(errCz);
+    if (o) { alert(m); load(); } else $("hm").textContent = m;
+    return;
+  }
   const b = e.target.closest("[data-a]");
   if (b) {
     if (b.dataset.a === "blokovat" && !confirm("Opravdu zablokovat hráče?")) return;
