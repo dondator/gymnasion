@@ -1633,3 +1633,14 @@ před a po (15 letů, 846 překážek, 6 909 záznamů).
   gadgety Kouzelný zvoneček a Magnetická čepice se v Rudém měsíci spouští po 30 s místo po 40 s (o něco silnější); snímací nástroje `k21shot.js`, `k21shot2.js`, `k79shot.js`, `rm60shot.js`, `prechodperf.js`
   a `server/test/kolo3.js` ještě počítají s kapitolou 120 s (`setT(119.98)`) – před použitím upravit na `T.k21().pe`; blesky od kola 4 ve všech kapitolách (K60) jsou jediná věc,
   která přibude na hranici kola (T = 360 s).
+
+## K84: pořadí u poháru hned po načtení menu (26. 12.)
+- **Příčina čárky:** pohár (`GYW.posH`, `#gyPs`) ukazuje místo v žebříčku **Celkem** z proměnné `myPos`, která žila jen v paměti stránky. První menu
+  vzniká dřív, než server odpoví na `nr_info` (`N8.on()` je ještě false), takže `fillPos` nic nenačetl a menu se už nepřekreslilo; číslo doplnilo až
+  další menu nebo rozkliknutý žebříček. Navíc se kvůli jednomu číslu při každém návratu do menu stahoval celý žebříček (`nr_zebricek`).
+- **Řešení (jen klient, bez SQL):** `nr_info` už od K20 posílá `celkem` = moje místo. `GYW.posInfo(d)` ho převezme při startu (`N8.probe`) a po každém
+  letu (`N8.prof`, 400 ms po odpovědi letu) a přepíše číslo v už stojícím menu. Poslední známé místo se ukládá do zařízení (`xm:<SID>:poh`), takže je
+  u poháru hned při kreslení menu, i bez připojení. V menu se obnovuje tiše `posRef` – jeden `nr_info` nejvýš jednou za 3 minuty; celý žebříček se
+  stahuje jen u staršího serveru, jehož `nr_info` klíč `celkem` nemá. `celkem: null` (hráč v žebříčku není) = čárka a smazaný záznam.
+  Host a server bez nr8: čárka, nic se neukládá. Let Rudého měsíce (vrací místo v Týdnu) pořadí u poháru nepřepisuje.
+- **Kontroly:** `node testpohar.js` (11; `OUT=složka` → `menu.png`, `menu-844.png`).

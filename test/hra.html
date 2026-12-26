@@ -17054,14 +17054,44 @@ body.tight .sh-root .sh-grid.k17g {
       e.stopPropagation();
     }, true);
     // pořadí vlevo nahoře (místo úrovně); klik otevře žebříček
+    // K84: poslední známé pořadí (Celkem) se pamatuje v zařízení, ať je u poháru hned po načtení menu; server ho posílá v nr_info
+    // (celkem), čte se při startu (N8.probe) a v menu nejvýš jednou za 3 minuty (posRef). Host a hra bez serveru nic neukládají.
+    const posK = "xm:" + SID + ":poh";
     let myPos = null,
-      posLk = false;
+      posLk = false,
+      posT = 0;
+    try { myPos = Math.max(0, parseInt(localStorage.getItem(posK), 10) || 0) || null; } catch (e) {}
     const posH = (rec, nb) =>
       '<button class="ak-chip" id="gyPs" aria-label="' + TXTU.board + '">' + ai("trophy") + '<span class="gypn2">' + (myPos ? myPos + "." : "–") + "</span></button>";
     function setPos(n) {
+      if (n && n !== myPos) try { localStorage.setItem(posK, String(n)); } catch (e) {}
       myPos = n || myPos;
       const b = document.querySelector("#gyPs .gypn2");
       if (b && myPos) b.textContent = myPos + ".";
+    }
+    // odpověď nr_info: celkem = moje místo (null = v žebříčku ještě nejsem → čárka); starší server klíč nemá → false
+    function posInfo(d) {
+      if (!d || !("celkem" in d)) return false;
+      posT = performance.now();
+      if (d.celkem > 0) setPos(+d.celkem);
+      else {
+        myPos = null;
+        try { localStorage.removeItem(posK); } catch (e) {}
+        const b = document.querySelector("#gyPs .gypn2");
+        if (b && !b.closest(".k9rk")) b.textContent = "–";
+      }
+      return true;
+    }
+    // tiché obnovení v menu: lehký dotaz nr_info; jen když server místo neposílá (starší SQL), celý žebříček jako dřív
+    function posRef() {
+      if (posT && performance.now() - posT < 180000) return;
+      posT = performance.now();
+      return N8.rpc("nr_info")
+        .then((d) => posInfo(d) || N8.board("all").then((r) => {
+          const me = !r.error && (r.data || []).find((x) => x.is_me);
+          if (me) setPos(me.pos);
+        }))
+        .catch(() => { posT = 0; });
     }
     function fillPos(el, afterFlight) {
       saveLook();
@@ -17076,7 +17106,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (afterFlight && last)
         return last.then((d) => {
           if (!d) return;
-          setPos(d.rank);
+          if (!d._rm) setPos(d.rank); // K84: pohár = Celkem; let Rudého měsíce vrací místo v Týdnu
           const b = el.querySelector(".gypn2");
           const mk = () => {
             el.classList.add("k9rk");
@@ -17088,11 +17118,7 @@ body.tight .sh-root .sh-grid.k17g {
           } else if (el.isConnected && d.new_best && d.rank_old == null) mk();
         });
       if (!ok()) return;
-      if (N8.on())
-        return N8.board("all").then((r) => {
-          const me = !r.error && (r.data || []).find((x) => x.is_me);
-          if (me) setPos(me.pos);
-        });
+      if (N8.on()) return posRef();
       if (!ZKUS) return; // ostrá hra nikdy nečte žebříček staré verze
       sb.rpc("lb", { p_game: GAME_ID, p_scope: "all", p_limit: 1 }).then((r) => {
         const me = !r.error && (r.data || []).find((x) => x.is_me);
@@ -17120,7 +17146,7 @@ body.tight .sh-root .sh-grid.k17g {
       }
     }
     addEventListener("resize", () => requestAnimationFrame(fit));
-    return { flight, endBoard, lbSt: () => lbA, K11L, openBoard, closeBoard, posH, fillPos, fit, setPos, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d), fakeGet: () => fakeB };
+    return { flight, endBoard, lbSt: () => lbA, K11L, openBoard, closeBoard, posH, fillPos, fit, setPos, posInfo, fake: (d) => (fakeD = d), fakeB: (d) => (fakeB = d), fakeGet: () => fakeB };
   })();
   // >>> K20 – SERVER KROK 8 (N8): lety ověřené serverem, žebříček Dnes / Týden / Celkem, odměny, karta hráče,
   // „nej“ ve statistikách, záloha postupu, offline. Vše za přepínačem SRV8 a jen když server nr8 opravdu existuje
@@ -17170,6 +17196,7 @@ body.tight .sh-root .sh-grid.k17g {
           S.info = d;
           S.kosm = d && d.kosm;
           S.nej = (d && d.nej) || {};
+          GYW.posInfo(d); // K84: pořadí u poháru hned po startu
           setTimeout(akAvaFr, 0);
           setTimeout(vanCheck, 900); // K58: menu už stojí, když server odpoví
           setTimeout(chyCheck, 1100);
@@ -17373,7 +17400,7 @@ body.tight .sh-root .sh-grid.k17g {
       rpc("nr_profil_uloz", { p_look: look, p_ramecek: null, p_titul: null, p_lvl: lvlGet().lvl, p_med: medCnt() })
         .then((d) => { if (d && d.kosm) S.kosm = d.kosm; })
         .catch(() => {});
-      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; vanCheck(); chyCheck(); novT = setTimeout(novCheck, 400); akAvaFr(); }).catch(() => {});
+      rpc("nr_info").then((d) => { S.info = d; S.nej = (d && d.nej) || {}; S.kosm = (d && d.kosm) || S.kosm; GYW.posInfo(d); vanCheck(); chyCheck(); novT = setTimeout(novCheck, 400); akAvaFr(); }).catch(() => {});
     }
     // --- záloha celého postupu (vyhrává verze s víc lety)
     const pre = () => "xm:" + SID + ":";
