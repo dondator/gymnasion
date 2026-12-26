@@ -119,7 +119,7 @@
     csReset();
     C3.Y = csYr();
     C3.short = csShort("h");
-    C3.next = yMode || yr < 2 || tYS;
+    C3.next = (yMode || yr < 2 || tYS) && !yLast(); // K92: po posledním roce útěk Krampuse není
     C3.V = C3.short ? CVS : CVF;
     HT.end = C3.V.end;
     hidden = false;

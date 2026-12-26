@@ -11,9 +11,15 @@
     yVc = 0,
     yFromP = 0,
     yHc = 0;
-  const yOldOn = () => yOld >= 2 && yOld < yr;
+  // K92: 7 LET STAČÍ. Dolet domů v roce YMAX hru uzavře: yr se zvedne na YMAX + 1 (= „dohráno“; skóre postupu a medaile s tím počítají
+  // jako dřív), ale rok 8 se nikdy neletí. Dohraný hráč (yFin; i ten, kdo už byl v roce 8 a dál) hraje vždy „starší rok“ 2 … YMAX
+  // (yOld, všechny záchytné body odemčené) nebo rok 1; výběr z mapy se pamatuje (xm-santa-yfs). Rekordy a skóre zůstávají.
+  const YMAX = 7,
+    yFin = () => yr > YMAX,
+    yLast = () => yMode && !K21.fly && !yOldOn() && yr === YMAX; // právě letěný rok je poslední a letí se poprvé
+  const yOldOn = () => (yOld >= 2 && yOld < yr) || yFin();
   // K21: v Rudém měsíci je „rok“ číslo kola (od K82 jen pro vzhled, míchání a blesky; obtížnost jde podle času letu) a celé kolo je jeden blok bez záchytného bodu
-  const yP = () => (K21.fly ? K21.k : yOldOn() ? yOld : yr);
+  const yP = () => (K21.fly ? K21.k : yFin() ? (yOld >= 2 && yOld <= YMAX ? yOld : YMAX) : yOldOn() ? yOld : yr);
   const yK = () => Math.max(0, yP() - 2);
   const YH = PEND / 2;
   const yBl = (N) => (K21.fly ? [0] : yBlK(N));
@@ -218,6 +224,14 @@
   }
   // výchozí je vždy nejvyšší odemčený rok
   if (yr >= 2) yPick = true;
+  // K92: dohraný hráč začíná v roce, který si naposledy vybral (výchozí je poslední rok)
+  function yFinLoad() {
+    if (!yFin()) return;
+    const s = Math.max(1, Math.min(YMAX, +LS.get("xm-santa-yfs", YMAX) || YMAX));
+    yPick = s >= 2;
+    yOld = s >= 2 ? s : 0;
+  }
+  yFinLoad();
   function yStartMax() {
     return yOldOn() ? yBl(yP())[yBl(yP()).length - 1] : ycU;
   }
@@ -236,7 +250,15 @@
       return;
     }
     yPick = true;
-    yOld = N < yr ? N : 0;
+    yOld = N < yr ? Math.min(YMAX, N) : 0;
+  }
+  // K92: dohraný hráč si v mapě vybral rok N (1 … YMAX): poletí se od začátku a tlačítko Hrát ho ukáže
+  function yFinPick(N) {
+    if (!yFin()) return;
+    N = Math.max(1, Math.min(YMAX, N | 0));
+    yPickYear(N);
+    if (N >= 2) ySel = 0;
+    LS.set("xm-santa-yfs", N);
   }
   // za letu na začátku půlky h (2p = začátek kapitoly p, 2p + 1 = její polovina): je-li to začátek bloku, odemkne se
   // záchytný bod

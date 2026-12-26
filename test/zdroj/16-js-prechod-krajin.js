@@ -356,8 +356,17 @@
   // <<< K32
   // konec domova: v roce nový rok, při prvním dohrání odemčení roku; v obou případech scénka
   function yHomeEnd() {
-    let scene = false;
-    if (yMode && !yOldOn()) {
+    let scene = false,
+      fin7 = false;
+    if (yLast()) {
+      // K92: dolet domů v posledním roce = konec hry. Žádný útěk Krampuse ani rok 8; po obrazovce letu karta „Pokračování brzy“ (yFinCard)
+      yFrom = yr;
+      yr = YMAX + 1;
+      yCkReset();
+      yOld = YMAX;
+      LS.set("xm-santa-yfs", YMAX);
+      fin7 = true;
+    } else if (yMode && !yOldOn()) {
       // K16: dokončen aktuální rok → další rok od začátku (starší rok z přepínače mapy rok nemění)
       yFrom = yr;
       yr = Math.min(31, yr + 1);
@@ -385,6 +394,17 @@
     deadT = 9;
     hidden = true;
     showEnd();
+    if (fin7) yFinCard();
+  }
+  // K92: karta po dohrání posledního roku (jednou; znovu jde ukázat z __t). Tlačítko vede do mapy, kde se vybírá rok.
+  function yFinCard() {
+    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + "</div><p>" + TXTU.finP + '</p><button class="ak-btn main" id="yFinB">' + ai("map") + TXTU.finB + "</button>", "in-w yfin");
+    if (!w) return;
+    w.querySelector("#yFinB").addEventListener("click", (e) => {
+      e.stopPropagation();
+      showMenu();
+      mapOpen();
+    });
   }
   // útěk Krampuse po finále (úvod dalšího roku); časy v CVF / CVS
   const CYG = [

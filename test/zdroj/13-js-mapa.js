@@ -36,15 +36,19 @@
     MPD = MPO + '#1FBF74" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     MPE = MPO + '#0C1B4D" stroke="#fff" stroke-width="2"/></svg>';
   const mapYrArr = (N) =>
-    yr < 5
+    yFin()
+      ? '<em class="mpfin">' + TXTU.finM + "</em>" // K92: dohráno – všech 7 roků je vidět naráz, šipky nejsou potřeba
+      : yr < 5
       ? ""
-      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= Math.min(YMAX, yr) ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
   function mapYrs(N) {
-    const Y = Math.max(1, yr),
-      a = Math.max(1, Math.min(Y - 3, N - 1));
-    let h = '<div class="mpr">';
-    for (let k = a; k < a + 6; k++) {
-      const c = k <= Y ? (k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
+    // K92: nejvýš YMAX roků (řada končí rokem 7); po dohrání všech 7 karet naráz, každá jde vybrat
+    const F = yFin(),
+      Y = Math.max(1, Math.min(YMAX, yr)),
+      a = F ? 1 : Math.max(1, Math.min(Y - 3, N - 1, YMAX - 5));
+    let h = '<div class="mpr' + (F ? " fin" : "") + '">';
+    for (let k = a; k < (F ? YMAX + 1 : a + 6); k++) {
+      const c = F || k <= Y ? (F || k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
         v = rokVz(k),
         im = c === "qq" || c === "fr" ? "" : ' style="background-image:' + (v <= YRV ? "url(rok-" + v + ".jpg)" : YRS[v] || "url(rok-0.jpg)") + '"';
       h +=
@@ -92,7 +96,7 @@
     return h;
   }
   function mapPage() {
-    const N = Math.max(1, Math.min(yr >= 2 ? yr : 1, mapYr));
+    const N = Math.max(1, Math.min(yr >= 2 ? Math.min(YMAX, yr) : 1, mapYr));
     let h =
       '<div class="mapw"><div class="ak-map' +
       (N >= 2 ? " ym" : "") +
@@ -211,7 +215,7 @@
   function mapOpen(N) {
     const old = ov.querySelector(".mapw");
     if (old) old.remove();
-    mapYr = typeof N === "number" ? N : Math.max(1, yr);
+    mapYr = typeof N === "number" ? N : yFin() ? (yPick ? yP() : 1) : Math.max(1, yr); // K92: dohraný hráč vidí rok, který má vybraný
     // mapa se staví do plochy obrazovky (1280×720); kdyby žádná nebyla, vytvoří si prázdnou
     let host = ov.querySelector(".ak-st");
     if (!host) {
@@ -237,8 +241,18 @@
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const v = +b.dataset.yv;
-        if (v > Math.max(1, yr)) return shake(b);
+        if (v > Math.max(1, Math.min(YMAX, yr))) return shake(b);
         if (v < 1) return;
+        if (yFin()) {
+          // K92: po dohrání karta roku rovnou vybírá, co poletí tlačítko Hrát (mapa zůstane otevřená kvůli záchytným bodům)
+          yFinPick(v);
+          if (v < 2) selSec(0);
+          const go = document.getElementById("go");
+          if (go && screen === "menu") {
+            go.outerHTML = mnGoH();
+            document.getElementById("go").addEventListener("click", start);
+          }
+        }
         mapOpen(v);
       }),
     );
