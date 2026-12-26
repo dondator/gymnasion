@@ -397,7 +397,7 @@ const BW = mk([['Klára', 71340, 7], ['Tomáš', 48900, 5], ['Bára Nováková',
     await ev(() => { const T = __t; T.menu(); T.lbBoard({ all: [] }); T.lb(null); window.__frz = true; T.start(); for (let i = 0; i < 60; i++) T.step(1 / 60); T.n8die(); window.__frz = false; });
     await page.waitForFunction(() => __t.econ().screen === 'end', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(800);
-    ok(`H13 ${n}: klasický let po letu nemá tabulku týdne ani kartu odměny (cesta pasáží zůstala)`, await ev(() => !document.querySelector('.k79,.k79p,.k21e') && !!document.querySelector('.p3st') && !!document.querySelector('.p3p')));
+    ok(`H13 ${n}: klasický let po letu nemá tabulku týdne ani kartu odměny (cesta pasáží zůstala)`, await ev(() => !document.querySelector('.k79,.k79p,.k21e') && !!document.querySelector('.p3y') && document.querySelectorAll('.p3yn').length >= 9));
     allErrs.push(...errs.map((x) => 'K79 ' + n + ': ' + x));
     await browser.close();
   }

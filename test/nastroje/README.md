@@ -1497,3 +1497,23 @@ roky 3+ prošel jen bot pro). Nové pravidlo: příběh (rok 1) dohraje i prům�
 ## Rudý měsíc bez gadgetu (26. 12.)
 - `gadFx(id)` = `!K21.fly && gadHas(id)`: všechny herní účinky gadgetu se ptají `gadFx`, obchod dál `gadHas`. Slot gadgetu před startem Rudého měsíce i po letu zmizel,
   text pravidel: „Tady neplatí: vylepšení ani výbava · Platí: postava, pohon, stopa“. `test21.js` A2, A9, A11.
+
+## K81: po letu – celý rok jako cesta (26. 12.)
+- Vybraný návrh C z větve `poletu-navrhy`, postavený načisto v bloku K62 (`showEnd`, `path()`, styly `.p3y*`). Řada čísel `.p3st` a pruh jedné pasáže
+  `.p3p`/`.p3tr`/`.p3n`/`.p3t` (i `p3Tile`) jsou pryč. Rudý měsíc (K79) se nezměnil.
+- **Cesta `.p3y`** (1160 px): `.p3yn` = ikona každé pasáže roku (rok 1: 12 po 54 px, roky 2+: 8 po 64 px) + domek `.hm`; `px(q)` = střed q-té ikony.
+  Třídy: `d` = hotové před startem letu (tlumeně zelený lem a pruh `.p3ys.d`), `y` = proletěné v tomhle letu (žlutý lem, pruh `.p3ys.y`), `f` = zbytek
+  (plné tlumené barvy přepočtené v SVG funkcí `p3Dim`, žádný filtr), `nw` = naskočí. Pod ikonami čísla pasáží, pod nimi názvy kapitol `.p3yc` s barevnou
+  linkou (mezi kapitolami mezera; `on` = kapitoly tohohle letu).
+- **START** je žlutý štítek místo čísla pod ikonou, kde let začal (`.st`). Nad cestou by se při krátkém letu kryl s portrétem.
+- **Poloha**: portrét `.me` stojí v místě pádu, `yX = pravý okraj ikony + 5 + podíl × (mezera − 10)`; žlutý pruh končí přesně pod ním. Dokončená
+  kapitola / rok = portrét na další ikoně / domku. `data-a` (start), `data-k` (poslední pasáž), `data-u` (podíl), `data-x` na `.p3y` pro kontroly.
+- **Bez zdvojení**: procento je jen v nadpisu. U portrétu je cíl „další: Mrakodrapy“ (u poslední pasáže „další: domů“), po kapitole „hotovo!“ +
+  „další: …“, po roce „doma!“. Text stojí vpravo od portrétu; kdyby přečníval, přejde vlevo (`.r`, měří se po vykreslení).
+- **Soupeř** (`onRows`): věta `.p3rl` pod názvy kapitol (místo je vyhrazené vždy) a ve stejném roce malá hlavička `.rv` pod cestou v mezeře mezi
+  ikonami (20 px od okrajů mezery, takže nekryje čísla). Je-li hned za startem, štítek START uhne doleva (`.p3sl`).
+- **Dojezd**: portrét a žlutý pruh vyjedou ze startu za 0,8 s; při `isLowFx()` a po návratu (`quiet`) stojí hned na místě.
+- Telefon (`.k14s`): drobné písmo cesty 23–29 px, aby v 844×390 (měřítko 0,54) nekleslo pod 12 px.
+- `node test62.js`: 9 stavů (nově `male` = 9 %, `doma`) × 3 velikosti; u každého počet ikon + domek, zelené před startem, START, žlutý úsek od startu
+  po portrét, poloha v mezeře, text u portrétu, žádné „ještě N %“, písmo ≥ 12 px (1280 a 844), soupeř na cestě / jen věta, dojezd bez animace.
+  Upraveno kvůli nové stavbě: `test40.js` (bod 8 a 10), `test7.js`, `test21.js` H13. Snímky: `node k81shot.js [stavy] [1280,844,667,390]`.

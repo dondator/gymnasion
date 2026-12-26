@@ -5902,36 +5902,37 @@ body.tight .sh-root .sh-grid.k17g {
 .p3nr{position:absolute;left:40px;top:106px;display:flex;align-items:center;height:42px;padding:5px 20px 0;border-radius:14px;background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-yellow-d);font-size:23px;letter-spacing:.05em;text-transform:uppercase;transform:rotate(-2deg);box-sizing:border-box;white-space:nowrap}
 .p3:not(.qk) .p3nr{animation:akPop .35s .9s cubic-bezier(.2,.9,.3,1.5) both}
 .p3nr.rm{background:#7A3CF0;color:#fff;box-shadow:0 5px 0 #45199C}
-.p3st{display:flex;gap:8px;height:34px;margin-top:8px}
-.p3st i{width:34px;height:34px;box-sizing:border-box;padding-top:4px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-style:normal;font-size:20px;line-height:1;background:var(--ak-panel);color:var(--ak-ice);box-shadow:inset 0 0 0 2px var(--ak-track)}
-.p3st i.gp{margin-right:12px}
-.p3st i.ok{background:var(--ak-green);color:#fff;box-shadow:0 4px 0 var(--ak-green-d)}
-.p3st i.on{background:var(--ak-yellow);color:var(--ak-deep);box-shadow:0 4px 0 var(--ak-yellow-d)}
-.p3:not(.qk) .p3st i.nw{animation:akPop .3s var(--d) cubic-bezier(.2,.9,.3,1.5) both}
-.p3p{position:relative;display:flex;align-items:center;gap:20px;width:1160px;margin-top:84px;height:104px}
-.p3t{position:relative;display:block;flex:none;border:4px solid #fff;border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--ak-deep)}
-.p3t>svg{display:block;width:92px;height:86px;border-radius:12px}
-.p3t.nx{border-color:var(--ak-ice)}
-.p3tr{position:relative;flex:1;height:30px}
-.p3tr s{display:block;height:30px;border-radius:15px;background:var(--ak-track);overflow:hidden;box-shadow:0 5px 0 var(--ak-deep),0 0 0 3px var(--rc)}
-.p3tr s i{display:block;height:100%;border-radius:15px;background:linear-gradient(transparent 0 6px,#FFEB8A 6px 10px,transparent 10px) no-repeat 8px 0/calc(100% - 16px) 100%,var(--ak-yellow);transition:width .8s cubic-bezier(.3,.7,.3,1)}
-.p3tr .me,.p3tr .rv{position:absolute;display:flex;flex-direction:column;align-items:center;width:0}
-.p3tr .me{bottom:42px;transition:left .8s cubic-bezier(.3,.7,.3,1)}
-.p3tr .me img{border-radius:18px;border:4px solid var(--ak-yellow);background:#1FBF74;flex:none}
-.p3av{flex:none;border-radius:16px}.p3tr .me .p3av{margin-bottom:5px}.p3tr .p3av img,.p3rl .p3av img{width:100%;height:100%;border:0;border-radius:inherit}.p3tr .rv .p3av{margin:4px 0 2px;border-radius:11px}
-.p3tr .me::after{content:"";border:10px solid transparent;border-top-color:var(--ak-yellow);border-bottom:0}
-.p3tr .rv{top:36px}
-.p3tr .rv img{border-radius:12px;border:3px solid #fff;background:#3D8BFF;flex:none}
-.p3tr .rv::before{content:"";border:9px solid transparent;border-bottom-color:#fff;border-top:0}
-.p3tr .rv b{font-size:22px;white-space:nowrap;margin-top:7px}
-.p3tr .rv.l b{position:absolute;right:32px;top:18px}
-.p3rl{position:absolute;left:0;right:220px;top:118px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;white-space:nowrap}
+/* K81: celý rok jako jedna cesta (.p3y): ikony všech pasáží + domek, dřív hotové zeleně, tenhle let žlutě od STARTu po portrét, zbytek tlumeně */
+.p3y{position:relative;width:1160px;height:252px;margin-top:48px}
+.p3ys{position:absolute;top:calc(92px + var(--w)*.47 - 8px);height:16px;border-radius:8px;box-shadow:0 4px 0 var(--ak-deep)}
+.p3ys.g{background:var(--ak-track)}.p3ys.d{background:#0F7A4E}
+.p3ys.y{background:var(--ak-yellow);box-shadow:0 4px 0 var(--ak-yellow-d);transition:width .8s cubic-bezier(.3,.7,.3,1)}
+.p3yn{position:absolute;top:92px;width:var(--w);display:flex;flex-direction:column;align-items:center;gap:8px}
+.p3yn>svg{display:block;width:100%;height:calc(var(--w)*.94);box-sizing:border-box;border:3px solid var(--ak-track);border-radius:12px;background:var(--ak-panel);box-shadow:0 4px 0 var(--ak-deep)}
+.p3yn.d>svg{border-color:#0F7A4E}
+.p3yn.y>svg{border-color:var(--ak-yellow);box-shadow:0 0 0 3px var(--ak-yellow),0 5px 0 3px var(--ak-yellow-d)}
+.p3:not(.qk) .p3yn.nw>svg{animation:akPop .3s var(--d) cubic-bezier(.2,.9,.3,1.5) both}
+.p3yn>i{font-style:normal;font-size:23px;line-height:24px;height:24px;color:var(--ak-ice);white-space:nowrap}
+.p3yn.d>i{color:#3ED896}.p3yn.y>i{color:var(--ak-yellow)}
+.p3yn.st>i{box-sizing:border-box;padding:2px 9px 0;border-radius:8px;background:var(--ak-yellow);color:var(--ak-deep);font-size:20px;letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+.p3yn.st.p3sl>i{transform:translateX(calc((var(--w) - 100%)/2))}
+.p3yc{position:absolute;top:calc(92px + var(--w)*.94 + 38px);height:34px;box-sizing:border-box;border-top:5px solid var(--cc);padding-top:3px;font-size:23px;line-height:26px;white-space:nowrap;color:var(--ak-ice);text-align:center}
+.p3yc.on{color:#fff}
+.p3y .me,.p3y .rv{position:absolute;display:flex;flex-direction:column;align-items:center;width:0}
+.p3y .me{top:12px;z-index:2;transition:left .8s cubic-bezier(.3,.7,.3,1)}
+.p3y .me img{border-radius:17px;border:4px solid var(--ak-yellow);background:#1FBF74;flex:none}
+.p3av{flex:none;border-radius:16px}.p3y .p3av img{width:100%;height:100%;border:0;border-radius:inherit}
+.p3y .me::after{content:"";margin-top:3px;border:9px solid transparent;border-top-color:var(--ak-yellow);border-bottom:0}
+#ov .p3y .me b{position:absolute;left:44px;top:0;height:64px;display:flex;flex-direction:column;justify-content:center;font-size:27px;line-height:30px;color:var(--ak-yellow);white-space:nowrap;text-align:left}
+#ov .p3y .me.r b{left:auto;right:44px;text-align:right}
+.p3y .me small{font-size:23px;line-height:26px;color:var(--ak-ice)}
+.p3y .rv{top:calc(92px + var(--w)*.47 + 12px)}
+.p3y .rv::before{content:"";border:7px solid transparent;border-bottom-color:#fff;border-top:0}
+.p3y .rv img{border-radius:10px;border:3px solid #fff;background:#3D8BFF;flex:none}.p3y .rv .p3av{border-radius:10px}
+.p3rl{position:absolute;left:0;right:0;top:224px;height:28px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;white-space:nowrap}
 .p3rl span{padding-top:5px}.p3rl img{border-radius:9px;border:3px solid #fff;background:#3D8BFF}
-.p3n{position:relative;flex:none}
-.p3n b,.p3n em{position:absolute;right:0;white-space:nowrap;font-style:normal}
-#ov .p3n b{bottom:112px;font-size:32px;color:var(--ak-yellow)}
-.p3n em{top:114px;font-size:21px;color:var(--ak-ice)}
-#ov .p3ne b{bottom:auto;top:112px;font-size:28px}.p3ne em{display:none}
+.p3y+.p3got{margin-top:4px}
+.k14s .p3yn>i{font-size:25px}.k14s .p3yn.st>i{font-size:23px;padding:2px 6px 0;letter-spacing:.03em}.k14s .p3yc,.k14s .p3rl,.k14s .p3y .me small{font-size:25px}#ov .k14s .p3y .me b{font-size:29px}
 .p3got{display:flex;align-items:center;gap:22px;margin-top:62px;height:76px}
 .p3sum{display:flex;align-items:center;gap:14px;font-size:62px;line-height:1;height:66px;padding-top:6px;box-sizing:border-box;text-shadow:0 5px 0 var(--ak-deep);white-space:nowrap}
 .p3sum .ak-ic{font-size:54px;margin-top:-12px}
@@ -18923,8 +18924,8 @@ body.tight .sh-root .sh-grid.k17g {
     });
   }
   // ===================== konec bloku K18 (obrazovka po letu) =====================
-  // >>> K62 – OBRAZOVKA PO LETU (vybráno 24. 12.: návrh „Cesta“). Nadpis rok · pořadí pasáže · název · procento, pod ním řada všech pasáží
-  // roku a cesta právě letěnou pasáží (já nad ní, nejbližší soupeř z žebříčku pod ní), přírůstek dárků, Znovu a u něj Náskok a Štít.
+  // >>> K62 – OBRAZOVKA PO LETU (vybráno 24. 12.: návrh „Cesta“; K81 26. 12.: „Celý rok jako cesta“). Nadpis rok · pořadí pasáže · název ·
+  // procento, pod ním jedna cesta celým rokem (já nad ní, nejbližší soupeř z žebříčku pod ní), přírůstek dárků, Znovu a u něj Náskok a Štít.
   // Splněné mise, nová úroveň, medaile a posun v žebříčku jen naskočí a zmizí. Všechno ostatní je v okně Podrobnosti.
   showEnd.again = function () {
     showEnd(true);
@@ -18961,7 +18962,15 @@ body.tight .sh-root .sh-grid.k17g {
     } catch (e) {}
     return u ? '<img src="' + u + '" alt="" width="' + sz + '" height="' + sz + '">' : '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '">' + AKP.trophy + "</svg>";
   };
-  const p3Tile = (im, c) => '<span class="p3t' + c + '"><svg viewBox="0 0 64 60">' + lpSvg(im) + "</svg></span>";
+  // K81: obrázek pasáže v plných tlumených barvách (šedší a tmavší), bez filtru: přepočítá barvy v SVG
+  const p3Dim = (svg, sat, mix) =>
+    svg.replace(/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi, (m, h) => {
+      if (h.length === 3) h = h.replace(/./g, "$&$&");
+      const n = parseInt(h, 16),
+        y = 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255),
+        f = (c, t) => Math.round((c + (y - c) * sat) * (1 - mix) + t * mix);
+      return "rgb(" + f(n >> 16, 27) + "," + f((n >> 8) & 255, 42) + "," + f(n & 255, 94) + ")";
+    });
   // Náskok a Štít u Znovu: klepnutí dělá to samé co v menu (oneNx, K66): Náskok 0 ↔ 1, Štít 0 → 1 → 2 → 0
   function p3One(k) {
     const i = oneInfo(k),
@@ -19074,15 +19083,31 @@ body.tight .sh-root .sh-grid.k17g {
     }
     SK.v = bank;
     const badge = isBest ? '<div class="p3nr">' + TXTU.ribBest + "</div>" : R21 ? '<div class="p3nr rm">' + TXT21.name + "</div>" : "",
-      // řada pasáží roku: hotové zelené, tahle žlutá, další tmavé. Právě proletěné naskočí jedna po druhé.
-      steps = () =>
-        '<div class="p3st" role="img" aria-label="Pasáž ' + (z.k + 1) + " z " + nP + '">' +
-        Array.from({ length: nP }, (q, k) => '<i class="' + (k < z.k || (k === z.k && full) ? "ok" : k === z.k ? "on" : "") + (!quiet && F[0].k <= k && k <= z.k ? " nw" : "") + (!yMode && k % 3 === 2 && k < 11 ? " gp" : "") + '" style="--d:' + (0.3 + 0.12 * (k - F[0].k)).toFixed(2) + 's">' + (k + 1) + "</i>").join("") +
-        "</div>",
-      my = Math.max(3, Math.min(97, z.u * 100)),
-      path = () =>
-        '<div class="p3p ' + pzB(Y) + '">' + p3Tile(z.im, "") + '<div class="p3tr"><s><i style="width:' + (quiet ? z.u * 100 : 0) + '%"></i></s><span class="me" style="left:' + (quiet ? my : 3) + '%">' + p3Ava(null, 66, (N8.st().info || {}).ramecek) + "</span></div>" +
-        '<span class="p3n' + (z.u > 0.8 ? " p3ne" : "") + '">' + p3Tile(nIm, " nx") + "<b>" + (won ? "doma!" : next ? "hotovo!" : "ještě " + (100 - pc) + "\u00a0%") + "</b><em>" + nNm + "</em></span></div>",
+      // K81: celý rok jako jedna cesta. Ikony všech pasáží roku a domek; px(q) = střed q-té ikony. Dřív hotové (před startem letu) zeleně,
+      // tenhle let žlutě od ikony se štítkem START po portrét, zbytek tlumeně. Poloha v poslední pasáži = podíl mezery mezi ikonami
+      // (yX), takže je znát i 9 %. U portrétu není procento (je v nadpisu), ale cíl: jméno příští pasáže.
+      yW = nP > 8 ? 54 : 64,
+      ySt = (1160 - yW) / nP,
+      px = (q) => yW / 2 + q * ySt,
+      yA = F.length ? F[0].k : 0,
+      yX = full ? px(z.k + 1) : px(z.k) + yW / 2 + 5 + z.u * (ySt - yW - 10),
+      still = quiet || isLowFx(),
+      yCh = (k) => Math.min(3, (k / (nP / 4)) | 0),
+      yIm = (k) => (k >= nP ? 12 : yMode ? LPH[k] : k),
+      path = () => {
+        let o =
+          '<div class="p3y" style="--w:' + yW + 'px" role="img" aria-label="Pasáž ' + (z.k + 1) + " z " + nP + '" data-a="' + yA + '" data-k="' + z.k + '" data-u="' + z.u.toFixed(4) + '" data-x="' + yX.toFixed(1) + '">' +
+          '<s class="p3ys g" style="left:' + px(0) + "px;width:" + (px(nP) - px(0)) + 'px"></s>' + (yA > 0 ? '<s class="p3ys d" style="left:' + px(0) + "px;width:" + (px(yA) - px(0)) + 'px"></s>' : "") +
+          '<s class="p3ys y" style="left:' + px(yA) + "px;width:" + (still ? yX - px(yA) : 0) + 'px"></s>';
+        for (let c = 0; c < 4; c++) o += '<span class="p3yc' + (yCh(yA) <= c && c <= yCh(z.k) ? " on" : "") + '" style="left:' + (px((c * nP) / 4) - yW / 2) + "px;width:" + ((nP / 4 - 1) * ySt + yW) + "px;--cc:" + LPC[c] + '">' + PAS[c].n + "</span>";
+        for (let k = 0; k <= nP; k++) {
+          const c = k === nP ? (won ? "y hm" : "f hm") : k < yA ? "d" : k <= z.k ? "y" + (quiet ? "" : " nw") : "f",
+            svg = lpSvg(yIm(k));
+          o += '<span class="p3yn ' + c + (k === yA ? " st" : "") + '" style="left:' + (px(k) - yW / 2) + "px;--d:" + (0.3 + 0.12 * (k - yA)).toFixed(2) + 's"><svg viewBox="0 0 64 60">' + (c[0] === "f" ? p3Dim(svg, 0.7, 0.45) : c === "d" ? p3Dim(svg, 0.25, 0.2) : svg) + "</svg>" + (k < nP ? "<i>" + (k === yA ? "start" : k + 1) + "</i>" : "") + "</span>";
+        }
+        const dal = "<span><small>další:</small> " + (nIm === 12 ? "domů" : nNm) + "</span>";
+        return o + '<span class="me" style="left:' + (still ? yX : px(yA)) + 'px">' + p3Ava(null, 56, (N8.st().info || {}).ramecek) + "<b>" + (won ? "<span>doma!</span>" : next ? "<span>hotovo!</span>" + dal : dal) + "</b></span></div>";
+      },
       PM = R21 ? null : postupSc(postupMy());
     ov.innerHTML =
       '<div class="ak-st scr ak-end p3' + (R21 ? " k21e" : "") + (quiet ? " qk" : "") + (next ? " p3nxt" : "") + (isLowFx() ? " p3lo" : "") + '">' +
@@ -19090,7 +19115,7 @@ body.tight .sh-root .sh-grid.k17g {
       '<div class="p3a">' + badge +
       (R21
         ? '<div class="p3h">' + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
-        : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + steps() + path()) +
+        : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + path()) +
       '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
       '<div class="p3b">' + ones[0] + (next ? BT("next", TXTU.next) : BT("retry", TXTU.again)) + ones[1] + "</div>" +
       '<div class="p3sq">' + akSq("akHome", "home", TXTU.home).replace("</button>", ((od().b && od().b !== "naskok") || od().n.length ? '<i class="odt"></i>' : "") + "</button>") + (mnVidi("mapa") ? akSq("mapB", "map", TXTU.map) : "") + (next ? akSq("goR", "retry", TXTU.again) : "") + "</div>" +
@@ -19116,13 +19141,15 @@ body.tight .sh-root .sh-grid.k17g {
       });
     } else akSelBack();
     root.classList.toggle("k14s", root.getBoundingClientRect().width < 896); // telefon: větší drobné písmo
-    // cesta dojede na místo, počet dárků a skóre Rudého měsíce doběhnou od nuly
+    // K81: cíl u portrétu stojí vpravo; kdyby přečníval cestu, přejde vlevo (měří se skutečná šířka textu)
+    if (!R21 && yX + 44 + $(".p3y .me b").offsetWidth > 1160) $(".p3y .me").classList.add("r");
+    // cesta dojede na místo (při méně efektech tam stojí hned), počet dárků a skóre Rudého měsíce doběhnou od nuly
     if (!quiet) {
-      if (!R21)
+      if (!R21 && !still)
         setTimeout(() => {
           if (!root.isConnected) return;
-          $(".p3tr s i").style.width = z.u * 100 + "%";
-          $(".p3tr .me").style.left = my + "%";
+          $(".p3ys.y").style.width = yX - px(yA) + "px";
+          $(".p3y .me").style.left = yX + "px";
         }, 260);
       const cs = $(".p3sum span"),
         cn = R21 && $("#cnt"),
@@ -19145,7 +19172,7 @@ body.tight .sh-root .sh-grid.k17g {
         odUloz();
       },
       add = p3Run($(".p3cel"), C, naskok);
-    // žebříček dorazí až po odpovědi serveru: soupeř stojí na cestě, jen když je ve stejné pasáži jako konec letu; jinak je věta pod cestou.
+    // žebříček dorazí až po odpovědi serveru: soupeř (nejbližší nad hráčem) má větu pod cestou a ve stejném roce i hlavičku na cestě.
     // Rudý měsíc: místo v týdnu a kolik chybí na vyšší.
     const onRows = (rows, d) => {
       if (!root.isConnected) return;
@@ -19156,10 +19183,12 @@ body.tight .sh-root .sh-grid.k17g {
       if (!quiet && d && d.rank && d.rank_old != null && d.rank < d.rank_old) add({ c: "ptr", ic: "trophy", h: TXTU.k11lb, t: "Teď jsi na " + d.rank + ". místě" });
       const v = p3Riv(rows);
       if (!v || v.sc <= sc) return; // tenhle let ho už překonal (server o něm ještě neví)
-      if (v.b.N === Y && v.b.i === z.im && !full) {
-        const u = Math.max(3, Math.min(97, v.b.u * 100));
-        $(".p3tr").insertAdjacentHTML("beforeend", '<span class="rv' + (u > 62 ? " l" : "") + '" style="left:' + u + '%">' + p3Ava(v.look, 44, v.fr) + "<b>" + esc(v.nm) + " " + v.b.pc + "\u00a0%</b></span>");
-      } else $(".p3p").insertAdjacentHTML("beforeend", '<span class="p3rl">' + p3Ava(v.look, 34, v.fr) + "<span>" + v.tx + "</span></span>");
+      // K81: je-li ve stejném roce, jeho hlavička visí pod cestou v mezeře mezi ikonami (čísla pasáží jsou pod ikonami, nepřekryje je);
+      // kdo to je a o kolik je dál, říká věta pod cestou
+      const rk = v.b.home ? nP - 1 : Math.max(0, Math.min(nP - 1, v.b.k - 1));
+      if (v.b.N === Y && rk === yA) $(".p3yn.st").classList.add("p3sl"); // štítek START uhne doleva, hlavička je hned za ním
+      if (v.b.N === Y) $(".p3y").insertAdjacentHTML("beforeend", '<span class="rv" data-k="' + rk + '" style="left:' + (px(rk) + yW / 2 + Math.max(20, Math.min(ySt - yW - 20, 5 + v.b.u * (ySt - yW - 10)))).toFixed(1) + 'px">' + p3Ava(v.look, 30, v.fr) + "</span>");
+      $(".p3y").insertAdjacentHTML("beforeend", '<span class="p3rl">' + p3Ava(v.look, 30, v.fr) + "<span>" + v.tx + "</span></span>");
     };
     if (GYW) GYW.endBoard($("#k11B") || document.createElement("button"), 3, quiet, !!R21, onRows);
     else if (R21) onRows(null);
