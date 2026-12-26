@@ -1448,3 +1448,22 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   (slot Gadget, zamčený druhý Štít, nabídka dne na gadget); jeho záložky Dílna a Šatna vedou zpátky do nových obrazovek.
 - Řada výbavy v menu (`.dl4`): ikona a cena/stav nahoře, název pod nimi, vše 23 px z 1280 = aspoň 12 px na telefonu. Zamčené Gadgety mají jen název, klepnutí řekne, kdy se odemknou.
 - Kontroly: `node test75.js` (97, podvržený server; `OUT=složka` → `satna-*`, `menu*` v obou velikostech); projde v obou velikostech každý kus.
+
+## K79: Rudý měsíc po letu – tabulka týdne a posun (26. 12.)
+- Blok „K79“ ve hře (`// >>> K79`, před `K21C`). Po letu Rudého měsíce (`showEnd`, větev `R21`) je hlavním prvkem tabulka Týden místo
+  fialového pruhu krajin (`k21Strip` v kódu zůstal, po letu se už nekreslí; `k18Fill` se pro něj nevolá). Klasický let beze změny.
+- `k79H()` – kostra (`.k79`: hlavička `.k21ph` „Týden“ + čas do konce týdne, seznam `#k79L.k79l`, řádek `#k79N.k79n`).
+  `k79Fill(root, rows, d, o)` – naplní ji, až dorazí řádky týdne (`GYW.endBoard(…, rm)` volá `onRows(rows, d)`, nově i s odpovědí letu `d`):
+  okno `K79.N` = 5 řádků (`k79Win`: hráč v první trojici → 1.–5.; jinak dva nad ním, on, dva pod ním; při posunu o 3 a víc jen jeden nad ním),
+  řádky jsou `.k21r` z obrazovky před startem, vlastní `.k21r.me` fialový.
+- Posun: `k = d.rank_old − pořadí v tabulce` (jen při `d.new_best`). Řádek hráče začne o `k` řádků níž (nejvýš na spodku okna) se starým
+  pořadím, přeskočení o řádek výš; po `K79.AT` ms vyjede na místo (`.k79a`, `K79.MOVE`) a naskočí zelený štítek `.k79u` (CSS trojúhelník + počet
+  míst, `aria-label` „o N výš“). Při „méně efektů“ a při návratu na obrazovku (`quiet`) bez animace, štítek hned.
+- Pod tabulkou `.k79n`: „Nový rekord týdne · kolo N“ (žlutě, `.nr`), jinak „Tento let X · rekord týdne Y“. Vpravo karta `.k79p`
+  „Kdyby týden skončil teď“ (`k21Place`: místo, odměna, „do N. místa chybí X“ / u 1. místa `TXT21.top`) – nahrazuje řádek `.p3wk`.
+- Bez serveru: `k21OffH` v seznamu (`.k79l.off`) + vlastní řádek s rekordem týdne, karta odměny není. Prázdný týden: `TXT8.empty`.
+- Slot gadgetu po letu Rudého měsíce není. Háček `__t.k79()` = `{ st: ok|off|empty, n, me, up, from, anim, pos, done }`.
+- Kontroly: `node test21.js` – 142 (B8, B10, B11 přepsané na tabulku a kartu; E3–E4 místo dřívějších E3–E6 o pruhu; nové H1–H13 v 1280×720
+  a 844×390: stará pozice před dojezdem, 5 řádků kolem hráče, fialový řádek, štítek se šipkou a počtem míst, žádný pruh a slot gadgetu,
+  bez posunu, první trojice, posun o 4 při „méně efektů“, bez připojení, klasika bez K79, vejde se a písmo aspoň 12 px).
+- `node k79shot.js složka` – obrázky `posun`, `bezposunu`, `offline`, `prvni`, `dole` (+ `-844`) a `posun-start` (uprostřed dojezdu).
