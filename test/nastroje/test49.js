@@ -135,6 +135,7 @@ const VP = { pc: [{ width: 1280, height: 720 }], tl: [{ width: 844, height: 390 
   await G.ctx.close();
   G = await game(); await G.page.click('#akSetB');
   r = await G.ev(() => [!!document.querySelector('#pzO'), document.querySelector('#pzL').textContent, document.querySelector('#pzI').getAttribute('href')]); ok('host: místo Odhlásit se je Přihlásit se', !r[0] && r[1] === 'Přihlásit se' && r[2] === 'index.html', r);
+  r = await G.ev(() => ['pzL', 'pzU'].map((i) => document.getElementById(i).getAttribute('href')).concat(document.getElementById('pzU').textContent)); ok('K92-ucet host: Přihlásit se vede na formulář, Založit účet na nového hráče', r[0] === 'index.html?ucet=mam' && r[1] === 'index.html?ucet=novy' && r[2] === 'Založit účet', r);
   await G.page.click('#pzI'); await G.page.waitForURL(/index\.html$/); ok('Úvodní stránka vede na přihlášení', true); await G.ctx.close();
 
   // ---------- 5) vejde se, dotykové plochy, tažení prstem

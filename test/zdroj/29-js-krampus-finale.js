@@ -14,6 +14,7 @@
     const scr = ov.querySelector(".scr");
     if (!scr) return;
     N8.menu();
+    UCN.check(); // K92-ucet: nabídka účtu hostovi
     if (FEAT.badges) {
       medCheck(null, false);
       featBdgB(scr);

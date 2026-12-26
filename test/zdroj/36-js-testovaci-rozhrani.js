@@ -67,6 +67,7 @@
       k44: () => ({ K, Kcap, perf, PERF, KST, min: kMin(wrap.offsetWidth || W), txt: perfTxt() }),
       k44do: { tick: perfTick, hold: perfHold },
       n8do: N8,
+      ucn: UCN, // K92-ucet: nabídka účtu hostovi
       n8u: N8U,
       // K35: režim měření
       mer: () => ({ on: MER.on, blk: MER.blk, cur: MER.cur, sh: MER.sh, fl: MER.fl, log: MER.log, last: MER.last, B: MERB, text: MER.on ? merText() : "", dn: yDnK(), v: baseV(t), hhOn, ONE, screen }),

@@ -9,13 +9,13 @@ const U = '00000000-0000-0000-0000-0000000000e1';
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { bad++; console.log('SELHALO', m); } };
 const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : Array.isArray(v) ? 'array[' + v.map(lit).join(', ') + ']::text[]' : typeof v === 'object' ? "'" + JSON.stringify(v).replace(/'/g, "''") + "'::jsonb" : "'" + String(v).replace(/'/g, "''") + "'");
-function rpc(fn, args) {
+function rpc(fn, args, uid) {
   const set = psql(`select proretset from pg_proc where proname = '${fn}' limit 1`) === 't';
   const call = `public.${fn}(${Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')})`;
   const q = set ? `select coalesce(jsonb_agg(x), '[]') from ${call} x` : `select to_jsonb(${call})`;
   try {
     const out = execFileSync('psql', ['-U', 'postgres', '-d', DB, '-At', '-v', 'ON_ERROR_STOP=1', '-c',
-      `select set_config('request.jwt.claim.sub', '${U}', false); set role authenticated; ${q}`], { encoding: 'utf8' }).trim().split('\n');
+      `select set_config('request.jwt.claim.sub', '${uid || U}', false); set role authenticated; ${q}`], { encoding: 'utf8' }).trim().split('\n');
     return { data: JSON.parse(out[out.length - 1] || 'null'), error: null };
   } catch (e) { return { data: null, error: { message: String(e.stderr || e.message).slice(0, 300) } }; }
 }
@@ -202,6 +202,69 @@ function rpc(fn, args) {
   t(await page.evaluate(() => /Bez připojení/.test((document.querySelector('.k11be') || {}).textContent || '')), 'značka je v okně po letu');
   await page.evaluate(() => { window.__rpc = window.__rpcOk; });
   t(errs.length === 0, 'bez chyb na stránce ' + JSON.stringify(errs));
+  // ---------- K92-ucet: PŘEVOD POSTUPU HOSTA DO NOVÉHO ÚČTU ----------
+  // Stav, jaký nechá přihlašovací stránka po založení účtu (kontroluje ho test/nastroje/prihlaseni.js): postup hosta přepsaný pod
+  // nový účet + značka gy-prevod. Hra ho má jednou poslat serveru a nic neztratit; podruhé převod nejde.
+  const POSTUP = { tv: '3', fl: '23', cs: '{}', upv: '4', yr: '0', pas: '1', sec: '5', bank: '3210', own3: '["char:santa","rocket:rk","trail:fire","char:santaB"]', up: '{"mag":2,"x2":1}', gad: '["bag2"]',
+    stat: '{"v":1,"fl":23,"air":2400,"lng":95,"g":5200,"gMx":410,"del":140,"near":90,"row":60}', med: '{"got":{"p1":"2026-12-26"},"clm":{"p1":"2026-12-26"},"seen":1,"v":2}', k7lv: '{"lvl":4,"st":3,"tot":80}', lowfx: '1' };
+  async function hrac(uid, jm) {
+    psql(`insert into auth.users(id, email) values ('${uid}', '${jm}@hrac.gymnasion.app'); insert into profiles(id, role, display_name, login_slug) values ('${uid}', 'guest', '${jm}', '${jm}')`);
+    const c = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await c.route(/^https?:/, (r) => r.abort());
+    await c.exposeFunction('__rpc', (fn, a) => rpc(fn, a, uid));
+    await c.addInitScript(([sid, P]) => {
+      sessionStorage.setItem('gy-user-test', JSON.stringify({ sid, name: 'Nový', cls: 'Web', teach: false, web: true, test: true, t: new Date().toISOString() }));
+      if (!localStorage.getItem('__jednou')) {
+        localStorage.setItem('__jednou', '1');
+        for (const k in P) localStorage.setItem('xm:' + sid + ':' + k, P[k]);
+        localStorage.setItem('gy-prevod', JSON.stringify({ sid, t: Date.now() }));
+      }
+      const cl = { rpc: (fn, a) => window.__rpc(fn, a), from: () => ({ select: () => cl, eq: () => cl, maybeSingle: () => Promise.resolve({ data: null }) }), auth: { getSession: () => Promise.resolve({ data: {} }) } };
+      window.supabase = { createClient: () => cl };
+    }, ['T-' + uid, POSTUP]);
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errs.push('převod: ' + e));
+    await p.goto('file://' + path.resolve(__dirname, '../../hra.html'));
+    return { c, p };
+  }
+  const stav = (p) => p.evaluate(() => { const e = __t.econ(), sid = JSON.parse(sessionStorage.getItem('gy-user-test')).sid, L = (k) => localStorage.getItem('xm:' + sid + ':' + k);
+    return { bank: e.bank, mag: e.upl.mag, x2: e.upl.x2, pas: e.pasU, sec: e.secU, own: L('own3'), gad: L('gad'), lowfx: L('lowfx'), fl: L('fl'), clm: JSON.parse(L('med') || '{}').clm, zn: JSON.parse(localStorage.getItem('gy-prevod') || 'null'), say: (document.querySelector('.n8say') || {}).textContent || '', pen: __t.n8().pen }; });
+  const U2 = '00000000-0000-0000-0000-0000000000e2', U3 = '00000000-0000-0000-0000-0000000000e3';
+  let h = await hrac(U2, 'novacek');
+  await h.p.waitForFunction(() => window.__t && __t.n8().pen === true && !localStorage.getItem('gy-prevod'), null, { timeout: 15000 }).catch(() => {});
+  await h.p.waitForTimeout(800);
+  let q = await stav(h.p);
+  t(q.bank === 3210 && q.mag === 2 && q.x2 === 1 && /santaB/.test(q.own) && /bag2/.test(q.gad) && q.pas === 1 && q.sec === 5 && q.fl === '23' && q.lowfx === '1' && q.clm.p1,
+    'převod: nový účet má ve hře stejný rok, úseky, dárky, koupené věci, vylepšení, medaile i nastavení ' + JSON.stringify(q));
+  t(!q.zn && /Postup je uložený v účtu/.test(q.say), 'převod: značka je pryč a hráč to ví: „' + q.say + '“');
+  t(psql(`select darky || ':' || own::text || ':' || gad::text || ':' || (up->>'mag') || ':' || lvl || ':' || (med ? 'p1') from nr_penize where user_id = '${U2}'`) === '3210:["char:santaB"]:["bag2"]:2:4:true',
+    'převod: peněženka na serveru = co měl host: ' + psql(`select darky || ':' || own::text || ':' || gad::text || ':' || (up->>'mag') || ':' || lvl from nr_penize where user_id = '${U2}'`));
+  t(psql(`select pos from nr_prevod where user_id = '${U2}'`) === '200' && psql(`select nr_start_ok('${U2}', 1, 200) is null`) === 't', 'převod: server odemkl úsek, kam host doletěl');
+  await h.p.waitForFunction(() => false, null, { timeout: 1500 }).catch(() => {});
+  t(+psql(`select (data->>'bank')::int from nr_postup where user_id = '${U2}'`) === 3210, 'převod: záloha postupu na serveru');
+  await h.p.reload(); await h.p.waitForFunction(() => window.__t && __t.n8().pen === true, null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(600);
+  q = await stav(h.p);
+  t(q.bank === 3210 && q.mag === 2 && /santaB/.test(q.own) && psql(`select count(*) from nr_pen_pohyb where user_id = '${U2}' and druh = 'prevod'`) === '1', 'převod: po novém načtení stejný stav, na serveru jediný zápis');
+  t(rpc('nr_ucet_prevod', { p: { d: 99999 } }, U2).data.duvod === 'uz' && psql(`select darky from nr_penize where user_id = '${U2}'`) === '3210', 'převod nejde dvakrát');
+  // let z převzatého úseku server otevře (dostane se do žebříčku)
+  t(rpc('nr_let_start', { p_yr: 1, p_pos: 200 }, U2).data.ok === true, 'převod: let z převzatého úseku server přijme');
+  await h.c.close();
+  // nová hra × starý server (SQL ještě není nahrané): hráč se dozví pravdu, hra to zkusí znovu; po nahrání SQL se věci vrátí
+  psql('drop function public.nr_ucet_prevod(jsonb)');
+  h = await hrac(U3, 'pozdejsi');
+  await h.p.waitForFunction(() => window.__t && __t.n8().pen === true, null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(800);
+  q = await stav(h.p);
+  t(q.bank === 0 && q.pas === 1 && q.sec === 5 && q.fl === '23' && q.zn && q.zn.p && q.zn.p.d === 3210 && q.zn.r === 1 && /zatím nepřenesly/.test(q.say),
+    'starý server: postup zůstal, dárky a věci zatím ne, značka je drží a hráč to ví: „' + q.say + '“ ' + JSON.stringify({ bank: q.bank, zn: q.zn && q.zn.p && q.zn.p.d }));
+  await h.p.reload(); await h.p.waitForFunction(() => window.__t && __t.n8().pen === true, null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(800);
+  q = await stav(h.p);
+  t(q.bank === 0 && q.zn && !q.say, 'starý server: při dalším spuštění se zkouší znovu, už bez řečí');
+  execFileSync('psql', ['-U', 'postgres', '-d', DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.resolve(__dirname, '../nr11_ucet.sql')], { stdio: 'ignore' });
+  await h.p.reload(); await h.p.waitForFunction(() => window.__t && __t.n8().pen === true && !localStorage.getItem('gy-prevod'), null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(800);
+  q = await stav(h.p);
+  t(q.bank === 3210 && q.mag === 2 && /santaB/.test(q.own) && /bag2/.test(q.gad) && !q.zn, 'po nahrání SQL: dárky, věci a vylepšení se do účtu vrátily ' + JSON.stringify({ bank: q.bank, own: q.own, gad: q.gad }));
+  await h.c.close();
+  t(errs.length === 0, 'převod: bez chyb na stránce ' + JSON.stringify(errs));
   await browser.close();
   console.log(bad ? `SELHALO ${bad}, OK ${ok}` : `OK ${ok} kontrol průchodu`);
   process.exit(bad ? 1 : 0);

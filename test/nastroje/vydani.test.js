@@ -107,8 +107,8 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   ok('manifest: název, start, rozsah a ikony', M.n === 'Vánoční rozvážka' && M.s === '/gymnasion/' && M.c === '/gymnasion/' && M.ic && M.ap, M);
   const W = await p.evaluate(() => navigator.serviceWorker.ready.then((q) => ({ sc: new URL(q.scope).pathname, js: new URL(q.active.scriptURL).pathname })));
   ok('service worker: /gymnasion/sw.js pro celou ostrou hru', W.sc === '/gymnasion/' && W.js === '/gymnasion/sw.js', W);
-  ok('host bez účtu je i v ostré hře (malé tlačítko)', await p.isVisible('#host'));
-  await p.click('#tReg'); await p.fill('#nick', 'Dodo'); await p.fill('#pin', '123456'); await p.fill('#pin2', '123456'); await p.click('#goBtn');
+  ok('hra bez účtu je i v ostré hře výchozí cesta (velké HRÁT, formulář až za Mám účet)', (await p.isVisible('#hrat')) && !(await p.isVisible('#f')));
+  await p.click('#mam'); await p.click('#tReg'); await p.fill('#nick', 'Dodo'); await p.fill('#pin', '123456'); await p.fill('#pin2', '123456'); await p.click('#goBtn');
   await p.waitForSelector('#in:not([hidden])');
   ok('značka zdroje se po registraci odešle', (await rpc()).some((q) => q[0] === 'nr_zdroj' && q[1] === 'skola'), await rpc());
   await p.click('#play'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go'); await p.waitForTimeout(1500);
@@ -123,7 +123,7 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   await p.evaluate(() => { dispatchEvent(new Event('pagehide')); }); await p.waitForTimeout(300);
   let R = await rpc(); ok('postup jde na server s verzí 4, stará rozhraní (submit_flight, lb) hra nevolá', R.some((q) => q[0] === 'nr_postup_uloz' && q[1] === 4) && !R.some((q) => /^(submit_flight|lb)$/.test(q[0]) || (q[0] === 'nr_postup_uloz' && q[1] !== 4)), R);
   await p.click('#akSetB'); await p.click('#pzI'); await p.waitForSelector('#in:not([hidden])'); ok('zpět ze hry na přihlášení', /\/gymnasion\/index\.html$/.test(p.url()), p.url());
-  await p.click('#out'); await p.waitForSelector('#host:not([hidden])'); await p.click('#host'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
+  await p.click('#out'); await p.waitForSelector('#zpet:not([hidden])'); await p.click('#zpet'); await p.waitForSelector('#uvod:not([hidden])'); await p.click('#hrat'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
   const nR = (await rpc()).length; await p.click('#go'); await p.waitForTimeout(1500);
   ok('host: hra běží, na server nejde nic', (await rpc()).length === nR && (await p.evaluate(() => JSON.parse(sessionStorage.getItem('gy-user-vr')).sid)) === 'V-host');
   await p.goto(O + 'ucitel.html'); await p.waitForTimeout(400); ok('učitelská stránka se načte s js/sb.js', await p.evaluate(() => typeof nickEmail === 'function' && /učitel/i.test(document.title)));
@@ -134,8 +134,8 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   // 2b) K83: po první návštěvě je v mezipaměti celý seznam a hudba; Range z mezipaměti; hudba bez připojení
   ({ ctx, p } = await novy());
   await p.evaluate(() => Promise.all(['rozvazka-ostra-v1', 'rozvazka-test-v1'].map((k) => caches.open(k).then((c) => c.put('x', new Response('x'))))));
-  await p.goto(O); await p.waitForSelector('#host:not([hidden])'); await p.evaluate(() => navigator.serviceWorker.ready); dotazy.length = 0;
-  await p.click('#host'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
+  await p.goto(O); await p.waitForSelector('#uvod:not([hidden])'); await p.evaluate(() => navigator.serviceWorker.ready); dotazy.length = 0;
+  await p.click('#hrat'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
   ok('hudba se do mezipaměti nestahuje dřív, než je hra otevřená', !dotazy.some((q) => /^hudba\/\w+\.mp3$/.test(q)), dotazy.filter((q) => /^hudba/.test(q)));
   const SWK = fs.readFileSync(path.join(KOR, 'sw.js'), 'utf8'), VK = verze(SWK), SK = pole(SWK, 'SOUBORY'), HK = pole(SWK, 'HUDBA');
   const cti = () => p.evaluate(async (O) => { const o = {}; for (const k of await caches.keys()) o[k] = (await (await caches.open(k)).keys()).map((r) => r.url.replace(O, '')); return o; }, O);
@@ -168,7 +168,7 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   }
   // 4) knihovna Supabase nedostupná (bez připojení, blokovaná síť): host si zahraje
   ({ ctx, p } = await novy(false)); const e0 = errs.length;
-  await p.goto(O); await p.waitForSelector('#host:not([hidden])'); await p.click('#host'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go', { timeout: 8000 }).catch(() => {});
+  await p.goto(O); await p.waitForSelector('#uvod:not([hidden])'); await p.click('#hrat'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go', { timeout: 8000 }).catch(() => {});
   ok('bez knihovny Supabase: přihlášení i hra (host) se otevřou bez chyby', !!(await p.$('#go')) && errs.length === e0, errs.slice(e0)); await ctx.close();
   // 5) návrat ke staré hře (v dočasné složce)
   sp('--zpet', '--do=' + A); kor = A; ({ ctx, p } = await novy()); await p.goto(O + 'hra.html'); await p.waitForSelector('#auth:not([hidden])'); ok('po návratu: adresa nové hry vede na starou', /Noční rozvážka/.test(await p.title()), p.url()); await ctx.close();

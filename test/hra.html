@@ -5485,6 +5485,10 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .ak-chip.red{background:var(--ak-red);box-shadow:0 6px 0 var(--ak-red-d);color:#fff}
 #ov .ak-chip.blue{background:var(--ak-blue);box-shadow:0 6px 0 var(--ak-blue-d);color:#fff}
 .nst{display:flex;gap:20px;width:100%;margin-top:4px}
+/* K92-ucet: host – tři tlačítka vedle sebe přes oba sloupce */
+.nsu{grid-column:1/-1;display:flex;gap:20px}
+#ov .nsu .ak-chip{flex:1 1 0;width:0;justify-content:center}
+#ov .ak-chip.yel{background:var(--ak-yellow);box-shadow:0 6px 0 var(--ak-yellow-d);color:var(--ak-deep)}
 #ov .nst .ak-fso{flex:1 1 0;width:0;height:52px;margin:0}
 #pzK{font-size:20px;line-height:20px;color:var(--ak-ice);margin:-4px 0 -18px}
 .nso p{margin:0;font-size:26px;line-height:1.2;color:var(--ak-ice);text-align:center}
@@ -13550,8 +13554,12 @@ body.tight .sh-root .sh-grid.k17g {
     }
     return (
       '<div class="ak-pzp set"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXTU.settings +
-      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + '<hr><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + "</a>" +
-      (akAcc() ? '<button class="ak-chip red" id="pzO">' + TXTU.out + "</button>" : '<a class="ak-chip blue" id="pzL" href="index.html">' + TXTU.login + "</a>") + "</div>" +
+      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + "<hr>" +
+      // K92-ucet: host má vedle sebe Úvodní stránku, Přihlásit se a Založit účet (trvalá cesta k účtu); hráč s účtem jako dřív
+      (akAcc()
+        ? '<a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + '</a><button class="ak-chip red" id="pzO">' + TXTU.out + "</button>"
+        : '<div class="nsu"><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + '</a><a class="ak-chip blue" id="pzL" href="index.html?ucet=mam">' + TXTU.login + '</a><a class="ak-chip yel" id="pzU" href="' + UCN.URL + '">' + UCN.T.ano + "</a></div>") +
+      "</div>" +
       (GU.test ? '<div class="nst"><button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button><button class="ak-chip ak-fso" id="pzMer">' + TXT35.mer + '</button><button class="ak-chip ak-fso" id="pzSnd">' + TXT35.snd + "</button></div>" : "") +
       res + "</div>"
     );
@@ -18273,6 +18281,7 @@ body.tight .sh-root .sh-grid.k17g {
           if (ZKUS && d && d.spusteno) {
             S.ven = true;
             S.avail = S.pen = false;
+            pvZnacka(null); // K92-ucet: místní ekonomika, převzatý postup hosta je v zařízení celý
             return false;
           }
           S.avail = true;
@@ -18287,7 +18296,9 @@ body.tight .sh-root .sh-grid.k17g {
           // K71: první menu po načtení vzniká dřív, než server odpoví, a pull() se tehdy přeskočí → postup z jiného zařízení dotáhnout teď
           setTimeout(() => { if (st === "menu" && screen === "menu") pull(); }, 0);
           // K30: peněženka na serveru (chybějící nr_pen_stav = starší SQL → místní ekonomika)
-          rpc("nr_pen_stav")
+          // K92-ucet: převod postupu hosta musí proběhnout dřív, než stav serveru přepíše dárky a koupené věci v zařízení
+          prevod()
+            .then(() => rpc("nr_pen_stav"))
             .then((r) => PEN.apply(r && r.pen))
             .then(() => PEN.flush())
             .then(() => NAB.load()) // K51: nabídka dne
@@ -18303,6 +18314,86 @@ body.tight .sh-root .sh-grid.k17g {
           return false;
         });
     }
+    // >>> K92-ucet: PŘEVOD POSTUPU HOSTA DO NOVÉHO ÚČTU. Přihlašovací stránka po založení účtu přepíše klíče hosta pod nový účet
+    // (rok, pasáže, medaile, mise, statistiky, nastavení jsou tím hotové) a nechá značku gy-prevod = { sid, t }. Dárky, koupené
+    // věci a vylepšení ale u účtu drží server (PEN): hra je proto JEDNOU pošle funkci nr_ucet_prevod, dřív než načte stav
+    // peněženky. Co posílá, si při prvním pokusu uloží do značky (p) – kdyby server funkci ještě neuměl (starší SQL), jeho
+    // prázdná peněženka věci v zařízení přepíše, ale značka je drží a hra to zkouší při každém spuštění dál (7 dní od založení).
+    // Hráč se dozví pravdu jednou větou (TXP). Server převod přijme jen jednou a jen do čerstvého účtu, se stropy.
+    const PVK = "gy-prevod",
+      TXP = {
+        ok: "Postup je uložený v účtu.",
+        cast: "Postup je v účtu. Část dárků nebo věcí se přenést nepodařila.",
+        zatim: "Postup máš v účtu. Dárky a koupené věci se zatím nepřenesly.",
+        ne: "Postup máš v účtu. Dárky a koupené věci se přenést nepodařilo.",
+      };
+    let pvMsg = "";
+    function pvZnacka(m) {
+      try { m ? localStorage.setItem(PVK, JSON.stringify(m)) : localStorage.removeItem(PVK); } catch (e) {}
+    }
+    function pvCti() {
+      try {
+        const m = JSON.parse(localStorage.getItem(PVK) || "null");
+        if (m && Date.now() - m.t > 7 * 864e5) return pvZnacka(null), null; // po týdnu už server převod nepřijme
+        return m && m.sid === SID ? m : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    // co měl host v zařízení (tvar pro nr_ucet_prevod); dárky bez letů, které už čekají ve frontě peněženky
+    function pvData() {
+      return {
+        v: 1,
+        d: Math.max(0, (bank | 0) - PEN.pend()),
+        own: own.slice(0, 300),
+        gad: gadOwn.slice(0, 60),
+        up: Object.assign({}, upl),
+        one: { head: ONE.head | 0, sh: ONE.sh | 0 },
+        col: colC | 0,
+        lvl: lvlGet().lvl,
+        med: Object.keys(M12.clm).filter((k) => M12.clm[k] !== "old"),
+        denni: K7Y.gift || "",
+        sec: secU | 0,
+        st: K7Y.best | 0,
+        dm: K7M.dmN | 0,
+        stat: { fl: S12.fl | 0, air: Math.round(S12.air || 0), lng: Math.round(S12.lng || 0), g: S12.g | 0, gMx: S12.gMx | 0, del: S12.del | 0, near: S12.near | 0, row: S12.row | 0 },
+      };
+    }
+    function pvSay(t) {
+      pvMsg = t;
+      pvNote();
+    }
+    function pvNote() {
+      if (!pvMsg || st !== "menu" || !document.querySelector(".ak-st")) return;
+      say(pvMsg, 5200);
+      pvMsg = "";
+    }
+    function prevod() {
+      const m = pvCti();
+      if (!m) return Promise.resolve();
+      if (!m.p) {
+        m.p = pvData();
+        pvZnacka(m);
+      }
+      return rpc("nr_ucet_prevod", { p: m.p })
+        .then((d) => {
+          pvZnacka(null);
+          if (d && d.ok) {
+            if (d.pen) PEN.apply(d.pen);
+            pvSay(d.vynechano > 0 || d.darky < d.chtel ? TXP.cast : TXP.ok);
+            setTimeout(save, 600);
+          } else if (!m.r) pvSay(TXP.ne); // server odmítl (účet není čerstvý, převod už proběhl, vypnuto)
+        })
+        .catch((e) => {
+          // starší server funkci nemá: značka zůstává, hráč to slyší jednou; chyba sítě = zkusit příště bez řečí
+          if (/function|does not exist|schema cache|PGRST202/i.test(String((e && (e.message || e.code)) || e)) && !m.r) {
+            m.r = 1;
+            pvZnacka(m);
+            pvSay(TXP.zatim);
+          }
+        });
+    }
+    // <<< K92-ucet
     // --- mačkání během letu: počet stisků, rozptyl délek (ms), nejkratší mezera mezi stisky (ms)
     let P = null, ph = false, pt = 0;
     function pressTick() {
@@ -18558,6 +18649,7 @@ body.tight .sh-root .sh-grid.k17g {
         probe();
       }
       if (!on()) return;
+      pvNote();
       PEN.flush().then(() => PEN.note());
       PEN.note();
       pull();
@@ -18750,6 +18842,54 @@ body.tight .sh-root .sh-grid.k17g {
     return { on, can, probe, start, end, board, card, menu, mk, prof, save, reset, bye, korunky, rpc, slots, rmOn, rmStart, say, offTxt: () => S.off, st: () => S, TX };
   })();
   // <<< K20
+  // >>> K92-ucet: NABÍDKA ÚČTU HOSTOVI, AŽ HO HRA BAVÍ. Host hraje hned bez účtu; po 8. letu nebo po dokončení Lesa (co přijde
+  // dřív) dostane v menu jednou okno „Ulož si postup“, znovu nejdřív za dalších 15 letů a celkem nejvýš třikrát (xm-santa-ucn =
+  // { n: kolikrát, fl: při kolikátém letu naposledy }). Nikdy za letu, bez připojení ani přes jiné okno. „Založit účet“ vede na
+  // přihlašovací stránku (index.html?ucet=novy), která po založení účtu převezme postup a vrátí hráče do hry. Trvale je stejná
+  // cesta v Nastavení (akSetH). Sady kontrol okno nevidí (jako „Co je nového“); zapne ho klíč ucet-ukaz.
+  const UCN = (() => {
+    const T = { h: "Ulož si postup", p: "S účtem o něj nepřijdeš a dostaneš se do žebříčku.", ano: "Založit účet", ne: "Teď ne" },
+      URL = "index.html?ucet=novy",
+      PO = 8,
+      DALSI = 15,
+      MAX = 3;
+    let tm = 0;
+    const host = () => !!GU.web && /-host$/.test(GU.sid || "") && !MER.on;
+    const stav = () => Object.assign({ n: 0, fl: 0 }, LS.get("xm-santa-ucn", null) || {});
+    const cas = () => {
+      const s = stav();
+      return s.n < MAX && (s.n ? nFl - s.fl >= DALSI : nFl >= PO || pasU >= 1);
+    };
+    function okno() {
+      const h = ov.querySelector(".ak-st");
+      if (!h || h.querySelector(".n8uc")) return;
+      h.insertAdjacentHTML("beforeend", '<div class="n8ov n8uc"><div class="n8pn n8up"><button class="n8x" aria-label="' + TXT7.close + '">' + ai("x") + '</button><h3>' + T.h + "</h3><p>" + T.p + '</p><a class="n8btn" href="' + URL + '">' + T.ano + '</a><button class="ak-chip n8un">' + T.ne + "</button></div></div>");
+      const w = h.lastElementChild;
+      w.addEventListener("pointerdown", (e) => e.stopPropagation());
+      w.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target === w || e.target.closest(".n8x,.n8un")) w.remove();
+      });
+    }
+    function check() {
+      clearTimeout(tm);
+      if (!host() || !cas() || navigator.onLine === false) return;
+      try { if (navigator.webdriver && !localStorage.getItem("ucet-ukaz")) return; } catch (e) {}
+      tm = setTimeout(() => {
+        if (st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu") || !cas()) return;
+        if (ov.querySelector(".n8ov,.k7w,.ovl,.ak-pz,.mapw,.odb,.oh-q,.in-q,.k19rc,.mnw,.nso,.ohw")) return void check();
+        LS.set("xm-santa-ucn", { n: stav().n + 1, fl: nFl });
+        okno();
+      }, 1400);
+    }
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      "<style>.n8up{width:760px;max-width:calc(100% - 40px);padding:44px 48px 36px;gap:18px;align-items:center;text-align:center}.n8up h3{margin:0;font-weight:inherit;font-size:54px;line-height:1.05}" +
+        "#ov .n8up p{margin:0 0 10px;font-size:30px;line-height:1.25;color:var(--ak-ice);text-wrap:balance}#ov .n8up .n8btn{text-decoration:none;color:var(--ak-deep)}.n8up .n8un{margin-top:6px}</style>",
+    );
+    return { check, okno, host, URL, T, stav };
+  })();
+  // <<< K92-ucet
   // >>> K20 – VZHLED OKEN SERVERU (Arkáda, plocha 1280×720): velký žebříček Týden / Dnes / Celkem, minulý týden,
   // výsledky týdne, karta jiného hráče, výběr rámečku a titulu. Hlava hráče jen přes avaH() – nový styl hlav (k17)
   // se vymění na jednom místě.
@@ -26545,6 +26685,7 @@ body.tight .sh-root .sh-grid.k17g {
     const scr = ov.querySelector(".scr");
     if (!scr) return;
     N8.menu();
+    UCN.check(); // K92-ucet: nabídka účtu hostovi
     if (FEAT.badges) {
       medCheck(null, false);
       featBdgB(scr);
@@ -33444,6 +33585,7 @@ body.tight .sh-root .sh-grid.k17g {
       k44: () => ({ K, Kcap, perf, PERF, KST, min: kMin(wrap.offsetWidth || W), txt: perfTxt() }),
       k44do: { tick: perfTick, hold: perfHold },
       n8do: N8,
+      ucn: UCN, // K92-ucet: nabídka účtu hostovi
       n8u: N8U,
       // K35: režim měření
       mer: () => ({ on: MER.on, blk: MER.blk, cur: MER.cur, sh: MER.sh, fl: MER.fl, log: MER.log, last: MER.last, B: MERB, text: MER.on ? merText() : "", dn: yDnK(), v: baseV(t), hhOn, ONE, screen }),

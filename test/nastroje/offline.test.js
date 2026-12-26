@@ -97,9 +97,9 @@ const CSS = ['vietnamese', 'latin-ext', 'latin'].map((j, i) => `/* ${j} */\n@fon
   // ==== 1) první návštěva s připojením (host)
   let { ctx, p, dalsi } = await novy();
   const t0 = Date.now();
-  await p.goto(O); await p.waitForSelector('#host:not([hidden])'); await postup(p);
+  await p.goto(O); await p.waitForSelector('#uvod:not([hidden])'); await postup(p);
   await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.click('#host'); await p.waitForURL(/hra\.html/); await p.waitForSelector('#go'); const tMenu = Date.now();
+  await p.click('#hrat'); await p.waitForURL(/hra\.html/); await p.waitForSelector('#go'); const tMenu = Date.now();
   ok('první návštěva: menu hry je hotové dřív, než se začne stahovat hudba do mezipaměti', !log.some((q) => /^hudba\//.test(q.u) && !q.r && q.t <= tMenu), log.filter((q) => /^hudba\//.test(q.u)));
   const J = jm();
   const plna = await pockej(async () => { const M = await mezi(p); return (M[J.ch] || []).length === HUDBA.length && SOUBORY.every((f) => (M[J.c] || []).includes(f)) ? M : null; });
@@ -159,14 +159,14 @@ const CSS = ['vietnamese', 'latin-ext', 'latin'].map((j, i) => `/* ${j} */\n@fon
 
   // ==== 3) bez připojení, nová karta (jako nové spuštění z plochy: přihlášení z téhož dne v kartě není)
   const p3 = await dalsi();
-  await p3.goto(O + 'hra.html').catch(() => {}); const maHost = await p3.waitForSelector('#host:not([hidden])', { timeout: 10000 }).then(() => true, () => false);
+  await p3.goto(O + 'hra.html').catch(() => {}); const maHost = await p3.waitForSelector('#uvod:not([hidden])', { timeout: 10000 }).then(() => true, () => false);
   ok('bez připojení, nové spuštění: hra pošle na přihlašovací stránku a ta se otevře', maHost && /\/gymnasion\/$/.test(p3.url()), p3.url());
   if (FONT) { const F = await pismo(p3); ok('bez připojení: přihlašovací stránka má písmo', F.includes('loaded') && !F.includes('error'), F); }
   ok('bez připojení: obrázky přihlašovací stránky jsou vidět', await p3.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0) && document.images.length > 0));
   await snimek(p3, 'prihlaseni-neprihlaseny');
   ok('bez připojení, nepřihlášený: formulář a tlačítko hosta, žádná chybová hláška navíc', await p3.evaluate(() => !document.getElementById('f').hidden && document.getElementById('in').hidden));
-  await p3.click('#host'); await p3.waitForURL(/hra\.html/); ok('bez připojení: host se z přihlášení dostane do hry', await p3.waitForSelector('#go', { timeout: 10000 }).then(() => true, () => false));
-  for (const a of ['?v=2', 'index.html', 'rozvazka.html', 'index.html?z=skola']) { await p3.goto(O + a).catch(() => {}); const v = await p3.waitForSelector('#host:not([hidden])', { timeout: 8000 }).then(() => true, () => false); ok('bez připojení: adresa ' + a + ' otevře přihlášení', v, p3.url()); }
+  await p3.click('#hrat'); await p3.waitForURL(/hra\.html/); ok('bez připojení: host se z přihlášení dostane do hry', await p3.waitForSelector('#go', { timeout: 10000 }).then(() => true, () => false));
+  for (const a of ['?v=2', 'index.html', 'rozvazka.html', 'index.html?z=skola']) { await p3.goto(O + a).catch(() => {}); const v = await p3.waitForSelector('#uvod:not([hidden])', { timeout: 8000 }).then(() => true, () => false); ok('bez připojení: adresa ' + a + ' otevře přihlášení', v, p3.url()); }
   await p3.close();
   ok('bez připojení: na server nedošel žádný požadavek', log.length === 0, log.map((q) => q.u));
   ok('bez připojení (host): žádná chyba na stránkách kromě síťových', errs.length === e0, errs.slice(e0));
@@ -175,18 +175,18 @@ const CSS = ['vietnamese', 'latin-ext', 'latin'].map((j, i) => `/* ${j} */\n@fon
   await odpoj(ctx, false);
   fs.writeFileSync(path.join(KOR, 'sw.js'), swT().replace(/V = "[^"]+", VH/, 'V = "novevydani01", VH')); fs.appendFileSync(path.join(KOR, 'rok-0.jpg'), 'x');
   const J2 = jm(); log.length = 0;
-  await p.goto(O); await p.waitForSelector('#host:not([hidden])');
+  await p.goto(O); await p.waitForSelector('#uvod:not([hidden])');
   const vym = await pockej(async () => { const K = Object.keys(await mezi(p)).filter((k) => /^rozvazka-ostra-/.test(k)).sort().join(); return K === [J2.c, J2.ch].sort().join() ? K : null; }, 30000);
   M = await mezi(p);
   ok('nové vydání: stará mezipaměť hry je smazaná, nová má celý seznam, hudba zůstala', !!vym && J2.c !== J.c && J2.ch === J.ch && SOUBORY.every((f) => M[J2.c].includes(f)) && M[J2.ch].length === HUDBA.length, Object.keys(M));
   ok('nové vydání: změněný soubor je v mezipaměti nový', (await p.evaluate(() => caches.match(new URL('rok-0.jpg', location.href).href).then((r) => r.blob()).then((q) => q.size))) === fs.statSync(path.join(KOR, 'rok-0.jpg')).size);
-  await p.click('#host'); await p.waitForSelector('#go'); await p.waitForTimeout(6000);
+  await p.click('#hrat'); await p.waitForSelector('#go'); await p.waitForTimeout(6000);
   ok('nové vydání: hudba se nestahuje znovu', !log.some((q) => /^hudba\//.test(q.u)), log.filter((q) => /^hudba\//.test(q.u)));
   await ctx.close();
 
   // ==== 5) přihlášený hráč: přihlásí se s připojením, pak hraje bez něj pod svým účtem
   ({ ctx, p, dalsi } = await novy()); const e1 = errs.length;
-  await p.goto(O); await p.waitForSelector('#host:not([hidden])'); await postup(p);
+  await p.goto(O); await p.waitForSelector('#uvod:not([hidden])'); await postup(p);
   if (SKUT) await p.evaluate(() => localStorage.setItem('gy-auth', JSON.stringify({ access_token: 'a.' + btoa(JSON.stringify({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3000 })) + '.c', token_type: 'bearer', expires_in: 3000, expires_at: Math.floor(Date.now() / 1000) + 3000, refresh_token: 'r', user: { id: 'u1', aud: 'authenticated', email: 'dodo@hrac.gymnasion.app' } })));
   else await p.evaluate(() => { localStorage.setItem('__ses', '1'); localStorage.setItem('gy-auth', '{}'); });
   await p.reload(); await p.waitForSelector('#in:not([hidden])');
@@ -212,7 +212,7 @@ const CSS = ['vietnamese', 'latin-ext', 'latin'].map((j, i) => `/* ${j} */\n@fon
   const L5 = await leti(p5, () => true);
   ok('bez připojení, přihlášený: let (Rudý měsíc) jde odstartovat a hudba hraje', L5.let && L5.hud, L5.A);
   await p5.goto(O + 'index.html').catch(() => {}); await p5.waitForSelector('#in:not([hidden])');
-  await p5.click('#out'); await p5.waitForSelector('#f:not([hidden])'); await p5.reload(); await p5.waitForSelector('#host:not([hidden])');
+  await p5.click('#out'); await p5.waitForSelector('#f:not([hidden])'); await p5.reload(); await p5.waitForSelector('#zpet:not([hidden])');
   ok('bez připojení: po „Jiný hráč“ už stránka účet nenabízí (zbývá host)', await p5.evaluate(() => !document.getElementById('f').hidden && document.getElementById('in').hidden && !localStorage.getItem('gy-ja-vr')));
   ok('bez připojení (přihlášený): žádná chyba na stránkách kromě síťových', errs.length === e1, errs.slice(e1));
   await ctx.close();

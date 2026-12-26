@@ -234,8 +234,12 @@
     }
     return (
       '<div class="ak-pzp set"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXTU.settings +
-      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + '<hr><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + "</a>" +
-      (akAcc() ? '<button class="ak-chip red" id="pzO">' + TXTU.out + "</button>" : '<a class="ak-chip blue" id="pzL" href="index.html">' + TXTU.login + "</a>") + "</div>" +
+      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + "<hr>" +
+      // K92-ucet: host má vedle sebe Úvodní stránku, Přihlásit se a Založit účet (trvalá cesta k účtu); hráč s účtem jako dřív
+      (akAcc()
+        ? '<a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + '</a><button class="ak-chip red" id="pzO">' + TXTU.out + "</button>"
+        : '<div class="nsu"><a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + '</a><a class="ak-chip blue" id="pzL" href="index.html?ucet=mam">' + TXTU.login + '</a><a class="ak-chip yel" id="pzU" href="' + UCN.URL + '">' + UCN.T.ano + "</a></div>") +
+      "</div>" +
       (GU.test ? '<div class="nst"><button class="ak-chip ak-fso" id="pzZ">Začít od nuly</button><button class="ak-chip ak-fso" id="pzMer">' + TXT35.mer + '</button><button class="ak-chip ak-fso" id="pzSnd">' + TXT35.snd + "</button></div>" : "") +
       res + "</div>"
     );
