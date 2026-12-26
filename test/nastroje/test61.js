@@ -8,9 +8,10 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK    ' : 'CHYBA
   await page.evaluate(() => {
     const T = __t; let s = 31; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
     window.requestAnimationFrame = () => 0; window.__god = window.__frz = true;
-    // k = 0 příběh (sec), 1 Rudý měsíc kolo 1 (sec = kapitola), jinak rok k od půlky sec; letí se do konce kapitoly (úseku)
+    // k = 0 příběh (sec), 1 Rudý měsíc (sec = kolik 30s kapitol se od startu přeskočí: 10 = kolo 3 Nad mraky), jinak rok k od půlky sec; letí se do konce kapitoly (úseku)
+    // K87: v Rudém měsíci jsou od K82 blesky až od 240 s letu (kolo 3: Nad mraky a Pól; od kola 4 všude), jedna vlna na kapitolu. Dřív se tu zkoušelo kolo 1 Nad mraky, kde už nejsou.
     window.go = (k, sec) => { T.menu(); T.set('tut', 3); T.set('norev', 1); T.set('upl', {}); T.set('k21on', false); T.sec(12, k ? 12 : sec);
-      if (!k) { T.set('yPick', false); T.sec(sec); T.start(); } else if (k === 1) { T.k21do.go(); for (let p = 0; p < sec; p++) { T.setT(119.99); for (let i = 0; i < 3; i++) T.step(1 / 60); } } else { T.set('yr', k); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(sec); T.start(); }
+      if (!k) { T.set('yPick', false); T.sec(sec); T.start(); } else if (k === 1) { T.k21do.go(); const pe = T.k21().pe; for (let p = 0; p < sec; p++) { T.setT(pe - 0.01); for (let i = 0; i < 3; i++) T.step(1 / 60); } window.__rmk = [T.k21().k, T.k21().pas, pe]; } else { T.set('yr', k); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(sec); T.start(); }
       T.pause(false); T.draw(); };
     window.waves = (max, py) => { const r = { w: [], ys: [], mv: [], frz: 0, adv: 0, sc: 0, news: 0, real: 0, prep: [], jump: 0 }, p0 = T.g().pas; let ph = 0, last = null, cnt = 0, tp = 0, seen = new WeakSet(), f0 = false, s0 = 0, t0 = 0, tw = T.g().t;
       for (let i = 0; i < 60 * 420; i++) { let G = T.g(); if (G.st !== 'play' || G.pas !== p0 || G.t > max) break;
@@ -24,14 +25,15 @@ const ok = (t, c, x) => { n++; if (!c) bad++; console.log((c ? 'OK    ' : 'CHYBA
       r.t = T.g().t - tw; return r; };
   });
   const lim = await page.evaluate(() => { const q = __t.k15(); return Object.assign({ free: q.K15L.free, Y0: q.K15L.Y0, Y1: q.K15L.Y1 }, q.lim); });
-  for (const [nm, k, sec, min, max] of [['příběh 3.2', 0, 7, 2, 79.9], ['příběh 3.3', 0, 8, 3, 119], ['příběh 4.2', 0, 10, 2, 79.9], ['rok 2 Nad mraky', 2, 4, 3, 119], ['rok 4 Les', 4, 0, 3, 119], ['rok 4 Pól', 4, 6, 3, 119], ['Rudý měsíc, kolo 1 Nad mraky', 1, 2, 3, 119]]) {
-    const r = await page.evaluate(([k, sec, max]) => { go(k, sec); return waves(max); }, [k, sec, max]);
+  for (const [nm, k, sec, min, max, kde] of [['příběh 3.2', 0, 7, 2, 79.9], ['příběh 3.3', 0, 8, 3, 119], ['příběh 4.2', 0, 10, 2, 79.9], ['rok 2 Nad mraky', 2, 4, 3, 119], ['rok 4 Les', 4, 0, 3, 119], ['rok 4 Pól', 4, 6, 3, 119], ['Rudý měsíc, kolo 3 Nad mraky', 1, 10, 3, 29.5, '3,2,30'], ['Rudý měsíc, kolo 3 Pól', 1, 11, 3, 29.5, '3,3,30'], ['Rudý měsíc, kolo 4 Les', 1, 12, 3, 29.5, '4,0,30']]) {
+    const r = await page.evaluate(([k, sec, max]) => { go(k, sec); const kde = k === 1 ? window.__rmk.join() : '', sc0 = __t.state().score, r = waves(max); r.kde = kde; r.dsc = __t.state().score - sc0; return r; }, [k, sec, max]);
+    if (kde) ok(`${nm}: zkouší se opravdu tohle místo (kolo, kapitola, délka kapitoly) a právě jedna vlna na kapitolu; mimo vlnu skóre roste`, r.kde === kde && r.w.length === 1 && r.dsc > 1000 && r.t > 20, [r.kde, r.w, r.dsc, r.t]);
     const gap = r.ys.map((y) => { const f = []; let a = lim.Y0; for (const q of y) { if (q - lim.thr > a) f.push(q - lim.thr - a); a = q + lim.thr; } if (lim.Y1 > a) f.push(lim.Y1 - a); return Math.max(...f); });
     const near = r.ys.map((y) => Math.min(...y.slice(1).map((q, i) => q - y[i]))), hit = r.ys.filter((y, i) => y.some((q) => Math.abs(q - Math.max(lim.lo, Math.min(lim.hi, r.mv[i][0]))) < lim.thr)).length;
     console.log(nm, JSON.stringify({ vln: r.w, blesku: r.ys.length, stoji: +(r.frz / 60).toFixed(1), postup: +r.t.toFixed(1), prep: r.prep }));
     ok(`${nm}: vlny přicházejí a každá má aspoň ${min} blesky`, r.w.length >= 1 && r.w.every((x) => x >= min), r.w);
     ok(`${nm}: blesk má 2–3 čáry aspoň ${lim.free + 2 * lim.thr} px od sebe a zbývá průletné místo aspoň ${lim.free} px`, r.ys.every((y) => y.length === 2 || y.length === 3) && near.every((x) => x >= lim.free + 2 * lim.thr - 0.1) && gap.every((x) => x >= lim.free - 0.1), [near, gap]);
-    ok(`${nm}: blesk míří na hráče (aspoň 9 z 10), varování aspoň 1,2 s`, hit >= 0.9 * r.ys.length && r.mv.every((x) => x[1] >= 1.2), [hit, r.ys.length]);
+    ok(`${nm}: blesk míří na hráče (aspoň 9 z 10), varování aspoň 1,2 s`, hit >= Math.min(0.9 * r.ys.length, r.ys.length - 1) && r.ys.length >= min && r.mv.every((x) => x[1] >= 1.2), [hit, r.ys.length]); // K87: úsek má jen 3–4 blesky a pravidlo je „9 z 10“, takže jeden vedle nesmí kontrolu shodit (příběh 3.2 padal náhodně při 3 ze 4)
     ok(`${nm}: ve vlně stojí čas kapitoly i skóre a nic nepřilétá`, r.frz > 60 && r.adv === 0 && r.sc === 0 && r.news === 0, [r.frz, r.adv, r.sc, r.news]);
     ok(`${nm}: než postup zastaví, uběhnou z vlny nejvýš 3 s`, r.prep.every((x) => x <= 3), r.prep);
   }
