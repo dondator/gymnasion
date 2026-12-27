@@ -660,8 +660,8 @@
             const q = Math.abs(b.y - y);
             if (q > 40 && q < 150) play("whoosh", (150 - q) / 110, null, b.pz === 1 ? "bird" : ""); // K55: holub (město) má vlastní nahrávku
           }
-          const rb = K21.fly ? K21.wb0 : yMode ? ybest : best,
-            rec = rb > 0 && score() > rb;
+          const rb = K21.fly ? K21.wb0 : R8.fly ? R8.wb : yMode ? ybest : best,
+            rec = rb > 0 && (R8.fly ? r8T() : score()) > rb;
           if (rec && !seen.rec && seen.arm) play("record");
           if (!rec) seen.arm = true;
           seen.rec = rec;
@@ -836,7 +836,7 @@
           if (cur && cur.k !== k && on) {
             // nová skladba; stará zní dál, dokud se nová opravdu nerozehraje
             const from = cur,
-              x = !k ? XOUT : ply && from.k !== "menu" ? (K21.fly ? 1 : XCH) : ply ? XIN : XMENU; // K88: v Rudém měsíci (změna po 30 s) prolnutí jen 1 s
+              x = !k ? XOUT : ply && from.k !== "menu" ? (yLp() ? 1 : XCH) : ply ? XIN : XMENU; // K88: v Rudém měsíci (změna po 30 s) prolnutí jen 1 s
             if (!k) cur = null;
             if (!cur || start(k, x, false, ply && from.k !== "menu" && from.v > 0)) {
               from.to = 0;
@@ -864,7 +864,7 @@
             } else if (a.paused && now - cur.tp > 700) pl(cur);
             else if (o.v === 0 && o.to === 0) {
               // chystání dopředu: další kapitola, nebo druhé kolo téže skladby
-              const nx = st === "play" && t > PE() - PRE && (K21.fly || (yMode && pas < 3)) ? KAP[(pas + 1) % 4] : left < PRE ? cur.k : "";
+              const nx = st === "play" && t > PE() - PRE && (yLp() || (yMode && pas < 3)) ? KAP[(pas + 1) % 4] : left < PRE ? cur.k : "";
               if (nx && !isBad(nx) && (o.k !== nx || o.a.currentTime > 0.05)) load(o, nx, 0);
             }
           }

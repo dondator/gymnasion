@@ -77,7 +77,7 @@
     }
     // zlatý dárek: jednou za kapitolu v náhodné chvíli
     GG.goldZ = zi;
-    GG.goldAt = K21.fly ? Math.min(RMP.P - 6, 6 + Math.random() * 18) : Math.floor(t / CHT) * CHT + Math.min(CHT - 6, 8 + Math.random() * 22); // K82: v Rudém měsíci jednou za kapitolu (30 s)
+    GG.goldAt = yLp() ? Math.min(PE() - 6, 6 + Math.random() * 18) : Math.floor(t / CHT) * CHT + Math.min(CHT - 6, 8 + Math.random() * 22); // K82: v Rudém měsíci jednou za kapitolu (30 s)
   }
   // vrací true = srážku zachytil gadget (krok 0 = před štítem, 1 = před Druhou šancí)
   function gadHit(ox, oy, k) {
@@ -123,7 +123,7 @@
       if (q.x < -80) GG.sack = null;
     }
     // zlatý dárek
-    if ((K21.fly ? Math.floor(GG.goldZ / 3) === pas : GG.goldZ === zi) && t >= GG.goldAt && GG.goldAt > 0) {
+    if ((yLp() ? Math.floor(GG.goldZ / 3) === pas : GG.goldZ === zi) && t >= GG.goldAt && GG.goldAt > 0) {
       // jeden dárek z řady, která právě vjíždí, zezlátne
       const c = prs.filter((p) => !p.got && !p.gold && p.r && p.x > VW + 20 && p.x < VW + 420);
       if (c.length) {

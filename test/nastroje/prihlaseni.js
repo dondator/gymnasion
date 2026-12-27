@@ -78,7 +78,7 @@ const ok = (t, c, x) => { if (c) nOk++; else { nBad++; console.log('SELHALO: ' +
     r = await run('uvod-nove-zarizeni-' + s, vp, { novy: true });
     q = await st(r.p); ok(s + ' nové zařízení: první obrazovka bez formuláře', q.uvod && q.uv && !q.f && !q.inn && !q.zpet, q);
     let g = await hrat(r.p);
-    ok(s + ' nové zařízení: velké HRÁT a malé Mám účet, obojí na ploše a pod logem', g.h.vis && g.h.t === 'Hrát' && g.m.vis && g.m.t === 'Mám účet' && g.h.in && g.m.in && g.h.w >= 500 && g.h.h >= 120 && g.m.h <= 70 && g.h.top > g.logo && g.m.top > g.h.bot && /rgba\(0, 0, 0, 0\)/.test(g.card), g);
+    ok(s + ' nové zařízení: velké HRÁT a menší Přihlásit se, obojí na ploše a pod logem', g.h.vis && g.h.t === 'Hrát' && g.m.vis && g.m.t === 'Přihlásit se' && g.h.in && g.m.in && g.h.w >= 500 && g.h.h >= 120 && g.m.h <= 70 && g.h.top > g.logo && g.m.top > g.h.bot && /rgba\(0, 0, 0, 0\)/.test(g.card), g);
     await r.p.click('#mam'); await r.p.waitForTimeout(250);
     q = await st(r.p); ok(s + ' Mám účet: formulář na záložce Přihlásit, Zpět vidět', q.f && !q.uvod && !q.uv && !q.reg && !q.again && q.btn === 'Přihlásit' && q.zpet && /Zpět$/.test(q.zpetT), q);
     let v = await vid(r.p); ok(s + ' Přihlásit: zapomenuté heslo řeší autor hry', !v[0] && !v[1] && v[2] === 'Zapomenuté heslo? Napiš autorovi hry.', v);

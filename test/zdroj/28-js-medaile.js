@@ -282,6 +282,7 @@
       if (k7F.t >= V92N.rm) v92Got("vrm");
       return;
     }
+    if (R8.fly) return; // K93: v roce 8 (krajiny po 30 s) se výzvy neplní
     const end = passDone || won;
     if (zi !== X.z) {
       X.z = zi;

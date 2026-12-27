@@ -6,10 +6,11 @@
   // >>> K92 – DVA POHONY S VLASTNÍM POHYBEM (kresba; data v K59.IT, barvy PB). u = 1 pohon táhne (hráč drží), 0 = klesá.
   // Pohyb jen z času „flame“ (žádné přechody barev ani nové stavy), takže funguje i v obchodě, v menu a z předkreslených obrázků (méně efektů).
   // Dračí křídla (set k Rytíři): při tahu rychle mávají, při klesání roztažená plachtí. Bez plamene.
-  K59.pk.draci = (c, T, fl, u) => {
-    const fp = Math.sin(flame * 30),
-      a = (0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.62) * u, // úhel křídla, kladný = nahoru
-      sp = 1.07 - 0.2 * u * (0.5 + fp * 0.5), // nahoře se křídlo trochu složí
+  // K93: mávání asi 2× za vteřinu (dřív skoro 5×); na zemi (gr = 1) jsou křídla složená a stojí
+  K59.pk.draci = (c, T, fl, u, gr) => {
+    const fp = Math.sin(flame * (lowFx ? 17 : 13.5)),
+      a = ((0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.55) * u) * (1 - gr) - 0.62 * gr, // úhel křídla, kladný = nahoru
+      sp = (1.07 - 0.2 * u * (0.5 + fp * 0.5)) * (1 - 0.34 * gr), // nahoře se křídlo trochu složí
       K = T.t === "#FFFFFF" ? T.l : T.t,
       wing = (rot, col, col2, k, back) => {
         c.save();
@@ -42,7 +43,7 @@
         if (!back) k17Poly(c, K, [-21.5, -12.5, -22.5, -21.5, -15.5, -14]);
         c.restore();
       };
-    wing(a + 0.3 + 0.14 * u * fp, T.b2, shd(T.b2, 0.78), 1, 1);
+    wing(a + 0.3 * (1 - gr * 0.6) + 0.14 * u * fp, T.b2, shd(T.b2, 0.78), 1, 1);
     wing(a, T.b, T.b2, 1.1, 0);
     k17C(c, T.b2, -12, -6, 5.4);
     k17C(c, K, -12.8, -6.8, 2.3);
@@ -167,10 +168,11 @@
     // K92: barva podle pohonu (k92Tone), ne podle postavy; u = 1 pohon táhne (stoupá), 0 = klesá
     const T = k92Tone(L),
       fl = o.flame,
-      u = k17U(o),
+      gr = o.gr || 0, // K93: 1 = postava běží po zemi
+      u = k17U(o) * (1 - gr),
       MT = "#6F83BD",
       MT2 = "#44568F";
-    if (K59.pk[id]) return K59.pk[id](c, T, fl, u);
+    if (K59.pk[id]) return K59.pk[id](c, T, fl, u, gr);
     if (id === "jet") {
       // raketový batoh: hranatá bedna s víkem, boční ploutvička, jedna široká tryska dolů
       k17Poly(c, T.b2, [-36, 0, -45, 15, -36, 12]);

@@ -162,8 +162,8 @@
     }
     const sw = o.sw === 2 ? 2 : Math.round((o.sw || 0) / 3.5) * 3.5,
       bl = Math.floor(flame * 2) % 2,
-      ph = o.flame ? Math.floor(flame * 16) % 4 : bl,
-      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "") + (o.pu != null ? "p" + Math.round(o.pu * 4) : "");
+      ph = o.flame ? Math.floor(flame * (L.pack === "draci" ? 9 : 16)) % 4 : bl,
+      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "") + (o.gr > 0.5 ? "g" : "") + (o.pu != null ? "p" + Math.round(o.pu * 4) : "");
     let sp = FIGC.get(key);
     if (!sp) {
       if (FIGC.size > 60) FIGC.clear();

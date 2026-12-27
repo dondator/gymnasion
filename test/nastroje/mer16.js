@@ -11,7 +11,7 @@ const cfg = Object.assign({ lvls: ['good', 'pro'], n: 100, par: 2, y1: true, yrs
 const bot = (c) => new Promise((res) => execFile('node', [__dirname + '/bot.js', JSON.stringify(c)], { maxBuffer: 1 << 26 }, (e, out) => {
   const l = (out || '').split('\n').find((x) => x.startsWith('{')); res(l ? JSON.parse(l) : { err: String(e) });
 }));
-const BL = { 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 2, 4, 6], 5: [0, 4], 6: [0, 4], 7: [0], 8: [0], 9: [0], 10: [0], 12: [0] }; // K39: jako yBl ve hře
+const BL = { 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 2, 4, 6], 5: [0, 4], 6: [0, 4], 7: [0, 4], 8: [0], 9: [0], 10: [0], 12: [0] }; // K39: jako yBl ve hře
 const PN = ['Les', 'Velkoměsto', 'Nad mraky', 'Pól'];
 const VB = [0.85, 0.9, 0.95, 1.0, 1.03];
 const VN = { 2: 1.04, 3: 1.08, 4: 1.11, 5: 1.13, 6: 1.155, 7: 1.175 }; // K57: Y16.vN

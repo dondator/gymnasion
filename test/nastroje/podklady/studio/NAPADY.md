@@ -32,3 +32,4 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Zásoba (Lyžař, Polárnice, Anděl, Mikuláš, Kuchař, Zajíček, Včelka, Kuřátko) se líbí; chce další postavy a ke každé pohon do setu, vydávat postavu a pohon ZÁROVEŇ jako celý set (první dva: Rytíř + Dračí křídla, Pirát + Lodní dělo).
 - Dárky v menu: vlevo pod jménem (varianta B), karta nabídky vlevo se zmenší.
 - Další na řadě: ke každé postavě ze zásoby pohon do setu a vydávat zároveň (návrh obrázkem). Jiný POHYB překážek podle roku = 1.2.
+- 27. 12. ráno: ✔ tajný rok 8 na vteřiny · ✔ usmíření Santy a Krampuse na konci roku 7 · ✔ hustší překážky od roku 4 · ✔ Přihlásit se / Registrovat pod Hrát. Návrh vydávání setů (čeká na něj): leden Lyžař, únor Kuchař a Polárnice, březen Zajíček a Kuřátko (Velikonoce 28. 3. 2027), květen Včelka, prosinec Mikuláš a Anděl.

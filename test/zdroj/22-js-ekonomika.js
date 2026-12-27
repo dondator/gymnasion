@@ -147,6 +147,7 @@
       price = k === "head" ? ONEP.head : ONEP.sh[Math.min(1, n)];
     let lock = "";
     if (!u.one) lock = odTx("naskok");
+    else if (yPick && yFin() && yOld === 8) lock = "V tajném roce 8 neplatí"; // K93
     else if (k === "sh" && shBlock()) lock = TXT4.noShield;
     else if (k === "sh" && n === 1 && secU < 6) lock = TXT4.lockCh3;
     return { n, max, price, lock, can: !lock && n < max && bank >= price };
@@ -540,8 +541,8 @@
     OD.f = nFl;
     odUloz();
     K4S = { met: 0, metF: 0, acc: 0, rev: null, norev: K4S.norev, nb: 0, cd: 0, on: false, lk: "", bt: 0, ft: 0, te: null, gaps: [], bs: [] };
-    shield = shBlock() || K21.fly ? 0 : Math.min(2, ONE.sh || 0);
-    if (K21.fly) {
+    shield = shBlock() || yLp() ? 0 : Math.min(2, ONE.sh || 0);
+    if (yLp()) {
       nextPU = t + R(16, 22);
       return;
     }
@@ -675,7 +676,7 @@
   let revAll = false; // jen kontroly: __t.set("norev", 0) = nabízet i v prvních letech
   function k4RevOffer() {
     if (st === "rev") return true;
-    if (st !== "play" || K4S.norev || (nFl <= REVF && !revAll) || K21.fly || tJump || tScn || usedRev >= REVC.length || bank < revCost()) return false;
+    if (st !== "play" || K4S.norev || (nFl <= REVF && !revAll) || yLp() || tJump || tScn || usedRev >= REVC.length || bank < revCost()) return false;
     st = "rev";
     hold = false;
     K4S.rev = { T: REVT, c: revCost() };

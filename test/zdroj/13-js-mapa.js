@@ -8,12 +8,13 @@
   // měl neutrální náhled rok-0.jpg; od K80 mají roky 6 a 7 kresbu YRS a rok 8+ náhled vzhledu, který střídá (rokVz). Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
   const YRV = 5,
     YRQ = 6,
-    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět", 6: "Perníkový svět", 7: "Hvězdná cesta" },
+    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět", 6: "Perníkový svět", 7: "Hvězdná cesta", 8: "Tajný rok" },
     // K80: náhled roku 6 a 7 je malá kresba přímo tady (žádný nový soubor); rok 8 a další ukazují náhled vzhledu, který střídají
     YRS = (() => {
       const u = (s) => "url('data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">' + s + "</svg>").replace(/'/g, "%27") + "')",
         st = (p, c) => '<g fill="' + c + '">' + p.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>').join("") + "</g>";
       return {
+        8: u('<g transform="translate(24 0) scale(.7 1)"><rect width="40" height="90" fill="#EC8562"/><rect x="40" width="40" height="90" fill="#3A3F62"/><rect x="80" width="40" height="90" fill="#6C3644"/><rect x="120" width="40" height="90" fill="#231E62"/><path d="M0 60L20 38L40 60V90H0Z" fill="#74387E"/><path d="M40 52H52V40H64V56H72V46H80V90H40Z" fill="#171330"/><path d="M80 62L100 36L120 62V90H80Z" fill="#5E3A30"/><path d="M80 62L100 36L107 45L100 43L95 49L89 50Z" fill="#E6D4BA"/><circle cx="140" cy="26" r="9" fill="#A498E2"/><path d="M120 60L142 42L160 60V90H120Z" fill="#1A1E62"/></g><path d="M0 78Q50 70 100 76T160 74V90H0Z" fill="#fff"/>'),
         6:
           u('<rect width="160" height="90" fill="#3C1C34"/><path d="M0 0H160V16Q110 26 70 20T0 24Z" fill="#26122C"/><path d="M0 52Q50 44 90 50T160 44V90H0Z" fill="#6C3644"/>' +
             st([[20, 12, 1], [58, 8, 0.8], [96, 22, 0.9], [72, 34, 0.8], [146, 30, 0.9]], "#C9A9B4") +
@@ -42,14 +43,14 @@
       ? ""
       : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= Math.min(YMAX, yr) ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
   function mapYrs(N) {
-    // K92: nejvýš YMAX roků (řada končí rokem 7); po dohrání všech 7 karet naráz, každá jde vybrat
+    // K92: nejvýš YMAX roků (řada končí rokem 7); po dohrání všech 7 karet a tajný rok 8 naráz, každá jde vybrat
     const F = yFin(),
       Y = Math.max(1, Math.min(YMAX, yr)),
       a = F ? 1 : Math.max(1, Math.min(Y - 3, N - 1, YMAX - 5));
     let h = '<div class="mpr' + (F ? " fin" : "") + '">';
-    for (let k = a; k < (F ? YMAX + 1 : a + 6); k++) {
+    for (let k = a; k < (F ? YTOP + 1 : a + 6); k++) {
       const c = F || k <= Y ? (F || k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
-        v = rokVz(k),
+        v = k === 8 ? 8 : rokVz(k),
         im = c === "qq" || c === "fr" ? "" : ' style="background-image:' + (v <= YRV ? "url(rok-" + v + ".jpg)" : YRS[v] || "url(rok-0.jpg)") + '"';
       h +=
         '<button class="mpy ' + c + (k === N ? " on" : "") + (im && v > YRV && !YRS[v] ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
@@ -96,7 +97,7 @@
     return h;
   }
   function mapPage() {
-    const N = Math.max(1, Math.min(yr >= 2 ? Math.min(YMAX, yr) : 1, mapYr));
+    const N = Math.max(1, Math.min(yFin() ? YTOP : yr >= 2 ? yr : 1, mapYr));
     let h =
       '<div class="mapw"><div class="ak-map' +
       (N >= 2 ? " ym" : "") +
@@ -129,6 +130,10 @@
     return Math.max(0, Math.min(1, (ybest - yBase(N)) / yRate(N) / (4 * PEND)));
   }
   function k18MapY(N) {
+    if (N === 8) {
+      const w = r8Wb();
+      return '<button class="mpk k18w r8m nw" data-k="0" aria-label="Tajný rok 8"><span class="r8t"><b>Tajný rok 8</b><span>Krajiny se pokaždé zamíchají a překážek pořád přibývá. Do konce se doletět nedá, počítají se vteřiny.</span></span><span class="r8r"><em>Tvůj rekord</em><b>' + (w ? w + " s" : "–") + "</b></span></button>";
+    }
     const B = yBl(N),
       mx = N < yr ? B[B.length - 1] : ycU;
     let h = "";
@@ -241,7 +246,7 @@
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const v = +b.dataset.yv;
-        if (v > Math.max(1, Math.min(YMAX, yr))) return shake(b);
+        if (v > (yFin() ? YTOP : Math.max(1, yr))) return shake(b);
         if (v < 1) return;
         if (yFin()) {
           // K92: po dohrání karta roku rovnou vybírá, co poletí tlačítko Hrát (mapa zůstane otevřená kvůli záchytným bodům)

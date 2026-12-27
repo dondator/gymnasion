@@ -4,12 +4,12 @@
   const B2 = { d: null, b: -1, hit: -1, p: 0 };
   function bod2Step() {
     const now = pas * PEND + t;
-    if (K21.fly || st === "menu" || Math.abs(now - B2.p) > 3) {
+    if (yLp() || st === "menu" || Math.abs(now - B2.p) > 3) {
       B2.d = null;
       B2.b = B2.hit = -1;
     }
     B2.p = now;
-    if (K21.fly) return;
+    if (yLp()) return;
     if (B2.d == null && st === "play") {
       const b = yMode ? yBlEnd(yBlOf(lpQ(), yP()), yP()) * YH : lisBl().b,
         left = b - now;
@@ -53,7 +53,7 @@
   }
   // 2: svislý závoj záře na obloze za horami (jede pomaleji než země, k Santovi dorazí právě v bodě); při průletu zezlátne a zmizí
   function bod2Sky() {
-    if (B2.d == null || K21.fly) return;
+    if (B2.d == null || yLp()) return;
     const x = PX + (B2.d - dist) * 0.35,
       u = B2.hit < 0 ? 0 : (flame - B2.hit) / 1.6;
     if (u >= 1 || x > VW + 120) return;

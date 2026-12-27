@@ -319,7 +319,7 @@
     const nx = t + (k === "lt" ? 5 : R(4, 6.5));
     // K43: v lese a ve městě roku 4 nový úsek pauzu mezi vlnami nezkrátí (jinak by vln bylo moc a bylo by to odpočívadlo)
     // K82: v Rudém měsíci (úsek 10 s) se první vlna plánuje jen na začátku kapitoly
-    if (!LT.ph && !(K21.fly && zi % 3)) LT.next = k43On() && pas < 2 && t > 1 && t % PE() > 1 ? Math.max(nx, LT.next) : nx;
+    if (!LT.ph && !(yLp() && zi % 3)) LT.next = k43On() && pas < 2 && t > 1 && t % PE() > 1 ? Math.max(nx, LT.next) : nx;
   }
   // které zvláštní hrozby jsou právě na obrazovce
   function k6Kinds() {
@@ -622,7 +622,7 @@
     if (boostTo > 0 || storyCalm() || sledT > 0) return false;
     const dur = LT.prep + 1, // K61: ve vlně čas kapitoly stojí, běží jen příprava, než odletí poslední překážky
       // příprava se vejde do úseku; klid po vlně se nepotká s klidem na konci kapitoly ani se závěrečnou bouří na pólu
-      end = K21.fly ? RMP.P - 3.6 - LT.kr[pas] : Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9); // K82
+      end = yLp() ? PE() - 3.6 - LT.kr[pas] : Math.min((zoneAt(t) + 1) * CHT - 0.5, PEND - 3.6 - (yMode ? LT.kr[pas] : LT.ky), !yMode && pas === 3 ? PEND - 22.5 : 1e9); // K82
     return t + dur < end;
   }
   // K61: odměna za přežitou vlnu: po ní chvíle klidu (LT.ky, LT.kr) a v ní dvě až tři řady dárků. Postup už zase běží.

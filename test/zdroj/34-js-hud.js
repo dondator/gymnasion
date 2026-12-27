@@ -545,8 +545,25 @@
     g.fillText(q.tt, x + 24, yy + 15.5);
     g.globalAlpha = 1;
   }
+  // K93 rok 8: uprostřed vteřiny, vpravo rekord (nebo o kolik je hráč za ním), dole pruh k rekordu
+  function r8Hud() {
+    const s = Math.floor(r8T()),
+      T = s + " s",
+      nw = R8.wb > 0 && s > R8.wb,
+      R = nw ? "nový rekord" : R8.wb ? "rekord " + R8.wb + " s" : "Rok 8";
+    akRR(AK.sh, 346, 14, 268, 41, 12);
+    akRR(AK.nv, 346, 11, 268, 41, 12);
+    g.textAlign = "left";
+    g.font = AKF.g;
+    akTxt(T, 366, 41, nw ? AK.y : AK.w, AK.sh, 2.5);
+    g.font = AKF.t;
+    g.fillStyle = nw ? AK.y : AK.wl;
+    g.fillText(R, 598 - akTW(AKF.t, R), 34);
+    if (R8.wb && !nw) lpBar(490, 40, 108, 6, Math.min(1, r8T() / R8.wb), AK.y, AK.y);
+  }
   // pruh nahoře uprostřed
   function lisHud() {
+    if (R8.fly) return r8Hud();
     if (!K21.fly) return lpPanel();
     // Rudý měsíc: „KOLO N“, kapitoly a fialový pruh na stejném panelu
     const kw = lisKolo() + 7,

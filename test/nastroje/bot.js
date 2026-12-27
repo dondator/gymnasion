@@ -33,6 +33,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
     if (cfg.k13 && T.k13) Object.assign(T.k13().K13, cfg.k13);
     if (cfg.k13L && T.k13) Object.assign(T.k13().K13L, cfg.k13L); // K13: dvojité blesky {"d0":185,"d1":225} // K13: zkušební hodnoty bonusů {"GR":1.35,"MX":2.4,"CD":7}
     if (cfg.rmp && T.k21) Object.assign(T.k21().RM, cfg.rmp); // K82: zkušební hodnoty Rudého měsíce {"tv":120}
+    if (cfg.r8p && T.r8) Object.assign(T.r8().P, cfg.r8p); // K93: zkušební hodnoty tajného roku 8, výpis r8 = vteřiny (p25, medián, p75, nejvíc)
     const res = [];
     let okPrev = false;
     for (let f = 0; f < cfg.n; f++) {
@@ -45,7 +46,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       // a po doletu se počítadlo vynuluje (na konci kapitoly to hra sama neudělá, bot by pak měl štít napořád)
       if (cfg.hh0 || okPrev) T.set('hh', [0, 0]);
       window.__god = !!cfg.god;
-      if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yOld', 0); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
+      if (cfg.yr) { T.sec(12); T.set('yr', cfg.yr); T.set('yOld', cfg.yr === 8 ? 8 : 0); T.set('yPick', true); K6.set('yck', cfg.ysel || 0); K6.yStartSet(cfg.ysel || 0); } else T.set('yPick', false);
       if (cfg.hhOn) T.set('hh', [cfg.yr ? 100 * cfg.yr + (cfg.ysel || 0) : cfg.sel == null ? cfg.sec : cfg.sel, 5]);
       if (cfg.rm) { T.sec(12); T.k21do.go(); if (cfg.rk > 1 || cfg.rp) { const g0 = window.__god; window.__god = true; T.k21do.set({ k: cfg.rk || 1 }); for (let p = 0; p < (cfg.rp || 0); p++) { T.setT(T.k21().pe - 0.01); for (let i = 0; i < 3; i++) T.step(1 / 60); } window.__god = g0; } }
       else T.start();
@@ -141,7 +142,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
       }
       okPrev = T.g().st !== 'dead';
       if (cfg.stopAtBlk && T.g().st !== 'dead' && T.g().st !== 'play') fin16 = true; // domov = konec posledního bloku
-      res.push({ v92: cfg.v92 && T.v92 && T.v92().X ? JSON.parse(JSON.stringify(T.v92().X.mx)) : undefined, sol: SO ? SO.end() : null, pg: Math.max(0, (cfg.rm ? T.k21().pe : 120) * (T.g().pas - p0) + T.g().t - t0), wv, rk: cfg.rm ? T.k21().k : 0, rp: cfg.rm ? Math.round(T.k21().pos) : 0, blk: fin16 ? 1 : 0, clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
+      res.push({ r8: cfg.yr === 8 && T.r8 ? T.r8().T : undefined, v92: cfg.v92 && T.v92 && T.v92().X ? JSON.parse(JSON.stringify(T.v92().X.mx)) : undefined, sol: SO ? SO.end() : null, pg: Math.max(0, (cfg.rm ? T.k21().pe : 120) * (T.g().pas - p0) + T.g().t - t0), wv, rk: cfg.rm ? T.k21().k : 0, rp: cfg.rm ? Math.round(T.k21().pos) : 0, blk: fin16 ? 1 : 0, clr: T.k15 ? T.k15().K15.clr : 0, rvAt, t: +(T.g().t).toFixed(1), fl: +(steps * dt).toFixed(1), pas: T.g().pas, why, bonT, ns: T.k13 ? T.k13().K4S.ns || 0 : 0, gaps: T.k13 ? T.k13().K4S.gaps.slice() : [], bs: T.k13 ? T.k13().K4S.bs.slice() : [], tr: cfg.trace && why === cfg.trace ? tr.filter((x, i) => i % 6 === 0) : undefined, sc: S.score, pts: Math.round(E.pts), secP: E.secP == null ? null : Math.round(E.secP), gifts: S.gifts, earn: K4.gifts + K4.gb, gb: GBx, st: T.g().st, hhOn: E.hhOn, N: Object.assign({}, T.k5().N), k7: T.k7 && T.g().st === 'dead' ? (({ last }) => last && { d: last.done.map((m) => m.s), dm: last.dm ? 1 : 0, st: last.stars, ups: last.ups.length, lvl: last.lv1.lvl })(T.k7()) : null });
     }
     return res;
   }, cfg);
@@ -181,6 +182,7 @@ const cfg = Object.assign({ n: 100, sec: 0, sel: null, upl: {}, lvl: 'avg', maxT
   if (cfg.sol) { const R = cfg.sol.map(() => []); let s = 0; for (const r of out) { s += r.sol.s; r.sol.r.forEach((b, i) => R[i].push(...b)); } summ.zdi = { s: Math.round(s), n: R.map((b) => b.length), kde: R.map((b) => b.slice(0, 8)) }; }
   summ.why = {}; for (const r of out) if (r.why) summ.why[r.why] = (summ.why[r.why] || 0) + 1;
   console.log(JSON.stringify(summ));
+  if (cfg.yr === 8) { const a = out.map((r) => r.r8).sort((x, y) => x - y), q = (u) => Math.round(a[Math.min(a.length - 1, Math.floor(u * a.length))]); console.log('r8', cfg.lvl, [q(0.25), q(0.5), q(0.75), q(0.95), q(1)].join(' ')); }
   // K92: "v92":1 = výzvy: nejdelší čas bez dotyku země, nejvíc těsných průletů v úseku, nejdelší série komínů, dárky po úsecích [úsek, sebráno, bylo]
   if (cfg.v92) { const V = out.map((r) => r.v92).filter(Boolean), q = (a, p) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; }, st = (f) => { const a = V.map(f); return { med: q(a, 0.5), p90: q(a, 0.9), max: q(a, 1) }; };
     const sp = V.flatMap((v) => v.sp); console.log(JSON.stringify({ v92: { air: st((v) => Math.round(v.air)), tes: st((v) => v.tes), kom: st((v) => v.kom), useku: sp.length, darkuVUseku: { med: q(sp.map((x) => x[2]), 0.5), min: q(sp.map((x) => x[2]), 0) }, podil: { med: q(sp.map((x) => x[1] / x[2]), 0.5), p90: q(sp.map((x) => x[1] / x[2]), 0.9), max: q(sp.map((x) => x[1] / x[2]), 1) }, vse: sp.filter((x) => x[1] >= x[2] && x[2] >= 20).length, pasaze: V.flatMap((v) => v.pg) } })); }

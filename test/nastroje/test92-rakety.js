@@ -56,7 +56,7 @@ function mock(o) {
       ok('A5 každá koupitelná barva pohon opravdu přebarví (hlavní barva je na kresbě)', colOK.length === 0, colOK);
       ok('A6 neznámá barva, barva jiného pohonu i neznámý pohon se nakreslí (výchozí), nic nespadne', diff(packOnly('jet', 'modra'), packOnly('jet', null)) === 0 && diff(packOnly('jet', 'nesmysl'), packOnly('jet', 'zakl')) === 0 && packOnly('neznamy', 'x').length > 0 && diff(packOnly('rk', 'zakl'), packOnly('rk', 'grey')) === 0);
       // 3) pohyb nových pohonů
-      const up = [0.02, 0.07, 0.12, 0.17].map((f) => packOnly('draci', null, { flame: true, pu: 1 }, f)), dn = [0.05, 0.55].map((f) => packOnly('draci', null, { flame: false, pu: 0 }, f));
+      const up = [0.02, 0.12, 0.24, 0.35].map((f) => packOnly('draci', null, { flame: true, pu: 1 }, f)), dn = [0.05, 0.55].map((f) => packOnly('draci', null, { flame: false, pu: 0 }, f));
       const bb = (d) => { let y0 = 999, y1 = 0; for (let y = 0; y < 240; y++) for (let x = 0; x < 240; x++) if (d[(y * 240 + x) * 4 + 3] > 200) { if (y < y0) y0 = y; if (y > y1) y1 = y; } return [y0, y1]; };
       const tops = up.map((d) => bb(d)[0]);
       ok('A7 Dračí křídla při stoupání mávají (čtyři různé fáze, konec křídla se hýbe aspoň o 20 bodů) a nemají plamen', new Set(up.map((d) => bb(d).join())).size >= 3 && Math.max(...tops) - Math.min(...tops) > 20 && cnt(up[0], '#FF8A1F') === 0, tops);

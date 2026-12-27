@@ -352,7 +352,7 @@
     return true;
   }
   function die() {
-    if (!tJump && !K21.fly) {
+    if (!tJump && !yLp()) {
       // pomocná ruka: v roce se nárazy počítají v bloku (K16 yHK), v roce 1 v úseku
       const hk = yMode ? yHK(yHalfAt(pas, t)) : zi;
       hhSet(hk, hh[0] === hk ? hh[1] + 1 : 1);
@@ -398,7 +398,7 @@
       } catch (e) {}
     // K20: GYW.flight se volá až na konci fin() (souhrn letu die.k7 a dárky die.gEarn už jsou spočítané)
     // K53: t běží v každé kapitole od nuly i v příběhu; bez pas × PEND server od 2. kapitoly lety odmítal (cíl před startem)
-    const n8pos = K21.fly ? k21End() : pas * PEND + (passDone || won ? PEND : t);
+    const n8pos = K21.fly ? k21End() : R8.fly ? Math.min(479, r8T()) : pas * PEND + (passDone || won ? PEND : t);
     maxTg();
     fin.pm = maxT;
     if (!yMode && t > maxT) {
@@ -406,6 +406,7 @@
       LS.set("xm-santa-maxt", maxT);
     }
     // K21: let v Rudém měsíci mění jen rekord týdne a dne, ne postup klasické hry
+    if (R8.fly) r8Fin();
     if (K21.fly) k21Fin(sc);
     else if (yMode) {
       if (sc > ybest) {
@@ -678,7 +679,7 @@
       zoneT = 3;
       // K16: v roce 2+ úseky nejsou (žádná hláška); záchytné body bloků řeší yCkpt
       if (!yMode) secCross(zi);
-      if (!K21.fly) gadChap(); // K82: v Rudém měsíci (úsek 10 s) působí gadgety jen na začátku kapitoly (yNextPas, k21Round), tedy po 30 s
+      if (!yLp()) gadChap(); // K82: v Rudém měsíci (úsek 10 s) působí gadgety jen na začátku kapitoly (yNextPas, k21Round), tedy po 30 s
       k6Sec();
     }
     if (MER.on && merStep()) return; // K35: konec měřeného bloku
@@ -690,8 +691,9 @@
     prStep(dt * bk, v);
     if (k6Step(dt, v)) return;
     if (t >= PE()) {
-      if (K21.fly && pas === 3) {
-        k21Round();
+      if (yLp() && pas === 3) {
+        if (R8.fly) r8Round();
+        else k21Round();
         return;
       }
       if (yMode && pas < 3) {
@@ -715,6 +717,7 @@
     }
     // K21: na zemi (běží po sněhu) klidná letová póza, ne vyděšená padací; padá jen ve vzduchu bez tahu
     K17.pu += ((hold || y >= GROUND - 19 ? 1 : 0) - K17.pu) * Math.min(1, dt / 0.12);
+    K17.gr += ((y >= GROUND - 19 && !hold ? 1 : 0) - K17.gr) * Math.min(1, dt / 0.1);
     nvHover(dt);
     if (hold && rnd() < 0.6) trail();
     if (hold && sledT <= 0) {

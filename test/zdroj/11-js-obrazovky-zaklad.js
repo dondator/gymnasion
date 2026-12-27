@@ -73,9 +73,9 @@
     yHalf: ["Lesem ke vsi", "Vsí do vánice", "Cesta do centra", "Mezi mrakodrapy", "Oblaky do bouře", "Bouří ke hvězdám", "Kry pod září", "Domů do dílny"],
     yPrev: "Předchozí rok",
     finT: "Dohnal jsi Krampuse", // K92: karta po posledním roce a štítek v mapě
-    finP: "Pokračování brzy. Zatím si zahraj kterýkoli rok znovu od začátku.",
-    finB: "Vybrat rok",
-    finM: "Pokračování brzy",
+    finP: "Tím to nekončí. Odemkl se tajný rok 8, kde překážek pořád přibývá. Kolik vteřin vydržíš?",
+    finB: "Zkusit rok 8",
+    finM: "Vyber si rok",
     yNextY: "Další rok",
     yLen: ["Celá kapitola naráz", "Dvě kapitoly naráz", "Celá cesta naráz"],
     yHint: [
@@ -500,7 +500,7 @@
   // seznam bloků
   function merMenu() {
     merQuit();
-    K21.on = K21.fly = false;
+    K21.on = K21.fly = R8.fly = false;
     st = "menu";
     screen = "mer";
     fsShow(true);

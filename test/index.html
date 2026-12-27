@@ -114,7 +114,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 .st.uv .card{left:340px;top:416px;width:600px;padding:0;gap:30px;background:none;box-shadow:none;align-items:center}
 .st.uv .btn{height:128px;margin:0;border-radius:34px;font-size:76px;gap:20px;box-shadow:0 12px 0 var(--ak-yellow-d)}
 .st.uv .btn svg{width:58px;height:58px}
-.st.uv .chg{height:62px;padding:6px 34px 0;font-size:28px;border-radius:18px}
+.st.uv .dva{display:flex;gap:18px}.st.uv .chg{height:62px;padding:6px 30px 0;font-size:28px;border-radius:18px;white-space:nowrap}.st.uv .chg.nov{background:#1FBF74;color:#fff;box-shadow:0 5px 0 #12834E}
 .port.uv .card{left:36px;top:560px;width:528px}.port.uv .btn{font-size:76px}
 .tag{position:absolute;right:10px;bottom:6px;font-size:13px;background:#1a2550;color:#FFD21F;padding:3px 8px 1px;border-radius:6px;letter-spacing:.06em}
 </style>
@@ -131,7 +131,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
     <section id="load" class="load"><div class="bar"><i></i></div><b>Načítám…</b></section>
     <section id="uvod" hidden style="display:flex;flex-direction:column;align-items:center;gap:inherit;width:100%">
       <button type="button" class="btn" id="hrat"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg>Hrát</button>
-      <button type="button" class="chg" id="mam">Mám účet</button>
+      <div class="dva"><button type="button" class="chg" id="mam">Přihlásit se</button><button type="button" class="chg nov" id="nova">Registrovat</button></div>
     </section>
     <form id="f" autocomplete="off" hidden>
       <div class="tabs"><button type="button" class="tab on" id="tLog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="currentColor"/></svg>Přihlásit se</button><button type="button" class="tab" id="tReg"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>Nový hráč</button></div>
@@ -433,6 +433,7 @@ function go(id, name) {
 $("play").addEventListener("click", () => go(me.id, me.display_name));
 $("hrat").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
 $("mam").addEventListener("click", () => { mode(false); show("f"); });
+$("nova").addEventListener("click", () => { mode(true); show("f"); });
 // Zpět z formuláře: na první obrazovku; kdo přišel ze hry založit účet, vrací se do hry jako host
 $("zpet").addEventListener("click", (e) => { e.preventDefault(); if (UCET === "novy") return go("host", "Host"); setMsg(""); show("uvod"); });
 if (UCET === "novy") $("zpet").textContent = "‹ Zpět do hry";

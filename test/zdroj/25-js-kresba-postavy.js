@@ -975,5 +975,5 @@
     return cv;
   }
   // K17 kolo 2: póza 0 = pohon vypnutý (padá), 1 = zapnutý; ve hře plynule za ~0,12 s (K17.pu), jinak podle plamene
-  K17.pu = 0;
+  K17.pu = K17.gr = 0;
   const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);

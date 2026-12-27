@@ -25,7 +25,7 @@
   const csKey = () => (st === "intro" ? "i" : st === "pdone" ? "e" + Math.min(2, pas) : st === "home" ? "h" : st === "ynew" ? "n" : "");
   const PD = { v0: 0, y0: 0, skip: false };
   const csT = (k) => (k === "i" ? FX.it : k === "n" ? ynT : homeT);
-  const csEnd = (k) => (k === "i" ? CI.end : k === "n" ? C3.V.yEnd : k === "h" ? HT.end : C3.end);
+  const csEnd = (k) => (k === "i" ? CI.end : k === "n" ? (C3.peace ? YPE : C3.V.yEnd) : k === "h" ? HT.end : C3.end);
   // po finále hned následuje útěk Krampuse: pruhy mezi scénami neodjedou
   const csKeep = (k) => k === "h" && C3.next;
   // rok, ke kterému se scéna počítá (hra mimo Další rok je vždy rok 1)

@@ -121,7 +121,8 @@
     csReset();
     C3.Y = csYr();
     C3.short = csShort("h");
-    C3.next = (yMode || yr < 2 || tYS) && !yLast(); // K92: po posledním roce útěk Krampuse není
+    C3.next = yMode || yr < 2 || tYS;
+    C3.peace = false; // K93: po posledním roce místo útěku usmíření (yPeace)
     C3.V = C3.short ? CVS : CVF;
     HT.end = C3.V.end;
     hidden = false;
@@ -133,13 +134,14 @@
   function homeZoom() {
     if (C3.short) return null;
     const zt = 1.25,
-      ft = Math.max(480 / zt, Math.min(960 - 480 / zt, homeX() - 300)),
-      u = st === "ynew" ? 1 - ease((ynT - C3.V.go) / 0.9) : ease((homeT - 2.3) / 1.0);
+      f1 = Math.max(480 / zt, Math.min(960 - 480 / zt, homeX() - 300)),
+      ft = C3.peace ? f1 + (960 - 480 / zt - f1) * ease(csLin(ynT, 5.4, 6.8)) : f1, // K93: na konci kamera přejede k oknu
+      u = C3.peace ? 1 : st === "ynew" ? 1 - ease((ynT - C3.V.go) / 0.9) : ease((homeT - 2.3) / 1.0);
     if (u <= 0) return null;
     return [1 + (zt - 1) * u, 480 + (ft - 480) * u];
   }
   const homeLit = () => C3.lit;
-  const csDoor = () => (st === "home" ? csBump(homeT, C3.V.elf - 0.15, C3.V.elf + 1.25) : 0);
+  const csDoor = () => (C3.peace ? csLin(ynT, 4.5, 4.8) - csLin(ynT, 6.5, 6.8) : st === "home" ? csBump(homeT, C3.V.elf - 0.15, C3.V.elf + 1.25) : 0);
   function csSnowBurst(x, n) {
     for (let i = 0; i < (lowFx ? 3 : n); i++)
       parts.push({ x: x + csRnd(-36, 36), y: GROUND, vx: csRnd(-170, 170), vy: csRnd(-170, -30), l: csRnd(0.4, 0.8), s: csRnd(5, 9), sh: "o", g: 300, c: "#fff" });
@@ -332,8 +334,9 @@
     const V = C3.V,
       y2 = st === "ynew";
     homeLights(x, yb);
-    if (C3.lit && (!y2 || ynT < V.go)) csFw((y2 ? V.end + ynT : homeT) - V.lit - 0.1, x, yb);
-    if (y2) csCal(ynT, x, yb, 150);
+    if (C3.lit && (!y2 || C3.peace || ynT < V.go)) csFw((y2 ? V.end + ynT : homeT) - V.lit - 0.1, x, yb);
+    if (C3.peace) yPeaceOkno(x, yb);
+    else if (y2) csCal(ynT, x, yb, 150);
   }
   // kreslí csWorld() před kulisami u země: souprava, postavy, dárky
   function csHomeDraw() {
@@ -356,11 +359,12 @@
     }
     if (C3.gar > 0) csGarland(x + CH.k + 4, yb - 3, 3);
     if (K.on && !K.back) csKDraw();
-    csElves(x, yb, T, T > Math.min(V.tied, V.lit) && (Y < V.sit || Y < 0), y2 ? ease(csLin(Y, V.go + 0.1, V.go + 0.9)) : 0);
+    csElves(x, yb, T, T > Math.min(V.tied, V.lit) && (Y < V.sit || Y < 0 || C3.peace), y2 && !C3.peace ? ease(csLin(Y, V.go + 0.1, V.go + 0.9)) : 0);
     csFallDraw();
     if (!lowFx && !C3.short) csBurst(g, x + CH.rig - 40, yb - 60, (T - V.pat) / 0.6, 10, 80);
     const sx = PX + dx;
     bubble(sx + 2, y - 60, "!", !y2 && T > V.touch && T < V.touch + 0.9 ? Math.min((T - V.touch) * 6, (V.touch + 0.9 - T) * 4) : 0);
+    if (C3.peace) return yPeaceDraw(sx);
     if (y2) {
       bubble(sx + 2, y - 60, "!", Y > V.sit + 0.1 && Y < V.sit + 0.9 ? Math.min((Y - V.sit - 0.1) * 6, (V.sit + 0.9 - Y) * 4) : 0);
       bubble(x + ELF[0], yb - 66, "!", Y > V.sit + 0.25 && Y < V.sit + 1.0 ? Math.min((Y - V.sit - 0.25) * 6, (V.sit + 1.0 - Y) * 4) : 0);
@@ -421,7 +425,7 @@
   }
   // ---------- KONEC PASÁŽE: klid, přistání, stopa, odlet, náznak další pasáže
   function storyCalm() {
-    return st === "play" && !(yMode && (pas < 3 || K21.fly)) && t > PEND - 3.2; // K32: v roce klid na hranici řídí prHold
+    return st === "play" && !(yMode && (pas < 3 || yLp())) && t > PEND - 3.2; // K32: v roce klid na hranici řídí prHold
   }
   const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
   function banPanel(cx, cy, w, h, a) {

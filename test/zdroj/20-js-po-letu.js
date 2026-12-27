@@ -23,7 +23,7 @@
     const a = postupSc(rows[mi].sc),
       b = postupSc(up.sc);
     if (!a || !b) return null;
-    const d = a.N === b.N && a.i === b.i ? b.pc - a.pc : -1,
+    const d = a.s8 == null && a.N === b.N && a.i === b.i ? b.pc - a.pc : -1,
       nm = "<b>" + esc(up.nm || "") + "</b>";
     return { nm: up.nm || "", sc: up.sc, b, look: up.r && up.r.look, fr: up.r && up.r.frame, tx: d >= 0 ? nm + " je " + (d < 1 ? "těsně" : d + "\u00a0%") + " před tebou" : nm + " už je dál: " + (b.N !== a.N ? "Rok " + b.N + " · " : "") + posT(b) + " · " + b.nm };
   }
@@ -110,9 +110,10 @@
     ov.className = "akOn";
     // K21: po letu v Rudém měsíci skóre, rekord týdne a pruh čtyř krajin místo cesty
     const R21 = K21.fly && K21.res,
+      R8E = R8.fly && R8.res, // K93: rok 8 = vteřiny
       sc = R21 ? K21.res.sc : score(),
       rec = R21 ? K21.res.wb : yMode ? ybest : best,
-      isBest = R21 ? K21.res.nw : sc >= rec && sc > 0 && (yMode || !(ybest > 0)),
+      isBest = R21 ? K21.res.nw : R8E ? R8E.nw : sc >= rec && sc > 0 && (yMode || !(ybest > 0)),
       tt = passDone || won ? PEND : t,
       bt0 = pbtGet();
     if (!quiet && !yMode && tt > bt0[pas]) {
@@ -132,7 +133,7 @@
       ms = mnVidi("mise"),
       MV = (ms && die.k11) || { m: [], dm: null },
       F7 = (K7 && K7.F) || {},
-      F = R21 ? [] : akFlown(!yMode ? tt : won ? 4 * PEND : pas * PEND + t),
+      F = R21 || R8E ? [] : akFlown(!yMode ? tt : won ? 4 * PEND : pas * PEND + t),
       z = F[F.length - 1] || { k: 0, u: 0, im: 0 },
       nP = yMode ? 8 : 12,
       Y = lpY(),
@@ -141,7 +142,7 @@
       nNm = nIm === 12 ? "Domů" : lpNm(yMode, z.k + 1),
       nm = lpNm(yMode, z.k),
       buy = mnVidi("obchod") && canUp(), // Obchod jen když má hráč na nové vylepšení (jinak přes Domů)
-      ones = mnVidi("vybava") && !R21 ? ["head", "sh"].map((k) => '<div class="p3os">' + p3One(k) + "</div>") : ["", ""],
+      ones = mnVidi("vybava") && !R21 && !R8E ? ["head", "sh"].map((k) => '<div class="p3os">' + p3One(k) + "</div>") : ["", ""],
       star = (n) => '<em class="p3s">+' + n + ai("star") + "</em>",
       gift = (n) => '<em class="p3g">+' + akN(n) + ai("gift") + "</em>",
       BT = (ic, lab) => '<button class="ak-btn main go" id="go">' + ai(ic) + lab + "</button>";
@@ -189,7 +190,7 @@
       '<div class="p3a">' + (R21 ? "" : badge) +
       (R21
         ? '<div class="p3h">' + badge + (K21.res.k > 1 ? '<em class="yrt">' + t21("kolo", { n: K21.res.k }) + "</em>" : "") + '<span id="cnt">' + akN(quiet ? sc : 0) + "</span></div>" + k79H()
-        : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + path()) +
+        : R8E ? '<div class="p3h r8h"><em class="yrt rk6">Tajný rok 8</em><span>' + R8E.s + ' s</span></div><p class="r8p">' + (R8E.nw && R8E.wb && R8.wb ? "O " + (R8E.s - R8.wb) + " s dál než minule" : R8E.nw ? "První zápis. Teď ho překonej." : "Rekord " + R8E.wb + " s, chybí " + (R8E.wb - R8E.s) + " s") + '</p><div class="r8k">' + R8.z.map((n, i) => '<span class="' + (R8E.k || i <= R8E.pas ? "on" : "") + '"><svg viewBox="0 0 64 60">' + PIC[i] + "</svg><b>" + PAS[i].n + "</b><i>" + (n ? "z roku " + n : "z roku 1") + "</i></span>").join("") + "</div>" : '<div class="p3h" style="font-size:' + Math.min(60, 1060 / (nm.length + 6)).toFixed(1) + 'px"><em class="yrt ' + pzB(Y) + '">' + tx("year", { n: Y }) + " · " + (z.k + 1) + "/" + nP + '</em><span id="cnt">' + nm + " · " + pc + " %</span></div>" + path()) +
       '<div class="p3got"><div class="p3sum"><span>+' + akN(quiet ? earn + (R21 ? K84.endB : 0) : 0) + "</span>" + ai("gift") + '</div><div class="p3cel"></div></div></div>' +
       '<div class="p3b">' + ones[0] + (next ? BT("next", TXTU.next) : BT("retry", TXTU.again)) + ones[1] + "</div>" +
       '<div class="p3sq">' + akSq("akHome", "home", TXTU.home).replace("</button>", ((od().b && od().b !== "naskok") || od().n.length ? '<i class="odt"></i>' : "") + "</button>") + (mnVidi("mapa") ? akSq("mapB", "map", TXTU.map) : "") + (next ? akSq("goR", "retry", TXTU.again) : "") + "</div>" +
@@ -199,7 +200,7 @@
       '<button class="p3m" id="p3M">' + TXTU.det + ai("next") + "</button>" +
       '<div class="p3d" id="p3D" role="dialog" aria-label="' + TXTU.det + '" hidden><div class="p3db' + (ms ? "" : " nm") + '"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="p3dl"><h3>' + TXTU.thisFl + "</h3>" +
       p3Nums(gifts, N, GB, { lvG, gold, chp, bdg, won, pu: F7.pu || 0, goldN: Math.round((GG.goldG || 0) / 50), st: (K7 && K7.stars) || 0 }) +
-      (PM ? '<div class="p3fr ' + pzB(PM.N) + '"><svg viewBox="0 0 64 60">' + lpSvg(PM.i) + "</svg><div><span><em>" + TXTU.ribFar + "</em>" + tx("year", { n: PM.N }) + " · " + posT(PM) + "<b>" + PM.pc + '\u00a0%</b></span><strong>' + PM.nm + '</strong><p><i style="width:' + PM.pc + '%"></i></p></div></div>' : R21 ? '<div class="p3fr rmf">' + k21MoonH(76) + "<div><span><em>" + TXT21.name + "</em></span><strong>" + (isBest ? t21("recNew", { k: K21.res.k }) : t21("rec", { n: akN(rec), k: K21.res.k })) + "</strong></div></div>" : "") +
+      (PM ? '<div class="p3fr ' + pzB(PM.N) + '"><svg viewBox="0 0 64 60">' + lpSvg(PM.i) + "</svg><div><span><em>" + TXTU.ribFar + "</em>" + tx("year", { n: PM.N }) + " · " + posT(PM) + "<b>" + posP(PM) + '</b></span><strong>' + PM.nm + '</strong><p><i style="width:' + PM.pc + '%"></i></p></div></div>' : R21 ? '<div class="p3fr rmf">' + k21MoonH(76) + "<div><span><em>" + TXT21.name + "</em></span><strong>" + (isBest ? t21("recNew", { k: K21.res.k }) : t21("rec", { n: akN(rec), k: K21.res.k })) + "</strong></div></div>" : "") +
       '</div><div class="p3dr">' + (ms ? "<h3>" + TXT7.ms + "</h3>" + msHtml() : "") + (GYW && mnVidi("pohar") ? '<button class="k11b" id="k11B" aria-label="' + TXTU.board + '"></button>' : "") + "</div></div></div></div>";
     ov.style.display = "block";
     const root = ov.querySelector(".scr"),
@@ -216,10 +217,10 @@
     } else akSelBack();
     root.classList.toggle("k14s", root.getBoundingClientRect().width < 896); // telefon: větší drobné písmo
     // K81: cíl u portrétu stojí vpravo; kdyby přečníval cestu, přejde vlevo (měří se skutečná šířka textu)
-    if (!R21 && yX + 44 + $(".p3y .me b").offsetWidth > 1160) $(".p3y .me").classList.add("r");
+    if (!R21 && !R8E && yX + 44 + $(".p3y .me b").offsetWidth > 1160) $(".p3y .me").classList.add("r");
     // cesta dojede na místo (při méně efektech tam stojí hned), počet dárků a skóre Rudého měsíce doběhnou od nuly
     if (!quiet) {
-      if (!R21 && !still)
+      if (!R21 && !R8E && !still)
         setTimeout(() => {
           if (!root.isConnected) return;
           $(".p3ys.y").style.width = yX - px(yA) + "px";
@@ -269,6 +270,7 @@
       }
       if (!quiet && d && d.rank && d.rank_old != null && d.rank < d.rank_old) add({ c: "ptr", ic: "trophy", h: TXTU.k11lb, t: "Teď jsi na " + d.rank + ". místě" });
       const v = p3Riv(rows);
+      if (R8E) return;
       if (!v || v.sc <= sc) return; // tenhle let ho už překonal (server o něm ještě neví)
       // K81: je-li ve stejném roce, jeho hlavička visí pod cestou v mezeře mezi ikonami (čísla pasáží jsou pod ikonami, nepřekryje je);
       // kdo to je a o kolik je dál, říká věta pod cestou

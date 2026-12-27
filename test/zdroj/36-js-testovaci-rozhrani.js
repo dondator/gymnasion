@@ -33,6 +33,7 @@
       e57v,
       // K16: roky (stav a přímá volání)
       y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(yHalfAt(pas, t)) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
+      r8: () => ({ fly: R8.fly, k: R8.k, z: R8.z.slice(), res: R8.res, wb: R8.wb, T: r8T(), dn: r8Dn(), P: R8P, R3z: R3.z.slice(), yrG: R3.yr }), // K93
       yfin: () => ({ fin: yFin(), last: yLast(), YMAX, yP: yP(), yOld, yPick, yr }), yfinDo: { card: yFinCard, pick: yFinPick, load: yFinLoad },
       ak: () => ({ n: AKS.size, k: [...AKS.keys()], map: akMap, lk: akLkOf, AK: JSON.stringify(AK), AK0: JSON.stringify(AK0) }), // K92: zásoba obrázků překážek a převod barev
       rok: () => ({ R4, R5, R6, R7, vz: rokVz, kol: kolN, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43

@@ -18,8 +18,9 @@
   // proti zemi nepatrně posune. Za hranicí už jede se zemí.
   function prStep(dt, v) {
     if (K21.fly) rokStep();
+    else if (R8.fly) r8Step();
     if (!PR.on) {
-      if (!yMode || !(pas < 3 || K21.fly) || t >= PE()) return;
+      if (!yMode || !(pas < 3 || yLp()) || t >= PE()) return;
       const m = PX + baseV(t) * (PE() - t + 0.6 * Math.min(sledT, PE() - t)),
         L = Math.round(baseV(t) * PR.T);
       if (m > VW + L / 2 + 60) return;
@@ -44,6 +45,7 @@
       PR.on = false;
       BG.z = zi;
       BG.p = -1;
+      if (R8.fly) r8Step();
       if (K21.fly) rokStep(); // K60: hned v tomtéž kroku, jinak by jeden snímek problikl starý vzhled
     }
   }
@@ -74,7 +76,7 @@
   // první snímek přechodu už nic velkého nekreslí. Volá drawWorldBack (potřebuje kameru světa). Hotové vrstvy se do začátku
   // přechodu „osahávají“, aby je úklid pruhů nesmazal.
   function prPre() {
-    if (st !== "play" || !yMode || !(pas < 3 || K21.fly) || t < PE() - PR.pre || t >= PE()) {
+    if (st !== "play" || !yMode || !(pas < 3 || yLp()) || t < PE() - PR.pre || t >= PE()) {
       PR.q = null;
       return;
     }
@@ -359,13 +361,14 @@
     let scene = false,
       fin7 = false;
     if (yLast()) {
-      // K92: dolet domů v posledním roce = konec hry. Žádný útěk Krampuse ani rok 8; po obrazovce letu karta „Pokračování brzy“ (yFinCard)
+      // K92: dolet domů v posledním roce = konec hry. Místo útěku Krampuse usmíření (K93, yPeace), po obrazovce letu karta s tajným rokem 8 (yFinCard)
       yFrom = yr;
       yr = YMAX + 1;
       yCkReset();
       yOld = YMAX;
       LS.set("xm-santa-yfs", YMAX);
       fin7 = true;
+      scene = true;
     } else if (yMode && !yOldOn()) {
       // K16: dokončen aktuální rok → další rok od začátku (starší rok z přepínače mapy rok nemění)
       yFrom = yr;
@@ -385,6 +388,8 @@
     LS.set("xm-santa-yr", yr);
     fin(); // K30: odměna 1 500 za dokončený rok se připisuje už ve fin() (PENC.rok)
     if (scene) {
+      C3.peace = fin7;
+      if (fin7) C3.lit = true;
       st = "ynew";
       ynT = 0;
       ySkipF = false;
@@ -394,13 +399,17 @@
     deadT = 9;
     hidden = true;
     showEnd();
-    if (fin7) yFinCard();
   }
   // K92: karta po dohrání posledního roku (jednou; znovu jde ukázat z __t). Tlačítko vede do mapy, kde se vybírá rok.
   function yFinCard() {
-    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + "</div><p>" + TXTU.finP + '</p><button class="ak-btn main" id="yFinB">' + ai("map") + TXTU.finB + "</button>", "in-w yfin");
+    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + "</div><p>" + TXTU.finP + '</p><div class="yfb"><button class="ak-btn main" id="yFinB">' + ai("play") + TXTU.finB + '</button><button class="ak-btn sec" id="yFinM">' + ai("map") + TXTU.map + "</button></div>", "in-w yfin");
     if (!w) return;
     w.querySelector("#yFinB").addEventListener("click", (e) => {
+      e.stopPropagation();
+      yFinPick(8);
+      start();
+    });
+    w.querySelector("#yFinM").addEventListener("click", (e) => {
       e.stopPropagation();
       showMenu();
       mapOpen();
@@ -415,9 +424,130 @@
     [1.8, 690, -380, 0.42],
     [2.3, 1000, -470, 0.4],
   ];
+  // >>> K93 – KONEC POSLEDNÍHO ROKU: Santa donese Krampusovi dárek, ten ho rozbalí, přestane krást a jdou spolu slavit.
+  // 0,3–1,7 Santa jde ke svázanému Krampusovi · 1,7 Krampus se lekne · 2,1–2,6 dárek přeletí, světla spadnou · 2,9 radost ·
+  // 4,3–6,2 oba jdou do domu, dveře se otevřou a zavřou · 6,8 v okně jsou oba · 8,6 konec, po letu karta yFinCard.
+  const YPE = 8.6;
+  function yPeace() {
+    const T = ynT,
+      S = C3.S,
+      K = C3.K,
+      hx = homeX(),
+      G = GROUND - 18,
+      ky = GROUND + 6 - 40,
+      kx = hx + CH.k,
+      dv = hx - 20,
+      x1 = kx - 74;
+    HS.flash = Math.max(0, HS.flash - 0.03);
+    S.sx = S.sy = 1;
+    S.rot = 0;
+    S.flip = S.rocket = S.flame = false;
+    const a = ease(csLin(T, 0.3, 1.7)),
+      b = csLin(T, 4.6, 6.2);
+    let sx = PX + 56 + (x1 - PX - 56) * a + (dv - x1) * b;
+    S.walk = (T > 0.3 && T < 1.65) || (b > 0 && b < 1);
+    y = G - 13 * Math.abs(Math.sin(Math.max(0, T - 3) * 6.5)) * (T < 4.05 ? 1 : 0);
+    if (T > 6.1) S.sx = S.sy = 1 - 0.25 * csLin(T, 6.1, 6.35);
+    hidden = T > 6.35;
+    dx = sx - PX;
+    const c = csLin(T, 4.3, 5.6);
+    K.on = T < 5.8;
+    K.back = K.snow = false;
+    K.s = 1.2 * (1 - 0.25 * csLin(T, 5.55, 5.8));
+    K.x = kx + (dv - kx) * c;
+    K.y = ky - 20 * Math.abs(Math.sin(Math.max(0, T - 2.9) * 6)) * (T < 4.0 ? 1 : 0) - (c > 0 && c < 1 ? Math.abs(Math.sin(T * 13)) * 5 : 0);
+    K.rot = 0;
+    K.flip = T > 0.9 && T < 4.2;
+    K.tied = 1 - csLin(T, 2.2, 2.65);
+    K.pose = T < 1.7 ? "grumpy" : T < 2.75 ? "scared" : "happy";
+    if (K.tied < 0.34) C3.gar = 1;
+    csSnd(T, 2.9, 24, "finale");
+    if (T > 2.9 && csEv(9)) spk(K.x - 20, K.y - 20, 16, { sp: 220, ml: 0.8, s: 7, c: "#FFD21F" });
+    csFxStep(1 / 60, 0);
+    if (ySkipF || C3.skip || T > YPE) {
+      C3.peace = false;
+      st = "dead";
+      deadT = 9;
+      hidden = true;
+      csReset();
+      showEnd();
+      yFinCard();
+    }
+  }
+  const yPeSrd = (x, yy, s) => {
+    g.save();
+    g.translate(x, yy);
+    g.scale(s, s);
+    g.fillStyle = "#F0303A";
+    g.beginPath();
+    g.moveTo(0, 9);
+    g.bezierCurveTo(-16, -3, -9, -14, 0, -6);
+    g.bezierCurveTo(9, -14, 16, -3, 0, 9);
+    g.fill();
+    g.restore();
+  };
+  // dárek v rukou a srdíčka
+  function yPeaceDraw(sx) {
+    const T = ynT,
+      K = C3.K,
+      u = csLin(T, 2.1, 2.6),
+      gx = u < 1 ? sx + 26 + (K.x - 30 - sx - 26) * u : K.x + (K.flip ? -30 : 30),
+      gy = u < 1 ? y - 2 - 46 * Math.sin(u * Math.PI) : K.y + 6;
+    if (K.on) {
+      g.save();
+      g.translate(gx, gy);
+      g.scale(1.25, 1.25);
+      akGiftPic(AKGP[0][0], 11.5, -0.06);
+      g.restore();
+    }
+    bubble(K.x + 2, K.y - 62, "!", T > 1.7 && T < 2.7 ? Math.min((T - 1.7) * 6, (2.7 - T) * 4) : 0);
+    for (let i = 0; i < 5; i++) {
+      const q = (T - 2.95 - i * 0.22) / 1.3;
+      if (q > 0 && q < 1) yPeSrd((sx + K.x) / 2 + (i - 2) * 24 + Math.sin(q * 5 + i) * 7, K.y - 46 - q * 78, 1.3 * Math.min(1, q * 5, (1 - q) * 4));
+    }
+  }
+  // okno domu: po zavření dveří jsou v něm vidět oba a z komína letí srdíčka
+  function yPeaceOkno(x, yb) {
+    const T = ynT,
+      a = csLin(T, 6.8, 7.1);
+    if (a <= 0) return;
+    const wy = yb - 114;
+    g.save();
+    g.beginPath();
+    g.rect(x + 42, wy, 50, 44);
+    g.clip();
+    const h = 44 * (1 - a),
+      b = Math.sin(T * 7) * 2;
+    cC(g, "#5A3426", x + 80, wy + 34 + h - b, 11);
+    g.fillStyle = "#FFF1C2";
+    for (const d of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(x + 80 + d * 4, wy + 26 + h - b);
+      g.lineTo(x + 80 + d * 12, wy + 11 + h - b);
+      g.lineTo(x + 80 + d * 10, wy + 29 + h - b);
+      g.fill();
+    }
+    cC(g, "#FFD2B0", x + 56, wy + 36 + h + b, 10);
+    cC(g, "#fff", x + 56, wy + 43 + h + b, 9);
+    g.fillStyle = "#F0303A";
+    g.beginPath();
+    g.moveTo(x + 45, wy + 31 + h + b);
+    g.lineTo(x + 58, wy + 10 + h + b);
+    g.lineTo(x + 67, wy + 31 + h + b);
+    g.fill();
+    cR(g, "#fff", x + 44, wy + 29 + h + b, 24, 5, 2);
+    g.restore();
+    cR(g, "#7C1F14", x + 65.5, wy, 3, 44);
+    for (let i = 0; i < 3; i++) {
+      const q = (T - 6.9 - i * 0.4) / 1.4;
+      if (q > 0 && q < 1) yPeSrd(x + 77 + Math.sin(q * 5 + i) * 10, yb - 262 - q * 60, 1.5 * Math.min(1, q * 5, (1 - q) * 4));
+    }
+  }
+  // <<< K93
   function yScene(dt) {
     ynT += dt;
     flame += dt;
+    if (C3.peace) return yPeace();
     const T = ynT,
       V = C3.V,
       S = C3.S,

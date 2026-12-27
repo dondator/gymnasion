@@ -153,6 +153,23 @@ alter table public.nr_prevod enable row level security;
 revoke all on public.nr_prevod from anon, authenticated;
 -- <<< K92-ucet
 
+-- záchytné body roků: rok 7 má nově bod v polovině
+create or replace function public.nr_body(p_yr int) returns int[]
+language sql immutable as $$
+  select case when p_yr <= 1 then array[0,40,80,120,160,200,240,280,320,360,400,440]
+              when p_yr = 2 then array[0,60,120,180,240,300,360,420] when p_yr <= 4 then array[0,120,240,360]
+              when p_yr <= 7 then array[0,240] else array[0] end $$;
+-- K27: struktura roků se posunula (nový rok 2 po půlkách), takže lety v roce N ≥ 2 z doby před K27 patří do roku N + 1
+-- (stejné místo cesty, skóre se přepočte). Jen jednou (značka k27_roky); na čistém serveru nic nedělá.
+do $$ begin
+  if not exists (select 1 from public.nr_cfg where k = 'k27_roky') then
+    update public.nr_let set yr = yr + 1 where rezim = 'k' and yr >= 2;
+    update public.nr_let set sc0 = nr_skore(yr, p0), sc1 = case when p1 is null then sc1 else nr_skore(yr, p1) end
+      where rezim = 'k' and yr >= 3;
+    insert into public.nr_cfg(k, v) values ('k27_roky', 'true');
+  end if;
+end $$;
+
 -- smí hráč startovat z (rok, pozice)? Nově počítá i s převzatým postupem.
 create or replace function public.nr_start_ok(p_uid uuid, p_yr int, p_pos int)
 returns text language plpgsql stable security definer set search_path = public as $$

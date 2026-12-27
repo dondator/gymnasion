@@ -51,8 +51,19 @@
   // Laděno botem (README K82). Příběh a roky tohle nečtou: PE() a PE3() vrací mimo Rudý měsíc PEND a CHT.
   // K88 (26. 12. večer, pravidla verze 3): strmější růst – rozehřátí 15 s, rychlost tv 125, houstnutí od 120 s (README K88)
   const RMP = { V: 3, P: 30, v0: 300, tw: 15, tv: 125, g0: 4.2, g1: 2.4, tg: 20, tc: 120, dK: 0.014, dMx: 1.6, w: 55, c0: 0, cMx: 0.5, cT: 150, len0: 0.5, lenT: 70, gh0: 60, ghT: 70, s0: 0, sT0: 35, sT: 160, sK: 0.012, sMx: 1.4, b0: 80, bl0: 3, blT: 160, lt0: 150, ltw0: 0.6, ltwT: 300 };
-  const PE = () => (K21.fly ? RMP.P : PEND),
-    PE3 = () => (K21.fly ? RMP.P / 3 : CHT);
+  // >>> K93 – TAJNÝ ROK 8: odemkne se dohráním roku 7 (yFin) a vybírá se v mapě. Krajiny po R8P.P s pořád dokola, každá ve vzhledu
+  // náhodného roku (losuje se na začátku letu), hustota, rychlost i podíl zvláštních překážek rostou s časem letu bez stropu, takže dohrát nejde.
+  // Hraje se na vteřiny. Pro server je to obyčejný let v roce 8 (pozice = vteřiny, nejvýš 479), pořadí v žebříčku tedy dělají vteřiny.
+  // Gadget a vylepšení platí, Náskok, Štít na start ani Druhá šance ne (a neutratí se).
+  const R8 = { fly: false, k: 0, z: [0, 3, 4, 2], res: null, wb: 0 },
+    R8P = { P: 30, dn0: 0.6, dn: 0.0085, v0: 0.9, vT: 300, s0: 0.6, sT: 170, gh0: 36, ghT: 90, bl0: 2, blT: 130, len0: 0.85, lenT: 120 };
+  const yLp = () => K21.fly || R8.fly, // krajiny po 30 s dokola (Rudý měsíc a rok 8)
+    r8T = (tt) => (R8.k * 4 + pas) * R8P.P + Math.max(0, Math.min(R8P.P, tt == null ? t : tt)),
+    r8Dn = () => R8P.dn0 + R8P.dn * r8T(),
+    r8Wb = () => +LS.get("xm-santa-r8", 0) || 0;
+  // <<< K93
+  const PE = () => (K21.fly ? RMP.P : R8.fly ? R8P.P : PEND),
+    PE3 = () => (yLp() ? PE() / 3 : CHT);
   // čas letu od startu (s) v čase kapitoly tt
   const rmT = (tt) => ((K21.k - 1) * 4 + pas) * RMP.P + Math.max(0, Math.min(RMP.P, tt == null ? t : tt));
   const rmV = (T) => YVMAX - (YVMAX - RMP.v0) * Math.exp(-Math.max(0, T - RMP.tw) / RMP.tv),
@@ -338,6 +349,8 @@
       : yMode
       ? won
         ? yBase(yFl + 1)
+        : R8.fly
+        ? Math.floor(yBase(8) + yRate(8) * Math.min(479, r8T()))
         : yScAt(yFl, pas, t)
       : Math.floor(SVC[scN] + (scN < 12 && !passDone && !won ? SV[scN] * Math.max(0, Math.min(1, (t - (scN % 3) * CHT) / CHT)) : 0));
   // dárky navíc za výkony v letu: x2 (dvojnásobné dárky), row (celá řada), del (komín), near (těsně), smash (saně)
@@ -434,6 +447,13 @@
     }
     k84Start(); // K84: soupeři v letu (jen Rudý měsíc s tabulkou Týden)
     yMode = K21.fly || (yPick && yr >= 2);
+    R8.fly = !K21.fly && yMode && yFin() && yOld === 8;
+    R8.k = 0;
+    if (R8.fly) {
+      R8.wb = r8Wb();
+      R8.res = null;
+      r8Los();
+    }
     carry = 0;
     PR.on = PR.lo = false;
     yVc = 0;
@@ -460,7 +480,7 @@
     }
     rmSet();
     // K40: obrázky pruhu předem, ať při přeletu bodu neproblikne prázdný čtvereček
-    if (K21.fly) for (let i = 0; i < 4; i++) lisPic(i);
+    if (yLp()) for (let i = 0; i < 4; i++) lisPic(i);
     else for (let i = 0; i < 13; i++) lpImg(i);
     if (K21.fly) N8.rmStart();
     else N8.start(yMode ? yFl : 1, yMode ? ySel * YH : zi * CHT);
@@ -483,7 +503,8 @@
     won = false;
     sc = [];
     scEdge = dist * 0.35 - 60;
-    rokVzhled(); // K42/K43: vzhled podle roku tohoto letu
+    if (R8.fly) r8Vzhled();
+    else rokVzhled(); // K42/K43: vzhled podle roku tohoto letu
     fillSc();
   }
   function start() {
@@ -502,7 +523,7 @@
     FX.streak = 0;
     FX.rings = [];
     FX.sparks = [];
-    if (!K21.fly && hh[0] === (yMode ? yHK(yHalfAt(pas, t)) : zi) && hh[1] >= HHN) {
+    if (!yLp() && hh[0] === (yMode ? yHK(yHalfAt(pas, t)) : zi) && hh[1] >= HHN) {
       // pomocná ruka: štít zdarma, vydrží do nárazu
       shield += 1;
       hhOn = true;

@@ -44,6 +44,7 @@
   // Hotový blok (starší výběr) = done, celý pruh.
   function mnGo() {
     const M = postupSc(postupMy());
+    if (yPick && yFin() && yP() === 8) return Object.assign(postupAt(8, r8Wb()), { nx: LPH[2], done: false });
     if (yPick && yr >= 2) {
       const N = yP(),
         q = yBlStart(ySel, N),
@@ -63,8 +64,8 @@
       p = o.done ? 100 : o.pc,
       T = (i) => '<svg viewBox="0 0 64 60" aria-hidden="true">' + lpSvg(i) + "</svg>";
     return (
-      '<button class="ak-btn main go ' + pzB(o.N) + '" id="go"><span class="mnG">' + ai("play") + TXTU.play + '<i class="mnY" style="font-style:normal">' + tx("year", { n: o.N }) + " · " + posT(o) + '</i></span><span class="mnP">' + T(o.i) +
-      "<span><em>" + o.nm + "<b>" + (o.done ? TXT50.done : p + "\u00a0%") + '</b></em><span class="mnBr"><i style="width:' + Math.max(4, p) + '%"></i></span></span>' + T(o.nx) + "</span></button>"
+      '<button class="ak-btn main go ' + pzB(o.N) + '" id="go"><span class="mnG">' + ai("play") + TXTU.play + '<i class="mnY" style="font-style:normal">' + tx("year", { n: o.N }) + (o.s8 != null ? "" : " · " + posT(o)) + '</i></span><span class="mnP">' + T(o.i) +
+      "<span><em>" + (o.s8 != null ? "Tajný rok" : o.nm) + "<b>" + (o.done ? TXT50.done : o.s8 != null ? (o.s8 ? "rekord " + posP(o) : "na vteřiny") : p + "\u00a0%") + '</b></em><span class="mnBr"><i style="width:' + Math.max(4, p) + '%"></i></span></span>' + T(o.nx) + "</span></button>"
     );
   }
   function mnBtns() {
@@ -208,7 +209,7 @@
   function showMenu() {
     if (MER.on) return merMenu();
     // K21: menu = klasická hra (Rudý měsíc má vlastní obrazovku před startem a po letu)
-    K21.on = K21.fly = false;
+    K21.on = K21.fly = R8.fly = false;
     screen = "menu";
     fsShow(true);
     ov.className = "akOn";

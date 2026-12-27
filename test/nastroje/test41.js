@@ -40,16 +40,16 @@ const LS = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:fl': 9, 'xm:T-
       const a = __t.postup.sc(sc), b = __t.postup.at(N, p);
       if (p === 0) return N === 1 ? (a === null ? 0 : [N, p, a]) : a.home && a.N === N - 1 ? 0 : [N, p, a];
       return a.N === b.N && a.i === b.i && a.nm === b.nm && a.home === b.home && Math.abs(a.pc - b.pc) <= 1 && (p % 20 || a.pc === b.pc) ? 0 : [N, p, a, b];
-    }).filter(Boolean), Q);
+    }).filter(Boolean), Q.filter((q) => !(q[0] === 8 || (q[0] === 9 && q[1] === 0)))); // K93: rok 8 se počítá na vteřiny (test93)
     ok('A1 ze skóre serveru vyjde stejný rok, pasáž a procento (roky 1–9, ' + Q.length + ' míst)', D.length === 0, D.slice(0, 4));
     // procento = podíl pasáže (60 s), stejně jako panel za letu
     const F = await page.evaluate(() => {
       const T = __t, o = []; window.__god = true; window.__frz = true;
       const cmp = (N, pas, t) => { T.setT(t); const s = pas * 120 + t, z = T.postup.at(N, s); if (z.pc !== Math.floor(((s % 60) / 60) * 100)) o.push([N, pas, t, z]); };
-      for (const N of [2, 3, 4, 5, 6, 7, 8]) for (let p = 0; p < 4; p++) for (const t of [1, 33, 61, 119]) cmp(N, p, t);
+      for (const N of [2, 3, 4, 5, 6, 7]) for (let p = 0; p < 4; p++) for (const t of [1, 33, 61, 119]) cmp(N, p, t);
       return o;
     });
-    ok('A2 procento = podíl právě letěné pasáže (jako panel za letu) v rocích 2–8', F.length === 0, F.slice(0, 3));
+    ok('A2 procento = podíl právě letěné pasáže (jako panel za letu) v rocích 2–7', F.length === 0, F.slice(0, 3));
     ok('A3 bez skóre null', await page.evaluate(() => [0, null, undefined, NaN, 'x', -5].every((q) => __t.postup.sc(q) === null)));
     await browser.close();
   }

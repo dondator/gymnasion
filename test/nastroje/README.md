@@ -2090,3 +2090,11 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - Převod hosta do účtu bere i koupené barvy pohonů (`cen.barvy`). Starší Perníček (`pern`) se jmenuje Čokoperník. Okno Co je nového 1.1.2.
 - Plné kontroly 57 sad po sloučení: v pořádku po opravě 4 kontrol, které hlídaly staré chování (test16 5c, test34, test38, test92). Ostrá verze nanečisto (`--do=`): test, prihlaseni, test92ucet, test92, test29.
 - Náhledy: `nahledy.html` (menu a medaile, pohony, roky 6 a 7, konec roku 7).
+
+## K93: tajný rok 8, usmíření s Krampusem, těžší roky 4–7 (27. 12., jen zkušební verze)
+- **Rok 8** (`R8`, `R8P` v 08, `r8*` v 14): po dohrání roku 7, vybírá se v mapě. Krajiny po 30 s dokola (`yLp()` = Rudý měsíc nebo rok 8), 4 náhodné vzhledy roků na let, hustota/rychlost/podíl zvláštních bez stropu.
+  Server ho bere jako let v roce 8 (p1 = vteřiny, nejvýš 479), žebříček tedy řadí podle vteřin; `postupAt(8)` vrací `s8`. Náskok, Štít na start a Druhá šance neplatí a neutratí se, výzvy (V92) se neplní.
+  Bot (n = 100, vteřiny p25 / medián / p75 / max): avg 2 / 7 / 13 / 34, good 18 / 34 / 45 / 93, pro 48 / 64 / 93 / 173. Měření: `node bot.js '{"yr":8,"lvl":"pro","n":100,"maxT":900,"r8p":{"dn":0.0085}}'`.
+- **Rok 7 má záchytný bod v polovině** (`yBlK`, server `nr_body`, je v nr11), v mapě vypadá jako roky 5 a 6. Hustota od roku 4 výš; bot good, pokusy na rok: 4: 20–22 → 32, 5: 72–85 → 120, 6: 51–92 → 229, 7: asi 950 (bez bodu) → 635. Bot pro dál 2–4.
+- **Konec roku 7**: `yPeace` (16) místo útěku: dárek, radost, jdou spolu domů; pak karta `yFinCard` s tlačítky Zkusit rok 8 a Mapa. Dračí křídla mávají 2× za s, na zemi složená (`K17.gr`). První obrazovka: Přihlásit se + Registrovat.
+- Kontrola `test93.js` (14). Neověřeno: skutečný telefon a hráči, let roku 8 proti skutečnému Supabase.

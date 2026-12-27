@@ -337,12 +337,12 @@ language sql stable security definer set search_path = public as $$
   order by l.yr desc, l.p1 desc limit 1 $$;
 
 -- záchytné body roku N (sekundy od začátku roku). K27 (21. 12.): rok 2 = každá půlka kapitoly (po 60 s),
--- roky 3 a 4 = každá kapitola, roky 5 a 6 = [0, 240], rok 7+ = [0] (K39, 23. 12.; stejné jako yBl ve hře)
+-- roky 3 a 4 = každá kapitola, roky 5 až 7 = [0, 240], rok 8 = [0] (K93, 27. 12.; stejné jako yBl ve hře)
 create or replace function public.nr_body(p_yr int) returns int[]
 language sql immutable as $$
   select case when p_yr <= 1 then array[0,40,80,120,160,200,240,280,320,360,400,440]
               when p_yr = 2 then array[0,60,120,180,240,300,360,420] when p_yr <= 4 then array[0,120,240,360]
-              when p_yr <= 6 then array[0,240] else array[0] end $$;
+              when p_yr <= 7 then array[0,240] else array[0] end $$;
 -- K27: struktura roků se posunula (nový rok 2 po půlkách), takže lety v roce N ≥ 2 z doby před K27 patří do roku N + 1
 -- (stejné místo cesty, skóre se přepočte). Jen jednou (značka k27_roky); na čistém serveru nic nedělá.
 do $$ begin
