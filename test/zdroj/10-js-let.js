@@ -1059,7 +1059,8 @@
   function trail() {
     const pk = sel.rocket,
       fl = pk === "rk" || pk === "tanks" || (K17P[pk] === 1 && pk !== "prop");
-    if (sel.trail === "fire" && !fl) return;
+    // K92: pohon bez plamene jiskry nedělá, ale náhodu hry spotřebuje stejně jako pohon s plamenem (stejná trať s každým pohonem)
+    if (sel.trail === "fire" && !fl) return void mkTrail("fire", 0, 0);
     const o = {
       rk: [-26, 22],
       tanks: [-28, 22],
@@ -1081,8 +1082,8 @@
     }[pk] || (K59.at(pk) || {}).at || [-26, 22];
     // K17: náhoda hry se spotřebuje vždy stejně (jako u jisker); jiné stopy berou vlastní náhodu kosmetiky K17.cs
     const L = loadout();
-    K17.fp = k17Tone(L).fl;
-    K17.pa = k17Look(L).pal;
+    K17.fp = k92Tone(L).fl;
+    K17.pa = k92Pal(L);
     const b = mkTrail("fire", PX + o[0], y + o[1]);
     if (sel.trail === "fire") return parts.push(b);
     const sd = seed;

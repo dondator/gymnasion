@@ -182,6 +182,10 @@
     sel: "Vybráno",
     gone: "Už se neprodává",
     auto: "Barvy ladí s postavou",
+    // K92
+    soon: "Brzy",
+    buyV: "Koupit barvu",
+    set: "Set: ",
   };
   // pořadí v mřížce: podle vzácnosti (běžná → legendární), v ní podle ceny, kusy za výkon na konci své vzácnosti;
   // dole starší kusy, které hráč vlastní
@@ -222,8 +226,44 @@
     if (sel[cat] === id) return "on";
     if (has(cat, id)) return "own";
     if (m.ach) return "lk";
+    if (m.k92 && !k92Srv()) return "soon"; // K92: server tenhle kus ještě nezná
     return k17Sale(cat, id) ? "buy" : "gone";
   }
+  // >>> K92 – BARVY POHONŮ V OBCHODĚ. Kolečka pod náhledem: výchozí barva, barvy ke koupi a starší barvy, které hráč má.
+  // Klepnutí barvu ukáže na postavě; koupená se rovnou nasadí, nekoupenou koupí velké tlačítko (jen k pohonu, který hráč má).
+  // k92Srv: nové pohony a barvy jdou koupit bez serveru, nebo když je jeho ceník zná (nr_pen_json → kv ≥ 2); jinak „Brzy“.
+  const k92Srv = () => !PEN.srv() || ((PEN.st().W || {}).kv | 0) >= 2;
+  const k92Vs = (cat, id) => {
+    const vs = vars(cat, id);
+    return vs ? vs.filter((q) => !q[5] && (q === vs[0] || q[6] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [];
+  };
+  const k92Bg = (cat, q) => (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[3]);
+  // řada koleček; nekoupená barva má zámek
+  const k92Sw = (cat, id, vo, vv) =>
+    vo.length > 1
+      ? '<div class="sh-vs">' +
+        vo.map((q) => '<button class="sh-vb' + (q[0] === vv[0] ? " on" : "") + (hasV(cat, id, q[0]) ? "" : " lk") + '" data-v="' + q[0] + '" aria-label="' + q[1] + '"><i style="background:' + k92Bg(cat, q) + '">' + (hasV(cat, id, q[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") +
+        "</div>"
+      : "";
+  // štítek setu u pohonu (Set: Rytíř) i u jeho postavy (Set: Dračí křídla)
+  function k92SetTag(cat, id) {
+    let n = "";
+    if (cat === "rocket" && K92.SET[id]) n = item("char", K92.SET[id][0])[1];
+    else if (cat === "char") for (const p in K92.SET) if (K92.SET[p][0] === id && K59.on("rocket", p)) n = item("rocket", p)[1];
+    return n ? '<em class="k17x in k92s">' + TXT17.set + n + "</em>" : "";
+  }
+  // nákup barvy (hra hned, server potvrdí; odmítnutí vrátí stav serveru)
+  function k92Buy(cat, id, v) {
+    const q = (vars(cat, id) || []).find((x) => x[0] === v);
+    if (!q || !q[6] || !has(cat, id) || hasV(cat, id, v) || !k92Srv() || bank < q[2]) return false;
+    K92.prev[cat + ":" + id] = curV(cat, id);
+    bank -= q[2];
+    statSpend(q[2]);
+    own.push("v:" + cat + ":" + id + ":" + v);
+    PEN.buy("barva", cat + ":" + id + ":" + v, 0);
+    return true;
+  }
+  // <<< K92
   const k17Tag = (it) => '<em class="k17r" style="--rc:' + RAR[it[2]][1] + '">' + RAR[it[2]][0] + "</em>";
   function shCard(cat, it) {
     const m = it[5] || {},
@@ -241,14 +281,14 @@
           ? '<small class="k17s own">' + TXT17.pick + "</small>"
           : s === "lk"
             ? '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>"
-            : s === "gone"
-              ? '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>"
+            : s === "gone" || s === "soon"
+              ? '<small class="k17s lk"><span>' + (s === "soon" ? TXT17.soon : TXT17.gone) + "</span></small>"
               : '<small class="k17s buy' + (cn > bank ? " no" : "") + '">' + (nb ? "<s>" + akN(it[3]) + "</s>" : "") + gi() + " " + akN(cn) + "</small>";
     return (
       '<button class="sh-cd k17c' +
       (s === "on" ? " on" : "") +
       (pk ? " pk" : "") +
-      (s === "lk" || s === "buy" || s === "gone" ? " lock" : "") +
+      (s === "lk" || s === "buy" || s === "gone" || s === "soon" ? " lock" : "") +
       '" data-i="' +
       it[0] +
       '" style="--rc:' +
@@ -346,8 +386,8 @@
       K17PV.parts = K17PV.parts.filter((p) => p.l > 0);
       if (tr !== "fire" || hasFl)
         for (let i = 0; i < 2; i++) {
-          K17.fp = k17Tone(L).fl;
-          K17.pa = k17Look(L).pal;
+          K17.fp = k92Tone(L).fl;
+          K17.pa = k92Pal(L);
           const p = tr === "fire" ? mkTrail("fire", em[0], em[1]) : k17Trail(tr, em[0], em[1], L);
           p.x += R(-3, 3);
           K17PV.parts.push(p);
@@ -431,8 +471,8 @@
       // vzorek stopy: šikmý pruh částic zprava nahoře doleva dolů
       const sd = seed;
       seed = id.length * 977 + id.charCodeAt(0);
-      K17.fp = k17Tone(L).fl;
-      K17.pa = k17Look(L).pal;
+      K17.fp = k92Tone(L).fl;
+      K17.pa = k92Pal(L);
       const f0 = flame,
         n = id === "aur" ? 26 : 11;
       for (let i = 0; i < n; i++) {
@@ -493,29 +533,15 @@
       vs = vars(cat, id),
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null,
       on = sel[cat] === id && (!vs || curV(cat, id) === vv[0]);
-    // K17: barvy se neprodávají; přepínač jen když hráč dřív nějakou barvu koupil (starší kusy)
-    let sw = "";
-    const vo = vs ? vs.filter((q) => !q[5] && (q === vs[0] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [];
-    if (o && vo.length > 1) {
-      sw = '<div class="sh-vs">';
-      for (const q of vo)
-        sw +=
-          '<button class="sh-vb' +
-          (q[0] === vv[0] ? " on" : "") +
-          '" data-v="' +
-          q[0] +
-          '" title="' +
-          q[1] +
-          '"><i style="background:' +
-          (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[0] === "grey" && cat === "rocket" ? "conic-gradient(#F0303A,#FFD21F,#6FCBF5,#F0303A)" : q[3]) +
-          '"></i></button>';
-      sw += '</div><div class="sh-vn">' + vv[1] + "</div>";
-    }
-    const st = on ? "on" : o ? "own" : m.ach ? "lk" : k17Sale(cat, id) ? "buy" : "gone",
-      cn = o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
-      pr = (cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
+    // K92: kolečka barev pohonu (výchozí, ke koupi, starší koupené); u postav jen dřív koupené barvy (K17)
+    const vo = k92Vs(cat, id),
+      bv = o && vv && !hasV(cat, id, vv[0]); // prohlíží si barvu, kterou nemá
+    const sw = vo.length > 1 && (o || cat === "rocket") ? k92Sw(cat, id, vo, vv) + '<div class="sh-vn">' + vv[1] + "</div>" : "";
+    const st = on ? "on" : bv ? "bv" : o ? "own" : m.ach ? "lk" : m.k92 && !k92Srv() ? "soon" : k17Sale(cat, id) ? "buy" : "gone",
+      cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
+      pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -526,6 +552,7 @@
       '</b><div class="k17tg">' +
       k17Tag(it) +
       (m.lim ? '<em class="k17x in">' + TXT17.lim + "</em>" : m.old ? '<em class="k17x in old">' + TXT17.old + "</em>" : "") +
+      k92SetTag(cat, id) +
       "</div>" +
       sw +
       note +
@@ -535,11 +562,11 @@
           ? '<button class="sh-buy sh-act" id="actB">' + TXT17.pick + "</button>"
           : st === "lk"
             ? '<button class="sh-buy lk sh-act" disabled>' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></button>"
-            : st === "gone"
-              ? '<button class="sh-buy lk sh-act" disabled><span>' + TXT17.gone + "</span></button>"
+            : st === "gone" || st === "soon" || (bv && !k92Srv())
+              ? '<button class="sh-buy lk sh-act" disabled><span>' + (st === "gone" ? TXT17.gone : TXT17.soon) + "</span></button>"
               : miss > 0
                 ? '<button class="sh-buy no sh-act" disabled><span>' + pr + "</span><small>" + TXT4.miss + " " + akN(miss) + "</small></button>"
-                : '<button class="sh-buy sh-act" id="actB"><span>' + pr + "</span></button>") +
+                : '<button class="sh-buy sh-act" id="actB"><span>' + (bv ? TXT17.buyV + " " : "") + pr + "</span></button>") +
       '</div><div class="sh-sr"><div class="sh-sub">';
     for (const [c, n] of [
       ["char", TXT4.subChar],
@@ -653,6 +680,7 @@
         own: () => '<small class="k17s own">' + TXT17.pick + "</small>",
         lk: () => '<small class="k17s lk">' + shSvg(SHI.lock) + "<span>" + K17.ACH[m.ach] + "</span></small>",
         gone: () => '<small class="k17s lk"><span>' + TXT17.gone + "</span></small>",
+        soon: () => '<small class="k17s lk"><span>' + TXT17.soon + "</span></small>",
         buy: () => '<small class="k17s buy' + (c > bank ? " no" : "") + '">' + satPr(c, it[3]) + "</small>",
       }[s]();
     return (
@@ -665,15 +693,16 @@
     );
   }
   // velké tlačítko vpravo dole: koupit / chybí / použít / vybráno / zamčeno
-  function satAct(cat, id, st) {
+  function satAct(cat, id, st, vv) {
     const it = item(cat, id),
-      c = NAB.cena(cat + ":" + id, it[3]),
-      ps = '<span class="dlP">' + satPr(c, it[3]) + "</span>";
+      c = st === "bv" ? vv[2] : NAB.cena(cat + ":" + id, it[3]), // K92: bv = barva pohonu
+      ps = '<span class="dlP">' + satPr(c, st === "bv" ? c : it[3]) + "</span>";
     if (st === "on") return '<div class="dlK stA ok">' + shSvg(SHI.ok) + TXT17.sel + "</div>";
     if (st === "own") return '<button class="sh-buy dlK stA us" id="actB">' + TXT75.use + "</button>";
-    if (st !== "buy") return '<div class="sh-buy dlK stA lk">' + (st === "lk" ? shSvg(SHI.lock) + "<span>" + K17.ACH[it[5].ach] : "<span>" + TXT17.gone) + "</span></div>";
+    if (st === "soon") return '<div class="sh-buy dlK stA lk"><span>' + TXT17.soon + "</span></div>";
+    if (st !== "buy" && st !== "bv") return '<div class="sh-buy dlK stA lk">' + (st === "lk" ? shSvg(SHI.lock) + "<span>" + K17.ACH[it[5].ach] : "<span>" + TXT17.gone) + "</span></div>";
     return c <= bank
-      ? '<button class="sh-buy dlK stA" id="actB"><b>' + TXT75.buy + "</b>" + ps + "</button>"
+      ? '<button class="sh-buy dlK stA" id="actB"><b>' + (st === "bv" ? TXT17.buyV : TXT75.buy) + "</b>" + ps + "</button>"
       : '<button class="sh-buy dlK stA no" id="actB" aria-disabled="true">' + ps + "<b>" + TXT74.miss + " " + akN(c - bank) + '</b><i class="dlM"><i style="width:' + Math.floor((bank / c) * 100) + '%"></i></i></button>';
   }
   function satH(shut) {
@@ -694,18 +723,20 @@
       G = K65G[k65Of(cat, id)],
       vs = vars(cat, id),
       vv = vs ? vs.find((q) => q[0] === pickV) || vs[0] : null,
-      // starší koupené barvy (K17): přepínač jen tomu, kdo je má
-      vo = vs && has(cat, id) ? vs.filter((q) => !q[5] && (q === vs[0] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [],
-      st = sel[cat] === id && (!vs || curV(cat, id) === vv[0]) ? "on" : has(cat, id) ? "own" : k17State(cat, id),
+      // K92: barvy pohonu (výchozí, ke koupi, starší koupené); u postav jen dřív koupené barvy tomu, kdo je má
+      vo = has(cat, id) || cat === "rocket" ? k92Vs(cat, id) : [],
+      st0 = sel[cat] === id && (!vs || curV(cat, id) === vv[0]) ? "on" : has(cat, id) ? (vv && !hasV(cat, id, vv[0]) ? "bv" : "own") : k17State(cat, id),
+      st = st0 === "bv" && !k92Srv() ? "soon" : st0,
       nb = nabH();
     let h =
       hd(shCol()) +
       '<div class="stB"><div class="stP"><canvas id="pv" width="424" height="316" data-s="1.55"></canvas><b class="stN sh-pn">' + it[1] + '</b><div class="stG">' + k17Tag(it) +
-      (m.lim ? '<em class="stX">' + shSvg(SHI75.snow) + TXT17.lim + "</em>" : m.old ? '<em class="stX old">' + TXT17.old + "</em>" : "") + "</div>" +
-      (vo.length > 1 ? '<div class="sh-vs">' + vo.map((q) => '<button class="sh-vb' + (q[0] === vv[0] ? " on" : "") + '" data-v="' + q[0] + '" aria-label="' + q[1] + '"><i style="background:' + (q[3] === "rainbow" ? "conic-gradient(#ef4444,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444)" : q[0] === "grey" && cat === "rocket" ? "conic-gradient(#F0303A,#FFD21F,#6FCBF5,#F0303A)" : q[3]) + '"></i></button>').join("") + "</div>" : "") +
+      (m.lim ? '<em class="stX">' + shSvg(SHI75.snow) + TXT17.lim + "</em>" : m.old ? '<em class="stX old">' + TXT17.old + "</em>" : "") +
+      k92SetTag(cat, id) + "</div>" +
+      k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : cat !== "char" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {
@@ -718,7 +749,7 @@
     h += '</div></div></div><div class="stF"><div class="stT">';
     for (const [c, n] of [["char", TXT4.subChar], ["rocket", TXT4.subRocket], ["trail", TXT4.subTrail]])
       h += '<button class="sh-sb' + (c === tab ? " on" : "") + '" data-t="' + c + '">' + shSvg(SHI75[c]) + n + "</button>";
-    return h + "</div>" + satAct(cat, id, st) + '</div><div class="dlL stL">' + dB + bB + "</div>";
+    return h + "</div>" + satAct(cat, id, st, vv) + '</div><div class="dlL stL">' + dB + bB + "</div>";
   }
   // <<< K75
   function showShop(fx) {
@@ -884,6 +915,10 @@
     const a = document.getElementById("actB");
     if (a)
       a.addEventListener("click", () => {
+        // K92: pohon hráč má, prohlíží si barvu, kterou nemá = tlačítko kupuje barvu
+        if (has(cat, id) && vs && !hasV(cat, id, vv[0])) {
+          if (!k92Buy(cat, id, vv[0])) return shShake(a);
+        }
         if (!has(cat, id)) {
           const c = NAB.cena(cat + ":" + id, it[3]); // K51: nabídka dne
           if (!k17Sale(cat, id) || bank < c) return shShake(a);

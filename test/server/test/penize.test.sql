@@ -192,6 +192,28 @@ begin
   perform pg_temp.ok(not (r->>'ok')::boolean, 'pen: kus za výkon se koupit nedá');
   r := nr_pen_kup('kos', 'char:ninja');
   perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%nemáš dost%' and pg_temp.d() = 5380, 'pen: drahý kus bez dárků odmítnut');
+  -- K92: barvy pohonů (druh 'barva'): jen z ceníku, jen k pohonu, který hráč má (základní raketa je zdarma), jednou, mimo kolekci
+  r := nr_pen_kup('barva', 'rocket:twin:ledova');
+  perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%Nejdřív%' and pg_temp.d() = 5380, 'barva: k pohonu, který hráč nemá, koupit nejde');
+  r := nr_pen_kup('barva', 'rocket:rk:duhova');
+  perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = 5380, 'barva: neznámá barva odmítnuta, nic se neúčtuje');
+  r := nr_pen_kup('kos', 'rocket:rk:modra');
+  perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = 5380, 'barva: druhem kos koupit nejde');
+  r := nr_pen_kup('barva', 'rocket:rk:modra');
+  perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 5380 - 1000 and r->'pen'->'own' ? 'v:rocket:rk:modra' and (r->>'kolekce')::int = 0 and (r->'pen'->>'kv')::int = 2,
+    'barva: modrá raketa za 1 000, v own jako v:rocket:rk:modra, kolekce nic, stav hlásí kv 2');
+  r := nr_pen_kup('barva', 'rocket:rk:modra');
+  perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%už máš%' and pg_temp.d() = 4380, 'barva: podruhé odmítnuta');
+  r := nr_pen_kup('barva', 'rocket:jet:cerna');
+  perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 4380 - 2500 and (select col from nr_penize where user_id = a::uuid) = 2, 'barva: černý batoh (pohon koupený) za 2 500, kolekce beze změny');
+  r := nr_pen_kup('barva', 'rocket:jet:ledova');
+  perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 880, 'barva: ledový batoh za 1 000');
+  r := nr_pen_kup('barva', 'rocket:jet:tyrkys');
+  perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%nemáš dost%' and pg_temp.d() = 880, 'barva: bez dárků odmítnuta');
+  perform pg_temp.ok((select count(*) = 33 and min(value::int) = 1000 and max(value::int) = 2500 from jsonb_each_text(c->'barvy'))
+    and (c->'kos'->>'rocket:draci')::int = 24000 and (c->'kos'->>'rocket:delo')::int = 24000
+    and not exists (select 1 from jsonb_object_keys(c->'barvy') k where split_part(k, ':', 2) <> 'rk' and not (c->'kos') ? ('rocket:' || split_part(k, ':', 2))),
+    'barva: ceník má 33 barev za 1 000 až 2 500, každá patří k prodávanému pohonu; Dračí křídla a Lodní dělo po 24 000');
   -- klasický start spotřebuje věci na let
   perform pg_temp.pred(5);
   r := nr_let_start(1, 0);

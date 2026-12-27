@@ -1078,12 +1078,14 @@
           0,
           0,
           [
-            ["grey", "Podle postavy", 0, "#94a3b8"],
-            ["red", "Červená", 200, "#ef4444"],
-            ["cyan", "Ledová", 200, "#22d3ee"],
-            ["pink", "Růžová", 200, "#ec4899"],
-            ["gold", "Zlatá", 600, "#eab308"],
-            ["black", "Černá", 750, "#1f2937"],
+            // K92: první = výchozí barva (červená, dřív „Podle postavy“); barvy ke koupi doplňuje blok K92 (kosmetika-data).
+            // Starší celobarevné rakety se neprodávají od K17, kdo je má, tomu zůstávají.
+            ["grey", "Červená", 0, "#F0303A"],
+            ["red", "Celá červená", 200, "#ef4444"],
+            ["cyan", "Celá ledová", 200, "#22d3ee"],
+            ["pink", "Celá růžová", 200, "#ec4899"],
+            ["gold", "Celá zlatá", 600, "#eab308"],
+            ["black", "Celá černá", 750, "#1f2937"],
             ["rainbow", "Duhová", 1500, "rainbow"],
           ],
           { auto: 1 },

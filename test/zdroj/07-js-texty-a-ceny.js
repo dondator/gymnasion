@@ -81,7 +81,10 @@
     const vs = vars(cat, id);
     if (!vs) return null;
     const v = sel.v[cat + ":" + id];
-    return v && hasV(cat, id, v) ? v : vs[0][0];
+    if (v && hasV(cat, id, v)) return v;
+    // K92: barva, kterou server odmítl (nebo ji hráč na tomhle zařízení nemá) → barva nasazená před nákupem, jinak výchozí
+    const p = K92.prev[cat + ":" + id];
+    return p && hasV(cat, id, p) ? p : vs[0][0];
   };
   const vCol = (cat, id, v) => {
     const vs = vars(cat, id);

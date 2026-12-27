@@ -1860,3 +1860,30 @@ po 30 s je dlouhé.
 - **Odemykání** (`ODK`): Mise 5 letů, Postavy za Vesnicí / 12, Rudý měsíc za Vánicí / 20, Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40 (dřív 3, 8, 15, 20, 30 a o úsek dřív).
   Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
 - **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.
+
+## K92-rakety: pevné barvy pohonů, Dračí křídla, Lodní dělo (27. 12., jen zkušební verze)
+- **Proč**: pohony se barvily podle postavy (`k17Tone(L)`: Rytíř = vše světle modré) a vypadaly všechny stejně. Nově má barvu pohon, ne postava; barvu si hráč kupuje a kombinuje s kteroukoli postavou.
+- **Data** (`06-js-kosmetika-data.js`, blok K92): `PB` = barvy (tvar jako `TONE`), `PBN` = název, kolečko, cena, `K92.B` = pohon → [výchozí barva, barvy ke koupi] (u každého typu jiný výběr, 2 až 5),
+  `K92.SET` = sety (draci → rytir, delo → pirat). Barva = varianta pohonu: `SHOP.rocket[..][4]` = `[id, název, cena, kolečko, –, skrytá, 1 = ke koupi]`, výběr `sel.v["rocket:jet"]`,
+  vlastnictví `v:rocket:jet:ledova`, ve vzhledu pro server `pv`. Výchozí id je `zakl`, u základní rakety z dřívějška `grey` (dřív „Podle postavy“, teď „Červená“).
+  Starší celobarevné rakety (`red` … `rainbow`) se neprodávají, kdo je má, vidí je mezi kolečky dál (názvy „Celá červená“ …).
+- **Kresba** (`24-js-kresba-pohony.js`): `k92Tone(L)` místo `k17Tone(L)` v `k17Pack`, u základní rakety a u jisker z plamene (`K17.fp`, `K17.pa` = `k92Pal`). Neznámá barva nebo barva jiného pohonu = výchozí.
+  Placené stopy (konfety, hvězdičky …) se dál ladí podle postavy (věta „Barvy ladí s postavou“ zůstala jen u stop).
+- **Nové pohony** `K59.pk.draci`, `K59.pk.delo` (epické, 24 000): pohyb jen z času `flame` a z `u = k17U(o)` (1 táhne, 0 klesá), bez přechodů barev. Křídla při tahu mávají (`sin(flame·30)`), při klesání plachtí;
+  dělo střílí v rytmu `(flame·5) % 1` (záblesk, kouř, zpětný ráz), bez tahu z něj stoupá dým. Kreslí je i `figFast` (méně efektů: 4 uložené fáze, křídla se v nich liší).
+  Za letu `k17Fx`: kouř děla a u celého setu jiskry v barvě setu (jen bez „méně efektů“, vlastní náhoda `K17.cs`).
+- **Oživené pohony**: Křídla s tryskou se při tahu sklopí dozadu a při klesání roztáhnou; Vrtulový batoh točí při klesání pomalu, při tahu rychle s kotoučem.
+- **Obchod** (`23-js-obchod.js`, starý obchod i Šatna): `k92Vs` kolečka, `k92Sw` řada (nekoupená má zámek), `k92Buy` nákup, `k92SetTag` štítek „Set: Rytíř“ / „Set: Dračí křídla“.
+  Klepnutí barvu ukáže v náhledu; koupená se nasadí, nekoupenou koupí velké tlačítko „Koupit barvu“ (jen k pohonu, který hráč má; u nekoupeného pohonu tlačítko kupuje pohon).
+- **Server**: ceník `nr_pen_cenik` + `kos` rocket:draci, rocket:delo a oddíl `barvy` (33 barev), `nr_pen_kup` druh `barva` (jen z ceníku, jen k pohonu ve sbírce, mimo kolekci a nabídku dne),
+  `nr_pen_json` hlásí `kv: 2`. Soubor `server/nr11_rakety.sql` (jen ty tři funkce, opakovatelný). Hra se starým serverem (`kv` chybí): nové pohony a barvy mají „Brzy“ (`k92Srv`), nic neúčtuje.
+  Odmítnutý nákup barvy vrátí dárky i barvu nasazenou předtím (`K92.prev`).
+- **Stávající hráči**: všichni mají výchozí barvu pohonu (u červeného Santy beze změny); dřív koupené `v:rocket:rk:*` zůstávají i nasazené. Dosavadní „laděná“ barva se nedaruje: nebyla koupená,
+  u většiny postav by šlo o barvu, která se neprodává, a ledovou nebo zlatou jde u všech pohonů K17 dokoupit za 1 000 až 2 000.
+- **Oprava po cestě**: pohon bez plamene s jiskrami (`trail()`) nespotřeboval náhodu hry, takže s Vrtulovým batohem byla trať jiná než s raketou. Teď ji spotřebuje vždy stejně.
+- **Kontroly**: `test92-rakety.js` 40 (data, kresba nezávislá na postavě, pohyb, sety, obchod, nákup, starší barvy, vzhled, starý a nový server), `test17.js` 46 (6b, 6e, 6f přepsané na nové chování),
+  `test59.js` 10, `test29.js` 36 (ceník hra = SQL včetně barev), `test75.js` (opravené prahy po K90; kontrola „Chybí se vejde“ kolísá i na hře před K92), serverové `penize.test.sql` + 9 kontrol „barva“.
+  Obrázky: `k92shot.js`, `k92obchod.js`, `k92let.js`.
+- **Slabé a neověřené**: na skutečném telefonu nezkoušeno (jen Chrome v rozměrech telefonu); výkon neměřen (`perf.js`), kresba křídel jsou 2 plochy a 2 čáry navíc. Karta hráče, žebříček a zapíchnutí soupeři
+  kreslí jen hlavu nebo postavu bez pohonu, cizí pohon tedy není nikde vidět. Hra spuštěná ve starší verzi nový pohon nezná a přepne hráče na základní raketu. Balónky, Prskavka a Motýlí křídla (zásoba) barvy nemají.
+  Jiskry setu a kouř děla se s „méně efektů“ nekreslí. Ceny barev a výběr barev u typů jsou návrh.
