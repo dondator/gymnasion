@@ -1610,8 +1610,9 @@ begin
   end if;
   if jsonb_typeof(p->'own') = 'array' then
     for k in select x from jsonb_array_elements_text(p->'own') x limit 300 loop
-      continue when not (cen->'kos') ? k or w.own ? k;
-      cena := (cen->'kos'->>k)::int;
+      -- barvy pohonů (K92-rakety) jsou ve sbírce jako v:rocket:<pohon>:<barva>, v ceníku pod barvy bez v:
+      cena := coalesce(cen->'kos'->>k, case when k like 'v:%' then cen->'barvy'->>substr(k, 3) end)::int;
+      continue when cena is null or w.own ? k;
       if ut + cena > cap then vyn := vyn + 1; continue; end if;
       ut := ut + cena; w.own := w.own || to_jsonb(k);
     end loop;

@@ -6,13 +6,13 @@ delete from profiles; delete from auth.users;
 insert into auth.users(id, email) values
  ('00000000-0000-0000-0000-0000000000c1', 'novy@hrac.gymnasion.app'), ('00000000-0000-0000-0000-0000000000c2', 'stary@hrac.gymnasion.app'),
  ('00000000-0000-0000-0000-0000000000c3', 'podvod@hrac.gymnasion.app'), ('00000000-0000-0000-0000-0000000000c4', 'cisty@hrac.gymnasion.app'),
- ('00000000-0000-0000-0000-0000000000c5', 'rozbity@hrac.gymnasion.app');
+ ('00000000-0000-0000-0000-0000000000c6', 'barva@hrac.gymnasion.app'), ('00000000-0000-0000-0000-0000000000c5', 'rozbity@hrac.gymnasion.app');
 insert into profiles(id, role, display_name, login_slug, created_at) values
  ('00000000-0000-0000-0000-0000000000c1', 'guest', 'Nový', 'novy', now() - interval '2 minutes'),
  ('00000000-0000-0000-0000-0000000000c2', 'guest', 'Starý', 'stary', now() - interval '30 days'),
  ('00000000-0000-0000-0000-0000000000c3', 'guest', 'Podvod', 'podvod', now()),
  ('00000000-0000-0000-0000-0000000000c4', 'guest', 'Čistý', 'cisty', now()),
- ('00000000-0000-0000-0000-0000000000c5', 'guest', 'Rozbitý', 'rozbity', now());
+ ('00000000-0000-0000-0000-0000000000c6', 'guest', 'Barva', 'barva', now()), ('00000000-0000-0000-0000-0000000000c5', 'guest', 'Rozbitý', 'rozbity', now());
 create or replace function pg_temp.jako(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || u, false) $$;
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if c is not true then raise exception 'SELHALO: %', m; end if; raise notice 'OK  %', m; end $$;
@@ -91,6 +91,10 @@ begin
   update nr_cfg set v = v || '{"zap":true}' where k = 'prevod';
   r := nr_ucet_prevod('{"d":10}');
   perform pg_temp.ok((r->>'ok')::boolean and (r->>'darky')::int = 10 and (r->>'pos')::int = 0, 'prevod: host bez letů převede pár dárků');
+  -- barvy pohonů koupené hostem
+  perform pg_temp.jako('c6');
+  r := nr_ucet_prevod('{"d":100,"own":["rocket:jet","v:rocket:jet:ledova","v:rocket:jet:neni"],"stat":{"air":7200}}');
+  perform pg_temp.ok((r->>'ok')::boolean and r->'pen'->'own' ? 'v:rocket:jet:ledova' and not r->'pen'->'own' ? 'v:rocket:jet:neni', 'prevod: koupená barva pohonu se převede, neznámá ne');
 end $$;
 -- nepřihlášený převod volat nesmí
 do $$ begin
