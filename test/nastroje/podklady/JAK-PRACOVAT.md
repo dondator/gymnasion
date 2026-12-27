@@ -280,3 +280,8 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - K95 + K96 (stopy, mytické postavy, Krampus za rok 7) a K97 (přehled hráčů, lety bez účtu). Majitel má pustit `test/server/nr12_skiny_a_prehled.sql`; do té doby jsou mytické kusy „Brzy“ a grafy v `ucitel.html` ukazují výzvu.
 - nr12 puštěné, přehled majitel ověřil. K98 (Zombík za rok 5, Zlatý Santa za všech 8 výzev) v ostré hře jako 1.1.4 (ano majitele 27. 12. 15:25). SQL netřeba.
 - K99 (seznam Co je nového) v ostré hře jako 1.1.5 (27. 12.). Při dalším updatu přidat řádek do NOVE.V. SQL netřeba.
+
+## Stav 27. 12. 2026 16:00 – PAUZA
+- V ostré hře je 1.1.5, všechna SQL (nr11, nr12) puštěná, zkušební verze = ostrá. Nic není rozdělané.
+- Majitel si dává od hry delší pauzu, sám se ozve. Nic nestavět ani nenahrávat.
+- Až se vrátí: 1) přečíst přehled hráčů (`ucitel.html`), 2) co ukázalo pět lidí na zkoušku, 3) vybrat z obrázku pohonů (`podklady/pohony/navrhy-pohonu.jpg`, zatím jen kresby, bez cen a bez SQL), 4) 1.2 = příběh po letech (NAPADY.md). Do té doby jen vážné chyby.

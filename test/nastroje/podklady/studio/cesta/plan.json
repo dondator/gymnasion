@@ -1178,6 +1178,16 @@
 "id": "upd.u113.10",
 "t": "Seznam novinek v Nastavení místo vyskakování",
 "w": "Claude"
+},
+{
+"id": "upd.u113.11",
+"t": "Nakreslit pohony k postavám, které už ve hře jsou",
+"w": "Claude"
+},
+{
+"id": "upd.u113.12",
+"t": "Po pauze vybrat, které pohony se ti líbí",
+"w": "Dominik"
 }
 ]
 },
