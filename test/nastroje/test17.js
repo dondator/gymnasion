@@ -23,19 +23,19 @@ const { open } = require('./h.js');
         // pořadí = pořadí v obchodě: vzácnost, v ní cena, kusy za výkon na konci své vzácnosti
         char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1500], ['santaG', 'Santa zelený', 0, 1500], ['elf', 'Elf', 1, 5000, 'lim'], ['pernik2', 'Perníček', 1, 5000, 'lim'], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['sob2', 'Sob Rudolf', 1, 8000, 'lim'], ['peng', 'Tučňák', 1, 9000], ['medved', 'Lední medvěd', 1, 9000], ['robot', 'Robot', 1, 12000], ['mumie', 'Mumie', 1, 15000], ['ghost', 'Přízrak', 2, 24000], ['cert', 'Čert', 2, 24000], ['astro', 'Astronaut', 2, 30000], ['rytir', 'Rytíř', 2, 30000], ['ninja', 'Nindža', 2, 36000], ['pirat', 'Pirát', 2, 36000], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta']],
         rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 1500], ['prop', 'Vrtulový batoh', 0, 1500], ['twin', 'Dvojitá raketa', 1, 8000], ['wing', 'Křídla s tryskou', 1, 8000], ['hul', 'Cukrová hůl', 1, 8000, 'lim'], ['star', 'Hvězdný motor', 2, 24000], ['draci', 'Dračí křídla', 2, 24000], ['delo', 'Lodní dělo', 2, 24000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket']],
-        trail: [['fire', 'Jiskry', 0, 0], ['snow', 'Vločky', 0, 1500], ['conf', 'Konfety', 0, 1500], ['stars', 'Hvězdičky', 1, 8000], ['gifts', 'Dárečky', 1, 8000], ['cukr', 'Cukroví', 1, 8000, 'lim'], ['aur', 'Polární záře', 2, 24000], ['silv', 'Ohňostroj', 2, 24000], ['crown', 'Korunky', 3, 0, 'korunky']],
+        trail: [['fire', 'Jiskry', 0, 0], ['none', 'Bez stopy', 0, 0], ['snow', 'Vločky', 0, 1500], ['conf', 'Konfety', 0, 1500], ['stars', 'Hvězdičky', 1, 8000], ['gifts', 'Dárečky', 1, 8000], ['cukr', 'Cukroví', 1, 8000, 'lim'], ['aur', 'Polární záře', 2, 24000], ['silv', 'Ohňostroj', 2, 24000], ['crown', 'Korunky', 3, 0, 'korunky']],
       };
       const badRows = [];
       for (const c in EXP) for (const e of EXP[c]) {
         const r = row(c, e[0]);
         if (!r || r.n !== e[1] || r.r !== e[2] || r.p !== e[3] || (e[4] === 'lim' ? !r.m.lim : e[4] ? r.m.ach !== e[4] : r.m.lim || r.m.ach) || r.m.old) badRows.push([c, e[0], r && { n: r.n, r: r.r, p: r.p, m: r.m }]);
       }
-      ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (19 postav, 10 pohonů, 9 stop)', badRows.length === 0, badRows);
+      ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (19 postav, 10 pohonů, 10 stop)', badRows.length === 0, badRows);
       const vis = K().vis;
       ok('1b v obchodě jen nový seznam (starší kusy nikdo nevlastní → nejsou vidět), pořadí podle vzácnosti a ceny, za výkon na konci vzácnosti',
         JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]).filter((i) => i !== 'santaB' && i !== 'santaG'), /* K65: barvy Santy v jedné kartě */ rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
       ok('1c pohony 2 běžné po 1 500, 3 vzácné po 8 000, 3 epické po 24 000 (K92: Dračí křídla, Lodní dělo), 1 legendární za výkon (+ základní raketa zdarma); stopy stejně, epické 2',
-        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[1,8000],[2,24000],' + (c === 'trail' ? '[2,24000],' : '[2,24000],[2,24000],') + '[3,0]]'));
+        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).filter((e) => e[0] !== 'none').map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[1,8000],[2,24000],' + (c === 'trail' ? '[2,24000],' : '[2,24000],[2,24000],') + '[3,0]]'));
       ok('1d staré postavy, pohony a stopy jsou „starší kusy“ (neprodávají se)', ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'].every((id) => row('char', id).m.old && !row('char', id).sale) && ['sack', 'ufo', 'duck'].every((id) => row('rocket', id).m.old) && ['bub', 'pizza', 'gold'].every((id) => row('trail', id).m.old));
       // 2) vzácnost: čtyři stupně, štítek na každé kartě
       ok('2a čtyři stupně vzácnosti', K().RAR.map((r) => r[0]).join() === 'Běžná,Vzácná,Epická,Legendární', K().RAR);

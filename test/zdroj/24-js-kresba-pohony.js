@@ -381,6 +381,20 @@
   function k17Shp(c, p, s2) {
     const sh = p.sh;
     if (K59.shp(c, p, s2)) return 1;
+    if (sh === "wv") {
+      // K95 oblouček vzduchu (srpek, do krajů se ztenčuje), cestou se rozevírá
+      const z = s2 * (1 + Math.max(0, 0.5 - p.l) * 1.5);
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.r);
+      c.beginPath();
+      c.moveTo(-z * 0.12, -z * 0.62);
+      c.quadraticCurveTo(z * 0.62, 0, -z * 0.12, z * 0.62);
+      c.quadraticCurveTo(z * 0.3, 0, -z * 0.12, -z * 0.62);
+      c.fill();
+      c.restore();
+      return 1;
+    }
     if (sh === "x") {
       c.save();
       c.translate(p.x, p.y);
@@ -462,9 +476,59 @@
     }
     return 0;
   }
+  // >>> K95 – JAK POHON VYPOUŠTÍ STOPU (vlastní náhoda, trať se nemění). Nový pohon bez zvláštního pravidla = plynulý proud.
+  // vrtule: kousky odlétají od listů do stran, řidčeji · dělo: shluk jen v okamžiku výstřelu, směrem z hlavně · ostatní: beze změny
+  function k95Dej(q, pk, mk, px, py) {
+    if (pk !== "prop" && pk !== "delo") return void q.push(mk());
+    const sd = seed;
+    seed = K17.cs;
+    try {
+      if (pk === "prop") {
+        if (rnd() < 0.45) {
+          const p = mk(),
+            s = rnd() < 0.5 ? -1 : 1;
+          p.x = px - 31 + s * R(8, 22);
+          p.y = py - 42 + R(-2, 4);
+          p.vx = -90 + s * R(60, 170);
+          p.vy = R(-40, 70);
+          q.push(p);
+        }
+      } else if ((flame * 5) % 1 < 0.24)
+        for (let i = 0; i < 2; i++) {
+          const p = i ? Object.assign({}, mk()) : mk(),
+            v = R(210, 400),
+            a = 0.62 + R(-0.32, 0.32);
+          p.x = px - 41 + R(-4, 4);
+          p.y = py + 23 + R(-4, 4);
+          p.vx = -Math.sin(a) * v - 40;
+          p.vy = Math.cos(a) * v * 0.8;
+          q.push(p);
+        }
+    } finally {
+      K17.cs = seed;
+      seed = sd;
+    }
+  }
+  // Dračí křídla: jedno mávnutí = jeden malý poryv větru pod křídly (tři obloučky vzduchu a pár obláčků, u celého setu s Rytířem i dvě hvězdičky)
+  function k95Vitr(q, px, py) {
+    const sd = seed;
+    seed = K17.cs;
+    try {
+      const a = 2.45; // směr poryvu: dozadu a dolů
+      [[14, 20, 0], [30, 28, 1], [46, 20, 0]].forEach((w, i) =>
+        q.push({ x: px - 30 + Math.cos(a) * w[0], y: py + 4 + Math.sin(a) * w[0], vx: Math.cos(a) * (95 + i * 45), vy: Math.sin(a) * (95 + i * 45), l: 0.5 - i * 0.04, s: w[1], sh: "wv", r: a, g: 0, c: w[2] ? "#FFFFFF" : "#BCD0FF" }),
+      );
+      for (let i = 0; i < 4; i++) q.push({ x: px - 40 + R(-14, 12), y: py + R(6, 24), vx: R(-190, -90), vy: R(40, 130), l: R(0.25, 0.45), s: R(4, 8), sh: "o", g: 0, c: "#D5E2FF" });
+      if (k92Set(loadout())) for (let i = 0; i < 2; i++) q.push({ x: px - 40 + R(-12, 8), y: py + R(4, 20), vx: R(-160, -80), vy: R(40, 110), l: R(0.35, 0.55), s: R(4.5, 7), sh: "*", g: 50, c: i ? "#FFFFFF" : K92.SET.draci[1] });
+    } finally {
+      K17.cs = seed;
+      seed = sd;
+    }
+  }
+  // <<< K95
   // malé efekty pohonů K17 za letu (jiskry hvězdného motoru a komety); vlastní náhoda, hra se nemění
   function k17Fx(pk, px, py) {
-    if (lowFx || (pk !== "star" && pk !== "comet" && pk !== "prop" && pk !== "delo" && pk !== "draci")) return;
+    if (lowFx || sel.trail === "none" || pk === "draci" || (pk !== "star" && pk !== "comet" && pk !== "prop" && pk !== "delo" && pk !== "draci")) return;
     const sd = seed;
     seed = K17.cs;
     try {

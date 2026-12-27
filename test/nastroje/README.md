@@ -2098,3 +2098,7 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - **Rok 7 má záchytný bod v polovině** (`yBlK`, server `nr_body`, je v nr11), v mapě vypadá jako roky 5 a 6. Hustota od roku 4 výš; bot good, pokusy na rok: 4: 20–22 → 32, 5: 72–85 → 120, 6: 51–92 → 229, 7: asi 950 (bez bodu) → 635. Bot pro dál 2–4.
 - **Konec roku 7**: `yPeace` (16) místo útěku: dárek, radost, jdou spolu domů; pak karta `yFinCard` s tlačítky Zkusit rok 8 a Mapa. Dračí křídla mávají 2× za s, na zemi složená (`K17.gr`). První obrazovka: Přihlásit se + Registrovat.
 - Kontrola `test93.js` (14). Neověřeno: skutečný telefon a hráči, let roku 8 proti skutečnému Supabase.
+
+## K95: stopa podle pohonu, poryv větru, Bez stopy (27. 12. odpoledne, jen zkušební verze)
+- Stopa určuje, co létá, pohon jak: `k95Dej` (24). Vrtule rozfoukává do stran, dělo pouští shluk při výstřelu, ostatní plynulý proud. Dračí křídla stopu nemají: `k95Vitr` (jeden poryv na mávnutí, tvar částice `wv`), volá ho `k17Wing`.
+- `trail:none` = Bez stopy, zdarma, bez SQL; vypne i drobné jiskry a kouř pohonu (`k17Fx`) a poryv křídel. Náhoda hry se spotřebuje stejně, trať se nemění. Kontrola test93 (15).

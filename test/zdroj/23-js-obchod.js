@@ -384,13 +384,20 @@
         p.l -= dt;
       }
       K17PV.parts = K17PV.parts.filter((p) => p.l > 0);
-      if (tr !== "fire" || hasFl)
+      if (pk === "draci") {
+        // K95: v náhledu mávají křídla podle času, poryv při každém mávnutí dolů
+        const n = Math.floor((flame * 13.5) / (2 * Math.PI) + 0.4);
+        if (tr !== "none" && n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
+        K17PV.wn = n;
+      } else if (tr !== "none" && (tr !== "fire" || hasFl))
         for (let i = 0; i < 2; i++) {
           K17.fp = k92Tone(L).fl;
           K17.pa = k92Pal(L);
           const p = tr === "fire" ? mkTrail("fire", em[0], em[1]) : k17Trail(tr, em[0], em[1], L);
           p.x += R(-3, 3);
-          K17PV.parts.push(p);
+          K17.cs = seed;
+          k95Dej(K17PV.parts, pk, () => p, 0, 0);
+          seed = K17.cs;
         }
       if (K17PV.parts.length > 90) K17PV.parts.splice(0, K17PV.parts.length - 90);
     } finally {
@@ -467,6 +474,16 @@
       x.translate(w / 2 - ((b.x0 + b.x1) / 2) * k, h / 2 - ((b.y0 + b.y1) / 2) * k);
       x.scale(k, k);
       pack(x, L, o);
+    } else if (id === "none") {
+      // K95 Bez stopy: přeškrtnuté kolečko
+      x.strokeStyle = "#9CB4F0";
+      x.lineWidth = h * 0.07;
+      x.lineCap = "round";
+      x.beginPath();
+      x.arc(w / 2, h / 2, h * 0.27, 0, 7);
+      x.moveTo(w / 2 - h * 0.19, h / 2 + h * 0.19);
+      x.lineTo(w / 2 + h * 0.19, h / 2 - h * 0.19);
+      x.stroke();
     } else {
       // vzorek stopy: šikmý pruh částic zprava nahoře doleva dolů
       const sd = seed;
@@ -541,7 +558,7 @@
       cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
       pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -736,7 +753,7 @@
       k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {

@@ -1065,7 +1065,8 @@
     const pk = sel.rocket,
       fl = pk === "rk" || pk === "tanks" || (K17P[pk] === 1 && pk !== "prop");
     // K92: pohon bez plamene jiskry nedělá, ale náhodu hry spotřebuje stejně jako pohon s plamenem (stejná trať s každým pohonem)
-    if (sel.trail === "fire" && !fl) return void mkTrail("fire", 0, 0);
+    // K95: stopa určuje, co létá, pohon jak: křídla mají místo stopy poryv větru (k95Vitr), Bez stopy nic
+    if ((sel.trail === "fire" && !fl) || sel.trail === "none" || pk === "draci") return void mkTrail("fire", 0, 0);
     const o = {
       rk: [-26, 22],
       tanks: [-28, 22],
@@ -1090,11 +1091,11 @@
     K17.fp = k92Tone(L).fl;
     K17.pa = k92Pal(L);
     const b = mkTrail("fire", PX + o[0], y + o[1]);
-    if (sel.trail === "fire") return parts.push(b);
+    if (sel.trail === "fire") return void k95Dej(parts, pk, () => b, PX, y);
     const sd = seed;
     seed = K17.cs;
     try {
-      parts.push(k17Trail(sel.trail, b.x, b.y, L));
+      k95Dej(parts, pk, () => k17Trail(sel.trail, b.x, b.y, L), PX, y);
     } finally {
       K17.cs = seed;
       seed = sd;

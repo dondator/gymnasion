@@ -1112,6 +1112,7 @@
       "Stopa",
       [
         ["fire", "Jiskry", 0, 0, null, { auto: 1 }],
+        ["none", "Bez stopy", 0, 0, null, { pev: 1 }], // K95: zdarma, jen čistý pohon
         ["snow", "Vločky", 0, 1500, null, {}],
         ["conf", "Konfety", 0, 1500, null, {}],
         ["stars", "Hvězdičky", 1, 8000, null, {}],
