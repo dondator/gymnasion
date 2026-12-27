@@ -30,10 +30,16 @@ const { open } = require('./h.js');
     const x = document.createElement('canvas').getContext('2d');
     for (const id of zas.rocket) try { N.pk[id](x, G.TONE.warm, true); } catch (e) { bad.push(id + e); }
     ok('8 zásoba: každý kus má kresbu', zas.char.every((id) => N.ch[id]) && zas.trail.every((id) => N.tr[id]) && !bad.length, bad);
+    // K92: šest starších kusů má novou kresbu (stejná pravidla obrysu jako K59), vlastní hlavu a dál se neprodává
+    const st = ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'], M9 = st.map((id) => [id, mer(id, 1), mer(id, 0)]);
+    ok('10 K92 starší kusy: nová kresba kryje kruh zásahu z 97 %, výška 69–79, dvě pózy', st.every((id) => N.ch[id]) && M9.every((m) => m[1].u !== m[2].u && m.slice(1).every((q) => q.cov >= 97 && q.h >= 69 && q.h <= 79)), M9.map((m) => [m[0], m[1].h, m[1].cov, m[2].h, m[2].cov]));
+    const av9 = st.map((id) => G.ava(id, null, 64, { d: 1 }).toDataURL());
+    ok('11 K92 starší kusy: vlastní hlava zepředu, každá jiná, jiná než nový Sob a Perníček', st.every((id) => N.hd[id]) && new Set(av9.concat(av, [ref])).size === av9.length + av.length + 1);
+    ok('12 K92 starší kusy: id, ceny a „starší kus“ beze změny', JSON.stringify(st.map((id) => { const q = G.SHOP.char[1].find((x) => x[0] === id); return [q[3], q[5].old]; })) === '[[4500,1],[5250,1],[1200,1],[2400,1],[2700,1],[6000,1]]' && st.every((id) => !(('char:' + id) in cen) || cen['char:' + id] > 0));
     return out;
   });
   let bad = 0;
-  R.push(['9 bez chyb na stránce', !errs.length, errs.slice(0, 3)]);
+  R.push(['13 bez chyb na stránce', !errs.length, errs.slice(0, 3)]);
   for (const [n, c, x] of R) { if (!c) bad++; console.log((c ? 'OK   ' : 'FAIL ') + n + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); }
   console.log((bad ? 'SELHALO ' + bad : 'OK') + ' – ' + R.length + ' kontrol');
   await browser.close(); process.exit(bad ? 1 : 0);

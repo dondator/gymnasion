@@ -68,7 +68,7 @@
   }
   // ---------- K17 KOLO 2: „chibi“ postavy – velká výrazná hlava, kompaktní trup, krátké nohy. Všechny mají stejný obrys
   // (výška ~ −33…26, šířka trupu −14…13) a trup kolem středu zásahu [0,0], r ≈ 15. Póza u: 0 = padá, 1 = pohon zapnutý.
-  const K17C2 = { santa: 1, zomb: 1, ninja: 1, peng: 1, robot: 1, astro: 1, elf: 1, snow: 1, mumie: 1, ghost: 1 };
+  const K17C2 = { santa: 1, zomb: 1, ninja: 1, peng: 1, robot: 1, astro: 1, elf: 1, snow: 1, mumie: 1, ghost: 1, skel: 1, alien: 1, pern: 1, deer: 1, shiba: 1, capy: 1 }; // K92: šest starších kusů má novou kresbu v K59.ch
   for (const q of K59.IT.char) if (K59.on("char", q[0])) K17C2[q[0]] = 1;
   function k17Chibi(c, L, o, id) {
     // stejná velikost obrysu jako Santa: kresba o 15 % větší kolem středu zásahu
@@ -708,7 +708,7 @@
   // ---------- K17 AVATARY: hlava postavy ZEPŘEDU (souměrná, vycentrovaná), jednotky: střed [0,0], obrys asi ±22.
   // k17Head(c, id, cv) kreslí hlavu; k17Ava(cv, id, v, sz) vyrobí dlaždici avataru (styl S1: zaoblená dlaždice v barvě
   // postavy s tmavším spodním pruhem). Starší kusy bez vlastní hlavy: výřez horní části letící postavy.
-  const K17AB = { santa: "#1FBF74", santaB: "#FF8A1F", santaG: "#F0303A", santaZ: "#B05CFF", peng: "#6FCBF5", robot: "#1FBF74", astro: "#3D8BFF", ninja: "#B05CFF", elf: "#F0303A", snow: "#3D8BFF", mumie: "#FF8A1F", ghost: "#2B5BE0", zomb: "#F0303A" };
+  const K17AB = { santa: "#1FBF74", santaB: "#FF8A1F", santaG: "#F0303A", santaZ: "#B05CFF", peng: "#6FCBF5", robot: "#1FBF74", astro: "#3D8BFF", ninja: "#B05CFF", elf: "#F0303A", snow: "#3D8BFF", mumie: "#FF8A1F", ghost: "#2B5BE0", zomb: "#F0303A", skel: "#B05CFF", alien: "#2B5BE0", pern: "#1FBF74", deer: "#3D8BFF", shiba: "#1FB5A8", capy: "#6FCBF5" };
   function k17Head(c, id, cv) {
     const C = (col, x, y, r) => k17C(c, col, x, y, r),
       R = (col, x, y, w, h, r) => k17R(c, col, x, y, w, h, r),

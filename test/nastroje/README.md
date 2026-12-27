@@ -1860,3 +1860,24 @@ po 30 s je dlouhé.
 - **Odemykání** (`ODK`): Mise 5 letů, Postavy za Vesnicí / 12, Rudý měsíc za Vánicí / 20, Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40 (dřív 3, 8, 15, 20, 30 a o úsek dřív).
   Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
 - **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.
+
+## K92-postavy: šest starších postav v novém vzhledu (27. 12.)
+- **Co a proč:** Kostlivec `skel`, Mimozemšťan `alien`, Perníček `pern`, Sob `deer`, Shiba `shiba` a Kapybara `capy` měly jako poslední starou kresbu
+  („kuličky“). Majitel je chtěl ve stejném stylu jako K17 kolo 2 a K59. Mění se JEN kresba: id, ceny, `old: 1` (neprodávají se, vidí je jen vlastníci), `tone` a `pal`
+  zůstaly, server se neměnil. Tím je oddíl K17 („starší kusy mají dál starou kresbu“) překonaný.
+- **Jak:** kresby v letu jsou v `K59.ch` (blok „K92“ za Kuřátkem), hlavy zepředu v `K59.hd`, barvy dlaždic v `K17AB` a zápis do `K17C2` v `25-js-kresba-postavy.js`
+  (schválně ne v `K59.ab` a `K59.IT`: nejsou to kusy K59 a nabídka se nemění). Stejné díly jako K59 (`h.body`, `h.legs`, `h.arm`, `h.backArm`, `h.eye`), žádné přechody ani stíny.
+  - Kostlivec: lebka s velkými důlky a svítícími zornicemi, čelist při pádu spadne, tmavý trup s žebry a pánví, ledová šála.
+  - Mimozemšťan: velká hlava, šikmé oči (při pádu kulaté), tykadla s kuličkou, stříbrný skafandr s tyrkysovým světlem.
+  - Perníček (starší): tmavší perník namočený v čokoládě (čepička s kapkami a sypáním, ruce, nohy), cukrové knoflíky. Nový Perníček `pernik2` je světlý s bílou polevou a mašlí.
+  - Sob (starší): tmavší srst, černý čenich, krátké světlé parůžky, skvrnky, pruhovaná šála s rolničkou. Sob Rudolf `sob2` má červený nos, velké tmavé paroží a postroj.
+  - Shiba: světlá maska, tečky nad očima, stočený ocas, bílé tlapky, červený puntíkovaný šátek, za letu vyplazený jazyk.
+  - Kapybara: hranatá hlava, klidně přivřené oko (při pádu se otevře), mandarinka na hlavě.
+- Stará kresba v `figure()` (`26-js-kresba-postavy-2.js`, asi 650 řádků a pomocné tvary `Lg`, `B`, `A`, `H`, `E`, `belt`) je smazaná. Neznámé id postavy se kreslí jako Santa
+  (dřív spadlo do větve Mimozemšťana).
+- Rudý měsíc, soupeři zapíchnutí hlavou (`K85SK`): všech šest vlastní nohy i poznávací věc mělo už z K85, jen barvy nohou jsou srovnané s novou kresbou.
+- Obrys (měření jako `test59.js`): krytí kruhu zásahu 98–100 %, výška 69–78 (Kostlivec 69/70, Perníček 71/72, Sob 76/77, Shiba 76/77, Mimozemšťan a Kapybara 77/78).
+- **Kontroly:** `test59.js` 13 (nové 10–12: obrys, vlastní hlavy, ceny a „starší kus“ beze změny), `test17.js`, `test58.js`, `click.js`, `ui.js` bez chyb.
+  `test.js` hlásí „2.1: řetězy přilétají“ i na stavu před změnou. `test21.js` 213 z 214: I10 (čas kreslení soupeřů) neprošel při zátěži stroje.
+- **Slabé a neověřené:** v obchodě jsou vedle sebe dva kusy se jménem „Perníček“ (starší `pern` a nový `pernik2`), jméno jsem neměnil. Saně a scény jsem neprohlížel
+  obrázkem (kreslí je stejná `figure()` jako u ostatních chibi postav). Obrázky: `/home/claude/out/k92/postavy/`.
