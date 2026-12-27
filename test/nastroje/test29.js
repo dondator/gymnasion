@@ -26,7 +26,7 @@ function mock(sid) {
   window.__on = true;
   Object.defineProperty(Navigator.prototype, 'onLine', { get: () => window.__on, configurable: true });
   const S = (window.__S = { d: 5000, up: { mag: 1 }, own: [], gad: [], one: {}, col: 0, less: 0, refuse: false, offLeft: 4000, calls: [], id: 0, order: [], paid: [], over: null });
-  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col, ms: S.ms, med: S.over ? S.paid.slice() : undefined });
+  const pen = () => ({ d: S.d, own: S.own.slice(), gad: S.gad.slice(), up: Object.assign({}, S.up), one: Object.assign({}, S.one), col: S.col, ms: S.ms, mv: S.mv, med: S.over ? S.paid.slice() : undefined });
   const E = (e) => (e && e.g | 0) + (e && e.gold | 0) + (e && e.cil | 0) + (e && e.lvl | 0);
   const F = {
     nr_info: () => ({ meritko: 'posun', kosm: {}, nej: {} }),
@@ -70,7 +70,7 @@ function mock(sid) {
     const sortK = (o) => (Array.isArray(o) ? o.map(sortK) : o && typeof o === 'object' ? Object.keys(o).sort().reduce((a, k) => ((a[k] = sortK(o[k])), a), {}) : o);
     ok('C1 ceník v nr8_server.sql = ceník ve hře (vylepšení, věci na let, druhá šance, gadgety, kosmetika, denní dárek, úrovně, kolekce, medaile)', !!s && norm(sortK(s)) === norm(sortK(g)), s && Object.keys(g).filter((k) => JSON.stringify(sortK(g[k])) !== JSON.stringify(sortK(s[k]))));
     const pr = await page.evaluate(() => __t.pendo.prahy()), mp = SQL.match(/nr_med_prahy\(\)[\s\S]*?select '(\{[\s\S]*?\})'::jsonb/), sp = mp ? JSON.parse(mp[1]) : null;
-    ok('C3 prahy medailí v nr8_server.sql = MEDS ve hře (54 stupňů, hvězdy na úrovně)', !!sp && JSON.stringify(sortK(sp)) === JSON.stringify(sortK(pr)) && Object.keys(pr).reduce((a, k) => a + (k === 'hv' ? 0 : pr[k].length), 0) === 54, { sp, pr });
+    ok('C3 prahy medailí v nr8_server.sql = MEDS ve hře (K92: 60 medailí + 3 zrušené konce pasáží, hvězdy na úrovně)', !!sp && JSON.stringify(sortK(sp)) === JSON.stringify(sortK(pr)) && Object.keys(pr).reduce((a, k) => a + (k === 'hv' ? 0 : pr[k].length), 0) === 63 && pr.yr.join() === '2,3,4,5,7,6', { sp, pr });
     ok('C2 úroveň ve hře = vzorec serveru (úrovně 1–40)', await page.evaluate((c) => { for (let L = 1; L <= 40; L++) if (__t.k7do.lvlGift(L) !== Math.min(c.max, c.z + c.k * (L - 1))) return false; return true; }, g.lvl));
     // ---------- A) host beze změny
     const ev = (f, a) => page.evaluate(f, a);
@@ -250,6 +250,35 @@ function mock(sid) {
     // vyplacená na jiném zařízení = tady vyzvednutá; vyzvednutá jen v prohlížeči = zase čeká
     const f6 = await ev(() => { __t.k12do.set({ got: { fl1: 'a', ch1: 'a' }, clm: { ch1: 'a', p1: 'old' } }); __t.pendo.apply({ d: __S.d, ms: 5, med: ['fl1'] }); return Object.keys(__t.k12().M.clm).sort().join(); });
     ok('F6 vyplacené stupně drží server (jiné zařízení, upravený prohlížeč)', f6 === 'fl1,p1', f6);
+    await browser.close();
+  }
+  // ---------- G) K92: medaile za roky a výzvy × starší server (mv nehlásí) a server po nr11_update_1_1_2.sql (mv 2)
+  {
+    const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.route(/^https?:/, (r) => r.abort());
+    await klic(ctx);
+    await ctx.addInitScript(mock, SID + '-k92');
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => allErrs.push(String(e)));
+    await page.goto(FILE);
+    await page.waitForTimeout(900);
+    const ev = (f, a) => page.evaluate(f, a);
+    const g1 = await ev(async () => {
+      __S.C = __t.pendo.cenik(); __S.ms = 5; __S.over = ['home', 'yr1', 'vvzd', 'lv1']; __t.pendo.apply({ d: __S.d, ms: 5, med: [] });
+      __t.sec(12); __t.set('yr', 3); __t.k7do.set({ L: { lvl: 5, st: 0 } }); __t.k12do.set({ S: { vz: { vvzd: 1 } }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); __t.menu();
+      const K = __t.k12(), b0 = __t.state().bank, r = ['home', 'yr1', 'vvzd'].map((k) => __t.k12do.medClaim(k));
+      __t.k12do.open(0); await new Promise((q) => setTimeout(q, 200));
+      const c = document.querySelector('.k12c[data-m=home]'), o = { srv: __t.pen().srv, got: ['home', 'yr1', 'vvzd'].every((k) => !!K.M.got[k]), w: K.wait.join(), r, d: __t.state().bank - b0, on: c.className, take: !!c.querySelector('.k12take'), txt: c.querySelector('.k12r').textContent, hk: document.querySelector('.k12hk').textContent, calls: __S.order.filter((x) => x === 'med').length };
+      document.querySelector('.k7w').remove(); return o;
+    });
+    ok('G1 starší server: roky a výzvy jsou splněné, ale nejdou vyzvednout (nic se nepřipíše ani neodešle), ostatní medaile ano', g1.srv && g1.got && g1.w === 'lv1' && g1.r.join() === '0,0,0' && g1.d === 0 && g1.calls === 0, g1);
+    ok('G2 starší server: karta roku není „získaná“ a říká „Odměna po aktualizaci hry“, bez tlačítka', !/\bon\b|\bcl\b/.test(g1.on) && !g1.take && g1.txt === 'Odměna po aktualizaci hry' && g1.hk === '0/60', g1);
+    const g3 = await ev(async () => { __S.mv = 2; await new Promise((r) => { __t.k7do.k7GiftTake(); setTimeout(r, 500); }); const w = __t.k12().wait.join(), b0 = __t.state().bank, r = ['home', 'yr1', 'vvzd'].map((k) => __t.k12do.medClaim(k)); await new Promise((q) => setTimeout(q, 600)); return { w, r, d: __t.state().bank - b0, bank: __t.state().bank, sd: __S.d, n: __t.k12().n, paid: __S.paid.join() }; });
+    ok('G3 po SQL (mv 2): roky a výzvy jdou vyzvednout s novými odměnami (3 000, 5 000, 1 500), konto hry = server', g3.w === 'home,yr1,vvzd,lv1' && g3.r.join() === '3000,5000,1500' && g3.d === 9500 && g3.bank === g3.sd && g3.n === 3 && g3.paid === 'home,yr1,vvzd', g3);
+    // zrušené konce pasáží: splněné a nevyzvednuté odejdou na server při převodu samy
+    const g4 = await ev(async () => { __S.over.push('p2', 'p3'); __S.order = []; __t.k12do.set({ got: { p1: 'a', p2: 'a', p3: 'a', home: 'a', yr1: 'a', vvzd: 'a' }, clm: { p1: 'a', home: 'a', yr1: 'a', vvzd: 'a' }, v: 2 }); const b0 = __t.state().bank; __t.k12do.medCheck(null, false); const d0 = __t.state().bank - b0; await new Promise((q) => setTimeout(q, 600)); __t.k12do.medCheck(null, false); return { d0, d: __t.state().bank - b0, sd: __S.d, bank: __t.state().bank, paid: __S.paid.join(), med: __S.order.join(), v: __t.k12().M.v }; });
+    ok('G4 převod: nevyzvednuté Světla města a Nad oblaky (400 + 600) vyplatí server jednou', g4.d0 === 1000 && g4.d === 1000 && g4.bank === g4.sd && /p2,p3$/.test(g4.paid) && g4.med === 'med' && g4.v === 3, g4);
     await browser.close();
   }
   ok('Z bez chyb na stránce', allErrs.length === 0, allErrs.slice(0, 3));

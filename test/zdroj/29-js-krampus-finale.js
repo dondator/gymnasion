@@ -17,6 +17,7 @@
     UCN.check(); // K92-ucet: nabídka účtu hostovi
     if (FEAT.badges) {
       medCheck(null, false);
+      if (medOldR) N8.say(TXT12.old.replace("{n}", akN(medOldR)), 4200), (medOldR = 0); // K92: vyplacené zrušené medaile
       featBdgB(scr);
       if (medNew.length) featToast(scr);
     }
@@ -52,12 +53,12 @@
       });
     }
   }
-  // tlačítko Medaile v horní řadě (menu i po letu): získané stupně / 54, tečka = nová medaile, kterou hráč ještě neviděl
+  // tlačítko Medaile v horní řadě (menu i po letu): tečka = medaile k vyzvednutí. K92: v menu jen ikona (počet je v okně Medaile)
   function featBdgB(scr) {
     const tl = scr.querySelector(".tl2"),
       n = medCnt();
     if (!tl || (scr.classList.contains("mn") && !mnVidi("med"))) return;
-    tl.insertAdjacentHTML("beforeend", '<button class="bdgb" id="bdgB" aria-label="' + TXT12.med + '">' + BDI + "<b>" + n + "/" + MEDN + "</b>" + (medWait().length ? '<i class="ak-dot"></i>' : "") + "</button>");
+    tl.insertAdjacentHTML("beforeend", '<button class="bdgb" id="bdgB" aria-label="' + TXT12.med + '">' + BDI + (scr.classList.contains("mn") ? "" : "<b>" + n + "/" + MEDN + "</b>") + (medWait().length ? '<i class="ak-dot"></i>' : "") + "</button>");
     const b = document.getElementById("bdgB");
     b.addEventListener("pointerdown", (e) => e.stopPropagation());
     b.addEventListener("click", (e) => {

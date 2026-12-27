@@ -207,6 +207,8 @@
     const open = () => !srv() || live();
     // K46: kolik stupňů medailí server zaplatí (starší server ms nehlásí = 3; místní ekonomika 5)
     const medMax = () => (srv() ? (W && W.ms) || 3 : 5);
+    // K92: verze ceníku medailí na serveru (2 = jedna medaile za rok s novými odměnami + výzvy); starší server mv nehlásí = 1
+    const medV = () => (srv() ? (W && W.mv) || 1 : 2);
     let mm = 0;
     const pend = () => Q.reduce((a, q) => a + (q.e || 0), 0);
     const saveQ = () => LS.set("xm-santa-penq", Q.map((q) => Object.assign({}, q, { live: undefined })));
@@ -251,9 +253,9 @@
     }
     function apply(w) {
       if (!w || typeof w !== "object" || w.d == null) return;
-      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, kv: w.kv | 0, med: Array.isArray(w.med) ? w.med : null };
+      W = { d: +w.d || 0, own: w.own || [], gad: w.gad || [], up: w.up || {}, one: w.one || {}, col: w.col | 0, ms: w.ms | 0, kv: w.kv | 0, mv: w.mv | 0, med: Array.isArray(w.med) ? w.med : null };
       LS.set("xm-santa-pen", W);
-      if (medMax() !== mm) mm = medMax(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
+      if (medMax() + 10 * medV() !== mm) mm = medMax() + 10 * medV(), setTimeout(featDot, 0); // stupně 4 a 5 teď jdou (nejdou) vyzvednout
       S().pen = true;
       S().penErr = false;
       sync();
@@ -369,7 +371,7 @@
     // jednou po načtení: uložený stav serveru přebije konto v zařízení (i bez internetu)
     if (srv() && W) sync();
     addEventListener("online", () => flush());
-    return { onMed: (f) => ((medSync = f), sync()), saveQ, medMax, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
+    return { onMed: (f) => ((medSync = f), sync()), saveQ, medMax, medV, srv, live, open, sync, apply, flush, begin, flight, ev, buy, done, note, pend, st: () => ({ W, Q, busy, fl, msg }), reset: () => { W = null; Q = []; LS.set("xm-santa-pen", null); saveQ(); } };
   })();
   // >>> K51 – NABÍDKA DNE. Každý den (v Praze) jedna věc z obchodu se slevou, každému hráči jiná. Vybírá i účtuje ji server
   // (nr_nabidka, nr_pen_kup 'nab'; pravidla v nr_cfg 'nab'). Hra ji jen ukazuje: nabidkaDne() → {kus: "char:peng" | "rocket:jet" |
@@ -482,7 +484,11 @@
   // K53: prahy medailí pro server (test29.js C3 je porovná s nr_med_prahy)
   function medPrahy() {
     const o = {};
-    for (const m of MEDS) o[m.id] = m.t.slice();
+    // K92: roky 2 až 7 jsou na serveru jedna řada „yr“ (stará id yr1…yr5 + nové yr6), pořadí podle sk
+    for (const m of MEDS)
+      if (m.sk) (o[m.sk[0]] = o[m.sk[0]] || [])[m.sk[1]] = m.t[0];
+      else o[m.id] = m.t.slice();
+    for (const k in MED_OLD) o[k] = [1]; // zrušené konce pasáží: server je dál ověřuje a platí dřív splněné
     o.hv = { z: lvlNeed(1), k: lvlNeed(2) - lvlNeed(1), max: lvlNeed(999), let: 6, dm: K7D.dmStars };
     return o;
   }
@@ -502,6 +508,7 @@
           if (m.lim) lim[c + ":" + it[0]] = K17.END;
         }
       }
+    Object.assign(med, MED_OLD); // K92: zrušené medaile konců pasáží server dál vyplatí tomu, kdo je měl splněné
     for (const m of MEDS) m.t.forEach((x, i) => (med[medKey(m, i)] = m.r[i]));
     // K92: barvy pohonů ("rocket:rk:modra": cena); kupují se druhem „barva“, do kolekce se nepočítají
     const barvy = {};

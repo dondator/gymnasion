@@ -1876,7 +1876,7 @@ po 30 s je dlouhé.
 - **Obchod** (`23-js-obchod.js`, starý obchod i Šatna): `k92Vs` kolečka, `k92Sw` řada (nekoupená má zámek), `k92Buy` nákup, `k92SetTag` štítek „Set: Rytíř“ / „Set: Dračí křídla“.
   Klepnutí barvu ukáže v náhledu; koupená se nasadí, nekoupenou koupí velké tlačítko „Koupit barvu“ (jen k pohonu, který hráč má; u nekoupeného pohonu tlačítko kupuje pohon).
 - **Server**: ceník `nr_pen_cenik` + `kos` rocket:draci, rocket:delo a oddíl `barvy` (33 barev), `nr_pen_kup` druh `barva` (jen z ceníku, jen k pohonu ve sbírce, mimo kolekci a nabídku dne),
-  `nr_pen_json` hlásí `kv: 2`. Soubor `server/nr11_rakety.sql` (jen ty tři funkce, opakovatelný). Hra se starým serverem (`kv` chybí): nové pohony a barvy mají „Brzy“ (`k92Srv`), nic neúčtuje.
+  `nr_pen_json` hlásí `kv: 2`. Soubor `server/nr11_update_1_1_2.sql` (jen ty tři funkce, opakovatelný). Hra se starým serverem (`kv` chybí): nové pohony a barvy mají „Brzy“ (`k92Srv`), nic neúčtuje.
   Odmítnutý nákup barvy vrátí dárky i barvu nasazenou předtím (`K92.prev`).
 - **Stávající hráči**: všichni mají výchozí barvu pohonu (u červeného Santy beze změny); dřív koupené `v:rocket:rk:*` zůstávají i nasazené. Dosavadní „laděná“ barva se nedaruje: nebyla koupená,
   u většiny postav by šlo o barvu, která se neprodává, a ledovou nebo zlatou jde u všech pohonů K17 dokoupit za 1 000 až 2 000.
@@ -1988,7 +1988,7 @@ než od začátku server povolí jen podle letů, které viděl (`nr_start_ok`).
   v n8e2e). Lety z odemčených úseků do té doby server nepočítá do žebříčku („úsek není odemčený“).
 - Zkušební verze po spuštění ostré hry na server nesahá (S.ven): převod je tam jen přepsání klíčů v zařízení a nic se neztrácí.
 
-**SQL.** `test/server/nr11_ucet.sql` (výtah z `nr8_server.sql`, vyrábí `test/server/test/nr11-ucet-vyrob.py`, `spust.sh` hlídá shodu):
+**SQL.** `test/server/nr11_update_1_1_2.sql` (výtah z `nr8_server.sql`, vyrábí `test/server/test/nr11-vyrob.py`, `spust.sh` hlídá shodu):
 tabulka `nr_prevod`, nastavení `prevod`, funkce `nr_ucet_prevod`, upravené `nr_start_ok` a `nr_postup_smaz`. Nic nemaže, jde pustit znovu.
 Vypnutí: `update public.nr_cfg set v = v || '{"zap":false}' where k = 'prevod';`
 
@@ -2035,3 +2035,51 @@ test49.js 52 OK, test.js 58 OK, click.js, ui.js 93 OK, test50.js VŠE OK, test7.
   `test.js` hlásí „2.1: řetězy přilétají“ i na stavu před změnou. `test21.js` 214 z 214 (první běh při zátěži stroje 213: I10 čas kreslení soupeřů 0,55 ms, opakování prošlo).
 - **Slabé a neověřené:** v obchodě jsou vedle sebe dva kusy se jménem „Perníček“ (starší `pern` a nový `pernik2`), jméno jsem neměnil. Saně a scény jsem neprohlížel
   obrázkem (kreslí je stejná `figure()` jako u ostatních chibi postav). Obrázky: `/home/claude/out/k92/postavy/`.
+
+## K92-menu: stav konta pod jménem, jedna medaile za rok, výzvy (27. 12., jen zkušební verze)
+Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`, snímky dělá `k92menu-shot.js`.
+
+### 1. Menu: dárky vlevo pod jménem (varianta B)
+- Majitel nejdřív schválil variantu A (dárky v pravém panelu), večer ji změnil na **B**: malá lišta `#mnBk` (pytel + počet, uvnitř dál `#sackN`)
+  vlevo pod panelem se jménem (`mnBkH`, `19-js-menu.js`). Ukáže se, jakmile je odemčený Obchod (`mnVidi("obchod")`); menu pak má třídu `bk`.
+- Pravý panel: pohár s pořadím, **medaile jen ikona** (počet `x/60` je v hlavičce okna Medaile; tečka „k vyzvednutí“ zůstala), ozubené kolo.
+  Tlačítko medaile má širší výplň, aby klepací plocha na telefonu zůstala přes 44 px. `mnFit` je pojistka pro dlouhé pořadí.
+- Tlačítko medailí se ukáže po první dokončené pasáži jako dřív (`MNP.med`: `pasU >= 1`); bez toho by po zrušení medailí za pasáže přišlo až s první medailí.
+- Dlaždice Obchod: jen nápis „Obchod“ (jako Mise a Mapa), štítky nad ní zůstaly.
+- Levá strana kvůli liště (`.mn.bk` v `01-css-f.html`): karta Nabídka dne je o 60 px níž a má nižší obrázek (124 místo 168 px), otázky
+  v menu („Baví tě to?“, hra na plochu, `.oh-q`) jsou o 46 px níž. Bubliny odemykání (`odBub`) se počítají od cílového prvku a lišty se netýkají;
+  bublina Obchodu dál ukazuje na dlaždici `#shopO`.
+- **Let dárků**: `flyTo` míří na `#mnBk`, a kde není (obrazovka po letu), na `#shopO`. Platí pro denní dárek na kartě v menu i v okně
+  (`k7DailyOpen`, nad oknem). Okno Medaile má dál vlastní počitadlo v hlavičce. Odměny ze serveru (vánoční dárek, odměna za chybu, výsledky
+  týdne) nikdy neletěly, jen přepíšou číslo; nově s mezerami po tisících (`akN`).
+- **Po letu** zůstal stav konta v tlačítku Obchod: horní panely tam nejsou a číslo patří k místu, kde se utrácí.
+- Slabé: otázka „hra na plochu“ dál překrývá kartu Nabídka dne (bylo i dřív). Sedmimístné konto se vejde, lišta se jen prodlouží.
+
+### 2. Medaile
+- **Roky**: 7 medailí „Rok 1“ až „Rok 7“ (`MEDS`, `g: 1`). Drží **stará id** (`home` = rok 1, `yr1`…`yr5` = roky 2, 3, 4, 5 a 7), rok 6 je nový
+  `yr6`. Díky tomu není co převádět: co server vyplatil, je vyplacené, `MEDF` (Zombík `yr2`, zlatý Santa `yr4`, pohon `st4`) i `ACHMAP` platí dál.
+- **Konce pasáží roku 1** (`p1`–`p3`) zrušené. Kdo je měl splněné a nevyzvednuté, dostane je při prvním menu vyplacené (`medConv`, verze
+  uložení `M12.v = 3`, hláška „Za dřívější medaile ti přibylo…“); server je v ceníku nechává. Do počtu medailí se už nepočítají (`MEDK`).
+- **Odměny roků**: 3 000, 5 000, 8 000, 12 000, 16 000, 20 000, 25 000 (dřív 1 000, 2 000, 4 000, 7 000, 12 000, nic, 20 000). Dokončení roku v letu dá
+  2 500 (rok 1: 250 + 500 + 750 + 1 000, další roky domov 1 000 + rok 1 500; `PENC`), průměrný hráč vydělá letem 2 500 až 4 400 dárků za hodinu.
+  Rok 1 se skoro nemění (dřív s konci pasáží 2 200, teď 3 000), takže začátek hry nezlevní. Proti dnešku přibude nejvýš 43 800 za roky
+  (z toho 20 000 je nový rok 6) a 24 000 za výzvy; kdo má medaili za rok už vyzvednutou, rozdíl nedostane.
+- **Výzvy** (`g: 2`, jeden stupeň, `S12.vz`, měří `v92Step` z `k7Upd`; čísla `V92N`): Nohy ze země (60 s bez dotyku země, 1 500), O vlásek
+  (6 těsných průletů v jednom úseku, 2 000), Komín za komínem (8 komínů za sebou, 2 000), Rudá hlídka (2 minuty v Rudém měsíci, 2 500),
+  Bez dárku (celá pasáž bez dárku, 3 000), Uklizeno (všechny dárky v úseku, 3 000), Holýma rukama (celá poslední pasáž domů bez gadgetu,
+  Náskoku, Štítu a druhé šance, 4 000), Jedním dechem (rok 2+ jedním letem bez druhé šance, 6 000). Jen klasika, Rudá hlídka jen v Rudém měsíci.
+  „Celá“ pasáž a úsek = od začátku, bez Náskoku. Rok 1 končí let po každé pasáži, proto je „Jedním dechem“ až od roku 2.
+  Měření botem (`bot.js` s `"v92":1`, 40 letů, les): těsně v úseku nejvíc 5 / 5 / 6 (průměrný / dobrý / výborný), komíny za sebou 3 / 5 / 8, úsek má asi
+  87 dárků a všechny sebral jen výborný ve 4 úsecích ze 78. Proto 6 a 8 místo navržených 10 a 5. Bot se země nedotýká vůbec, takže „Nohy ze
+  země“ je pro něj totéž co přežít 60 s (průměrný to nedal, dobrý jen v části letů).
+- **Okno**: 4 strany – roky (vždy 1 až 7), výzvy, řady 5 + 4. Uvnitř výzev a řad pořadí K90. Dlouhý popis jde na dva řádky (`k92Fit`, třída `l2`).
+- **Server** (`nr8_server.sql`, malý `nr11_update_1_1_2.sql`, vyrábí ho `server/test/nr11-vyrob.py`): nový ceník, prahy `yr` = `[2,3,4,5,7,6]`,
+  výzvy v `nr_med_ma`, peněženka hlásí `mv: 2`. Dvě výzvy server ověří z letů (Rudá hlídka, Jedním dechem kromě druhé šance), u šesti zná jen
+  nutnou podmínku ze svých součtů (nejdelší let, nejvíc těsných průletů, komínů a dárků v letu, kam hráč doletěl) a zbytku věří: každá jednou,
+  dohromady nejvýš 15 500 dárků na účet.
+- **Nová hra se starým serverem** (`PEN.medV() < 2`): roky a výzvy se plní, ale nejdou vyzvednout; karta říká „Odměna po aktualizaci hry“, nic se
+  nepřipíše ani neodešle. Po SQL se nabídnou samy. Stará hra s novým serverem dostane nové částky.
+- **Kontroly**: `test12.js` (196, převod 1b), `test92.js` (28, výzvy háčky: splní se a nesplní omylem), `test29.js` (39, G = starý a nový server),
+  `test50.js` (64, lišta v kontrole překryvů), dále `test.js`, `click.js`, `ui.js`, `test7.js`, `test21.js`, `test34.js`, `test45.js`, `test58.js`, `test63.js`, `test64.js`, `test69.js`, `test72.js`, `testpohar.js`, serverové `spust.sh` (K92 řádky v `penize.test.sql`).
+- **Slabé a neověřené**: obtížnost výzev je odhad z bota, skuteční hráči neměřeni; nikdo je celé nezaletěl rukama. Šest výzev jde s upraveným
+  prohlížečem vylákat (strop 15 500). „Bez dárku“ je s magnetem těžší, než vypadá. Doplatek rozdílu u už vyzvednutých roků se nedělá.

@@ -302,6 +302,7 @@
       F.zmax = Math.max(F.zmax, zz);
       F.sec = Math.max(0, F.zmax - F.z0);
     }
+    v92Step(dt); // K92: výzvy
   }
   // msCheck = volání ze hry (každý snímek letu a na konci kapitoly)
   function msCheck(dt) {

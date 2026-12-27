@@ -44,6 +44,8 @@
       menu: showMenu,
       end: showEnd,
       lb: (d) => GYW && GYW.fake(d),
+      v92: () => ({ X: V92, vz: S12.vz, N: V92N }), // K92: stav výzev v letu
+      pos92: (n) => GYW && GYW.setPos(n), // K92: pořadí u poháru pro zkoušku šířky panelu
       // K11: stav žebříčku po letu (st: load/ok/empty, rows = jména v okně, me = můj řádek, from = odkud vyjel, anim, done)
       k11: () => ({ lb: GYW && GYW.lbSt(), mv: die.k11 || null, K11L: GYW && GYW.K11L }),
       lbBoard: (d) => GYW && GYW.fakeB(d),
@@ -141,7 +143,7 @@
       k7: () => ({ M: K7M, L: K7L, Y: K7Y, A: M12.got, last: die.k7 || null, lvl: lvlGet(), streak: streakGet(), ready: k7GiftReady(), gday: k7GiftDay(), today: k7Today(), fl: k7F, q: k7Q, dm: k7DmInfo(), txt: K7M.m.map((m) => m && k7Txt(m)), unl: unl() }),
       // K12: medaile a statistiky
       k12: () => ({ S: S12, M: M12, n: medCnt(), N: MEDN, wait: medWait(), meds: MEDS.map((m) => ({ id: m.id, n: m.n, t: m.t.slice(), r: m.r.slice(), v: m.v(null), lv: medLv(m) })), dthN: DTHN, pub: statPublic(), flags: Object.keys(MEDF).filter(medFlag), q: medQ, nw: medNew.slice() }),
-      k12do: { medCheck, medClaim, medFin, medSilent, statSpend, achHas, medFlag, statPublic, open: bdgOpen, stat: statOpen, statTop, set: (o) => { if (o.S) Object.assign(S12, o.S); if (o.got) M12.got = o.got; if (o.clm) M12.clm = o.clm; } },
+      k12do: { medCheck, medClaim, medFin, medSilent, statSpend, achHas, medFlag, statPublic, open: bdgOpen, stat: statOpen, statTop, set: (o) => { if (o.S) Object.assign(S12, o.S); if (o.got) M12.got = o.got; if (o.clm) M12.clm = o.clm; if (o.v) M12.v = o.v; } },
       // K17: kosmetika (stav, přímá volání; hide = true skryje postavu, "pk" jen pohon – měření kontrastu)
       k17: () => ({ K17, sel: Object.assign({}, sel), own: own.slice(), bank, L: loadout(), look: k17Look(loadout()), lim: k17LimOn(), day: k17Day(), list: Object.fromEntries(Object.keys(SHOP).map((c) => [c, SHOP[c][1].map((it) => ({ id: it[0], n: it[1], r: it[2], p: it[3], m: it[5] || {}, has: has(c, it[0]), sale: k17Sale(c, it[0]), st: k17State(c, it[0]) }))])), vis: Object.fromEntries(Object.keys(SHOP).map((c) => [c, k17List(c).map((it) => it[0])])), RAR, TONE, PB, K92, vars: Object.fromEntries(SHOP.rocket[1].filter((it) => it[4]).map((it) => [it[0], it[4].map((v) => ({ id: v[0], n: v[1], p: v[2], buy: !!v[6], has: hasV("rocket", it[0], v[0]) }))])), srv92: k92Srv() }),
       // K92 (test92-rakety.js): čas kresby, pohon sám, kolekce, vzhled pro server, vzhled soupeře, méně efektů

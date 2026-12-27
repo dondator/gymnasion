@@ -831,6 +831,7 @@
       if (!p.got && d < 40) {
         p.got = 1;
         gifts++;
+        v92Gift(p); // K92: výzva „všechny dárky v úseku“
         add(gV(), "gift");
         k4Gift();
         if (x2T > 0) gAdd(1, "x2");

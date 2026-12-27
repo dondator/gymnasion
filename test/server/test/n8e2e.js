@@ -259,7 +259,7 @@ function rpc(fn, args, uid) {
   await h.p.reload(); await h.p.waitForFunction(() => window.__t && __t.n8().pen === true, null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(800);
   q = await stav(h.p);
   t(q.bank === 0 && q.zn && !q.say, 'starý server: při dalším spuštění se zkouší znovu, už bez řečí');
-  execFileSync('psql', ['-U', 'postgres', '-d', DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.resolve(__dirname, '../nr11_ucet.sql')], { stdio: 'ignore' });
+  execFileSync('psql', ['-U', 'postgres', '-d', DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.resolve(__dirname, '../nr11_update_1_1_2.sql')], { stdio: 'ignore' });
   await h.p.reload(); await h.p.waitForFunction(() => window.__t && __t.n8().pen === true && !localStorage.getItem('gy-prevod'), null, { timeout: 15000 }).catch(() => {}); await h.p.waitForTimeout(800);
   q = await stav(h.p);
   t(q.bank === 3210 && q.mag === 2 && /santaB/.test(q.own) && /bag2/.test(q.gad) && !q.zn, 'po nahrání SQL: dárky, věci a vylepšení se do účtu vrátily ' + JSON.stringify({ bank: q.bank, own: q.own, gad: q.gad }));

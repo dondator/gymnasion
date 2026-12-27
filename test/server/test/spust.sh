@@ -26,10 +26,10 @@ if python3 "$D/nr9-vyrob.py" --tisk | diff -q - "$S/nr9_rudy_mesic.sql" >/dev/nu
 fdump() { psql -U postgres -At -d nr8_test -c "select p.oid::regprocedure||':'||md5(pg_get_functiondef(p.oid))||':'||coalesce(array_to_string(p.proacl,','),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'nr\_%' and p.prokind='f' order by 1" -c "select k||'='||v from nr_cfg where k like 'rm\_%' order by 1"; }
 fdump > /tmp/nr9_pred.txt
 if $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr9_pred.txt >/dev/null; then echo "OK  nr9_rudy_mesic.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr9_rudy_mesic.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
-# K92-ucet: malý soubor nr11_ucet.sql = výtah z nr8_server.sql; po plném serveru nesmí nic změnit a jde pustit znovu
-if python3 "$D/nr11-ucet-vyrob.py" --tisk | diff -q - "$S/nr11_ucet.sql" >/dev/null; then echo "OK  nr11_ucet.sql odpovídá nr8_server.sql"; else echo "SELHALO: nr11_ucet.sql neodpovídá nr8_server.sql (pusť python3 test/server/test/nr11-ucet-vyrob.py)" | tee -a "$V"; fi
-fdump > /tmp/nr11u_pred.txt
-if $P -d nr8_test -f "$S/nr11_ucet.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr11_ucet.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr11u_pred.txt >/dev/null; then echo "OK  nr11_ucet.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr11_ucet.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
+# K92: malý soubor nr11_update_1_1_2.sql = výtah z nr8_server.sql (nr11-vyrob.py); po plném serveru nesmí nic změnit a jde pustit znovu
+if python3 "$D/nr11-vyrob.py" --tisk | diff -q - "$S/nr11_update_1_1_2.sql" >/dev/null; then echo "OK  nr11_update_1_1_2.sql odpovídá nr8_server.sql"; else echo "SELHALO: nr11_update_1_1_2.sql neodpovídá nr8_server.sql (pusť python3 test/server/test/nr11-vyrob.py)" | tee -a "$V"; fi
+fdump > /tmp/nr11_pred.txt
+if $P -d nr8_test -f "$S/nr11_update_1_1_2.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr11_update_1_1_2.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr11_pred.txt >/dev/null; then echo "OK  nr11_update_1_1_2.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr11_update_1_1_2.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/prevod.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"

@@ -1,4 +1,4 @@
-// K12: medaile (54 stupňů v jednom seznamu, K46) a moje statistiky. node test12.js (K14: 112 kontrol)
+// K12: medaile (K92: 7 roků + 8 výzev + 9 řad po 5 stupních = 60) a moje statistiky. node test12.js
 // Počítadla za let (i pád na konkrétní překážku), medaile právě jednou se správnou odměnou, navazující stupně, jednorázový
 // převod starých odznaků a výkonů, achHas a příznaky, statistiky ukazují správná čísla, okna se vejdou a nic nepřetéká
 // (1280×720, 844×390, 667×375, otočeně 390×844; písmo aspoň ~12,5 px na obrazovce). Obrázky oken do $OUT (k12-*.png).
@@ -31,13 +31,15 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
     const A = await ev(() => ({ K: __t.k12(), bank: __t.econ().bank, ls: Object.keys(localStorage).filter((k) => /:(bdg|k7ach|med|stat)$/.test(k)).sort() }));
-    ok('54 stupňů v jednom seznamu (4 příběhové + 10 řad po 5), prahy i odměny rostou', A.K.meds.every((m) => m.t.every((x, i) => !i || (x > m.t[i - 1] && m.r[i] > m.r[i - 1])) && m.t.length === m.r.length) && A.K.N === 54 && A.K.meds.length === 14 && A.K.meds.filter((m) => m.t.length === 5).length === 10, A.K.meds.map((m) => m.id));
+    ok('K92: 60 medailí v jednom seznamu (7 roků + 8 výzev + 9 řad po 5), prahy i odměny rostou', A.K.meds.every((m) => m.t.every((x, i) => !i || (x > m.t[i - 1] && m.r[i] > m.r[i - 1])) && m.t.length === m.r.length) && A.K.N === 60 && A.K.meds.length === 24 && A.K.meds.filter((m) => m.t.length === 5).length === 9, A.K.meds.map((m) => m.id));
+    { const Y = A.K.meds.slice(0, 7); ok('K92: roky 1 až 7 v pořadí, odměny 3 000 až 25 000 rostou s rokem, každá víc než 2 500 za dokončení roku v letu', Y.map((m) => m.n).join() === 'Rok 1,Rok 2,Rok 3,Rok 4,Rok 5,Rok 6,Rok 7' && Y.map((m) => m.r[0]).join() === '3000,5000,8000,12000,16000,20000,25000' && Y.map((m) => m.t[0]).join() === '1,2,3,4,5,6,7' && Y.map((m) => m.id).join() === 'home,yr1,yr2,yr3,yr4,yr6,yr5', Y); }
+    ok('K92: konce pasáží roku 1 (p1 až p3) už medaile nejsou', !A.K.meds.some((m) => /^p\d$/.test(m.id)));
     ok('staré klíče odznaků a výkonů smazány, nové uloženy', A.ls.join() === 'xm:T-host:med,xm:T-host:stat', A.ls);
     ok('převod: starý odznak „Les za námi“ jen označen (bez odměny)', A.K.M.got.p1 === 'old', A.K.M.got);
     // Světla města hráč splnil, ale odměnu nikdy nedostal → teď ji dostane; úroveň 6 dá bronz úrovně (300)
-    ok('převod: starý odznak je rovnou vyzvednutý, nesplacená „Světla města“ a úroveň 5 čekají na vyzvednutí (bez dárků)', A.K.M.clm.p1 === 'old' && !!A.K.M.got.p2 && !A.K.M.clm.p2 && !!A.K.M.got.lv1 && !A.K.M.clm.lv1 && A.bank === 1000 && A.K.n === 1 && A.K.wait.length === 2, { bank: A.bank, M: A.K.M, w: A.K.wait });
-    const Cl = await ev(() => { const b0 = __t.econ().bank, r1 = __t.k12do.medClaim('p2'), r2 = __t.k12do.medClaim('p2'), r3 = __t.k12do.medClaim('p1'); return { r1, r2, r3, d: __t.econ().bank - b0, n: __t.k12().n }; });
-    ok('vyzvednutí připíše odměnu právě jednou (podruhé 0, starý odznak 0)', Cl.r1 === 400 && Cl.r2 === 0 && Cl.r3 === 0 && Cl.d === 400 && Cl.n === 2, Cl);
+    ok('převod: starý odznak je rovnou vyzvednutý (K92: do počtu se už nepočítá), úroveň 5 čeká na vyzvednutí (bez dárků)', A.K.M.clm.p1 === 'old' && !A.K.M.got.p2 && !!A.K.M.got.lv1 && !A.K.M.clm.lv1 && A.bank === 1000 && A.K.n === 0 && A.K.wait.join() === 'lv1', { bank: A.bank, M: A.K.M, w: A.K.wait });
+    const Cl = await ev(() => { const b0 = __t.econ().bank, r1 = __t.k12do.medClaim('lv'), r2 = __t.k12do.medClaim('lv'), r3 = __t.k12do.medClaim('p1'); return { r1, r2, r3, d: __t.econ().bank - b0, n: __t.k12().n }; });
+    ok('vyzvednutí připíše odměnu právě jednou (podruhé 0, starý odznak 0)', Cl.r1 === 300 && Cl.r2 === 0 && Cl.r3 === 0 && Cl.d === 300 && Cl.n === 1, Cl);
     A.K = await ev(() => __t.k12());
     ok('převod: počet letů převzat (30), ostatní počítadla od nuly', A.K.S.fl === 30 && A.K.S.g === 0 && A.K.S.near === 0, A.K.S);
     // znovu načíst stránku (h.js při načtení znovu vloží staré klíče i konto 1000): převod se nezopakuje a nic se neudělí podruhé
@@ -45,8 +47,30 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     const B = await ev(() => ({ K: __t.k12(), bank: __t.econ().bank }));
     ok('po znovunačtení nic dvakrát', B.bank === 1000 && JSON.stringify(B.K.M.got) === JSON.stringify(A.K.M.got), { a: A.bank, b: B.bank, g: B.K.M.got });
     // kód uložení s postupem: příběhové medaile se jen označí
-    const C = await ev(() => { __t.k12do.set({ got: {}, clm: {} }); __t.sec(9); const b0 = __t.econ().bank; __t.k12do.medSilent(); const M = __t.k12().M; return { g: M.got, c: M.clm, b: __t.econ().bank - b0, w: __t.k12().wait }; });
-    ok('načtený postup (medSilent): příběhové medaile rovnou vyzvednuté bez odměny', C.g.p1 === 'old' && C.c.p2 === 'old' && C.c.p3 === 'old' && !C.g.home && C.b === 0 && C.w.length === 0, C);
+    const C = await ev(() => { __t.k12do.set({ got: {}, clm: {} }); __t.sec(12); const b0 = __t.econ().bank; __t.k12do.medSilent(); const M = __t.k12().M; return { g: M.got, c: M.clm, b: __t.econ().bank - b0, w: __t.k12().wait }; });
+    ok('načtený postup (medSilent): medaile za rok 1 rovnou vyzvednutá bez odměny', C.g.home === 'old' && C.c.home === 'old' && !C.g.p1 && C.b === 0 && C.w.length === 0, C);
+    await browser.close();
+  }
+  // ---------------- 1b) K92: převod stávajícího hráče (uložení v2 se starými medailemi) – nic dvakrát, nic nepropadne
+  {
+    // dokončené roky 1 až 3 (yr = 4); vyzvednuto: Les, Santa je doma (1 000), Další roky bronz (2 000); čekají: Světla města, Nad oblaky, Další roky stříbro
+    const med = { v: 2, got: { p1: 'a', p2: 'a', p3: 'a', home: 'a', yr1: 'a', yr2: 'a' }, clm: { p1: 'a', home: 'a', yr1: 'a' } };
+    const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: Object.assign({}, LS0, { 'xm:T-host:pas': 4, 'xm:T-host:sec': 12, 'xm:T-host:yr': 4, 'xm:T-host:y16': 1, 'xm:T-host:y27': 1, 'xm:T-host:yck': [0, 0], 'xm:T-host:fl': 20, 'xm:T-host:bank': 1000, 'xm:T-host:med': med }) });
+    errsAll.push(errs);
+    const ev = (f, a) => page.evaluate(f, a);
+    const A = await ev(() => { __t.menu(); const K = __t.k12(); return { bank: __t.econ().bank, M: K.M, n: K.n, w: K.wait, lv: K.meds.slice(0, 7).map((m) => m.lv).join(''), say: (document.querySelector('.n8say, .n8t') || {}).textContent || document.body.textContent.includes('Za dřívější medaile') }; });
+    ok('K92 převod: nevyzvednuté konce pasáží (400 + 600) se vyplatí samy a jednou', A.bank === 2000 && !!A.M.clm.p2 && !!A.M.clm.p3 && A.M.v === 3, A);
+    ok('K92 převod: vyzvednuté Santa je doma a Další roky bronz = vyzvednuté Rok 1 a Rok 2; splněný Rok 3 čeká', A.n === 2 && A.lv === '1110000' && A.w.join() === 'yr2' && !!A.M.clm.home && !!A.M.clm.yr1, A);
+    ok('K92 převod: hráč se o doplatku dozví (hláška v menu)', !!A.say, A.say);
+    const B = await ev(() => { const b0 = __t.econ().bank, D = __t.k12do; return { home: D.medClaim('home'), yr1: D.medClaim('yr1'), yr2: D.medClaim('yr2'), yr2b: D.medClaim('yr2'), d: __t.econ().bank - b0, n: __t.k12().n, f: __t.k12().flags.join() }; });
+    ok('K92 převod: vyzvednutý rok se podruhé neplatí, čekající Rok 3 dá novou odměnu 8 000 jednou', B.home === 0 && B.yr1 === 0 && B.yr2 === 8000 && B.yr2b === 0 && B.d === 8000 && B.n === 3, B);
+    ok('K92 převod: Zombík (rok 3) platí dál', /zombie/.test(B.f) && !/goldSanta/.test(B.f), B.f);
+    await page.reload(); await page.waitForTimeout(900);
+    const C = await ev(() => { __t.menu(); return { bank: __t.econ().bank, M: __t.k12().M }; });
+    ok('K92 převod: po znovunačtení (staré uložení znovu vložené) zase jen jednou', C.bank === 2000 && C.M.v === 3, C);
+    // rok 6 dřív medaili neměl: kdo ho má za sebou, může si ji vyzvednout; rok 7 má staré id yr5
+    const D = await ev(() => { __t.k12do.set({ got: { home: 'a', yr1: 'a', yr2: 'a', yr3: 'a', yr4: 'a', yr5: 'a' }, clm: { home: 'a', yr1: 'a', yr2: 'a', yr3: 'a', yr4: 'a', yr5: 'a' } }); __t.set('yr', 8); __t.k12do.medCheck(null, false); const w = __t.k12().wait.join(), b0 = __t.econ().bank, r = __t.k12do.medClaim('yr6'); return { w, r, d: __t.econ().bank - b0, n: __t.k12().n, lv: __t.k12().meds.slice(0, 7).map((m) => m.lv).join(''), f: __t.k12().flags.join() }; });
+    ok('K92: hráč po roce 7 má roky vyzvednuté, nový Rok 6 si vyzvedne (20 000), zlatý Santa platí', D.w === 'yr6' && D.r === 20000 && D.d === 20000 && D.n === 7 && D.lv === '1111111' && /goldSanta/.test(D.f) && /zombie/.test(D.f), D);
     await browser.close();
   }
   // ---------------- 2) počítadla za let, pády, medaile za letu i po letu
@@ -139,10 +163,10 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: Object.assign({}, LS0, { 'xm:T-host:med': { v: 1, got: { g11: 'a', g12: 'a', fl1: 'a', p1: 'a' }, clm: { g11: 'a', g12: 'a', p1: 'a' } }, 'xm:T-host:stat': { v: 1, gMx: 520, fl: 80 } }) });
     errsAll.push(errs);
     const R = await page.evaluate(() => { __t.menu(); const K = __t.k12(), lv = K.meds.find((m) => m.id === 'g1').lv, b0 = __t.econ().bank; __t.k12do.set({ S: { gMx: 900 } }); __t.k12do.medCheck(null, false); const w = __t.k12().wait, r = __t.k12do.medClaim('g1'), lv2 = __t.k12().meds.find((m) => m.id === 'g1').lv; return { lv, n: K.n, w0: K.wait, w, r, lv2, d: __t.econ().bank - b0, p1: !!K.M.got.p1 }; });
-    ok('staré stříbro za 520 dárků = nově bronz; po 900 zase stříbro bez druhé odměny; příběh a čekající bronz zůstanou', R.lv === 1 && R.lv2 === 2 && R.r === 0 && R.d === 0 && R.n === 2 && R.w0.join() === 'fl1' && R.p1, R);
+    ok('staré stříbro za 520 dárků = nově bronz; po 900 zase stříbro bez druhé odměny; příběh a čekající bronz zůstanou', R.lv === 1 && R.lv2 === 2 && R.r === 0 && R.d === 0 && R.n === 1 && R.w0.join() === 'fl1' && R.p1, R);
     await browser.close();
   }
-  // ---------------- 3) okna: čísla ve statistikách, tlačítko x/54 s tečkou, rozložení ve 4 velikostech
+  // ---------------- 3) okna: čísla ve statistikách, tlačítko medailí (K92: v menu jen ikona s tečkou, počet x/60 v okně), rozložení ve 4 velikostech
   const VP = { pc: [1280, 720], tl: [844, 390], sm: [667, 375], tp: [390, 844] };
   const SET = {
     S: { fl: 1234, air: 4 * 3600 + 5 * 60, lng: 187, g: 54321, gMx: 312, del: 1500, delMx: 31, near: 820, nearMx: 19, row: 410, rowMx: 15, gold: 12, goldMx: 2, pu: 345, puMx: 6, ms: [101, 52, 17], spent: 98765, rev: 9, chr: { santa: 3, elf: 40 }, dth: { ic0: 30, ic3: 15, ch: 40, lt: 2 }, win: 3 },
@@ -167,6 +191,16 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
           minF = Math.min(minF, parseFloat(getComputedStyle(e).fontSize) * sc);
         }
       });
+      // K92: popis medaile smí na dva řádky, ale nesmí být oříznutý, vylézt z karty ani zasáhnout do řádku s odměnou
+      p.querySelectorAll('.k12c').forEach((c) => {
+        const C = c.getBoundingClientRect(), q = c.querySelector('.k12q'), pr = c.querySelector('.k12p'), nm = c.querySelector('.k12n'), Q = q.getBoundingClientRect(), rot = innerHeight > innerWidth;
+        const lo = (r) => (rot ? -r.left : r.bottom), hi = (r) => (rot ? -r.right : r.top);
+        const rg = document.createRange(); rg.selectNodeContents(q); const ln = new Set([...rg.getClientRects()].map((r) => Math.round(rot ? r.left : r.top))).size;
+        if (q.scrollWidth > q.clientWidth + 1 || ln > 2) bad.push(['popis uříznutý nebo na víc než dva řádky', q.textContent, ln]);
+        if (/…|\.\.\.$/.test(q.textContent)) bad.push(['tři tečky', q.textContent]);
+        if (lo(Q) > hi(pr.getBoundingClientRect()) + 1.5 || hi(Q) < lo(nm.getBoundingClientRect()) - 1.5) bad.push(['popis se překrývá', q.textContent]);
+        for (const e of [q, pr, nm]) { const r = e.getBoundingClientRect(); if (r.left < C.left - 1 || r.right > C.right + 1 || r.top < C.top - 1 || r.bottom > C.bottom + 1) bad.push(['mimo kartu', e.className, q.textContent]); }
+      });
       return { bad: bad.slice(0, 6), minF: +minF.toFixed(1) };
     });
     // a) prázdné medaile (nic získáno)
@@ -174,52 +208,59 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok(n + ': bez medaile tlačítko není (K63)', await ev(() => !document.getElementById('bdgB')));
     await ev(() => __t.mn.ukaz('med', true));
     const B0 = await ev(() => document.getElementById('bdgB').textContent);
-    ok(n + ': tlačítko medailí 0/54', B0 === '0/54', B0);
+    ok(n + ': K92 tlačítko medailí v menu je jen ikona (bez počtu)', B0 === '' && (await ev(() => !!document.querySelector('#bdgB svg'))), B0);
     for (const [st, js] of [
-      ['prazdne', () => __t.k12do.set({ got: {}, clm: {} })],
-      // čekají: Světla města, Série dní; vyzvednuté: Les za námi, Komíny, Úroveň hráče
-      ['rozpracovane', () => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 40 }, got: {}, clm: {} }); __t.k7do.set({ L: { lvl: 6, st: 0 }, Y: { best: 4 } }); __t.sec(6); __t.k12do.medCheck(null, false); for (const id of ['p1', 'ch', 'lv']) __t.k12do.medClaim(id); }],
-      ['vse', () => { __t.k12do.set({ S: { g: 999999, del: 99999, near: 99999, row: 99999, gMx: 9999, fl: 9999 } }); __t.k7do.set({ L: { lvl: 120, st: 0 }, Y: { best: 60 }, M: { dmN: 75 } }); __t.sec(12); __t.set('yr', 8); __t.k12do.medCheck(null, false); for (const m of __t.k12().meds) __t.k12do.medClaim(m.id); }],
+      ['prazdne', () => { __t.sec(0); __t.set('yr', 1); __t.k12do.set({ S: { g: 0, del: 0, near: 0, row: 0, gMx: 0, fl: 0, vz: {} }, got: {}, clm: {} }); __t.k7do.set({ L: { lvl: 1, st: 0 }, Y: { best: 0 }, M: { dmN: 0 } }); }],
+      // čekají: Rok 1, Série dní; vyzvednuté: Komíny, Úroveň hráče
+      ['rozpracovane', () => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 40, vz: {} }, got: {}, clm: {} }); __t.k7do.set({ L: { lvl: 6, st: 0 }, Y: { best: 4 } }); __t.sec(12); __t.set('yr', 2); __t.k12do.medCheck(null, false); for (const id of ['ch', 'lv']) __t.k12do.medClaim(id); }],
+      ['vse', () => { __t.k12do.set({ S: { g: 999999, del: 99999, near: 99999, row: 99999, gMx: 9999, fl: 9999, vz: { vvzd: 1, vtes: 1, vkom: 1, vrm: 1, vbez: 1, vukl: 1, vhol: 1, vdec: 1 } } }); __t.k7do.set({ L: { lvl: 120, st: 0 }, Y: { best: 60 }, M: { dmN: 75 } }); __t.sec(12); __t.set('yr', 8); __t.k12do.medCheck(null, false); for (const m of __t.k12().meds) __t.k12do.medClaim(m.id); }],
     ]) {
       await ev(js);
       await ev(() => __t.menu());
       await page.waitForTimeout(150);
-      const btn = await ev(() => ({ t: document.getElementById('bdgB').textContent, dot: !!document.querySelector('#bdgB .ak-dot'), n: __t.k12().n }));
-      if (st === 'rozpracovane') ok(n + ': tlačítko ukazuje vyzvednuté/54 (3/54) a tečku = něco čeká', btn.t === '3/54' && btn.n === 3 && btn.dot, btn);
-      if (st === 'vse') ok(n + ': vše vyzvednuto = 54/54 bez tečky', btn.t === '54/54' && !btn.dot, btn);
-      if (st === 'prazdne') ok(n + ': nic = 0/54 bez tečky', btn.t === '0/54' && !btn.dot, btn);
+      if (st === 'prazdne') await ev(() => __t.mn.ukaz('med', true));
       await ev(() => document.getElementById('bdgB').click());
       await page.waitForTimeout(250);
+      const btn = await ev(() => ({ t: document.querySelector('.k12hk').textContent, dot: !!document.querySelector('#bdgB .ak-dot'), n: __t.k12().n, pg: document.querySelector('.k7w').dataset.pg, dots: document.querySelectorAll('.k12dots i').length }));
+      if (st === 'rozpracovane') ok(n + ': okno ukazuje vyzvednuté/60 (2/60), tlačítko tečku = něco čeká', btn.t === '2/60' && btn.n === 2 && btn.dot, btn);
+      if (st === 'vse') ok(n + ': vše vyzvednuto = 60/60 bez tečky', btn.t === '60/60' && !btn.dot, btn);
+      if (st === 'prazdne') ok(n + ': nic = 0/60 bez tečky', btn.t === '0/60' && !btn.dot, btn);
+      ok(n + ': K92 okno má 4 strany a otevře se na první', btn.dots === 4 && btn.pg === '0', btn);
       const dot = await ev(() => !!document.querySelector('#bdgB .ak-dot'));
       if (st === 'rozpracovane') ok(n + ': otevřením okna tečka nezmizí (medaile čekají)', dot);
-      for (const pg of [0, 1]) {
+      for (const pg of [0, 1, 2, 3]) {
         if (pg) await ev(() => document.querySelector('.k12nx').click());
         await page.waitForTimeout(120);
         const f = await fit();
         const cnt = await ev(() => document.querySelectorAll('.k12c').length);
-        ok(n + ': medaile ' + st + ' strana ' + (pg + 1) + ' (' + cnt + ' karet) se vejde, nic nepřetéká, písmo ≥ 12,5 px', f.bad.length === 0 && f.minF >= 12.5 && cnt === (pg ? 6 : 8), f);
+        ok(n + ': medaile ' + st + ' strana ' + (pg + 1) + ' (' + cnt + ' karet) se vejde, nic nepřetéká ani není oříznuté, písmo ≥ 12,5 px', f.bad.length === 0 && f.minF >= 12.5 && cnt === [7, 8, 5, 4][pg], f);
         await page.screenshot({ path: `${OUT}/k12-med-${st}-${pg + 1}-${n}.png` });
+        if (pg === 0) ok(n + ': K92 strana 1 = roky 1 až 7 v pořadí (i když některý čeká nebo je hotový)', (await ev(() => [...document.querySelectorAll('.k12c .k12n b')].map((e) => e.textContent).join())) === 'Rok 1,Rok 2,Rok 3,Rok 4,Rok 5,Rok 6,Rok 7');
+        if (pg === 1) ok(n + ': K92 strana 2 = osm výzev s jedním stupněm', (await ev(() => [...document.querySelectorAll('.k12c')].every((e) => !e.classList.contains('ser') && /^v/.test(e.dataset.m)))));
+        if (pg === 2 && st === 'rozpracovane') ok(n + ': řady: k vyzvednutí první (Série dní), pak rozdělané (K90)', (await ev(() => document.querySelector('.k12c').dataset.m)) === 'st');
       }
       if (st === 'rozpracovane') {
         const R = await ev(() => { document.querySelector('.k12pv').click(); const c = [...document.querySelectorAll('.k12c')].find((e) => /Úroveň hráče/.test(e.textContent)); return { on: c.querySelectorAll('.k12d i.on').length, v: c.querySelector('.k12v').textContent.replace(/\s/g, ' ') }; });
         ok(n + ': řada Úroveň hráče: 1 stupeň, postup 6 / 10', R.on === 1 && /^6 \/ 10$/.test(R.v), R);
         // vyzvednutí v okně: dvojí klepnutí, odměna jednou, karta „získáno“, tečka zmizí až po posledním
         const V = await ev(async () => {
-          const b0 = __t.econ().bank, c = document.querySelector('.k12c.cl[data-m=p2]'), b = c.querySelector('.k12take');
+          for (let i = 0; i < 3; i++) document.querySelector('.k12pv').click();
+          const b0 = __t.econ().bank, c = document.querySelector('.k12c.cl[data-m=home]'), b = c.querySelector('.k12take');
           b.click(); b.click();
           // K14: dárky vyletí z karty nad oknem (z-index nad oknem) a letí do počitadla konta v hlavičce okna, kolem medaile jiskry
           await new Promise((r) => setTimeout(r, 450));
           const fl = [...document.querySelectorAll('.ak-fly.k14mf')].filter((e) => e.style.display !== 'none'), sp = document.querySelectorAll('.k14sp').length, zw = +getComputedStyle(document.querySelector('.k7w')).zIndex, zf = fl.length ? +getComputedStyle(fl[0]).zIndex : 0, bk = !!document.querySelector('.k12h #k14bk');
           await new Promise((r) => setTimeout(r, 450));
-          const on = document.querySelector('.k12c[data-m=p2]').className, d1 = __t.econ().bank - b0, dot1 = !!document.querySelector('#bdgB .ak-dot');
+          const on = document.querySelector('.k12c[data-m=home]').className, d1 = __t.econ().bank - b0, dot1 = !!document.querySelector('#bdgB .ak-dot');
+          for (let i = 0; i < 2; i++) document.querySelector('.k12nx').click();
           document.querySelector('.k12c.cl[data-m=st] .k12take').click();
           await new Promise((r) => setTimeout(r, 900));
           await new Promise((r) => setTimeout(r, 1600));
           const bkN = +document.querySelector('#k14bk b').textContent.replace(/\D/g, '');
-          return { fl: fl.length, sp, zw, zf, bk, bkN, d1, on, dot1, d2: __t.econ().bank - b0, dot2: !!document.querySelector('#bdgB .ak-dot'), hk: document.querySelector('.k12hk').textContent, btn: document.getElementById('bdgB').textContent, sack: document.getElementById('sackN') && document.getElementById('sackN').textContent.replace(/\D/g, ''), bank: __t.econ().bank };
+          return { fl: fl.length, sp, zw, zf, bk, bkN, d1, on, dot1, d2: __t.econ().bank - b0, dot2: !!document.querySelector('#bdgB .ak-dot'), hk: document.querySelector('.k12hk').textContent, btn: __t.k12().n + '/' + __t.k12().N, sack: document.getElementById('sackN') && document.getElementById('sackN').textContent.replace(/\D/g, ''), bank: __t.econ().bank };
         });
-        ok(n + ': Vyzvednout +400 dvakrát klepnuto = +400 jednou, karta získaná', V.d1 === 400 && /\bon\b/.test(V.on) && !/\bcl\b/.test(V.on) && V.dot1, V);
-        ok(n + ': po posledním vyzvednutí tečka zmizí, počet 5/54 v okně i na tlačítku, Obchod ukazuje konto', V.d2 === 600 && !V.dot2 && V.hk === '5/54' && V.btn === '5/54' && (V.sack == null || +V.sack === V.bank), V);
+        ok(n + ': Vyzvednout +3 000 (Rok 1) dvakrát klepnuto = +3 000 jednou, karta získaná', V.d1 === 3000 && /\bon\b/.test(V.on) && !/\bcl\b/.test(V.on) && V.dot1, V);
+        ok(n + ': po posledním vyzvednutí tečka zmizí, počet 4/60 v okně, počitadlo v menu ukazuje konto', V.d2 === 3200 && !V.dot2 && V.hk === '4/60' && V.btn === '4/60' && (V.sack == null || +V.sack === V.bank), V);
         ok(n + ': vyzvednutí má animaci: jiskry, dárky letí nad oknem do počitadla konta v hlavičce, číslo dojede na konto', V.fl > 0 && V.sp > 0 && V.zf > V.zw && V.bk && V.bkN === V.bank, V);
         await page.screenshot({ path: `${OUT}/k12-med-vyzvednuto-${n}.png` });
       }
@@ -255,7 +296,9 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     ok(n + ': šipka zpět ze statistik vede na kartu hráče', await ev(() => !!document.querySelector('.k7card')));
     // přejetí prstem / šipky: medaile na 2. stranu
     await ev(() => { document.querySelector('.k7w').remove(); document.getElementById('bdgB').click(); document.querySelector('.k12nx').click(); });
-    ok(n + ': šipka další strana', await ev(() => document.querySelector('.k7w').dataset.pg === '1' && document.querySelector('.k12nx').disabled));
+    ok(n + ': šipka další strana', await ev(() => document.querySelector('.k7w').dataset.pg === '1' && !document.querySelector('.k12nx').disabled));
+    await ev(() => { document.querySelector('.k12nx').click(); document.querySelector('.k12nx').click(); });
+    ok(n + ': na poslední (4.) straně šipka dál zhasne', await ev(() => document.querySelector('.k7w').dataset.pg === '3' && document.querySelector('.k12nx').disabled));
     await browser.close();
   }
   const pe = errsAll.flat();

@@ -20,7 +20,7 @@ const BW = ['Ondra', 'Ema', 'Ty', 'Jan', 'Bára'].map((n, i) => ({ pos: i + 9, d
     const menu = (o) => ev(([o, BW]) => { const T = __t; document.querySelectorAll('.mapw,.k7w,.gybd').forEach((e) => e.remove()); T.bank(7460); T.k7do.set({ Y: { last: '2026-12-23', st: 2, best: 2, gift: o.got ? '2026-12-24' : '', gd: 3 } }); T.lbBoard(o.week ? { week: BW, day: BW, all: BW } : null); T.nabidka(o.nab || null); T.menu(); }, [o, BW]).then(() => W(250));
     // co je vidět, uvnitř plochy a bez překryvů; ozdobné štítky smí přesahovat jen vlastní prvek
     const lay = () => ev(() => {
-      const S = document.querySelector('.ak-st').getBoundingClientRect(), R = (e) => e.getBoundingClientRect(), q = ['.mnTL', '.mnTR', '.ak-logo', '#nabC', '#pfDaily', '#wkC', '#dmC', '#go', '.ak-slots', '#k21C', '#mapB', '#misB', '#shopO'];
+      const S = document.querySelector('.ak-st').getBoundingClientRect(), R = (e) => e.getBoundingClientRect(), q = ['.mnTL', '.mnTR', '#mnBk', '.ak-logo', '#nabC', '#pfDaily', '#wkC', '#dmC', '#go', '.ak-slots', '#k21C', '#mapB', '#misB', '#shopO'];
       const E = q.map((s) => [s, document.querySelector(s)]).filter((x) => x[1]), U = [...document.querySelectorAll('.mnN>u, .mnC>.k7dt')].map((e) => [e.textContent, e]), out = [], over = [], clip = [];
       for (const [s, e] of E.concat(U)) { const r = R(e); if (r.left < S.left - 1 || r.right > S.right + 1 || r.top < S.top - 1 || r.bottom > S.bottom + 1) out.push(s); }
       const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
@@ -35,7 +35,7 @@ const BW = ['Ondra', 'Ema', 'Ty', 'Jan', 'Bára'].map((n, i) => ({ pos: i + 9, d
     const VID = [['2 dárek čeká + nabídka', { nab: NAB }, /nabC.*pfDaily/], ['3 dárek čeká, bez nabídky', {}, /^(?!.*nabC).*pfDaily/], ['4 po vyzvednutí Tvůj týden + nabídka', { nab: NAB, got: 1, week: 1 }, /nabC.*wkC/], ['5 po vyzvednutí bez připojení mise dne', { got: 1 }, /dmC/]];
     for (const [t, o, re] of VID) {
       await menu(o); const L = await lay();
-      ok(`${n} ${t}: nic nepřetéká ani se nepřekrývá`, good(L) && re.test(L.vid) && ['.mnTL', '.mnTR', '#go', '.ak-slots', '#k21C', '#mapB', '#misB', '#shopO'].every((q) => L.vid.includes(q)), L);
+      ok(`${n} ${t}: nic nepřetéká ani se nepřekrývá`, good(L) && re.test(L.vid) && ['.mnTL', '.mnTR', '#mnBk', '#go', '.ak-slots', '#k21C', '#mapB', '#misB', '#shopO'].every((q) => L.vid.includes(q)), L);
       if (touch) { const P = await plocha(); ok(`${n} ${t}: klepací plocha tlačítek aspoň 44 px`, !P.length, P); }
       await shot('menu' + t[0]);
     }

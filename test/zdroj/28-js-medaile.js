@@ -10,12 +10,32 @@
   // 140 komínů, 160 těsně, 300 řad, 103 letů; výborný 17 000 / 340 / 255 / 790 / 41. Bronz = první den (ne první let), stříbro pár dní,
   // zlato týden až dva, ametyst celý leden, diamant pro pár nejvytrvalejších. Změna odměn: přepsat i ceník nr_pen_cenik (hlídá test29 C1).
   const MEDT = ["", "Bronz", "Stříbro", "Zlato", "Ametyst", "Diamant"];
+  // K92 (27. 12.): JEDNA medaile za každý rok + výzvy na jedno splnění; řady se stupni zůstaly. Dřív 4 příběhové (konce pasáží roku 1,
+  // dohromady 2 200) a řada „Další roky“; majitel: za rok 1 medaile 1 000, ale za jeho dokončení v letu 2 500, to nedává smysl.
+  // Roky drží STARÁ id (home = rok 1, yr1…yr5 = roky 2, 3, 4, 5 a 7), aby vyplacené medaile na serveru i kosmetika (MEDF) platily dál;
+  // rok 6 je nový (yr6). g = skupina v okně (1 roky, 2 výzvy), sk = [řada, pořadí] v prazích serveru (nr_med_prahy), nv = platí je až
+  // server s ceníkem K92 (PEN.medV() >= 2); se starším serverem čekají (nic nepropadne).
+  const medYr = () => (pasU >= 4 ? Math.max(1, yr - 1) : 0);
+  const medR = (id, N, sub, r, sk) => ({ id, g: 1, nv: 1, n: "Rok " + N, d: "Doleť domů: " + sub, t: [N], r: [r], v: medYr, sk });
+  const medV = (id, n, d, r) => ({ id, g: 2, nv: 1, n, d, t: [1], r: [r], v: () => (S12.vz[id] ? 1 : 0) });
+  // výzvy: co se měří, je ve v92Step. Čísla z textů: V92N.
+  const V92N = { tes: 6, kom: 8, vzd: 60, ukl: 20, rm: 120 };
   const MEDS = [
-    { id: "p1", n: "Les za námi", d: "Dokonči Zasněžený les", t: [1], r: [200], v: () => (pasU >= 1 ? 1 : 0) },
-    { id: "p2", n: "Světla města", d: "Dokonči Velkoměsto", t: [1], r: [400], v: () => (pasU >= 2 ? 1 : 0) },
-    { id: "p3", n: "Nad oblaky", d: "Dokonči Nad mraky", t: [1], r: [600], v: () => (pasU >= 3 ? 1 : 0) },
-    { id: "home", n: "Santa je doma", d: "Doveď Santu domů", t: [1], r: [1000], v: () => (pasU >= 4 ? 1 : 0) },
-    { id: "yr", n: "Další roky", d: (x) => "Doleť domů v roce " + x, t: [2, 3, 4, 5, 7], r: [2000, 4000, 7000, 12000, 20000], v: () => (pasU >= 4 ? Math.max(1, yr - 1) : 0) },
+    medR("home", 1, "první rok", 3000),
+    medR("yr1", 2, "Soumrak", 5000, ["yr", 0]),
+    medR("yr2", 3, "Svítání", 8000, ["yr", 1]),
+    medR("yr3", 4, "Bouře", 12000, ["yr", 2]),
+    medR("yr4", 5, "Cesta zpět", 16000, ["yr", 3]),
+    medR("yr6", 6, "Perníkový svět", 20000, ["yr", 5]),
+    medR("yr5", 7, "Hvězdná cesta", 25000, ["yr", 4]),
+    medV("vvzd", "Nohy ze země", "Leť " + V92N.vzd + " vteřin a nedotkni se země", 1500),
+    medV("vtes", "O vlásek", "Proleť " + V92N.tes + "× těsně v jednom úseku", 2000),
+    medV("vkom", "Komín za komínem", "Tref " + V92N.kom + " komínů za sebou", 2000),
+    medV("vrm", "Rudá hlídka", "Vydrž v Rudém měsíci 2 minuty", 2500),
+    medV("vbez", "Bez dárku", "Proleť celou pasáž bez jediného dárku", 3000),
+    medV("vukl", "Uklizeno", "Seber všechny dárky v jednom úseku", 3000),
+    medV("vhol", "Holýma rukama", "Celá poslední pasáž bez gadgetu, Náskoku, Štítu a druhé šance", 4000),
+    medV("vdec", "Jedním dechem", "Proleť rok 2 nebo vyšší jedním letem bez druhé šance", 6000),
     { id: "lv", n: "Úroveň hráče", d: (x) => "Dosáhni úrovně " + x, t: [5, 10, 20, 50, 120], r: [300, 1000, 3000, 5000, 10000], v: () => K7L.lvl },
     { id: "dm", n: "Mise dne", d: (x) => "Splň " + x + " " + k7Pl(x, ["misi", "mise", "misí"]) + " dne", t: [3, 7, 15, 30, 75], r: [200, 600, 1500, 3000, 7000], v: () => K7M.dmN || 0 },
     { id: "st", n: "Série dní", d: (x) => "Hraj " + x + " " + k7Pl(x, TXT7.days) + " v sérii", t: [3, 7, 14, 30, 60], r: [200, 600, 1500, 3000, 7000], v: () => Math.max(K7Y.best || 0, streakGet().n) },
@@ -27,16 +47,20 @@
     { id: "g1", n: "Dárky v jednom letu", d: (x) => "Seber " + akN(x) + " dárků v jednom letu", t: [400, 800, 1400, 2000, 2600], r: [150, 500, 2000, 4000, 8000], v: (L) => Math.max(S12.gMx, L ? L.g : 0), live: 1 },
     { id: "fl", n: "Počet letů", d: (x) => "Odehraj " + akN(x) + " letů", t: [50, 200, 700, 2200, 7000], r: [100, 500, 2000, 4000, 8000], v: () => S12.fl },
   ];
+  // zrušené medaile konců pasáží roku 1 (K92): kdo je měl splněné a nevyzvednuté, dostane je při převodu vyplacené (medConv)
+  const MED_OLD = { p1: 200, p2: 400, p3: 600 };
   // id stupně: příběh = id medaile, řada = id + číslo stupně (yr1, lv3…). Celkem stupňů:
   const MEDN = MEDS.reduce((a, m) => a + m.t.length, 0);
   const medKey = (m, i) => (m.t.length === 1 ? m.id : m.id + (i + 1));
+  const MEDK = {};
+  for (const m of MEDS) m.t.forEach((x, i) => (MEDK[medKey(m, i)] = 1));
   // příznaky pro kosmetiku (staví se jinde): jméno → id stupně
   // K46: Zombík = domů v roce 3, zlatý Santa = domů v roce 5, Zlatá kometa = 30 dní v sérii (texty podmínek: K17.ACH)
   const MEDF = { zombie: "yr2", goldSanta: "yr4", title: "yr4", legRocket: "st4" };
   // staré id výkonů z kroku 7 → nové stupně (achHas je zachované rozhraní)
-  const ACHMAP = { ch1: "p1", ch2: "p2", ch3: "p3", home: "home", y2: "yr1", st3: "st1", st7: "st2", st14: "st3", lv5: "lv1", lv10: "lv2", lv20: "lv3", dm10: "dm2" };
+  const ACHMAP = { home: "home", y2: "yr1", st3: "st1", st7: "st2", st14: "st3", lv5: "lv1", lv10: "lv2", lv20: "lv3", dm10: "dm2" };
   // --- počítadla (od nasazení; počet letů převzat z dřívějšího počítadla)
-  const S12_0 = () => ({ v: 1, fl: 0, air: 0, lng: 0, g: 0, gMx: 0, del: 0, delMx: 0, near: 0, nearMx: 0, row: 0, rowMx: 0, gold: 0, goldMx: 0, pu: 0, puMx: 0, ms: [0, 0, 0], spent: 0, rev: 0, chr: {}, dth: {}, win: 0 });
+  const S12_0 = () => ({ vz: {}, v: 1, fl: 0, air: 0, lng: 0, g: 0, gMx: 0, del: 0, delMx: 0, near: 0, nearMx: 0, row: 0, rowMx: 0, gold: 0, goldMx: 0, pu: 0, puMx: 0, ms: [0, 0, 0], spent: 0, rev: 0, chr: {}, dth: {}, win: 0 });
   let S12 = LS.get("xm-santa-stat", null);
   if (!S12 || typeof S12 !== "object") {
     S12 = S12_0();
@@ -44,6 +68,7 @@
     S12.win = pasU >= 4 ? Math.max(1, yr - 1) : 0;
     LS.set("xm-santa-stat", S12);
   } else S12 = Object.assign(S12_0(), S12);
+  if (!S12.vz || typeof S12.vz !== "object") S12.vz = {}; // K92: splněné výzvy
   const statSave = () => LS.set("xm-santa-stat", S12);
   // útrata v obchodě (záporné = vrácení věci) – krátká volání z nákupů
   function statSpend(n) {
@@ -121,16 +146,34 @@
   // got = splněno (kosmetika, achHas), clm = odměna vyzvednutá. Medaile se počítá jako získaná až po vyzvednutí.
   const medGot = (k) => !!M12.got[k];
   const medClm = (k) => !!M12.clm[k];
-  const medCnt = () => Object.keys(M12.clm).filter(medGot).length;
+  // K92: jen medaile, které hra zná (zrušené p1 až p3 zůstávají v uložení i na serveru, do počtu nepatří)
+  const medCnt = () => Object.keys(M12.clm).filter((k) => MEDK[k] && medGot(k)).length;
   // stupně 4 a 5 umí zaplatit jen server s ceníkem K46 (peněženka hlásí ms = 5); starší je nechá čekat, nic nepropadne
-  const medPay = (m, i) => i < 3 || i < PEN.medMax();
+  // K92: roky a výzvy (nv) platí jen server s ceníkem K92; starší by zaplatil staré částky (roky) nebo nic (výzvy, rok 6)
+  const medPay = (m, i) => (i < 3 || i < PEN.medMax()) && (!m.nv || PEN.medV() >= 2);
   const medWait = () => MEDS.reduce((a, m) => a.concat(m.t.map((x, i) => (medPay(m, i) ? medKey(m, i) : "")).filter((k) => k && medGot(k) && !medClm(k))), []);
   // K46: nové prahy – stupeň, na který hráč podle nich ještě nemá, se odebere (jednou); vyzvednutá odměna zůstává (clm) a podruhé se neplatí
   function medConv() {
-    if (M12.v >= 2) return;
-    M12.v = 2;
-    for (const m of MEDS) if (m.t.length > 1) m.t.forEach((x, i) => m.v(null) < x && delete M12.got[medKey(m, i)]);
+    if (M12.v < 2) {
+      M12.v = 2;
+      for (const m of MEDS) if (m.t.length > 1) m.t.forEach((x, i) => m.v(null) < x && delete M12.got[medKey(m, i)]);
+    }
+    // K92: medaile konců pasáží roku 1 skončily. Splněné a nevyzvednuté se vyplatí teď (jednou; server je v ceníku dál má),
+    // vyzvednuté zůstanou v uložení jako zaplacené. Roky mají stará id, takže se nic nepřevádí a nic se neplatí dvakrát.
+    if (M12.v < 3) {
+      M12.v = 3;
+      const ks = Object.keys(MED_OLD).filter((k) => medGot(k) && !medClm(k)),
+        r = ks.reduce((a, k) => a + MED_OLD[k], 0);
+      for (const k of ks) M12.clm[k] = k7Today();
+      if (r) {
+        bank += r;
+        LS.set("xm-santa-bank", bank);
+        PEN.ev({ k: "med", keys: ks, e: r });
+        medOldR = r;
+      }
+    }
   }
+  let medOldR = 0;
   // kolik stupňů řady má hráč (0–5)
   const medLv = (m) => m.t.filter((x, i) => medGot(medKey(m, i))).length;
   let medNew = [],
@@ -182,10 +225,11 @@
   const medPend = (m) => m.t.reduce((a, x, i) => a + (medGot(medKey(m, i)) && !medClm(medKey(m, i)) && medPay(m, i) ? m.r[i] : 0), 0);
   // načtený kód uložení: splněné příběhové medaile jen označit (odměna už byla v původním zařízení)
   function medSilent() {
-    for (const m of MEDS.slice(0, 4)) if (m.v() >= 1 && !medClm(m.id)) M12.got[m.id] = M12.clm[m.id] = "old";
+    for (const m of MEDS.filter((q) => q.id === "home")) if (m.v() >= 1 && !medClm(m.id)) M12.got[m.id] = M12.clm[m.id] = "old";
     medSave();
   }
-  const achHas = (id) => medGot(ACHMAP[id] || id);
+  // K92: ch1 až ch3 (konce pasáží roku 1) už nejsou medaile, platí podle postupu
+  const achHas = (id) => (/^ch[123]$/.test(id) ? pasU >= +id[2] : medGot(ACHMAP[id] || id));
   // K20: korunky = legendární stopa za 1. místo v týdnu (příznak ze serveru, N8)
   const medFlag = (f) => (f === "korunky" ? N8.korunky() : !!MEDF[f] && medGot(MEDF[f]));
   // --- za letu: když živý postup překročí stupeň, malá hláška v letu (stejná jako u splněné mise, s dárkem); připíše se po letu
@@ -205,7 +249,86 @@
       });
     }
   }
+  // ===================== K92: VÝZVY – měření za letu =====================
+  // Platí jen v klasické hře (vrm jen v Rudém měsíci), nikdy v měřeném ani zkušebním letu (k7F tam není). Stav jednoho letu:
+  // nic = bez gadgetu, Náskoku a Štítu; pOk = pasáž letěná od začátku (ne od záchytného bodu uprostřed, ne s Náskokem);
+  // zOk totéž pro první úsek; g0 / n0 = dárky / těsné průlety na začátku pasáže / úseku; air = vteřiny od posledního dotyku země;
+  // sp / gt = kolik dárků se v úseku objevilo / kolik jich hráč sebral (v92Gift z letu).
+  let V92 = null;
+  function v92Start() {
+    const hd = !!ONE.head && tut >= 3 && !K21.fly;
+    V92 = { nic: !gadSel[0] && !ONE.head && !ONE.sh, pas, pOk: t < 0.5 && !hd, g0: 0, z: zi, z0: zi, zOk: t % CHT < 0.5 && !hd, n0: 0, air: 0, sp: {}, gt: {}, yr0: yMode && !K21.fly && pas === 0 && t < 0.5 && !hd, fin: 0, mx: { air: 0, tes: 0, kom: 0, sp: [], pg: [] } };
+  }
+  function v92Got(id) {
+    if (S12.vz[id]) return;
+    S12.vz[id] = 1;
+    statSave();
+    const m = MEDS.find((q) => q.id === id);
+    if (!m || medGot(id) || medQ[id]) return;
+    medQ[id] = 1;
+    k7Q.push({ txt: TXT12.nw + ": " + m.n, s: m.r[0], l: 2.4, med: 1 });
+  }
+  const v92Gift = (p) => V92 && (V92.gt[p.z] = (V92.gt[p.z] || 0) + 1);
+  // konec pasáže (v roce 2+ přechod do další, jinak konec kapitoly nebo domov)
+  function v92Pas(X) {
+    X.mx.pg.push(X.pOk ? gifts - X.g0 : -1);
+    if (X.pOk && gifts - X.g0 === 0) v92Got("vbez");
+  }
+  // volá k7Upd: každý snímek letu (dt > 0), při čekání nápovědy (dt = 0) a na konci letu (k7End)
+  function v92Step(dt) {
+    const X = V92;
+    if (!X || !k7F) return;
+    if (K21.fly) {
+      if (k7F.t >= V92N.rm) v92Got("vrm");
+      return;
+    }
+    const end = passDone || won;
+    if (zi !== X.z) {
+      X.z = zi;
+      X.n0 = N.near;
+    }
+    X.mx.tes = Math.max(X.mx.tes, N.near - X.n0);
+    X.mx.kom = Math.max(X.mx.kom, k5.chS);
+    if (N.near - X.n0 >= V92N.tes) v92Got("vtes");
+    if (k5.chS >= V92N.kom) v92Got("vkom");
+    // země: při Náskoku se nepočítá ani jedno
+    if (dt && boostTo <= 0 && st === "play") {
+      if (y < GROUND - 18.5) {
+        X.air += dt;
+        X.mx.air = Math.max(X.mx.air, X.air);
+        if (X.air >= V92N.vzd) v92Got("vvzd");
+      } else X.air = 0;
+    }
+    // dárky po úsecích: úsek se uzavře, až z něj na ploše nic nezbývá
+    for (const p of prs)
+      if (!p.v9) {
+        p.v9 = 1;
+        X.sp[p.z] = (X.sp[p.z] || 0) + 1;
+      }
+    for (const z in X.sp)
+      if ((+z < zi || end) && !prs.some((p) => p.z === +z)) {
+        X.mx.sp.push([+z, X.gt[z] || 0, X.sp[z]]);
+        if ((X.gt[z] || 0) >= X.sp[z] && X.sp[z] >= V92N.ukl && (+z !== X.z0 || X.zOk) && boostTo <= 0) v92Got("vukl");
+        delete X.sp[z];
+        delete X.gt[z];
+      }
+    if (pas !== X.pas && !end) {
+      v92Pas(X);
+      X.pas = pas;
+      X.pOk = true;
+      X.g0 = gifts;
+    }
+    if (end && !X.fin) {
+      X.fin = 1;
+      v92Pas(X);
+      if (won && usedRev === 0) {
+        if (X.nic && X.pas === 3 && X.pOk) v92Got("vhol");
+        if (X.yr0) v92Got("vdec");
+      }
+    }
+  }
   const medStart = () => {
+    v92Start();
     medQ = {};
     medT = 0;
     k12K = null;
@@ -276,6 +399,8 @@
     stat: "Statistiky",
     next: "Další",
     all: "Vše získáno",
+    cek: "Odměna po aktualizaci hry",
+    old: "Za dřívější medaile ti přibylo {n} dárků",
     page: "Strana",
     g: {
       fly: "Lety",
@@ -335,18 +460,24 @@
       pi = pend ? m.t.findIndex((q, i) => !medClm(medKey(m, i))) : -1,
       x = m.t[pi >= 0 ? pi : Math.min(lv, n - 1)],
       d = typeof m.d === "function" ? m.d(x) : m.d;
-    let h = '<div class="k12c' + (done ? " on" : "") + (pend ? " cl" : "") + (n > 1 ? " ser" : "") + '" data-m="' + m.id + '">' + K12MED(n > 1 ? lv : lv ? 3 : 0) + '<div class="k12t"><div class="k12n"><b>' + m.n + "</b>";
+    // K92: splněná medaile, kterou starší server neumí zaplatit (medPay), není „získaná“: čeká s poznámkou
+    const cek = n === 1 && lv === 1 && !pend && !medClm(m.id);
+    let h = '<div class="k12c' + (done && !cek ? " on" : "") + (pend ? " cl" : "") + (n > 1 ? " ser" : "") + (d.length > 40 ? " l2" : "") + '" data-m="' + m.id + '">' + K12MED(n > 1 ? lv : lv ? 3 : 0) + '<div class="k12t"><div class="k12n"><b>' + m.n + "</b>";
     if (n > 1) {
       h += '<span class="k12d">';
       for (let i = 0; i < n; i++) h += '<i class="t' + (i + 1) + (i < lv ? " on" : "") + '"></i>';
       h += "</span>";
     }
     h += '</div><span class="k12q">' + d + "</span>";
-    const rw = '<em class="k12r">' + (done ? ai("check") : "") + "+" + akN(m.r[done ? n - 1 : lv]) + ai(done ? "gift" : "giftw") + "</em>";
+    const rw = cek ? '<em class="k12r k12ce">' + TXT12.cek + "</em>" : '<em class="k12r">' + (done ? ai("check") : "") + "+" + akN(m.r[done ? n - 1 : Math.min(lv, n - 1)]) + ai(done ? "gift" : "giftw") + "</em>";
     if (pend) h += '<div class="k12p"><button class="k12take" data-m="' + m.id + '">' + TXT12.take + " +" + akN(pend) + ai("giftw") + "</button></div>";
     else if (n > 1 && !done && lv < n) h += '<div class="k12p"><span class="ak-bar"><i style="width:' + Math.round(Math.min(1, v / x) * 100) + '%"></i></span><span class="k12v">' + akN(Math.min(v, x)) + " / " + akN(x) + "</span>" + rw + "</div>";
     else h += '<div class="k12p">' + (n > 1 ? '<span class="k12v k12all">' + TXT12.all + "</span>" : "") + rw + "</div>";
     return h + "</div></div>";
+  }
+  // K92: popis medaile, který se nevejde na jeden řádek, dostane dva (třída l2); tři tečky se nikdy neukážou
+  function k92Fit(root) {
+    root.querySelectorAll(".k12c:not(.l2) .k12q").forEach((q) => q.scrollWidth > q.clientWidth + 1 && q.closest(".k12c").classList.add("l2"));
   }
   // stránkované okno (medaile i statistiky): pages = pole HTML stran, šipky + tečky + přejetí prstem
   function k12Pager(w, pages, i0) {
@@ -358,6 +489,7 @@
     const go = (j) => {
       i = Math.max(0, Math.min(pages.length - 1, j));
       body.innerHTML = pages[i];
+      k92Fit(body);
       if (dots) dots.innerHTML = pages.map((p, k) => '<i class="' + (k === i ? "on" : "") + '"></i>').join("");
       if (pv) pv.disabled = i === 0;
       if (nx) nx.disabled = i === pages.length - 1;
@@ -447,11 +579,13 @@
     const n = medCnt(),
       w = k7Win(k12Head(K12MED(3), TXT12.med, '<b class="k12hk">' + n + "<i>/" + MEDN + "</i></b>" + k14BkH()) + '<div class="k12b"></div>', "k8bdg k12w k12m");
     if (!w) return;
-    // K90: pořadí při otevření okna: k vyzvednutí, rozdělané, celé hotové až nakonec (dřív hotové příběhové držely první místa). 2 strany po 8.
+    // K92: strana 1 roky (vždy v pořadí 1 až 7), strana 2 výzvy, strany 3 a 4 řady se stupni. Uvnitř výzev a řad platí pořadí K90:
+    // k vyzvednutí, rozdělané, hotové nakonec. Otevře se strana, kde něco čeká na vyzvednutí.
     const pr = (m) => (medPend(m) ? 0 : medLv(m) >= m.t.length ? 2 : 1),
-      S = MEDS.map((m, i) => [pr(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]),
-      P = [S.slice(0, 8), S.slice(8)];
-    if (pg == null) pg = P[0].some((m) => medPend(m)) || !P[1].some((m) => medPend(m)) ? 0 : 1;
+      srt = (L) => L.map((m, i) => [pr(m), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]),
+      S = srt(MEDS.filter((m) => !m.g)),
+      P = [MEDS.filter((m) => m.g === 1), srt(MEDS.filter((m) => m.g === 2)), S.slice(0, 5), S.slice(5)];
+    if (pg == null) pg = Math.max(0, P.findIndex((q) => q.some((m) => medPend(m))));
     const go = k12Pager(w, P.map((q) => '<div class="k12g">' + q.map(medCard).join("") + "</div>"), pg);
     // vyzvednutí: dárky letí do Obchodu (číslo SK), karta přejde do stavu „získáno“; dvojí klepnutí nic nezdvojí
     w.querySelector(".k12b").addEventListener("click", (e) => {
@@ -478,6 +612,7 @@
         SK.set(bank);
         if (!c.isConnected) return;
         c.outerHTML = medCard(m);
+        k92Fit(w);
         const hk = w.querySelector(".k12hk");
         if (hk) hk.innerHTML = medCnt() + "<i>/" + MEDN + "</i>";
         P.forEach((q, i) => (go.pages[i] = '<div class="k12g">' + q.map(medCard).join("") + "</div>"));
