@@ -1094,7 +1094,7 @@
 },
 {
 "id": "upd.u112.11",
-"t": "Po posledním roce Pokračování brzy a volba roku",
+"t": "Konec roku 7 a tajný rok 8",
 "w": "Spolu"
 },
 {
@@ -1104,11 +1104,16 @@
 },
 {
 "id": "upd.u112.13",
-"t": "Pustit SQL nr11_update_1_1_2 a nahrát do ostré hry",
-"w": "Spolu"
+"t": "Nahrát 1.1.2 do ostré hry",
+"w": "Claude"
 },
 {
 "id": "upd.u112.14",
+"t": "Pustit SQL nr11_update_1_1_2",
+"w": "Dominik"
+},
+{
+"id": "upd.u112.15",
 "t": "Dát hru pěti lidem a sledovat, kde přestanou",
 "w": "Dominik"
 }

@@ -114,7 +114,7 @@ U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
   ("u112", "1.1.2 · do 31. 12.", "Malý update před tím, než hra půjde mezi lidi. Potom už jen vážné chyby a sbírání názorů.", [
     "Dárky i skrz ledovou bránu|C", "Celé cutscény jednou v každém roce|C", "Hotové medaile neblokují místo|C", "Odměna za každý let|C", "Odemykání po jedné věci|C",
     "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7|D", "Hra bez účtu, účet až po několika letech|C", "Dárky vlevo pod jménem, medaile jako ikona|C",
-    "Medaile za roky a těžké výzvy|C", "Barvy raket, Dračí křídla a Lodní dělo|C", "Vzhled roků 6 a 7|C", "Po posledním roce Pokračování brzy a volba roku|S", "Šest postav v novém vzhledu|C", "Pustit SQL nr11_update_1_1_2 a nahrát do ostré hry|S",
+    "Medaile za roky a těžké výzvy|C", "Barvy raket, Dračí křídla a Lodní dělo|C", "Vzhled roků 6 a 7|C", "Konec roku 7 a tajný rok 8|S", "Šest postav v novém vzhledu|C", "Nahrát 1.1.2 do ostré hry|C", "Pustit SQL nr11_update_1_1_2|D",
     "Dát hru pěti lidem a sledovat, kde přestanou|D"]),
   ("u12", "1.2 · do 17. 1.", "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.", [
     "Dohodnout příběh a pravidla po letech|S", "Dnešní novinky rozložit do roků 1 a 2|C", "Rok 3: rozcestí|C", "Rok 4: vítr|C", "Rok 5: tma s lucernou|C", "Rok 6: doručování, najít ovládání|S", "Rok 7: souboj s Krampusem|C",
