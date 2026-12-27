@@ -1182,7 +1182,7 @@
     tyrkys: { b: "#1FB5A8", b2: "#117F78", t: "#FFD21F", l: "#D2FFF8", fl: ["#117F78", "#1FB5A8", "#9FF2E6", "#FFFFFF"], p: ["#9FF2E6", "#1FB5A8", "#FFFFFF", "#FFD21F"] },
     oranz: { b: "#FF8A1F", b2: "#D4620A", t: "#FFFFFF", l: "#FFE9CC", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#FFE9CC"] },
     // lodní dělo: černé železo se zlatými obručemi
-    zelezo: { b: "#3A4668", b2: "#232C4A", t: "#FFD21F", l: "#AEBBE0", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#AEBBE0"] },
+    zelezo: { b: "#4E5F8C", b2: "#2F3B63", t: "#FFD21F", l: "#AEBBE0", fl: ["#F0303A", "#FF8A1F", "#FFD21F", "#FFF7D6"], p: ["#FFD21F", "#FF8A1F", "#FFFFFF", "#AEBBE0"] },
   };
   const PBN = {
     cervena: ["Červená", "#F0303A", 1000],
@@ -1195,7 +1195,7 @@
     ruzova: ["Růžová", "#FF6FA5", 1500],
     zlata: ["Zlatá", "#FFD21F", 2000],
     cerna: ["Černá", "#2A3550", 2500],
-    zelezo: ["Železná", "#3A4668", 0],
+    zelezo: ["Železná", "#4E5F8C", 0],
   };
   const K92 = {
     // pohon: [výchozí barva, barvy ke koupi]
