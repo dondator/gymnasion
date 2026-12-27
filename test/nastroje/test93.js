@@ -40,7 +40,7 @@ let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'OK   ' :
     const T = window.__t, o = {}; T.k17do.own(['char:rytir', 'rocket:draci', 'rocket:delo', 'trail:stars']);
     const let1 = (r, t) => { window.__god = true; T.menu(); T.k17do.sel({ char: 'rytir', rocket: r, trail: t, v: {} }); T.start(); T.hold(false); for (let i = 0; i < 60; i++) T.step(1 / 60); const v = []; T.hold(true); for (let i = 0; i < 4; i++) T.step(1 / 60); T.hold(false); for (let i = 0; i < 14; i++) T.step(1 / 60); return T.parts().map((p) => p.sh); };
     o.v = let1('draci', 'stars'); o.n = let1('draci', 'none'); o.r = let1('rk', 'none'); o.has = T.k17().sel.trail === 'none'; return o; });
-  ok('15 K95: jedno mávnutí = jeden poryv (3 obloučky), Bez stopy nic nevypouští', q.v.filter((x) => x === 'wv').length === 3 && !q.n.length && !q.r.length && q.has, q);
+  ok('15 K95: jedno mávnutí = jeden poryv (3 obloučky), žádné hvězdičky, i s Bez stopy; raketa s Bez stopy nic', [q.v, q.n].every((l) => l.filter((x) => x === 'wv').length === 3 && !l.includes('*')) && !q.r.length && q.has, q);
   ok('16 bez chyb na stránce', !errs.length, errs);
   await browser.close(); console.log(bad ? 'FAIL ' + bad : 'VŠE OK'); process.exit(bad ? 1 : 0);
 })();

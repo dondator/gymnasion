@@ -387,7 +387,7 @@
       if (pk === "draci") {
         // K95: v náhledu mávají křídla podle času, poryv při každém mávnutí dolů
         const n = Math.floor((flame * 13.5) / (2 * Math.PI) + 0.4);
-        if (tr !== "none" && n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
+        if (n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
         K17PV.wn = n;
       } else if (tr !== "none" && (tr !== "fire" || hasFl))
         for (let i = 0; i < 2; i++) {
@@ -558,7 +558,7 @@
       cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
       pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -753,7 +753,7 @@
       k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {

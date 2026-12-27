@@ -22953,7 +22953,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (pk === "draci") {
         // K95: v náhledu mávají křídla podle času, poryv při každém mávnutí dolů
         const n = Math.floor((flame * 13.5) / (2 * Math.PI) + 0.4);
-        if (tr !== "none" && n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
+        if (n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
         K17PV.wn = n;
       } else if (tr !== "none" && (tr !== "fire" || hasFl))
         for (let i = 0; i < 2; i++) {
@@ -23124,7 +23124,7 @@ body.tight .sh-root .sh-grid.k17g {
       cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
       pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -23319,7 +23319,7 @@ body.tight .sh-root .sh-grid.k17g {
       k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla dělají místo stopy poryv větru</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {
@@ -24127,7 +24127,7 @@ body.tight .sh-root .sh-grid.k17g {
       seed = sd;
     }
   }
-  // Dračí křídla: jedno mávnutí = jeden malý poryv větru pod křídly (tři obloučky vzduchu a pár obláčků, u celého setu s Rytířem i dvě hvězdičky)
+  // Dračí křídla: jedno mávnutí = jeden malý poryv větru pod křídly (tři obloučky vzduchu a pár obláčků). Patří k pohonu, ne ke stopě: je vždycky, i s Bez stopy
   function k95Vitr(q, px, py) {
     const sd = seed;
     seed = K17.cs;
@@ -24137,7 +24137,6 @@ body.tight .sh-root .sh-grid.k17g {
         q.push({ x: px - 30 + Math.cos(a) * w[0], y: py + 4 + Math.sin(a) * w[0], vx: Math.cos(a) * (95 + i * 45), vy: Math.sin(a) * (95 + i * 45), l: 0.5 - i * 0.04, s: w[1], sh: "wv", r: a, g: 0, c: w[2] ? "#FFFFFF" : "#BCD0FF" }),
       );
       for (let i = 0; i < 4; i++) q.push({ x: px - 40 + R(-14, 12), y: py + R(6, 24), vx: R(-190, -90), vy: R(40, 130), l: R(0.25, 0.45), s: R(4, 8), sh: "o", g: 0, c: "#D5E2FF" });
-      if (k92Set(loadout())) for (let i = 0; i < 2; i++) q.push({ x: px - 40 + R(-12, 8), y: py + R(4, 20), vx: R(-160, -80), vy: R(40, 110), l: R(0.35, 0.55), s: R(4.5, 7), sh: "*", g: 50, c: i ? "#FFFFFF" : K92.SET.draci[1] });
     } finally {
       K17.cs = seed;
       seed = sd;
@@ -25814,7 +25813,7 @@ body.tight .sh-root .sh-grid.k17g {
     const w0 = K17.wp;
     if (hold && K17.wp >= K17.wg - 0.02) K17.wg++;
     if (K17.wp < K17.wg) K17.wp = Math.min(K17.wg, K17.wp + dt * (K17.wg - K17.wp > 1.02 ? 5 : hold ? 2.2 : 2.8));
-    if (sel.rocket === "draci" && sel.trail !== "none" && Math.floor(w0 + 0.84) < Math.floor(K17.wp + 0.84)) k95Vitr(parts, PX, y);
+    if (sel.rocket === "draci" && Math.floor(w0 + 0.84) < Math.floor(K17.wp + 0.84)) k95Vitr(parts, PX, y);
     if (K17.wp > 1000) (K17.wp -= 1000), (K17.wg -= 1000);
   };
   const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);

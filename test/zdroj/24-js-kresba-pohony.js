@@ -509,7 +509,7 @@
       seed = sd;
     }
   }
-  // Dračí křídla: jedno mávnutí = jeden malý poryv větru pod křídly (tři obloučky vzduchu a pár obláčků, u celého setu s Rytířem i dvě hvězdičky)
+  // Dračí křídla: jedno mávnutí = jeden malý poryv větru pod křídly (tři obloučky vzduchu a pár obláčků). Patří k pohonu, ne ke stopě: je vždycky, i s Bez stopy
   function k95Vitr(q, px, py) {
     const sd = seed;
     seed = K17.cs;
@@ -519,7 +519,6 @@
         q.push({ x: px - 30 + Math.cos(a) * w[0], y: py + 4 + Math.sin(a) * w[0], vx: Math.cos(a) * (95 + i * 45), vy: Math.sin(a) * (95 + i * 45), l: 0.5 - i * 0.04, s: w[1], sh: "wv", r: a, g: 0, c: w[2] ? "#FFFFFF" : "#BCD0FF" }),
       );
       for (let i = 0; i < 4; i++) q.push({ x: px - 40 + R(-14, 12), y: py + R(6, 24), vx: R(-190, -90), vy: R(40, 130), l: R(0.25, 0.45), s: R(4, 8), sh: "o", g: 0, c: "#D5E2FF" });
-      if (k92Set(loadout())) for (let i = 0; i < 2; i++) q.push({ x: px - 40 + R(-12, 8), y: py + R(4, 20), vx: R(-160, -80), vy: R(40, 110), l: R(0.35, 0.55), s: R(4.5, 7), sh: "*", g: 50, c: i ? "#FFFFFF" : K92.SET.draci[1] });
     } finally {
       K17.cs = seed;
       seed = sd;

@@ -2101,4 +2101,4 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 
 ## K95: stopa podle pohonu, poryv větru, Bez stopy (27. 12. odpoledne, jen zkušební verze)
 - Stopa určuje, co létá, pohon jak: `k95Dej` (24). Vrtule rozfoukává do stran, dělo pouští shluk při výstřelu, ostatní plynulý proud. Dračí křídla stopu nemají: `k95Vitr` (jeden poryv na mávnutí, tvar částice `wv`), volá ho `k17Wing`.
-- `trail:none` = Bez stopy, zdarma, bez SQL; vypne i drobné jiskry a kouř pohonu (`k17Fx`) a poryv křídel. Náhoda hry se spotřebuje stejně, trať se nemění. Kontrola test93 (15).
+- `trail:none` = Bez stopy, zdarma, bez SQL; vypne i drobné jiskry a kouř pohonu (`k17Fx`). Poryv křídel patří k pohonu a zůstává vždy. Náhoda hry se spotřebuje stejně, trať se nemění. Kontrola test93 (15).

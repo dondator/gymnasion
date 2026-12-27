@@ -986,7 +986,7 @@
     const w0 = K17.wp;
     if (hold && K17.wp >= K17.wg - 0.02) K17.wg++;
     if (K17.wp < K17.wg) K17.wp = Math.min(K17.wg, K17.wp + dt * (K17.wg - K17.wp > 1.02 ? 5 : hold ? 2.2 : 2.8));
-    if (sel.rocket === "draci" && sel.trail !== "none" && Math.floor(w0 + 0.84) < Math.floor(K17.wp + 0.84)) k95Vitr(parts, PX, y);
+    if (sel.rocket === "draci" && Math.floor(w0 + 0.84) < Math.floor(K17.wp + 0.84)) k95Vitr(parts, PX, y);
     if (K17.wp > 1000) (K17.wp -= 1000), (K17.wg -= 1000);
   };
   const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);

@@ -33,3 +33,4 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Dárky v menu: vlevo pod jménem (varianta B), karta nabídky vlevo se zmenší.
 - Další na řadě: ke každé postavě ze zásoby pohon do setu a vydávat zároveň (návrh obrázkem). Jiný POHYB překážek podle roku = 1.2.
 - 27. 12. ráno: ✔ tajný rok 8 na vteřiny · ✔ usmíření Santy a Krampuse na konci roku 7 · ✔ hustší překážky od roku 4 · ✔ Přihlásit se / Registrovat pod Hrát. Návrh vydávání setů (čeká na něj): leden Lyžař, únor Kuchař a Polárnice, březen Zajíček a Kuřátko (Velikonoce 28. 3. 2027), květen Včelka, prosinec Mikuláš a Anděl.
+- 27. 12. odpoledne: dělo a pirát „super“; u křídel žádné hvězdičky a poryv i s Bez stopy (✔ K95). ◐ Chce víc úrovní skinů a mnohem dražší kusy (nejdražší si koupí po chvíli). Návrh čeká na něj: legendární i ke koupi, nová nejvyšší úroveň Mytická.
