@@ -1860,3 +1860,50 @@ po 30 s je dlouhé.
 - **Odemykání** (`ODK`): Mise 5 letů, Postavy za Vesnicí / 12, Rudý měsíc za Vánicí / 20, Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40 (dřív 3, 8, 15, 20, 30 a o úsek dřív).
   Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
 - **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.
+
+## K92-menu: stav konta pod jménem, jedna medaile za rok, výzvy (27. 12., jen zkušební verze)
+Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`, snímky dělá `k92shot.js`.
+
+### 1. Menu: dárky vlevo pod jménem (varianta B)
+- Majitel nejdřív schválil variantu A (dárky v pravém panelu), večer ji změnil na **B**: malá lišta `#mnBk` (pytel + počet, uvnitř dál `#sackN`)
+  vlevo pod panelem se jménem (`mnBkH`, `19-js-menu.js`). Ukáže se, jakmile je odemčený Obchod (`mnVidi("obchod")`); menu pak má třídu `bk`.
+- Pravý panel: pohár s pořadím, **medaile jen ikona** (počet `x/60` je v hlavičce okna Medaile; tečka „k vyzvednutí“ zůstala), ozubené kolo.
+  Tlačítko medaile má širší výplň, aby klepací plocha na telefonu zůstala přes 44 px. `mnFit` je pojistka pro dlouhé pořadí.
+- Dlaždice Obchod: jen nápis „Obchod“ (jako Mise a Mapa), štítky nad ní zůstaly.
+- Levá strana kvůli liště (`.mn.bk` v `01-css-f.html`): karta Nabídka dne je o 60 px níž a má nižší obrázek (124 místo 168 px), otázky
+  v menu („Baví tě to?“, hra na plochu, `.oh-q`) jsou o 46 px níž. Bubliny odemykání (`odBub`) se počítají od cílového prvku a lišty se netýkají;
+  bublina Obchodu dál ukazuje na dlaždici `#shopO`.
+- **Let dárků**: `flyTo` míří na `#mnBk`, a kde není (obrazovka po letu), na `#shopO`. Platí pro denní dárek na kartě v menu i v okně
+  (`k7DailyOpen`, nad oknem). Okno Medaile má dál vlastní počitadlo v hlavičce. Odměny ze serveru (vánoční dárek, odměna za chybu, výsledky
+  týdne) nikdy neletěly, jen přepíšou číslo; nově přes `SK.set` (dřív zapisovaly číslo bez mezer).
+- **Po letu** zůstal stav konta v tlačítku Obchod: horní panely tam nejsou a číslo patří k místu, kde se utrácí.
+- Slabé: otázka „hra na plochu“ dál překrývá kartu Nabídka dne (bylo i dřív). Sedmimístné konto se vejde, lišta se jen prodlouží.
+
+### 2. Medaile
+- **Roky**: 7 medailí „Rok 1“ až „Rok 7“ (`MEDS`, `g: 1`). Drží **stará id** (`home` = rok 1, `yr1`…`yr5` = roky 2, 3, 4, 5 a 7), rok 6 je nový
+  `yr6`. Díky tomu není co převádět: co server vyplatil, je vyplacené, `MEDF` (Zombík `yr2`, zlatý Santa `yr4`, pohon `st4`) i `ACHMAP` platí dál.
+- **Konce pasáží roku 1** (`p1`–`p3`) zrušené. Kdo je měl splněné a nevyzvednuté, dostane je při prvním menu vyplacené (`medConv`, verze
+  uložení `M12.v = 3`, hláška „Za dřívější medaile ti přibylo…“); server je v ceníku nechává. Do počtu medailí se už nepočítají (`MEDK`).
+- **Odměny roků**: 3 000, 5 000, 8 000, 12 000, 16 000, 20 000, 25 000 (dřív 1 000, 2 000, 4 000, 7 000, 12 000, nic, 20 000). Dokončení roku v letu dá
+  2 500 (rok 1: 250 + 500 + 750 + 1 000, další roky domov 1 000 + rok 1 500; `PENC`), průměrný hráč vydělá letem 2 500 až 4 400 dárků za hodinu.
+  Rok 1 se skoro nemění (dřív s konci pasáží 2 200, teď 3 000), takže začátek hry nezlevní. Proti dnešku přibude nejvýš 43 800 za roky
+  (z toho 20 000 je nový rok 6) a 24 000 za výzvy; kdo má medaili za rok už vyzvednutou, rozdíl nedostane.
+- **Výzvy** (`g: 2`, jeden stupeň, `S12.vz`, měří `v92Step` z `k7Upd`; čísla `V92N`): Nohy ze země (60 s bez dotyku země, 1 500), O vlásek
+  (6 těsných průletů v jednom úseku, 2 000), Komín za komínem (8 komínů za sebou, 2 000), Rudá hlídka (2 minuty v Rudém měsíci, 2 500),
+  Bez dárku (celá pasáž bez dárku, 3 000), Uklizeno (všechny dárky v úseku, 3 000), Holýma rukama (celá poslední pasáž domů bez gadgetu,
+  Náskoku, Štítu a druhé šance, 4 000), Jedním dechem (rok 2+ jedním letem bez druhé šance, 6 000). Jen klasika, Rudá hlídka jen v Rudém měsíci.
+  „Celá“ pasáž a úsek = od začátku, bez Náskoku. Rok 1 končí let po každé pasáži, proto je „Jedním dechem“ až od roku 2.
+  Měření botem (`bot.js` s `"v92":1`, 40 letů, les): těsně v úseku nejvíc 5 / 5 / 6 (průměrný / dobrý / výborný), komíny za sebou 3 / 5 / 8, úsek má asi
+  87 dárků a všechny sebral jen výborný ve 4 úsecích ze 78. Proto 6 a 8 místo navržených 10 a 5. Bot se země nedotýká vůbec, takže „Nohy ze
+  země“ je pro něj totéž co přežít 60 s (průměrný to nedal, dobrý v polovině letů).
+- **Okno**: 4 strany – roky (vždy 1 až 7), výzvy, řady 5 + 4. Uvnitř výzev a řad pořadí K90. Dlouhý popis jde na dva řádky (`k92Fit`, třída `l2`).
+- **Server** (`nr8_server.sql`, malý `nr11_medaile.sql`, vyrábí ho `server/test/nr11-vyrob.py`): nový ceník, prahy `yr` = `[2,3,4,5,7,6]`,
+  výzvy v `nr_med_ma`, peněženka hlásí `mv: 2`. Dvě výzvy server ověří z letů (Rudá hlídka, Jedním dechem kromě druhé šance), u šesti zná jen
+  nutnou podmínku ze svých součtů (nejdelší let, nejvíc těsných průletů, komínů a dárků v letu, kam hráč doletěl) a zbytku věří: každá jednou,
+  dohromady nejvýš 15 500 dárků na účet.
+- **Nová hra se starým serverem** (`PEN.medV() < 2`): roky a výzvy se plní, ale nejdou vyzvednout; karta říká „Odměna po aktualizaci hry“, nic se
+  nepřipíše ani neodešle. Po SQL se nabídnou samy. Stará hra s novým serverem dostane nové částky.
+- **Kontroly**: `test12.js` (196, převod 1b), `test92.js` (28, výzvy háčky: splní se a nesplní omylem), `test29.js` (39, G = starý a nový server),
+  `test50.js` (64, lišta v kontrole překryvů), serverové `spust.sh` (K92 řádky v `penize.test.sql`).
+- **Slabé a neověřené**: obtížnost výzev je odhad z bota, skuteční hráči neměřeni; nikdo je celé nezaletěl rukama. Šest výzev jde s upraveným
+  prohlížečem vylákat (strop 15 500). „Bez dárku“ je s magnetem těžší, než vypadá. Doplatek rozdílu u už vyzvednutých roků se nedělá.
