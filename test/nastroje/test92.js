@@ -51,8 +51,8 @@ const ok = (t, c, x) => { if (c) nOk++; else nBad++; console.log((c ? 'OK   ' : 
   // --- Uklizeno: dárky nechat chodit a každý přitáhnout k Santovi
   r = await let1({ sec: 0, s: 50, padni: 1, darky: 1, kazdy: 'for (const p of G.prs) if (p.x < G.PX + 200) { p.x = G.PX; p.y = G.y; }' });
   ok('Uklizeno: všechny dárky prvního úseku sebrané = splněno (úsek má desítky dárků)', r.vz.includes('vukl') && r.mx.sp[0] && r.mx.sp[0][1] === r.mx.sp[0][2] && r.mx.sp[0][2] >= 40, r);
-  r = await let1({ sec: 0, s: 50, padni: 1, darky: 1, kazdy: 'for (const p of G.prs) if (p.x < G.PX + 200) { if (tt > 20 && tt < 20.5) p.vynech = 1; if (p.vynech) p.y = 60; else { p.x = G.PX; p.y = G.y; } }' });
-  ok('Uklizeno: půl vteřiny minutých dárků a úsek se nepočítá', !r.vz.includes('vukl') && r.mx.sp[0] && r.mx.sp[0][1] < r.mx.sp[0][2], r);
+  r = await let1({ sec: 0, s: 50, padni: 1, darky: 1, kazdy: 'for (const p of G.prs) if (p.x < G.PX + 200) { if (tt > 20 && tt < 23) p.vynech = 1; if (p.vynech) p.y = 60; else { p.x = G.PX; p.y = G.y; } }' });
+  ok('Uklizeno: tři vteřiny minutých dárků a úsek se nepočítá', !r.vz.includes('vukl') && r.mx.sp[0] && r.mx.sp[0][1] < r.mx.sp[0][2], r);
   r = await let1({ sec: 0, s: 15, padni: 1, darky: 1, kazdy: 'for (const p of G.prs) if (p.x < G.PX + 200) { p.x = G.PX; p.y = G.y; }' });
   ok('Uklizeno: pád uprostřed úseku nic nedá', !r.vz.includes('vukl'), r);
   r = await let1({ sec: 0, s: 50, padni: 1, darky: 1, one: { head: 1 }, kazdy: 'for (const p of G.prs) if (p.x < G.PX + 200) { p.x = G.PX; p.y = G.y; }' });

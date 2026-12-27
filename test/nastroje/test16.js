@@ -69,7 +69,7 @@ const { open } = require('./h.js');
       for (let i = 0; i < 60 * 12 && T.scT().st !== 'dead'; i++) { T.csTap && i % 30 === 0 && T.csTap(); T.step(1 / 60); }
       s = T.y16(); ok('5a po finále roku 2 je rok 3, záchytné body od lesa', s.yr === 3 && s.ycU === 0 && s.ySel === 0 && s.yPick, s);
       ok('5b rekord roku = konec roku 2 = začátek roku 3', T.econ().ybest === Y.yBase(3), [T.econ().ybest, Y.yBase(3)]);
-      { const m = T.k12().meds.find((q) => q.id === 'yr'); ok('5c medaile Další roky počítá dokončené roky (1 + rok 2 = 2 → „Dokonči rok 2“)', m && m.v === 2 && m.t[0] === 2, m); }
+      { const m = T.k12().meds.find((q) => q.id === 'yr1'), n = T.k12().meds.find((q) => q.id === 'yr2'); ok('5c medaile Rok 2 je po doletu domů v roce 2 splněná, Rok 3 ne (K92)', m && m.lv === 1 && n && n.lv === 0, [m, n]); }
       T.k12do.stat(); const st = document.querySelector('.k12w, .k12b') ? document.body.innerText : '';
       ok('5d statistika „Nejvyšší rok“ = Rok 3', /Nejvyšší rok\s*Rok 3/i.test(st.replace(/\n/g, ' ')) || /Nejvyšší rok[\s\S]{0,20}Rok 3/i.test(st), st.slice(0, 200));
       document.querySelectorAll('.k12w, .svw').forEach((e) => e.remove());

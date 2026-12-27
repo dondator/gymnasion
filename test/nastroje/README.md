@@ -2083,3 +2083,10 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
   `test50.js` (64, lišta v kontrole překryvů), dále `test.js`, `click.js`, `ui.js`, `test7.js`, `test21.js`, `test34.js`, `test45.js`, `test58.js`, `test63.js`, `test64.js`, `test69.js`, `test72.js`, `testpohar.js`, serverové `spust.sh` (K92 řádky v `penize.test.sql`).
 - **Slabé a neověřené**: obtížnost výzev je odhad z bota, skuteční hráči neměřeni; nikdo je celé nezaletěl rukama. Šest výzev jde s upraveným
   prohlížečem vylákat (strop 15 500). „Bez dárku“ je s magnetem těžší, než vypadá. Doplatek rozdílu u už vyzvednutých roků se nedělá.
+
+## K92: sloučení updatu 1.1.2 (27. 12. noc, zatím jen zkušební verze)
+- Pět větví (rakety, roky, ucet, postavy, menu) sloučeno. **SQL je jedno**: `test/server/nr11_update_1_1_2.sql` (vyrábí `server/test/nr11-vyrob.py` z `nr8_server.sql`; dřívější tři malé
+  soubory zrušené, protože každý přepisoval stejný ceník a na pořadí by záleželo). Ověřeno: server z vydání 1.1.1 + tento soubor = celý nový `nr8_server.sql` (funkce, práva, sloupce, nastavení).
+- Převod hosta do účtu bere i koupené barvy pohonů (`cen.barvy`). Starší Perníček (`pern`) se jmenuje Čokoperník. Okno Co je nového 1.1.2.
+- Plné kontroly 57 sad po sloučení: v pořádku po opravě 4 kontrol, které hlídaly staré chování (test16 5c, test34, test38, test92). Ostrá verze nanečisto (`--do=`): test, prihlaseni, test92ucet, test92, test29.
+- Náhledy: `nahledy.html` (menu a medaile, pohony, roky 6 a 7, konec roku 7).

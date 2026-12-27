@@ -4,9 +4,9 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 ## Malý update 1.1.2 (do konce roku)
 - ✔ dárky i skrz ledovou bránu v Rudém měsíci · ✔ celé cutscény jednou v každém roce, podruhé žádná · ✔ hotové medaile až na konci seznamu, neblokují místo
 - ✔ karta Pytel navíc (text se vejde) · ✔ malá odměna za každý let · ✔ odemykání po jedné věci a dál od sebe
-- ◐ hra bez účtu, účet až po několika letech · ◐ dárky nahoře v liště, medaile jen ikona, dole jen „Obchod“ · ◐ medaile: jedna za rok + těžké jednorázové výzvy
-- ◐ pevné barvy raket, kupují se zvlášť, jdou kombinovat s každou postavou · ◐ vzhled roků 6 a 7 (dnes vypadají jako rok 1), větev roky67
-- ◐ po posledním roce „pokračování brzy“ a volba kteréhokoli roku od začátku (mapa až po dohrání?)
+- ✔ hra bez účtu, účet až po několika letech · ✔ dárky vlevo pod jménem; dřív: nahoře v liště, medaile jen ikona, dole jen „Obchod“ · ✔ medaile: jedna za rok + těžké jednorázové výzvy
+- ✔ pevné barvy raket, kupují se zvlášť, jdou kombinovat s každou postavou · ✔ vzhled roků 6 a 7 a překážky podle roku
+- ✔ po posledním roce „pokračování brzy“ a volba kteréhokoli roku od začátku (mapa až po dohrání?)
 
 ## 1.2 (do 17. 1.) – příběh: každý rok vlastní cutscény a nové pravidlo; Rudý měsíc = jen kdo doletí nejdál. Nic není schválené ke stavbě.
 - dnešní novinky roku 1 rozložit do prvních 2 roků (např. blesky až v roce 2) · rok 3 rozcestí (těžší cesta = víc dárků) · rok 4 bouře a vítr · rok 5 tma s lucernou
@@ -28,6 +28,7 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - co nejrychlejší úpravy a návrhy s malou spotřebou: části (README K89), náhledy jedné věci, obrázek před stavbou, plné kontroly jen před ostrou hrou, vždy říct, co běží
 
 ## Doplněno 27. 12. v noci
-- Kostlivec, Mimozemšťan, Perník, Sob, Šiba a Kapybara jsou ve starém vzhledu („jen kuličky“) → překreslit do nového (větev k92-postavy).
+- Kostlivec, Mimozemšťan, Perník, Sob, Šiba a Kapybara jsou ve starém vzhledu („jen kuličky“) → ✔ překresleno.
 - Zásoba (Lyžař, Polárnice, Anděl, Mikuláš, Kuchař, Zajíček, Včelka, Kuřátko) se líbí; chce další postavy a ke každé pohon do setu, vydávat postavu a pohon ZÁROVEŇ jako celý set (první dva: Rytíř + Dračí křídla, Pirát + Lodní dělo).
 - Dárky v menu: vlevo pod jménem (varianta B), karta nabídky vlevo se zmenší.
+- Další na řadě: ke každé postavě ze zásoby pohon do setu a vydávat zároveň (návrh obrázkem). Jiný POHYB překážek podle roku = 1.2.

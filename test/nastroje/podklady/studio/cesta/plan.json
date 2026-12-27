@@ -1074,7 +1074,7 @@
 },
 {
 "id": "upd.u112.7",
-"t": "Dárky nahoře, medaile jako ikona",
+"t": "Dárky vlevo pod jménem, medaile jako ikona",
 "w": "Claude"
 },
 {
@@ -1084,7 +1084,7 @@
 },
 {
 "id": "upd.u112.9",
-"t": "Barvy raket v obchodě",
+"t": "Barvy raket, Dračí křídla a Lodní dělo",
 "w": "Claude"
 },
 {
@@ -1099,11 +1099,16 @@
 },
 {
 "id": "upd.u112.12",
-"t": "Plné kontroly a nahrání do ostré hry",
-"w": "Spolu"
+"t": "Šest postav v novém vzhledu",
+"w": "Claude"
 },
 {
 "id": "upd.u112.13",
+"t": "Pustit SQL nr11_update_1_1_2 a nahrát do ostré hry",
+"w": "Spolu"
+},
+{
+"id": "upd.u112.14",
 "t": "Dát hru pěti lidem a sledovat, kde přestanou",
 "w": "Dominik"
 }

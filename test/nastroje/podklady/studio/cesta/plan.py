@@ -113,8 +113,8 @@ U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
     "Blikání krajiny v Rudém měsíci: poslat záznam obrazovky|D", "Vyzkoušet ve zkušební verzi a říct ano|D", "Pustit SQL nr10_rudy_mesic_v3 a nahrát|S"]),
   ("u112", "1.1.2 · do 31. 12.", "Malý update před tím, než hra půjde mezi lidi. Potom už jen vážné chyby a sbírání názorů.", [
     "Dárky i skrz ledovou bránu|C", "Celé cutscény jednou v každém roce|C", "Hotové medaile neblokují místo|C", "Odměna za každý let|C", "Odemykání po jedné věci|C",
-    "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7|D", "Hra bez účtu, účet až po několika letech|C", "Dárky nahoře, medaile jako ikona|C",
-    "Medaile za roky a těžké výzvy|C", "Barvy raket v obchodě|C", "Vzhled roků 6 a 7|C", "Po posledním roce Pokračování brzy a volba roku|S", "Plné kontroly a nahrání do ostré hry|S",
+    "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7|D", "Hra bez účtu, účet až po několika letech|C", "Dárky vlevo pod jménem, medaile jako ikona|C",
+    "Medaile za roky a těžké výzvy|C", "Barvy raket, Dračí křídla a Lodní dělo|C", "Vzhled roků 6 a 7|C", "Po posledním roce Pokračování brzy a volba roku|S", "Šest postav v novém vzhledu|C", "Pustit SQL nr11_update_1_1_2 a nahrát do ostré hry|S",
     "Dát hru pěti lidem a sledovat, kde přestanou|D"]),
   ("u12", "1.2 · do 17. 1.", "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.", [
     "Dohodnout příběh a pravidla po letech|S", "Dnešní novinky rozložit do roků 1 a 2|C", "Rok 3: rozcestí|C", "Rok 4: vítr|C", "Rok 5: tma s lucernou|C", "Rok 6: doručování, najít ovládání|S", "Rok 7: souboj s Krampusem|C",

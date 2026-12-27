@@ -268,3 +268,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 27. 12. 2026 noc – update 1.1.2 rozdělaný
 - Hotová část beze změny vzhledu (README K90), jen zkušební verze. Obrázky ke schválení poslané: hra bez účtu, dárky nahoře, medaile, barvy raket, roky 6 a 7 (náhledy `nahled-rok-6`, `nahled-rok-7`).
 - Všechny nápady majitele a co zamítl: `studio/NAPADY.md` (číst první). 1.2 = příběh po letech, zatím jen k probrání.
+
+## Stav 27. 12. 2026 ráno – update 1.1.2 hotový ve zkušební verzi, čeká na „ano“
+- Nahrání: 1) ostré kontroly, `vydani.js`, commit kořene s OSTRA=1, push; 2) majitel hned pustí `test/server/nr11_update_1_1_2.sql`. Potom už jen vážné chyby a sbírání názorů, 1.2 = příběh po letech (NAPADY.md).

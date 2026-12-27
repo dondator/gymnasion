@@ -39,6 +39,7 @@ window.__NAHLED = true;
 h = zmen(h, '  if (location.protocol === "file:")\n    window.__t = {', '  if (location.protocol === "file:" || window.__NAHLED)\n    window.__t = {');
 h = h.replace(/navigator\.serviceWorker\.register\("sw\.js"\)/g, 'Promise.resolve()'); // náhled se neukládá pro hraní bez připojení
 h = zmen(h, '\n</body>', `\n<script>window.addEventListener("load", () => setTimeout(() => (${sc.start})(window.__t), 300));</script>\n</body>`);
+h = zmen(h, 'if (ZKUS && /\\/test\\//.test(location.pathname)', 'if (!window.__NAHLED && ZKUS && /\\/test\\//.test(location.pathname)'); // bez okna „Hra už vyšla“
 fs.writeFileSync(path.join(T, `nahled-${jm}.html`), h);
 console.log(`nahled-${jm}.html hotový → https://dondator.github.io/gymnasion/test/nahled-${jm}.html`);
 seznam();

@@ -52,7 +52,7 @@ function mock(sid) {
   await tap('.k7take'); await W(400); let l = await log();
   ok('denní dárek', only(l, 'claim'), l);
   await W(2600); await log();
-  await ev(() => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 60 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); __t.k12do.open(0); }); await W(250); await log();
+  await ev(() => { __t.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 60 }, got: {}, clm: {} }); __t.k12do.medCheck(null, false); __t.k12do.open(2); }); await W(250); await log();
   await tap('.k12c.cl .k12take'); await W(500); l = await log();
   ok('medaile', only(l, 'claim'), l);
   // K46: dvě odměny 150 ms po sobě = dva zvuky, druhý o stupeň výš; po pauze zase od základu
