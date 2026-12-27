@@ -106,7 +106,7 @@ function rpc(fn, args, uid) {
   t(+psql(`select max(darky) from nr_penize`) === m0 + 100 && md.b === m0 + 100 && md.c === 'fl1' && md.w === 'ch1,ch2,ch3,ch4', 'medaile: 50 letů zaplaceno, vymyšlené komíny ne a čekají dál: ' + JSON.stringify(md));
   t(/Komíny celkem.*čeká/.test(md.s || ''), 'hláška o neuznané medaili');
   // K51 nabídka dne: hra ji načte ze serveru, koupí se slevou v obchodě, server účtuje svou cenu, po koupi Koupeno
-  psql(`update nr_penize set darky = 40000`);
+  psql(`update nr_penize set darky = 400000`);
   await page.evaluate(() => { __t.set('secU', 3); return __t.pendo.flush().then(() => __t.n8do.rpc('nr_pen_stav')).then((r) => __t.pendo.apply(r.pen)).then(() => __t.nabdo.load(true)); });
   await page.waitForFunction(() => __t.nab(), null, { timeout: 20000 }).catch(() => {});
   const nb = await page.evaluate(() => __t.nab());

@@ -34,3 +34,5 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Další na řadě: ke každé postavě ze zásoby pohon do setu a vydávat zároveň (návrh obrázkem). Jiný POHYB překážek podle roku = 1.2.
 - 27. 12. ráno: ✔ tajný rok 8 na vteřiny · ✔ usmíření Santy a Krampuse na konci roku 7 · ✔ hustší překážky od roku 4 · ✔ Přihlásit se / Registrovat pod Hrát. Návrh vydávání setů (čeká na něj): leden Lyžař, únor Kuchař a Polárnice, březen Zajíček a Kuřátko (Velikonoce 28. 3. 2027), květen Včelka, prosinec Mikuláš a Anděl.
 - 27. 12. odpoledne: dělo a pirát „super“; u křídel žádné hvězdičky a poryv i s Bez stopy (✔ K95). ◐ Chce víc úrovní skinů a mnohem dražší kusy (nejdražší si koupí po chvíli). Návrh čeká na něj: legendární i ke koupi, nová nejvyšší úroveň Mytická.
+- 27. 12. odpoledne: ✔ (test) mytické postavy, Krampus za rok 7, ceny Rytíř 65, Pirát 60, pohony 45 tisíc; do ostré hry až po jeho ano + nr12_skiny.sql.
+- ◐ Přehled pro učitele předělat: grafy, rozkliknutí hráče, co kupují, i lidé bez účtu (dnes se o nich na server neposílá nic). Návrh `test/navrh-prehled.html` s vymyšlenými čísly čeká na schválení.
