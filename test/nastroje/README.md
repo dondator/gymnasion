@@ -1869,13 +1869,14 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
   vlevo pod panelem se jménem (`mnBkH`, `19-js-menu.js`). Ukáže se, jakmile je odemčený Obchod (`mnVidi("obchod")`); menu pak má třídu `bk`.
 - Pravý panel: pohár s pořadím, **medaile jen ikona** (počet `x/60` je v hlavičce okna Medaile; tečka „k vyzvednutí“ zůstala), ozubené kolo.
   Tlačítko medaile má širší výplň, aby klepací plocha na telefonu zůstala přes 44 px. `mnFit` je pojistka pro dlouhé pořadí.
+- Tlačítko medailí se ukáže po první dokončené pasáži jako dřív (`MNP.med`: `pasU >= 1`); bez toho by po zrušení medailí za pasáže přišlo až s první medailí.
 - Dlaždice Obchod: jen nápis „Obchod“ (jako Mise a Mapa), štítky nad ní zůstaly.
 - Levá strana kvůli liště (`.mn.bk` v `01-css-f.html`): karta Nabídka dne je o 60 px níž a má nižší obrázek (124 místo 168 px), otázky
   v menu („Baví tě to?“, hra na plochu, `.oh-q`) jsou o 46 px níž. Bubliny odemykání (`odBub`) se počítají od cílového prvku a lišty se netýkají;
   bublina Obchodu dál ukazuje na dlaždici `#shopO`.
 - **Let dárků**: `flyTo` míří na `#mnBk`, a kde není (obrazovka po letu), na `#shopO`. Platí pro denní dárek na kartě v menu i v okně
   (`k7DailyOpen`, nad oknem). Okno Medaile má dál vlastní počitadlo v hlavičce. Odměny ze serveru (vánoční dárek, odměna za chybu, výsledky
-  týdne) nikdy neletěly, jen přepíšou číslo; nově přes `SK.set` (dřív zapisovaly číslo bez mezer).
+  týdne) nikdy neletěly, jen přepíšou číslo; nově s mezerami po tisících (`akN`).
 - **Po letu** zůstal stav konta v tlačítku Obchod: horní panely tam nejsou a číslo patří k místu, kde se utrácí.
 - Slabé: otázka „hra na plochu“ dál překrývá kartu Nabídka dne (bylo i dřív). Sedmimístné konto se vejde, lišta se jen prodlouží.
 
@@ -1895,7 +1896,7 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
   „Celá“ pasáž a úsek = od začátku, bez Náskoku. Rok 1 končí let po každé pasáži, proto je „Jedním dechem“ až od roku 2.
   Měření botem (`bot.js` s `"v92":1`, 40 letů, les): těsně v úseku nejvíc 5 / 5 / 6 (průměrný / dobrý / výborný), komíny za sebou 3 / 5 / 8, úsek má asi
   87 dárků a všechny sebral jen výborný ve 4 úsecích ze 78. Proto 6 a 8 místo navržených 10 a 5. Bot se země nedotýká vůbec, takže „Nohy ze
-  země“ je pro něj totéž co přežít 60 s (průměrný to nedal, dobrý v polovině letů).
+  země“ je pro něj totéž co přežít 60 s (průměrný to nedal, dobrý jen v části letů).
 - **Okno**: 4 strany – roky (vždy 1 až 7), výzvy, řady 5 + 4. Uvnitř výzev a řad pořadí K90. Dlouhý popis jde na dva řádky (`k92Fit`, třída `l2`).
 - **Server** (`nr8_server.sql`, malý `nr11_medaile.sql`, vyrábí ho `server/test/nr11-vyrob.py`): nový ceník, prahy `yr` = `[2,3,4,5,7,6]`,
   výzvy v `nr_med_ma`, peněženka hlásí `mv: 2`. Dvě výzvy server ověří z letů (Rudá hlídka, Jedním dechem kromě druhé šance), u šesti zná jen
@@ -1904,6 +1905,6 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - **Nová hra se starým serverem** (`PEN.medV() < 2`): roky a výzvy se plní, ale nejdou vyzvednout; karta říká „Odměna po aktualizaci hry“, nic se
   nepřipíše ani neodešle. Po SQL se nabídnou samy. Stará hra s novým serverem dostane nové částky.
 - **Kontroly**: `test12.js` (196, převod 1b), `test92.js` (28, výzvy háčky: splní se a nesplní omylem), `test29.js` (39, G = starý a nový server),
-  `test50.js` (64, lišta v kontrole překryvů), serverové `spust.sh` (K92 řádky v `penize.test.sql`).
+  `test50.js` (64, lišta v kontrole překryvů), dále `test.js`, `click.js`, `ui.js`, `test7.js`, `test21.js`, `test34.js`, `test45.js`, `test58.js`, `test63.js`, `test64.js`, `test69.js`, `test72.js`, `testpohar.js`, serverové `spust.sh` (K92 řádky v `penize.test.sql`).
 - **Slabé a neověřené**: obtížnost výzev je odhad z bota, skuteční hráči neměřeni; nikdo je celé nezaletěl rukama. Šest výzev jde s upraveným
   prohlížečem vylákat (strop 15 500). „Bez dárku“ je s magnetem těžší, než vypadá. Doplatek rozdílu u už vyzvednutých roků se nedělá.

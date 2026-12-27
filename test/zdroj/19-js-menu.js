@@ -6,7 +6,8 @@
   // schová, nebo vrátí k pravidlu – jediné místo pro budoucí odemykání s bublinami.
   const MNP = {
       pohar: () => unl().rm,
-      med: () => unl().shop && (medCnt() > 0 || medWait().length > 0),
+      // K92: konce pasáží už medaile nejsou, tlačítko se proto ukáže po první dokončené pasáži jako dřív (jinak až s první medailí)
+      med: () => unl().shop && (medCnt() > 0 || medWait().length > 0 || pasU >= 1),
       nab: () => unl().chars,
       darek: () => unl().shop,
       tyden: () => k21Open(),

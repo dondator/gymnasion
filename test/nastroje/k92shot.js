@@ -26,6 +26,16 @@ const VP = [['1280x720', { width: 1280, height: 720 }], ['844x390', { width: 844
       await W(3500);
       console.log(n, 'po letu', await ev(() => [document.getElementById('sackN').textContent, __t.econ().bank]));
     }
+    if ((CO === 'vse' || CO === 'med') && (n === '1280x720' || n === '844x390')) {
+      // nový hráč uprostřed hry: rok 1 čeká, dvě výzvy splněné (jedna vyzvednutá)
+      await ev(() => { const T = __t; T.bank(12450); T.sec(12); T.set('yr', 2); T.k7do.set({ L: { lvl: 6, st: 0 }, Y: { best: 4 } }); T.k12do.set({ S: { g: 3200, del: 120, near: 40, row: 35, gMx: 70, fl: 40, vz: { vvzd: 1, vkom: 1 } }, got: {}, clm: {} }); T.k12do.medCheck(null, false); T.k12do.medClaim('vvzd'); T.menu(); T.k12do.open(0); }); await W(300); await shot('Medaile strana 1 roky');
+      await ev(() => document.querySelector('.k12nx').click()); await W(200); await shot('Medaile strana 2 vyzvy');
+      await ev(() => document.querySelector('.k12nx').click()); await W(200); await shot('Medaile strana 3 rady');
+      // stávající hráč po převodu: roky 1 až 3 hotové; rok 1 a 2 vyzvednuté dřív (staré odměny), rok 3 čeká s novou odměnou
+      await ev(() => { const T = __t; document.querySelector('.k7w').remove(); T.set('yr', 4); T.k12do.set({ S: { vz: {} }, got: { p1: 'a', p2: 'a', p3: 'a', home: 'a', yr1: 'a', yr2: 'a' }, clm: { p1: 'a', home: 'a', yr1: 'a' }, v: 2 }); T.menu(); }); await W(500); await shot('Stavajici hrac po prevodu menu');
+      await ev(() => __t.k12do.open()); await W(300); await shot('Stavajici hrac po prevodu medaile');
+      console.log(n, 'převod', JSON.stringify(await ev(() => ({ bank: __t.econ().bank, n: __t.k12().n, w: __t.k12().wait.join() }))));
+    }
     if (errs.length) console.log('CHYBA', n, errs);
     await browser.close();
   }

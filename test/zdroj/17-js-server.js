@@ -696,7 +696,7 @@
                 SFX.play("claim");
                 if (d.pen) PEN.apply(d.pen);
                 const sn = document.getElementById("sackN");
-                if (sn) SK.set(bank);
+                if (sn) sn.textContent = akN(bank);
               }
               done(true);
               return rpc("nr_info").then((i) => { S.info = i; S.kosm = (i && i.kosm) || S.kosm; }).catch(() => {});
@@ -727,7 +727,7 @@
                 SFX.play("claim");
                 if (d.pen) PEN.apply(d.pen);
                 const sn = document.getElementById("sackN");
-                if (sn) SK.set(bank);
+                if (sn) sn.textContent = akN(bank);
               }
               if (t && S.kosm && S.kosm.tituly && S.kosm.tituly.indexOf(t) < 0) S.kosm.tituly.push(t);
               done(true);
@@ -780,7 +780,7 @@
               LS.set("xm-santa-bank", bank);
               if (d.veci && d.veci.stopa === "korunky") LS.set("xm-santa-n8k", 1);
               const sn = document.getElementById("sackN");
-              if (sn) SK.set(bank);
+              if (sn) sn.textContent = akN(bank);
               save();
             }
             w.remove();
