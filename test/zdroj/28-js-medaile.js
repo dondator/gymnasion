@@ -55,8 +55,8 @@
   const MEDK = {};
   for (const m of MEDS) m.t.forEach((x, i) => (MEDK[medKey(m, i)] = 1));
   // příznaky pro kosmetiku (staví se jinde): jméno → id stupně
-  // K46: Zombík = domů v roce 3, zlatý Santa = domů v roce 5, Zlatá kometa = 30 dní v sérii (texty podmínek: K17.ACH)
-  const MEDF = { zombie: "yr2", goldSanta: "yr4", title: "yr4", legRocket: "st4", krampus: "yr5" };
+  // K98 (27. 12.): Zombík = domů v roce 5 (dřív 3), zlatý Santa = všech 8 výzev (dřív rok 5). Zlatá kometa = 30 dní v sérii (texty podmínek: K17.ACH)
+  const MEDF = { zombie: "yr4", title: "yr4", legRocket: "st4", krampus: "yr5" };
   // staré id výkonů z kroku 7 → nové stupně (achHas je zachované rozhraní)
   const ACHMAP = { home: "home", y2: "yr1", st3: "st1", st7: "st2", st14: "st3", lv5: "lv1", lv10: "lv2", lv20: "lv3", dm10: "dm2" };
   // --- počítadla (od nasazení; počet letů převzat z dřívějšího počítadla)
@@ -183,6 +183,7 @@
   function medCheck(L, silent) {
     let got = 0;
     medConv();
+    const pred = Object.keys(K98.T).filter(medFlag); // K98
     for (const m of MEDS) {
       const v = m.v(L);
       m.t.forEach((x, i) => {
@@ -198,6 +199,7 @@
         medNew.push({ k, n: m.n, tier: m.t.length > 1 ? i + 1 : 0, r: m.r[i], fly: !!medQ[k] });
       });
     }
+    if (!silent && !L) for (const f in K98.T) if (pred.indexOf(f) < 0 && medFlag(f)) K98.ceka.push(f);
     medSave();
     return got;
   }
@@ -231,7 +233,37 @@
   // K92: ch1 až ch3 (konce pasáží roku 1) už nejsou medaile, platí podle postupu
   const achHas = (id) => (/^ch[123]$/.test(id) ? pasU >= +id[2] : medGot(ACHMAP[id] || id));
   // K20: korunky = legendární stopa za 1. místo v týdnu (příznak ze serveru, N8)
-  const medFlag = (f) => (f === "korunky" ? N8.korunky() : !!MEDF[f] && medGot(MEDF[f]));
+  // K98: kdo kus získal za dřívější podmínku (medaile splněná do 27. 12. 2026), tomu zůstává napořád
+  const M98 = { zombie: "yr2", goldSanta: "yr4" },
+    M98D = "2026-12-27",
+    m98Old = (f) => { const d = M98[f] && M12.got[M98[f]]; return !!d && (d === "old" || String(d) <= M98D); },
+    vyzvy = () => MEDS.filter((m) => m.g === 2),
+    vyzvySpl = () => vyzvy().filter((m) => medGot(m.id)).length;
+  const medFlag = (f) => (f === "korunky" ? N8.korunky() : (f === "goldSanta" && vyzvySpl() === vyzvy().length) || m98Old(f) || (!!MEDF[f] && medGot(MEDF[f])));
+  // K98: karta „je tvůj“ po letu, který postavu odemkl (Krampus má vlastní na konci roku 7, yFinCard)
+  const K98 = { ceka: [], T: { zombie: ["zomb", "Zombík", "Odměna za rok 5."], goldSanta: ["santaZ", "Zlatý Santa", "Splnil jsi všech 8 výzev."] } };
+  function k98Karta(f) {
+    const q = K98.T[f],
+      w = k7Win('<div class="ak-pzt">Nová postava</div><div class="yfk"><span></span><p><b>' + q[1] + ' je tvůj!</b> ' + q[2] + '</p></div><div class="yfb"><button class="ak-btn main">Nasadit</button><button class="ak-btn sec">Teď ne</button></div>', "in-w yfin");
+    if (!w) return;
+    w.querySelector(".yfk span").appendChild(k17Ava(q[0], null, 92, { d: 1 }));
+    const [ano, ne] = w.querySelectorAll(".yfb .ak-btn");
+    ano.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (has("char", q[0])) {
+        sel.char = q[0];
+        LS.set("xm-santa-sel3", sel);
+      }
+      w.remove();
+    });
+    ne.addEventListener("click", (e) => {
+      e.stopPropagation();
+      w.remove();
+    });
+  }
+  function k98Ukaz() {
+    if (K98.ceka.length && !ov.querySelector(".k7w")) k98Karta(K98.ceka.shift());
+  }
   // --- za letu: když živý postup překročí stupeň, malá hláška v letu (stejná jako u splněné mise, s dárkem); připíše se po letu
   let medT = 0;
   function medFly(dt) {

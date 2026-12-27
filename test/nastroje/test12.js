@@ -54,7 +54,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
   // ---------------- 1b) K92: převod stávajícího hráče (uložení v2 se starými medailemi) – nic dvakrát, nic nepropadne
   {
     // dokončené roky 1 až 3 (yr = 4); vyzvednuto: Les, Santa je doma (1 000), Další roky bronz (2 000); čekají: Světla města, Nad oblaky, Další roky stříbro
-    const med = { v: 2, got: { p1: 'a', p2: 'a', p3: 'a', home: 'a', yr1: 'a', yr2: 'a' }, clm: { p1: 'a', home: 'a', yr1: 'a' } };
+    const med = { v: 2, got: { p1: 'a', p2: 'a', p3: 'a', home: 'a', yr1: 'a', yr2: '2026-12-20' }, clm: { p1: 'a', home: 'a', yr1: 'a' } };
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: Object.assign({}, LS0, { 'xm:T-host:pas': 4, 'xm:T-host:sec': 12, 'xm:T-host:yr': 4, 'xm:T-host:y16': 1, 'xm:T-host:y27': 1, 'xm:T-host:yck': [0, 0], 'xm:T-host:fl': 20, 'xm:T-host:bank': 1000, 'xm:T-host:med': med }) });
     errsAll.push(errs);
     const ev = (f, a) => page.evaluate(f, a);
@@ -69,7 +69,7 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     const C = await ev(() => { __t.menu(); return { bank: __t.econ().bank, M: __t.k12().M }; });
     ok('K92 převod: po znovunačtení (staré uložení znovu vložené) zase jen jednou', C.bank === 2000 && C.M.v === 3, C);
     // rok 6 dřív medaili neměl: kdo ho má za sebou, může si ji vyzvednout; rok 7 má staré id yr5
-    const D = await ev(() => { __t.k12do.set({ got: { home: 'a', yr1: 'a', yr2: 'a', yr3: 'a', yr4: 'a', yr5: 'a' }, clm: { home: 'a', yr1: 'a', yr2: 'a', yr3: 'a', yr4: 'a', yr5: 'a' } }); __t.set('yr', 8); __t.k12do.medCheck(null, false); const w = __t.k12().wait.join(), b0 = __t.econ().bank, r = __t.k12do.medClaim('yr6'); return { w, r, d: __t.econ().bank - b0, n: __t.k12().n, lv: __t.k12().meds.slice(0, 7).map((m) => m.lv).join(''), f: __t.k12().flags.join() }; });
+    const D = await ev(() => { __t.k12do.set({ got: { home: '2026-12-20', yr1: '2026-12-20', yr2: '2026-12-20', yr3: '2026-12-20', yr4: '2026-12-20', yr5: '2026-12-20' }, clm: { home: 'a', yr1: 'a', yr2: 'a', yr3: 'a', yr4: 'a', yr5: 'a' } }); __t.set('yr', 8); __t.k12do.medCheck(null, false); const w = __t.k12().wait.join(), b0 = __t.econ().bank, r = __t.k12do.medClaim('yr6'); return { w, r, d: __t.econ().bank - b0, n: __t.k12().n, lv: __t.k12().meds.slice(0, 7).map((m) => m.lv).join(''), f: __t.k12().flags.join() }; });
     ok('K92: hráč po roce 7 má roky vyzvednuté, nový Rok 6 si vyzvedne (20 000), zlatý Santa platí', D.w === 'yr6' && D.r === 20000 && D.d === 20000 && D.n === 7 && D.lv === '1111111' && /goldSanta/.test(D.f) && /zombie/.test(D.f), D);
     await browser.close();
   }
@@ -136,9 +136,11 @@ const flyCrash = (page, sec, kind, js) => page.evaluate(([sec, kind, js]) => {
     // K46: Série dní 3 / 7 / 14 / 30 / 60 dní, legendární pohon (ametyst) za 30 dní
     const Q = await ev(() => { const m = __t.k12().meds.find((x) => x.id === 'st'); __t.k7do.set({ Y: { best: 29 } }); __t.k12do.medCheck(null, false); const f29 = __t.k12().flags.includes('legRocket'); __t.k7do.set({ Y: { best: 30 } }); __t.k12do.medCheck(null, false); return { t: m.t, f29, f30: __t.k12().flags.includes('legRocket') }; });
     ok('Série dní: stupně 3 / 7 / 14 / 30 / 60, legendární pohon až za 30 dní', Q.t.join() === '3,7,14,30,60' && !Q.f29 && Q.f30, Q);
-    // K46: Zombík = domů v roce 3, zlatý Santa = domů v roce 5
-    const YF = await ev(() => { const r = {}; for (const y of [3, 4, 5, 6]) { __t.k12do.set({ got: {}, clm: {} }); __t.set('yr', y); __t.k12do.medCheck(null, false); r[y] = __t.k12().flags.filter((f) => /zombie|goldSanta/.test(f)).join(); } __t.set('yr', 2); return r; });
-    ok('kusy za výkon: Zombík až po dokončení roku 3, zlatý Santa až po dokončení roku 5', YF[3] === '' && YF[4] === 'zombie' && YF[5] === 'zombie' && YF[6] === 'zombie,goldSanta', YF);
+    // K98: Zombík = domů v roce 5, zlatý Santa = všech 8 výzev; dřívější zisk platí dál (medaile do 27. 12.)
+    const YF = await ev(() => { const r = {}; __t.k7day('2027-01-05'); for (const y of [3, 4, 5, 6]) { __t.k12do.set({ got: {}, clm: {} }); __t.set('yr', y); __t.k12do.medCheck(null, false); r[y] = __t.k12().flags.filter((f) => /zombie|goldSanta/.test(f)).join(); } const V = __t.k12().meds.filter((m) => /^v/.test(m.id)).map((m) => m.id), G = (ids, d) => { __t.k12do.set({ got: Object.fromEntries(ids.map((i) => [i, d])), clm: {} }); return __t.k12().flags.filter((f) => /zombie|goldSanta/.test(f)).join(); };
+      r.n = V.length; r.v7 = G(V.slice(1), '2027-01-05'); r.v8 = G(V, '2027-01-05'); r.st3 = G(['yr2'], '2026-12-27'); r.st5 = G(['yr2', 'yr4'], '2026-12-20'); r.no3 = G(['yr2'], '2026-12-28'); __t.set('yr', 2); return r; });
+    ok('K98 kusy za výkon: Zombík za rok 5, zlatý Santa za všech 8 výzev (ne za rok 5)', YF[4] === '' && YF[5] === '' && YF[6] === 'zombie' && YF.n === 8 && YF.v7 === '' && YF.v8 === 'goldSanta', YF);
+    ok('K98 kdo je má za dřívější podmínku, tomu zůstanou', YF.st3 === 'zombie' && YF.st5 === 'zombie,goldSanta' && YF.no3 === '', YF);
     const P = await ev(() => __t.k12().pub);
     ok('statPublic: jen základ (jméno, úroveň, série, rekord, nejdál, postava)', Object.keys(P).sort().join() === 'best,char,far,lvl,name,streak' && P.lvl === 10, P);
     await browser.close();

@@ -1,0 +1,2 @@
+module.exports = { nazev: 'Zombík a Zlatý Santa', popis: 'Karty po letu, který postavu odemkl. Zavři první a ukáže se druhá.',
+  start: (T) => { T.set('nFl', 60); T.sec(12, 0); T.set('norev', 1); T.set('tut', 3); T.menu(); const d = T.k12().meds.filter((m) => /^v/.test(m.id) || m.id === 'yr4').map((m) => m.id); T.k12do.set({ got: Object.fromEntries(d.map((i) => [i, '2027-01-05'])), clm: {} }); T.k98.karta('zombie'); const t = setInterval(() => { if (document.querySelector('.k7w')) return; clearInterval(t); T.k98.karta('goldSanta'); }, 200); } };

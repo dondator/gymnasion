@@ -309,6 +309,7 @@
           bnd();
         }));
     })();
+    if (!quiet) k98Ukaz();
   }
   // <<< K62
   // pauza s nastavením: Pokračovat, Znovu, Menu a přepínače (klávesy Esc/P a mezerník řeší posluchač kláves)

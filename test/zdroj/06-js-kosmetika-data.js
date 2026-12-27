@@ -3,7 +3,7 @@
     END: "2027-01-15", // poslední den prodeje vánočních limitovaných kusů (Vánoce 2026); kdo je koupil, má je napořád
     LIM: "Vánoce 2026",
     // podmínky kusů za výkon (text na kartě místo ceny)
-    ACH: { zombie: "Doleť domů v\u00a0roce\u00a03", goldSanta: "Doleť domů v\u00a0roce\u00a05", legRocket: "Hraj 30 dní v sérii", korunky: "Za 1. místo v týdnu", krampus: "Doleť domů v\u00a0roce\u00a07" },
+    ACH: { zombie: "Doleť domů v\u00a0roce\u00a05", goldSanta: "Splň všech 8\u00a0výzev", legRocket: "Hraj 30 dní v sérii", korunky: "Za 1. místo v týdnu", krampus: "Doleť domů v\u00a0roce\u00a07" },
     cs: 99991, // vlastní náhoda kosmetiky (částice stop nemění náhodu hry)
     hide: false, // jen pro měření kontrastu: postava se nekreslí
   };
