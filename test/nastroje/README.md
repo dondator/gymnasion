@@ -1916,4 +1916,5 @@ po 30 s je dlouhé.
   D rozložení 844×390, 667×375, 390×844). Obrázky: `k92shot.js` (archy roků, galerie překážek), `k92konec.js` (karta, mapa, menu, Rudý měsíc).
 - **Slabé a neověřené**: hráč, který už byl v roce 8+, kartu „Pokračování brzy“ sám neuvidí (jen štítek v mapě). Scény se dál počítají podle `yr` (`csYr`), takže dohraný
   hráč vidí celé finále každého staršího roku jednou a pak zkrácené. Jména `Rok 8+` v žebříčku u hráčů, kteří tam už byli, zůstávají. Perníkový trám a komín proti
-  hnědým kulisám roku 6 drží bílá poleva a tvrdý stín, kontrast je nižší než u roku 1. Výkon nové kresby neměřen (`perf.js`); kreslí se jen při vzniku obrázku.
+  hnědým kulisám roku 6 drží bílá poleva a tvrdý stín, kontrast je nižší než u roku 1. Výkon (`perf.js '{"yrs":[1,6,7],"secs":20}'`, medián snímku na vytíženém stroji): rok 1 3,2 ms · rok 6 3,0 · rok 7 2,3; jen jedno měření.
+  `test19.js` E6 (zámek Rudého měsíce) padá už na hlavní větvi od K90, s K92 nesouvisí.
