@@ -240,7 +240,7 @@ begin
   r := nr_pen_kup('barva', 'rocket:jet:tyrkys');
   perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%nemáš dost%' and pg_temp.d() = 880, 'barva: bez dárků odmítnuta');
   perform pg_temp.ok((select count(*) = 33 and min(value::int) = 1000 and max(value::int) = 2500 from jsonb_each_text(c->'barvy'))
-    and (c->'kos'->>'rocket:draci')::int = 45000 and (c->'kos'->>'rocket:delo')::int = 45000 and (c->'kos'->>'char:hvezd')::int = 250000 and not (c->'kos') ? 'char:kramp'
+    and (c->'kos'->>'rocket:draci')::int = 45000 and (c->'kos'->>'rocket:delo')::int = 45000 and (c->'kos'->>'char:hvezd')::int = 150000 and not (c->'kos') ? 'char:kramp'
     and not exists (select 1 from jsonb_object_keys(c->'barvy') k where split_part(k, ':', 2) <> 'rk' and not (c->'kos') ? ('rocket:' || split_part(k, ':', 2))),
     'barva: ceník má 33 barev za 1 000 až 2 500, každá patří k prodávanému pohonu; Dračí křídla a Lodní dělo po 45 000, mytické v ceníku, Krampus se nekupuje (K96)');
   -- klasický start spotřebuje věci na let

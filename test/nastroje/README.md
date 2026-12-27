@@ -1851,7 +1851,7 @@ po 30 s je dlouhé.
 - **Zjištěno pro další úpravy (nestavěno)**: mezera v dárcích u ledové brány v Rudém měsíci = `mgRow` začíná `if (K21.fly) return;` (K47, kvůli srovnatelnosti výsledků).
   Krátké cutscény = `csShort`: od roku 2 vždy zkrácená verze (konec kapitoly 2,1 s místo 6–7 s, ve finále Krampus nesvázaný `K.tied = 0`).
 
-## K90: malý update 1.1.2, část beze změny vzhledu (27. 12., jen zkušební verze)
+## K90: malý update 1.1.2, část beze změny vzhledu (27. 12., viz verze 1.1.3)
 - **Dárky skrz ledovou bránu i v Rudém měsíci** (`mgRow` bez výjimky; skóre je jen z času, trať stejná). `test47.js` 5.
 - **Cutscény**: `csShort` = scéna už v tomto roce viděná. Poprvé v každém roce celá (finále 7,2 s + útěk 7,5 s i od roku 2), podruhé se přeskočí (`csRep`). `testcs.js` 2d–2f, 4c, 4d.
   Přechody krajin od roku 2 dál scénu nemají (let se nepřerušuje); vlastní scény po letech patří do 1.2.
@@ -1861,7 +1861,7 @@ po 30 s je dlouhé.
   Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
 - **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.
 
-## K92-rakety: pevné barvy pohonů, Dračí křídla, Lodní dělo (27. 12., jen zkušební verze)
+## K92-rakety: pevné barvy pohonů, Dračí křídla, Lodní dělo (27. 12., viz verze 1.1.3)
 - **Proč**: pohony se barvily podle postavy (`k17Tone(L)`: Rytíř = vše světle modré) a vypadaly všechny stejně. Nově má barvu pohon, ne postava; barvu si hráč kupuje a kombinuje s kteroukoli postavou.
 - **Data** (`06-js-kosmetika-data.js`, blok K92): `PB` = barvy (tvar jako `TONE`), `PBN` = název, kolečko, cena, `K92.B` = pohon → [výchozí barva, barvy ke koupi] (u každého typu jiný výběr, 2 až 5),
   `K92.SET` = sety (draci → rytir, delo → pirat). Barva = varianta pohonu: `SHOP.rocket[..][4]` = `[id, název, cena, kolečko, –, skrytá, 1 = ke koupi]`, výběr `sel.v["rocket:jet"]`,
@@ -1946,7 +1946,7 @@ po 30 s je dlouhé.
   hnědým kulisám roku 6 drží bílá poleva a tvrdý stín, kontrast je nižší než u roku 1. Výkon (`perf.js '{"yrs":[1,6,7],"secs":20}'`, medián snímku na vytíženém stroji): rok 1 3,2 ms · rok 6 3,0 · rok 7 2,3; jen jedno měření.
   `test19.js` E6 (zámek Rudého měsíce) padá už na hlavní větvi od K90, s K92 nesouvisí.
 
-## K92-ucet: hra bez účtu jako výchozí cesta, převod postupu hosta do účtu (27. 12., jen zkušební verze)
+## K92-ucet: hra bez účtu jako výchozí cesta, převod postupu hosta do účtu (27. 12., viz verze 1.1.3)
 
 **Co a proč.** Nový hráč dřív viděl formulář (přezdívka a dvakrát heslo) dřív, než si zahrál. Teď první obrazovka (`test/index.html`)
 ukáže jen logo, velké žluté HRÁT a malé „Mám účet“ (schválená varianta A). HRÁT pustí hru hned jako hosta. Účet hra nabídne až ve
@@ -2036,7 +2036,7 @@ test49.js 52 OK, test.js 58 OK, click.js, ui.js 93 OK, test50.js VŠE OK, test7.
 - **Slabé a neověřené:** v obchodě jsou vedle sebe dva kusy se jménem „Perníček“ (starší `pern` a nový `pernik2`), jméno jsem neměnil. Saně a scény jsem neprohlížel
   obrázkem (kreslí je stejná `figure()` jako u ostatních chibi postav). Obrázky: `/home/claude/out/k92/postavy/`.
 
-## K92-menu: stav konta pod jménem, jedna medaile za rok, výzvy (27. 12., jen zkušební verze)
+## K92-menu: stav konta pod jménem, jedna medaile za rok, výzvy (27. 12., viz verze 1.1.3)
 Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`, snímky dělá `k92menu-shot.js`.
 
 ### 1. Menu: dárky vlevo pod jménem (varianta B)
@@ -2084,14 +2084,14 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - **Slabé a neověřené**: obtížnost výzev je odhad z bota, skuteční hráči neměřeni; nikdo je celé nezaletěl rukama. Šest výzev jde s upraveným
   prohlížečem vylákat (strop 15 500). „Bez dárku“ je s magnetem těžší, než vypadá. Doplatek rozdílu u už vyzvednutých roků se nedělá.
 
-## K92: sloučení updatu 1.1.2 (27. 12. noc, zatím jen zkušební verze)
+## K92: sloučení updatu 1.1.2 (27. 12. noc, zatím viz verze 1.1.3)
 - Pět větví (rakety, roky, ucet, postavy, menu) sloučeno. **SQL je jedno**: `test/server/nr11_update_1_1_2.sql` (vyrábí `server/test/nr11-vyrob.py` z `nr8_server.sql`; dřívější tři malé
   soubory zrušené, protože každý přepisoval stejný ceník a na pořadí by záleželo). Ověřeno: server z vydání 1.1.1 + tento soubor = celý nový `nr8_server.sql` (funkce, práva, sloupce, nastavení).
 - Převod hosta do účtu bere i koupené barvy pohonů (`cen.barvy`). Starší Perníček (`pern`) se jmenuje Čokoperník. Okno Co je nového 1.1.2.
 - Plné kontroly 57 sad po sloučení: v pořádku po opravě 4 kontrol, které hlídaly staré chování (test16 5c, test34, test38, test92). Ostrá verze nanečisto (`--do=`): test, prihlaseni, test92ucet, test92, test29.
 - Náhledy: `nahledy.html` (menu a medaile, pohony, roky 6 a 7, konec roku 7).
 
-## K93: tajný rok 8, usmíření s Krampusem, těžší roky 4–7 (27. 12., jen zkušební verze)
+## K93: tajný rok 8, usmíření s Krampusem, těžší roky 4–7 (27. 12., viz verze 1.1.3)
 - **Rok 8** (`R8`, `R8P` v 08, `r8*` v 14): po dohrání roku 7, vybírá se v mapě. Krajiny po 30 s dokola (`yLp()` = Rudý měsíc nebo rok 8), 4 náhodné vzhledy roků na let, hustota/rychlost/podíl zvláštních bez stropu.
   Server ho bere jako let v roce 8 (p1 = vteřiny, nejvýš 479), žebříček tedy řadí podle vteřin; `postupAt(8)` vrací `s8`. Náskok, Štít na start a Druhá šance neplatí a neutratí se, výzvy (V92) se neplní.
   Bot (n = 100, vteřiny p25 / medián / p75 / max): avg 2 / 7 / 13 / 34, good 18 / 34 / 45 / 93, pro 48 / 64 / 93 / 173. Měření: `node bot.js '{"yr":8,"lvl":"pro","n":100,"maxT":900,"r8p":{"dn":0.0085}}'`.
@@ -2099,12 +2099,12 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - **Konec roku 7**: `yPeace` (16) místo útěku: dárek, radost, jdou spolu domů; pak karta `yFinCard` s tlačítky Zkusit rok 8 a Mapa. Dračí křídla mávají 2× za s, na zemi složená (`K17.gr`). První obrazovka: Přihlásit se + Registrovat.
 - Kontrola `test93.js` (14). Neověřeno: skutečný telefon a hráči, let roku 8 proti skutečnému Supabase.
 
-## K95: stopa podle pohonu, poryv větru, Bez stopy (27. 12. odpoledne, jen zkušební verze)
+## K95: stopa podle pohonu, poryv větru, Bez stopy (27. 12. odpoledne, viz verze 1.1.3)
 - Stopa určuje, co létá, pohon jak: `k95Dej` (24). Vrtule rozfoukává do stran, dělo pouští shluk při výstřelu, ostatní plynulý proud. Dračí křídla stopu nemají: `k95Vitr` (jeden poryv na mávnutí, tvar částice `wv`), volá ho `k17Wing`.
 - `trail:none` = Bez stopy, zdarma, bez SQL; vypne i drobné jiskry a kouř pohonu (`k17Fx`). Poryv křídel patří k pohonu a zůstává vždy. Náhoda hry se spotřebuje stejně, trať se nemění. Kontrola test93 (15).
 
-## K96: mytické postavy, Krampus, nové ceny (27. 12. odpoledne, jen zkušební verze)
-- Vzácnost 4 = Mytická. Postava + pohon: Hvězdný Santa 250 000 + Mlhovina, Fénix 200 000 + Ohnivá křídla, Ledový král 180 000 + Sněžná bouře (pohony 150 000). Legendární: Rytíř 65 000, Pirát 60 000, jejich pohony 45 000.
+## K96: mytické postavy, Krampus, nové ceny (27. 12. odpoledne, viz verze 1.1.3)
+- Vzácnost 4 = Mytická. Postava + pohon: Hvězdný Santa 150 000 + Mlhovina 100 000, Fénix 200 000 + Ohnivá křídla, Ledový král 180 000 + Sněžná bouře (jejich pohony 150 000; se Sněžnou bouří král nemá plášť, `h.set`). Legendární: Rytíř 65 000, Pirát 60 000, jejich pohony 45 000.
 - Krampus + Ohnivá metla zdarma za rok 7 (`ach: "krampus"` = medaile `yr5`; pozor, yr5 je rok 7 a yr6 rok 6). Karta po roce 7 (`yFinCard`) má tlačítko Nasadit.
 - `K96W` = pohony mávající na klepnutí, `k95Mavnuti` jejich efekt. Kus s `k92: 3` potřebuje od serveru kv ≥ 3, jinak „Brzy“. SQL: `test/server/nr12_skiny.sql` (`nr12-vyrob.py`), sleva mytických v nabídce dne 10–15 %.
 - Obrázek: `node k96shot.js`.

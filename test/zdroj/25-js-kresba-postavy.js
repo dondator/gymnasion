@@ -187,7 +187,7 @@
         C("#FFFFFF", x + r * 0.32, y - r * 0.2, r * 0.16);
       },
       eye = (x, y, r, lid) => (u > 0.5 ? eyeOn(x, y, r, lid) : eyeOff(x, y, r));
-    if (K59.ch[id]) return void K59.ch[id](c, { o, u, l, f, bob, ms, R, C, P, Lb, body, clipC, legs, arm, backArm, eye, eyeOff });
+    if (K59.ch[id]) return void K59.ch[id](c, { o, u, l, f, bob, ms, set: k92Set(L), R, C, P, Lb, body, clipC, legs, arm, backArm, eye, eyeOff });
     if (id === "zomb" || id === "mumie" || id === "ghost") {
       // K17: Zombík (Z1, klasický), Mumie (Z3) a Přízrak (Z2, není zombie – světlé hadry, svítící oči).
       // Obecné žánrové rysy, žádná konkrétní známá postava. K17.zv = Z1–Z4 jen pro obrázky návrhů.

@@ -52,7 +52,7 @@
     later: "Titul máš nasazený.", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
   };
   // K73: novinky posledního updatu (v = číslo verze). Při každém updatu přepsat; it prázdné = okno se neukáže.
-  const NOVE = { v: "1.1.2", ostra: true, h: "Co je nového", ok: "Jdu hrát", it: ["<b>Roky 6 a 7:</b> Perníkový svět a Hvězdná cesta, překážky vypadají každý rok jinak.", "<b>Pohony:</b> Dračí křídla, Lodní dělo a barvy, které si vybereš sám.", "<b>Medaile:</b> jedna za každý rok a osm těžkých výzev.", "<b>Bez účtu:</b> hrát jde hned, postup si do účtu vezmeš později.", "<small>Drobnosti: šest postav v novém vzhledu, dárky za každý let, celé scény na konci roku, štít chrání i s Bombou.</small>"] };
+  const NOVE = { v: "1.1.3", ostra: true, h: "Co je nového", ok: "Jdu hrát", it: ["<b>Mytické postavy:</b> Hvězdný Santa, Fénix a Ledový král. Každý má svůj pohon.", "<b>Krampus:</b> létá s tebou, když dohraješ rok 7.", "<b>Stopy:</b> každý pohon je dělá po svém, nebo si vyber Bez stopy.", "<small>Drobnosti: Dračí křídla dělají poryv větru, nové ceny Rytíře a Piráta.</small>"] };
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář", [VAN26.frame]: VAN26.frameN };
     const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", helper: "Santa's Little Helper", [VAN26.title]: VAN26.titleN };

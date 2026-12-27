@@ -192,8 +192,11 @@
           B = "#1F5FC2",
           w = wv(12);
         // plášť
-        P(B, [-6, -9, l(-22, -34), l(12, -2) + w, l(-20, -29), l(21, 8) + w, l(-14, -26), l(19, 14) + w, l(-10, -16), 24, -1, 15]);
-        P("#2F7FE0", [-6, -9, l(-17, -26), l(13, 0) + w, l(-11, -20), l(17, 9) + w, -4, 15]);
+        // se Sněžnou bouří (sada) plášť není, ať neschová vír
+        if (!h.ms && !h.set) {
+          P(B, [-6, -9, l(-22, -34), l(12, -2) + w, l(-20, -29), l(21, 8) + w, l(-14, -26), l(19, 14) + w, l(-10, -16), 24, -1, 15]);
+          P("#2F7FE0", [-6, -9, l(-17, -26), l(13, 0) + w, l(-11, -20), l(17, 9) + w, -4, 15]);
+        }
         h.backArm(M, W, 6, B);
         h.legs(D, "#17479C", 7.5, "#6DBBEE");
         h.body(M, -14, -8, 28, 23, 5);
@@ -263,14 +266,42 @@
         h.arm("#FF8F2E", G, 7, 3.6, null);
         // chochol
         for (const [x, a, n, cl, wd] of [[-7, -1.05, 20, D, 5], [0, -0.55, 20, D, 6], [6, -0.05, 14, D, 5], [-4, -0.8, 15, M, 4], [1, -0.45, 15, G, 4], [5, -0.05, 9.5, G, 3]]) jz(cl, x, -26, n, wd, a - l(0, 0.35), n);
-        C(M, 2, -18.5, 13);
-        h.clipC(2, -18.5, 13, "#F2601A", 10);
-        el(c, Y, 8.5, -17.5, 8, 7.4);
-        P("#C77A00", [13, -15.5, 24, -13.6, 13.5, -10]);
-        P(G, [12, -20, 25.5, -14.4, 13, -13]);
-        h.eye(6.6, -20.5, 2.6, "#FFD88A");
-        h.eye(12.4, -21, 2.2, "#FFD88A");
-        P(D, [2, -26, 10, -23.6, 9.4, -22.2, 2, -23.4]);
+        // ptačí hlava: krk z peří, líce do špiček, zahnutý zobák, oko dravce s tmavou linkou
+        P(D, [-10, -14, -15, -3, -9.5, -5, -8, 1, -3.5, -3, 0, 3, 3.5, -3, 8, 0, 8.5, -5, 13, -5, 11, -14]);
+        P(M, [-8.5, -15, -11, -6.5, -6.5, -8, -4.5, -2.5, -1, -6.5, 2.5, -1, 5.5, -6.5, 10, -4, 10, -15]);
+        c.fillStyle = M;
+        c.beginPath();
+        c.moveTo(-10.5, -15);
+        c.quadraticCurveTo(-12, -29, 1.5, -31);
+        c.quadraticCurveTo(11.5, -31.5, 16.5, -22.5);
+        c.lineTo(15.5, -13.5);
+        c.quadraticCurveTo(8, -7, -1, -8.5);
+        c.quadraticCurveTo(-9.5, -9.5, -10.5, -15);
+        c.fill();
+        P(G, [13.5, -13, 7, -7.6, 6.2, -10.6, 0, -6.8, 0.8, -11, -6.5, -9.6, -3, -13.6, -9, -15.8, -1.5, -17.4, 6, -14.5]);
+        // zobák: spodní čelist, horní s hákem, ozobí a nozdra
+        P("#A85500", [13, -14, 23, -13.6, 19, -10, 13.5, -10.6]);
+        c.fillStyle = G;
+        c.beginPath();
+        c.moveTo(12.5, -22.6);
+        c.quadraticCurveTo(24.5, -23.6, 28.6, -15.6);
+        c.quadraticCurveTo(29.4, -12, 27, -8.6);
+        c.quadraticCurveTo(25.6, -13.2, 21, -13.8);
+        c.lineTo(12.8, -13.4);
+        c.fill();
+        c.fillStyle = "#FFF1A8";
+        c.beginPath();
+        c.moveTo(12.5, -22.6);
+        c.quadraticCurveTo(17.6, -23.2, 18.4, -18);
+        c.quadraticCurveTo(17, -14.6, 12.8, -13.4);
+        c.fill();
+        C("#8E1F2E", 17.4, -18.6, 0.95);
+        // oko dravce
+        P("#5A1020", [-1.5, -22.4, 5, -25.6, 12.4, -21.4, 13.4, -17.8, 8, -16.4, 2, -17.6]);
+        C("#FFE27A", 7.2, -20.4, 3.7);
+        C("#160A12", 8.2, -20.3, 1.9);
+        C("#FFFFFF", 9, -21.4, 0.8);
+        P(D, [-4, -27, 4, -27.4, 13.6, -22, 13, -20.6, 5, -23.6, -3, -24.2]);
         for (let i = 0; i < 4; i++) {
           const q = (flame * 0.9 + i * 0.25) % 1;
           C(i % 2 ? G : "#FF8A1F", -14 + i * 9 + Math.sin(flame * 5 + i) * 3 - q * 12, 2 - q * 44, 2.2 * (1 - q));
@@ -297,13 +328,13 @@
         for (const [x, k, cl, c2] of [[-6, -1, H2, "#96825C"], [8, 1, H, H2]]) {
           c.fillStyle = cl;
           c.beginPath();
-          c.moveTo(x - 4.5, -28);
-          c.quadraticCurveTo(x + k * 2 - 4, -42, x + k * 13, -46);
-          c.quadraticCurveTo(x + k * 7 + 2, -38, x + 4.5, -28);
+          c.moveTo(x - k * 4.5, -28);
+          c.quadraticCurveTo(x - k * 2, -42, x + k * 13, -46);
+          c.quadraticCurveTo(x + k * 9, -38, x + k * 4.5, -28);
           c.fill();
           c.save();
           c.clip();
-          stroke(c, c2, 1.5, () => { c.moveTo(x - 9, -33.5); c.lineTo(x + 9, -32); c.moveTo(x - 9, -38.5); c.lineTo(x + 12, -37); });
+          stroke(c, c2, 1.5, () => { c.moveTo(x - k * 9, -33.5); c.lineTo(x + k * 9, -32); c.moveTo(x - k * 9, -38.5); c.lineTo(x + k * 12, -37); });
           c.restore();
         }
         P(D, [-8, -24, -20, -28 + wv(7), -10, -15]);
@@ -1279,8 +1310,13 @@
         P("#FFD21F", [-7, -8, -8, -17, -3, -12, 0, -22, 3, -12, 8, -18, 7, -8]);
         C("#FF7A1F", 0, 1, 14.5);
         half(0, 1, 14.5, "#F2601A");
-        E("#FFF1A8", 0, 3, 10.5, 8);
-        eyes(0, 2.6, 5.4);
+        P("#FFD21F", [-13, 5, -4, 1, 0, 3, 4, 1, 13, 5, 9, 7, 10, 12, 4.5, 10, 0, 14, -4.5, 10, -10, 12, -9, 7]);
+        P("#5A1020", [-11.5, -1.5, -5, -4.5, -1.4, 0.5, -3, 4, -8.5, 3.4]);
+        P("#5A1020", [11.5, -1.5, 5, -4.5, 1.4, 0.5, 3, 4, 8.5, 3.4]);
+        for (const x of [-5.6, 5.6]) {
+          C("#FFE27A", x, 0.2, 3);
+          C("#160A12", x, 0.4, 1.5);
+        }
         P("#E23A1C", [-10, -5, -2.4, -2.4, -3, -0.8, -10, -3]);
         P("#E23A1C", [10, -5, 2.4, -2.4, 3, -0.8, 10, -3]);
         P("#FFD21F", [-5, 4, 5, 4, 0, 13]);
@@ -1955,7 +1991,7 @@
         ["kramp", "Krampus", 3, 0, { ach: "krampus", tone: "warm", pal: ["#8B3FD9", "#F0303A"] }],
         ["ledkral", "Ledový král", 4, 180000, { k92: 3, tone: "ice", pal: ["#6FCBF5", "#FFFFFF"] }],
         ["fenix", "Fénix", 4, 200000, { k92: 3, tone: "warm", pal: ["#FF7A1F", "#FFD21F"] }],
-        ["hvezd", "Hvězdný Santa", 4, 250000, { k92: 3, tone: "gold", pal: ["#8B3FD9", "#FFE27A"] }],
+        ["hvezd", "Hvězdný Santa", 4, 150000, { k92: 3, tone: "gold", pal: ["#8B3FD9", "#FFE27A"] }],
       ],
       rocket: [
         ["hul", "Cukrová hůl", 1, 8000, { lim: 1, pev: 1, fl: [-27, 22, 1.2], at: [-27, 25] }],
@@ -1968,7 +2004,7 @@
         ["metla", "Ohnivá metla", 3, 0, { ach: "krampus", pev: 1, at: [-29, 26], set: "kramp" }],
         ["boure", "Sněžná bouře", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-32, 26], set: "ledkral" }],
         ["ohnkr", "Ohnivá křídla", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-34, 4], set: "fenix" }],
-        ["mlhov", "Mlhovina", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-30, 16], set: "hvezd" }],
+        ["mlhov", "Mlhovina", 4, 100000, { k92: 3, pev: 1, nofl: 1, at: [-30, 16], set: "hvezd" }],
       ],
       trail: [
         ["cukr", "Cukroví", 1, 8000, { lim: 1, pev: 1 }],
