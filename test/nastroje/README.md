@@ -1878,6 +1878,6 @@ po 30 s je dlouhé.
 - Rudý měsíc, soupeři zapíchnutí hlavou (`K85SK`): všech šest vlastní nohy i poznávací věc mělo už z K85, jen barvy nohou jsou srovnané s novou kresbou.
 - Obrys (měření jako `test59.js`): krytí kruhu zásahu 98–100 %, výška 69–78 (Kostlivec 69/70, Perníček 71/72, Sob 76/77, Shiba 76/77, Mimozemšťan a Kapybara 77/78).
 - **Kontroly:** `test59.js` 13 (nové 10–12: obrys, vlastní hlavy, ceny a „starší kus“ beze změny), `test17.js`, `test58.js`, `click.js`, `ui.js` bez chyb.
-  `test.js` hlásí „2.1: řetězy přilétají“ i na stavu před změnou. `test21.js` 213 z 214: I10 (čas kreslení soupeřů) neprošel při zátěži stroje.
+  `test.js` hlásí „2.1: řetězy přilétají“ i na stavu před změnou. `test21.js` 214 z 214 (první běh při zátěži stroje 213: I10 čas kreslení soupeřů 0,55 ms, opakování prošlo).
 - **Slabé a neověřené:** v obchodě jsou vedle sebe dva kusy se jménem „Perníček“ (starší `pern` a nový `pernik2`), jméno jsem neměnil. Saně a scény jsem neprohlížel
   obrázkem (kreslí je stejná `figure()` jako u ostatních chibi postav). Obrázky: `/home/claude/out/k92/postavy/`.
