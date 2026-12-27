@@ -2114,3 +2114,7 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - Lety bez účtu: `HST` (17) → `nr_host_let` → tabulka `nr_host`. Bezejmenné, lety jednoho člověka nejdou spojit; zkušební verze neposílá. `stary` = hrál už před K97, do nových a návratů se nepočítá. Pojistka 200 za minutu, 20 000 za den, mazání po 200 dnech.
 - Náraz letu: `sum.kd` (klíče `DTHN`), od verze 1.1.3. Úseky: roky po 40 s, Rudý měsíc po 30 s, rok 8 po 10 s.
 - SQL je ve stejném souboru jako skiny: `nr12_skiny_a_prehled.sql`. Kontroly: `test97.js`, `server/test/prehled.test.sql`; snímky `server/test/ucitelshot.js` nad `ukazka-prehled.sql`.
+
+## K98: Zombík za rok 5, Zlatý Santa za všech 8 výzev (27. 12., od verze 1.1.4)
+- `medFlag` (28): Zombík = medaile yr4 (rok 5), Zlatý Santa = všechny medaile skupiny 2. Kdo splnil starou podmínku do 27. 12. 2026 (`M98`, `M98D`, yr2 / yr4), má kus napořád.
+- Po letu, který postavu odemkl, karta `k98Karta` s Nasadit (fronta `K98.ceka`, ukáže ji `showEnd`). SQL netřeba. Kontroly test98, test12, test17.

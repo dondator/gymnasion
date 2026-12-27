@@ -118,7 +118,7 @@ U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
     "Dát hru pěti lidem a sledovat, kde přestanou|D"]),
   ("u113", "1.1.3 · 27. 12.", "Dražší postavy, odměna za rok 7 a přehled, ze kterého je vidět, jak hráči hrají.", [
     "Hvězdný Santa, Fénix a Ledový král s vlastními pohony|C", "Krampus s Ohnivou metlou za rok 7|C", "Stopa podle pohonu, poryv křídel, Bez stopy|C", "Přehled hráčů s grafy a detailem hráče|C", "Počítat i lety bez účtu, beze jména|C", "Nahrát 1.1.3 do ostré hry|C",
-    "Pustit SQL nr12_skiny_a_prehled|D", "Vybrat, za co bude Zlatý Santa a Zombík|D", "Zombík a Zlatý Santa podle výběru|C"]),
+    "Pustit SQL nr12_skiny_a_prehled|D", "Vybrat, za co bude Zlatý Santa a Zombík|D", "Zombík za rok 5, Zlatý Santa za všech 8 výzev|C"]),
   ("u12", "1.2 · do 17. 1.", "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.", [
     "Dohodnout příběh a pravidla po letech|S", "Dnešní novinky rozložit do roků 1 a 2|C", "Rok 3: rozcestí|C", "Rok 4: vítr|C", "Rok 5: tma s lucernou|C", "Rok 6: doručování, najít ovládání|S", "Rok 7: souboj s Krampusem|C",
     "Mise a úroveň hráče úplně jinak|S", "Úrovně gadgetů a novinky v obchodě|S", "Týdenní obměny Rudého měsíce|C", "Dárky postupně míň napovídají|C"]),

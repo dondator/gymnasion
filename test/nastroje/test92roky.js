@@ -79,8 +79,9 @@ const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 };
     ok('C2 jeho rekord postupu zůstává (ybest a rok se nemění)', c.yb === c.exp && c.y.yr === 12, c);
     const d = await page.evaluate(() => { const T = __t; T.menu(); T.set('yr', 6); T.set('yOld', 0); T.set('ycU', 0); T.set('yPick', true); T.menu(); T.map(); return { yv: [...document.querySelectorAll('.mpr .mpy')].map((b) => +b.dataset.yv), fin: T.yfin().fin, cl: [...document.querySelectorAll('.mpr .mpy')].map((b) => b.className.replace(/mpy|rk\d|on| /g, '')) }; });
     ok('C3 hráč v roce 6: mapa končí rokem 7 (roky 2 až 7, sedmý s otazníkem jako dřív), rok 8 na mapě není', !d.fin && d.yv.join() === '2,3,4,5,6,7' && d.cl[5] === 'qq', d);
+    await page.evaluate(() => { __t.k12do.set({ got: { yr4: '2026-12-20' } }); __t.k98.K.ceka.length = 0; }); // K98: hráč z roku 12 má kartu Zombíka ve frontě; tady jde o hráče, který ji už viděl
     const e = await domu(page, 6);
-    ok('C4 rok 6 doma jako dřív: útěk Krampuse, odemčen rok 7, žádná karta', e.sts.indexOf('ynew') >= 0 && e.y.yr === 7 && !e.fin.fin && !e.karta, [e.sts, e.y.yr]);
+    ok('C4 rok 6 doma jako dřív: útěk Krampuse, odemčen rok 7, žádná karta', e.sts.indexOf('ynew') >= 0 && e.y.yr === 7 && !e.fin.fin && !e.karta, [e.sts, e.y.yr, e.karta, e.fin]);
     E.push(...errs); await browser.close();
   }
   // ---------- D) rozložení mapy a karty na telefonu a na výšku

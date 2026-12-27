@@ -241,7 +241,7 @@
     vyzvySpl = () => vyzvy().filter((m) => medGot(m.id)).length;
   const medFlag = (f) => (f === "korunky" ? N8.korunky() : (f === "goldSanta" && vyzvySpl() === vyzvy().length) || m98Old(f) || (!!MEDF[f] && medGot(MEDF[f])));
   // K98: karta „je tvůj“ po letu, který postavu odemkl (Krampus má vlastní na konci roku 7, yFinCard)
-  const K98 = { ceka: [], T: { zombie: ["zomb", "Zombík", "Odměna za rok 5."], goldSanta: ["santaZ", "Zlatý Santa", "Splnil jsi všech 8 výzev."] } };
+  const K98 = { ceka: [], T: { zombie: ["zomb", "Zombík", "Odměna za rok 5."], goldSanta: ["santaZ", "Zlatý Santa", "Odměna za všech 8 výzev."] } };
   function k98Karta(f) {
     const q = K98.T[f],
       w = k7Win('<div class="ak-pzt">Nová postava</div><div class="yfk"><span></span><p><b>' + q[1] + ' je tvůj!</b> ' + q[2] + '</p></div><div class="yfb"><button class="ak-btn main">Nasadit</button><button class="ak-btn sec">Teď ne</button></div>', "in-w yfin");
