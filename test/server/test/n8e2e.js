@@ -15,7 +15,7 @@ function rpc(fn, args, uid) {
   const q = set ? `select coalesce(jsonb_agg(x), '[]') from ${call} x` : `select to_jsonb(${call})`;
   try {
     const out = execFileSync('psql', ['-U', 'postgres', '-d', DB, '-At', '-v', 'ON_ERROR_STOP=1', '-c',
-      `select set_config('request.jwt.claim.sub', '${uid || U}', false); set role authenticated; ${q}`], { encoding: 'utf8' }).trim().split('\n');
+      `select set_config('request.jwt.claim.sub', '${uid || U}', false); set role authenticated; ${q}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n');
     return { data: JSON.parse(out[out.length - 1] || 'null'), error: null };
   } catch (e) { return { data: null, error: { message: String(e.stderr || e.message).slice(0, 300) } }; }
 }

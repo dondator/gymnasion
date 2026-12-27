@@ -1860,3 +1860,72 @@ po 30 s je dlouhé.
 - **Odemykání** (`ODK`): Mise 5 letů, Postavy za Vesnicí / 12, Rudý měsíc za Vánicí / 20, Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40 (dřív 3, 8, 15, 20, 30 a o úsek dřív).
   Kdo už má odemčeno, o nic nepřijde. Kontroly: `test63.js`, `test4.js` 2 a 6, `test21.js` A25–A27 a C2, `test45.js`, `test7.js`.
 - **Pytel navíc**: kratší text karty. Všechny nápady majitele: `podklady/studio/NAPADY.md`. Náhledy roků 6 a 7 jsou z větve `roky67` (sloučení bez konfliktu), ve hře nejsou.
+
+## K92-ucet: hra bez účtu jako výchozí cesta, převod postupu hosta do účtu (27. 12., jen zkušební verze)
+
+**Co a proč.** Nový hráč dřív viděl formulář (přezdívka a dvakrát heslo) dřív, než si zahrál. Teď první obrazovka (`test/index.html`)
+ukáže jen logo, velké žluté HRÁT a malé „Mám účet“ (schválená varianta A). HRÁT pustí hru hned jako hosta. Účet hra nabídne až ve
+chvíli, kdy hráče baví, a když si ho založí, o nic nepřijde.
+
+**První obrazovka (`index.html`, sekce `#uvod`, třída plochy `uv`).**
+- Nepřihlášený vidí HRÁT + „Mám účet“. „Mám účet“ = dřívější formulář na záložce Přihlásit se (jde přepnout na Nový hráč), vlevo dole „‹ Zpět“.
+  Malé tlačítko „Hrát bez účtu“ zmizelo (nahradilo ho HRÁT a Zpět).
+- Přihlášený vidí dál „Hraješ jako … / Pokračovat“.
+- Výjimka: kde naposledy hrál hráč s účtem (klíč `gy-posl-test` / `gy-posl-vr` = `ucet`, zapisuje `go()`; u starších zařízení značka
+  `gy-byl` bez postupu hosta), začíná stránka na formuláři Přihlásit. Jinak by odhlášený hráč klepl na HRÁT a hrál jako host od nuly.
+- Host, který už hrál, vidí taky HRÁT. Rovnou do hry (bez mezistránky) ho stránka nepouští: jedno klepnutí navíc, ale zůstane mu
+  „Mám účet“, „Přidat na plochu“, cedulka otočení a odkaz „Úvodní stránka“ ze hry by jinak skákal hned zpátky.
+- Adresa: `?ucet=novy` (ze hry: záložka Nový hráč, Zpět = „Zpět do hry“, po založení účtu rovnou do hry), `?ucet=mam` (formulář Přihlásit).
+
+**Nabídka účtu ve hře (`UCN` v `17-js-server.js`, volá `featMenu`).** Jen host, jen v menu, jen s připojením, nikdy přes jiné okno:
+po 8. letu nebo po dokončení Lesa okno „Ulož si postup. S účtem o něj nepřijdeš a dostaneš se do žebříčku.“ s „Založit účet“ a
+„Teď ne“. Znovu nejdřív za 15 letů, nejvýš třikrát (`xm:<SID>:ucn = {n, fl}`). Trvale: Nastavení hosta má tři tlačítka vedle sebe
+(Úvodní stránka, Přihlásit se, Založit účet; třída `.nsu`). Sady kontrol okno nevidí (`navigator.webdriver`), zapne ho klíč `ucet-ukaz`.
+
+**Převod postupu (to hlavní).** Kde co je: postup v zařízení `xm:<SID>:…` (host `T-host` / `V-host`, účet `T-<id>` / `V-<id>`). U účtu
+ale dárky, koupené kusy, gadgety a vylepšení drží server (peněženka `nr_penize`, PEN.apply je do hry přepisuje) a start letu odjinud
+než od začátku server povolí jen podle letů, které viděl (`nr_start_ok`). Proto má převod dvě části:
+1. **Stránka** (`prevezmi()` v index.html) po založení účtu (jen záložka Nový hráč, jen když host v zařízení už letěl a účet tu nic
+   nemá) přepíše klíče hosta pod nový účet (bez `pen`, `penq`, `poh`, `ucn`), u hosta je smaže a nechá značku `gy-prevod = {sid, t}`.
+   Rozhodnutí: postup hosta v zařízení NEZŮSTÁVÁ. Další host tak začíná od nuly a nehraje s cizím postupem; nic se neztrácí, postup je
+   celý pod účtem. Když se úložiště zaplní, nepřepíše se nic a host má všechno dál.
+2. **Hra** (`prevod()` v N8) při prvním spojení se serverem, dřív než načte peněženku, jednou zavolá `nr_ucet_prevod(p)`. `p` = co měl
+   host (dárky, kusy, gadgety, vylepšení, věci na let, úroveň, vyzvednuté medaile, denní dárek, odemčené úseky, počítadla). Uloží si
+   ho do značky, takže se neztratí, ani když server odpoví až jindy. Hráč dostane jednu větu (`TXP`).
+- **Server** (`nr_ucet_prevod`, tabulka `nr_prevod`, nastavení `nr_cfg.prevod`): jen jednou na účet, jen do čerstvého účtu (nejvýš
+  168 h po založení). Hře nevěří víc, než je možné: jmění (dárky + ceny věcí podle ceníku) nejvýš 1 000 + 18 × sekundy ve vzduchu
+  a nejvýš 60 000; počítadla pro medaile se stropy jako lety bez připojení (jdou do `nr_stat.off`, do žebříčků nic); postup jen
+  v 1. roce (nejdál začátek 2. roku). Vyzvednuté medaile, zaplacenou úroveň a dnešní denní dárek zapíše jako vyplacené, aby je neplatil
+  podruhé. `nr_start_ok` nově uzná převzatý úsek, takže další lety jdou do žebříčku.
+- **Starý server** (hra nahraná dřív než SQL): rok, pasáže, medaile, mise, statistiky a nastavení má hráč hned (jsou v zařízení a jdou
+  do zálohy postupu). Dárky, koupené věci a vylepšení přepíše prázdná peněženka serveru; hráč uvidí „Postup máš v účtu. Dárky a
+  koupené věci se zatím nepřenesly.“ Značka je drží a hra to zkouší při každém spuštění 7 dní; po nahrání SQL se vrátí (ověřeno
+  v n8e2e). Lety z odemčených úseků do té doby server nepočítá do žebříčku („úsek není odemčený“).
+- Zkušební verze po spuštění ostré hry na server nesahá (S.ven): převod je tam jen přepsání klíčů v zařízení a nic se neztrácí.
+
+**SQL.** `test/server/nr11_ucet.sql` (výtah z `nr8_server.sql`, vyrábí `test/server/test/nr11-ucet-vyrob.py`, `spust.sh` hlídá shodu):
+tabulka `nr_prevod`, nastavení `prevod`, funkce `nr_ucet_prevod`, upravené `nr_start_ok` a `nr_postup_smaz`. Nic nemaže, jde pustit znovu.
+Vypnutí: `update public.nr_cfg set v = v || '{"zap":false}' where k = 'prevod';`
+
+**Kontroly.** `prihlaseni.js` (přepsaná na nové chování: první obrazovka ve třech velikostech, Mám účet, Zpět, vracející se host,
+odhlášený hráč, převod klíčů, převod nejde dvakrát, přihlášení do starého účtu nic nepřevezme), `test92ucet.js` (okno ve hře a
+Nastavení), `server/test/prevod.test.sql` (poctivý host, podvodník, starý účet, dvakrát, rozbitá data, vypnutí, anon),
+`server/test/n8e2e.js` (hra × místní server: po převodu stejný rok, dárky, věci; nejde dvakrát; starý server a návrat po nahrání SQL).
+`vydani.test.js`, `offline.test.js` a `test49.js` upravené na novou první obrazovku.
+
+Výsledky 27. 12.: prihlaseni.js 226 OK, test92ucet.js 33 OK, spust.sh VŠE OK (z toho prevod.test.sql 25, n8e2e.js 50), vydani.js --do + vydani.test.js
+49 OK (nad kopií repozitáře s vydáním z této větve; proti kořeni větve hlásí „kořen neodpovídá test/“, dokud se nevydá), offline.test.js 47 OK,
+test49.js 52 OK, test.js 58 OK, click.js, ui.js 93 OK, test50.js VŠE OK, test7.js 150 OK, test73.js 10 OK. Plné kontroly neběžely.
+
+**Slabé nebo neověřené.**
+- Okno „Ulož si postup“ zakryje menu tmavým podkladem. Čeká na okna, která zná (seznam tříd v `UCN.check`), ale hlášku nebo animaci
+  bez vlastního okna (třeba nová medaile v menu) může překrýt.
+- Proti skutečnému Supabase nic neběželo (jen místní PostgreSQL a podvržená knihovna). Zvlášť neověřené: že `signUp` → `register_player`
+  → přechod do hry proběhne na pomalé síti dřív, než hráč stránku zavře (když ji zavře po založení účtu a před přepsáním klíčů, postup
+  zůstane hostovi a do účtu se už sám nepřevezme).
+- Host, který jako host došel do 2. roku a dál: server mu uzná jen začátek 2. roku. Ve hře má svůj rok dál, ale lety z vyšších roků
+  server do žebříčku nepočítá, dokud je neproletí s účtem.
+- Sourozenci na jednom zařízení: založí-li si účet někdo jiný, než kdo hrál jako host, vezme si hostův postup s sebou (formulář to
+  říká větou „Postup z tohoto zařízení si vezmeš s sebou“). Volba „začít s čistým účtem“ není.
+- Strop jmění 60 000 a 7 dní jsou odhad; jdou změnit v `nr_cfg` bez nahrávání hry.
+- Písmo Baloo 2 se v kontrolách nenačte (bez sítě), snímky jsou v náhradním písmu.

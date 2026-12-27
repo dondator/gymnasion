@@ -32,12 +32,12 @@ fdump > /tmp/nr11u_pred.txt
 if $P -d nr8_test -f "$S/nr11_ucet.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr11_ucet.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr11u_pred.txt >/dev/null; then echo "OK  nr11_ucet.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr11_ucet.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
+psql -U postgres -d nr8_test -q -f "$D/prevod.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/mety.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/vanoce.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/bezp.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/chyba.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
-psql -U postgres -d nr8_test -q -f "$D/prevod.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 # předkontrola nesmí na čisté databázi nic hlásit (kromě plánovače, ten tu není)
 psql -U postgres -d nr8_test -At -f "$S/nr8_predkontrola.sql" | grep -vE '\|OK\||^7\|' | sed 's/^/SELHALO: předkontrola /' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"

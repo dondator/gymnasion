@@ -465,21 +465,22 @@
       say(pvMsg, 5200);
       pvMsg = "";
     }
+    let pvP = null; // běžící pokus (probe se může zavolat víckrát; převod se nesmí poslat dvakrát naráz)
     function prevod() {
       const m = pvCti();
-      if (!m) return Promise.resolve();
+      if (pvP || !m) return pvP || Promise.resolve();
       if (!m.p) {
         m.p = pvData();
         pvZnacka(m);
       }
-      return rpc("nr_ucet_prevod", { p: m.p })
+      return (pvP = rpc("nr_ucet_prevod", { p: m.p })
         .then((d) => {
           pvZnacka(null);
           if (d && d.ok) {
             if (d.pen) PEN.apply(d.pen);
             pvSay(d.vynechano > 0 || d.darky < d.chtel ? TXP.cast : TXP.ok);
             setTimeout(save, 600);
-          } else if (!m.r) pvSay(TXP.ne); // server odmítl (účet není čerstvý, převod už proběhl, vypnuto)
+          } else if (!(d && d.duvod === "uz")) pvSay(TXP.ne); // server odmítl (účet není čerstvý, vypnuto); „už proběhl“ = věci v účtu jsou
         })
         .catch((e) => {
           // starší server funkci nemá: značka zůstává, hráč to slyší jednou; chyba sítě = zkusit příště bez řečí
@@ -488,7 +489,8 @@
             pvZnacka(m);
             pvSay(TXP.zatim);
           }
-        });
+        })
+        .then(() => (pvP = null)));
     }
     // <<< K92-ucet
     // --- mačkání během letu: počet stisků, rozptyl délek (ms), nejkratší mezera mezi stisky (ms)

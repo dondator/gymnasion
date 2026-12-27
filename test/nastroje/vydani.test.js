@@ -107,8 +107,9 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   ok('manifest: název, start, rozsah a ikony', M.n === 'Vánoční rozvážka' && M.s === '/gymnasion/' && M.c === '/gymnasion/' && M.ic && M.ap, M);
   const W = await p.evaluate(() => navigator.serviceWorker.ready.then((q) => ({ sc: new URL(q.scope).pathname, js: new URL(q.active.scriptURL).pathname })));
   ok('service worker: /gymnasion/sw.js pro celou ostrou hru', W.sc === '/gymnasion/' && W.js === '/gymnasion/sw.js', W);
-  ok('hra bez účtu je i v ostré hře výchozí cesta (velké HRÁT, formulář až za Mám účet)', (await p.isVisible('#hrat')) && !(await p.isVisible('#f')));
-  await p.click('#mam'); await p.click('#tReg'); await p.fill('#nick', 'Dodo'); await p.fill('#pin', '123456'); await p.fill('#pin2', '123456'); await p.click('#goBtn');
+  // zařízení se starým postupem hráče s účtem (STARY): začíná na formuláři Přihlásit, hra bez účtu je za tlačítkem Zpět (velké HRÁT se kontroluje níž)
+  ok('zařízení, kde hrál hráč s účtem: formulář a Zpět i v ostré hře', (await p.isVisible('#f')) && (await p.isVisible('#zpet')) && !(await p.isVisible('#hrat')));
+  await p.click('#tReg'); await p.fill('#nick', 'Dodo'); await p.fill('#pin', '123456'); await p.fill('#pin2', '123456'); await p.click('#goBtn');
   await p.waitForSelector('#in:not([hidden])');
   ok('značka zdroje se po registraci odešle', (await rpc()).some((q) => q[0] === 'nr_zdroj' && q[1] === 'skola'), await rpc());
   await p.click('#play'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go'); await p.waitForTimeout(1500);
@@ -123,12 +124,12 @@ const KLIENT = `(() => { // podvržená knihovna Supabase; stav a volání v loc
   await p.evaluate(() => { dispatchEvent(new Event('pagehide')); }); await p.waitForTimeout(300);
   let R = await rpc(); ok('postup jde na server s verzí 4, stará rozhraní (submit_flight, lb) hra nevolá', R.some((q) => q[0] === 'nr_postup_uloz' && q[1] === 4) && !R.some((q) => /^(submit_flight|lb)$/.test(q[0]) || (q[0] === 'nr_postup_uloz' && q[1] !== 4)), R);
   await p.click('#akSetB'); await p.click('#pzI'); await p.waitForSelector('#in:not([hidden])'); ok('zpět ze hry na přihlášení', /\/gymnasion\/index\.html$/.test(p.url()), p.url());
-  await p.click('#out'); await p.waitForSelector('#zpet:not([hidden])'); await p.click('#zpet'); await p.waitForSelector('#uvod:not([hidden])'); await p.click('#hrat'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
+  await p.click('#out'); await p.waitForSelector('#zpet:not([hidden])'); await p.click('#zpet'); await p.waitForSelector('#uvod:not([hidden])'); ok('hra bez účtu je i v ostré hře (velké HRÁT a Mám účet)', (await p.isVisible('#hrat')) && (await p.isVisible('#mam')) && !(await p.isVisible('#f'))); await p.click('#hrat'); await p.waitForURL(/hra\.html$/); await p.waitForSelector('#go');
   const nR = (await rpc()).length; await p.click('#go'); await p.waitForTimeout(1500);
   ok('host: hra běží, na server nejde nic', (await rpc()).length === nR && (await p.evaluate(() => JSON.parse(sessionStorage.getItem('gy-user-vr')).sid)) === 'V-host');
   await p.goto(O + 'ucitel.html'); await p.waitForTimeout(400); ok('učitelská stránka se načte s js/sb.js', await p.evaluate(() => typeof nickEmail === 'function' && /učitel/i.test(document.title)));
   // stará karta s přihlášením staré hry (gy-user) se do nové hry bez přihlašovací stránky nedostane
-  await p.evaluate(() => sessionStorage.removeItem('gy-user-vr')); await p.goto(O + 'hra.html'); await p.waitForSelector('#f:not([hidden]), #in:not([hidden])'); ok('hra bez přihlášení (nebo se starým gy-user) vrátí na přihlášení', !/hra\.html/.test(p.url()), p.url());
+  await p.evaluate(() => sessionStorage.removeItem('gy-user-vr')); await p.goto(O + 'hra.html'); await p.waitForSelector('#uvod:not([hidden]), #f:not([hidden]), #in:not([hidden])'); ok('hra bez přihlášení (nebo se starým gy-user) vrátí na přihlášení', !/hra\.html/.test(p.url()), p.url());
   await ctx.close();
 
   // 2b) K83: po první návštěvě je v mezipaměti celý seznam a hudba; Range z mezipaměti; hudba bez připojení

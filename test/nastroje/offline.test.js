@@ -164,7 +164,7 @@ const CSS = ['vietnamese', 'latin-ext', 'latin'].map((j, i) => `/* ${j} */\n@fon
   if (FONT) { const F = await pismo(p3); ok('bez připojení: přihlašovací stránka má písmo', F.includes('loaded') && !F.includes('error'), F); }
   ok('bez připojení: obrázky přihlašovací stránky jsou vidět', await p3.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0) && document.images.length > 0));
   await snimek(p3, 'prihlaseni-neprihlaseny');
-  ok('bez připojení, nepřihlášený: formulář a tlačítko hosta, žádná chybová hláška navíc', await p3.evaluate(() => !document.getElementById('f').hidden && document.getElementById('in').hidden));
+  ok('bez připojení, nepřihlášený: velké HRÁT a Mám účet, žádný formulář ani chybová hláška navíc', await p3.evaluate(() => !document.getElementById('uvod').hidden && document.getElementById('f').hidden && document.getElementById('in').hidden && !!document.getElementById('hrat').offsetParent));
   await p3.click('#hrat'); await p3.waitForURL(/hra\.html/); ok('bez připojení: host se z přihlášení dostane do hry', await p3.waitForSelector('#go', { timeout: 10000 }).then(() => true, () => false));
   for (const a of ['?v=2', 'index.html', 'rozvazka.html', 'index.html?z=skola']) { await p3.goto(O + a).catch(() => {}); const v = await p3.waitForSelector('#uvod:not([hidden])', { timeout: 8000 }).then(() => true, () => false); ok('bez připojení: adresa ' + a + ' otevře přihlášení', v, p3.url()); }
   await p3.close();
