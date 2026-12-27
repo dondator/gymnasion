@@ -976,4 +976,15 @@
   }
   // K17 kolo 2: póza 0 = pohon vypnutý (padá), 1 = zapnutý; ve hře plynule za ~0,12 s (K17.pu), jinak podle plamene
   K17.pu = K17.gr = 0;
+  // K94 fáze mávání křídel: wp běží k cíli wg (celá čísla = klid). Stisk přidá jedno mávnutí; stisk uprostřed mávnutí ho zrychleně dokončí
+  // a hned naváže další (čeká nejvýš jedno). Při držení se cíl posouvá, takže křídla mávají plynule dál; po puštění mávnutí doběhne do klidu.
+  K17.wp = K17.wg = 0;
+  K17.wh = false;
+  const k17Wing = (dt) => {
+    if (hold && !K17.wh) K17.wg = Math.min(Math.ceil(K17.wp - 1e-6) + 1, K17.wg + 1);
+    K17.wh = hold;
+    if (hold && K17.wp >= K17.wg - 0.02) K17.wg++;
+    if (K17.wp < K17.wg) K17.wp = Math.min(K17.wg, K17.wp + dt * (K17.wg - K17.wp > 1.02 ? 5 : hold ? 2.2 : 2.8));
+    if (K17.wp > 1000) (K17.wp -= 1000), (K17.wg -= 1000);
+  };
   const k17U = (o) => (o.pu != null ? o.pu : o.flame ? 1 : 0);

@@ -438,6 +438,7 @@
     shield = false;
     S = { dist: 0, gift: 0, row: 0, near: 0, smash: 0, del: 0 };
     // K21: Rudý měsíc = let v režimu roku (bez záchytných bodů), vždy od lesa a od kola 1
+    K17.wp = K17.wg = 0;
     K21.fly = K21.on;
     K21.k = 1;
     K21.kT = 0;

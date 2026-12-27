@@ -532,6 +532,7 @@
       noLegs: sled,
       pu: st === "play" ? K17.pu : undefined,
       gr: st === "play" ? K17.gr : 0,
+      wp: st === "play" ? K17.wp : undefined,
     });
     if (sled) slFront();
     if (shield && !k10Hide()) {

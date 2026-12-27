@@ -28,6 +28,14 @@ let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'OK   ' :
   ok('12 tlačítko na kartě spustí rok 8', n.r && n.st === 'play', n);
   const x = await page.evaluate(() => { const T = window.__t; T.menu(); T.yfinDo.pick(3); T.start(); const r = T.r8().fly; T.menu(); T.k21do.pre(); T.k21do.go(); return { r, rm: T.k21().fly, r8: T.r8().fly }; });
   ok('13 po roce 8 zase běžný rok i Rudý měsíc', !x.r && x.rm && !x.r8, x);
-  ok('14 bez chyb na stránce', !errs.length, errs);
+  const w = await page.evaluate(() => {
+    const T = window.__t, K = () => T.wing93(), kr = (h, n) => { T.hold(h); for (let i = 0; i < n; i++) T.step(1 / 60); };
+    window.__god = true; T.menu(); T.set('yPick', false); T.sec(12, 0); T.start(); kr(false, 5); const o = {}, a = K();
+    kr(true, 3); kr(false, 60); o.jedno = K() - a; const b = K(); kr(false, 60); o.klid = K() - b;
+    kr(true, 3); kr(false, 5); kr(true, 3); kr(false, 90); o.dvakrat = +(K() - b).toFixed(3); const c = K();
+    for (let i = 0; i < 4; i++) { kr(true, 2); kr(false, 2); } kr(false, 120); o.rychle = +(K() - c).toFixed(3); const d = K();
+    kr(true, 120); o.drzi = +(K() - d).toFixed(2); kr(false, 60); o.cele = K() % 1; return o; });
+  ok('14 křídla: klepnutí = jedno mávnutí a klid, dvě klepnutí = dvě, držení mává dál, konec vždy v klidu', w.jedno === 1 && w.klid === 0 && w.dvakrat === 2 && w.rychle >= 2 && w.rychle <= 3 && w.drzi > 3.5 && w.drzi < 5.5 && w.cele === 0, w);
+  ok('15 bez chyb na stránce', !errs.length, errs);
   await browser.close(); console.log(bad ? 'FAIL ' + bad : 'VŠE OK'); process.exit(bad ? 1 : 0);
 })();

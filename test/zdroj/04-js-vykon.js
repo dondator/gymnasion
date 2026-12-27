@@ -160,13 +160,14 @@
       FIGC.clear();
       figS = S;
     }
+    if (o.wp != null) o.wp = L.pack === "draci" ? (Math.round(o.wp * 8) % 8) / 8 : undefined; // K94: osm předkreslených poloh křídel
     const sw = o.sw === 2 ? 2 : Math.round((o.sw || 0) / 3.5) * 3.5,
       bl = Math.floor(flame * 2) % 2,
-      ph = o.flame ? Math.floor(flame * (L.pack === "draci" ? 9 : 16)) % 4 : bl,
-      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "") + (o.gr > 0.5 ? "g" : "") + (o.pu != null ? "p" + Math.round(o.pu * 4) : "");
+      ph = o.wp != null ? 0 : o.flame ? Math.floor(flame * 16) % 4 : bl,
+      key = JSON.stringify(L) + sel.trail + "|" + sw + (o.flame ? "f" : "n") + ph + (o.noRocket ? "R" : "") + (o.noLegs ? "L" : "") + (o.gr > 0.5 ? "g" : "") + (o.wp ? "w" + o.wp : "") + (o.pu != null ? "p" + Math.round(o.pu * 4) : "");
     let sp = FIGC.get(key);
     if (!sp) {
-      if (FIGC.size > 60) FIGC.clear();
+      if (FIGC.size > 90) FIGC.clear();
       const BW = 280,
         BH = 260,
         ox = 150,

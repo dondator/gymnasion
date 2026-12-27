@@ -7,10 +7,12 @@
   // Pohyb jen z času „flame“ (žádné přechody barev ani nové stavy), takže funguje i v obchodě, v menu a z předkreslených obrázků (méně efektů).
   // Dračí křídla (set k Rytíři): při tahu rychle mávají, při klesání roztažená plachtí. Bez plamene.
   // K93: mávání asi 2× za vteřinu (dřív skoro 5×); na zemi (gr = 1) jsou křídla složená a stojí
-  K59.pk.draci = (c, T, fl, u, gr) => {
-    const fp = Math.sin(flame * (lowFx ? 17 : 13.5)),
-      a = ((0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.55) * u) * (1 - gr) - 0.62 * gr, // úhel křídla, kladný = nahoru
-      sp = (1.07 - 0.2 * u * (0.5 + fp * 0.5)) * (1 - 0.34 * gr), // nahoře se křídlo trochu složí
+  K59.pk.draci = (c, T, fl, u, gr, wp) => {
+    // K94: za letu řídí mávání fáze wp (K17.wp, celé číslo = klid): klepnutí = jedno mávnutí, držení = mává dál. Bez ní (obchod, menu) podle času.
+    const hr = wp != null,
+      fp = hr ? -Math.sin(wp * 2 * Math.PI) : Math.sin(flame * 13.5),
+      a = (hr ? 0.34 + Math.sin(flame * 5) * 0.04 + fp * 0.52 : (0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.55) * u) * (1 - gr) - 0.62 * gr, // úhel křídla, kladný = nahoru
+      sp = (hr ? 1.07 - 0.18 * Math.max(0, fp) : 1.07 - 0.2 * u * (0.5 + fp * 0.5)) * (1 - 0.34 * gr), // nahoře se křídlo trochu složí
       K = T.t === "#FFFFFF" ? T.l : T.t,
       wing = (rot, col, col2, k, back) => {
         c.save();
@@ -43,7 +45,7 @@
         if (!back) k17Poly(c, K, [-21.5, -12.5, -22.5, -21.5, -15.5, -14]);
         c.restore();
       };
-    wing(a + 0.3 * (1 - gr * 0.6) + 0.14 * u * fp, T.b2, shd(T.b2, 0.78), 1, 1);
+    wing(a + 0.3 * (1 - gr * 0.6) + 0.14 * (hr ? 1 : u) * fp, T.b2, shd(T.b2, 0.78), 1, 1);
     wing(a, T.b, T.b2, 1.1, 0);
     k17C(c, T.b2, -12, -6, 5.4);
     k17C(c, K, -12.8, -6.8, 2.3);
@@ -172,7 +174,7 @@
       u = k17U(o) * (1 - gr),
       MT = "#6F83BD",
       MT2 = "#44568F";
-    if (K59.pk[id]) return K59.pk[id](c, T, fl, u, gr);
+    if (K59.pk[id]) return K59.pk[id](c, T, fl, u, gr, o.wp);
     if (id === "jet") {
       // raketový batoh: hranatá bedna s víkem, boční ploutvička, jedna široká tryska dolů
       k17Poly(c, T.b2, [-36, 0, -45, 15, -36, 12]);

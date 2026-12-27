@@ -718,6 +718,7 @@
     // K21: na zemi (běží po sněhu) klidná letová póza, ne vyděšená padací; padá jen ve vzduchu bez tahu
     K17.pu += ((hold || y >= GROUND - 19 ? 1 : 0) - K17.pu) * Math.min(1, dt / 0.12);
     K17.gr += ((y >= GROUND - 19 && !hold ? 1 : 0) - K17.gr) * Math.min(1, dt / 0.1);
+    k17Wing(dt);
     nvHover(dt);
     if (hold && rnd() < 0.6) trail();
     if (hold && sledT <= 0) {
