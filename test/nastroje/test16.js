@@ -156,7 +156,7 @@ const { open } = require('./h.js');
       { const Q = T.y16().Y16, at = (n, h) => { yr(n, h); Y.yStartSet(h); T.start(); return T.y16(); }, bad2 = [];
         const k2 = at(2, 0), k3 = at(3, 0);
         ok('10g rychlost roku 2 a 3 z tabulky Y16.vN, hustota roku 2 z tabulky', Math.abs(k3.spK - Q.vN[3]) < 1e-9 && k2.spK === Q.vN[2] && k2.dnK === Q.dN[2][0], [k2.dnK, k3.spK]);
-        for (const n of [2, 3, 4, 5, 6, 7, 15]) { at(n, 0); const g = Math.min(Q.dMx, 1 + Q.dK7 * Math.max(0, n - 7)), q = Math.min(7, n);
+        for (const n of [2, 3, 4, 5, 6, 7, 15]) { at(n, 0); const g = 1 /* K92: rok nad 7 se neletí; hráč v roce 15 je dohraný a letí rok 7 bez přirážky dK7 */, q = Math.min(7, n);
           for (let p = 0; p < 4; p++) { if (p) { T.setT(119.98); for (let i = 0; i < 3; i++) T.step(1 / 60); } if (T.g().pas !== p) bad2.push([n, p, 'kapitola', T.g().pas]); T.setT(60); const ex = Q.dN[q][p] * g;
             if (Math.abs(T.y16().dnK - ex) > 1e-9 || Math.abs(Y.ydv('gT') - Y.y1v('gT', p, 100) / ex) > 1e-9 || Math.abs(Y.ydv('bb') - Y.y1v('bb', p, 100) * Q.sN[q][p]) > 1e-9 || Math.abs(Y.yLtK() - Q.lN[q][p]) > 1e-9) bad2.push([n, p, T.y16().dnK, ex]);
             if (ex < 0.3 || ex > 3) bad2.push([n, p, 'mimo 0,3–3', ex]); } }
