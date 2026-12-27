@@ -271,3 +271,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 
 ## Stav 27. 12. 2026 ráno – update 1.1.2 hotový ve zkušební verzi, čeká na „ano“
 - Nahrání: 1) ostré kontroly, `vydani.js`, commit kořene s OSTRA=1, push; 2) majitel hned pustí `test/server/nr11_update_1_1_2.sql`. Potom už jen vážné chyby a sbírání názorů, 1.2 = příběh po letech (NAPADY.md).
+
+## Stav 27. 12. 2026 dopoledne – 1.1.2 v ostré hře (značka v1.1.2)
+- Dominik řekl ano 27. 12. v 9:41 pod podmínkou, že se nezmění tabulky Rudého měsíce (ověřeno: RMP, rychlost, hustota i skóre shodné, SQL nr_let nemění). Křídla podle klepnutí (K94).
+- Zbývá: Dominik pustí `test/server/nr11_update_1_1_2.sql`. Pak už jen vážné chyby, 5 lidí na zkoušku, návrhy pohonů k postavám, které už ve hře jsou (nové postavy vždy i s pohonem).

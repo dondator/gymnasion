@@ -111,6 +111,12 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
 .chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:54px;padding:6px 18px 0;border-radius:16px;background:#fff;color:var(--ak-deep);box-shadow:0 5px 0 var(--ak-ice);font-size:22px;white-space:nowrap}
 .chip.dk{background:var(--ak-deep);color:#fff;box-shadow:0 5px 0 #000;cursor:default}
 #ios{font-size:20px;line-height:1.2;color:var(--ak-ice);background:var(--ak-bg);border-radius:16px;padding:12px 16px 8px}
+/* K92-ucet: první obrazovka bez formuláře (varianta A): jen velké HRÁT a malé „Mám účet“; karta tu nemá pozadí */
+.st.uv .card{left:340px;top:416px;width:600px;padding:0;gap:30px;background:none;box-shadow:none;align-items:center}
+.st.uv .btn{height:128px;margin:0;border-radius:34px;font-size:76px;gap:20px;box-shadow:0 12px 0 var(--ak-yellow-d)}
+.st.uv .btn svg{width:58px;height:58px}
+.st.uv .dva{display:flex;gap:18px}.st.uv .chg{height:62px;padding:6px 30px 0;font-size:28px;border-radius:18px;white-space:nowrap}.st.uv .chg.nov{background:#1FBF74;color:#fff;box-shadow:0 5px 0 #12834E}
+.port.uv .card{left:36px;top:560px;width:528px}.port.uv .btn{font-size:76px}
 .tag{position:absolute;right:10px;bottom:6px;font-size:13px;background:#1a2550;color:#FFD21F;padding:3px 8px 1px;border-radius:6px;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
@@ -124,9 +130,13 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
   <img class="santa" src="prihlaseni-santa.png" alt="">
   <div class="card">
     <section id="load" class="load"><div class="bar"><i></i></div><b>Načítám…</b></section>
+    <section id="uvod" hidden style="display:flex;flex-direction:column;align-items:center;gap:inherit;width:100%">
+      <button type="button" class="btn" id="hrat"><svg viewBox="0 0 24 24"><path d="M7 3.5v17a1.5 1.5 0 0 0 2.3 1.2l12-8.5a1.5 1.5 0 0 0 0-2.4l-12-8.5A1.5 1.5 0 0 0 7 3.5Z" fill="currentColor"/></svg>Hrát</button>
+      <div class="dva"><button type="button" class="chg" id="mam">Přihlásit se</button><button type="button" class="chg nov" id="nova">Registrovat</button></div>
+    </section>
     <form id="f" autocomplete="off" hidden>
       <div class="tabs"><button type="button" class="tab on" id="tLog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M2.5 22a9.5 8 0 0 1 19 0Z" fill="currentColor"/></svg>Přihlásit se</button><button type="button" class="tab" id="tReg"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>Nový hráč</button></div>
-      <p class="about">Pomoz Santovi dohnat Krampuse. Vymysli si přezdívku a heslo, e-mail nepotřebuješ.</p>
+      <p class="about" id="about">Pomoz Santovi dohnat Krampuse. Vymysli si přezdívku a heslo, e-mail nepotřebuješ.</p>
       <div class="row2">
         <div><label for="nick">Přezdívka</label><div class="in" id="nickW"><input id="nick" maxlength="16" autocapitalize="words" spellcheck="false"><span class="cnt" id="cnt">0 / 16</span></div></div>
         <div><label for="pin">Heslo <small id="pinS" hidden>(aspoň 6 znaků)</small></label><div class="in" id="pinW"><input id="pin" maxlength="30" type="password"><button type="button" class="eye" data-for="pin" aria-label="Ukázat heslo"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#050D2E" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#050D2E"/></svg></button></div></div>
@@ -149,7 +159,7 @@ label small{text-transform:none;letter-spacing:0;font-size:19px}
     </section>
   </div>
   <div class="top"><button class="chip" id="inst" hidden>Přidat na plochu</button><span class="chip dk" id="rot" hidden><svg width="26" height="26" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="2.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 21a9 9 0 0 0 15 0" fill="none" stroke="#FFD21F" stroke-width="2.2" stroke-linecap="round"/></svg>Otoč telefon naležato</span></div>
-  <button type="button" class="guest" id="host" hidden>Hrát bez účtu</button>
+  <button type="button" class="guest" id="zpet" hidden>‹ Zpět</button>
 </div></div>
 <script>
 // Zkušební verze = true (test/), ostrá hra = false. Přepíná jen test/nastroje/vydani.js, ručně neměnit.
@@ -212,9 +222,10 @@ BG.src = "prihlaseni-bg.jpg";
 function show(id) {
   // po přihlášení zavřít klávesnici (políčko zmizí) a srovnat odrolování a velikost (iPhone)
   if (id !== "f" && typing()) document.activeElement.blur();
-  ["load", "f", "in"].forEach((x) => ($(x).hidden = x !== id));
+  ["load", "f", "in", "uvod"].forEach((x) => ($(x).hidden = x !== id));
   $("st").classList.toggle("reg", id === "f" && reg);
-  $("host").hidden = id !== "f";
+  $("st").classList.toggle("uv", id === "uvod");
+  $("zpet").hidden = id !== "f";
   fitS();
 }
 // --- K34: značka zdroje z odkazu ?z=slovo (vlna testu). Pamatuje se v zařízení nejvýš 14 dní do založení účtu, pak se uloží
@@ -277,6 +288,7 @@ function mode(r) {
   $("again").hidden = !reg; $("pinS").hidden = !reg; $("pin2").value = "";
   $("goT").textContent = reg ? "Založit účet" : wait() ? "Počkej " + wait() + " s" : "Přihlásit";
   $("goBtn").disabled = !reg && wait() > 0;
+  $("about").textContent = hostHral() ? "Vymysli si přezdívku a heslo. Postup z tohoto zařízení si vezmeš s sebou." : "Pomoz Santovi dohnat Krampuse. Vymysli si přezdívku a heslo, e-mail nepotřebuješ.";
   setMsg("");
   $("st").classList.toggle("reg", reg && !$("f").hidden);
   fitS();
@@ -304,9 +316,35 @@ function failed() {
 async function nickKnown(nick) {
   try { const r = await sb.rpc("nr_ucet_je", { p_jmeno: nick }); return r.error || typeof r.data !== "boolean" ? null : r.data; } catch (e) { return null; }
 }
-// K45: zařízení, kde se ještě nikdo nepřihlásil, začne na záložce Nový hráč. Pozná se podle značky z přihlášení,
-// u dřívějších hráčů podle postupu uloženého pod jiným jménem než host.
-const BYL = "gy-byl";
+// K45: jestli se na zařízení už někdo přihlásil, se pozná podle značky z přihlášení, u dřívějších hráčů podle postupu
+// uloženého pod jiným jménem než host.
+// K92-ucet: HRA BEZ ÚČTU JE VÝCHOZÍ CESTA. Kdo není přihlášený, vidí jen velké HRÁT (hraje hned jako host) a malé „Mám účet“
+// (formulář jako dřív, z něj Zpět). Výjimka: zařízení, kde naposledy hrál hráč s účtem (POSL; u starších podle BYL bez postupu
+// hosta), začne na formuláři, aby odhlášený hráč omylem nezačal hrát jako host od nuly.
+// Adresa: ?ucet=novy = host přišel ze hry založit účet (záložka Nový hráč, po založení rovnou zpět do hry), ?ucet=mam = formulář.
+// PŘEVOD POSTUPU: když si účet založí někdo na zařízení, kde host už hrál, postup hosta (klíče xm:T-host:… / xm:V-host:…) se
+// přepíše pod nový účet a u hosta se smaže (další host začíná od nuly, ne s cizím postupem). Značka gy-prevod řekne hře,
+// ať dárky a koupené věci jednou pošle serveru (nr_ucet_prevod, viz N8 ve hře). Bez postupu hosta se nic nepřevádí.
+const BYL = "gy-byl", POSL = ZKUS ? "gy-posl-test" : "gy-posl-vr", PRE = ZKUS ? "T-" : "V-", HS = "xm:" + PRE + "host:";
+const UCET = (() => { try { return new URLSearchParams(location.search).get("ucet") || ""; } catch (e) { return ""; } })();
+function hostHral() { try { return (+localStorage.getItem(HS + "fl") || 0) > 0; } catch (e) { return false; } }
+function naposledy() { try { return localStorage.getItem(POSL); } catch (e) { return null; } }
+function prevezmi(id) {
+  const na = "xm:" + PRE + id + ":", K = [], N = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(HS)) K.push(k); else if (k && k.startsWith(na)) N.push(k); }
+    if (!K.length || N.length) return false; // účet už v zařízení něco má: nepřepisovat
+    // peněženka a fronta serveru (pen, penq), pořadí u poháru (poh) a počítadlo nabídky účtu (ucn) k účtu nepatří
+    for (const k of K) { const c = k.slice(HS.length); if (!/^(pen|penq|poh|ucn)$/.test(c)) { N.push(na + c); localStorage.setItem(na + c, localStorage.getItem(k)); } }
+    localStorage.setItem("gy-prevod", JSON.stringify({ sid: PRE + id, t: Date.now() }));
+    for (const k of K) localStorage.removeItem(k);
+    return true;
+  } catch (e) {
+    // plné úložiště: nic napůl, hostův postup zůstává, kde byl
+    try { for (const k of N) localStorage.removeItem(k); } catch (x) {}
+    return false;
+  }
+}
 function nekdoByl() {
   try { return !!localStorage.getItem(BYL) || Object.keys(localStorage).some((k) => /^xm:(?!([TV]-)?host:)/.test(k)); } catch (e) { return true; }
 }
@@ -351,8 +389,11 @@ $("f").addEventListener("submit", async (ev) => {
       }
     }
     fails = 0;
+    const novy = reg;
     me = await loadProfile(nick);
     if (!me) throw new Error("Účet se nepodařilo dokončit.");
+    if (novy && hostHral()) prevezmi(me.id);
+    if (novy && UCET === "novy") { try { localStorage.setItem(BYL, "1"); } catch (e) {} return go(me.id, me.display_name); } // ze hry rovnou zpět do hry
     openIn();
   } catch (e) {
     setMsg(/Heslo |Účet/.test(e.message || "") ? e.message : errCz(e));
@@ -385,11 +426,17 @@ document.querySelectorAll(".eye").forEach((b) => b.addEventListener("click", () 
 // oddělený postup: zkušební verze klíč gy-user-test a předpona T-, ostrá gy-user-vr a V- (stará hra měla gy-user bez předpony,
 // její postup v zařízení tak zůstane nedotčený pro případ návratu)
 function go(id, name) {
+  try { localStorage.setItem(POSL, id === "host" ? "host" : "ucet"); } catch (e) {}
   sessionStorage.setItem(ZKUS ? "gy-user-test" : "gy-user-vr", JSON.stringify({ sid: (ZKUS ? "T-" : "V-") + id, name, cls: "Web", teach: false, web: true, test: ZKUS, t: new Date().toISOString() }));
   location.href = "hra.html";
 }
 $("play").addEventListener("click", () => go(me.id, me.display_name));
-$("host").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
+$("hrat").addEventListener("click", (e) => { e.preventDefault(); go("host", "Host"); });
+$("mam").addEventListener("click", () => { mode(false); show("f"); });
+$("nova").addEventListener("click", () => { mode(true); show("f"); });
+// Zpět z formuláře: na první obrazovku; kdo přišel ze hry založit účet, vrací se do hry jako host
+$("zpet").addEventListener("click", (e) => { e.preventDefault(); if (UCET === "novy") return go("host", "Host"); setMsg(""); show("uvod"); });
+if (UCET === "novy") $("zpet").textContent = "‹ Zpět do hry";
 $("out").addEventListener("click", async () => {
   jaUloz(null);
   try { await sb.auth.signOut(); } catch (e) {}
@@ -402,7 +449,6 @@ const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standa
 if ((/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !standalone) $("ios").hidden = false;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
-  if (!nekdoByl()) mode(true);
   try {
     if (typeof sb === "undefined") throw new Error("Nejde se spojit se serverem. Zkontroluj internet.");
     // K83: bez připojení se nečeká (knihovna zkouší vypršelé přihlášení obnovit až půl minuty); při slabém signálu nejvýš 6 s
@@ -411,7 +457,11 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
     me = await (ja ? Promise.race([lp, new Promise((f) => setTimeout(f, 6000, null))]) : lp);
     if (!me) me = jaCti(); // přihlášení v zařízení trvá, jen se nedalo ověřit
   } catch (e) { me = /zablokovan/.test(String(e && e.message)) ? null : jaCti(); if (!me) setMsg(errCz(e)); }
-  me ? openIn() : show("f");
+  if (me) return openIn();
+  if (UCET === "novy" || UCET === "mam") { mode(UCET === "novy"); return show("f"); }
+  const p = naposledy();
+  if (p === "ucet" || (p == null && nekdoByl() && !hostHral())) { mode(false); return show("f"); }
+  show("uvod");
 })();
 </script>
 </body>
