@@ -1,4 +1,4 @@
-// K92-roky: obrázky vzhledu překážek podle roku. node k92shot.js [složka] ['{"arch":[2,3,4,5,6,7],"detail":[0,6,7],"vp":[1280,720]}']
+// K92-roky: obrázky vzhledu překážek podle roku. node k92roky-shot.js [složka] ['{"arch":[2,3,4,5,6,7],"detail":[0,6,7],"vp":[1280,720]}']
 // arch = rok N: 4 krajiny v letu na jednom archu (rokshot.js), detail = galerie všech překážek a střel v jednom vzhledu (0 = rok 1),
 // detail roku 6 a 7 se složí vedle roku 1 (detail-rokN-vedle-roku-1.png).
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), { open } = require('./h.js');

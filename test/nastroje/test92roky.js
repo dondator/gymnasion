@@ -1,5 +1,5 @@
 // K92-roky: vzhled překážek podle roku (jen kresba), konec hry po 7. roce („Pokračování brzy“), výběr roku 1–7 po dohrání, hráči v roce 8 a dál.
-// node test92roky.js   (obrázky: k92shot.js, k92konec.js)
+// node test92roky.js   (obrázky: k92roky-shot.js, k92konec.js)
 const { open } = require('./h.js'), { domu } = require('./k92konec.js');
 const LS0 = { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3 };
 (async () => {
