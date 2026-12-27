@@ -107,12 +107,12 @@ function mock(sid) {
     await shot('menu-vybava');
     await nastav({ one: { head: 1, sh: 2 }, d: 0, gad: [] });
     r = await rada(); ok(T + 'řada výbavy: oba štíty, bez dárků', r.min >= 12 && !r.o.length, r);
-    await ev(() => { __t.set('nFl', 20); __t.sec(3); __t.menu(); }); await W(150);
+    await ev(() => { __t.set('nFl', 30); __t.sec(4); __t.menu(); }); await W(150); // K90: Náskok a Štít za Předměstím / 28, Gadgety za Centrem / 40
     r = await rada(); ok(T + 'řada výbavy se zamčenými Gadgety', r.min >= 12 && !r.o.length && r.n === 4, r);
     await shot('menu-gadgety-zamcene');
     await page.click('.dl4 .odG'); await W(100);
     ok(T + 'klepnutí na zamčené Gadgety řekne kdy', await ev(() => /Odemknou se/.test((document.querySelector('.n8say') || {}).textContent)));
-    await ev(() => { __t.set('nFl', 8); __t.sec(2); __t.menu(); }); await W(150);
+    await ev(() => { __t.set('nFl', 20); __t.sec(3); __t.menu(); }); await W(150); // K90: Rudý měsíc za Vánicí / 20
     r = await rada(); ok(T + 'zamčený Náskok a Štít: věta čitelná', r.min >= 12 && !r.o.length, r);
     await shot('menu-naskok-zamceny');
     await nastav({ d: 3280, one: {}, gad: [], own: [] });
@@ -207,7 +207,7 @@ function mock(sid) {
     await ctx.setOffline(false);
     await ev(() => { __t.set('nFl', 1); __t.sec(0); __t.k4do.shop('up'); }); await W(100);
     ok(T + 'zamčené Postavy: v Dílně není tlačítko Šatna', await ev(() => !!document.querySelector('.dil') && !document.querySelector('#dlS')));
-    await satna(); ok(T + 'zamčená Šatna: zámek s podmínkou, nic ke koupi', await ev(() => /Odemknou se za Lesem/.test(document.querySelector('.sat .sh-lockp').textContent) && !document.querySelector('.sh-cd')));
+    await satna(); ok(T + 'zamčená Šatna: zámek s podmínkou, nic ke koupi', await ev(() => /Odemknou se za Vesnicí/.test(document.querySelector('.sat .sh-lockp').textContent) && !document.querySelector('.sh-cd')));
 
     // --- zbylá místa starého obchodu (Gadgety, Na let) vracejí do Dílny a Šatny
     await otevri(); await satna('gad');

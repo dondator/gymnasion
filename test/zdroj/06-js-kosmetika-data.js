@@ -1213,6 +1213,7 @@
     // sety: pohon → postava; kdo má na sobě obojí, tomu pohon za letu jiskří v barvě setu
     SET: { draci: ["rytir", "#FFD21F"], delo: ["pirat", "#1FB5A8"] },
     ZAKL: "zakl", // id výchozí barvy (u základní rakety z dřívějška „grey“)
+    prev: {}, // "rocket:jet" → barva nasazená před posledním nákupem barvy (kdyby server nákup odmítl)
   };
   for (const id in K92.B) {
     const it = SHOP.rocket[1].find((x) => x[0] === id);

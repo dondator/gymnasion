@@ -8,7 +8,7 @@ const { open } = require('./h.js');
     const G = __gyArt, N = G.K59, T = __t, out = [], ok = (n, c, x) => out.push([n, !!c, x]), cen = T.pendo.cenik().kos;
     const vyd = {}, zas = {};
     for (const k in N.IT) { vyd[k] = N.IT[k].map((q) => q[0]).filter((id) => N.on(k, id)); zas[k] = N.IT[k].map((q) => q[0]).filter((id) => !N.on(k, id)); }
-    ok('1 vydáno 6 postav, 1 pohon, 2 stopy', vyd.char.join() === 'medved,sob2,cert,pernik2,rytir,pirat' && vyd.rocket.join() === 'hul' && vyd.trail.join() === 'cukr,silv', vyd);
+    ok('1 vydáno 6 postav, 3 pohony (K92: Dračí křídla, Lodní dělo), 2 stopy', vyd.char.join() === 'medved,sob2,cert,pernik2,rytir,pirat' && vyd.rocket.join() === 'hul,draci,delo' && vyd.trail.join() === 'cukr,silv', vyd);
     ok('2 vydané kusy jsou v obchodě i v ceníku', Object.keys(vyd).every((k) => vyd[k].every((id) => cen[k + ':' + id] > 0 && G.SHOP[k][1].some((q) => q[0] === id))));
     ok('3 zásoba není v obchodě ani v ceníku', Object.keys(zas).every((k) => zas[k].every((id) => !(k + ':' + id in cen) && !G.SHOP[k][1].some((q) => q[0] === id))), zas);
     // měření obrysu a krytí kruhu zásahu r = 15 (stejný pro všechny postavy, kresba ho nemění)

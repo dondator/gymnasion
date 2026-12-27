@@ -1059,7 +1059,8 @@
   function trail() {
     const pk = sel.rocket,
       fl = pk === "rk" || pk === "tanks" || (K17P[pk] === 1 && pk !== "prop");
-    if (sel.trail === "fire" && !fl) return;
+    // K92: pohon bez plamene jiskry nedělá, ale náhodu hry spotřebuje stejně jako pohon s plamenem (stejná trať s každým pohonem)
+    if (sel.trail === "fire" && !fl) return void mkTrail("fire", 0, 0);
     const o = {
       rk: [-26, 22],
       tanks: [-28, 22],

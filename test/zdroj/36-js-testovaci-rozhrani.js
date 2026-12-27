@@ -140,7 +140,14 @@
       k12: () => ({ S: S12, M: M12, n: medCnt(), N: MEDN, wait: medWait(), meds: MEDS.map((m) => ({ id: m.id, n: m.n, t: m.t.slice(), r: m.r.slice(), v: m.v(null), lv: medLv(m) })), dthN: DTHN, pub: statPublic(), flags: Object.keys(MEDF).filter(medFlag), q: medQ, nw: medNew.slice() }),
       k12do: { medCheck, medClaim, medFin, medSilent, statSpend, achHas, medFlag, statPublic, open: bdgOpen, stat: statOpen, statTop, set: (o) => { if (o.S) Object.assign(S12, o.S); if (o.got) M12.got = o.got; if (o.clm) M12.clm = o.clm; } },
       // K17: kosmetika (stav, přímá volání; hide = true skryje postavu, "pk" jen pohon – měření kontrastu)
-      k17: () => ({ K17, sel: Object.assign({}, sel), own: own.slice(), bank, L: loadout(), look: k17Look(loadout()), lim: k17LimOn(), day: k17Day(), list: Object.fromEntries(Object.keys(SHOP).map((c) => [c, SHOP[c][1].map((it) => ({ id: it[0], n: it[1], r: it[2], p: it[3], m: it[5] || {}, has: has(c, it[0]), sale: k17Sale(c, it[0]), st: k17State(c, it[0]) }))])), vis: Object.fromEntries(Object.keys(SHOP).map((c) => [c, k17List(c).map((it) => it[0])])), RAR, TONE }),
+      k17: () => ({ K17, sel: Object.assign({}, sel), own: own.slice(), bank, L: loadout(), look: k17Look(loadout()), lim: k17LimOn(), day: k17Day(), list: Object.fromEntries(Object.keys(SHOP).map((c) => [c, SHOP[c][1].map((it) => ({ id: it[0], n: it[1], r: it[2], p: it[3], m: it[5] || {}, has: has(c, it[0]), sale: k17Sale(c, it[0]), st: k17State(c, it[0]) }))])), vis: Object.fromEntries(Object.keys(SHOP).map((c) => [c, k17List(c).map((it) => it[0])])), RAR, TONE, PB, K92, vars: Object.fromEntries(SHOP.rocket[1].filter((it) => it[4]).map((it) => [it[0], it[4].map((v) => ({ id: v[0], n: v[1], p: v[2], buy: !!v[6], has: hasV("rocket", it[0], v[0]) }))])), srv92: k92Srv() }),
+      // K92 (test92-rakety.js): čas kresby, pohon sám, kolekce, vzhled pro server, vzhled soupeře, méně efektů
+      flame92: (v) => (flame = v),
+      pack92: (c, L, o) => pack(c, L, o || {}),
+      col92: () => COL().concat(colC),
+      look92: () => { const L = loadout(); return JSON.stringify({ c: L.char, cv: L.cv, p: L.pack, pv: L.pv }); },
+      k85look92: (s) => k85Look(s),
+      low92: (v) => setLowFx(v),
       k17do: {
         hide: (v) => (K17.hide = v),
         fig: (c, L, o) => figure(c, L, o || {}),
@@ -152,6 +159,9 @@
         sync: k17Sync,
         flag: k17SetFlag,
         tone: (L) => k17Look(L || loadout()),
+        tone92: (L) => k92Tone(L || loadout()), // K92: barva pohonu
+        buyV: (id, v) => k92Buy("rocket", id, v),
+        set92: (L) => k92Set(L || loadout()),
         trail: (k, n) => { const L = loadout(), sd = seed; seed = 7; K17.fp = k92Tone(L).fl; K17.pa = k92Pal(L); const r = []; for (let i = 0; i < (n || 20); i++) r.push(k === "fire" ? mkTrail("fire", 0, 0) : k17Trail(k, 0, 0, L)); seed = sd; return r.map((p) => ({ c: p.c, sh: p.sh })); },
         reload: () => location.reload(),
       },

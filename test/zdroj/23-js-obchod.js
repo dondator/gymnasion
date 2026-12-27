@@ -256,6 +256,7 @@
   function k92Buy(cat, id, v) {
     const q = (vars(cat, id) || []).find((x) => x[0] === v);
     if (!q || !q[6] || !has(cat, id) || hasV(cat, id, v) || !k92Srv() || bank < q[2]) return false;
+    K92.prev[cat + ":" + id] = curV(cat, id);
     bank -= q[2];
     statSpend(q[2]);
     own.push("v:" + cat + ":" + id + ":" + v);
