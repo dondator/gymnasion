@@ -1168,6 +1168,16 @@
 "id": "upd.u113.8",
 "t": "Zombík za rok 5, Zlatý Santa za všech 8 výzev",
 "w": "Claude"
+},
+{
+"id": "upd.u113.9",
+"t": "Vybrat, jak hráčům ukazovat novinky",
+"w": "Dominik"
+},
+{
+"id": "upd.u113.10",
+"t": "Seznam novinek v Nastavení místo vyskakování",
+"w": "Claude"
 }
 ]
 },
