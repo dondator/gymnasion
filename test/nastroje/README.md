@@ -1887,3 +1887,61 @@ po 30 s je dlouhé.
 - **Slabé a neověřené**: na skutečném telefonu nezkoušeno (jen Chrome v rozměrech telefonu); výkon neměřen (`perf.js`), kresba křídel jsou 2 plochy a 2 čáry navíc. Karta hráče, žebříček a zapíchnutí soupeři
   kreslí jen hlavu nebo postavu bez pohonu, cizí pohon tedy není nikde vidět. Hra spuštěná ve starší verzi nový pohon nezná a přepne hráče na základní raketu. Balónky, Prskavka a Motýlí křídla (zásoba) barvy nemají.
   Jiskry setu a kouř děla se s „méně efektů“ nekreslí. Ceny barev a výběr barev u typů jsou návrh.
+
+## K80: rok 6 Perníkový svět, rok 7 Hvězdná cesta (26. 12. na větvi `roky67`; 27. 12. schváleno a přeneseno do částí, viz K92-roky)
+- **Mechanismus** stejný jako roky 2–5: `rokPal(n)` zapne `R6` / `R7`, barvy = `ROKPAL[6]` / `ROKPAL[7]`, dopočítané z noční sady při prvním použití (`r6Mk`, `r7Mk`;
+  seznam výrobců sad `ROKMK`). Herní vrstva, trať, zásahy, skóre a sníh na zemi beze změny (`trat.js` `ROKY='[0,2,5,6,7,8,-1]' LETU=3` shodné s verzí před K80).
+- **Rok 6 „Perníkový svět“**: modré kulisy do tlumené perníkové hnědé, světlé modré do krémové polevy (`r6Col`; hotové pruhy a blízké kulisy stejnou cestou jako rok 3,
+  `r3Ctx`), teplá švestková obloha, čepice hor = poleva, poleva stékající z hřebenů kopců (`r6Ice`, součást předkresleného pruhu), na hřebenech cukroví místo smrčků
+  (`r6Far`: perníkový stromeček, želé bonbon, lízátko), měsíc jako máslová sušenka (`MOONC.p`), nad mraky cukrová vata, na pólu kostky cukru a čokoládové moře,
+  ve městě čokoládová silnice, kouř z komínů teplý. Za snímek nic navíc.
+- **Rok 7 „Hvězdná cesta“**: skoro černá obloha, všechny hvězdy (`star 1.5`), Mléčná dráha a asi 800 drobných hvězd v jednom pomocném plátně (`r7Sky`, kreslí se jen do
+  uložené oblohy v `bgSkyPaint`, za letu se tedy nekreslí vůbec), místo měsíce planeta s prstencem (`r7Planet`, jeden předkreslený obrázek), kulisy tmavé modrofialové
+  (`r7Col`), bez pruhů mraků, jednou za 7,3 s krátká padající hvězda (`r7Shoot`, jeden trojúhelník, jen z času `flame`, žádná náhoda).
+  Úsporný režim: jednobarevná obloha, stojící hvězdy jako jeden obrázek (`st7`), planeta, bez Mléčné dráhy a bez padající hvězdy.
+- **Rok 8 a další** střídají vzhledy roků 2–7 dokola (`rokVz`: 8 = Soumrak, 9 = Svítání, 10 = Bouře, 11 = Cesta zpět, 12 = Perníkový svět, 13 = Hvězdná cesta, 14 = Soumrak…).
+  Jen vzhled (a zvuk bouře u vzhledu 4): blesky roku 4 (`k43On`) zůstávají jen v roce 4. Pozor: vzhled Bouře žene vločky rychleji, ty berou náhodu, takže v roce 10, 16…
+  vyjde při pevném semínku jiná trať než před K80 (pravidla trati stejná; ostatní roky shodné).
+- **Rudý měsíc beze změny**: `kolN` vrací pro kolo 2 a pro kola 6+ noc (kola 3–5 jako dřív), `rokLook` bere v Rudém měsíci `kolN`.
+- **Mapa roků**: karty roku 6 a 7 mají jméno (`YRN`) a malou kresbu krajiny přímo v `hra.html` (`YRS`, SVG v `background-image`, žádný nový soubor); rok 8+ ukazuje
+  náhled vzhledu, který střídá (`rok-2.jpg` … `rok-5.jpg`, kresby 6 a 7). `rok-0.jpg` už mapa nepoužívá (soubor zůstává). Dlouhé jméno na kartě se zalomí (`.mpy>em`).
+  Až bude chtít majitel fotku ze hry místo kresby: `node nahledy.js '[[6,0,62],[7,0,62]]'`, zvednout `YRV` na 7 a nové `rok-6.jpg`, `rok-7.jpg` přidat i do ostré hry.
+- **Nástroje**: `rok67shot.js` (4 kapitoly za letu 1280×720, les 844×390, úsporný režim, mapa; výstup `/home/claude/out/roky67/`), `rokshot.js` umí oba roky (`"yr":6`).
+  Háček `__t.rok()` vrací navíc `R6`, `R7`, `vz` (= `rokVz`), `kol` (= `kolN`).
+- **Upravené kontroly** (K80 je oprávněně mění): `test42.js` (rok 7 už není noční: nově rok 6 → 6, 7 → 7, 8 → 2, 9 → 3, 13 → 7, 14 → 2 a vzhled kol Rudého měsíce
+  0,0,3,4,5,0,0,0,0; 27 OK), `test48.js` (roky 6 a 7 mají vlastní sadu a přepínače `R6` / `R7`; 16 OK), `test50.js` bod 13 (karty roku 6 a 7 mají kresbu, ne `rok-0.jpg`; 64 OK).
+- **Měření** (`perf.js '{"yrs":[1,2,5,6,7],"secs":30}'`, medián celého snímku v ms, všechny kapitoly): rok 1 2,6 · rok 2 2,4 · rok 5 3,1 · rok 6 2,2 · rok 7 2,0.
+
+## K92-roky: vzhled roků 6 a 7 ve hře, překážky podle roku, konec po 7. roce (27. 12., větev `k92-roky`)
+- **Vzhled roků 6 a 7 (K80) je ve hře.** Větev `roky67` měnila ještě nerozdělenou `hra.html`; tři-cestné sloučení (`git merge-file`) šlo bez konfliktu a jeho rozdíl je
+  rozepsaný do částí (`01-css-f`, `04-js-vykon`, `13-js-mapa`, `31-js-svet-vzhled-roku`, `32-js-svet-kresleni`, `36-js-testovaci-rozhrani`). Složená hra byla po přenosu
+  bajt po bajtu stejná jako sloučený soubor. Z větve převzato `rok67shot.js`, úpravy `test42/48/50` a oddíl K80 výše.
+- **Překážky podle roku** (`33-js-kresba-prekazky.js`, blok K92). Mění se jen kresba: každá překážka a střela si pamatuje vzhled území (`o.lk`, `b.lk` = `akLkOf(x)`, dřív jen
+  visící překážky). Předkreslené obrázky se kreslí přes `akV(lk, …)`: plátno obrázku převádí každou výplň a tah funkcí `akMap(lk, barva)` (pravidla `AKR[lk]` nad odstínem,
+  sytostí a světlostí; výsledky se pamatují). Trámy se kreslí přímo, proto `akSw(lk, …)` na chvíli vymění sadu `AK` za přepočítanou a vrátí ji. Klíč obrázku nese vzhled
+  (`akVK` = `v6` apod.), v roce 1 a v noci jsou klíče i kresba beze změny. Zásoba `AKS` má dál strop 420 obrázků (pak se celá zahodí) a maže se při změně měřítka.
+  - Roky 2 až 5 = posun barev: ledově modré a cihlové odstíny. Soumrak led do levandulové, Svítání do tyrkysové (růžový led proti růžovému nebi zanikal), Bouře do ocelově
+    šedé, Cesta zpět do mátové. Žlutá výstraha, bílá, červená dárků a tvrdý stín se nemění; fialové bouřkové sloupy a věže z K43 / K64 zůstávají.
+  - Rok 6 cukroví: rampouchy z polevy na perníkové římse s bonbony, perníkové komíny, sloup cukrové vaty místo bouřkového mraku, perníkový trám s bílou polevou (les),
+    tabulka čokolády v červeném obalu (město), větrový bonbon místo sněhové koule, čokoládová kulička místo ledové, perníkový ptáček místo holuba (`akCandy6`, `akBird6`).
+  - Rok 7 krystaly: hranaté krystaly ve všech krajinách s hvězdným prachem na římse, broušený krystal místo cukrové hole, meteor místo sněhové koule (`akMeteor7`),
+    blesky a žluté díly do ledově azurové, cihly do fialovomodré.
+  - **Zásahy, trať a obtížnost beze změny**: `ROKY='[0,2,3,4,5,6,7,-1]' LETU=3 node trat.js` před a po = shodný otisk (24 letů, 1765 překážek).
+  - **Rudý měsíc**: překážky berou vzhled území kola (`kolN`), tedy kola 3 až 5 mají posun barev svého roku, kola 2 a 6+ zůstávají noční jako kulisy (K80 nechalo
+    kola 6+ noční schválně). Perníkové ani krystalové překážky se v Rudém měsíci neobjeví.
+  - Nedotčeno: ledová brána (`mgDraw`), řetězy, blesky z nebe, dárky, bonusy, výstražný trojúhelník. Jiný pohyb překážek patří do 1.2.
+- **Konec po 7. roce** (`14-js-roky.js` `YMAX`, `yFin`, `yLast`, `yFinPick`, `yFinLoad`; `16-js-prechod-krajin.js` `yHomeEnd`, `yFinCard`).
+  - První dolet domů v roce 7: finále jako obvykle, útěk Krampuse se nehraje (`C3.next` vypnuté, stav `ynew` nenastane), `yr` se zvedne na 8 = „dohráno“ a přes obrazovku
+    po letu přijde karta „Dohnal jsi Krampuse / Pokračování brzy…“ s tlačítkem Vybrat rok (menu + mapa). Rok 8 se nikdy neletí.
+  - Dohraný hráč (`yr > 7`, tedy i ten, kdo už byl v roce 8 a dál) hraje vždy „starší rok“: `yP()` = vybraný rok 2 až 7 (všechny záchytné body odemčené) nebo rok 1.
+    Výběr se pamatuje v `xm-santa-yfs` (výchozí 7). `yr`, `ybest`, skóre postupu a medaile se nemění, nic se nepřevádí.
+  - Mapa: nejvýš 7 roků (řada končí rokem 7, karta roku 8 zmizela). Po dohrání je vidět všech 7 karet naráz, místo šipek štítek „Pokračování brzy“; klepnutí na kartu roku
+    rovnou vybere, co poletí Hrát (od začátku roku; tlačítko Hrát ukazuje „Rok N · 1/8“), mapa zůstane otevřená kvůli startu ze záchytného bodu.
+  - Odměny za opakované dokončení roku beze změny: každý dolet domů v roce dává domov 1 000 + rok 1 500 (`PENC`), i opakovaně a i ve starším roce.
+  - Server beze změny: starší rok má na serveru všechno odemčené (`nr_start_ok`), hra posílá rok letu nejvýš 7, dohraný rok 7 = `nr_skore(7, 480)`. SQL není potřeba.
+- **Kontroly**: `test92roky.js` (A barvy, klíče, zásoba, tvary; B dolet v roce 7, karta, mapa, výběr roku, nové načtení, opakovaný dolet; C hráč v roce 12 a v roce 6;
+  D rozložení 844×390, 667×375, 390×844). Obrázky: `k92roky-shot.js` (archy roků, galerie překážek), `k92konec.js` (karta, mapa, menu, Rudý měsíc).
+- **Slabé a neověřené**: hráč, který už byl v roce 8+, kartu „Pokračování brzy“ sám neuvidí (jen štítek v mapě). Scény se dál počítají podle `yr` (`csYr`), takže dohraný
+  hráč vidí celé finále každého staršího roku jednou a pak zkrácené. Jména `Rok 8+` v žebříčku u hráčů, kteří tam už byli, zůstávají. Perníkový trám a komín proti
+  hnědým kulisám roku 6 drží bílá poleva a tvrdý stín, kontrast je nižší než u roku 1. Výkon (`perf.js '{"yrs":[1,6,7],"secs":20}'`, medián snímku na vytíženém stroji): rok 1 3,2 ms · rok 6 3,0 · rok 7 2,3; jen jedno měření.
+  `test19.js` E6 (zámek Rudého měsíce) padá už na hlavní větvi od K90, s K92 nesouvisí.

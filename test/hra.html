@@ -5604,6 +5604,11 @@ body.tight .sh-root .sh-grid.k17g {
 .ak-st .mpb.shk{animation:shk .35s}
 /* K16: mapa roku – přepínač roků, bloky se záchytnými body */
 .ak-maph>span{flex:none}
+.mpfin{margin-left:auto;margin-right:86px;margin-top:-6px;padding:6px 16px 2px;border-radius:12px;background:var(--ak-yellow);color:var(--ak-deep);font-style:normal;font-size:24px;letter-spacing:.04em;white-space:nowrap}
+.mpr.fin{gap:10px}.mpr.fin .mpo{display:none}.mpr.fin .mpy>em{font-size:17px;max-width:calc(100% - 18px)}
+#ov .ak-st .yfin .ak-pzt{font-size:38px;letter-spacing:.04em;padding:6px 64px 0}
+#ov .ak-st .yfin .ak-btn.main{position:static;width:auto;min-width:0;height:78px;padding:6px 36px 0;font-size:36px;gap:12px;margin:0}
+#ov .ak-st .yfin .ak-btn.main .ak-ic{font-size:38px;position:static;margin:-6px 0 0}
 .ak-ysw{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:86px;letter-spacing:.04em}
 .ak-st .ak-ya{width:56px;height:56px;border-radius:var(--ak-r-m);background:var(--ak-blue);color:#fff;box-shadow:0 6px 0 var(--ak-blue-d);display:flex;align-items:center;justify-content:center;font-size:30px;padding:0;margin-top:-6px}
 .ak-st .ak-ya.nx svg{transform:scaleX(-1)}
@@ -5622,7 +5627,7 @@ body.tight .sh-root .sh-grid.k17g {
 #ov .mpy.rk1>b,#ov .mpy.rk2>b,#ov .mpy.rk5>b{color:var(--ak-deep)}
 .mpy.on>b{height:35px;font-size:23px;bottom:-16px}
 .mpy .mpo{position:absolute;right:7px;top:7px;width:36px;height:36px}
-.mpy>em{position:absolute;left:11px;top:10px;font-style:normal;font-size:18px;text-shadow:0 2px 0 var(--ak-deep);z-index:1}
+.mpy>em{position:absolute;left:11px;top:10px;max-width:calc(100% - 58px);text-align:left;line-height:1.05;font-style:normal;font-size:18px;text-shadow:0 2px 0 var(--ak-deep);z-index:1}
 .mpy>u{text-decoration:none;display:flex;align-items:center;justify-content:center;color:var(--ak-ice)}
 .mpy.nx>u{position:absolute;right:7px;top:7px;width:36px;height:36px;border-radius:50%;background:var(--ak-deep);color:#fff;font-size:21px;z-index:1}
 .mpy.neu::before{content:"";position:absolute;inset:0;border-radius:15px;background:var(--rc);opacity:.32}
@@ -7362,10 +7367,12 @@ body.tight .sh-root .sh-grid.k17g {
       if (K21.fly) return rmMoon(lk, mA);
       if (lk === 3) return r3Sun(mA);
     }
+    if (!K21.fly && lk === 7) return r7Planet(L, mA); // K80: Hvězdná cesta má místo měsíce planetu s prstencem
+    if (!K21.fly && lk === 6) return moonDr("6" + (L.big ? 1 : 0) + (lowFx ? 1 : 0), 800, 112, L.big ? 66 : 46, mA, MOONC.p); // K80: měsíc jako máslová sušenka
     // K21: v Rudém měsíci je měsíc červený s červenou září (barvy z návrhu), v klasické hře žlutý
     return moonDr((L.big ? 1 : 0) + "" + (lowFx ? 1 : 0) + (K21.fly ? "r" : ""), 800, 112, L.big ? 66 : 46, mA, K21.fly ? MOONC.r : MOONC.y);
   }
-  const MOONC = { r: ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"], y: ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"] };
+  const MOONC = { r: ["rgba(255,96,80,", "#FF7458", "#F4614A", "#D64631", "#E6543D"], y: ["rgba(96,128,232,", "#FFF1C2", "#F3E0A4", "#E6CF8C", "#F0DC9C"], p: ["rgba(214,150,110,", "#FFE6BE", "#F4CE96", "#DDA868", "#EABB80"] };
   function moonDr(key, mx, my, R, mA, MC) {
     const R2 = Math.ceil(R * (lowFx ? 1 : 1.74)) + 2;
     g.globalAlpha = mA;
@@ -13510,6 +13517,10 @@ body.tight .sh-root .sh-grid.k17g {
     // K27: názvy půlek roku 2 (1. půlka = 1. úsek + půl 2., 2. půlka = půl 2. úseku + 3.)
     yHalf: ["Lesem ke vsi", "Vsí do vánice", "Cesta do centra", "Mezi mrakodrapy", "Oblaky do bouře", "Bouří ke hvězdám", "Kry pod září", "Domů do dílny"],
     yPrev: "Předchozí rok",
+    finT: "Dohnal jsi Krampuse", // K92: karta po posledním roce a štítek v mapě
+    finP: "Pokračování brzy. Zatím si zahraj kterýkoli rok znovu od začátku.",
+    finB: "Vybrat rok",
+    finM: "Pokračování brzy",
     yNextY: "Další rok",
     yLen: ["Celá kapitola naráz", "Dvě kapitoly naráz", "Celá cesta naráz"],
     yHint: [
@@ -15262,26 +15273,54 @@ body.tight .sh-root .sh-grid.k17g {
   let mapYr = 1;
   // K50: cesta roků nahoře v mapě (varianta B2): karty s krajinou v barvě roku. Hotový rok fajfka, aktuální stejné kolečko, ale
   // prázdné, nejbližší další zámek a krajina, vzdálenější jen zámek, od roku YRQ otazník. Rok bez vlastního vzhledu (víc než YRV)
-  // má neutrální náhled rok-0.jpg. Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
+  // měl neutrální náhled rok-0.jpg; od K80 mají roky 6 a 7 kresbu YRS a rok 8+ náhled vzhledu, který střídá (rokVz). Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
   const YRV = 5,
     YRQ = 6,
-    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět" },
+    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět", 6: "Perníkový svět", 7: "Hvězdná cesta" },
+    // K80: náhled roku 6 a 7 je malá kresba přímo tady (žádný nový soubor); rok 8 a další ukazují náhled vzhledu, který střídají
+    YRS = (() => {
+      const u = (s) => "url('data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">' + s + "</svg>").replace(/'/g, "%27") + "')",
+        st = (p, c) => '<g fill="' + c + '">' + p.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>').join("") + "</g>";
+      return {
+        6:
+          u('<rect width="160" height="90" fill="#3C1C34"/><path d="M0 0H160V16Q110 26 70 20T0 24Z" fill="#26122C"/><path d="M0 52Q50 44 90 50T160 44V90H0Z" fill="#6C3644"/>' +
+            st([[20, 12, 1], [58, 8, 0.8], [96, 22, 0.9], [72, 34, 0.8], [146, 30, 0.9]], "#C9A9B4") +
+            '<circle cx="128" cy="20" r="11" fill="#FFE6BE"/><circle cx="124" cy="17" r="2.6" fill="#DDA868"/><circle cx="132" cy="24" r="3.2" fill="#DDA868"/><circle cx="133" cy="15" r="1.5" fill="#DDA868"/>' +
+            '<path d="M-6 74L34 30L74 74Z" fill="#5E3A30"/><path d="M34 30L74 74H42L30 48Z" fill="#4A2C26"/><path d="M34 30L48 45L42 43L37 47L31 42L25 46L20 45Z" fill="#D2BCA0"/>' +
+            '<path d="M70 76L112 38L154 76Z" fill="#5E3A30"/><path d="M112 38L154 76H120L108 54Z" fill="#4A2C26"/><path d="M112 38L126 51L120 49L115 53L109 48L103 52L98 51Z" fill="#D2BCA0"/>' +
+            '<path d="M0 70Q40 58 80 68T160 62V90H0Z" fill="#7C4C40"/><path d="M0 70Q40 58 80 68T160 62V66Q150 72 142 67Q134 75 126 68Q118 74 110 69Q102 77 94 70Q86 76 80 71Q72 78 64 69Q56 74 48 67Q40 73 32 67Q24 75 16 69Q8 75 0 72Z" fill="#E6D4BA"/>' +
+            '<path d="M0 84Q50 76 100 82T160 78V90H0Z" fill="#FFFFFF"/>'),
+        7:
+          u('<rect width="160" height="90" fill="#0C0B30"/><path d="M0 0H160V14Q110 24 70 18T0 22Z" fill="#03040F"/><path d="M-10 60L120 -8L150 2L10 76Z" fill="#231E62"/><path d="M0 60L124 -4L140 2L16 68Z" fill="#3A2E7E"/><path d="M14 56L128 -2L134 0L22 60Z" fill="#59469A"/>' +
+            st([[12, 10, 1], [30, 30, 0.8], [52, 12, 1.1], [70, 40, 0.8], [88, 8, 0.8], [100, 30, 1], [150, 40, 0.9], [140, 8, 0.8], [42, 44, 0.9], [78, 22, 0.9], [20, 48, 0.8], [112, 46, 0.8]], "#FFFFFF") +
+            st([[24, 20, 0.8], [62, 26, 0.8], [94, 18, 0.8], [8, 36, 0.8], [132, 50, 0.8], [56, 36, 0.8], [84, 34, 0.7], [108, 12, 0.7]], "#A9BEF0") +
+            '<ellipse cx="122" cy="26" rx="24" ry="6" transform="rotate(-24 122 26)" fill="none" stroke="#6C66C0" stroke-width="3"/><circle cx="122" cy="26" r="12" fill="#A498E2"/><path d="M111 21.500L131 17.500L133 21L111.500 25.500ZM112 30L133.500 25.500L133 29.500L114 33.500Z" fill="#8072C8"/><path d="M99 35.800A24 6 -24 0 0 145 16.200" fill="none" stroke="#9A94E0" stroke-width="3"/>' +
+            '<path d="M-6 76L32 40L70 76Z" fill="#1A1E62"/><path d="M32 40L70 76H40L28 56Z" fill="#141650"/><path d="M32 40L45 53L39 51L34 55L28 50L22 54L19 52Z" fill="#8A90D6"/>' +
+            '<path d="M74 78L114 46L154 78Z" fill="#1A1E62"/><path d="M114 46L154 78H122L110 60Z" fill="#141650"/><path d="M114 46L127 57L121 55L116 59L110 54L104 58L100 57Z" fill="#8A90D6"/>' +
+            '<path d="M0 72Q40 62 80 70T160 64V90H0Z" fill="#262A78"/><path d="M0 84Q50 76 100 82T160 78V90H0Z" fill="#FFFFFF"/>'),
+      };
+    })(),
     MPO = '<svg class="mpo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="',
     MPD = MPO + '#1FBF74" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     MPE = MPO + '#0C1B4D" stroke="#fff" stroke-width="2"/></svg>';
   const mapYrArr = (N) =>
-    yr < 5
+    yFin()
+      ? '<em class="mpfin">' + TXTU.finM + "</em>" // K92: dohráno – všech 7 roků je vidět naráz, šipky nejsou potřeba
+      : yr < 5
       ? ""
-      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= Math.min(YMAX, yr) ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
   function mapYrs(N) {
-    const Y = Math.max(1, yr),
-      a = Math.max(1, Math.min(Y - 3, N - 1));
-    let h = '<div class="mpr">';
-    for (let k = a; k < a + 6; k++) {
-      const c = k <= Y ? (k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
-        im = c === "qq" || c === "fr" ? "" : ' style="background-image:url(rok-' + (k <= YRV ? k : 0) + '.jpg)"';
+    // K92: nejvýš YMAX roků (řada končí rokem 7); po dohrání všech 7 karet naráz, každá jde vybrat
+    const F = yFin(),
+      Y = Math.max(1, Math.min(YMAX, yr)),
+      a = F ? 1 : Math.max(1, Math.min(Y - 3, N - 1, YMAX - 5));
+    let h = '<div class="mpr' + (F ? " fin" : "") + '">';
+    for (let k = a; k < (F ? YMAX + 1 : a + 6); k++) {
+      const c = F || k <= Y ? (F || k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
+        v = rokVz(k),
+        im = c === "qq" || c === "fr" ? "" : ' style="background-image:' + (v <= YRV ? "url(rok-" + v + ".jpg)" : YRS[v] || "url(rok-0.jpg)") + '"';
       h +=
-        '<button class="mpy ' + c + (k === N ? " on" : "") + (im && k > YRV ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
+        '<button class="mpy ' + c + (k === N ? " on" : "") + (im && v > YRV && !YRS[v] ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
         (c === "dn" ? MPD : c === "nw" ? MPE : c === "qq" ? "<u>?</u>" : "<u>" + ai("lock") + "</u>") +
         (YRN[k] && im ? "<em>" + YRN[k] + "</em>" : "") +
         "<b>" + tx("year", { n: k }) + "</b></button>";
@@ -15325,7 +15364,7 @@ body.tight .sh-root .sh-grid.k17g {
     return h;
   }
   function mapPage() {
-    const N = Math.max(1, Math.min(yr >= 2 ? yr : 1, mapYr));
+    const N = Math.max(1, Math.min(yr >= 2 ? Math.min(YMAX, yr) : 1, mapYr));
     let h =
       '<div class="mapw"><div class="ak-map' +
       (N >= 2 ? " ym" : "") +
@@ -15444,7 +15483,7 @@ body.tight .sh-root .sh-grid.k17g {
   function mapOpen(N) {
     const old = ov.querySelector(".mapw");
     if (old) old.remove();
-    mapYr = typeof N === "number" ? N : Math.max(1, yr);
+    mapYr = typeof N === "number" ? N : yFin() ? (yPick ? yP() : 1) : Math.max(1, yr); // K92: dohraný hráč vidí rok, který má vybraný
     // mapa se staví do plochy obrazovky (1280×720); kdyby žádná nebyla, vytvoří si prázdnou
     let host = ov.querySelector(".ak-st");
     if (!host) {
@@ -15470,8 +15509,18 @@ body.tight .sh-root .sh-grid.k17g {
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const v = +b.dataset.yv;
-        if (v > Math.max(1, yr)) return shake(b);
+        if (v > Math.max(1, Math.min(YMAX, yr))) return shake(b);
         if (v < 1) return;
+        if (yFin()) {
+          // K92: po dohrání karta roku rovnou vybírá, co poletí tlačítko Hrát (mapa zůstane otevřená kvůli záchytným bodům)
+          yFinPick(v);
+          if (v < 2) selSec(0);
+          const go = document.getElementById("go");
+          if (go && screen === "menu") {
+            go.outerHTML = mnGoH();
+            document.getElementById("go").addEventListener("click", start);
+          }
+        }
         mapOpen(v);
       }),
     );
@@ -15512,9 +15561,15 @@ body.tight .sh-root .sh-grid.k17g {
     yVc = 0,
     yFromP = 0,
     yHc = 0;
-  const yOldOn = () => yOld >= 2 && yOld < yr;
+  // K92: 7 LET STAČÍ. Dolet domů v roce YMAX hru uzavře: yr se zvedne na YMAX + 1 (= „dohráno“; skóre postupu a medaile s tím počítají
+  // jako dřív), ale rok 8 se nikdy neletí. Dohraný hráč (yFin; i ten, kdo už byl v roce 8 a dál) hraje vždy „starší rok“ 2 … YMAX
+  // (yOld, všechny záchytné body odemčené) nebo rok 1; výběr z mapy se pamatuje (xm-santa-yfs). Rekordy a skóre zůstávají.
+  const YMAX = 7,
+    yFin = () => yr > YMAX,
+    yLast = () => yMode && !K21.fly && !yOldOn() && yr === YMAX; // právě letěný rok je poslední a letí se poprvé
+  const yOldOn = () => (yOld >= 2 && yOld < yr) || yFin();
   // K21: v Rudém měsíci je „rok“ číslo kola (od K82 jen pro vzhled, míchání a blesky; obtížnost jde podle času letu) a celé kolo je jeden blok bez záchytného bodu
-  const yP = () => (K21.fly ? K21.k : yOldOn() ? yOld : yr);
+  const yP = () => (K21.fly ? K21.k : yFin() ? (yOld >= 2 && yOld <= YMAX ? yOld : YMAX) : yOldOn() ? yOld : yr);
   const yK = () => Math.max(0, yP() - 2);
   const YH = PEND / 2;
   const yBl = (N) => (K21.fly ? [0] : yBlK(N));
@@ -15719,6 +15774,14 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // výchozí je vždy nejvyšší odemčený rok
   if (yr >= 2) yPick = true;
+  // K92: dohraný hráč začíná v roce, který si naposledy vybral (výchozí je poslední rok)
+  function yFinLoad() {
+    if (!yFin()) return;
+    const s = Math.max(1, Math.min(YMAX, +LS.get("xm-santa-yfs", YMAX) || YMAX));
+    yPick = s >= 2;
+    yOld = s >= 2 ? s : 0;
+  }
+  yFinLoad();
   function yStartMax() {
     return yOldOn() ? yBl(yP())[yBl(yP()).length - 1] : ycU;
   }
@@ -15737,7 +15800,15 @@ body.tight .sh-root .sh-grid.k17g {
       return;
     }
     yPick = true;
-    yOld = N < yr ? N : 0;
+    yOld = N < yr ? Math.min(YMAX, N) : 0;
+  }
+  // K92: dohraný hráč si v mapě vybral rok N (1 … YMAX): poletí se od začátku a tlačítko Hrát ho ukáže
+  function yFinPick(N) {
+    if (!yFin()) return;
+    N = Math.max(1, Math.min(YMAX, N | 0));
+    yPickYear(N);
+    if (N >= 2) ySel = 0;
+    LS.set("xm-santa-yfs", N);
   }
   // za letu na začátku půlky h (2p = začátek kapitoly p, 2p + 1 = její polovina): je-li to začátek bloku, odemkne se
   // záchytný bod
@@ -17668,8 +17739,17 @@ body.tight .sh-root .sh-grid.k17g {
   // <<< K32
   // konec domova: v roce nový rok, při prvním dohrání odemčení roku; v obou případech scénka
   function yHomeEnd() {
-    let scene = false;
-    if (yMode && !yOldOn()) {
+    let scene = false,
+      fin7 = false;
+    if (yLast()) {
+      // K92: dolet domů v posledním roce = konec hry. Žádný útěk Krampuse ani rok 8; po obrazovce letu karta „Pokračování brzy“ (yFinCard)
+      yFrom = yr;
+      yr = YMAX + 1;
+      yCkReset();
+      yOld = YMAX;
+      LS.set("xm-santa-yfs", YMAX);
+      fin7 = true;
+    } else if (yMode && !yOldOn()) {
       // K16: dokončen aktuální rok → další rok od začátku (starší rok z přepínače mapy rok nemění)
       yFrom = yr;
       yr = Math.min(31, yr + 1);
@@ -17697,6 +17777,17 @@ body.tight .sh-root .sh-grid.k17g {
     deadT = 9;
     hidden = true;
     showEnd();
+    if (fin7) yFinCard();
+  }
+  // K92: karta po dohrání posledního roku (jednou; znovu jde ukázat z __t). Tlačítko vede do mapy, kde se vybírá rok.
+  function yFinCard() {
+    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + "</div><p>" + TXTU.finP + '</p><button class="ak-btn main" id="yFinB">' + ai("map") + TXTU.finB + "</button>", "in-w yfin");
+    if (!w) return;
+    w.querySelector("#yFinB").addEventListener("click", (e) => {
+      e.stopPropagation();
+      showMenu();
+      mapOpen();
+    });
   }
   // útěk Krampuse po finále (úvod dalšího roku); časy v CVF / CVS
   const CYG = [
@@ -26944,7 +27035,7 @@ body.tight .sh-root .sh-grid.k17g {
     csReset();
     C3.Y = csYr();
     C3.short = csShort("h");
-    C3.next = yMode || yr < 2 || tYS;
+    C3.next = (yMode || yr < 2 || tYS) && !yLast(); // K92: po posledním roce útěk Krampuse není
     C3.V = C3.short ? CVS : CVF;
     HT.end = C3.V.end;
     hidden = false;
@@ -29795,7 +29886,8 @@ body.tight .sh-root .sh-grid.k17g {
   }
   const R3FS = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "fillStyle");
   function r3Ctx(x) {
-    if (R3.on) Object.defineProperty(x, "fillStyle", { configurable: true, get: () => R3FS.get.call(x), set: (c) => R3FS.set.call(x, r3Col(c)) });
+    const f = R3.on ? r3Col : R6 ? r6Col : null; // K80: rok 6 přebarvuje stejnou cestou (modré do perníkové)
+    if (f) Object.defineProperty(x, "fillStyle", { configurable: true, get: () => R3FS.get.call(x), set: (c) => R3FS.set.call(x, f(c)) });
   }
   // t = 12 úseků, city / ice = panorama a kry, star = nejvíc hvězd, aur = polární záře, gr = země a kouř
   const ROKPAL = {
@@ -29804,10 +29896,14 @@ body.tight .sh-root .sh-grid.k17g {
   // rok 4 se z noční sady dopočítá při prvním použití (r4Mk). w = přepsané hodnoty WL, společné nebo pole po úsecích (u roku 3 jen strop hvězd a aur)
   let R4 = false,
     R2 = false, // K64 rok 2 „Soumrak“ (r2Mk)
-    R5 = false; // K48 rok 5 „Cesta zpět“ (r5Mk)
+    R5 = false, // K48 rok 5 „Cesta zpět“ (r5Mk)
+    R6 = false, // K80 rok 6 „Perníkový svět“ (r6Mk)
+    R7 = false; // K80 rok 7 „Hvězdná cesta“ (r7Mk)
   const ROKW = ["star", "aur", "storm", "sun", "big", "fog", "city"];
-  const rokN = (n) => (n === 2 || n === 4 || n === 5 || ROKPAL[n] ? n : 0); // rok (kolo) bez vlastní sady = noc
-  const rokQ = (n) => ROKPAL[n] || (n === 2 ? (ROKPAL[2] = r2Mk()) : n === 4 ? (ROKPAL[4] = r4Mk()) : n === 5 ? (ROKPAL[5] = r5Mk()) : null);
+  const rokN = (n) => (n >= 2 && n <= 7 ? n : 0); // rok (kolo) bez vlastní sady = noc
+  const rokVz = (n) => (n > 7 ? 2 + ((n - 8) % 6) : n); // K80: rok 8 a další střídají vzhledy roků 2–7 dokola (8 = Soumrak, 9 = Svítání …)
+  const ROKMK = { 2: () => r2Mk(), 4: () => r4Mk(), 5: () => r5Mk(), 6: () => r6Mk(), 7: () => r7Mk() };
+  const rokQ = (n) => ROKPAL[n] || (ROKMK[n] ? (ROKPAL[n] = ROKMK[n]()) : null);
   // společné barvy (město, blízké domy, led) a přepínače pro vzhled n; za letu se smí volat i vícekrát za snímek
   function rokGl(n) {
     const Q = rokQ(n);
@@ -29816,6 +29912,8 @@ body.tight .sh-root .sh-grid.k17g {
     R4 = n === 4;
     R5 = n === 5;
     R2 = n === 2;
+    R6 = n === 6;
+    R7 = n === 7;
     // vždy nejdřív základní (noční) hodnoty, přes ně sada roku: při přímém přepnutí roků se barvy nesmíchají
     Object.assign(BGCITY, R3.N.c, Q ? Q.city : null);
     Object.assign(BGNEAR, R3.N.n, Q ? Q.near : null);
@@ -29889,7 +29987,9 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // K60: vzhled dalšího kola Rudého měsíce bez záseku. Kousek před předkreslením (PR.pre) ho dostanou jen úseky lesa, po přechodu
   // společné barvy, a až z obrazu odjedou poslední kulisy pólu, i zbytek úseků. Volá prStep, tedy každý krok letu.
-  const kolN = (k) => (k === 2 ? 0 : rokN(k)); // K64: Soumrak je jen v klasickém roce 2, kolo 2 Rudého měsíce zůstává noční
+  // K64: Soumrak je jen v klasickém roce 2, kolo 2 Rudého měsíce zůstává noční. K80: stejně tak kola 6 a další (Perníkový svět a
+  // Hvězdná cesta jsou jen v klasické hře)
+  const kolN = (k) => (k === 2 || k > 5 ? 0 : rokN(k));
   function rokStep() {
     const n = kolN(K21.k);
     if (n || R3.yr || kolN(K21.k + 1)) rokBase();
@@ -29906,7 +30006,7 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // rok, jehož vzhled má tento let mít (0 = noc): v klasické hře rok, v Rudém měsíci kolo (K60), v příběhu noc. Přepíná se v
   // reset() = začátek letu, menuScene() = menu (vždy noc) a v Rudém měsíci plynule mezi koly (rokStep)
-  const rokLook = () => (yMode && !(K21.fly && yP() === 2) ? yP() : 0),
+  const rokLook = () => (yMode ? (K21.fly ? kolN(yP()) : rokVz(yP())) : 0),
     rokVzhled = (menu) => rokPal(menu ? 0 : rokLook());
   // slunce nízko nad obzorem: měkký kotouč ze tří plných kruhů, předkreslený
   function r3Sun(a) {
@@ -29966,11 +30066,11 @@ body.tight .sh-root .sh-grid.k17g {
   }
   // blízké kulisy s pevnými barvami (domky, kry, iglú, lucerny): při předkreslení se přetřou ocelovou tmou
   const r4Tint = (fn, a) =>
-    R4 || R2
+    R4 || R2 || R7
       ? () => {
           fn();
           g.globalCompositeOperation = "source-atop";
-          g.fillStyle = R2 ? "rgba(66,44,120,.28)" : "rgba(24,28,50," + (a || 0.45) + ")";
+          g.fillStyle = R7 ? "rgba(10,8,44,.46)" : R2 ? "rgba(66,44,120,.28)" : "rgba(24,28,50," + (a || 0.45) + ")";
           g.fillRect(-400, -500, 800, 1000);
           g.globalCompositeOperation = "source-over";
         }
@@ -30205,6 +30305,262 @@ body.tight .sh-root .sh-grid.k17g {
     }
   }
   // <<< K64
+  // >>> K80 – ROK 6 „PERNÍKOVÝ SVĚT“ A ROK 7 „HVĚZDNÁ CESTA“: vlastní vzhled kulis stejnou cestou jako roky 2–5 (rokPal -> R6 / R7,
+  // barvy = ROKPAL[6] / ROKPAL[7], dopočítané z noční sady při prvním použití). Herní vrstva, trať a sníh na zemi se nemění.
+  // Rudý měsíc tyhle vzhledy nemá (kolN), rok 8 a další je střídají s roky 2–5 (rokVz).
+  // ROK 6: modré kulisy do tlumené perníkové hnědé (tmavé = perník, světlé = krémová poleva), teplá švestková obloha
+  const R6M = {};
+  function r6Col(h) {
+    if (typeof h !== "string" || h[0] !== "#" || h.length !== 7) return h;
+    if (R6M[h]) return R6M[h];
+    const c = bgRgb(h),
+      l = c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2,
+      q = 18 + l * 0.6;
+    let o = h;
+    if (c[2] === Math.max(...c) && c[2] - c[0] > 24) o = hx((l >= 150 ? [l * 1.04, l * 0.9, l * 0.72] : [q * 1.24, q * 0.78, q * 0.68]).map((v) => Math.max(0, Math.min(255, Math.round(v)))));
+    return (R6M[h] = o);
+  }
+  const R6ICE = ["#A88C74", "#BCA088", "#E6D4BA"]; // poleva na vzdáleném, středním a nejbližším kopci
+  function r6Mk() {
+    const map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map(r6Col) : r6Col(x)])),
+      SKY = { hills: ["#1E0E28", "#6C3644"], city: ["#1A0C24", "#5E2E40"], cloud: ["#221030", "#7C4250"], ice: ["#1C0E2A", "#5E3448"] },
+      t = R3.N.t.map((T, i) => Object.assign(map(T), { sky: SKY[i > 8 ? "ice" : T.k] }));
+    for (const T of t) {
+      if (T.m) [T.m[2], T.m[3]] = ["#C8B094", "#AC9278"]; // čepice hor = poleva
+      if (T.ft) T.ft[2] = "#C8B094";
+      if (T.tp) [T.tp[2], T.tp[3]] = ["#D2BCA0", "#B49C82"];
+    }
+    // nad mraky: šlehačka a cukrová vata, tlumeně, ať z nich překážky vystupují
+    Object.assign(t[6], { c: ["#4E2A3C", "#70404E", "#9A646C"], pf: ["#AE7E80", "#946668"], gc: ["#FFF6EA", "#EFD3C4"] });
+    Object.assign(t[7], { c: ["#38202E", "#50303E", "#74505A"], pf: ["#7E5C62", "#68494F"], gc: ["#CDB3AC", "#AC9088"] });
+    Object.assign(t[8], { c: ["#48263A", "#6A3C4C", "#94606A"], pf: ["#A8787C", "#8E6064"], gc: ["#FFF6EA", "#EFD3C4"] });
+    const ice = map(R3.N.i);
+    Object.assign(ice, { b: ["#9A8072", "#7C6458", "#C8B4A0"], sea: "#34192A", fl: "#8A6A5E", sh: "#C4AC9C" });
+    [ice.m[2], ice.m[3]] = ["#C8B094", "#AC9278"];
+    return {
+      t,
+      city: Object.assign(map(R3.N.c), { sn: "#C8B094" }),
+      near: Object.assign(map(R3.N.n), { sn: "#BCA488" }),
+      ice,
+      // fog zůstává: řídí vločky, ty berou náhodu a změnila by se trať
+      w: R3.N.w.map((w) => ({ star: Math.min(0.55, w.star || 0), aur: 0, sun: 0, big: w.big, fog: w.fog, storm: Math.min(0.2, w.storm || 0), city: Math.min(0.5, w.city || 0) })),
+      gr: { ice: ["#FFF8EE", "#EAD3C0", "#FFFFFF"], snow: ["#FFFFFF", "#F2DFCC", "#FFFFFF"], str: ["#F2DFCC", "#8A5642", "#2C1420", "#D6BCA4"], sm: ["#A88C84", "#BEA39A"] },
+    };
+  }
+  // poleva stékající z hřebene kopce: pruh se zaoblenými kapkami (v předkresleném pruhu; mimo rok 6 nic). Vrací funkci výšky.
+  function r6Ice(w, P, f, i) {
+    if (!R6) return f;
+    const d = [13, 16, 20][i],
+      n = Math.round(P / d),
+      D = P / n;
+    g.fillStyle = R6ICE[i];
+    g.beginPath();
+    g.moveTo(-D, f(-D) - 1);
+    for (let x = 0; x <= w + D; x += 12) g.lineTo(x, f(x) - 1);
+    for (let k = Math.ceil(w / D) + 1; k >= 0; k--) {
+      const x = k * D,
+        m = (((k % n) + n) % n) * 2.399, // délka kapky se po periodě pruhu opakuje
+        dr = D * (0.3 + 0.3 * Math.abs(Math.sin(m)) + (Math.sin(m * 1.7) > 0.72 ? 0.55 : 0));
+      g.quadraticCurveTo(x - D * 0.5, f(x - D * 0.5) + dr * 1.5, x - D, f(x - D) + D * 0.16);
+    }
+    g.fill();
+    return f;
+  }
+  // vzdálené cukroví na hřebeni: perníkový stromeček s polevou, želé bonbon, lízátko (druh podle výšky, tlumené barvy)
+  function r6Far(x, yb, h, pal) {
+    const v = Math.floor(h * 7) % 5,
+      ic = pal[2];
+    if (v < 3) {
+      bgPoly(pal[0], [x, yb - h, x + h * 0.32, yb, x - h * 0.32, yb]);
+      bgPoly(pal[1], [x, yb - h, x + h * 0.32, yb, x + h * 0.06, yb]);
+      g.strokeStyle = ic;
+      g.lineWidth = Math.max(1.6, h * 0.06);
+      g.lineJoin = "round";
+      g.beginPath();
+      for (const u of [0.36, 0.68]) {
+        const hw = h * 0.32 * u,
+          yy = yb - h + h * u;
+        g.moveTo(x - hw, yy);
+        for (let k = 1; k <= 4; k++) g.lineTo(x - hw + (hw * k) / 2, yy + (k % 2 ? h * 0.09 : 0));
+      }
+      g.stroke();
+      g.fillStyle = ic;
+      g.beginPath();
+      g.arc(x, yb - h, h * 0.075, 0, 7);
+      g.fill();
+    } else if (v === 3) {
+      const r = h * 0.36;
+      g.fillStyle = "#7C3C54";
+      g.beginPath();
+      g.ellipse(x, yb, r, h * 0.62, 0, Math.PI, 0);
+      g.fill();
+      g.fillStyle = "#642E46";
+      g.beginPath();
+      g.ellipse(x, yb, r, h * 0.62, 0, -Math.PI / 2, 0);
+      g.lineTo(x + r * 0.2, yb);
+      g.ellipse(x + r * 0.2, yb, r * 0.2, h * 0.62, 0, 0, -Math.PI / 2, true);
+      g.fill();
+      g.fillStyle = ic;
+      g.beginPath();
+      g.ellipse(x, yb - h * 0.5, r * 0.62, h * 0.14, 0, Math.PI, 0);
+      g.fill();
+    } else {
+      const r = h * 0.3;
+      g.fillStyle = ic;
+      g.fillRect(x - 1.2, yb - h + r, 2.4, h - r);
+      g.fillStyle = "#4C7466";
+      g.beginPath();
+      g.arc(x, yb - h + r, r, 0, 7);
+      g.fill();
+      g.strokeStyle = ic;
+      g.lineWidth = Math.max(1.4, r * 0.24);
+      g.beginPath();
+      g.arc(x, yb - h + r, r * 0.52, 0.6, 5.2);
+      g.stroke();
+    }
+  }
+  // ROK 7: hluboký vesmírný večer. Modré kulisy do tmavé chladné modrofialové, obloha skoro černá, hodně hvězd a Mléčná dráha.
+  function r7Col(h) {
+    if (typeof h !== "string" || h[0] !== "#" || h.length !== 7) return h;
+    const c = bgRgb(h);
+    if (c[2] < Math.max(...c) || c[2] - c[0] <= 24) return h; // teplá okna, kmeny a sníh zůstávají
+    return hx([c[0] * 0.56 + 12, c[1] * 0.42 + 8, c[2] * 0.6 + 18].map((v) => Math.max(0, Math.min(255, Math.round(v)))));
+  }
+  function r7Mk() {
+    const map = (o) => Object.fromEntries(Object.entries(o).map(([q, x]) => [q, q === "k" || q === "sky" ? x : Array.isArray(x) ? x.map(r7Col) : r7Col(x)])),
+      SKY = { hills: ["#02030E", "#1B1758"], city: ["#02030C", "#17134E"], cloud: ["#03041A", "#241E6A"], ice: ["#02040F", "#141E56"] },
+      t = R3.N.t.map((T, i) => Object.assign(map(T), { sky: SKY[i > 8 ? "ice" : T.k] }));
+    for (const T of t) {
+      if (T.m) [T.m[2], T.m[3]] = ["#8A90D6", "#6C74BE"]; // čepice hor chytají světlo hvězd
+      if (T.tp) [T.tp[2], T.tp[3]] = ["#8088CC", "#646CB4"];
+    }
+    Object.assign(t[6], { c: ["#16145A", "#24207A", "#3C38A0"], pf: ["#4A48B0", "#38369A"], gc: ["#E6E4FF", "#B8B6EC"] });
+    Object.assign(t[7], { c: ["#10102E", "#1A1A46", "#2C2C66"], pf: ["#36367A", "#2A2A66"], gc: ["#A6A8D6", "#8486BC"] });
+    Object.assign(t[8], { c: ["#121054", "#201C74", "#38349C"], pf: ["#4644AC", "#343296"], gc: ["#E6E4FF", "#B8B6EC"] });
+    const ice = map(R3.N.i);
+    [ice.m[2], ice.m[3]] = ["#8A90D6", "#6C74BE"];
+    return {
+      t,
+      city: map(R3.N.c),
+      near: map(R3.N.n),
+      ice,
+      // fog zůstává: řídí vločky, ty berou náhodu a změnila by se trať
+      w: R3.N.w.map((w) => ({ star: 1.5, aur: 0, sun: 0, big: 1, fog: w.fog, storm: 0, city: Math.min(0.3, w.city || 0) })),
+      gr: GR0,
+    };
+  }
+  // Mléčná dráha a pole drobných hvězd: jedno pomocné plátno, kreslí se jen do uložené oblohy (bgSkyPaint), za snímek nic
+  const R7C = { c: null, S: 0 };
+  function r7Sky(c) {
+    const S = Math.round(Math.abs(c.getTransform().a) * 1000) / 1000 || 1,
+      H = GROUND + 18;
+    if (!R7C.c || R7C.S !== S) {
+      const cc = R7C.c || (R7C.c = document.createElement("canvas")),
+        r = bgRnd(707),
+        gs = () => (r() + r() + r() - 1.5) / 1.5; // přibližně zvonové rozdělení −1 … 1
+      cc.width = Math.ceil((VW + 2) * S);
+      cc.height = Math.ceil(H * S);
+      R7C.S = S;
+      const x = cc.getContext("2d");
+      x.setTransform(S, 0, 0, S, 0, 0);
+      // pás běží zleva dole doprava nahoru (planeta je vpravo vedle něj)
+      x.translate(330, 150);
+      x.rotate(-0.5);
+      const blob = (col, n, wd, r0, r1) => {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const X = (r() - 0.5) * 1100,
+            R = r0 + r() * (r1 - r0),
+            Y = gs() * wd * (0.7 + 0.3 * Math.cos(X / 260));
+          x.moveTo(X + R * 1.7, Y);
+          x.ellipse(X, Y, R * 1.7, R, 0, 0, 7);
+        }
+        x.fill("nonzero");
+      };
+      blob("rgba(58,52,150,.17)", 44, 34, 34, 62);
+      blob("rgba(86,70,176,.16)", 48, 25, 22, 44);
+      blob("rgba(128,92,190,.15)", 44, 16, 13, 28);
+      blob("rgba(180,132,208,.13)", 34, 9, 8, 17);
+      blob("rgba(216,176,228,.12)", 46, 4, 4, 9);
+      for (const [col, n, wd, s0, s1] of [["rgba(150,160,230,.7)", 300, 44, 0.5, 1], ["rgba(255,255,255,.85)", 170, 36, 0.6, 1.25], ["rgba(240,200,236,.8)", 60, 30, 0.6, 1.1]]) {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const X = (r() - 0.5) * 1120,
+            Y = gs() * wd * 1.5,
+            q = s0 + r() * (s1 - s0);
+          x.rect(X, Y, q * 1.6, q * 1.6);
+        }
+        x.fill();
+      }
+      // hvězdy mimo pás po celé obloze (dole řidší, tam je stejně krajina)
+      x.setTransform(S, 0, 0, S, 0, 0);
+      for (const [col, n, s0, s1] of [["rgba(130,146,224,.75)", 190, 0.5, 1.1], ["rgba(255,255,255,.9)", 90, 0.6, 1.4]]) {
+        x.fillStyle = col;
+        x.beginPath();
+        for (let i = 0; i < n; i++) {
+          const q = s0 + r() * (s1 - s0);
+          x.rect(r() * VW, r() * r() * 400, q * 1.6, q * 1.6);
+        }
+        x.fill();
+      }
+    }
+    c.drawImage(R7C.c, 0, 0, VW + 2, H);
+  }
+  // planeta s prstencem na místě měsíce (předkreslený obrázek)
+  function r7Planet(L, mA) {
+    const R = L.big ? 60 : 44,
+      B = Math.ceil(R * 2.1) + 2;
+    g.globalAlpha = mA;
+    spr("pl7" + (L.big ? 1 : 0), 800, 112, B * 2, B * 2, B, B, () => {
+      const ring = (a0, a1) => {
+        for (const [c, rr, lw] of [["#544EA8", 1.86, 0.2], ["#9A94E0", 1.62, 0.13], ["#6C66C0", 1.42, 0.07]]) {
+          g.strokeStyle = c;
+          g.lineWidth = R * lw;
+          g.beginPath();
+          g.ellipse(0, 0, R * rr, R * rr * 0.26, -0.42, a0, a1);
+          g.stroke();
+        }
+      };
+      ring(Math.PI, Math.PI * 2); // zadní půlka prstence
+      g.fillStyle = "#A498E2";
+      g.beginPath();
+      g.arc(0, 0, R, 0, 7);
+      g.fill();
+      g.save();
+      g.clip();
+      g.rotate(-0.42);
+      for (const [c, y, h] of [["#BCB2EE", -0.62, 0.2], ["#8E80D4", -0.18, 0.16], ["#B2A6E8", 0.16, 0.1], ["#8072C8", 0.42, 0.22]]) {
+        g.fillStyle = c;
+        g.fillRect(-R * 1.2, R * y, R * 2.4, R * h);
+      }
+      g.rotate(0.42);
+      // stín na odvrácené straně
+      g.fillStyle = "rgba(30,22,96,.5)";
+      g.beginPath();
+      g.arc(0, 0, R * 1.02, -Math.PI / 2 + 0.5, Math.PI / 2 + 0.5);
+      g.arc(-R * 0.62, R * 0.34, R * 1.2, Math.PI / 2 - 0.25, -Math.PI / 2 + 0.75, true);
+      g.fill();
+      g.restore();
+      ring(0, Math.PI); // přední půlka
+    });
+    g.globalAlpha = 1;
+    return true;
+  }
+  // padající hvězda: jednou za čas krátká tenká čára vysoko na obloze (jen čas, žádná náhoda; v úsporném režimu se bgSkyFx nevolá)
+  function r7Shoot() {
+    const n = Math.floor(flame / 7.3),
+      u = (flame - n * 7.3) / 0.7;
+    if (u >= 1 || n % 3 === 2) return;
+    const x = 110 + ((n * 337) % 560) + u * 230,
+      y = 26 + ((n * 89) % 96) + u * 96,
+      l = 78 * Math.min(1, u * 4) * Math.min(1, (1 - u) * 2.5);
+    g.globalAlpha = 0.85;
+    bgPoly("#AEB8F2", [x, y - 1.1, x + 1.6, y + 0.6, x - l * 0.92, y - l * 0.385]);
+    g.globalAlpha = 1;
+  }
+  // <<< K80
   // ---- předkreslený pruh: fn(w, P) kreslí obsah, který se po P opakuje; y je ve světových souřadnicích ----
   function bgMk(key, top, h, P, fn) {
     const S0 = Math.round(K * CAM.z * 1000) / 1000,
@@ -30306,6 +30662,7 @@ body.tight .sh-root .sh-grid.k17g {
     return f;
   }
   function bgFarTree(x, yb, h, pal) {
+    if (R6) return r6Far(x, yb, h, pal); // K80: cukroví místo smrčků
     const u = h / 100,
       X = (v) => x + (v - 30) * u,
       Y = (v) => yb - (100 - v) * u;
@@ -30533,7 +30890,7 @@ body.tight .sh-root .sh-grid.k17g {
   // nízký živý plot se sněhem a lucernami (město, nejbližší pruh)
   function bgHedge(w, P, base, bot, seed) {
     const r = bgRnd(seed),
-      f = bgHill(w, P, R4 ? "#1B1F3C" : R5 ? r5Col("#101C5E") : R2 ? r2Col("#101C5E") : "#101C5E", base, 4, 2, 3, 7, 1, bot);
+      f = bgHill(w, P, R4 ? "#1B1F3C" : R5 ? r5Col("#101C5E") : R2 ? r2Col("#101C5E") : R7 ? r7Col("#101C5E") : "#101C5E", base, 4, 2, 3, 7, 1, bot);
     for (let rep = 0; rep < 2; rep++) {
       const r2 = bgRnd(seed + 5);
       for (let x = 60; x < P - 40; x += 150 + r2() * 120) {
@@ -30612,9 +30969,9 @@ body.tight .sh-root .sh-grid.k17g {
       add = (id, par, top, bot, P, fn, lo) => L.push({ id: "z" + z + id + (lk ? "k" + lk : ""), par, top, h: bot - top, P, fn, lo });
     if (T.k === "hills") {
       add("m", 0.03, 176, 406, 1500, (w, P) => bgMount(w, P, 384, 406, T.m, 11 + z * 7, 1));
-      add("a", 0.07, 326, 444, 1320, (w, P) => bgRow(w, P, bgHill(w, P, T.h[0], 386, 13, 6, 2, 5, 0.6 + z, 444), 21 + z, 22, 40, T.ft, T.vil));
-      add("b", 0.14, 368, 468, 1200, (w, P) => bgRow(w, P, bgHill(w, P, T.h[1], 427, 11, 5, 3, 7, 2.1 + z, 468), 31 + z, 30, 46, T.ft, T.vil), 1);
-      add("c", 0.24, 440, 488, 1080, (w, P) => bgHill(w, P, T.h[2], 455, 8, 3, 2, 5, 4 + z, 488), 1);
+      add("a", 0.07, 326, 444, 1320, (w, P) => bgRow(w, P, r6Ice(w, P, bgHill(w, P, T.h[0], 386, 13, 6, 2, 5, 0.6 + z, 444), 0), 21 + z, 22, 40, T.ft, T.vil));
+      add("b", 0.14, 368, 468, 1200, (w, P) => bgRow(w, P, r6Ice(w, P, bgHill(w, P, T.h[1], 427, 11, 5, 3, 7, 2.1 + z, 468), 1), 31 + z, 30, 46, T.ft, T.vil), 1);
+      add("c", 0.24, 440, 488, 1080, (w, P) => r6Ice(w, P, bgHill(w, P, T.h[2], 455, 8, 3, 2, 5, 4 + z, 488), 2), 1);
     } else if (T.k === "city") {
       add("f", 0.04, 180, 438, 1560, (w, P) => bgSkyline(w, P, 420, 438, T.cs[0], 41 + z, BGCITY, 0));
       add("n", 0.1, 150, 468, 1440, (w, P) => bgSkyline(w, P, 452, 468, T.cs[1], 51 + z, BGCITY, 1), 1);
@@ -30627,7 +30984,7 @@ body.tight .sh-root .sh-grid.k17g {
       const mb = lk === 3 ? 420 : 410; // K42: na světlé obloze by mezi horami a mořem svítil proužek
       add("m", 0.03, 196, mb, 1500, (w, P) => bgMount(w, P, 392, mb, BGICE.m, 101 + z, 0.85));
       add("b", 0.09, 316, 470, 1380, (w, P) => bgBergs(w, P, 418, 470, 111 + z, BGICE.b, 36, 96, BGICE.sea, BGICE.fl), 1);
-      add("c", 0.24, 446, 488, 1080, (w, P) => bgHill(w, P, BGICE.sh, 459, 5, 3, 2, 5, 4 + z, 488), 1);
+      add("c", 0.24, 446, 488, 1080, (w, P) => r6Ice(w, P, bgHill(w, P, BGICE.sh, 459, 5, 3, 2, 5, 4 + z, 488), 2), 1);
     }
     return (BG.zc[z] = { T, L });
   }
@@ -30705,6 +31062,7 @@ body.tight .sh-root .sh-grid.k17g {
     c.lineTo(0, bot);
     c.fill();
     if (st > 0.02) bgStars(c, st);
+    if (R7) r7Sky(c); // K80: Mléčná dráha a drobné hvězdy, předkreslené
   }
   // blikající jiskry, pruhy mraků na obloze, záře nad městem, polární záře, vzdálené blesky
   function bgSkyFx(L) {
@@ -30743,6 +31101,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.globalAlpha = 1;
     }
     const kb = 1 - R3.b; // rok 4: mraky a záblesk kreslí r4Sky (v přechodu kol se prolínají)
+    if (R7) return r7Shoot(); // K80: čistá hvězdná obloha bez pruhů mraků, občas padající hvězda
     if (kb < 0.02) return;
     // pruhy mraků
     const c3 = col(1.22);
@@ -31074,7 +31433,7 @@ body.tight .sh-root .sh-grid.k17g {
     } else if (k === "bg") {
       const w = q4(o.w),
         h = q4(o.h);
-      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
+      spr("bg" + w + "_" + h + "_" + (o.i % 3), x, 490, w + 4, h + 4, w / 2 + 2, h + 2, () => bgBerg(-w / 2, 0, w, h, R4 ? ["#35536F", "#263F59", "#6A8CA8"] : R5 ? ["#276C88", "#1B526C", "#5C9FB8"] : R2 ? ["#5D4E92", "#483C7A", "#A08AC4"] : R6 ? ["#A88E7E", "#886E60", "#D6C4B0"] : R7 ? ["#262C74", "#1A1E58", "#5A60B0"] : ["#3684BC", "#22649C", "#74B8E0"], (o.i % 3) / 2));
     } else if (k === "ig") {
       const s = Math.round(o.s / 2) * 2;
       spr("ig" + s, x, 490, s * 2 + 4, s + 4, s + 2, s + 2, r4Tint(() => bgIgloo(s)));
@@ -31112,6 +31471,7 @@ body.tight .sh-root .sh-grid.k17g {
       g.globalAlpha = 1;
     }
     if (BOD2 === 2) bod2Sky(); // BOD2-NÁVRH
+    if (lowFx && R7) spr("st7", 0, 0, VW, 400, 0, 0, () => bgStars(g, 1.5)); // K80: úsporná Hvězdná cesta má aspoň stojící hvězdy (jeden obrázek)
     const mA = (1 - (0.7 - 0.5 * R3.c) * fx.fog - fx.storm * 0.85);
     if (R2) r2Sky();
     if (PR.on) {
@@ -31525,6 +31885,75 @@ body.tight .sh-root .sh-grid.k17g {
     const q = r * 0.28;
     akPoly(c, [x, y - r, x + q, y - q, x + r, y, x + q, y + q, x, y + r, x - q, y + q, x - r, y, x - q, y - q]);
   }
+  // ---- K92: VZHLED PŘEKÁŽEK PODLE ROKU (lk = vzhled území: 0 noc, 2 Soumrak … 7 Hvězdná cesta). Mění se JEN kresba, zásahy ne.
+  // Roky 2–5 = posun barev (akMap: ledově modré a cihlové odstíny; fialové bouřkové sloupy a věže z K43 / K64 zůstávají), rok 6 cukroví, rok 7 krystaly a meteory.
+  // Předkreslené obrázky: barvy převádí plátno samo (akV, klíč obrázku nese vzhled). Kreslené přímo (trámy): na chvíli vyměněná sada AK (akSw).
+  const AK0 = { ...AK },
+    AKM = {},
+    AKVS = {};
+  const AKR = {
+    // [odstín 0–360, sytost, světlost] → nové, nebo nic
+    2: (h, s, l, B, C) => (B ? [h + 34, s * 0.92, l] : C ? [h - 18, s, l + 0.02] : 0),
+    3: (h, s, l, B, C) => (B ? [h - 24, s, l * 0.96] : C ? [h + 10, s, l + 0.05] : 0),
+    4: (h, s, l, B, C) => (B ? [h - 10, s * 0.45, l * 0.95 + 0.04] : C ? [h, s * 0.7, l * 0.9] : h >= 65 && h < 170 ? [h, s * 0.7, l] : 0),
+    5: (h, s, l, B, C) => (B ? [h - 48, s * 0.95, l] : C ? [h - 14, s, l] : 0),
+    6: (h, s, l, B, C) => (B ? [32, s * 0.9, l * 0.72 + 0.27] : C || (h < 34 && s > 0.3 && s < 0.8) ? [24, 0.58, l * 0.9 + 0.03] : 0),
+    7: (h, s, l, B, C) => (B ? [h + (h < 235 ? 48 : 12), s, l] : C || (h >= 15 && h < 48 && s > 0.3 && s < 0.8) ? [252, 0.7, l * 0.9 + 0.2] : h >= 290 && h < 338 && s > 0.3 ? [h - 70, s, l] : h >= 35 && h < 62 && s > 0.7 ? [190, 0.95, Math.min(0.9, l + 0.12)] : h >= 20 && h < 35 && s > 0.8 ? [246, 0.85, l + 0.08] : 0),
+  };
+  const akLkOf = (x) => (PR.on ? R3.z[x > PR.m ? PR.z1 : PR.z0] : R3.yr);
+  function akMap(lk, c) {
+    const R = AKR[lk];
+    if (!R || typeof c !== "string" || c[0] !== "#" || c.length !== 7 || c === AK0.sh) return c;
+    const M = AKM[lk] || (AKM[lk] = {});
+    if (M[c]) return M[c];
+    const [r, v, b] = bgRgb(c).map((x) => x / 255),
+      mx = Math.max(r, v, b),
+      mn = Math.min(r, v, b),
+      d = mx - mn,
+      l = (mx + mn) / 2,
+      s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    let h = !d ? 0 : mx === r ? ((v - b) / d) % 6 : mx === v ? (b - r) / d + 2 : (r - v) / d + 4;
+    h = (h * 60 + 360) % 360;
+    const q = R(h, s, l, h >= 170 && h < (lk > 5 ? 262 : 235) && s > 0.12, (h < 22 || h >= 338) && s > 0.3 && s < 0.8);
+    if (!q) return (M[c] = c);
+    const H = (((q[0] % 360) + 360) % 360) / 60,
+      S = Math.max(0, Math.min(1, q[1])),
+      L = Math.max(0, Math.min(1, q[2])),
+      C = (1 - Math.abs(2 * L - 1)) * S,
+      X = C * (1 - Math.abs((H % 2) - 1)),
+      m = L - C / 2,
+      p = H < 1 ? [C, X, 0] : H < 2 ? [X, C, 0] : H < 3 ? [0, C, X] : H < 4 ? [0, X, C] : H < 5 ? [X, 0, C] : [C, 0, X];
+    return (M[c] = hx(p.map((x) => (x + m) * 255)).toUpperCase());
+  }
+  // obrázek ve vzhledu lk: všechny výplně a tahy na právě kresleném plátně projdou akMap; akRaw = barvy psané rovnou pro tento vzhled
+  const AKFS = ["fillStyle", "strokeStyle"].map((k) => [k, Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k)]);
+  let akRawN = 0;
+  function akV(lk, fn) {
+    if (!AKR[lk]) return fn();
+    const x = g;
+    for (const [k, D] of AKFS) Object.defineProperty(x, k, { configurable: true, get: () => D.get.call(x), set: (c) => D.set.call(x, akRawN ? c : akMap(lk, c)) });
+    return fn();
+  }
+  function akRaw(fn) {
+    akRawN++;
+    try {
+      return fn();
+    } finally {
+      akRawN--;
+    }
+  }
+  // přímá kresba ve vzhledu lk: sada AK přepočítaná přes akMap, po kresbě zpět
+  function akSw(lk, fn) {
+    if (!AKR[lk]) return fn();
+    const V = AKVS[lk] || (AKVS[lk] = Object.fromEntries(Object.keys(AK0).map((k) => [k, akMap(lk, AK0[k])])));
+    Object.assign(AK, V);
+    try {
+      return fn();
+    } finally {
+      Object.assign(AK, AK0);
+    }
+  }
+  const akVK = (lk) => (AKR[lk] ? "v" + lk : "");
   // sněhová čepice: bílá, zespodu modravý stín, nahoře dva hrbolky (fl = zrcadlově)
   function akCap(x0, x1, yt, h, fl) {
     const w = x1 - x0;
@@ -31640,7 +32069,7 @@ body.tight .sh-root .sh-grid.k17g {
     akCap(-hw - 8, hw + 8, top - 9, 12, v % 2);
   }
   // ---- překážka od země „ch“ (střed x = 0, vršek v GROUND − L2); v = uložená varianta
-  function akChim(pn, L2, v) {
+  function akChim(pn, L2, v, lk) {
     const top = GROUND - L2,
       bot = GROUND + 14;
     if (pn === 1) {
@@ -31788,10 +32217,10 @@ body.tight .sh-root .sh-grid.k17g {
       g.fill();
     }
   }
-  function akIcicles(pn, L2, v) {
+  function akIcicles(pn, L2, v, lk) {
     const S = akIcSpec(v + pn * 31),
       tip = CEIL - 10 + L2 + 2,
-      cr = pn === 3;
+      cr = pn === 3 || lk === 7; // K92 rok 7: hranaté krystaly ve všech krajinách
     for (let i = S.sp.length - 1; i >= 0; i--) {
       const q = S.sp[i];
       akSpike(q.bx, q.hw, q.tx, i ? CEIL + (tip - CEIL) * q.f : tip, cr);
@@ -31810,6 +32239,7 @@ body.tight .sh-root .sh-grid.k17g {
         g.fill();
       };
     g.fillStyle = AK.i2;
+    if (lk === 6) akRaw(() => (g.fillStyle = "#9D5E2A")); // K92 rok 6: perník pod polevou
     shape(4);
     g.fillStyle = AK.ws;
     shape(1);
@@ -31818,14 +32248,17 @@ body.tight .sh-root .sh-grid.k17g {
     // drobné kapky ledu na okraji římsy
     akPoly(AK.i2, [l + 7, 10, l + 12, 10, l + 10 + S.d[0] * 2, 17 + S.d[1] * 7]);
     akPoly(AK.i1, [rr - 13, 10, rr - 8, 10, rr - 11, 16 + S.d[2] * 8]);
-    if (cr) {
-      // pól: barevná světýlka na římse
+    if (lk === 7)
+      // K92 rok 7: hvězdný prach na římse
+      for (let k = 0; k < 4; k++) akStar(k % 2 ? "#39D0F2" : "#8E7CF0", l + 10 + ((rr - l - 20) * k) / 3, 2 + Math.sin(k * 2.3 + v) * 3, 5 - (k % 2));
+    else if (cr || lk === 6) {
+      // pól: barevná světýlka na římse (K92 rok 6: bonbony na polevě v obou krajinách)
       const cols = [AK.r, AK.y, AK.gr, AK.b];
       for (let k = 0; k < 5; k++) {
         const xx = l + 8 + ((rr - l - 16) * k) / 4,
           yy = 3 + Math.sin(k * 1.9 + v) * 2;
         akDot(AK.sh, xx + 1, yy + 1.5, 4.5);
-        akDot(cols[(k + v) % 4], xx, yy, 4);
+        lk === 6 ? akRaw(() => akDot(["#F0303A", "#FFD21F", "#1FBF74", "#F0409A"][(k + v) % 4], xx, yy, 4)) : akDot(cols[(k + v) % 4], xx, yy, 4);
         akDot(AK.w, xx - 1.2, yy - 1.2, 1.3);
       }
     }
@@ -32058,9 +32491,9 @@ body.tight .sh-root .sh-grid.k17g {
     ckH = [k, ckH[0]];
     return o;
   }
-  function ckDraw(o, L2, hh) {
+  function ckDraw(o, L2, hh, lk) {
     ckSet(o);
-    akSpr("ck" + o.ck + "_" + L2 + "_" + o.cv, o.x, 0, 90, hh, 36, 0, () => CKD[o.ck](CEIL - 6 + L2, o.cv), 6);
+    akSpr("ck" + o.ck + akVK(lk) + "_" + L2 + "_" + o.cv, o.x, 0, 90, hh, 36, 0, () => akV(lk, () => CKD[o.ck](CEIL - 6 + L2, o.cv)), 6);
   }
   // barvy úlomků podle druhu
   const ckKind = (o) => (ckSet(o), o.ck === 0 ? ["r", o.cv % 2 ? AK.y : "#FF3B45", CKC.m, AK.w, CKC.m2] : o.ck === 1 ? ["r", AK.y, AK.w, CKC.m, AK.ydd] : ["r", CKB[o.cv % 4][0], AK.w, CKC.m, AK.y]);
@@ -32073,7 +32506,8 @@ body.tight .sh-root .sh-grid.k17g {
     akPoly(hot ? AK.w : AK.y, zz);
     if (!hot) akPoly(AK.yd, [9, cb - 6, 1, cb + (bot - cb) * 0.42, 8, cb + (bot - cb) * 0.42, -2, bot + 2, 3, cb + (bot - cb) * 0.36, 4, cb - 6]);
     // sloup mraků
-    g.fillStyle = R2 ? "#5A4FBC" : R4 ? "#4A3FA0" : "#2E2478";
+    const c6 = R6 ? ["#C2247A", "#F0409A", "#FF9CCB"] : 0; // K92 rok 6: sloup cukrové vaty
+    g.fillStyle = c6 ? c6[0] : R2 ? "#5A4FBC" : R4 ? "#4A3FA0" : "#2E2478";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-9 + (i % 2) * 3, yy + 8, 18, 0, 7);
@@ -32081,7 +32515,7 @@ body.tight .sh-root .sh-grid.k17g {
     }
     g.arc(0, cb - 8, 19, 0, 7);
     g.fill();
-    g.fillStyle = R2 ? "#8678E8" : R4 ? "#6F62D2" : "#4B3FA8";
+    g.fillStyle = c6 ? c6[1] : R2 ? "#8678E8" : R4 ? "#6F62D2" : "#4B3FA8";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-11 + (i % 2) * 3, yy + 5, 15, 0, 7);
@@ -32089,13 +32523,13 @@ body.tight .sh-root .sh-grid.k17g {
     }
     g.arc(-3, cb - 12, 15, 0, 7);
     g.fill();
-    g.fillStyle = R2 ? "#B3A9FF" : R4 ? "#9A8FF0" : "#6A5BD6";
+    g.fillStyle = c6 ? c6[2] : R2 ? "#B3A9FF" : R4 ? "#9A8FF0" : "#6A5BD6";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 20; yy += 44, i++) g.arc(-14 + (i % 2) * 5, yy + 6, 8, 0, 7);
     g.fill();
   }
   // ---- volný trám „cc“: les cukrová hůl, město nosník, mraky blesk, pól lízátko. Kreslí se přímo (točí se, houpe).
-  function akBeam(o, pn) {
+  function akBeam(o, pn, lk) {
     const L = o.len / 2,
       T = 9;
     // vodítka pohybu: houpání = tečkovaná dráha středu, točení = tečkovaný kruh, který trám opíše
@@ -32168,7 +32602,58 @@ body.tight .sh-root .sh-grid.k17g {
     }
     g.restore();
     g.rotate(o.a);
-    if (pn === 1) {
+    if (lk === 6 && pn === 1) {
+      // K92 rok 6: tabulka čokolády v červeném obalu (stejný obdélník jako nosník)
+      g.fillStyle = "#7A4322";
+      g.fillRect(-L, -T, o.len, 2 * T);
+      g.fillStyle = "#5C2F14";
+      g.fillRect(-L, T - 5, o.len, 5);
+      const n = Math.max(2, Math.round((o.len - 24) / 20)),
+        st2 = (o.len - 24) / n;
+      for (let i = 0; i < n; i++) {
+        const x0 = -L + 12 + i * st2;
+        g.fillStyle = "#5C2F14";
+        g.fillRect(x0 + st2 - 2, -T, 2, 2 * T);
+        g.fillStyle = "#9A5A2E";
+        g.fillRect(x0 + 2, -T + 3, st2 - 6, 3);
+        g.fillRect(x0 + 2, -T + 3, 3, 2 * T - 10);
+      }
+      g.fillStyle = AK0.r;
+      g.fillRect(-L - 2, -T - 2, 12, 2 * T + 4);
+      g.fillRect(L - 10, -T - 2, 12, 2 * T + 4);
+      g.fillStyle = AK0.y;
+      g.fillRect(-L + 10, -T - 2, 3, 2 * T + 4);
+      g.fillRect(L - 13, -T - 2, 3, 2 * T + 4);
+      g.fillStyle = AK0.rdd;
+      g.fillRect(-L - 2, T - 3, 12, 5);
+      g.fillRect(L - 10, T - 3, 12, 5);
+    } else if (lk === 6 && pn === 0) {
+      // K92 rok 6: perníkový trám s bílou polevou (stejný obrys jako cukrová hůl)
+      g.lineCap = "round";
+      g.strokeStyle = "#C47A38";
+      g.lineWidth = 2 * T;
+      g.beginPath();
+      g.moveTo(-L + 5, 0);
+      g.lineTo(L - 5, 0);
+      g.stroke();
+      g.fillStyle = "#9A5826";
+      g.fillRect(-L + 5, 4, o.len - 10, T - 4);
+      g.strokeStyle = AK0.w;
+      g.lineWidth = 3;
+      g.lineJoin = "round";
+      g.beginPath();
+      g.moveTo(-L + 8, 0);
+      for (let sx = -L + 8, k = 0; sx + 9 <= L - 8; sx += 9, k++) g.lineTo(sx + 9, k % 2 ? 4 : -4);
+      g.stroke();
+      for (let sx = -L + 22, k = o.v; sx < L - 16; sx += 46, k++) akDot([AK0.r, AK0.y, AK0.gr][k % 3], sx, -T + 3.5, 2.6);
+    } else if (lk === 7 && pn === 0) {
+      // K92 rok 7: broušený krystal (stejný obrys jako cukrová hůl)
+      akPoly(AK.i2, [-L - 3, 0, -L + 11, -T, L - 11, -T, L + 3, 0, L - 11, T, -L + 11, T]);
+      akPoly(AK.i1, [-L - 3, 0, -L + 11, -T, L - 11, -T, L - 20, -2, -L + 16, -2]);
+      akPoly(AK.i3, [-L + 16, 4, L - 16, 4, L - 11, T, -L + 11, T]);
+      akPoly(AK0.w, [-L + 16, -T + 3, -L + 16 + Math.min(30, o.len / 4), -T + 3, -L + 12 + Math.min(30, o.len / 4), -T + 6, -L + 13, -T + 6]);
+      for (let sx = -L + 40; sx < L - 30; sx += 52) akPoly(AK.i3, [sx, -2, sx + 5, -2, sx + 12, 4, sx + 7, 4]);
+    } else if (pn === 1) {
       // ocelový nosník: žlutý, s příhradou a tmavými čely
       g.fillStyle = AK.y;
       g.fillRect(-L, -T, o.len, 2 * T);
@@ -32233,7 +32718,7 @@ body.tight .sh-root .sh-grid.k17g {
           ["#F0409A", "#C2247A"],
           ["#19C3E6", "#0E97B8"],
           [AK.or, "#D9650A"],
-        ][o.v % 3],
+        ].map((q) => (lk === 7 ? q.map((c) => akMap(7, c === "#F0409A" ? "#39D0F2" : c === "#C2247A" ? "#1C9CC2" : c)) : q))[o.v % 3], // K92 rok 7: chladné barvy větrníku
         a0 = lowFx || o.spin ? 0 : flame * 1.6;
       akDot(AK.w, cx, 0, 20);
       for (let k = 0; k < 4; k++) {
@@ -32303,23 +32788,25 @@ body.tight .sh-root .sh-grid.k17g {
     // varianta tvaru se zvolí jednou a uloží do překážky (o.v), nemění se snímek od snímku
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
     if (o.x < -140 || o.x > W + 170) return;
-    if (o.k === "cc") return akBeam(o, pas);
+    if (o.lk == null) o.lk = akLkOf(o.x); // K60: vzhled území, na kterém stojí (K92: u všech druhů)
+    const lk = o.lk,
+      vk = akVK(lk);
+    if (o.k === "cc") return akSw(lk, () => akBeam(o, pas, lk));
     const L2 = Math.round(o.len / 2) * 2;
     if (o.k === "ch") {
       const y0 = GROUND - L2 - 26,
         vv = o.v % (pas === 0 ? 10 : pas === 3 ? 6 : 12);
-      akSpr("ch" + pas + (R2 ? "r2_" : "_") + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akChim(pas, L2, vv), 6);
+      akSpr("ch" + pas + (R2 ? "r2_" : "_") + vk + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akV(lk, () => akChim(pas, L2, vv, lk)), 6);
       if (!lowFx && pas !== 2 && !o.brk) akSmoke(o.x, GROUND - L2, o.v);
       return;
     }
     const hh = CEIL + L2 + 22;
-    if (o.lk == null) o.lk = PR.on ? R3.z[o.x > PR.m ? PR.z1 : PR.z0] : R3.yr; // K60: vzhled území, na kterém stojí
     const r4s = o.lk === 4 && pas < 2 && o.v % 3 === 0; // K43 rok 4: část visících překážek = bouřkový mrak (stejný zásah)
-    if (pas === 1 && !r4s) ckDraw(o, L2, hh);
+    if (pas === 1 && !r4s) ckDraw(o, L2, hh, lk);
     else if (pas === 2 || r4s) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
-      akSpr("st" + (o.lk === 2 || o.lk === 4 ? o.lk : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => rokAs(o.lk, () => akStorm(L2, 0, hot)), 6);
-    } else akSpr("ic" + pas + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akIcicles(pas, L2, o.v % 24), 6);
+      akSpr("st" + (o.lk === 2 || o.lk === 4 ? o.lk : "") + vk + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => rokAs(o.lk, () => akV(lk, () => akStorm(L2, 0, hot))), 6);
+    } else akSpr("ic" + pas + vk + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akV(lk, () => akIcicles(pas, L2, o.v % 24, lk)), 6);
   }
   // ukázka v nápovědě (cukrová hůl) – dřívější jméno funkce zůstává
   function garland(o) {
@@ -32360,6 +32847,77 @@ body.tight .sh-root .sh-grid.k17g {
       4,
     );
   }
+  // ---- K92: střely roku 6 a 7 (stejný kruh zásahu, poloměr kresby 18 jako u koulí)
+  function akCandy6(k) {
+    if (k) {
+      // čokoládová kulička s polevou a posypem
+      akDot("#5C2F14", 0, 0, 18);
+      akDot("#7A4322", -2, -2, 15.5);
+      g.fillStyle = "#FFF6E6";
+      g.beginPath();
+      g.arc(0, 0, 18, Math.PI * 1.02, Math.PI * 1.98);
+      g.quadraticCurveTo(13, 4, 9, -2);
+      g.quadraticCurveTo(5, 5, 0, -1);
+      g.quadraticCurveTo(-5, 7, -10, -2);
+      g.quadraticCurveTo(-14, 3, -18, -1);
+      g.fill();
+      for (const [x, y, c] of [[-9, -9, AK0.r], [-1, -12, AK0.gr], [7, -9, AK0.y], [2, -6, "#F0409A"]]) akRR(c, x - 2.5, y - 1.2, 5, 2.4, 1.2);
+      return;
+    }
+    // větrový bonbon: bílý s červenou spirálou
+    akDot("#E8D7DA", 0, 0, 18);
+    akDot(AK0.w, -1.5, -1.5, 16);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      g.fillStyle = i % 2 ? AK0.rd : AK0.r;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(Math.cos(a + 0.5) * 9, Math.sin(a + 0.5) * 9, Math.cos(a) * 16.5, Math.sin(a) * 16.5);
+      g.arc(0, 0, 16.5, a, a + 0.5);
+      g.quadraticCurveTo(Math.cos(a + 0.95) * 9, Math.sin(a + 0.95) * 9, 0, 0);
+      g.fill();
+    }
+    akDot(AK0.w, -7, -8, 2.6);
+  }
+  function akMeteor7() {
+    // meteor: světlý kámen s krátery, žhavý okraj vlevo (letí doleva)
+    akDot("#FF8A1F", -2.5, 0, 18);
+    akDot("#FFD21F", -1.5, 0, 17);
+    akDot("#6F68A6", 1.5, 0, 16.5);
+    akDot("#A49CD8", -0.5, -2, 14);
+    akDot("#6F68A6", -5, -4, 4.2);
+    akDot("#6F68A6", 5, 4, 3.2);
+    akDot("#6F68A6", 4, -8, 2.2);
+    akDot("#C9C2F2", -8, -9, 2.4);
+  }
+  function akBird6(up) {
+    // perníkový ptáček s polevou (stejná silueta jako holub)
+    akPoly("#8A4C1E", [16, 0, 32, -5, 32, 8, 18, 7]);
+    g.fillStyle = "#B06A2E";
+    g.beginPath();
+    g.ellipse(2, 3, 19, 12, 0.08, 0, 7);
+    g.fill();
+    g.fillStyle = "#8A4C1E";
+    g.beginPath();
+    g.ellipse(4, 8, 15, 6, 0.08, 0, 7);
+    g.fill();
+    akDot("#B06A2E", -15, -5, 9.5);
+    akRR(AK0.w, -17, 1, 11, 3, 1.5);
+    akPoly(AK0.or, [-23, -7, -32, -3, -23, -1]);
+    akDot(AK0.w, -17, -8, 3.4);
+    akDot(AK0.sh, -17.6, -8, 1.9);
+    akPoly("#8A4C1E", up ? [-4, -1, 10, -26, 22, -20, 16, 2] : [-4, 1, 14, 22, 24, 14, 16, -1]);
+    akPoly("#B06A2E", up ? [-4, -1, 10, -26, 13, -12, 4, 1] : [-4, 1, 14, 22, 14, 10, 5, 0]);
+    g.strokeStyle = AK0.w;
+    g.lineWidth = 2;
+    g.lineCap = "round";
+    g.beginPath();
+    for (const x of [-4, 3, 10]) {
+      g.moveTo(x, 4);
+      g.quadraticCurveTo(x + 3, 9, x + 6, 4);
+    }
+    g.stroke();
+  }
   // ---- STŘELY PODLE KAPITOLY (zásah: kruh r≈30 kolem středu, nemění se)
   function drawBall(b) {
     if (!b.fired) {
@@ -32368,7 +32926,9 @@ body.tight .sh-root .sh-grid.k17g {
     }
     const x = b.x,
       yy = b.y,
-      pas = b.pz == null ? (b.pz = prPas(b.x)) : b.pz;
+      pas = b.pz == null ? (b.pz = prPas(b.x)) : b.pz,
+      lk = b.lk == null ? (b.lk = akLkOf(b.x)) : b.lk, // K92: vzhled roku
+      vk = akVK(lk);
     // čáry rychlosti za střelou
     g.fillStyle = AK.w;
     g.fillRect(x + 26, yy - 12, 44, 4);
@@ -32379,14 +32939,15 @@ body.tight .sh-root .sh-grid.k17g {
       // holub (křídlo mává ve dvou polohách)
       const up = lowFx ? 0 : Math.floor(flame * 9) % 2;
       akSpr(
-        "pg" + up,
+        "pg" + vk + up,
         x,
         yy,
         76,
         64,
         36,
         34,
-        () => {
+        () => akV(lk === 6 ? 0 : lk, () => {
+          if (lk === 6) return akBird6(up);
           akPoly("#7C8FD6", [16, 0, 32, -5, 32, 8, 18, 7]);
           g.fillStyle = "#B9C6F2";
           g.beginPath();
@@ -32403,21 +32964,21 @@ body.tight .sh-root .sh-grid.k17g {
           akDot(AK.sh, -17.6, -8, 1.9);
           akPoly("#5F74C0", up ? [-4, -1, 10, -26, 22, -20, 16, 2] : [-4, 1, 14, 22, 24, 14, 16, -1]);
           akPoly("#7C8FD6", up ? [-4, -1, 10, -26, 13, -12, 4, 1] : [-4, 1, 14, 22, 14, 10, 5, 0]);
-        },
+        }),
         5,
       );
     } else if (pas === 2) {
       // kulový blesk: bílé jádro, žlutý prstenec, čtyři výboje
       const fr = lowFx ? 0 : Math.floor(flame * 10) % 2;
       akSpr(
-        "bl" + fr,
+        "bl" + vk + fr,
         x,
         yy,
         70,
         70,
         32,
         32,
-        () => {
+        () => akV(lk, () => {
           g.rotate(fr * 0.785);
           for (let k = 0; k < 4; k++) {
             g.rotate(Math.PI / 2);
@@ -32427,38 +32988,41 @@ body.tight .sh-root .sh-grid.k17g {
           akDot(AK.y, 0, 0, 15);
           akDot(AK.w, 0, 0, 10);
           akDot(AK.ws, 3, 3, 4);
-        },
+        }),
         5,
       );
     } else if (pas === 3) {
       // ledová koule: broušené plošky
       akSpr(
-        "ib",
+        "ib" + vk,
         x,
         yy,
         56,
         56,
         24,
         24,
-        () => {
+        () => akV(lk === 6 ? 0 : lk, () => {
+          if (lk === 6) return akCandy6(1);
           akDot(AK.i2, 0, 0, 18);
           akPoly(AK.i1, [-17, -5, -8, -16, 5, -17, 0, -4, -9, 4]);
           akPoly(AK.i3, [16, 7, 6, 17, -6, 17, 2, 6, 13, -3]);
           akPoly(AK.w, [-12, -7, -6, -13, 0, -13, -4, -6]);
-        },
+        }),
         5,
       );
     } else {
       // sněhová koule
       akSpr(
-        "sb",
+        "sb" + vk,
         x,
         yy,
         56,
         56,
         24,
         24,
-        () => {
+        () => akV(lk === 6 || lk === 7 ? 0 : lk, () => {
+          if (lk === 6) return akCandy6(0);
+          if (lk === 7) return akMeteor7();
           akDot(AK.ws, 0, 0, 18);
           g.fillStyle = AK.w;
           g.beginPath();
@@ -32466,7 +33030,7 @@ body.tight .sh-root .sh-grid.k17g {
           g.fill();
           akDot(AK.wl, 5, 10, 2.6);
           akDot(AK.ws, -6, 3, 2);
-        },
+        }),
         5,
       );
     }
@@ -33704,7 +34268,9 @@ body.tight .sh-root .sh-grid.k17g {
       e57v,
       // K16: roky (stav a přímá volání)
       y16: () => ({ yr, yOld, yP: yP(), yK: yK(), yMode, yPick, ycU, ySel, max: yStartMax(), B: yBl(yP()), hk: yMode ? yHK(yHalfAt(pas, t)) : zi, hh, hhOn, ybest, mapYr, Y16, spK: ySpK(), dnK: yDnK() }),
-      rok: () => ({ R4, R5, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43
+      yfin: () => ({ fin: yFin(), last: yLast(), YMAX, yP: yP(), yOld, yPick, yr }), yfinDo: { card: yFinCard, pick: yFinPick, load: yFinLoad },
+      ak: () => ({ n: AKS.size, k: [...AKS.keys()], map: akMap, lk: akLkOf, AK: JSON.stringify(AK), AK0: JSON.stringify(AK0) }), // K92: zásoba obrázků překážek a převod barev
+      rok: () => ({ R4, R5, R6, R7, vz: rokVz, kol: kolN, w: JSON.stringify(WL.map((w) => ROKW.map((q) => w[q]))), look: rokLook(), pal: JSON.stringify([BGT, WL, BGCITY, BGNEAR, BGICE, R3.G]), K43LT, on: k43On(), zc: BG.zc.length, sky: BGT.map((T) => T.sky.join()), dv: (k) => dfv(k) }), // K43
       y16do: { yBl, yBlOf, yBlStart, yBlEnd, yBlName, yBase, yRate, yScAt, yPickYear, yStartSet, yStartMax, yHK, yHalfAt, yVAt, y1v, ydv, yLtK, yCalm, ySelBack, yV: (tt) => baseV(tt) },
       gb: () => Object.assign({ gEarn: die.gEarn }, GB),
       // krok 4: stav ekonomiky a přímé volání (jen pro zkoušky)

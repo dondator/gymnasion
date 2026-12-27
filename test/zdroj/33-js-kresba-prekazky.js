@@ -132,6 +132,75 @@
     const q = r * 0.28;
     akPoly(c, [x, y - r, x + q, y - q, x + r, y, x + q, y + q, x, y + r, x - q, y + q, x - r, y, x - q, y - q]);
   }
+  // ---- K92: VZHLED PŘEKÁŽEK PODLE ROKU (lk = vzhled území: 0 noc, 2 Soumrak … 7 Hvězdná cesta). Mění se JEN kresba, zásahy ne.
+  // Roky 2–5 = posun barev (akMap: ledově modré a cihlové odstíny; fialové bouřkové sloupy a věže z K43 / K64 zůstávají), rok 6 cukroví, rok 7 krystaly a meteory.
+  // Předkreslené obrázky: barvy převádí plátno samo (akV, klíč obrázku nese vzhled). Kreslené přímo (trámy): na chvíli vyměněná sada AK (akSw).
+  const AK0 = { ...AK },
+    AKM = {},
+    AKVS = {};
+  const AKR = {
+    // [odstín 0–360, sytost, světlost] → nové, nebo nic
+    2: (h, s, l, B, C) => (B ? [h + 34, s * 0.92, l] : C ? [h - 18, s, l + 0.02] : 0),
+    3: (h, s, l, B, C) => (B ? [h - 24, s, l * 0.96] : C ? [h + 10, s, l + 0.05] : 0),
+    4: (h, s, l, B, C) => (B ? [h - 10, s * 0.45, l * 0.95 + 0.04] : C ? [h, s * 0.7, l * 0.9] : h >= 65 && h < 170 ? [h, s * 0.7, l] : 0),
+    5: (h, s, l, B, C) => (B ? [h - 48, s * 0.95, l] : C ? [h - 14, s, l] : 0),
+    6: (h, s, l, B, C) => (B ? [32, s * 0.9, l * 0.72 + 0.27] : C || (h < 34 && s > 0.3 && s < 0.8) ? [24, 0.58, l * 0.9 + 0.03] : 0),
+    7: (h, s, l, B, C) => (B ? [h + (h < 235 ? 48 : 12), s, l] : C || (h >= 15 && h < 48 && s > 0.3 && s < 0.8) ? [252, 0.7, l * 0.9 + 0.2] : h >= 290 && h < 338 && s > 0.3 ? [h - 70, s, l] : h >= 35 && h < 62 && s > 0.7 ? [190, 0.95, Math.min(0.9, l + 0.12)] : h >= 20 && h < 35 && s > 0.8 ? [246, 0.85, l + 0.08] : 0),
+  };
+  const akLkOf = (x) => (PR.on ? R3.z[x > PR.m ? PR.z1 : PR.z0] : R3.yr);
+  function akMap(lk, c) {
+    const R = AKR[lk];
+    if (!R || typeof c !== "string" || c[0] !== "#" || c.length !== 7 || c === AK0.sh) return c;
+    const M = AKM[lk] || (AKM[lk] = {});
+    if (M[c]) return M[c];
+    const [r, v, b] = bgRgb(c).map((x) => x / 255),
+      mx = Math.max(r, v, b),
+      mn = Math.min(r, v, b),
+      d = mx - mn,
+      l = (mx + mn) / 2,
+      s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    let h = !d ? 0 : mx === r ? ((v - b) / d) % 6 : mx === v ? (b - r) / d + 2 : (r - v) / d + 4;
+    h = (h * 60 + 360) % 360;
+    const q = R(h, s, l, h >= 170 && h < (lk > 5 ? 262 : 235) && s > 0.12, (h < 22 || h >= 338) && s > 0.3 && s < 0.8);
+    if (!q) return (M[c] = c);
+    const H = (((q[0] % 360) + 360) % 360) / 60,
+      S = Math.max(0, Math.min(1, q[1])),
+      L = Math.max(0, Math.min(1, q[2])),
+      C = (1 - Math.abs(2 * L - 1)) * S,
+      X = C * (1 - Math.abs((H % 2) - 1)),
+      m = L - C / 2,
+      p = H < 1 ? [C, X, 0] : H < 2 ? [X, C, 0] : H < 3 ? [0, C, X] : H < 4 ? [0, X, C] : H < 5 ? [X, 0, C] : [C, 0, X];
+    return (M[c] = hx(p.map((x) => (x + m) * 255)).toUpperCase());
+  }
+  // obrázek ve vzhledu lk: všechny výplně a tahy na právě kresleném plátně projdou akMap; akRaw = barvy psané rovnou pro tento vzhled
+  const AKFS = ["fillStyle", "strokeStyle"].map((k) => [k, Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k)]);
+  let akRawN = 0;
+  function akV(lk, fn) {
+    if (!AKR[lk]) return fn();
+    const x = g;
+    for (const [k, D] of AKFS) Object.defineProperty(x, k, { configurable: true, get: () => D.get.call(x), set: (c) => D.set.call(x, akRawN ? c : akMap(lk, c)) });
+    return fn();
+  }
+  function akRaw(fn) {
+    akRawN++;
+    try {
+      return fn();
+    } finally {
+      akRawN--;
+    }
+  }
+  // přímá kresba ve vzhledu lk: sada AK přepočítaná přes akMap, po kresbě zpět
+  function akSw(lk, fn) {
+    if (!AKR[lk]) return fn();
+    const V = AKVS[lk] || (AKVS[lk] = Object.fromEntries(Object.keys(AK0).map((k) => [k, akMap(lk, AK0[k])])));
+    Object.assign(AK, V);
+    try {
+      return fn();
+    } finally {
+      Object.assign(AK, AK0);
+    }
+  }
+  const akVK = (lk) => (AKR[lk] ? "v" + lk : "");
   // sněhová čepice: bílá, zespodu modravý stín, nahoře dva hrbolky (fl = zrcadlově)
   function akCap(x0, x1, yt, h, fl) {
     const w = x1 - x0;
@@ -247,7 +316,7 @@
     akCap(-hw - 8, hw + 8, top - 9, 12, v % 2);
   }
   // ---- překážka od země „ch“ (střed x = 0, vršek v GROUND − L2); v = uložená varianta
-  function akChim(pn, L2, v) {
+  function akChim(pn, L2, v, lk) {
     const top = GROUND - L2,
       bot = GROUND + 14;
     if (pn === 1) {
@@ -395,10 +464,10 @@
       g.fill();
     }
   }
-  function akIcicles(pn, L2, v) {
+  function akIcicles(pn, L2, v, lk) {
     const S = akIcSpec(v + pn * 31),
       tip = CEIL - 10 + L2 + 2,
-      cr = pn === 3;
+      cr = pn === 3 || lk === 7; // K92 rok 7: hranaté krystaly ve všech krajinách
     for (let i = S.sp.length - 1; i >= 0; i--) {
       const q = S.sp[i];
       akSpike(q.bx, q.hw, q.tx, i ? CEIL + (tip - CEIL) * q.f : tip, cr);
@@ -417,6 +486,7 @@
         g.fill();
       };
     g.fillStyle = AK.i2;
+    if (lk === 6) akRaw(() => (g.fillStyle = "#9D5E2A")); // K92 rok 6: perník pod polevou
     shape(4);
     g.fillStyle = AK.ws;
     shape(1);
@@ -425,14 +495,17 @@
     // drobné kapky ledu na okraji římsy
     akPoly(AK.i2, [l + 7, 10, l + 12, 10, l + 10 + S.d[0] * 2, 17 + S.d[1] * 7]);
     akPoly(AK.i1, [rr - 13, 10, rr - 8, 10, rr - 11, 16 + S.d[2] * 8]);
-    if (cr) {
-      // pól: barevná světýlka na římse
+    if (lk === 7)
+      // K92 rok 7: hvězdný prach na římse
+      for (let k = 0; k < 4; k++) akStar(k % 2 ? "#39D0F2" : "#8E7CF0", l + 10 + ((rr - l - 20) * k) / 3, 2 + Math.sin(k * 2.3 + v) * 3, 5 - (k % 2));
+    else if (cr || lk === 6) {
+      // pól: barevná světýlka na římse (K92 rok 6: bonbony na polevě v obou krajinách)
       const cols = [AK.r, AK.y, AK.gr, AK.b];
       for (let k = 0; k < 5; k++) {
         const xx = l + 8 + ((rr - l - 16) * k) / 4,
           yy = 3 + Math.sin(k * 1.9 + v) * 2;
         akDot(AK.sh, xx + 1, yy + 1.5, 4.5);
-        akDot(cols[(k + v) % 4], xx, yy, 4);
+        lk === 6 ? akRaw(() => akDot(["#F0303A", "#FFD21F", "#1FBF74", "#F0409A"][(k + v) % 4], xx, yy, 4)) : akDot(cols[(k + v) % 4], xx, yy, 4);
         akDot(AK.w, xx - 1.2, yy - 1.2, 1.3);
       }
     }
@@ -665,9 +738,9 @@
     ckH = [k, ckH[0]];
     return o;
   }
-  function ckDraw(o, L2, hh) {
+  function ckDraw(o, L2, hh, lk) {
     ckSet(o);
-    akSpr("ck" + o.ck + "_" + L2 + "_" + o.cv, o.x, 0, 90, hh, 36, 0, () => CKD[o.ck](CEIL - 6 + L2, o.cv), 6);
+    akSpr("ck" + o.ck + akVK(lk) + "_" + L2 + "_" + o.cv, o.x, 0, 90, hh, 36, 0, () => akV(lk, () => CKD[o.ck](CEIL - 6 + L2, o.cv)), 6);
   }
   // barvy úlomků podle druhu
   const ckKind = (o) => (ckSet(o), o.ck === 0 ? ["r", o.cv % 2 ? AK.y : "#FF3B45", CKC.m, AK.w, CKC.m2] : o.ck === 1 ? ["r", AK.y, AK.w, CKC.m, AK.ydd] : ["r", CKB[o.cv % 4][0], AK.w, CKC.m, AK.y]);
@@ -680,7 +753,8 @@
     akPoly(hot ? AK.w : AK.y, zz);
     if (!hot) akPoly(AK.yd, [9, cb - 6, 1, cb + (bot - cb) * 0.42, 8, cb + (bot - cb) * 0.42, -2, bot + 2, 3, cb + (bot - cb) * 0.36, 4, cb - 6]);
     // sloup mraků
-    g.fillStyle = R2 ? "#5A4FBC" : R4 ? "#4A3FA0" : "#2E2478";
+    const c6 = R6 ? ["#C2247A", "#F0409A", "#FF9CCB"] : 0; // K92 rok 6: sloup cukrové vaty
+    g.fillStyle = c6 ? c6[0] : R2 ? "#5A4FBC" : R4 ? "#4A3FA0" : "#2E2478";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-9 + (i % 2) * 3, yy + 8, 18, 0, 7);
@@ -688,7 +762,7 @@
     }
     g.arc(0, cb - 8, 19, 0, 7);
     g.fill();
-    g.fillStyle = R2 ? "#8678E8" : R4 ? "#6F62D2" : "#4B3FA8";
+    g.fillStyle = c6 ? c6[1] : R2 ? "#8678E8" : R4 ? "#6F62D2" : "#4B3FA8";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 8; yy += 22, i++) {
       g.arc(-11 + (i % 2) * 3, yy + 5, 15, 0, 7);
@@ -696,13 +770,13 @@
     }
     g.arc(-3, cb - 12, 15, 0, 7);
     g.fill();
-    g.fillStyle = R2 ? "#B3A9FF" : R4 ? "#9A8FF0" : "#6A5BD6";
+    g.fillStyle = c6 ? c6[2] : R2 ? "#B3A9FF" : R4 ? "#9A8FF0" : "#6A5BD6";
     g.beginPath();
     for (let yy = -6, i = 0; yy < cb - 20; yy += 44, i++) g.arc(-14 + (i % 2) * 5, yy + 6, 8, 0, 7);
     g.fill();
   }
   // ---- volný trám „cc“: les cukrová hůl, město nosník, mraky blesk, pól lízátko. Kreslí se přímo (točí se, houpe).
-  function akBeam(o, pn) {
+  function akBeam(o, pn, lk) {
     const L = o.len / 2,
       T = 9;
     // vodítka pohybu: houpání = tečkovaná dráha středu, točení = tečkovaný kruh, který trám opíše
@@ -775,7 +849,58 @@
     }
     g.restore();
     g.rotate(o.a);
-    if (pn === 1) {
+    if (lk === 6 && pn === 1) {
+      // K92 rok 6: tabulka čokolády v červeném obalu (stejný obdélník jako nosník)
+      g.fillStyle = "#7A4322";
+      g.fillRect(-L, -T, o.len, 2 * T);
+      g.fillStyle = "#5C2F14";
+      g.fillRect(-L, T - 5, o.len, 5);
+      const n = Math.max(2, Math.round((o.len - 24) / 20)),
+        st2 = (o.len - 24) / n;
+      for (let i = 0; i < n; i++) {
+        const x0 = -L + 12 + i * st2;
+        g.fillStyle = "#5C2F14";
+        g.fillRect(x0 + st2 - 2, -T, 2, 2 * T);
+        g.fillStyle = "#9A5A2E";
+        g.fillRect(x0 + 2, -T + 3, st2 - 6, 3);
+        g.fillRect(x0 + 2, -T + 3, 3, 2 * T - 10);
+      }
+      g.fillStyle = AK0.r;
+      g.fillRect(-L - 2, -T - 2, 12, 2 * T + 4);
+      g.fillRect(L - 10, -T - 2, 12, 2 * T + 4);
+      g.fillStyle = AK0.y;
+      g.fillRect(-L + 10, -T - 2, 3, 2 * T + 4);
+      g.fillRect(L - 13, -T - 2, 3, 2 * T + 4);
+      g.fillStyle = AK0.rdd;
+      g.fillRect(-L - 2, T - 3, 12, 5);
+      g.fillRect(L - 10, T - 3, 12, 5);
+    } else if (lk === 6 && pn === 0) {
+      // K92 rok 6: perníkový trám s bílou polevou (stejný obrys jako cukrová hůl)
+      g.lineCap = "round";
+      g.strokeStyle = "#C47A38";
+      g.lineWidth = 2 * T;
+      g.beginPath();
+      g.moveTo(-L + 5, 0);
+      g.lineTo(L - 5, 0);
+      g.stroke();
+      g.fillStyle = "#9A5826";
+      g.fillRect(-L + 5, 4, o.len - 10, T - 4);
+      g.strokeStyle = AK0.w;
+      g.lineWidth = 3;
+      g.lineJoin = "round";
+      g.beginPath();
+      g.moveTo(-L + 8, 0);
+      for (let sx = -L + 8, k = 0; sx + 9 <= L - 8; sx += 9, k++) g.lineTo(sx + 9, k % 2 ? 4 : -4);
+      g.stroke();
+      for (let sx = -L + 22, k = o.v; sx < L - 16; sx += 46, k++) akDot([AK0.r, AK0.y, AK0.gr][k % 3], sx, -T + 3.5, 2.6);
+    } else if (lk === 7 && pn === 0) {
+      // K92 rok 7: broušený krystal (stejný obrys jako cukrová hůl)
+      akPoly(AK.i2, [-L - 3, 0, -L + 11, -T, L - 11, -T, L + 3, 0, L - 11, T, -L + 11, T]);
+      akPoly(AK.i1, [-L - 3, 0, -L + 11, -T, L - 11, -T, L - 20, -2, -L + 16, -2]);
+      akPoly(AK.i3, [-L + 16, 4, L - 16, 4, L - 11, T, -L + 11, T]);
+      akPoly(AK0.w, [-L + 16, -T + 3, -L + 16 + Math.min(30, o.len / 4), -T + 3, -L + 12 + Math.min(30, o.len / 4), -T + 6, -L + 13, -T + 6]);
+      for (let sx = -L + 40; sx < L - 30; sx += 52) akPoly(AK.i3, [sx, -2, sx + 5, -2, sx + 12, 4, sx + 7, 4]);
+    } else if (pn === 1) {
       // ocelový nosník: žlutý, s příhradou a tmavými čely
       g.fillStyle = AK.y;
       g.fillRect(-L, -T, o.len, 2 * T);
@@ -840,7 +965,7 @@
           ["#F0409A", "#C2247A"],
           ["#19C3E6", "#0E97B8"],
           [AK.or, "#D9650A"],
-        ][o.v % 3],
+        ].map((q) => (lk === 7 ? q.map((c) => akMap(7, c === "#F0409A" ? "#39D0F2" : c === "#C2247A" ? "#1C9CC2" : c)) : q))[o.v % 3], // K92 rok 7: chladné barvy větrníku
         a0 = lowFx || o.spin ? 0 : flame * 1.6;
       akDot(AK.w, cx, 0, 20);
       for (let k = 0; k < 4; k++) {
@@ -910,23 +1035,25 @@
     // varianta tvaru se zvolí jednou a uloží do překážky (o.v), nemění se snímek od snímku
     if (o.v == null) o.v = Math.floor(Math.random() * 997);
     if (o.x < -140 || o.x > W + 170) return;
-    if (o.k === "cc") return akBeam(o, pas);
+    if (o.lk == null) o.lk = akLkOf(o.x); // K60: vzhled území, na kterém stojí (K92: u všech druhů)
+    const lk = o.lk,
+      vk = akVK(lk);
+    if (o.k === "cc") return akSw(lk, () => akBeam(o, pas, lk));
     const L2 = Math.round(o.len / 2) * 2;
     if (o.k === "ch") {
       const y0 = GROUND - L2 - 26,
         vv = o.v % (pas === 0 ? 10 : pas === 3 ? 6 : 12);
-      akSpr("ch" + pas + (R2 ? "r2_" : "_") + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akChim(pas, L2, vv), 6);
+      akSpr("ch" + pas + (R2 ? "r2_" : "_") + vk + L2 + "_" + vv, o.x, 0, 124, H - y0, 54, -y0, () => akV(lk, () => akChim(pas, L2, vv, lk)), 6);
       if (!lowFx && pas !== 2 && !o.brk) akSmoke(o.x, GROUND - L2, o.v);
       return;
     }
     const hh = CEIL + L2 + 22;
-    if (o.lk == null) o.lk = PR.on ? R3.z[o.x > PR.m ? PR.z1 : PR.z0] : R3.yr; // K60: vzhled území, na kterém stojí
     const r4s = o.lk === 4 && pas < 2 && o.v % 3 === 0; // K43 rok 4: část visících překážek = bouřkový mrak (stejný zásah)
-    if (pas === 1 && !r4s) ckDraw(o, L2, hh);
+    if (pas === 1 && !r4s) ckDraw(o, L2, hh, lk);
     else if (pas === 2 || r4s) {
       const hot = !lowFx && Math.sin(flame * 11 + o.v) > 0.72;
-      akSpr("st" + (o.lk === 2 || o.lk === 4 ? o.lk : "") + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => rokAs(o.lk, () => akStorm(L2, 0, hot)), 6);
-    } else akSpr("ic" + pas + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akIcicles(pas, L2, o.v % 24), 6);
+      akSpr("st" + (o.lk === 2 || o.lk === 4 ? o.lk : "") + vk + "_" + L2 + (hot ? "h" : ""), o.x, 0, 96, hh, 40, 0, () => rokAs(o.lk, () => akV(lk, () => akStorm(L2, 0, hot))), 6);
+    } else akSpr("ic" + pas + vk + "_" + L2 + "_" + (o.v % 24), o.x, 0, 124, hh, 56, 0, () => akV(lk, () => akIcicles(pas, L2, o.v % 24, lk)), 6);
   }
   // ukázka v nápovědě (cukrová hůl) – dřívější jméno funkce zůstává
   function garland(o) {
@@ -967,6 +1094,77 @@
       4,
     );
   }
+  // ---- K92: střely roku 6 a 7 (stejný kruh zásahu, poloměr kresby 18 jako u koulí)
+  function akCandy6(k) {
+    if (k) {
+      // čokoládová kulička s polevou a posypem
+      akDot("#5C2F14", 0, 0, 18);
+      akDot("#7A4322", -2, -2, 15.5);
+      g.fillStyle = "#FFF6E6";
+      g.beginPath();
+      g.arc(0, 0, 18, Math.PI * 1.02, Math.PI * 1.98);
+      g.quadraticCurveTo(13, 4, 9, -2);
+      g.quadraticCurveTo(5, 5, 0, -1);
+      g.quadraticCurveTo(-5, 7, -10, -2);
+      g.quadraticCurveTo(-14, 3, -18, -1);
+      g.fill();
+      for (const [x, y, c] of [[-9, -9, AK0.r], [-1, -12, AK0.gr], [7, -9, AK0.y], [2, -6, "#F0409A"]]) akRR(c, x - 2.5, y - 1.2, 5, 2.4, 1.2);
+      return;
+    }
+    // větrový bonbon: bílý s červenou spirálou
+    akDot("#E8D7DA", 0, 0, 18);
+    akDot(AK0.w, -1.5, -1.5, 16);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      g.fillStyle = i % 2 ? AK0.rd : AK0.r;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(Math.cos(a + 0.5) * 9, Math.sin(a + 0.5) * 9, Math.cos(a) * 16.5, Math.sin(a) * 16.5);
+      g.arc(0, 0, 16.5, a, a + 0.5);
+      g.quadraticCurveTo(Math.cos(a + 0.95) * 9, Math.sin(a + 0.95) * 9, 0, 0);
+      g.fill();
+    }
+    akDot(AK0.w, -7, -8, 2.6);
+  }
+  function akMeteor7() {
+    // meteor: světlý kámen s krátery, žhavý okraj vlevo (letí doleva)
+    akDot("#FF8A1F", -2.5, 0, 18);
+    akDot("#FFD21F", -1.5, 0, 17);
+    akDot("#6F68A6", 1.5, 0, 16.5);
+    akDot("#A49CD8", -0.5, -2, 14);
+    akDot("#6F68A6", -5, -4, 4.2);
+    akDot("#6F68A6", 5, 4, 3.2);
+    akDot("#6F68A6", 4, -8, 2.2);
+    akDot("#C9C2F2", -8, -9, 2.4);
+  }
+  function akBird6(up) {
+    // perníkový ptáček s polevou (stejná silueta jako holub)
+    akPoly("#8A4C1E", [16, 0, 32, -5, 32, 8, 18, 7]);
+    g.fillStyle = "#B06A2E";
+    g.beginPath();
+    g.ellipse(2, 3, 19, 12, 0.08, 0, 7);
+    g.fill();
+    g.fillStyle = "#8A4C1E";
+    g.beginPath();
+    g.ellipse(4, 8, 15, 6, 0.08, 0, 7);
+    g.fill();
+    akDot("#B06A2E", -15, -5, 9.5);
+    akRR(AK0.w, -17, 1, 11, 3, 1.5);
+    akPoly(AK0.or, [-23, -7, -32, -3, -23, -1]);
+    akDot(AK0.w, -17, -8, 3.4);
+    akDot(AK0.sh, -17.6, -8, 1.9);
+    akPoly("#8A4C1E", up ? [-4, -1, 10, -26, 22, -20, 16, 2] : [-4, 1, 14, 22, 24, 14, 16, -1]);
+    akPoly("#B06A2E", up ? [-4, -1, 10, -26, 13, -12, 4, 1] : [-4, 1, 14, 22, 14, 10, 5, 0]);
+    g.strokeStyle = AK0.w;
+    g.lineWidth = 2;
+    g.lineCap = "round";
+    g.beginPath();
+    for (const x of [-4, 3, 10]) {
+      g.moveTo(x, 4);
+      g.quadraticCurveTo(x + 3, 9, x + 6, 4);
+    }
+    g.stroke();
+  }
   // ---- STŘELY PODLE KAPITOLY (zásah: kruh r≈30 kolem středu, nemění se)
   function drawBall(b) {
     if (!b.fired) {
@@ -975,7 +1173,9 @@
     }
     const x = b.x,
       yy = b.y,
-      pas = b.pz == null ? (b.pz = prPas(b.x)) : b.pz;
+      pas = b.pz == null ? (b.pz = prPas(b.x)) : b.pz,
+      lk = b.lk == null ? (b.lk = akLkOf(b.x)) : b.lk, // K92: vzhled roku
+      vk = akVK(lk);
     // čáry rychlosti za střelou
     g.fillStyle = AK.w;
     g.fillRect(x + 26, yy - 12, 44, 4);
@@ -986,14 +1186,15 @@
       // holub (křídlo mává ve dvou polohách)
       const up = lowFx ? 0 : Math.floor(flame * 9) % 2;
       akSpr(
-        "pg" + up,
+        "pg" + vk + up,
         x,
         yy,
         76,
         64,
         36,
         34,
-        () => {
+        () => akV(lk === 6 ? 0 : lk, () => {
+          if (lk === 6) return akBird6(up);
           akPoly("#7C8FD6", [16, 0, 32, -5, 32, 8, 18, 7]);
           g.fillStyle = "#B9C6F2";
           g.beginPath();
@@ -1010,21 +1211,21 @@
           akDot(AK.sh, -17.6, -8, 1.9);
           akPoly("#5F74C0", up ? [-4, -1, 10, -26, 22, -20, 16, 2] : [-4, 1, 14, 22, 24, 14, 16, -1]);
           akPoly("#7C8FD6", up ? [-4, -1, 10, -26, 13, -12, 4, 1] : [-4, 1, 14, 22, 14, 10, 5, 0]);
-        },
+        }),
         5,
       );
     } else if (pas === 2) {
       // kulový blesk: bílé jádro, žlutý prstenec, čtyři výboje
       const fr = lowFx ? 0 : Math.floor(flame * 10) % 2;
       akSpr(
-        "bl" + fr,
+        "bl" + vk + fr,
         x,
         yy,
         70,
         70,
         32,
         32,
-        () => {
+        () => akV(lk, () => {
           g.rotate(fr * 0.785);
           for (let k = 0; k < 4; k++) {
             g.rotate(Math.PI / 2);
@@ -1034,38 +1235,41 @@
           akDot(AK.y, 0, 0, 15);
           akDot(AK.w, 0, 0, 10);
           akDot(AK.ws, 3, 3, 4);
-        },
+        }),
         5,
       );
     } else if (pas === 3) {
       // ledová koule: broušené plošky
       akSpr(
-        "ib",
+        "ib" + vk,
         x,
         yy,
         56,
         56,
         24,
         24,
-        () => {
+        () => akV(lk === 6 ? 0 : lk, () => {
+          if (lk === 6) return akCandy6(1);
           akDot(AK.i2, 0, 0, 18);
           akPoly(AK.i1, [-17, -5, -8, -16, 5, -17, 0, -4, -9, 4]);
           akPoly(AK.i3, [16, 7, 6, 17, -6, 17, 2, 6, 13, -3]);
           akPoly(AK.w, [-12, -7, -6, -13, 0, -13, -4, -6]);
-        },
+        }),
         5,
       );
     } else {
       // sněhová koule
       akSpr(
-        "sb",
+        "sb" + vk,
         x,
         yy,
         56,
         56,
         24,
         24,
-        () => {
+        () => akV(lk === 6 || lk === 7 ? 0 : lk, () => {
+          if (lk === 6) return akCandy6(0);
+          if (lk === 7) return akMeteor7();
           akDot(AK.ws, 0, 0, 18);
           g.fillStyle = AK.w;
           g.beginPath();
@@ -1073,7 +1277,7 @@
           g.fill();
           akDot(AK.wl, 5, 10, 2.6);
           akDot(AK.ws, -6, 3, 2);
-        },
+        }),
         5,
       );
     }

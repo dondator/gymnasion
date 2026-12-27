@@ -72,6 +72,10 @@
     // K27: názvy půlek roku 2 (1. půlka = 1. úsek + půl 2., 2. půlka = půl 2. úseku + 3.)
     yHalf: ["Lesem ke vsi", "Vsí do vánice", "Cesta do centra", "Mezi mrakodrapy", "Oblaky do bouře", "Bouří ke hvězdám", "Kry pod září", "Domů do dílny"],
     yPrev: "Předchozí rok",
+    finT: "Dohnal jsi Krampuse", // K92: karta po posledním roce a štítek v mapě
+    finP: "Pokračování brzy. Zatím si zahraj kterýkoli rok znovu od začátku.",
+    finB: "Vybrat rok",
+    finM: "Pokračování brzy",
     yNextY: "Další rok",
     yLen: ["Celá kapitola naráz", "Dvě kapitoly naráz", "Celá cesta naráz"],
     yHint: [

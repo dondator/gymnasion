@@ -21,7 +21,10 @@ const ok = (t, c, x) => { if (!c) bad++; console.log((c ? 'OK ' : 'FAIL ') + t +
   const N = (await page.evaluate(() => { go(1, 0); return { yr: __t.rok3().yr, sky: __t.rok3().sky.join() }; }));
   ok('rok 1: noční paleta', N.yr === 0, N);
   const N2 = await page.evaluate(() => { go(2, 0); return [__t.rok3().yr, __t.rok3().sky.join()]; }); ok('rok 2: soumrak (K64)', N2[0] === 2 && N2[1] !== N.sky, N2);
-  for (const [n, a] of [['rok 1', [1, 0]], ['rok 7', [7, 0]], ['Rudý měsíc (hráč v roce 3)', [-1, 0]]]) { const p = await page.evaluate((a) => { const r = go(...a); return r.yr; }, a); ok(n + ': noční paleta', p === 0, p); }
+  for (const [n, a] of [['rok 1', [1, 0]], ['Rudý měsíc (hráč v roce 3)', [-1, 0]]]) { const p = await page.evaluate((a) => { const r = go(...a); return r.yr; }, a); ok(n + ': noční paleta', p === 0, p); }
+  // K80: rok 6 a 7 mají vlastní vzhled; kola 6+ Rudého měsíce zůstávají noční. K92: rok 8 a další se neletí (hráč je dohraný a letí rok 7)
+  for (const [yr, lk] of [[6, 6], [7, 7], [8, 7], [9, 7], [13, 7], [14, 7]]) { const p = await page.evaluate((yr) => go(yr, 0).yr, yr); ok('rok ' + yr + ': vzhled ' + lk + ' (K80, K92)', p === lk, p); }
+  { const k = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 12].map(__t.rok().kol)); ok('Rudý měsíc: vzhled kol 1–8 a 12 = 0,0,3,4,5,0,0,0,0 (K80 beze změny)', k.join() === '0,0,3,4,5,0,0,0,0', k); }
   const P = await page.evaluate(() => { const r = go(3, 0), a = [r.yr, r.sky.join(), r.aur]; __t.pause(true); const mb = document.getElementById("pzM"); if (mb) mb.click(); __t.step(1 / 60); const m = [__t.rok3().yr, __t.rok3().sky.join()]; const o = go(3, 2, { max: 5 }).yr, z = go(2, 0); return { a, m, o, z: [z.yr, z.sky.join()], au: z.aur }; });
   ok('rok 3: svítání, polární záře vypnutá', P.a[0] === 3 && P.a[1] !== N.sky && P.a[2] === 0, P);
   ok('menu po roce 3 je noční', P.m[0] === 0 && P.m[1] === N.sky, P);

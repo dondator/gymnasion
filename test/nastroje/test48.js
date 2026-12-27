@@ -7,14 +7,14 @@ const ok = (c, t, d) => { n++; if (!c) bad++; console.log((c ? 'OK   ' : 'CHYBA 
   await page.evaluate(() => {
     const T = __t; let s = 77; Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
     window.requestAnimationFrame = () => 0; window.__god = window.__frz = true; T.set('tut', 3); T.set('norev', 1); T.set('upl', {});
-    window.__st = () => { const r = __t.rok(); return { R4: r.R4, R5: r.R5, on: __t.rok3().on, pal: r.pal + r.w }; };
+    window.__st = () => { const r = __t.rok(); return { R4: r.R4, R5: r.R5, R6: r.R6, R7: r.R7, on: __t.rok3().on, pal: r.pal + r.w }; };
     window.__go = (N, old, menu) => { if (menu) T.menu(); T.sec(12); T.set('yr', old || N); T.set('yOld', old ? N : 0); T.set('ycU', 7); T.set('yPick', N >= 2); if (N >= 2) T.y16do.yStartSet(0); T.start(); T.pause(false); T.draw(); return __st(); };
   });
   const noc = await page.evaluate(() => { __t.menu(); __t.draw(); return __st(); });
   ok(!noc.R5 && !noc.R4 && !noc.on, 'menu je noční (i s ?rok5=1 v adrese, přepínač už není)');
   for (const [N, old] of [[1], [2], [3], [4], [5], [6], [7], [5, 7], [2, 5]]) {
     const r = await page.evaluate(([N, old]) => __go(N, old, 1), [N, old]);
-    ok(r.R5 === (N === 5) && r.R4 === (N === 4) && r.on === (N === 3) && (r.pal === noc.pal) === ![2, 3, 4, 5].includes(N), `rok ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${N === 5 ? 'cesta zpět' : 'bez vzhledu roku 5'}`, [r.R4, r.R5, r.on]);
+    ok(r.R5 === (N === 5) && r.R4 === (N === 4) && r.on === (N === 3) && r.R6 === (N === 6) && r.R7 === (N === 7) && (r.pal === noc.pal) === ![2, 3, 4, 5, 6, 7].includes(N), `rok ${N}${old ? ' (starší rok, odemčený ' + old + ')' : ''}: ${N === 5 ? 'cesta zpět' : 'bez vzhledu roku 5'}${N > 5 ? ' (K80: vlastní vzhled)' : ''}`, [r.R4, r.R5, r.R6, r.R7, r.on]);
   }
   const O = [2, 3, 4, 5, 4, 3, 2, 5, 3, 5, 2, 4, 2], q = await page.evaluate((O) => O.map((N) => __go(N)), O), P = {};
   let good = true; q.forEach((r, i) => { const N = O[i]; if (P[N] && P[N] !== r.pal) good = false; P[N] = r.pal; if (r.R5 !== (N === 5) || r.R4 !== (N === 4) || r.on !== (N === 3)) good = false; });

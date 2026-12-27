@@ -5,26 +5,54 @@
   let mapYr = 1;
   // K50: cesta roků nahoře v mapě (varianta B2): karty s krajinou v barvě roku. Hotový rok fajfka, aktuální stejné kolečko, ale
   // prázdné, nejbližší další zámek a krajina, vzdálenější jen zámek, od roku YRQ otazník. Rok bez vlastního vzhledu (víc než YRV)
-  // má neutrální náhled rok-0.jpg. Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
+  // měl neutrální náhled rok-0.jpg; od K80 mají roky 6 a 7 kresbu YRS a rok 8+ náhled vzhledu, který střídá (rokVz). Vidět je 6 roků; řada se posouvá podle prohlíženého roku, od roku 5 jsou v hlavičce i šipky.
   const YRV = 5,
     YRQ = 6,
-    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět" },
+    YRN = { 3: "Svítání", 4: "Bouře", 5: "Cesta zpět", 6: "Perníkový svět", 7: "Hvězdná cesta" },
+    // K80: náhled roku 6 a 7 je malá kresba přímo tady (žádný nový soubor); rok 8 a další ukazují náhled vzhledu, který střídají
+    YRS = (() => {
+      const u = (s) => "url('data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">' + s + "</svg>").replace(/'/g, "%27") + "')",
+        st = (p, c) => '<g fill="' + c + '">' + p.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>').join("") + "</g>";
+      return {
+        6:
+          u('<rect width="160" height="90" fill="#3C1C34"/><path d="M0 0H160V16Q110 26 70 20T0 24Z" fill="#26122C"/><path d="M0 52Q50 44 90 50T160 44V90H0Z" fill="#6C3644"/>' +
+            st([[20, 12, 1], [58, 8, 0.8], [96, 22, 0.9], [72, 34, 0.8], [146, 30, 0.9]], "#C9A9B4") +
+            '<circle cx="128" cy="20" r="11" fill="#FFE6BE"/><circle cx="124" cy="17" r="2.6" fill="#DDA868"/><circle cx="132" cy="24" r="3.2" fill="#DDA868"/><circle cx="133" cy="15" r="1.5" fill="#DDA868"/>' +
+            '<path d="M-6 74L34 30L74 74Z" fill="#5E3A30"/><path d="M34 30L74 74H42L30 48Z" fill="#4A2C26"/><path d="M34 30L48 45L42 43L37 47L31 42L25 46L20 45Z" fill="#D2BCA0"/>' +
+            '<path d="M70 76L112 38L154 76Z" fill="#5E3A30"/><path d="M112 38L154 76H120L108 54Z" fill="#4A2C26"/><path d="M112 38L126 51L120 49L115 53L109 48L103 52L98 51Z" fill="#D2BCA0"/>' +
+            '<path d="M0 70Q40 58 80 68T160 62V90H0Z" fill="#7C4C40"/><path d="M0 70Q40 58 80 68T160 62V66Q150 72 142 67Q134 75 126 68Q118 74 110 69Q102 77 94 70Q86 76 80 71Q72 78 64 69Q56 74 48 67Q40 73 32 67Q24 75 16 69Q8 75 0 72Z" fill="#E6D4BA"/>' +
+            '<path d="M0 84Q50 76 100 82T160 78V90H0Z" fill="#FFFFFF"/>'),
+        7:
+          u('<rect width="160" height="90" fill="#0C0B30"/><path d="M0 0H160V14Q110 24 70 18T0 22Z" fill="#03040F"/><path d="M-10 60L120 -8L150 2L10 76Z" fill="#231E62"/><path d="M0 60L124 -4L140 2L16 68Z" fill="#3A2E7E"/><path d="M14 56L128 -2L134 0L22 60Z" fill="#59469A"/>' +
+            st([[12, 10, 1], [30, 30, 0.8], [52, 12, 1.1], [70, 40, 0.8], [88, 8, 0.8], [100, 30, 1], [150, 40, 0.9], [140, 8, 0.8], [42, 44, 0.9], [78, 22, 0.9], [20, 48, 0.8], [112, 46, 0.8]], "#FFFFFF") +
+            st([[24, 20, 0.8], [62, 26, 0.8], [94, 18, 0.8], [8, 36, 0.8], [132, 50, 0.8], [56, 36, 0.8], [84, 34, 0.7], [108, 12, 0.7]], "#A9BEF0") +
+            '<ellipse cx="122" cy="26" rx="24" ry="6" transform="rotate(-24 122 26)" fill="none" stroke="#6C66C0" stroke-width="3"/><circle cx="122" cy="26" r="12" fill="#A498E2"/><path d="M111 21.500L131 17.500L133 21L111.500 25.500ZM112 30L133.500 25.500L133 29.500L114 33.500Z" fill="#8072C8"/><path d="M99 35.800A24 6 -24 0 0 145 16.200" fill="none" stroke="#9A94E0" stroke-width="3"/>' +
+            '<path d="M-6 76L32 40L70 76Z" fill="#1A1E62"/><path d="M32 40L70 76H40L28 56Z" fill="#141650"/><path d="M32 40L45 53L39 51L34 55L28 50L22 54L19 52Z" fill="#8A90D6"/>' +
+            '<path d="M74 78L114 46L154 78Z" fill="#1A1E62"/><path d="M114 46L154 78H122L110 60Z" fill="#141650"/><path d="M114 46L127 57L121 55L116 59L110 54L104 58L100 57Z" fill="#8A90D6"/>' +
+            '<path d="M0 72Q40 62 80 70T160 64V90H0Z" fill="#262A78"/><path d="M0 84Q50 76 100 82T160 78V90H0Z" fill="#FFFFFF"/>'),
+      };
+    })(),
     MPO = '<svg class="mpo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="',
     MPD = MPO + '#1FBF74" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     MPE = MPO + '#0C1B4D" stroke="#fff" stroke-width="2"/></svg>';
   const mapYrArr = (N) =>
-    yr < 5
+    yFin()
+      ? '<em class="mpfin">' + TXTU.finM + "</em>" // K92: dohráno – všech 7 roků je vidět naráz, šipky nejsou potřeba
+      : yr < 5
       ? ""
-      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= yr ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
+      : '<div class="ak-ysw"><button class="ak-ya" data-yv="' + (N - 1) + '"' + (N <= 1 ? " disabled" : "") + ' aria-label="' + TXTU.yPrev + '">' + ai("back") + '</button><button class="ak-ya nx" data-yv="' + (N + 1) + '"' + (N >= Math.min(YMAX, yr) ? " disabled" : "") + ' aria-label="' + TXTU.yNextY + '">' + ai("back") + "</button></div>";
   function mapYrs(N) {
-    const Y = Math.max(1, yr),
-      a = Math.max(1, Math.min(Y - 3, N - 1));
-    let h = '<div class="mpr">';
-    for (let k = a; k < a + 6; k++) {
-      const c = k <= Y ? (k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
-        im = c === "qq" || c === "fr" ? "" : ' style="background-image:url(rok-' + (k <= YRV ? k : 0) + '.jpg)"';
+    // K92: nejvýš YMAX roků (řada končí rokem 7); po dohrání všech 7 karet naráz, každá jde vybrat
+    const F = yFin(),
+      Y = Math.max(1, Math.min(YMAX, yr)),
+      a = F ? 1 : Math.max(1, Math.min(Y - 3, N - 1, YMAX - 5));
+    let h = '<div class="mpr' + (F ? " fin" : "") + '">';
+    for (let k = a; k < (F ? YMAX + 1 : a + 6); k++) {
+      const c = F || k <= Y ? (F || k < Y ? "dn" : "nw") : k >= YRQ ? "qq" : k === Y + 1 ? "nx" : "fr",
+        v = rokVz(k),
+        im = c === "qq" || c === "fr" ? "" : ' style="background-image:' + (v <= YRV ? "url(rok-" + v + ".jpg)" : YRS[v] || "url(rok-0.jpg)") + '"';
       h +=
-        '<button class="mpy ' + c + (k === N ? " on" : "") + (im && k > YRV ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
+        '<button class="mpy ' + c + (k === N ? " on" : "") + (im && v > YRV && !YRS[v] ? " neu" : "") + " " + pzB(k) + '" data-yv="' + k + '"' + im + ' aria-label="' + tx("year", { n: k }) + '">' +
         (c === "dn" ? MPD : c === "nw" ? MPE : c === "qq" ? "<u>?</u>" : "<u>" + ai("lock") + "</u>") +
         (YRN[k] && im ? "<em>" + YRN[k] + "</em>" : "") +
         "<b>" + tx("year", { n: k }) + "</b></button>";
@@ -68,7 +96,7 @@
     return h;
   }
   function mapPage() {
-    const N = Math.max(1, Math.min(yr >= 2 ? yr : 1, mapYr));
+    const N = Math.max(1, Math.min(yr >= 2 ? Math.min(YMAX, yr) : 1, mapYr));
     let h =
       '<div class="mapw"><div class="ak-map' +
       (N >= 2 ? " ym" : "") +
@@ -187,7 +215,7 @@
   function mapOpen(N) {
     const old = ov.querySelector(".mapw");
     if (old) old.remove();
-    mapYr = typeof N === "number" ? N : Math.max(1, yr);
+    mapYr = typeof N === "number" ? N : yFin() ? (yPick ? yP() : 1) : Math.max(1, yr); // K92: dohraný hráč vidí rok, který má vybraný
     // mapa se staví do plochy obrazovky (1280×720); kdyby žádná nebyla, vytvoří si prázdnou
     let host = ov.querySelector(".ak-st");
     if (!host) {
@@ -213,8 +241,18 @@
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const v = +b.dataset.yv;
-        if (v > Math.max(1, yr)) return shake(b);
+        if (v > Math.max(1, Math.min(YMAX, yr))) return shake(b);
         if (v < 1) return;
+        if (yFin()) {
+          // K92: po dohrání karta roku rovnou vybírá, co poletí tlačítko Hrát (mapa zůstane otevřená kvůli záchytným bodům)
+          yFinPick(v);
+          if (v < 2) selSec(0);
+          const go = document.getElementById("go");
+          if (go && screen === "menu") {
+            go.outerHTML = mnGoH();
+            document.getElementById("go").addEventListener("click", start);
+          }
+        }
         mapOpen(v);
       }),
     );
