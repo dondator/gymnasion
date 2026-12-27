@@ -36,4 +36,4 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - 27. 12. odpoledne: dělo a pirát „super“; u křídel žádné hvězdičky a poryv i s Bez stopy (✔ K95). ◐ Chce víc úrovní skinů a mnohem dražší kusy (nejdražší si koupí po chvíli). Návrh čeká na něj: legendární i ke koupi, nová nejvyšší úroveň Mytická.
 - 27. 12. odpoledne: ✔ (test) mytické postavy, Krampus za rok 7, ceny Rytíř 65, Pirát 60, pohony 45 tisíc; do ostré hry až po jeho ano + nr12_skiny_a_prehled.sql.
 - ◐ Přehled pro učitele předělat: grafy, rozkliknutí hráče, co kupují, i lidé bez účtu (dnes se o nich na server neposílá nic). Návrh `test/navrh-prehled.html` s vymyšlenými čísly čeká na schválení.
-- ◐ Co je nového: okno po malém updatu nevyskočí, místo něj štítek „Nové“ u ozubeného kola a seznam všech verzí v Nastavení (rozklikávací). Okno jen po velkém updatu. Obrázek čeká na schválení (27. 12.).
+- ◐ Co je nového: okno po malém updatu nevyskočí, místo něj štítek „Nové“ u ozubeného kola a seznam všech verzí v Nastavení (rozklikávací). Okno jen po velkém updatu. Schváleno a postavené ve zkušební verzi (kolečko s číslem, žluté názvy), čeká na nahrání jako 1.1.5 (27. 12.).

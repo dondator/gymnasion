@@ -28,6 +28,31 @@
     },
   };
   // <<< K97
+  // >>> K99 – CO JE NOVÉHO: štítek „Nové“ u ozubeného kola a u tlačítka v Nastavení, dokud si hráč seznam po updatu neotevře
+  // sady kontrol (Playwright) štítek a okno nevidí, aby jim nepřekážely; test73.js si je zapne klíčem nove-ukaz
+  const novBot = () => { try { return !!navigator.webdriver && !localStorage.getItem("nove-ukaz"); } catch (e) { return true; } };
+  const novCti = (k) => { try { return localStorage.getItem("xm:" + SID + ":" + k) || ""; } catch (e) { return ""; } };
+  const novPis = (k, v) => { try { localStorage.setItem("xm:" + SID + ":" + k, v); } catch (e) {} };
+  function novTag() {
+    if (novBot() || novCti("nove") === NOVE.V[0].v) return "";
+    if (!nFl) return novPis("nove", NOVE.V[0].v), ""; // nový hráč: všechno je nové, štítek by nic neříkal
+    return '<em class="nvt">' + NOVE.tag + "</em>";
+  }
+  const novBtnH = () => '<button class="oh-in nv-b" data-nv>' + NOVE.h + novTag() + "</button>";
+  function novOpen() {
+    const w = k7Win('<div class="ak-pzt">' + NOVE.h + '</div><div class="nvs">' + NOVE.V.map((q, i) =>
+      '<section class="nvr"><button class="nvh" aria-expanded="' + !i + '"><i>' + q.v + "</i><b>" + q.n + "</b><small>" + q.d + '</small><s></s></button><ul' + (i ? " hidden" : "") + ">" + q.it.map((t) => "<li>" + t + "</li>").join("") + "</ul></section>").join("") + "</div>", "nvp");
+    if (!w) return;
+    novPis("nove", NOVE.V[0].v);
+    ov.querySelectorAll(".nvt").forEach((e) => e.remove());
+    const B = [...w.querySelectorAll(".nvh")];
+    B.forEach((b) => b.addEventListener("click", () => {
+      const ot = b.getAttribute("aria-expanded") !== "true";
+      B.forEach((x) => { const je = x === b && ot; x.setAttribute("aria-expanded", je); x.nextElementSibling.hidden = !je; });
+      if (ot) b.parentNode.scrollIntoView({ block: "nearest" });
+    }));
+  }
+  // <<< K99
   const GYW = (() => {
     if (!GU.web) return null;
     document.body.classList.add("gyweb");
@@ -865,26 +890,23 @@
         { h1: C.h1, p1: C.p1, open: C.open, h2: C.h2, p2: t ? C.pT : C.pG, wear: t ? C.wear : C.ok, title: t, titleN: t && N8U.TI[t], ti: C.ti, gi: C.gi, err: C.err },
       );
     }
-    // K73: okno „Co je nového“ – po updatu jednou každému, kdo už hrál (nový hráč ho nevidí). Texty v NOVE (smí obsahovat <b> a <small>); prázdné it = vypnuto; ostra: false = jen zkušební verze. Od 1.1 zapnuto (Dominik 26. 12.).
+    // K73/K99: okno „Co je nového“ samo vyskočí jen po velkém updatu (řádek NOVE.V s okno: true), jednou a jen tomu, kdo už hrál. O malých
+    // updatech řekne štítek u ozubeného kola (novTag) a seznam v Nastavení (novOpen).
     let novT = 0;
     function novCheck() {
       clearTimeout(novT);
-      const k = "xm:" + SID + ":nove";
-      let seen = "", fl = 0;
-      try { seen = localStorage.getItem(k) || ""; fl = +localStorage.getItem("xm:" + SID + ":fl") || 0; } catch (e) {}
-      // sady kontrol (Playwright) okno nevidí, aby jim nepřekáželo; test73.js si ho zapne klíčem nove-ukaz
-      try { if (navigator.webdriver && !localStorage.getItem("nove-ukaz")) return; } catch (e) {}
-      if (!NOVE.it.length || (!ZKUS && !NOVE.ostra) || seen === NOVE.v || !on() || st !== "menu" || screen !== "menu" || !ov.querySelector(".ak-menu")) return;
-      if (!fl) { try { localStorage.setItem(k, NOVE.v); } catch (e) {} return; }
+      const q = NOVE.V.find((x) => x.okno);
+      if (!q || novBot() || novCti("noveo") === q.v || st !== "menu" || screen !== "menu" || !on() || !ov.querySelector(".ak-menu")) return;
+      if (!nFl) return novPis("noveo", q.v);
       if ((S.info && ((S.info.vanoce && !S.vanX) || (S.info.chyba && !S.chyX))) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (novT = setTimeout(novCheck, 1500));
       const host = ov.querySelector(".ak-st");
-      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + NOVE.h + '</span><em class="n8nv">' + NOVE.v + '</em></div><div class="n8nl">' + NOVE.it.map((t) => "<div>" + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + q.n + '</span><em class="n8nv">' + q.v + '</em></div><div class="n8nl">' + q.it.map((t) => "<div>" + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
       const w = host.lastElementChild;
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
       w.addEventListener("click", (e) => {
         e.stopPropagation();
         if (e.target !== w && !e.target.closest(".n8x,.n8nb")) return;
-        try { localStorage.setItem(k, NOVE.v); } catch (x) {}
+        novPis("noveo", q.v);
         w.remove();
       });
     }

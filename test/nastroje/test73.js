@@ -1,5 +1,4 @@
-// K73: okno „Co je nového“. node test73.js   (OUT=složka → snímky nove-*.png)
-// Hráč, který už hrál, ho po updatu uvidí jednou; po zavření už ne; nový hráč (0 letů) ho nevidí vůbec.
+// K99: Co je nového – štítek u ozubeného kola, tlačítko a seznam v Nastavení; samo vyskočí jen okno velkého updatu. node test73.js (OUT=složka → snímky nove-*.png)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { FILE, klic } = require('./h.js');
 const OUT = process.env.OUT || '', SID = 'T-00000000-0000-0000-0000-0000000000d9';
@@ -30,14 +29,22 @@ function mock(a) {
     await page.goto(FILE);
     await page.waitForSelector('.ak-menu', { timeout: 15000 });
     await W(3500);
-    if (!fl) { ok(T + 'okno se neukáže', await ev(() => !document.querySelector('.n8nov'))); await ctx.close(); continue; }
-    ok(T + 'okno Co je nového v menu', await ev(() => !!document.querySelector('.n8nov')));
-    if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}.png` });
-    ok(T + 'okno i texty se vejdou', await ev(() => { const p = document.querySelector('.n8np').getBoundingClientRect(); return p.left >= 0 && p.top >= 0 && p.right <= innerWidth + 1 && p.bottom <= innerHeight + 1 && [...document.querySelectorAll('.n8nl>div,.n8np .n8btn')].every((e) => e.scrollWidth <= e.clientWidth + 1); }));
-    await page.click('.n8nov .n8nb'); await W(200);
-    ok(T + 'po zavření pryč', await ev(() => !document.querySelector('.n8nov')));
-    await page.reload(); await page.waitForSelector('.ak-menu', { timeout: 15000 }); await W(3500);
-    ok(T + 'podruhé se neukáže', await ev(() => !document.querySelector('.n8nov')));
+    ok(T + 'samo nic nevyskočí (žádný velký update)', await ev(() => !document.querySelector('.n8nov')));
+    if (!fl) { ok(T + 'štítek nevidí', await ev(() => !document.querySelector('.nvt'))); await ctx.close(); continue; }
+    ok(T + 'štítek Nové u ozubeného kola na obrazovce', await ev(() => { const e = document.querySelector('#akSetB .nvt'); if (!e) return false; const q = e.getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth; }));
+    if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-1.png` });
+    await page.click('#akSetB'); await W(300); if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-2.png` });
+    const vejde = () => ev(() => { const p = document.querySelector('.k7p,.ak-pzp').getBoundingClientRect(); return p.left >= 0 && p.top >= 0 && p.right <= innerWidth + 1 && p.bottom <= innerHeight + 1; });
+    ok(T + 'Nastavení s tlačítkem se vejde', await ev(() => !!document.querySelector('[data-nv] .nvt')) && await vejde());
+    await page.click('[data-nv]'); await W(300); if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-3.png` });
+    ok(T + 'seznam: 5 verzí, nejnovější rozbalená, štítky zmizely, vejde se', await ev(() => document.querySelectorAll('.nvr').length === 5 && document.querySelectorAll('.nvr ul:not([hidden])').length === 1 && !document.querySelector('.nvr ul').hidden && !document.querySelector('.nvt')) && await vejde());
+    ok(T + 'názvy verzí jsou žluté, ne bílé', await ev(() => [...document.querySelectorAll('.nvh b')].every((e) => getComputedStyle(e).color === 'rgb(255, 210, 31)')));
+    ok(T + 'názvy a čísla se vejdou', await ev(() => [...document.querySelectorAll('.nvh i,.nvh b,.nvr li')].every((e) => e.scrollWidth <= e.clientWidth + 1)));
+    await page.click('.nvr:nth-child(3) .nvh'); await W(300); if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-4.png` });
+    ok(T + 'klepnutí rozbalí jinou verzi a předchozí sbalí', await ev(() => [...document.querySelectorAll('.nvr ul')].map((u) => +u.hidden).join('') === '11011') && await vejde());
+    await page.click('.k7w .svx'); await W(200);
+    await page.reload(); await page.waitForSelector('.ak-menu', { timeout: 15000 }); await W(2500);
+    ok(T + 'po znovunačtení už štítek není', await ev(() => !document.querySelector('.nvt')));
     await ctx.close();
   }
   await browser.close();

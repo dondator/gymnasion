@@ -51,8 +51,15 @@
     h2: "Odměna za chybu", pG: "Dárky už máš v pytli.", pT: "Titul uvidí ostatní na tvé kartě hráče.", wear: "Nasadit", ok: "Super",
     later: "Titul máš nasazený.", ti: "titul", gi: "dárků", err: "Teď to nejde. Zkus to za chvíli.",
   };
-  // K73: novinky posledního updatu (v = číslo verze). Při každém updatu přepsat; it prázdné = okno se neukáže.
-  const NOVE = { v: "1.1.3", ostra: true, h: "Co je nového", ok: "Jdu hrát", it: ["<b>Mytické postavy:</b> Hvězdný Santa, Fénix a Ledový král. Každý má svůj pohon.", "<b>Krampus:</b> létá s tebou, když dohraješ rok 7.", "<b>Stopy:</b> každý pohon je dělá po svém, nebo si vyber Bez stopy.", "<small>Drobnosti: Dračí křídla dělají poryv větru, nové ceny Rytíře a Piráta.</small>"] };
+  // K99: seznam novinek v Nastavení (nejnovější nahoře). Při každém updatu, který hráč pozná, přidat řádek: v = verze, d = den, n = krátký název,
+  // it = nejvýš 4 věty o tom, co hráč uvidí (smí <b>; opravy a ceny sem nepatří). okno: true jen u velkého updatu = jednou samo vyskočí v menu.
+  const NOVE = { h: "Co je nového", ok: "Jdu hrát", tag: "Nové", V: [
+    { v: "1.1.4", d: "27. 12.", n: "Zlatý Santa a Zombík", it: ["<b>Zlatý Santa</b> je odměna za všech 8 výzev v medailích.", "<b>Zombík</b> je odměna za dokončení roku 5."] },
+    { v: "1.1.3", d: "27. 12.", n: "Mytické postavy a Krampus", it: ["<b>Hvězdný Santa, Fénix a Ledový král</b> mají každý svůj pohon.", "<b>Krampus</b> létá s tebou, když dohraješ rok 7.", "<b>Stopy:</b> každý pohon je dělá po svém, nebo si vyber Bez stopy."] },
+    { v: "1.1.2", d: "27. 12.", n: "Nové roky a hraní bez účtu", it: ["<b>Roky 6 a 7:</b> Perníkový svět a Hvězdná cesta. Kdo je dohraje, toho čeká překvapení.", "<b>Medaile:</b> jedna za každý rok a osm těžkých výzev.", "<b>Pohony:</b> Dračí křídla, Lodní dělo a barvy, které si vybereš.", "<b>Bez účtu:</b> hrát jde hned, postup si do účtu vezmeš později."] },
+    { v: "1.1.1", d: "26. 12.", n: "Rudý měsíc přituhuje", it: ["<b>Rudý měsíc</b> je těžký mnohem dřív.", "<b>Mety týdne:</b> na první stačí 45 vteřin letu."] },
+    { v: "1.1", d: "26. 12.", n: "Soupeři v letu", it: ["<b>Soupeři:</b> v Rudém měsíci uvidíš, kam doletěli ostatní.", "<b>Po letu</b> vidíš celou cestu rokem.", "<b>Bez Wi-Fi:</b> hra jde i bez připojení."] },
+  ] };
   const N8U = (() => {
     const FR = { pruekopnik: "Průkopník", jiskra: "Jiskra", plamen: "Plamen", ohen: "Oheň", venec_zlaty: "Zlatý věnec", venec_stribrny: "Stříbrný věnec", venec_bronzovy: "Bronzový věnec", polarka: "Polárka", doma: "Santa je doma", hvezdar: "Hvězdář", [VAN26.frame]: VAN26.frameN };
     const TI = { novacek: "Nováček", pruekopnik: "Průkopník", mestsky: "Městský kurýr", pomocnik: "Santův pomocník", veteran: "Veterán Vánoc", vitez_dne: "Vítěz dne", vitez_tydne: "Vítěz týdne", sampion: "Šampion", verny: "Věrný", sberatel: "Sběratel", legenda: "Legenda", radce: "Rádce", helper: "Santa's Little Helper", [VAN26.title]: VAN26.titleN };

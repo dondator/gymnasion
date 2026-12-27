@@ -2118,3 +2118,7 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 ## K98: Zombík za rok 5, Zlatý Santa za všech 8 výzev (27. 12., od verze 1.1.4)
 - `medFlag` (28): Zombík = medaile yr4 (rok 5), Zlatý Santa = všechny medaile skupiny 2. Kdo splnil starou podmínku do 27. 12. 2026 (`M98`, `M98D`, yr2 / yr4), má kus napořád.
 - Po letu, který postavu odemkl, karta `k98Karta` s Nasadit (fronta `K98.ceka`, ukáže ji `showEnd`). SQL netřeba. Kontroly test98, test12, test17.
+
+## K99: Co je nového jako seznam (27. 12.)
+- `NOVE.V` (18): verze od nejnovější, v kolečku číslo, žlutý název, rozklikávací věty. Při updatu, který hráč pozná, přidat řádek nahoru. `okno: true` jen u velkého updatu: jednou samo vyskočí (`novCheck`, klíč `noveo`).
+- `novTag` = štítek „Nové“ u ozubeného kola a v Nastavení, zmizí po otevření seznamu (`novOpen`, klíč `nove`). Nový hráč ho nevidí. Kontrola test73.

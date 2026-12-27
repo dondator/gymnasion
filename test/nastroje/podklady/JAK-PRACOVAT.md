@@ -279,3 +279,4 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 27. 12. 2026 odpoledne – 1.1.3 v ostré hře
 - K95 + K96 (stopy, mytické postavy, Krampus za rok 7) a K97 (přehled hráčů, lety bez účtu). Majitel má pustit `test/server/nr12_skiny_a_prehled.sql`; do té doby jsou mytické kusy „Brzy“ a grafy v `ucitel.html` ukazují výzvu.
 - nr12 puštěné, přehled majitel ověřil. K98 (Zombík za rok 5, Zlatý Santa za všech 8 výzev) v ostré hře jako 1.1.4 (ano majitele 27. 12. 15:25). SQL netřeba.
+- K99 (seznam Co je nového) hotové ve zkušební verzi, nahrání do ostré hry jako 1.1.5 čeká na ano majitele; předtím plné kontroly na ostrém sestavení. SQL netřeba.

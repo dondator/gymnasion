@@ -238,7 +238,7 @@
     }
     return (
       '<div class="ak-pzp set"><button class="svx" aria-label="' + TXTU.close + '">' + ai("x") + '</button><div class="ak-pzt">' + TXTU.settings +
-      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + "<hr>" +
+      '</div><div class="nsg">' + akVolH("m") + akVolH("s") + gf + fs + oh + inBtnH() + novBtnH() + "<hr>" +
       // K92-ucet: host má vedle sebe Úvodní stránku, Přihlásit se a Založit účet (trvalá cesta k účtu); hráč s účtem jako dřív
       (akAcc()
         ? '<a class="ak-chip" id="pzI" href="index.html">' + TXTU.intro + '</a><button class="ak-chip red" id="pzO">' + TXTU.out + "</button>"
@@ -331,6 +331,8 @@
     if (oh) oh.addEventListener("click", (e) => { e.stopPropagation(); ohOpen(); });
     const inb = root.querySelector("[data-in]");
     if (inb) inb.addEventListener("click", (e) => (e.stopPropagation(), inGo()));
+    const nvb = root.querySelector("[data-nv]"); // K99
+    if (nvb) nvb.addEventListener("click", (e) => { e.stopPropagation(); const z = root.querySelector(".svx"); if (z) z.click(); novOpen(); });
     root.querySelectorAll("[data-vl]").forEach(akVolBind);
     root.querySelectorAll("[data-gf]").forEach((b) =>
       b.addEventListener("click", (e) => {

@@ -225,7 +225,7 @@
       akProfile(rec, 1) +
       "</div>" + (bk ? mnBkH() : "") + '<div class="mnTop mnTR' + (tl ? "" : " one") + '">' +
       (tl ? '<div class="tl2">' + (mnVidi("pohar") ? (GYW ? GYW.posH(rec) : "") : "") + "</div>" : "") +
-      '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + "</button></div></div>" +
+      '<div class="ak-tr"><button class="ak-plain" id="akSetB" aria-label="' + TXTU.settings + '">' + ai("gear") + novTag() + "</button></div></div>" +
       '<div class="ak-logo"><span class="l1">' + TXTU.logo1 + '</span><span class="l2">' + TXTU.logo2 + "</span></div>" +
       '<button class="ak-hero"' + (mnVidi("prevlek") ? ' data-look="1"' : ' tabindex="-1"') + ' aria-label="' + TXTU.look + '"><canvas id="ech" width="560" height="800"></canvas></button>' +
       (mnVidi("prevlek") ? '<span class="mnHt">' + ai("swap") + TXT50.look + "</span>" : nx.id === "postavy" ? '<span class="mnHt" id="odN">' + ai("lock") + nx.n + " se odemknou " + nx.l.replace("Odemknou se ", "") + "</span>" : "") +
