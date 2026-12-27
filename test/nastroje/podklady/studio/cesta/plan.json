@@ -1120,6 +1120,58 @@
 ]
 },
 {
+"id": "upd.u113",
+"name": "1.1.3 · 27. 12.",
+"note": "Dražší postavy, odměna za rok 7 a přehled, ze kterého je vidět, jak hráči hrají.",
+"items": [
+{
+"id": "upd.u113.0",
+"t": "Hvězdný Santa, Fénix a Ledový král s vlastními pohony",
+"w": "Claude"
+},
+{
+"id": "upd.u113.1",
+"t": "Krampus s Ohnivou metlou za rok 7",
+"w": "Claude"
+},
+{
+"id": "upd.u113.2",
+"t": "Stopa podle pohonu, poryv křídel, Bez stopy",
+"w": "Claude"
+},
+{
+"id": "upd.u113.3",
+"t": "Přehled hráčů s grafy a detailem hráče",
+"w": "Claude"
+},
+{
+"id": "upd.u113.4",
+"t": "Počítat i lety bez účtu, beze jména",
+"w": "Claude"
+},
+{
+"id": "upd.u113.5",
+"t": "Nahrát 1.1.3 do ostré hry",
+"w": "Claude"
+},
+{
+"id": "upd.u113.6",
+"t": "Pustit SQL nr12_skiny_a_prehled",
+"w": "Dominik"
+},
+{
+"id": "upd.u113.7",
+"t": "Vybrat, za co bude Zlatý Santa a Zombík",
+"w": "Dominik"
+},
+{
+"id": "upd.u113.8",
+"t": "Zombík a Zlatý Santa podle výběru",
+"w": "Claude"
+}
+]
+},
+{
 "id": "upd.u12",
 "name": "1.2 · do 17. 1.",
 "note": "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.",

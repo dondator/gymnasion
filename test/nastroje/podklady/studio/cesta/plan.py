@@ -116,6 +116,9 @@ U("upd", V, "Updaty hry", "Co vyjde a kdy", False, [
     "Vybrat obrázky: hra bez účtu, dárky nahoře, medaile, rakety, roky 6 a 7|D", "Hra bez účtu, účet až po několika letech|C", "Dárky vlevo pod jménem, medaile jako ikona|C",
     "Medaile za roky a těžké výzvy|C", "Barvy raket, Dračí křídla a Lodní dělo|C", "Vzhled roků 6 a 7|C", "Konec roku 7 a tajný rok 8|S", "Šest postav v novém vzhledu|C", "Nahrát 1.1.2 do ostré hry|C", "Pustit SQL nr11_update_1_1_2|D",
     "Dát hru pěti lidem a sledovat, kde přestanou|D"]),
+  ("u113", "1.1.3 · 27. 12.", "Dražší postavy, odměna za rok 7 a přehled, ze kterého je vidět, jak hráči hrají.", [
+    "Hvězdný Santa, Fénix a Ledový král s vlastními pohony|C", "Krampus s Ohnivou metlou za rok 7|C", "Stopa podle pohonu, poryv křídel, Bez stopy|C", "Přehled hráčů s grafy a detailem hráče|C", "Počítat i lety bez účtu, beze jména|C", "Nahrát 1.1.3 do ostré hry|C",
+    "Pustit SQL nr12_skiny_a_prehled|D", "Vybrat, za co bude Zlatý Santa a Zombík|D", "Zombík a Zlatý Santa podle výběru|C"]),
   ("u12", "1.2 · do 17. 1.", "Příběh: každý rok vlastní cutscény a nové pravidlo. Rudý měsíc zůstává závod, kdo doletí nejdál.", [
     "Dohodnout příběh a pravidla po letech|S", "Dnešní novinky rozložit do roků 1 a 2|C", "Rok 3: rozcestí|C", "Rok 4: vítr|C", "Rok 5: tma s lucernou|C", "Rok 6: doručování, najít ovládání|S", "Rok 7: souboj s Krampusem|C",
     "Mise a úroveň hráče úplně jinak|S", "Úrovně gadgetů a novinky v obchodě|S", "Týdenní obměny Rudého měsíce|C", "Dárky postupně míň napovídají|C"]),

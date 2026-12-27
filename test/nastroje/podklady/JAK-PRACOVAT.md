@@ -275,3 +275,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 27. 12. 2026 dopoledne – 1.1.2 v ostré hře (značka v1.1.2)
 - Dominik řekl ano 27. 12. v 9:41 pod podmínkou, že se nezmění tabulky Rudého měsíce (ověřeno: RMP, rychlost, hustota i skóre shodné, SQL nr_let nemění). Křídla podle klepnutí (K94).
 - Zbývá: Dominik pustí `test/server/nr11_update_1_1_2.sql`. Pak už jen vážné chyby, 5 lidí na zkoušku, návrhy pohonů k postavám, které už ve hře jsou (nové postavy vždy i s pohonem).
+
+## Stav 27. 12. 2026 odpoledne – 1.1.3 v ostré hře
+- K95 + K96 (stopy, mytické postavy, Krampus za rok 7) a K97 (přehled hráčů, lety bez účtu). Majitel má pustit `test/server/nr12_skiny_a_prehled.sql`; do té doby jsou mytické kusy „Brzy“ a grafy v `ucitel.html` ukazují výzvu.
+- Čeká na výběr majitele: za co Zlatý Santa (návrh: 90 s v tajném roce 8) a Zombík (návrh: rok 3 s kartou po roce). Kdo Zlatého Santu má za rok 5, musí mu zůstat. SQL to nepotřebuje.
