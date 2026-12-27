@@ -160,7 +160,7 @@
       FIGC.clear();
       figS = S;
     }
-    if (o.wp != null) o.wp = L.pack === "draci" ? (Math.round(o.wp * 8) % 8) / 8 : undefined; // K94: osm předkreslených poloh křídel
+    if (o.wp != null) o.wp = K96W[L.pack] ? (Math.round(o.wp * 8) % 8) / 8 : undefined; // K94: osm předkreslených poloh křídel
     const sw = o.sw === 2 ? 2 : Math.round((o.sw || 0) / 3.5) * 3.5,
       bl = Math.floor(flame * 2) % 2,
       ph = o.wp != null ? 0 : o.flame ? Math.floor(flame * 16) % 4 : bl,

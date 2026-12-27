@@ -524,6 +524,18 @@
       seed = sd;
     }
   }
+  // Ohnivá křídla (K96): jedno mávnutí = hrst žhavých jisker a pár per
+  function k96Zar(q, px, py) {
+    const sd = seed;
+    seed = K17.cs;
+    try {
+      for (let i = 0; i < 9; i++) q.push({ x: px - 40 + R(-18, 14), y: py + R(-4, 22), vx: R(-210, -80), vy: R(20, 150), l: R(0.3, 0.6), s: R(4, 9), sh: "o", g: R(-160, -40), c: ["#FFD21F", "#FF7A1F", "#E23A1C", "#FFF1A8"][i % 4] });
+    } finally {
+      K17.cs = seed;
+      seed = sd;
+    }
+  }
+  const k95Mavnuti = (pk, q, px, py) => (pk === "ohnkr" ? k96Zar : k95Vitr)(q, px, py);
   // <<< K95
   // malé efekty pohonů K17 za letu (jiskry hvězdného motoru a komety); vlastní náhoda, hra se nemění
   function k17Fx(pk, px, py) {

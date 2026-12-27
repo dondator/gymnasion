@@ -1,0 +1,2 @@
+module.exports = { nazev: 'Mytické postavy v obchodě', popis: 'Máš 900 000 dárků, kup si je a zaleť si s nimi. Postavy a Pohony úplně dole.',
+  start: (T) => { T.set('nFl', 60); T.sec(12, 0); T.set('norev', 1); T.set('tut', 3); T.bank(900000); T.menu(); T.k4do.shop('char'); setTimeout(() => { const e = document.querySelector('.sh-cd[data-i="hvezd"]'); if (e) { e.click(); document.querySelector('.sh-cd[data-i="hvezd"]').scrollIntoView(); } }, 500); } };

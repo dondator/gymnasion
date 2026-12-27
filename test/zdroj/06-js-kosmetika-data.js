@@ -3,7 +3,7 @@
     END: "2027-01-15", // poslední den prodeje vánočních limitovaných kusů (Vánoce 2026); kdo je koupil, má je napořád
     LIM: "Vánoce 2026",
     // podmínky kusů za výkon (text na kartě místo ceny)
-    ACH: { zombie: "Doleť domů v\u00a0roce\u00a03", goldSanta: "Doleť domů v\u00a0roce\u00a05", legRocket: "Hraj 30 dní v sérii", korunky: "Za 1. místo v týdnu" },
+    ACH: { zombie: "Doleť domů v\u00a0roce\u00a03", goldSanta: "Doleť domů v\u00a0roce\u00a05", legRocket: "Hraj 30 dní v sérii", korunky: "Za 1. místo v týdnu", krampus: "Doleť domů v\u00a0roce\u00a07" },
     cs: 99991, // vlastní náhoda kosmetiky (částice stop nemění náhodu hry)
     hide: false, // jen pro měření kontrastu: postava se nekreslí
   };
@@ -73,6 +73,13 @@
     rocket: ["balon", "ohnost", "motyl"],
     trail: ["kvet", "noty"],
   };
+  // K96: mávání křídel podle fáze wp (K94), společné pro ohnivá křídla: [úhel, roztažení, fáze, řídí hráč]
+  const k96Mach = (u, gr, wp) => {
+    const hr = wp != null,
+      fp = hr ? -Math.sin(wp * 2 * Math.PI) : Math.sin(flame * 13.5);
+    return [(hr ? 0.34 + Math.sin(flame * 5) * 0.04 + fp * 0.52 : (0.36 + Math.sin(flame * 5) * 0.05) * (1 - u) + (0.2 + fp * 0.55) * u) * (1 - gr) - 0.62 * gr, (hr ? 1.07 - 0.18 * Math.max(0, fp) : 1.07 - 0.2 * u * (0.5 + fp * 0.5)) * (1 - 0.34 * gr), fp, hr];
+  };
+  const K96W = { draci: 1, ohnkr: 1 }; // pohony, které mávají na klepnutí
   const K59 = (() => {
     const wv = (k) => Math.sin(flame * (k || 26)),
       el = (c, col, x, y, rx, ry, a) => {
@@ -105,6 +112,227 @@
         c.stroke();
       };
     const ch = {
+      // --- K96 MYTICKÉ (a Krampus za rok 7)
+      // Hvězdný Santa: tělo z noční oblohy (mlhovina, blikající hvězdy, světlý obrys), kolem obíhají jiskry
+      hvezd: (c, h) => {
+        const { l, R, C, P } = h,
+          N = "#4A35C4",
+          N2 = "#2A1B86",
+          LM = "#CDBDFF",
+          SK = "#F5C9A6",
+          sky = (pth, seedK) => {
+            c.beginPath();
+            pth();
+            c.fillStyle = N;
+            c.fill();
+            c.save();
+            c.clip();
+            el(c, N2, 14, 6, 13, 34, 0.35);
+            el(c, "#B04BE0", -9, 9, 15, 5.5, -0.5);
+            el(c, "#FF7AD9", -7, 8, 9, 2.6, -0.5);
+            el(c, "#3E7BFF", 2, -34, 14, 4, -0.4);
+            for (let i = 0; i < 11; i++) {
+              const x = ((i * 37 + seedK * 11) % 34) - 17,
+                y2 = ((i * 53 + seedK * 7) % 64) - 44,
+                s = 0.7 + 1.5 * Math.abs(Math.sin(flame * 2.6 + i * 1.9));
+              i % 3 ? C("#FFFFFF", x, y2, s * 0.62) : k17Star(c, i % 2 ? "#FFE27A" : "#FFFFFF", x, y2, s * 1.9, s * 0.55, 4, 0);
+            }
+            c.restore();
+            c.strokeStyle = LM;
+            c.lineWidth = 1.3;
+            c.lineJoin = "round";
+            c.beginPath();
+            pth();
+            c.stroke();
+          };
+        h.backArm(N, SK, 6, LM);
+        h.legs(N, "#160C4A", 8, "#5A45D6");
+        sky(() => c.roundRect(-15, -8, 30, 24, 10), 1);
+        R("#FFE27A", -14.5, 6.5, 29, 4, 0);
+        k17Star(c, "#FFFFFF", 3, 8.5, 5, 2.2, 5, 0);
+        h.arm("#6A55EA", SK, 7, 3.7, LM);
+        C(SK, 3, -17, 12);
+        h.eye(7.5, -19, 2.4, SK);
+        h.eye(13, -19, 2.1, SK);
+        // vousy jako mléčná dráha
+        c.fillStyle = "#F1ECFF";
+        c.beginPath();
+        c.moveTo(-8, -17);
+        c.quadraticCurveTo(-10, -2, 4, 2 + wv(9) * 0.5);
+        c.quadraticCurveTo(17, 0, 16.5, -12);
+        c.quadraticCurveTo(9, -9, 2, -13);
+        c.quadraticCurveTo(-3, -14, -4, -19);
+        c.fill();
+        el(c, "#CDBDFF", 0, -5, 6, 1.6, 0.4);
+        el(c, "#B8F0FF", 8, -4, 4, 1.2, -0.2);
+        C("#FF9FC9", 14.5, -14.5, 2.6);
+        const w = wv(10);
+        sky(() => {
+          c.moveTo(-11, -24);
+          c.quadraticCurveTo(-9, -41, 5, -40);
+          c.quadraticCurveTo(12, -37, 15, -25);
+          c.lineTo(-11, -24);
+          c.moveTo(-4, -38);
+          c.quadraticCurveTo(l(-14, -20), -42 + w, l(-18, -25), l(-27, -36) + w);
+          c.quadraticCurveTo(-14, -34, -9, -29);
+        }, 4);
+        R("#F1ECFF", -13, -27, 30, 6, 3);
+        k17Star(c, "#FFE27A", l(-18, -26), l(-26, -35) + w, 6.4, 2.8, 5, flame * 1.5);
+        for (let i = 0; i < 3; i++) {
+          const a = flame * 1.7 + i * 2.1;
+          k17Star(c, i ? "#FFFFFF" : "#FFE27A", Math.cos(a) * 25, -8 + Math.sin(a) * 27, 2.6 + Math.sin(a * 3), 0.8, 4, 0);
+        }
+      },
+      // Ledový král: hranatý led, plášť z ker, koruna z rampouchů, kolem krouží vločky
+      ledkral: (c, h) => {
+        const { l, R, C, P, Lb } = h,
+          M = "#9ADBFA",
+          D = "#4C9FE0",
+          W = "#EAFBFF",
+          B = "#1F5FC2",
+          w = wv(12);
+        // plášť
+        P(B, [-6, -9, l(-22, -34), l(12, -2) + w, l(-20, -29), l(21, 8) + w, l(-14, -26), l(19, 14) + w, l(-10, -16), 24, -1, 15]);
+        P("#2F7FE0", [-6, -9, l(-17, -26), l(13, 0) + w, l(-11, -20), l(17, 9) + w, -4, 15]);
+        h.backArm(M, W, 6, B);
+        h.legs(D, "#17479C", 7.5, "#6DBBEE");
+        h.body(M, -14, -8, 28, 23, 5);
+        P(W, [-14, -4, -6, -8, 0, -8, -9, 6, -14, 8]);
+        P("#C8F0FF", [0, 15, 7, 0, 14, 4, 14, 13]);
+        P(D, [-3, 15, 2, 3, 7, 15]);
+        R(B, -14, 6.5, 28, 3.6, 0);
+        P(W, [3, 4, 7, 8.3, 3, 12.6, -1, 8.3]);
+        h.arm("#7CC6F0", W, 6.8, 3.7, B);
+        // límec z krystalů
+        P(W, [-13, -5, -15, -15, -8, -9, -6, -16, -1, -8, 6, -12, 9, -7, 16, -11, 14, -4]);
+        P("#C4EAFB", [-9, -29, -11, -17, -6, -8, 6, -6, 15, -9, 17, -19, 14, -29, 3, -32]);
+        P("#8FCBEF", [-9, -29, -11, -17, -6, -8, 0, -7, -3, -18, -2, -31]);
+        // vousy = rampouchy
+        P(W, [-6, -13, 17, -13, 14.5, -5, 12, -9, 9.5, 0, 6.5, -7, 3.5, 4, 0, -7, -2.5, -2]);
+        P("#A9DDF6", [3.5, 4, 6.5, -7, 3.5, -12, 1.8, -7]);
+        h.eye(6, -20, 2.4, "#8FCBEF");
+        h.eye(12.6, -20, 2.1, "#8FCBEF");
+        P(W, [2, -24.5, 9.6, -22.4, 9.2, -21, 2, -22.4]);
+        P(W, [16.4, -24, 10.8, -22.4, 11, -21, 16.4, -22]);
+        // koruna
+        P("#2F7FE0", [-12, -27, -14, -40, -7.5, -33, -4, -43.5, 1.5, -34, 6, -46, 10, -34, 16, -41, 16.5, -27]);
+        P("#8FE0FF", [-12, -27, -14, -40, -9, -32, -7, -27, -4.5, -27, -4, -43.5, -0.8, -33, 0, -27, 4.6, -27, 6, -46, 7.4, -27, 13, -27, 16, -41, 16.5, -27]);
+        R(W, -13, -29.5, 30.5, 4.6, 2);
+        C("#FF5E8A", 2.4, -27.2, 2);
+        for (let i = 0; i < 4; i++) {
+          const a = flame * 1.5 + i * 1.57,
+            x = 1 + Math.cos(a) * 27,
+            y2 = -8 + Math.sin(a) * 24;
+          stroke(c, "#FFFFFF", 1.1, () => {
+            for (let k = 0; k < 3; k++) {
+              const b = a + (k * Math.PI) / 3;
+              c.moveTo(x - Math.cos(b) * 3, y2 - Math.sin(b) * 3);
+              c.lineTo(x + Math.cos(b) * 3, y2 + Math.sin(b) * 3);
+            }
+          });
+        }
+      },
+      // Fénix: ohnivý pták, hořící chochol a ocas
+      fenix: (c, h) => {
+        const { l, R, C, P } = h,
+          M = "#FF7A1F",
+          D = "#E23A1C",
+          G = "#FFD21F",
+          Y = "#FFF1A8",
+          jz = (col, x, y0, len, wd, a, ph) => {
+            const s = wv(22) * 1.6 * (ph % 2 ? 1 : -1),
+              q = len * (1 + 0.12 * Math.sin(flame * 17 + ph));
+            c.save();
+            c.translate(x, y0);
+            c.rotate(a);
+            c.fillStyle = col;
+            c.beginPath();
+            c.moveTo(-wd, 0);
+            c.quadraticCurveTo(-wd * 1.1, -q * 0.55, s, -q);
+            c.quadraticCurveTo(wd * 1.1, -q * 0.45, wd, 0);
+            c.fill();
+            c.restore();
+          };
+        // ocas
+        for (const [a, n, cl] of [[-2.7, 26, D], [-2.15, 28, D], [-2.45, 22, M], [-2.4, 14, G]]) jz(cl, -8, 11, n * l(0.8, 1), 5, a + l(-0.35, 0), n);
+        h.backArm(D, G, 6, null);
+        h.legs(D, "#FFB21F", 5.5, M);
+        h.body(M, -14, -9, 28, 24, 11);
+        el(c, G, 5, 5, 8, 9);
+        for (const [x, y2] of [[2, 1], [8, 1], [5, 5.5], [0.5, 9], [9.5, 9]]) el(c, "#FFB21F", x, y2, 2.4, 1.5);
+        h.arm("#FF8F2E", G, 7, 3.6, null);
+        // chochol
+        for (const [x, a, n, cl, wd] of [[-7, -1.05, 20, D, 5], [0, -0.55, 20, D, 6], [6, -0.05, 14, D, 5], [-4, -0.8, 15, M, 4], [1, -0.45, 15, G, 4], [5, -0.05, 9.5, G, 3]]) jz(cl, x, -26, n, wd, a - l(0, 0.35), n);
+        C(M, 2, -18.5, 13);
+        h.clipC(2, -18.5, 13, "#F2601A", 10);
+        el(c, Y, 8.5, -17.5, 8, 7.4);
+        P("#C77A00", [13, -15.5, 24, -13.6, 13.5, -10]);
+        P(G, [12, -20, 25.5, -14.4, 13, -13]);
+        h.eye(6.6, -20.5, 2.6, "#FFD88A");
+        h.eye(12.4, -21, 2.2, "#FFD88A");
+        P(D, [2, -26, 10, -23.6, 9.4, -22.2, 2, -23.4]);
+        for (let i = 0; i < 4; i++) {
+          const q = (flame * 0.9 + i * 0.25) % 1;
+          C(i % 2 ? G : "#FF8A1F", -14 + i * 9 + Math.sin(flame * 5 + i) * 3 - q * 12, 2 - q * 44, 2.2 * (1 - q));
+        }
+      },
+      // Krampus po usmíření: Santova šála s rolničkou, vyplazený jazyk
+      kramp: (c, h) => {
+        const { l, R, C, P } = h,
+          M = "#5B3F94",
+          D = "#3E2870",
+          H = "#F0DDB0",
+          H2 = "#B8A27A";
+        stroke(c, D, 3.6, () => {
+          c.moveTo(-10, 12);
+          c.quadraticCurveTo(l(-22, -30), 18 + wv(9) * 2, l(-24, -31), l(2, 4));
+        });
+        P(D, [l(-24, -31), l(-6, -4), l(-18, -25), l(5, 7), l(-30, -37), l(5, 7)]);
+        h.backArm(M, "#7A5BB8", 6.5, null);
+        h.legs(D, "#120A24", 7.5, M);
+        h.body(M, -15, -8, 30, 24, 10);
+        el(c, "#8C6CCB", 5, 7, 7.5, 7.5);
+        h.arm(M, "#8C6CCB", 7, 3.8, null);
+        // rohy
+        for (const [x, k, cl, c2] of [[-6, -1, H2, "#96825C"], [8, 1, H, H2]]) {
+          c.fillStyle = cl;
+          c.beginPath();
+          c.moveTo(x - 4.5, -28);
+          c.quadraticCurveTo(x + k * 2 - 4, -42, x + k * 13, -46);
+          c.quadraticCurveTo(x + k * 7 + 2, -38, x + 4.5, -28);
+          c.fill();
+          c.save();
+          c.clip();
+          stroke(c, c2, 1.5, () => { c.moveTo(x - 9, -33.5); c.lineTo(x + 9, -32); c.moveTo(x - 9, -38.5); c.lineTo(x + 12, -37); });
+          c.restore();
+        }
+        P(D, [-8, -24, -20, -28 + wv(7), -10, -15]);
+        C(M, 2, -18.5, 13.4);
+        h.clipC(2, -18.5, 13.4, "#4C3482", 10);
+        for (const [x, y2] of [[-2, -31], [2, -33], [6, -31]]) P(D, [x - 3, y2 + 3, x, y2 - 3, x + 3, y2 + 3]);
+        el(c, "#8C6CCB", 12, -13.5, 8, 5.6);
+        C("#120A24", 18, -16.4, 2.3);
+        for (const x of [5.6, 12]) {
+          C("#FFE27A", x, -21, 2.9);
+          C("#120A24", x + 0.9, -20.8, 1.4);
+        }
+        P(D, [1.5, -26.5, 8.6, -23.6, 8, -22, 1.5, -24.4]);
+        P(D, [16, -26.5, 10.4, -23.6, 10.8, -22, 16, -24.2]);
+        stroke(c, "#120A24", 1.3, () => { c.moveTo(6.5, -11.6); c.quadraticCurveTo(12, -8, 18, -11.8); });
+        P("#FFFFFF", [8, -11, 10.4, -10.2, 9, -7]);
+        c.fillStyle = "#F0303A";
+        c.beginPath();
+        c.moveTo(12, -10);
+        c.quadraticCurveTo(12, -2 + wv(14) * 0.7, 15, -2 + wv(14) * 0.7);
+        c.quadraticCurveTo(17.6, -4, 16.4, -10.6);
+        c.fill();
+        // šála
+        if (!h.ms) P("#C81C28", [-9, -6, l(-12, -23), l(5, -2) + wv() * 2, l(-9, -21), l(9, 3) + wv() * 2, -6, -1]);
+        R("#F0303A", -12, -8, 25, 5.6, 2.8);
+        for (const x of [-7, 1]) R("#FFFFFF", x, -8, 3, 5.6, 0);
+        C("#C28400", 8.6, -2.6, 3.4);
+        C("#FFD21F", 8, -3.2, 3.2);
+      },
       // --- ZIMA
       medved: (c, h) => {
         const { l, R, C, P, Lb } = h,
@@ -1014,6 +1242,80 @@
     };
     // hlavy zepředu (jednotky jako k17Head: střed [0,0], obrys asi ±22)
     const hd = {
+      hvezd: (c, { C, P, R, E, eyes }) => {
+        C("#F5C9A6", 0, 2, 13);
+        c.fillStyle = "#F1ECFF";
+        c.beginPath();
+        c.moveTo(-14, 1);
+        c.quadraticCurveTo(-15, 19, 0, 20);
+        c.quadraticCurveTo(15, 19, 14, 1);
+        c.quadraticCurveTo(8, 8, 0, 6);
+        c.quadraticCurveTo(-8, 8, -14, 1);
+        c.fill();
+        E("#CDBDFF", -5, 13, 5, 1.5);
+        E("#B8F0FF", 5, 15, 4, 1.2);
+        eyes(0, 2.2, 5.2);
+        C("#FF9FC9", 0, 4.6, 2.8);
+        P("#4A35C4", [-14, -6, -10, -19, 2, -24, 12, -20, 20, -11, 14, -13, 14, -6]);
+        P("#B04BE0", [-11, -10, -3, -19, 1, -18, -6, -8]);
+        for (const [x, y, s] of [[-6, -13, 2.4], [3, -18, 3], [8, -11, 2], [1, -10, 1.6]]) k17Star(c, "#FFFFFF", x, y, s, s * 0.3, 4, 0);
+        R("#F1ECFF", -16, -8, 32, 6.5, 3.2);
+        k17Star(c, "#FFE27A", 20, -9, 6, 2.6, 5, 0);
+      },
+      ledkral: (c, { C, P, R, eyes }) => {
+        P("#2F7FE0", [-15, -8, -17, -22, -9, -14, -5, -27, 0, -15, 5, -27, 9, -14, 17, -22, 15, -8]);
+        P("#8FE0FF", [-15, -8, -17, -22, -10, -8, -7, -8, -5, -27, -2, -8, 2, -8, 5, -27, 7, -8, 10, -8, 17, -22, 15, -8]);
+        P("#C4EAFB", [-14, -8, 14, -8, 16, 3, 11, 14, -11, 14, -16, 3]);
+        P("#8FCBEF", [4, -8, 14, -8, 16, 3, 11, 14, 5, 14]);
+        P("#EAFBFF", [-14, 5, 14, 5, 11, 15, 8, 11, 5, 21, 0, 13, -5, 21, -8, 11, -11, 15]);
+        eyes(0, 2.2, 5.6, "#17479C");
+        P("#EAFBFF", [-11, -4.6, -2, -2.4, -2.4, -0.8, -11, -2.4]);
+        P("#EAFBFF", [11, -4.6, 2, -2.4, 2.4, -0.8, 11, -2.4]);
+        R("#EAFBFF", -16, -10.5, 32, 5, 2);
+        C("#FF5E8A", 0, -8, 2.2);
+      },
+      fenix: (c, { C, P, E, half, eyes }) => {
+        P("#E23A1C", [-13, -6, -17, -20, -8, -15, -6, -27, 0, -16, 6, -28, 8, -15, 17, -21, 13, -6]);
+        P("#FFD21F", [-7, -8, -8, -17, -3, -12, 0, -22, 3, -12, 8, -18, 7, -8]);
+        C("#FF7A1F", 0, 1, 14.5);
+        half(0, 1, 14.5, "#F2601A");
+        E("#FFF1A8", 0, 3, 10.5, 8);
+        eyes(0, 2.6, 5.4);
+        P("#E23A1C", [-10, -5, -2.4, -2.4, -3, -0.8, -10, -3]);
+        P("#E23A1C", [10, -5, 2.4, -2.4, 3, -0.8, 10, -3]);
+        P("#FFD21F", [-5, 4, 5, 4, 0, 13]);
+        P("#C77A00", [-2.6, 8.3, 2.6, 8.3, 0, 13]);
+      },
+      kramp: (c, { C, P, E, R, half }) => {
+        for (const s of [-1, 1]) {
+          c.fillStyle = s < 0 ? "#F0DDB0" : "#D9C493";
+          c.beginPath();
+          c.moveTo(s * 4, -10);
+          c.quadraticCurveTo(s * 7, -24, s * 18, -25);
+          c.quadraticCurveTo(s * 14, -17, s * 11, -8);
+          c.fill();
+          P("#3E2870", [s * 11, -4, s * 22, -8, s * 13, 4]);
+        }
+        C("#5B3F94", 0, 1, 14.5);
+        half(0, 1, 14.5, "#4C3482");
+        P("#3E2870", [-6, -9, -4, -16, 0, -11, 4, -16, 6, -9]);
+        E("#8C6CCB", 0, 7.5, 9, 6);
+        for (const s of [-1, 1]) {
+          C("#FFE27A", s * 5.4, -1.4, 3.2);
+          C("#120A24", s * 5.4, -1, 1.5);
+          P("#3E2870", [s * 10, -7, s * 2.2, -3.8, s * 2.6, -2, s * 10, -4.8]);
+        }
+        E("#120A24", 0, 4.2, 3, 2);
+        c.fillStyle = "#F0303A";
+        c.beginPath();
+        c.ellipse(0, 13.5, 3, 4.6, 0, 0, Math.PI);
+        c.fill();
+        stroke(c, "#120A24", 1.3, () => { c.moveTo(-6, 9.4); c.quadraticCurveTo(0, 12, 6, 9.4); });
+        P("#FFFFFF", [-5, 10, -2.6, 10.8, -4, 13.6]);
+        P("#FFFFFF", [5, 10, 2.6, 10.8, 4, 13.6]);
+        R("#F0303A", -12, 15, 24, 5.5, 2.7);
+        C("#FFD21F", 0, 18, 3);
+      },
       medved: (c, { C, E, half, eyes, R }) => {
         const M = "#EEF4FF",
           M2 = "#C6D6F5";
@@ -1287,8 +1589,122 @@
         k17Limb(c, "#128A52", 1.5, 0, -20.6, -0.4, -22.4);
       },
     };
-    const ab = { medved: "#2B5BE0", sob2: "#1FBF74", pernik2: "#3D8BFF", cert: "#FFAE2B", pirat: "#1FB5A8", rytir: "#F0303A" };
+    const ab = { medved: "#2B5BE0", sob2: "#1FBF74", pernik2: "#3D8BFF", cert: "#FFAE2B", pirat: "#1FB5A8", rytir: "#F0303A", hvezd: "#7A3FE0", ledkral: "#1F6FD0", fenix: "#8E1F2E", kramp: "#1FBF74" };
     const pk = {
+      // --- K96 pohony k mytickým
+      // Mlhovina: točící se galaxie na zádech, při tahu z ní prší hvězdy
+      mlhov: (c, T, fl) => {
+        const cx = -27,
+          cy = 1,
+          v = flame * (fl ? 5 : 1.8);
+        if (fl)
+          for (let i = 0; i < 6; i++) {
+            const q = (flame * 2.4 + i / 6) % 1;
+            k17Star(c, ["#FFFFFF", "#FFE27A", "#FF7AD9"][i % 3], cx - 8 + ((i * 7) % 17) - q * 12, cy + 12 + q * 34, 5.4 * (1 - q * 0.8), 1.7 * (1 - q * 0.8), 4, q * 3);
+          }
+        k17C(c, "#CDBDFF", cx, cy, 20);
+        k17C(c, "#1B0F63", cx, cy, 18.4);
+        c.lineCap = "round";
+        for (const [w, col] of [[6.5, "#6A3BE0"], [3.6, "#E25FD8"], [1.4, "#FFE3F8"]])
+          for (let k = 0; k < 3; k++) {
+            c.strokeStyle = col;
+            c.lineWidth = w;
+            c.beginPath();
+            for (let i = 2; i <= 14; i++) {
+              const a = -v + k * 2.094 + i * 0.22,
+                r = i * 1.08;
+              c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+            }
+            c.stroke();
+          }
+        k17C(c, "#FFE27A", cx, cy, 5);
+        k17C(c, "#FFFFFF", cx, cy, 3);
+        for (let i = 0; i < 5; i++) {
+          const a = v * 0.6 + i * 1.257;
+          k17C(c, "#FFFFFF", cx + Math.cos(a) * 15, cy + Math.sin(a) * 15, 0.7 + 0.5 * Math.sin(flame * 6 + i * 2));
+        }
+      },
+      // Sněžná bouře: malý vír sněhu a krystalů, při tahu se roztočí a natáhne
+      boure: (c, T, fl, u) => {
+        const cx = -28,
+          v = flame * (fl ? 17 : 7),
+          H = 38 + 12 * u;
+        for (let i = 0; i < 7; i++) {
+          const q = i / 6,
+            r = 18 * (1 - q) + 4.5,
+            x = cx + Math.sin(v * 0.35 + q * 3.4) * 3.4 * q - q * 5,
+            yy = -19 + q * H;
+          c.fillStyle = ["#EAFBFF", "#A8E2FA", "#6DBBEE"][i % 3];
+          c.beginPath();
+          c.ellipse(x, yy, r, r * 0.34 + 1.6, -0.08, 0, 7);
+          c.fill();
+          c.strokeStyle = "#FFFFFF";
+          c.lineWidth = 1.8;
+          c.lineCap = "round";
+          c.beginPath();
+          c.ellipse(x, yy, r * 0.8, r * 0.24 + 0.8, -0.08, v + i, v + i + 1.7);
+          c.stroke();
+        }
+        for (let i = 0; i < 5; i++) {
+          const a = v * 0.7 + i * 1.257,
+            q = i / 5,
+            r = 21 - q * 12,
+            x = cx + Math.cos(a) * r - q * 4,
+            yy = -17 + q * H + Math.sin(a) * 4;
+          k17Poly(c, i % 2 ? "#FFFFFF" : "#4CB4F0", [x, yy - 4, x + 2.3, yy, x, yy + 4, x - 2.3, yy]);
+        }
+      },
+      // Ohnivá křídla: mávají na klepnutí stejně jako dračí, pera od rudé po zlatou
+      ohnkr: (c, T, fl, u, gr, wp) => {
+        const [a, sp, fp, hr] = k96Mach(u, gr, wp),
+          wing = (rot, back) => {
+            c.save();
+            c.translate(-11, -7);
+            c.rotate(rot);
+            c.scale(sp * (back ? 1 : 1.1), back ? 1 : 1.1);
+            const pera = [[-0.16, 52], [0.1, 56], [0.38, 50], [0.68, 41], [1.0, 31]];
+            for (const [k, cols] of [[1, back ? "#B5271A" : "#E23A1C"], [0.78, back ? "#D8501A" : "#FF7A1F"], [0.52, back ? "#E89A1A" : "#FFD21F"]])
+              pera.forEach(([r, n], i) => {
+                const s = n * k * (1 + 0.05 * Math.sin(flame * 14 + i * 2)),
+                  w2 = 7.6 * (0.55 + k * 0.45);
+                c.save();
+                c.rotate(-r);
+                c.fillStyle = cols;
+                c.beginPath();
+                c.moveTo(2, -4);
+                c.quadraticCurveTo(-s * 0.6, -w2 * 1.5, -s, -1 + Math.sin(flame * 16 + i) * 1.4);
+                c.quadraticCurveTo(-s * 0.62, w2, 2, 5);
+                c.fill();
+                c.restore();
+              });
+            c.restore();
+          };
+        wing(a + 0.3 * (1 - gr * 0.6) + 0.14 * (hr ? 1 : u) * fp, 1);
+        wing(a, 0);
+        k17C(c, "#E23A1C", -12, -6, 5.6);
+        k17C(c, "#FFF1A8", -12.8, -6.8, 2.6);
+      },
+      // Metla: svazek proutí s mašlí, konce proutků hoří
+      metla: (c, T, fl) => {
+        const cx = -27;
+        c.save();
+        c.translate(cx, 0);
+        c.rotate(0.12);
+        if (fl) for (const [x, k] of [[-7, 0.85], [7, 0.85], [0, 1.2]]) { c.save(); c.translate(x, 0); k17Flame(c, 0, 24, k, ["#8B3FD9", "#F0303A", "#FF8A1F", "#FFE27A"]); c.restore(); }
+        for (let i = 0; i < 9; i++) {
+          const q = (i - 4) / 4,
+            s = Math.sin(flame * 18 + i) * (fl ? 0.9 : 0.3);
+          k17Limb(c, i % 2 ? "#8A5A34" : "#6B4226", 2.7, q * 4, -5, q * 8.5, 11, q * 11 + s, 26 - Math.abs(q) * 3);
+        }
+        k17R(c, "#A9764A", -3.4, -34, 6.8, 32, 3);
+        k17R(c, "#7E522F", 0.6, -34, 2.8, 32, 1.4);
+        k17R(c, "#F0303A", -7, -7, 14, 8, 3);
+        k17R(c, "#C81C28", 2, -7, 5, 8, [0, 3, 3, 0]);
+        k17Poly(c, "#F0303A", [-6, -3, -16, -9, -15, 3]);
+        k17Poly(c, "#C81C28", [-6, -3, -13, 6, -8, 8]);
+        k17C(c, "#FFD21F", -6.4, -3, 2.8);
+        c.restore();
+      },
       // lízátková raketa: bílo-červené proužky, zelená mašle
       hul: (c, T, fl) => {
         // K92: proužky v barvě pohonu (výchozí červená), mašle zelená; u zelené hole červená
@@ -1529,12 +1945,17 @@
         ["cert", "Čert", 2, 24000, { tone: "warm", pal: ["#B07048", "#EF4B45"] }],
         ["mikulas", "Mikuláš", 1, 8000, { tone: "gold", pal: ["#8B3FD9", "#FFD21F"], lim: 1 }],
         ["pernik2", "Perníček", 1, 5000, { tone: "warm", pal: ["#C98243", "#FFFFFF"], lim: 1 }],
-        ["rytir", "Rytíř", 2, 30000, { tone: "ice", pal: ["#2B5BE0", "#FFD21F"] }],
-        ["pirat", "Pirát", 2, 36000, { tone: "warm", pal: ["#4659AC", "#FFD21F"] }],
+        ["rytir", "Rytíř", 3, 65000, { tone: "ice", pal: ["#2B5BE0", "#FFD21F"] }],
+        ["pirat", "Pirát", 3, 60000, { tone: "warm", pal: ["#4659AC", "#FFD21F"] }],
         ["kuchar", "Kuchař", 1, 9000, { tone: "warm", pal: ["#F0303A", "#FFFFFF"] }],
         ["zajic", "Zajíček", 1, 9000, { tone: "gold", pal: ["#1FB5A8", "#FF6FA5"] }],
         ["vcela", "Včelka", 2, 24000, { tone: "gold", pal: ["#FFC928", "#4A3A6B"] }],
         ["kure", "Kuřátko", 1, 8000, { tone: "gold", pal: ["#8FC7F5", "#FFD838"] }],
+        // K96: mytické (vzácnost 4) a Krampus za dohrání roku 7
+        ["kramp", "Krampus", 3, 0, { ach: "krampus", tone: "warm", pal: ["#8B3FD9", "#F0303A"] }],
+        ["ledkral", "Ledový král", 4, 180000, { k92: 3, tone: "ice", pal: ["#6FCBF5", "#FFFFFF"] }],
+        ["fenix", "Fénix", 4, 200000, { k92: 3, tone: "warm", pal: ["#FF7A1F", "#FFD21F"] }],
+        ["hvezd", "Hvězdný Santa", 4, 250000, { k92: 3, tone: "gold", pal: ["#8B3FD9", "#FFE27A"] }],
       ],
       rocket: [
         ["hul", "Cukrová hůl", 1, 8000, { lim: 1, pev: 1, fl: [-27, 22, 1.2], at: [-27, 25] }],
@@ -1542,8 +1963,12 @@
         ["ohnost", "Prskavka", 2, 24000, { pev: 1, at: [-27, 23] }],
         ["motyl", "Motýlí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-24, 12] }],
         // K92: dva pohony s vlastním pohybem; set = postava, ke které patří (kresba je u pack() v bloku K92)
-        ["draci", "Dračí křídla", 2, 24000, { pev: 1, nofl: 1, at: [-34, 4], set: "rytir", k92: 1 }],
-        ["delo", "Lodní dělo", 2, 24000, { pev: 1, at: [-41, 22], set: "pirat", k92: 1 }],
+        ["draci", "Dračí křídla", 3, 45000, { pev: 1, nofl: 1, at: [-34, 4], set: "rytir", k92: 1 }],
+        ["delo", "Lodní dělo", 3, 45000, { pev: 1, at: [-41, 22], set: "pirat", k92: 1 }],
+        ["metla", "Ohnivá metla", 3, 0, { ach: "krampus", pev: 1, at: [-29, 26], set: "kramp" }],
+        ["boure", "Sněžná bouře", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-32, 26], set: "ledkral" }],
+        ["ohnkr", "Ohnivá křídla", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-34, 4], set: "fenix" }],
+        ["mlhov", "Mlhovina", 4, 150000, { k92: 3, pev: 1, nofl: 1, at: [-30, 16], set: "hvezd" }],
       ],
       trail: [
         ["cukr", "Cukroví", 1, 8000, { lim: 1, pev: 1 }],
@@ -1607,7 +2032,7 @@
       delo: ["zelezo", ["cervena", "tyrkys", "zlata"]],
     },
     // sety: pohon → postava; kdo má na sobě obojí, tomu pohon za letu jiskří v barvě setu
-    SET: { draci: ["rytir", "#FFD21F"], delo: ["pirat", "#1FB5A8"] },
+    SET: { draci: ["rytir", "#FFD21F"], delo: ["pirat", "#1FB5A8"], metla: ["kramp", "#FF8A1F"], boure: ["ledkral", "#D4F5FF"], ohnkr: ["fenix", "#FFD21F"], mlhov: ["hvezd", "#FFE27A"] },
     ZAKL: "zakl", // id výchozí barvy (u základní rakety z dřívějška „grey“)
     prev: {}, // "rocket:jet" → barva nasazená před posledním nákupem barvy (kdyby server nákup odmítl)
   };

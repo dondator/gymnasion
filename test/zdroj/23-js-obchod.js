@@ -226,13 +226,14 @@
     if (sel[cat] === id) return "on";
     if (has(cat, id)) return "own";
     if (m.ach) return "lk";
-    if (m.k92 && !k92Srv()) return "soon"; // K92: server tenhle kus ještě nezná
+    if (m.k92 && !k92Srv(m.k92)) return "soon"; // K92: server tenhle kus ještě nezná
     return k17Sale(cat, id) ? "buy" : "gone";
   }
   // >>> K92 – BARVY POHONŮ V OBCHODĚ. Kolečka pod náhledem: výchozí barva, barvy ke koupi a starší barvy, které hráč má.
   // Klepnutí barvu ukáže na postavě; koupená se rovnou nasadí, nekoupenou koupí velké tlačítko (jen k pohonu, který hráč má).
   // k92Srv: nové pohony a barvy jdou koupit bez serveru, nebo když je jeho ceník zná (nr_pen_json → kv ≥ 2); jinak „Brzy“.
-  const k92Srv = () => !PEN.srv() || ((PEN.st().W || {}).kv | 0) >= 2;
+  // K96: kus s údajem k92: 3 potřebuje ceník kv ≥ 3 (mytické)
+  const k92Srv = (v) => !PEN.srv() || ((PEN.st().W || {}).kv | 0) >= Math.max(2, v | 0);
   const k92Vs = (cat, id) => {
     const vs = vars(cat, id);
     return vs ? vs.filter((q) => !q[5] && (q === vs[0] || q[6] || own.indexOf("v:" + cat + ":" + id + ":" + q[0]) >= 0)) : [];
@@ -384,10 +385,10 @@
         p.l -= dt;
       }
       K17PV.parts = K17PV.parts.filter((p) => p.l > 0);
-      if (pk === "draci") {
+      if (K96W[pk]) {
         // K95: v náhledu mávají křídla podle času, poryv při každém mávnutí dolů
         const n = Math.floor((flame * 13.5) / (2 * Math.PI) + 0.4);
-        if (n !== K17PV.wn) k95Vitr(K17PV.parts, 0, 0);
+        if (n !== K17PV.wn) k95Mavnuti(pk, K17PV.parts, 0, 0);
         K17PV.wn = n;
       } else if (tr !== "none" && (tr !== "fire" || hasFl))
         for (let i = 0; i < 2; i++) {
@@ -554,11 +555,11 @@
     const vo = k92Vs(cat, id),
       bv = o && vv && !hasV(cat, id, vv[0]); // prohlíží si barvu, kterou nemá
     const sw = vo.length > 1 && (o || cat === "rocket") ? k92Sw(cat, id, vo, vv) + '<div class="sh-vn">' + vv[1] + "</div>" : "";
-    const st = on ? "on" : bv ? "bv" : o ? "own" : m.ach ? "lk" : m.k92 && !k92Srv() ? "soon" : k17Sale(cat, id) ? "buy" : "gone",
+    const st = on ? "on" : bv ? "bv" : o ? "own" : m.ach ? "lk" : m.k92 && !k92Srv(m.k92) ? "soon" : k17Sale(cat, id) ? "buy" : "gone",
       cn = bv ? vv[2] : o ? it[3] : NAB.cena(cat + ":" + id, it[3]), // K51: cena po slevě
       pr = (!bv && cn < it[3] ? "<s>" + akN(it[3]) + "</s> " : "") + gi() + " " + akN(cn),
       miss = cn - bank,
-      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
+      note = m.lim && st === "buy" ? '<div class="sh-vn k17lt">' + TXT17.limTo + "</div>" : cat === "trail" && K96W[sel.rocket] && id !== "none" ? '<div class="sh-vn">Křídla mají vlastní efekt, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="sh-vn">' + TXT17.auto + "</div>" : "";
     let h =
       '<div class="sh-body"><div class="sh-pv"><div class="sh-pod"><canvas id="pv" width="300" height="242"></canvas>' +
       (cat === "char" && k65Of(cat, id)
@@ -753,7 +754,7 @@
       k92Sw(cat, id, vo, vv) +
       (G
         ? '<div class="k65v">' + G.k.map((x) => '<button class="k65b' + (x[0] === id ? " on" : "") + '" data-i="' + x[0] + '" aria-label="' + item(cat, x[0])[1] + '"><i style="background:' + x[1] + '">' + (has(cat, x[0]) ? "" : shSvg(SHI.lock)) + "</i></button>").join("") + "</div>"
-        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && sel.rocket === "draci" && id !== "none" ? '<div class="sh-vn">Dračí křídla mají vlastní poryv větru, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
+        : m.lim && st === "buy" ? '<div class="stO x">' + TXT17.limTo.replace(/do .*/, (q) => q.replace(/ /g, "\u00a0")) + "</div>" : vo.length > 1 && vv ? '<div class="stO">' + vv[1] + "</div>" : cat === "trail" && K96W[sel.rocket] && id !== "none" ? '<div class="sh-vn">Křídla mají vlastní efekt, stopa u nich není vidět</div>' : cat === "trail" && !m.leg && !m.pev ? '<div class="stO">' + TXT17.auto.replace(" s ", " s\u00a0") + "</div>" : "") +
       '</div><div class="stR' + (nb ? "" : " no") + '">' + nb + '<div class="sh-grid k17g">',
       olds = false;
     for (const x of k17List(cat)) {

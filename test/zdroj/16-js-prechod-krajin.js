@@ -402,8 +402,19 @@
   }
   // K92: karta po dohrání posledního roku (jednou; znovu jde ukázat z __t). Tlačítko vede do mapy, kde se vybírá rok.
   function yFinCard() {
-    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + "</div><p>" + TXTU.finP + '</p><div class="yfb"><button class="ak-btn main" id="yFinB">' + ai("play") + TXTU.finB + '</button><button class="ak-btn sec" id="yFinM">' + ai("map") + TXTU.map + "</button></div>", "in-w yfin");
+    const w = k7Win('<div class="ak-pzt">' + TXTU.finT + '</div><div class="yfk"><span id="yFinK"></span><p><b>Krampus je tvůj!</b> I s Ohnivou metlou.</p><button class="ak-btn sec" id="yFinO">Nasadit</button></div><p>' + TXTU.finP + '</p><div class="yfb"><button class="ak-btn main" id="yFinB">' + ai("play") + TXTU.finB + '</button><button class="ak-btn sec" id="yFinM">' + ai("map") + TXTU.map + "</button></div>", "in-w yfin");
     if (!w) return;
+    // K96: velká cena za rok 7 = Krampus s Ohnivou metlou (kusy za medaili yr5 = rok 7)
+    w.querySelector("#yFinK").appendChild(k17Ava("kramp", null, 92, { d: 1 }));
+    w.querySelector("#yFinO").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!has("char", "kramp")) return;
+      sel.char = "kramp";
+      sel.rocket = "metla";
+      LS.set("xm-santa-sel3", sel);
+      e.currentTarget.textContent = "Nasazeno";
+      e.currentTarget.disabled = true;
+    });
     w.querySelector("#yFinB").addEventListener("click", (e) => {
       e.stopPropagation();
       yFinPick(8);

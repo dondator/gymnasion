@@ -990,6 +990,7 @@
     ["Vzácná", "#3D8BFF"],
     ["Epická", "#B05CFF"],
     ["Legendární", "#FFD21F"],
+    ["Mytická", "#FF5E8A"], // K96
   ];
   // Položka: [id, název, vzácnost, cena, barevné varianty | null, K17 údaje]
   // K17 údaje: f/cv = kreslí se jako jiná postava v dané barvě (Santa), tone = ladění doplňků (warm / ice / gold),

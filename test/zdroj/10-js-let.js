@@ -1066,7 +1066,7 @@
       fl = pk === "rk" || pk === "tanks" || (K17P[pk] === 1 && pk !== "prop");
     // K92: pohon bez plamene jiskry nedělá, ale náhodu hry spotřebuje stejně jako pohon s plamenem (stejná trať s každým pohonem)
     // K95: stopa určuje, co létá, pohon jak: křídla mají místo stopy poryv větru (k95Vitr), Bez stopy nic
-    if ((sel.trail === "fire" && !fl) || sel.trail === "none" || pk === "draci") return void mkTrail("fire", 0, 0);
+    if ((sel.trail === "fire" && !fl) || sel.trail === "none" || K96W[pk]) return void mkTrail("fire", 0, 0);
     const o = {
       rk: [-26, 22],
       tanks: [-28, 22],

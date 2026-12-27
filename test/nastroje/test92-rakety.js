@@ -84,11 +84,11 @@ function mock(o) {
       T.bank(2000); T.k4do.shop('rocket'); q('.sh-cd[data-i="rk"]').click(); q('.sh-vb[data-v="cerna"]').click();
       ok('A16 barva dražší než konto: tlačítko zamčené s „Chybí 500“, nic se nekoupí', !q('#actB') && /chybí\s500/i.test(q('.sh-act').textContent) && K().bank === 2000, q('.sh-act').textContent);
       // pohon, který hráč nemá: barvy jdou prohlížet, tlačítko kupuje pohon
-      T.bank(30000); T.k4do.shop('rocket'); q('.sh-cd[data-i="draci"]').click(); q('.sh-vb[data-v="zelena"]').click();
-      ok('A17 Dračí křídla (nekoupená): 5 koleček, štítek „Set: Rytíř“, tlačítko ukazuje cenu pohonu 24 000', qa('.sh-vb').length === 5 && /Set: Rytíř/.test(q('.k17tg').textContent) && /24\s?000/.test(q('#actB').textContent) && !/barvu/.test(q('#actB').textContent), q('#actB').textContent);
+      T.bank(51000); T.k4do.shop('rocket'); q('.sh-cd[data-i="draci"]').click(); q('.sh-vb[data-v="zelena"]').click();
+      ok('A17 Dračí křídla (nekoupená): 5 koleček, štítek „Set: Rytíř“, tlačítko ukazuje cenu pohonu 45 000', qa('.sh-vb').length === 5 && /Set: Rytíř/.test(q('.k17tg').textContent) && /45\s?000/.test(q('#actB').textContent) && !/barvu/.test(q('#actB').textContent), q('#actB').textContent);
       q('#actB').click();
       const b2 = K();
-      ok('A18 koupě pohonu při prohlížení barvy: koupí se jen pohon (30 000 − 24 000), nasadí se ve výchozí barvě, barvu nabídne tlačítko', b2.bank === 6000 && b2.own.includes('rocket:draci') && !b2.own.some((e) => /^v:rocket:draci/.test(e)) && b2.sel.rocket === 'draci' && b2.L.pv === 'zakl' && /Koupit barvu/.test(q('#actB').textContent), { bank: b2.bank, L: b2.L });
+      ok('A18 koupě pohonu při prohlížení barvy: koupí se jen pohon (51 000 − 45 000), nasadí se ve výchozí barvě, barvu nabídne tlačítko', b2.bank === 6000 && b2.own.includes('rocket:draci') && !b2.own.some((e) => /^v:rocket:draci/.test(e)) && b2.sel.rocket === 'draci' && b2.L.pv === 'zakl' && /Koupit barvu/.test(q('#actB').textContent), { bank: b2.bank, L: b2.L });
       q('#actB').click();
       ok('A19 pak barva Zelená za 1 000', K().bank === 5000 && K().L.pv === 'zelena' && K().own.includes('v:rocket:draci:zelena'));
       T.k4do.shop('char'); q('.sh-cd[data-i="rytir"]').click();
@@ -167,7 +167,7 @@ function mock(o) {
     if (!kv) {
       ok('C1 starý server (ceník bez barev): obchod otevřený, nové věci se neprodávají', p0.p.srv && p0.p.open && p0.s === false, p0.s);
       const r = await ev(() => { const T = __t; T.k4do.shop('rocket'); const q = (s) => document.querySelector(s); const card = q('.sh-cd[data-i="draci"] small').textContent; q('.sh-cd[data-i="draci"]').click(); const a1 = q('.sh-act').textContent + '|' + !!q('#actB'); q('.sh-cd[data-i="jet"]').click(); q('.sh-vb[data-v="cerna"]').click(); const a2 = q('.sh-act').textContent + '|' + !!q('#actB'); const st = T.k17().list.rocket.filter((x) => x.st === 'soon').map((x) => x.id); return { card, a1, a2, st, buy: T.k17do.buyV('jet', 'cerna'), bank: T.k17().bank, calls: window.__S.calls.length }; });
-      ok('C2 starý server: Dračí křídla a Lodní dělo mají „Brzy“ (karta i tlačítko), jiné pohony se prodávají dál', r.card === 'Brzy' && r.a1 === 'Brzy|false' && r.st.join() === 'draci,delo', r);
+      ok('C2 starý server: Dračí křídla a Lodní dělo mají „Brzy“ (karta i tlačítko), jiné pohony se prodávají dál', r.card === 'Brzy' && r.a1 === 'Brzy|false' && r.st.join() === 'draci,delo,boure,ohnkr,mlhov', r);
       ok('C3 starý server: barva koupeného pohonu jde prohlédnout, tlačítko „Brzy“, koupit nejde, dárky zůstávají, server se nevolá', r.a2 === 'Brzy|false' && r.buy === false && r.bank === 60000 && r.calls === 0, r);
     } else {
       ok('C4 nový server (kv 2): nové věci se prodávají', p0.p.srv && p0.p.open && p0.s === true, p0.s);
@@ -182,7 +182,7 @@ function mock(o) {
       await ev(() => { const q = (s) => document.querySelector(s); window.__S.refuse = false; __t.k4do.shop('rocket'); q('.sh-cd[data-i="delo"]').click(); q('#actB').click(); });
       await page.waitForTimeout(400);
       const r3 = await ev(() => ({ k: __t.k17(), c: window.__S.calls[2] }));
-      ok('C7 Lodní dělo: běžný nákup kosmetiky (druh kos, rocket:delo) za 24 000', r3.c && r3.c.p_druh === 'kos' && r3.c.p_id === 'rocket:delo' && r3.k.bank === 33500 && r3.k.sel.rocket === 'delo', { c: r3.c, bank: r3.k.bank });
+      ok('C7 Lodní dělo: běžný nákup kosmetiky (druh kos, rocket:delo) za 45 000', r3.c && r3.c.p_druh === 'kos' && r3.c.p_id === 'rocket:delo' && r3.k.bank === 12500 && r3.k.sel.rocket === 'delo', { c: r3.c, bank: r3.k.bank });
     }
     await browser.close();
   }

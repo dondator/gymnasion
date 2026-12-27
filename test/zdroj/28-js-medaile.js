@@ -56,7 +56,7 @@
   for (const m of MEDS) m.t.forEach((x, i) => (MEDK[medKey(m, i)] = 1));
   // příznaky pro kosmetiku (staví se jinde): jméno → id stupně
   // K46: Zombík = domů v roce 3, zlatý Santa = domů v roce 5, Zlatá kometa = 30 dní v sérii (texty podmínek: K17.ACH)
-  const MEDF = { zombie: "yr2", goldSanta: "yr4", title: "yr4", legRocket: "st4" };
+  const MEDF = { zombie: "yr2", goldSanta: "yr4", title: "yr4", legRocket: "st4", krampus: "yr5" };
   // staré id výkonů z kroku 7 → nové stupně (achHas je zachované rozhraní)
   const ACHMAP = { home: "home", y2: "yr1", st3: "st1", st7: "st2", st14: "st3", lv5: "lv1", lv10: "lv2", lv20: "lv3", dm10: "dm2" };
   // --- počítadla (od nasazení; počet letů převzat z dřívějšího počítadla)

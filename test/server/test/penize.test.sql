@@ -215,8 +215,8 @@ begin
   perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = 19330 - 10000, 'pen: gadget podruhé odmítnut');
   r := nr_pen_kup('kos', 'char:santaB'); r := nr_pen_kup('kos', 'trail:snow');
   perform pg_temp.ok((r->>'kolekce')::int = 0 and pg_temp.d() = 9330 - 3000, 'pen: dva kusy, kolekce ještě ne');
-  r := nr_pen_kup('kos', 'rocket:jet', 9);
-  perform pg_temp.ok((r->>'kolekce')::int = 200 + 350 and pg_temp.d() = 6330 - 1500 + 550, 'pen: kolekce 3 + 4 za výkon (uznány nejvýš 4) = 2 odměny');
+  r := nr_pen_kup('kos', 'rocket:jet', 4);
+  perform pg_temp.ok((r->>'kolekce')::int = 200 + 350 and pg_temp.d() = 6330 - 1500 + 550 and (c->'col'->>'ach')::int = 6, 'pen: kolekce 3 + 4 za výkon = 2 odměny (uzná se nejvýš 6 za výkon)');
   r := nr_pen_kup('kos', 'char:zomb');
   perform pg_temp.ok(not (r->>'ok')::boolean, 'pen: kus za výkon se koupit nedá');
   r := nr_pen_kup('kos', 'char:ninja');
@@ -229,8 +229,8 @@ begin
   r := nr_pen_kup('kos', 'rocket:rk:modra');
   perform pg_temp.ok(not (r->>'ok')::boolean and pg_temp.d() = 5380, 'barva: druhem kos koupit nejde');
   r := nr_pen_kup('barva', 'rocket:rk:modra');
-  perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 5380 - 1000 and r->'pen'->'own' ? 'v:rocket:rk:modra' and (r->>'kolekce')::int = 0 and (r->'pen'->>'kv')::int = 2,
-    'barva: modrá raketa za 1 000, v own jako v:rocket:rk:modra, kolekce nic, stav hlásí kv 2');
+  perform pg_temp.ok((r->>'ok')::boolean and pg_temp.d() = 5380 - 1000 and r->'pen'->'own' ? 'v:rocket:rk:modra' and (r->>'kolekce')::int = 0 and (r->'pen'->>'kv')::int = 3,
+    'barva: modrá raketa za 1 000, v own jako v:rocket:rk:modra, kolekce nic, stav hlásí kv 3');
   r := nr_pen_kup('barva', 'rocket:rk:modra');
   perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%už máš%' and pg_temp.d() = 4380, 'barva: podruhé odmítnuta');
   r := nr_pen_kup('barva', 'rocket:jet:cerna');
@@ -240,9 +240,9 @@ begin
   r := nr_pen_kup('barva', 'rocket:jet:tyrkys');
   perform pg_temp.ok(not (r->>'ok')::boolean and r->>'duvod' like '%nemáš dost%' and pg_temp.d() = 880, 'barva: bez dárků odmítnuta');
   perform pg_temp.ok((select count(*) = 33 and min(value::int) = 1000 and max(value::int) = 2500 from jsonb_each_text(c->'barvy'))
-    and (c->'kos'->>'rocket:draci')::int = 24000 and (c->'kos'->>'rocket:delo')::int = 24000
+    and (c->'kos'->>'rocket:draci')::int = 45000 and (c->'kos'->>'rocket:delo')::int = 45000 and (c->'kos'->>'char:hvezd')::int = 250000 and not (c->'kos') ? 'char:kramp'
     and not exists (select 1 from jsonb_object_keys(c->'barvy') k where split_part(k, ':', 2) <> 'rk' and not (c->'kos') ? ('rocket:' || split_part(k, ':', 2))),
-    'barva: ceník má 33 barev za 1 000 až 2 500, každá patří k prodávanému pohonu; Dračí křídla a Lodní dělo po 24 000');
+    'barva: ceník má 33 barev za 1 000 až 2 500, každá patří k prodávanému pohonu; Dračí křídla a Lodní dělo po 45 000, mytické v ceníku, Krampus se nekupuje (K96)');
   -- klasický start spotřebuje věci na let
   perform pg_temp.pred(5);
   r := nr_let_start(1, 0);
@@ -283,10 +283,10 @@ begin
     end loop;
     select count(distinct x->>'kus') into ruz from jsonb_array_elements(vse) x;
     perform pg_temp.ok(ruz >= 12, 'nab: jiný den jiný kus (60 dní, ' || ruz || ' různých, nikdy dva dny po sobě totéž)');
-    perform pg_temp.ok((select bool_and((x->>'cena')::int % 10 = 0 and (x->>'sleva')::int in (20, 25, 30, 35)
+    perform pg_temp.ok((select bool_and((x->>'cena')::int % 10 = 0 and (x->>'sleva')::int in (10, 15, 20, 25, 30, 35)
         and abs((x->>'cena')::int - (x->>'puvodni')::int * (100 - (x->>'sleva')::int) / 100.0) <= 5
-        and case when (x->>'puvodni')::int <= 5000 then (x->>'sleva')::int >= 30 when (x->>'puvodni')::int > 15000 then (x->>'sleva')::int <= 25 else (x->>'sleva')::int in (25, 30) end)
-      from jsonb_array_elements(vse) x), 'nab: sleva 20–35 % (dražší menší), cena na desítky');
+        and case when (x->>'puvodni')::int <= 5000 then (x->>'sleva')::int >= 30 when (x->>'puvodni')::int > 100000 then (x->>'sleva')::int <= 15 when (x->>'puvodni')::int > 15000 then (x->>'sleva')::int in (20, 25) else (x->>'sleva')::int in (25, 30) end)
+      from jsonb_array_elements(vse) x), 'nab: sleva 20–35 %, mytické 10–15 % (dražší menší), cena na desítky');
     -- vlastněné se nenabízí; všechna kosmetika → gadget; všechno → null
     select jsonb_agg(q) into vse from jsonb_object_keys(ko) q where q <> 'trail:aur';
     perform pg_temp.ok((select bool_and(nr_nab_vyber(ub, dn + ii, vse, '[]', null)->>'kus' = 'trail:aur') from generate_series(0, 30) ii), 'nab: vlastněné kusy se nenabízejí (zbývá jediný)');

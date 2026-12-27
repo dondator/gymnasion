@@ -2102,3 +2102,9 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 ## K95: stopa podle pohonu, poryv větru, Bez stopy (27. 12. odpoledne, jen zkušební verze)
 - Stopa určuje, co létá, pohon jak: `k95Dej` (24). Vrtule rozfoukává do stran, dělo pouští shluk při výstřelu, ostatní plynulý proud. Dračí křídla stopu nemají: `k95Vitr` (jeden poryv na mávnutí, tvar částice `wv`), volá ho `k17Wing`.
 - `trail:none` = Bez stopy, zdarma, bez SQL; vypne i drobné jiskry a kouř pohonu (`k17Fx`). Poryv křídel patří k pohonu a zůstává vždy. Náhoda hry se spotřebuje stejně, trať se nemění. Kontrola test93 (15).
+
+## K96: mytické postavy, Krampus, nové ceny (27. 12. odpoledne, jen zkušební verze)
+- Vzácnost 4 = Mytická. Postava + pohon: Hvězdný Santa 250 000 + Mlhovina, Fénix 200 000 + Ohnivá křídla, Ledový král 180 000 + Sněžná bouře (pohony 150 000). Legendární: Rytíř 65 000, Pirát 60 000, jejich pohony 45 000.
+- Krampus + Ohnivá metla zdarma za rok 7 (`ach: "krampus"` = medaile `yr5`; pozor, yr5 je rok 7 a yr6 rok 6). Karta po roce 7 (`yFinCard`) má tlačítko Nasadit.
+- `K96W` = pohony mávající na klepnutí, `k95Mavnuti` jejich efekt. Kus s `k92: 3` potřebuje od serveru kv ≥ 3, jinak „Brzy“. SQL: `test/server/nr12_skiny.sql` (`nr12-vyrob.py`), sleva mytických v nabídce dne 10–15 %.
+- Obrázek: `node k96shot.js`.

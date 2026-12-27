@@ -21,8 +21,8 @@ const { open } = require('./h.js');
       // 1) nabídka a ceny podle schváleného seznamu
       const EXP = {
         // pořadí = pořadí v obchodě: vzácnost, v ní cena, kusy za výkon na konci své vzácnosti
-        char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1500], ['santaG', 'Santa zelený', 0, 1500], ['elf', 'Elf', 1, 5000, 'lim'], ['pernik2', 'Perníček', 1, 5000, 'lim'], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['sob2', 'Sob Rudolf', 1, 8000, 'lim'], ['peng', 'Tučňák', 1, 9000], ['medved', 'Lední medvěd', 1, 9000], ['robot', 'Robot', 1, 12000], ['mumie', 'Mumie', 1, 15000], ['ghost', 'Přízrak', 2, 24000], ['cert', 'Čert', 2, 24000], ['astro', 'Astronaut', 2, 30000], ['rytir', 'Rytíř', 2, 30000], ['ninja', 'Nindža', 2, 36000], ['pirat', 'Pirát', 2, 36000], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta']],
-        rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 1500], ['prop', 'Vrtulový batoh', 0, 1500], ['twin', 'Dvojitá raketa', 1, 8000], ['wing', 'Křídla s tryskou', 1, 8000], ['hul', 'Cukrová hůl', 1, 8000, 'lim'], ['star', 'Hvězdný motor', 2, 24000], ['draci', 'Dračí křídla', 2, 24000], ['delo', 'Lodní dělo', 2, 24000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket']],
+        char: [['santa', 'Santa červený', 0, 0], ['santaB', 'Santa modrý', 0, 1500], ['santaG', 'Santa zelený', 0, 1500], ['elf', 'Elf', 1, 5000, 'lim'], ['pernik2', 'Perníček', 1, 5000, 'lim'], ['snow', 'Sněhulák', 1, 8000, 'lim'], ['sob2', 'Sob Rudolf', 1, 8000, 'lim'], ['peng', 'Tučňák', 1, 9000], ['medved', 'Lední medvěd', 1, 9000], ['robot', 'Robot', 1, 12000], ['mumie', 'Mumie', 1, 15000], ['ghost', 'Přízrak', 2, 24000], ['cert', 'Čert', 2, 24000], ['astro', 'Astronaut', 2, 30000], ['ninja', 'Nindža', 2, 36000], ['pirat', 'Pirát', 3, 60000], ['rytir', 'Rytíř', 3, 65000], ['zomb', 'Zombík', 3, 0, 'zombie'], ['santaZ', 'Santa zlatý', 3, 0, 'goldSanta'], ['kramp', 'Krampus', 3, 0, 'krampus'], ['ledkral', 'Ledový král', 4, 180000], ['fenix', 'Fénix', 4, 200000], ['hvezd', 'Hvězdný Santa', 4, 250000]],
+        rocket: [['rk', 'Raketa', 0, 0], ['jet', 'Raketový batoh', 0, 1500], ['prop', 'Vrtulový batoh', 0, 1500], ['twin', 'Dvojitá raketa', 1, 8000], ['wing', 'Křídla s tryskou', 1, 8000], ['hul', 'Cukrová hůl', 1, 8000, 'lim'], ['star', 'Hvězdný motor', 2, 24000], ['draci', 'Dračí křídla', 3, 45000], ['delo', 'Lodní dělo', 3, 45000], ['comet', 'Zlatá kometa', 3, 0, 'legRocket'], ['metla', 'Ohnivá metla', 3, 0, 'krampus'], ['boure', 'Sněžná bouře', 4, 150000], ['ohnkr', 'Ohnivá křídla', 4, 150000], ['mlhov', 'Mlhovina', 4, 150000]],
         trail: [['fire', 'Jiskry', 0, 0], ['none', 'Bez stopy', 0, 0], ['snow', 'Vločky', 0, 1500], ['conf', 'Konfety', 0, 1500], ['stars', 'Hvězdičky', 1, 8000], ['gifts', 'Dárečky', 1, 8000], ['cukr', 'Cukroví', 1, 8000, 'lim'], ['aur', 'Polární záře', 2, 24000], ['silv', 'Ohňostroj', 2, 24000], ['crown', 'Korunky', 3, 0, 'korunky']],
       };
       const badRows = [];
@@ -30,15 +30,15 @@ const { open } = require('./h.js');
         const r = row(c, e[0]);
         if (!r || r.n !== e[1] || r.r !== e[2] || r.p !== e[3] || (e[4] === 'lim' ? !r.m.lim : e[4] ? r.m.ach !== e[4] : r.m.lim || r.m.ach) || r.m.old) badRows.push([c, e[0], r && { n: r.n, r: r.r, p: r.p, m: r.m }]);
       }
-      ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (19 postav, 10 pohonů, 10 stop)', badRows.length === 0, badRows);
+      ok('1a nabídka: názvy, vzácnost, ceny, vánoční a výkonové kusy podle seznamu (23 postav, 14 pohonů, 10 stop)', badRows.length === 0, badRows);
       const vis = K().vis;
       ok('1b v obchodě jen nový seznam (starší kusy nikdo nevlastní → nejsou vidět), pořadí podle vzácnosti a ceny, za výkon na konci vzácnosti',
         JSON.stringify(vis) === JSON.stringify({ char: EXP.char.map((e) => e[0]).filter((i) => i !== 'santaB' && i !== 'santaG'), /* K65: barvy Santy v jedné kartě */ rocket: EXP.rocket.map((e) => e[0]), trail: EXP.trail.map((e) => e[0]) }), vis);
-      ok('1c pohony 2 běžné po 1 500, 3 vzácné po 8 000, 3 epické po 24 000 (K92: Dračí křídla, Lodní dělo), 1 legendární za výkon (+ základní raketa zdarma); stopy stejně, epické 2',
-        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).filter((e) => e[0] !== 'none').map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[1,8000],[2,24000],' + (c === 'trail' ? '[2,24000],' : '[2,24000],[2,24000],') + '[3,0]]'));
+      ok('1c pohony 2 běžné po 1 500, 3 vzácné po 8 000, 1 epický, 2 legendární po 45 000, 2 za výkon, 3 mytické po 150 000 (+ základní raketa zdarma); stopy stejně, epické 2',
+        ['rocket', 'trail'].every((c) => JSON.stringify(EXP[c].slice(1).filter((e) => e[0] !== 'none').map((e) => [e[2], e[3]])) === '[[0,1500],[0,1500],[1,8000],[1,8000],[1,8000],[2,24000],' + (c === 'trail' ? '[2,24000],[3,0]]' : '[3,45000],[3,45000],[3,0],[3,0],[4,150000],[4,150000],[4,150000]]')));
       ok('1d staré postavy, pohony a stopy jsou „starší kusy“ (neprodávají se)', ['skel', 'alien', 'pern', 'deer', 'shiba', 'capy'].every((id) => row('char', id).m.old && !row('char', id).sale) && ['sack', 'ufo', 'duck'].every((id) => row('rocket', id).m.old) && ['bub', 'pizza', 'gold'].every((id) => row('trail', id).m.old));
       // 2) vzácnost: čtyři stupně, štítek na každé kartě
-      ok('2a čtyři stupně vzácnosti', K().RAR.map((r) => r[0]).join() === 'Běžná,Vzácná,Epická,Legendární', K().RAR);
+      ok('2a pět stupňů vzácnosti', K().RAR.map((r) => r[0]).join() === 'Běžná,Vzácná,Epická,Legendární,Mytická', K().RAR);
       T.set('nFl', 30); T.sec(7); T.bank(0);
       const cards = {};
       for (const c of ['char', 'rocket', 'trail']) {
@@ -84,7 +84,7 @@ const { open } = require('./h.js');
       document.querySelector('.sh-cd[data-i="elf"]').click();
       ok('5d vlastník po konci prodeje Elfa vybere', K().sel.char === 'elf');
       // 6) ladění barev podle postavy
-      const TN = { santa: 'warm', santaB: 'ice', santaG: 'gold', peng: 'ice', robot: 'ice', astro: 'warm', ninja: 'warm', elf: 'warm', snow: 'ice', mumie: 'gold', ghost: 'ice', zomb: 'gold', santaZ: 'gold', medved: 'ice', sob2: 'warm', pernik2: 'warm', cert: 'warm', rytir: 'ice', pirat: 'warm' };
+      const TN = { santa: 'warm', santaB: 'ice', santaG: 'gold', peng: 'ice', robot: 'ice', astro: 'warm', ninja: 'warm', elf: 'warm', snow: 'ice', mumie: 'gold', ghost: 'ice', zomb: 'gold', santaZ: 'gold', medved: 'ice', sob2: 'warm', pernik2: 'warm', cert: 'warm', rytir: 'ice', pirat: 'warm', kramp: 'warm', ledkral: 'ice', fenix: 'warm', hvezd: 'gold' };
       const tb = Object.keys(TN).filter((id) => { D.sel({ char: id }); return K().look.tone !== TN[id]; });
       ok('6a každá postava má v datech ladění (teplé / ledové / zlaté) a hra ho použije', tb.length === 0, tb);
       const TONE = K().TONE, inSet = (cols, set) => cols.every((c) => set.includes(c));
@@ -118,7 +118,7 @@ const { open } = require('./h.js');
       ok('6h každá postava má dvě pózy (pohon zapnutý / vypnutý se liší)', pz.length === 0, pz);
       // 6i) avatary: hlava zepředu pro všech 19 postav, každá jiná, dlaždice v barvě postavy
       const av = IDS.map((id) => { const c = T.k17do.ava(id, 64); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return { id, n, u: c.toDataURL() }; });
-      ok('6i avatar (hlava zepředu) pro všech 19 postav: vykreslený a každý jiný', av.every((a) => a.n > 64 * 64 * 0.7) && new Set(av.map((a) => a.u)).size === 19, av.map((a) => a.id + ':' + a.n));
+      ok('6i avatar (hlava zepředu) pro všech 23 postav: vykreslený a každý jiný', av.every((a) => a.n > 64 * 64 * 0.7) && new Set(av.map((a) => a.u)).size === 23, av.map((a) => a.id + ':' + a.n));
       D.sel({ char: 'santa' });
       // 8) náhoda hry nezávisí na kosmetice; let s novými kusy bez chyb
       const fly = (sel) => {
