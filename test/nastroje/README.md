@@ -2106,5 +2106,11 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 ## K96: mytické postavy, Krampus, nové ceny (27. 12. odpoledne, viz verze 1.1.3)
 - Vzácnost 4 = Mytická. Postava + pohon: Hvězdný Santa 150 000 + Mlhovina 100 000, Fénix 200 000 + Ohnivá křídla, Ledový král 180 000 + Sněžná bouře (jejich pohony 150 000; se Sněžnou bouří král nemá plášť, `h.set`). Legendární: Rytíř 65 000, Pirát 60 000, jejich pohony 45 000.
 - Krampus + Ohnivá metla zdarma za rok 7 (`ach: "krampus"` = medaile `yr5`; pozor, yr5 je rok 7 a yr6 rok 6). Karta po roce 7 (`yFinCard`) má tlačítko Nasadit.
-- `K96W` = pohony mávající na klepnutí, `k95Mavnuti` jejich efekt. Kus s `k92: 3` potřebuje od serveru kv ≥ 3, jinak „Brzy“. SQL: `test/server/nr12_skiny.sql` (`nr12-vyrob.py`), sleva mytických v nabídce dne 10–15 %.
+- `K96W` = pohony mávající na klepnutí, `k95Mavnuti` jejich efekt. Kus s `k92: 3` potřebuje od serveru kv ≥ 3, jinak „Brzy“. SQL: `test/server/nr12_skiny_a_prehled.sql` (`nr12-vyrob.py`), sleva mytických v nabídce dne 10–15 %.
 - Obrázek: `node k96shot.js`.
+
+## K97: přehled hráčů s grafy a lety bez účtu (27. 12.)
+- `ucitel.html` přepsaná: záložky Přehled, Hráči (klik = detail), Obtížnost, Obchod a dárky, Zprávy, Správa (karanténa, registrace, záloha). Data: `nr_u_stat(dny)`, `nr_u_hraci()`, `nr_u_detail(id)` + starší `nr_u_*`. Bez nového SQL ukáže u grafů výzvu, zprávy a správa jedou dál.
+- Lety bez účtu: `HST` (17) → `nr_host_let` → tabulka `nr_host`. Bezejmenné, lety jednoho člověka nejdou spojit; zkušební verze neposílá. `stary` = hrál už před K97, do nových a návratů se nepočítá. Pojistka 200 za minutu, 20 000 za den, mazání po 200 dnech.
+- Náraz letu: `sum.kd` (klíče `DTHN`), od verze 1.1.3. Úseky: roky po 40 s, Rudý měsíc po 30 s, rok 8 po 10 s.
+- SQL je ve stejném souboru jako skiny: `nr12_skiny_a_prehled.sql`. Kontroly: `test97.js`, `server/test/prehled.test.sql`; snímky `server/test/ucitelshot.js` nad `ukazka-prehled.sql`.

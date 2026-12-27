@@ -26,10 +26,10 @@ if python3 "$D/nr9-vyrob.py" --tisk | diff -q - "$S/nr9_rudy_mesic.sql" >/dev/nu
 fdump() { psql -U postgres -At -d nr8_test -c "select p.oid::regprocedure||':'||md5(pg_get_functiondef(p.oid))||':'||coalesce(array_to_string(p.proacl,','),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'nr\_%' and p.prokind='f' order by 1" -c "select k||'='||v from nr_cfg where k like 'rm\_%' order by 1"; }
 fdump > /tmp/nr9_pred.txt
 if $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr9_rudy_mesic.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr9_pred.txt >/dev/null; then echo "OK  nr9_rudy_mesic.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr9_rudy_mesic.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
-# K96: malý soubor nr12_skiny.sql = výtah z nr8_server.sql (nr12-vyrob.py); po plném serveru nesmí nic změnit a jde pustit znovu
-if python3 "$D/nr12-vyrob.py" --tisk | diff -q - "$S/nr12_skiny.sql" >/dev/null; then echo "OK  nr12_skiny.sql odpovídá nr8_server.sql"; else echo "SELHALO: nr12_skiny.sql neodpovídá nr8_server.sql (pusť python3 test/server/test/nr12-vyrob.py)" | tee -a "$V"; fi
+# K96: malý soubor nr12_skiny_a_prehled.sql = výtah z nr8_server.sql (nr12-vyrob.py); po plném serveru nesmí nic změnit a jde pustit znovu
+if python3 "$D/nr12-vyrob.py" --tisk | diff -q - "$S/nr12_skiny_a_prehled.sql" >/dev/null; then echo "OK  nr12_skiny_a_prehled.sql odpovídá nr8_server.sql"; else echo "SELHALO: nr12_skiny_a_prehled.sql neodpovídá nr8_server.sql (pusť python3 test/server/test/nr12-vyrob.py)" | tee -a "$V"; fi
 fdump > /tmp/nr11_pred.txt
-if $P -d nr8_test -f "$S/nr12_skiny.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr12_skiny.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr11_pred.txt >/dev/null; then echo "OK  nr12_skiny.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr12_skiny.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
+if $P -d nr8_test -f "$S/nr12_skiny_a_prehled.sql" >/dev/null 2>&1 && $P -d nr8_test -f "$S/nr12_skiny_a_prehled.sql" >/dev/null 2>&1 && fdump | diff -q - /tmp/nr11_pred.txt >/dev/null; then echo "OK  nr12_skiny_a_prehled.sql jde pustit (i dvakrát) a po plném serveru nic nezmění"; else echo "SELHALO: nr12_skiny_a_prehled.sql spadl nebo změnil funkce plného serveru" | tee -a "$V"; fi
 psql -U postgres -d nr8_test -q -f "$D/scenar.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V" 
 psql -U postgres -d nr8_test -q -f "$D/penize.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/prevod.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
@@ -38,6 +38,7 @@ psql -U postgres -d nr8_test -q -f "$D/ohlas.test.sql" 2>&1 | sed 's/^psql:[^ ]*
 psql -U postgres -d nr8_test -q -f "$D/vanoce.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/bezp.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/chyba.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
+psql -U postgres -d nr8_test -q -f "$D/prehled.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"
 # předkontrola nesmí na čisté databázi nic hlásit (kromě plánovače, ten tu není)
 psql -U postgres -d nr8_test -At -f "$S/nr8_predkontrola.sql" | grep -vE '\|OK\||^7\|' | sed 's/^/SELHALO: předkontrola /' | tee -a "$V"
 psql -U postgres -d nr8_test -q -f "$D/spusteni.test.sql" 2>&1 | sed 's/^psql:[^ ]* //' | grep -E 'OK |SELHALO|ERROR' | tee -a "$V"

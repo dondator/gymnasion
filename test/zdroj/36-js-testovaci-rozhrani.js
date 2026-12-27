@@ -69,6 +69,7 @@
       k79: () => K79.st, k21do: { pre: k21Pre, go: () => { K21.on = true; start(); }, sc: k21Sc, scP: rmSc, v: rmV, g: rmG, e: rmE, round: k21Round, place: k21Place, mon: k21Mon, left: k21Left, wb: k21Wb, set: (o) => { if (o.k != null) K21.k = o.k; if (o.S) { K21.S = o.S; LS.set("xm-santa-k21", o.S); } if (o.rk != null) K21.rk = o.rk; } },
       // K20: server krok 8 (stav a přímá volání)
       n8: () => N8.st(),
+      hst: () => HST, // K97
       postup: { sc: postupSc, at: postupAt, my: postupMy },
       // K44: rozlišení plátna (tick = jako by přišel snímek dlouhý raw ms)
       k44: () => ({ K, Kcap, perf, PERF, KST, min: kMin(wrap.offsetWidth || W), txt: perfTxt() }),

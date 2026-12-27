@@ -23,7 +23,7 @@ fce as (select p.proname, p.prosrc, has_function_privilege('anon', p.oid, 'execu
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where n.nspname = 'public' and p.prosecdef and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)),
 -- 11: funkce s plnými právy, které smí volat i nepřihlášený
-anf as (select string_agg(proname, ', ' order by proname) as co from fce where an and proname <> 'nr_ucet_je'),
+anf as (select string_agg(proname, ', ' order by proname) as co from fce where an and proname not in ('nr_ucet_je', 'nr_host_let'), 'nr_host_let'),
 -- 12: funkce mimo nr_, které smí volat hráč a podle názvu zasahují do účtů, bez vlastní kontroly učitele
 hrf as (select string_agg(proname, ', ' order by proname) as co from fce
         where au and proname not like 'nr\_%' and proname ~* '(hesl|zaloh|smaz|reset|blok|admin|delete|obnov)' and prosrc !~* '(teacher|ucitel)')

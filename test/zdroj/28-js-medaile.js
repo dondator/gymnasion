@@ -368,6 +368,7 @@
       if (!won && !passDone && st === "dead" && k12D) S12.dth[k12D] = (S12.dth[k12D] || 0) + 1;
       statSave();
     }
+    die.kd = won || passDone ? "" : k12D; // K97: do čeho let narazil (pro přehled hráčů)
     k12D = "";
     return medCheck(null, false);
   }

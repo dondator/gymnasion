@@ -9,50 +9,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* K20: stránka pro učitele (data jen přes funkce nr_u_*, fungují jen pro účet s rolí teacher) */
-:root{--bg:#081436;--panel:#12276A;--deep:#0C1B4D;--ice:#A9BEF0;--dim:#6E8CDB;--y:#FFD21F;--r:#F0303A;--g:#1FBF74;--f:"Baloo 2",system-ui,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:var(--f);font-weight:800;padding:18px 24px 40px}
-[hidden]{display:none!important}
-h1{margin:0;font-size:28px;letter-spacing:.04em}h1 i{font-style:normal;color:var(--ice);font-size:22px;margin-left:8px}
-.tp{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.tp .sp{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-.pill{display:flex;align-items:center;gap:8px;height:40px;padding:3px 16px 0;border-radius:12px;background:var(--panel);font-size:18px;color:var(--ice);white-space:nowrap}
-.pill b{color:#fff}.dot{width:12px;height:12px;border-radius:50%;background:var(--g);margin-top:-3px}.dot.off{background:var(--r)}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:5px 12px 2px;font-size:15px;color:#fff}
-.ok{background:var(--g);box-shadow:0 3px 0 #12834E}.del{background:#fff;color:var(--deep);box-shadow:0 3px 0 var(--ice)}.bl{background:var(--r);box-shadow:0 3px 0 #A3121E}.bt{background:#2B5BE0;box-shadow:0 3px 0 #16307F}
-.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
-.k{background:var(--panel);border-radius:18px;padding:12px 18px 8px}.k span{font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--ice)}.k b{display:block;font-size:38px;line-height:1.15}.k b i{font-style:normal;font-size:18px;color:var(--ice);margin-left:6px}
-.gd{display:grid;grid-template-columns:1.12fr 1fr;gap:12px}
-.bx{background:var(--panel);border-radius:18px;padding:12px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.bx h2{margin:0;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);display:flex;align-items:center;gap:8px}
-.bx h2 .n{background:var(--r);color:#fff;border-radius:8px;padding:2px 8px 0;letter-spacing:0}.bx h2 small{margin-left:auto;letter-spacing:0;text-transform:none;font-size:15px}
-.q{display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:12px;padding:6px 8px 6px 14px;min-height:48px}
-.q .nm{width:110px;font-size:19px}.q .why{flex:1;font-size:15px;color:var(--ice);line-height:1.15}
-.ch{display:flex;align-items:flex-end;gap:7px;height:170px;padding:0 4px}
-.ch .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.ch .c i{width:100%;border-radius:6px 6px 0 0}.ch .c em{font-style:normal;font-size:14px;color:var(--ice)}.ch .c b{font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:5px 6px 3px;border-bottom:2px solid var(--deep);white-space:nowrap;text-align:left}th{color:var(--ice);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
-td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
-.tag{font-size:13px;padding:3px 8px 1px;border-radius:7px;background:var(--y);color:var(--deep)}.tag.g{background:var(--deep);color:var(--ice)}
-.login{max-width:420px;margin:80px auto;background:var(--panel);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:10px}
-.login input,.tools input{font:inherit;font-size:20px;border:0;border-radius:12px;padding:10px 14px 6px;color:var(--deep)}
-.msg{color:var(--y);font-size:17px;min-height:20px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools input{font-size:16px;padding:6px 10px 3px;width:160px}
-.empty{color:var(--dim);font-size:16px;padding:8px 0}
-/* K34: přehled testu a zpětná vazba */
-.w{grid-column:1/-1}.tb{display:flex;gap:6px;flex-wrap:wrap}.bx h2 .tb{margin-left:auto;letter-spacing:0;text-transform:none}
-.tb button{background:var(--deep);color:var(--ice)}.tb button.on{background:var(--y);color:var(--deep)}
-.fn{display:flex;flex-direction:column;gap:8px}.fn div{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;font-size:17px}.fn i{display:block;height:26px;border-radius:7px;background:#3D8BFF;min-width:3px}.fn em{font-style:normal;color:var(--ice);font-size:15px;margin-left:6px}
-.mm{color:var(--ice);font-size:15px}
-/* K76: brána 1 (čísla proti prahům z plánu studia) */
-.br{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.br div{background:var(--deep);border-radius:12px;padding:10px 14px 8px;display:flex;flex-direction:column;gap:2px}
-.br span{font-size:15px;color:var(--ice);letter-spacing:.04em}.br b{font-size:34px;line-height:1.1}.br b.jo{color:var(--g)}.br b.ne{color:var(--y)}.br b.nic{color:var(--dim)}
-.br em{font-style:normal;font-size:14px;color:var(--dim)}.br u{position:relative;display:block;height:10px;border-radius:5px;background:var(--panel);margin:4px 0 2px;text-decoration:none}
-.br u i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--y)}.br u i.jo{background:var(--g)}.br u s{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:#fff}
-.zn{display:flex;gap:10px;flex-wrap:wrap}.zn div{flex:1;min-width:210px;background:var(--deep);border-radius:12px;padding:8px 14px 6px;font-size:16px;color:var(--ice)}.zn b{color:#fff;font-size:22px;margin:0 12px 0 5px}
-.oh{background:var(--deep);border-radius:12px;padding:8px 14px 6px;margin-bottom:8px}.oh p{margin:4px 0 2px;font-size:18px;font-weight:600;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}.oh small{font-size:14px;color:var(--dim)}
-.od{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}.od button{font-size:14px;padding:4px 10px 2px}.tools.od{margin-top:8px}
-.oh .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:17px}.oh .hd small{margin-left:auto}.oh .tag.g{background:var(--panel)}.bx h2{flex-wrap:wrap}
-@media (max-width:900px){.fn div{grid-template-columns:110px 1fr 90px}.bx{overflow-x:auto}.kp{grid-template-columns:repeat(2,1fr)}.gd{grid-template-columns:1fr}.br{grid-template-columns:repeat(2,1fr)}}
+/* K20/K97: stránka pro učitele (data jen přes funkce nr_u_*, fungují jen pro účet s rolí teacher). Záložky, grafy a detail hráče: nr_u_stat, nr_u_hraci, nr_u_detail */
+:root{--bg:#081436;--p:#12276A;--d:#0C1B4D;--ice:#A9BEF0;--gr:#24408F;--y:#FFD21F;--a:#3D8BFF;--b:#D9730A;--c:#9A7BF0;--e:#1FA866;--r:#F0303A;--f:"Baloo 2",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:auto;background:var(--bg);color:#fff;font:600 16px/1.35 var(--f);padding:16px 20px 60px;max-width:1240px}
+button,input,select{font:inherit;color:inherit;border:0}button{cursor:pointer;background:none}button:focus-visible,tr:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:0;font-weight:800}.sub{margin:0 0 8px;color:var(--ice);font-size:14.5px}
+.top{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.top .sp{margin-left:auto;display:flex;gap:8px}
+.bar{display:flex;gap:10px 18px;flex-wrap:wrap;margin:12px 0;align-items:center}.seg{display:flex;background:var(--d);border-radius:12px;padding:4px;overflow-x:auto;max-width:100%}.seg button{padding:6px 14px 4px;border-radius:9px;color:var(--ice);white-space:nowrap}.seg button.on{background:#2B5BE0;color:#fff}
+.tabs button.on{background:var(--y);color:var(--d)}.tabs i{font-style:normal;background:var(--r);color:#fff;border-radius:7px;padding:1px 7px 0;margin-left:6px;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.bx{background:var(--p);border-radius:16px;padding:14px 16px;min-width:0;grid-column:span 6}.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w7{grid-column:span 7}.w8{grid-column:span 8}.w12{grid-column:span 12}
+.k b{display:block;font-size:34px;line-height:1.15;font-weight:800}.k span,.k em{color:var(--ice);font-style:normal;font-size:14.5px}.k em u{text-decoration:none;color:#fff}
+.vs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.v{background:var(--p);border-radius:16px;padding:12px 16px;display:flex;gap:12px}.v s{text-decoration:none;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;padding-top:2px;color:var(--d);background:var(--y)}.v s.o{background:#5BE0A0}.v b{display:block;font-weight:800}.v p{margin:2px 0 0;color:var(--ice);font-size:14.5px}
+.lg{display:flex;gap:4px 16px;font-size:14px;color:var(--ice);margin-bottom:4px;flex-wrap:wrap}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+svg{display:block;overflow:visible}svg text{fill:var(--ice);font:600 12.5px var(--f)}svg text.w{fill:#fff;font-weight:800}
+.hb{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;font-size:15px}.hb>div{display:flex;align-items:center;gap:2px}.hb i{height:18px;background:var(--a);min-width:3px}.hb i:last-of-type{border-radius:0 4px 4px 0}.hb b{font-weight:800;margin-left:6px;white-space:nowrap}.hb b em{font-style:normal;color:var(--ice);font-weight:600;margin-left:6px;font-size:14px}.hb .hi i{background:var(--b)}.hb>span{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 8px 6px;border-bottom:1px solid var(--gr);text-align:left;white-space:nowrap}th{color:var(--ice);font-size:13.5px}th button{padding:0;font-weight:600}th button.on{color:#fff}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr[data-h]{cursor:pointer}tr[data-h]:hover{background:#19337F}td.m,.m{color:var(--ice);font-size:14.5px}
+.st{display:inline-flex;align-items:center;gap:6px}.st:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--q)}
+.osa{list-style:none;margin:0;padding:0}.osa li{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--gr)}.osa small{color:var(--ice);width:92px;flex:none;font-size:13.5px;padding-top:1px}
+.bt{background:#2B5BE0;border-radius:10px;padding:8px 14px 5px}.bt.s{background:var(--d)}.bt.r{background:var(--r)}.bt:disabled{opacity:.5}
+input,select{background:#fff;color:var(--d);border-radius:10px;padding:8px 12px 5px;min-width:0}.sc{overflow-x:auto}.tag{font-size:13px;padding:2px 8px 0;border-radius:7px;background:var(--d);color:var(--ice);white-space:nowrap}.tag.y{background:var(--y);color:var(--d)}
+.oh{background:var(--d);border-radius:12px;padding:8px 14px 6px;margin-bottom:8px}.oh p{margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere}.oh .bar{margin:6px 0 4px;gap:8px}.oh .bt{padding:4px 10px 2px;font-size:14px}
+.msg{color:var(--y);min-height:22px}.nic{color:var(--ice);margin:6px 0}
+#tip{position:fixed;pointer-events:none;background:#fff;color:var(--d);border-radius:8px;padding:5px 10px 3px;font-size:14px;font-weight:800;opacity:0;z-index:9;max-width:92vw;white-space:pre-line}
+.login{max-width:420px;margin:80px auto;background:var(--p);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:10px}.login i{font-style:normal;color:var(--ice)}
+@media(max-width:820px){body{padding:12px 12px 50px}.bx{grid-column:span 12}.w3{grid-column:span 6}.vs{grid-template-columns:1fr}.k b{font-size:28px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../js/sb.js"></script>
@@ -62,141 +43,247 @@ td.r,th.r{text-align:right}td.m{color:var(--ice);font-size:15px}
   <h1>Vánoční rozvážka <i>· pro učitele</i></h1>
   <input id="em" type="email" placeholder="E-mail" autocomplete="username">
   <input id="pw" type="password" placeholder="Heslo" autocomplete="current-password">
-  <button class="bt" style="font-size:20px;padding:10px">Přihlásit</button>
+  <button class="bt" >Přihlásit</button>
   <div class="msg" id="lm"></div>
 </form>
 <main id="app" hidden>
-  <div class="tp"><h1>Vánoční rozvážka <i>· pro učitele</i></h1>
-    <div class="sp"><span class="pill" id="pReg"></span><span class="pill" id="pZal"></span><span class="pill" id="pUz"></span><button class="del" id="out">Odhlásit</button></div></div>
-  <div class="kp" id="kp"></div>
-  <div class="gd">
-    <div class="bx"><h2>Karanténa <span class="n" id="kn">0</span></h2><div id="kar"></div></div>
-    <div class="bx"><h2>Kde lety končí <span class="tb" id="chT" hidden></span><small id="chP">7 dní, podle úseků</small></h2><div class="ch" id="ch"></div></div>
-    <div class="bx w" id="bG" hidden><h2>Brána 1 <small style="margin-left:0">vyhodnocení 17. 1. · bílá čárka = práh</small><span class="tb" id="gT"></span></h2><div class="br" id="br"></div></div>
-    <div class="bx w" id="bT" hidden><h2>Přehled testu <small>návrat podle zdroje; lety a minuty = medián na hráče a den, kdy hrál (30 dní)</small></h2><div style="overflow-x:auto"><table id="tt"></table></div></div>
-    <div class="bx" id="bF" hidden><h2>Kam hráči dojdou <span class="tb" id="fT"></span></h2><div class="fn" id="fn"></div><h2 style="margin-top:10px">Baví tě to? <small>známky, 60 dní</small></h2><div class="zn" id="zn"></div></div>
-    <div class="bx" id="bO1" hidden><h2>Zprávy hráčů <span class="tb" id="oT"></span></h2><div id="ol" style="max-height:420px;overflow:auto"></div></div>
-    <div class="bx"><h2>Výsledky týdne <small id="vo"></small></h2><table id="vt"></table></div>
-    <div class="bx"><h2>Účty <small>nové nahoře</small></h2><div style="max-height:320px;overflow:auto"><table id="ut"></table></div></div>
-    <div class="bx"><h2>Hráč</h2>
-      <div class="tools"><input id="hj" placeholder="Přezdívka"><input id="hh" placeholder="Nové heslo"><button class="bt" id="bH">Nové heslo</button><button class="bl" id="bB">Zablokovat</button><button class="del" id="bO">Odblokovat</button><button class="del" id="bS">Smazat skóre</button><button class="bt" id="bL">Historie letů</button></div>
-      <div class="tools od"><span>Odměna za chybu (nahlášenou mimo hru):</span><button class="ok" data-t="mala">Malá · 300</button><button class="ok" data-t="stredni">Střední · 1 000</button><button class="ok" data-t="velka">Velká · titul</button></div>
-      <div class="msg" id="hm"></div><div style="max-height:260px;overflow:auto"><table id="ht"></table></div></div>
-    <div class="bx"><h2>Nastavení a Síň slávy</h2>
-      <div class="tools"><button class="bl" id="bRoff">Vypnout registraci</button><button class="ok" id="bRon">Zapnout registraci</button><button class="bt" id="bZ">Záloha teď</button></div>
-      <div class="msg" id="nm"></div><table id="st"></table></div>
-  </div>
-</main>
+  <div class="top"><h1>Vánoční rozvážka</h1><span class="m" id="cas"></span><div class="sp"><button class="bt s" id="obn">Obnovit</button><button class="bt s" id="out">Odhlásit</button></div></div>
+  <div class="bar"><div class="seg tabs" id="T"></div></div><div class="bar" id="F"></div><div id="M"></div>
+</main><div id="tip"></div>
 <script>
 const $ = (i) => document.getElementById(i);
 const E = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const N = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
-const D = (s) => (s ? new Date(s).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
 const R = (f, a) => sb.rpc(f, a || {}).then((r) => { if (r.error) throw r.error; return r.data; });
-const C = ["#1FBF74", "#FFD21F", "#3D8BFF", "#D4F5FF"];
-// --- K34: kde lety končí (rok 1 po úsecích, roky 2+ po blocích, Rudý měsíc po kolech)
-const KN = [{ t: "Rok 1", p: "7 dní, podle úseků", d: [] }, { t: "Rok 2+", p: "7 dní, rok a blok", d: [] }, { t: "Rudý měsíc", p: "7 dní, podle kol", d: [] }];
-let kI = 0, tst = [], fI = 0, ohl = [], oI = 0;
-const tabs = (el, L, on, f) => { $(el).innerHTML = L.map((t, i) => '<button class="' + (i === on ? "on" : "") + '">' + E(t) + "</button>").join(""); [...$(el).children].forEach((b, i) => (b.onclick = () => f(i))); };
-function konce() {
-  const K = KN[kI].d, mx = Math.max(1, ...K.map((q) => q.n));
-  tabs("chT", KN.map((q) => q.t), kI, (i) => { kI = i; konce(); });
-  $("chP").textContent = KN[kI].p;
-  $("ch").innerHTML = K.length ? K.map((q) => '<div class="c"><b>' + q.n + '</b><i style="height:' + Math.round((120 * q.n) / mx) + "px;background:" + q.c + '"></i><em>' + q.l + "</em></div>").join("") : '<div class="empty">Zatím žádné lety.</div>';
-}
-// --- K34: přehled testu podle zdroje, trychtýř, zprávy a známky
-const ZDR = (q) => (q.vse ? "Všichni" : q.zdroj || "bez značky");
-const DR = { napad: "Nápad", chyba: "Chyba", pochvala: "Pochvala", bavi: "Baví tě to?" }, DRK = ["", "napad", "chyba", "pochvala", "bavi"], ZN = ["", "Nebaví", "Ujde", "Baví"];
-// --- K76: brána 1 – tři měřené prahy z plánu studia + první minuta (práh brány 2), podle zdroje
-let gI = 0;
-function brana() {
-  const q = tst[gI] || {}, pc = (n, z) => (z && n != null ? Math.round((100 * n) / z) : null); // min1 chybí na serveru před K76
-  const L = [["10 letů", pc(q.let10, q.reg), 50, q.reg, "registrovaných"], ["Návrat druhý den", q.den, 20, q.den_z, "hráčů, kterým už den uběhl"],
-    ["Návrat po týdnu", q.tyden, 8, q.tyden_z, "hráčů, kterým už týden uběhl"], ["Aspoň minuta letu", pc(q.min1, q.reg), 80, q.reg, "registrovaných · práh brány 2"]];
-  tabs("gT", tst.map(ZDR), gI, (i) => { gI = i; brana(); });
-  $("br").innerHTML = L.map(([l, v, c, z, p]) => { const k = v == null ? "nic" : v >= c ? "jo" : "ne"; return "<div><span>" + l + '</span><b class="' + k + '">' + (v == null ? "–" : v + " %") + "</b><u><i class=\"" + k + '" style="width:' + Math.min(100, v || 0) + '%"></i><s style="left:' + c + '%"></s></u><em>práh ' + c + " % · z " + (z || 0) + " " + p + "</em></div>"; }).join("");
-}
-function trychtyr() {
-  const q = tst[fI] || {}, L = [["Registrace", q.reg], ["1. let", q.let1], ...(q.min1 == null ? [] : [["Minuta letu", q.min1]]), ["10 letů", q.let10], ["Konec Vesnice", q.vesnice], ["Konec roku 1", q.rok1]];
-  tabs("fT", tst.map(ZDR), fI, (i) => { fI = i; trychtyr(); });
-  $("fn").innerHTML = L.map(([l, n]) => "<div><span>" + l + '</span><i style="width:' + (100 * (n || 0)) / Math.max(1, q.reg) + '%"></i><span>' + (n || 0) + "<em>" + Math.round((100 * (n || 0)) / Math.max(1, q.reg)) + " %</em></span></div>").join("");
-}
-// --- K72: odměna za nahlášenou chybu (malá 300 dárků, střední 1 000 dárků, velká = titul); u zprávy jen jednou
-const OT = { mala: "Malá · 300", stredni: "Střední · 1 000", velka: "Velká · titul" };
-const odmH = (o) => o.druh === "bavi" || o.odmena === undefined ? "" : '<div class="od">' + (o.odmena ? '<span class="tag g">odměněno: ' + E((OT[o.odmena] || o.odmena).toLowerCase()) + "</span>" : "<span>Odměna za chybu:</span>" + Object.keys(OT).map((t) => '<button class="ok" data-t="' + t + '" data-o="' + o.id + '">' + OT[t] + "</button>").join("")) + "</div>";
-function zpravy() {
-  const k = DRK[oI], L = ohl.filter((o) => (k ? o.druh === k : o.druh !== "bavi" || o.zprava));
-  tabs("oT", ["Vše", "Nápady", "Chyby", "Pochvaly", "Baví?"], oI, (i) => { oI = i; zpravy(); });
-  const X = (o) => { const c = o.ctx || {}; return [c.rok && "rok " + c.rok + ", kapitola " + c.kap + (c.pul ? ", " + c.pul + ". půlka" : ""), c.let != null && c.let + " letů", c.w && c.w + " × " + c.h + (c.dotyk ? " dotyk" : ""), c.verze].filter(Boolean).join(" · "); };
-  $("ol").innerHTML = L.length ? L.map((o) => '<div class="oh"><div class="hd"><span class="tag' + (o.druh === "chyba" ? "" : " g") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span>" + E(o.jmeno) + (o.zdroj ? ' <span class="tag g">' + E(o.zdroj) + "</span>" : "") + "<small>" + D(o.kdy) + "</small></div>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<small title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</small>" + odmH(o) + "</div>").join("") : '<div class="empty">Zatím nic.</div>';
-}
-async function test() {
-  tst = await R("nr_u_test", { p_dni: 30 });
-  const v = (x, u) => (x == null ? "–" : String(x).replace(".", ",") + (u || "")), z = (x, n) => '<td class="r">' + v(x, " %") + ' <span class="mm">z ' + n + "</span></td>";
-  $("tt").innerHTML = "<tr><th>Zdroj</th><th class=r>Hráčů</th><th class=r>Další den</th><th class=r>Po týdnu</th><th class=r>Letů za den</th><th class=r>Minut za den</th></tr>" + tst.map((q) => "<tr><td>" + E(ZDR(q)) + '</td><td class="r">' + q.reg + "</td>" + z(q.den, q.den_z) + z(q.tyden, q.tyden_z) + '<td class="r">' + v(q.lety) + '</td><td class="r">' + v(q.minuty) + "</td></tr>").join("");
-  if (fI >= tst.length) fI = 0;
-  if (gI >= tst.length) gI = 0;
-  trychtyr(); brana();
-  const KD = await R("nr_u_konce_dal", { p_dni: 7 });
-  KN[1].d = KD.filter((q) => q.druh === "rok").map((q) => ({ n: +q.letu, c: C[(q.rok - 2) % 4], l: q.rok + "." + q.blok }));
-  KN[2].d = KD.filter((q) => q.druh === "rm").map((q) => ({ n: +q.letu, c: "#F0303A", l: q.rok + ". kolo" }));
-  $("chT").hidden = false; konce();
-  const M = await R("nr_u_znamky", { p_dni: 60 });
-  $("zn").innerHTML = [1, 2].map((k) => { const m = M.filter((q) => q.kolo === k); return "<div>" + (k === 1 ? "První otázka" : "Druhá otázka (po týdnu)") + "<br>" + m.map((q) => ZN[q.znamka] + "<b>" + q.pocet + "</b>").join("") + "</div>"; }).join("");
-  ohl = await R("nr_u_ohlasy", { p_dni: 60 });
-  zpravy();
-  ["bG", "bT", "bF", "bO1"].forEach((i) => ($(i).hidden = false));
-}
-async function load() {
-  const p = await R("nr_u_prehled");
-  $("pReg").innerHTML = '<span class="dot' + (p.registrace === "ano" ? "" : " off") + '"></span>Registrace <b>' + (p.registrace === "ano" ? "zapnutá" : "vypnutá") + "</b>";
-  $("pZal").innerHTML = "Záloha <b>" + D(p.zaloha) + "</b>";
-  $("pUz").innerHTML = "Uzávěrka týdne <b>" + D(p.uzaverka) + "</b>";
-  const k = (l, v, u) => '<div class="k"><span>' + l + "</span><b>" + (v == null ? "–" : v) + (u && v != null ? "<i>" + u + "</i>" : "") + "</b></div>";
-  $("kp").innerHTML = k("Hráčů", p.hracu) + k("Hrálo dnes", p.dnes) + k("Tento týden", p.tyden) + k("Vrátí se další den", p.navrat_den, "%") + k("Vrátí se po týdnu", p.navrat_tyden, "%");
-  const K = await R("nr_u_karantena");
-  $("kn").textContent = K.length;
-  $("kar").innerHTML = K.length ? K.map((q) => '<div class="q"><span class="nm">' + E(q.jmeno) + '</span><span class="why">' + E(q.duvod) + " · " + E(q.kde) + " · " + D(q.kdy) + '</span><button class="ok" data-a="schvalit" data-i="' + q.id + '">Schválit</button><button class="del" data-a="smazat" data-i="' + q.id + '">Smazat let</button><button class="bl" data-a="blokovat" data-i="' + q.id + '">Blokovat</button></div>').join("") : '<div class="empty">Nic nečeká.</div>';
-  KN[0].d = (await R("nr_u_konce", { p_dni: 7 })).map((q) => ({ n: +q.letu, c: C[Math.floor(q.usek / 3)], l: Math.floor(q.usek / 3) + 1 + "." + ((q.usek % 3) + 1) }));
-  konce();
-  test().catch(() => {}); // starší server bez K34: nové části zůstanou schované
-  const V = await R("nr_u_vysledky", { p_druh: "w" });
-  $("vo").textContent = V.length ? "týden od " + new Date(V[0].obdobi).toLocaleDateString("cs-CZ") + " · vyplaceno automaticky" : "zatím žádný uzavřený týden";
-  $("vt").innerHTML = V.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="r">+' + N(q.posun) + '</td><td class="r m">' + (q.darky ? N(q.darky) + " dárků" : "") + '</td><td class="r">' + (q.darky ? '<span class="tag' + (q.vyzvednuto ? "" : " g") + '">' + (q.vyzvednuto ? "vyzvednuto" : "čeká") + "</span>" : "") + "</td></tr>").join("");
-  const U = await R("nr_u_ucty");
-  $("ut").innerHTML = "<tr><th>Přezdívka</th><th>Založen</th><th class=r>Letů</th><th>Nejdál</th><th></th></tr>" + U.map((q) => "<tr><td>" + E(q.jmeno) + (q.blokovany ? ' <span class="tag g">blok</span>' : "") + '</td><td class="m">' + D(q.zalozen) + '</td><td class="r">' + q.letu + '</td><td class="m">' + E(q.nejdal || "–") + "</td><td>" + (q.dvoji ? '<span class="tag">jako „' + E(q.dvoji) + "“?</span>" : "") + "</td></tr>").join("");
-  const S = await R("nr_u_sin_slavy");
-  $("st").innerHTML = S.length ? "<tr><th colspan=4>Síň slávy 1. verze</th></tr>" + S.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="r">' + N(q.skore) + '</td><td class="m">' + E(q.nejdal) + "</td></tr>").join("") : "";
-}
-document.addEventListener("click", async (e) => {
-  const t = e.target.closest("[data-t]");
-  if (t) {
-    const o = t.dataset.o, jm = o ? null : hj();
-    if (!o && !jm) return void ($("hm").textContent = "Napiš přezdívku hráče.");
-    if (!confirm("Dát odměnu „" + OT[t.dataset.t] + "“" + (jm ? " hráči " + jm : "") + "?")) return;
-    const m = await R("nr_u_odmena_chyba", { p_jmeno: jm, p_typ: t.dataset.t, p_ohlas: o ? +o : null }).catch(errCz);
-    if (o) { alert(m); load(); } else $("hm").textContent = m;
-    return;
-  }
-  const b = e.target.closest("[data-a]");
-  if (b) {
-    if (b.dataset.a === "blokovat" && !confirm("Opravdu zablokovat hráče?")) return;
-    await R("nr_u_rozhodni", { p_id: +b.dataset.i, p_akce: b.dataset.a }).catch((x) => alert(errCz(x)));
-    load();
-  }
+const PC = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const DEN = (s) => { const [, m, d] = String(s).slice(0, 10).split("-"); return +d + ". " + +m + "."; };
+const KDY = (s) => (s ? new Date(s).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
+const MN = (n, a, b, c) => N(n) + "\u00a0" + (n === 1 ? a : n > 1 && n < 5 ? b : c);
+// --- jména (hlídá nastroje/test97.js proti hře)
+const VEC = {"char:santa": "Santa červený", "char:santaB": "Santa modrý", "char:santaG": "Santa zelený", "char:peng": "Tučňák", "char:robot": "Robot", "char:astro": "Astronaut", "char:ninja": "Nindža", "char:elf": "Elf", "char:snow": "Sněhulák", "char:mumie": "Mumie", "char:ghost": "Přízrak", "char:zomb": "Zombík", "char:santaZ": "Santa zlatý", "char:medved": "Lední medvěd", "char:sob2": "Sob Rudolf", "char:cert": "Čert", "char:pernik2": "Perníček", "char:rytir": "Rytíř", "char:pirat": "Pirát", "char:kramp": "Krampus", "char:ledkral": "Ledový král", "char:fenix": "Fénix", "char:hvezd": "Hvězdný Santa", "char:skel": "Kostlivec", "char:alien": "Mimozemšťan", "char:pern": "Čokoperník", "char:deer": "Sob", "char:shiba": "Shiba", "char:capy": "Kapybara", "rocket:rk": "Raketa", "rocket:jet": "Raketový batoh", "rocket:prop": "Vrtulový batoh", "rocket:twin": "Dvojitá raketa", "rocket:wing": "Křídla s tryskou", "rocket:star": "Hvězdný motor", "rocket:comet": "Zlatá kometa", "rocket:hul": "Cukrová hůl", "rocket:draci": "Dračí křídla", "rocket:delo": "Lodní dělo", "rocket:metla": "Ohnivá metla", "rocket:boure": "Sněžná bouře", "rocket:ohnkr": "Ohnivá křídla", "rocket:mlhov": "Mlhovina", "rocket:sack": "Pytel s dárky", "rocket:soda": "Limonáda", "rocket:tanks": "Kyslíkové bomby", "rocket:bat": "Netopýří křídla", "rocket:angel": "Andělská křídla", "rocket:ufo": "Létající talíř", "rocket:cloud": "Obláček", "rocket:ext": "Hasicí přístroj", "rocket:chair": "Kancelářská židle", "rocket:duck": "Gumová kachna", "trail:fire": "Jiskry", "trail:none": "Bez stopy", "trail:snow": "Vločky", "trail:conf": "Konfety", "trail:stars": "Hvězdičky", "trail:gifts": "Dárečky", "trail:aur": "Polární záře", "trail:crown": "Korunky", "trail:cukr": "Cukroví", "trail:silv": "Ohňostroj", "trail:bub": "Bubliny", "trail:ice": "Ledový plamen", "trail:rainbow": "Duha", "trail:pizza": "Pizza", "trail:banana": "Banány", "trail:gold": "Zlaté mince"};
+const UP = { mag: "Magnet", x2: "Dvojnásobné dárky", sled: "Sáně", gval: "Cennější dárky", met: "Měřič bonusu" }, ONE = { head: "Náskok", sh: "Štít" };
+const GAD = { bomb: "Bomba", bag2: "Pytel navíc", cap: "Magnetická čepice", bell: "Kouzelný zvoneček", star: "Vánoční hvězda", glove: "Teplé rukavice", coat: "Péřová bunda" };
+const NAR = { ch: "Komín", ic0: "Rampouch", ic1: "Městská překážka", ic2: "Bouřkový mrak", ic3: "Rampouch", cc0: "Cukrová hůl", cc1: "Ocelový nosník", cc2: "Výboj", cc3: "Obří lízátko", spin: "Točící se překážka", bob: "Houpající se trám", mg: "Ledová brána", lc: "Světelný řetěz", lt: "Blesk", ball0: "Sněhová koule", ball1: "Holub", ball2: "Kulový blesk", ball3: "Sněhová koule" };
+const USEK = ["Les", "Vesnice", "Vánice", "Předměstí", "Centrum", "Mrakodrapy", "Oblaka", "Bouře", "Hvězdná noc", "Ledové kry", "Polární záře", "Santova dílna"];
+const DRUH = { let: "Lety", off: "Lety bez připojení", med: "Medaile", denni: "Denní dárek", odmena: "Odměny týdne", kolekce: "Kolekce", ohlas: "Za zprávu", rmm: "Mety Rudého měsíce", rmd: "První let dne", prevod: "Převod do účtu" };
+const UTR = { up: "Vylepšení", one: "Na jeden let", vratit: "Na jeden let", kos: "Postavy a pohony", nab: "Nabídka dne", gad: "Gadgety", barva: "Barvy pohonů" };
+const vec = (dr, id) => { id = String(id || ""); if (/^gad:/.test(id)) return GAD[id.slice(4)] || id; if (dr === "gad") return GAD[id] || id; if (dr === "up") return UP[id] || id; if (dr === "one" || dr === "vratit") return ONE[id] || id; if (dr === "barva" || /^v:/.test(id)) { const q = id.replace(/^v:/, "").split(":"); return (VEC[q[0] + ":" + q[1]] || q[1]) + ", barva"; } return VEC[id] || id; };
+const nosi = (c, cv) => VEC["char:" + (c === "santa" ? { blue: "santaB", green: "santaG", gold: "santaZ" }[cv] || "santa" : c)] || c;
+const kde = (rm, yr, p) => (p == null ? "–" : rm ? "Rudý měsíc, " + Math.round(p) + "\u00a0s" : yr >= 8 ? "Rok 8, " + Math.round(p) + "\u00a0s" : p >= 480 ? "Rok " + yr + ", domů" : "Rok " + yr + ", " + USEK[Math.min(11, Math.floor(p / 40))]);
+// --- grafy: kreslí se na skutečnou šířku políčka, aby písmo na telefonu zůstalo čitelné
+let CH = [];
+const ch = (f) => '<div data-ch="' + (CH.push(f) - 1) + '"></div>';
+const kresli = () => document.querySelectorAll("[data-ch]").forEach((e) => (e.innerHTML = CH[+e.dataset.ch](Math.max(240, Math.floor(e.clientWidth)))));
+const krok = (m, n) => { const q = Math.max(m, 1) / (n || 4), z = Math.pow(10, Math.floor(Math.log10(q))), k = [1, 2, 2.5, 5, 10].find((x) => x * z >= q) * z; return Math.max(1, k); };
+const osaX = (L, x, W, H, mn) => { let last = -99, s = ""; L.forEach((l, i) => { const X = Math.min(W - mn / 2, x(i)); if (X - last < mn) return; last = X; s += '<text x="' + X + '" y="' + (H - 5) + '" text-anchor="middle">' + E(l) + "</text>"; }); return s; };
+const tis = (v) => (v >= 10000 ? N(v / 1000) + "\u00a0tis." : N(v));
+// D = [popisek, [hodnoty], tip, barva]
+const sloupce = (D, o) => ch((W) => {
+  o = o || {};
+  const H = o.h || 190, u = o.u || "", m = o.mx || Math.max(1, ...D.map((d) => d[1].reduce((a, b) => a + b, 0))), st = o.mx ? o.mx / 4 : krok(m), mx = Math.ceil(m / st) * st, X = 36, w = (W - X) / D.length, b = Math.min(24, w * 0.72);
+  let s = "";
+  for (let v = 0; v <= mx + 1e-6; v += st) { const y = H - 22 - ((H - 40) * v) / mx; s += '<line x1="' + X + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#24408F"/><text x="' + (X - 7) + '" y="' + (y + 4) + '" text-anchor="end">' + tis(v) + u + "</text>"; }
+  D.forEach((d, i) => {
+    let y = H - 22; const x = X + w * i + (w - b) / 2, nn = d[1].filter((v) => v > 0).length; let k0 = 0;
+    d[1].forEach((v, k) => { if (!(v > 0)) return; k0++; const h = Math.max(2, ((H - 40) * v) / mx), r = k0 === nn ? Math.min(4, h, b / 2) : 0, g = k0 > 1 && h > 3 ? 2 : 0; y -= h; s += '<path d="M' + x + " " + (y + h - g) + "V" + (y + r) + "q0 " + -r + " " + r + " " + -r + "H" + (x + b - r) + "q" + r + " 0 " + r + " " + r + "V" + (y + h - g) + 'Z" fill="' + (d[3] || ["var(--a)", "var(--b)"][k]) + '"/>'; });
+    if (o.v && w > 34 && d[1][0] != null) s += '<text class="w" x="' + (x + b / 2) + '" y="' + (y - 5) + '" text-anchor="middle">' + tis(d[1][0]) + u + "</text>";
+    s += '<rect data-t="' + E(d[2]) + '" x="' + (X + w * i) + '" y="0" width="' + w + '" height="' + (H - 20) + '" fill="transparent"/>';
+  });
+  return '<svg width="' + W + '" height="' + H + '">' + s + osaX(D.map((d) => d[0]), (i) => X + w * i + w / 2, W, H, o.mn || 46) + "</svg>";
 });
-const hj = () => $("hj").value.trim();
-const say = (el, p) => p.then((t) => { $(el).textContent = t; load(); }).catch((x) => ($(el).textContent = errCz(x)));
-$("bH").onclick = () => say("hm", R("nr_u_heslo", { p_jmeno: hj(), p_heslo: $("hh").value }));
-$("bB").onclick = () => confirm("Zablokovat " + hj() + "?") && say("hm", R("nr_u_blokovat", { p_jmeno: hj(), p_ano: true }));
-$("bO").onclick = () => say("hm", R("nr_u_blokovat", { p_jmeno: hj(), p_ano: false }));
-$("bS").onclick = () => confirm("Smazat skóre hráče " + hj() + "?") && say("hm", R("nr_u_smazat_skore", { p_jmeno: hj() }));
-$("bL").onclick = () => R("nr_u_hrac", { p_jmeno: hj() }).then((L) => {
-  $("ht").innerHTML = "<tr><th>Kdy</th><th>Stav</th><th>Odkud → kam</th><th class=r>Skóre</th><th class=r>s</th></tr>" + L.map((q) => '<tr><td class="m">' + D(q.kdy) + "</td><td>" + E(q.stav) + (q.duvod ? ' <span class="m">' + E(q.duvod) + "</span>" : "") + '</td><td class="m">' + E(q.start) + " → " + E(q.konec) + '</td><td class="r">' + N(q.skore) + '</td><td class="r">' + (q.delka || "") + "</td></tr>").join("");
-}).catch((x) => ($("hm").textContent = errCz(x)));
-$("bRoff").onclick = () => confirm("Vypnout registraci nových hráčů?") && say("nm", R("nr_u_registrace", { p_zapnuto: false }));
-$("bRon").onclick = () => say("nm", R("nr_u_registrace", { p_zapnuto: true }));
-$("bZ").onclick = () => say("nm", R("nr_u_zaloha"));
+// S = [jméno, hodnoty, barva]; o.tecky = jen body
+const cary = (S, L, o) => ch((W) => {
+  const H = o.h || 190, X = o.x || 42, Q = o.tecky ? 12 : 58, f = o.f || N, m = Math.max(1, ...S.flatMap((q) => q[1].filter((v) => v != null))), st = o.st || (o.mx ? o.mx / 4 : krok(m)), mx = o.mx || Math.ceil(m / st) * st, n = L.length, px = (i) => X + ((W - X - Q) * i) / Math.max(1, n - 1), py = (v) => H - 22 - ((H - 36) * v) / mx;
+  let s = "", kon = [];
+  for (let v = 0; v <= mx + 1e-6; v += st) s += '<line x1="' + X + '" x2="' + W + '" y1="' + py(v) + '" y2="' + py(v) + '" stroke="#24408F"/><text x="' + (X - 7) + '" y="' + (py(v) + 4) + '" text-anchor="end">' + (o.osa ? o.osa(v) : f(v)) + "</text>";
+  S.forEach(([nm, D, c]) => {
+    const B = D.map((v, i) => (v == null ? null : [px(i), py(v)])), P = B.filter(Boolean);
+    if (!P.length) return;
+    if (!o.tecky) s += '<polyline points="' + P.map((q) => q.join()).join(" ") + '" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    B.forEach((q, i) => { if (!q) return; if (o.tecky || q === P[P.length - 1]) s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4.5" fill="' + c + '" stroke="#12276A" stroke-width="2"/>'; s += '<circle data-t="' + E((o.tip && o.tip(i, D[i])) || nm + " " + L[i] + ": " + f(D[i])) + '" cx="' + q[0] + '" cy="' + q[1] + '" r="10" fill="transparent"/>'; });
+    if (!o.tecky) { const q = P[P.length - 1]; let y = q[1] + 4; for (const z of kon) if (Math.abs(z - y) < 14) y = z + (y >= z ? 14 : -14); kon.push(y); s += '<text class="w" x="' + (q[0] + 9) + '" y="' + y + '">' + f(D[D.length - 1]) + "</text>"; }
+  });
+  return '<svg width="' + W + '" height="' + H + '">' + s + osaX(L, px, W, H, 46) + "</svg>";
+});
+// L = [jméno, hodnota | [a, b], poznámka]
+const pruhy = (L, o) => {
+  o = o || {}; if (!L.length) return NIC(o.nic);
+  const T = L.map((l) => (Array.isArray(l[1]) ? l[1] : [l[1]])), S = T.map((t) => t.reduce((a, b) => a + (+b || 0), 0)), m = Math.max(1, ...S);
+  return '<div class="hb">' + L.map((l, i) => "<span>" + E(l[0]) + '</span><div class="' + (o.hi === i ? "hi" : "") + '" data-t="' + E(l[0] + ": " + (T[i].length > 1 ? T[i].map((v, k) => N(v) + " " + o.jm[k]).join(", ") : N(S[i]) + (o.u || ""))) + '">' + T[i].map((v, k) => (v > 0 || (k === 0 && !S[i]) ? '<i style="width:' + (74 * v) / m + '%;' + (T[i].length > 1 ? "background:" + ["var(--a)", "var(--b)"][k] : "") + '"></i>' : "")).join("") + "<b>" + N(S[i]) + (o.u || "") + (l[2] ? "<em>" + E(l[2]) + "</em>" : "") + "</b></div>").join("") + "</div>";
+};
+const NIC = (t) => '<p class="nic">' + (t || "Zatím tu nic není.") + "</p>";
+const bx = (c, h, p, b) => '<section class="bx ' + c + '"><h2>' + h + '</h2><p class="sub">' + p + "</p>" + b + "</section>";
+const dl = (l, v, d) => '<div class="bx w3 k"><span>' + l + "</span><b>" + v + "</b><em>" + (d || "") + "</em></div>";
+const lg = (L) => '<div class="lg">' + L.map(([t, c]) => '<span><i style="background:' + c + '"></i>' + t + "</span>").join("") + "</div>";
+const seg = (k, L, on) => '<div class="seg">' + L.map(([v, t]) => '<button data-k="' + k + '" data-v="' + v + '" class="' + (String(v) === String(on) ? "on" : "") + '">' + E(t) + "</button>").join("") + "</div>";
+// --- stav stránky
+const V = { tab: "prehled", kdo: "vse", dni: 14, rok: "1", uk: "proc", hled: "", raz: "posl", det: null, graf: "kam", zdr: 0, zpr: "vse" };
+const D = { stat: null, hraci: null, test: [], preh: null, kar: [], ohl: [], znm: [], vys: [], sin: [], ucty: [], det: {} };
+const JM = ["s účtem", "bez účtu"];
+const soucet = (L, k) => L.reduce((a, q) => a + (+q[k] || 0), 0);
+const kdo = (q, u, h) => (V.kdo !== "host" ? +q[u] || 0 : 0) + (V.kdo !== "ucet" ? +q[h] || 0 : 0);
+const stavH = (h) => { if (!h.letu) return ["nelétal", "#6E8CDB", 3]; const d = (Date.now() - new Date(h.posledni)) / 864e5; return d < 3 ? ["hraje", "#5BE0A0", 0] : d < 10 ? ["odpadá", "#FFD21F", 1] : ["odešel", "#FF7A84", 2]; };
+// --- co je dobře a co ne: jen z dostatku dat, jinak věta nevznikne
+function postrehy() {
+  const S = D.stat, O = [], add = (ok, vaha, b, p) => O.push({ ok, vaha, b, p });
+  const C = cesta(), z = C.map((q, i) => (i ? { i, od: C[i - 1][3], n: q[3], pc: PC(C[i - 1][3] - q[3], C[i - 1][3]) } : null)).filter((q) => q && q.od >= 15).sort((a, b) => b.pc - a.pc)[0];
+  if (z && z.pc >= 25) add(0, z.pc, "Nejvíc lidí končí dřív než: " + C[z.i][0], "Z " + N(z.od) + " lidí ji zatím nedosáhlo " + N(z.od - z.n) + ".");
+  const d1 = S.d1, a = d1.slice(-7), b = d1.slice(0, 7), r = (L) => [soucet(L, "uz") + soucet(L, "hz"), soucet(L, "un") + soucet(L, "hn")], A = r(a), B = r(b);
+  if (A[0] >= 10 && B[0] >= 10) { const x = PC(A[1], A[0]), y = PC(B[1], B[0]); if (Math.abs(x - y) >= 5) add(x > y ? 1 : 0, 40 + Math.abs(x - y), "Návrat druhý den " + (x > y ? "roste" : "klesá"), "Posledních 7 dní " + x + " %, předtím " + y + " %."); }
+  else if (A[0] >= 10) { const x = PC(A[1], A[0]); add(x >= 20 ? 1 : 0, 35, "Druhý den se vrátí " + x + " % nových", "Cíl z plánu je aspoň 20 %."); }
+  const U = S.useky.filter((q) => q.r === "1" && q.v >= 20).map((q) => ({ i: q.i, v: q.v, pc: PC(q.p, q.v) })).sort((x, y) => x.pc - y.pc)[0];
+  if (U && U.pc < 60) add(0, 90 - U.pc, "V roce 1 je nejtěžší " + USEK[U.i], "Dál se dostane " + U.pc + " ze 100 letů, které tam začnou.");
+  const pl = soucet(S.darky, "plus"), mi = soucet(S.darky, "minus");
+  if (pl >= 5000) { const q = PC(mi, pl); if (q < 50) add(0, 60 - q, "Hráči dárky spíš hromadí", "Utratili " + q + " % toho, co za poslední dobu vydělali."); else add(1, 20, "Dárky mají za co utrácet", "Utratili " + q + " % toho, co vydělali."); }
+  const od = (D.hraci || []).filter((h) => h.dni >= 3 && stavH(h)[2] === 1);
+  if (od.length) add(0, 30 + od.length, MN(od.length, "věrný hráč přestává", "věrní hráči přestávají", "věrných hráčů přestává") + " hrát", od.slice(0, 4).map((h) => h.jmeno).join(", ") + (od.length > 4 ? " a další" : "") + ".");
+  const no = S.dny.slice(-7), pr = S.dny.slice(-14, -7), n1 = soucet(no, "un") + soucet(no, "hn"), n0 = soucet(pr, "un") + soucet(pr, "hn");
+  if (S.dny.length >= 14 && n0 >= 8 && Math.abs(n1 - n0) / n0 >= 0.25) add(n1 > n0 ? 1 : 0, 25, "Nových hráčů " + (n1 > n0 ? "přibývá" : "ubývá"), "Posledních 7 dní " + n1 + ", předtím " + n0 + ".");
+  O.sort((x, y) => y.vaha - x.vaha);
+  const dob = O.filter((q) => q.ok), spa = O.filter((q) => !q.ok), L = spa.slice(0, dob.length ? 2 : 3).concat(dob.slice(0, 3 - Math.min(2, spa.length)));
+  return L.length ? '<div class="vs">' + L.map((q) => '<div class="v"><s class="' + (q.ok ? "o" : "") + '">' + (q.ok ? "✓" : "!") + "</s><div><b>" + E(q.b) + "</b><p>" + E(q.p) + "</p></div></div>").join("") + "</div>" : '<div class="vs"><div class="v"><s>i</s><div><b>Zatím málo dat na závěry</b><p>Až jich bude víc, objeví se tu, co je dobře a co ne.</p></div></div></div>';
+}
+const cesta = () => { const u = D.stat.cesta.u, h = D.stat.cesta.h, K = [["První let", "let1"], ["10 letů", "let10"], ["Konec Vesnice", "ves"], ["Konec roku 1", "rok1"], ["Rok 3 a dál", "rok3"]]; return K.map(([t, k]) => { const a = V.kdo === "host" ? 0 : +u[k] || 0, b = V.kdo === "ucet" ? 0 : +h[k] || 0; return [t, a, b, a + b]; }); };
+const T = {
+  prehled() {
+    const S = D.stat, d = S.dny, t = d[d.length - 1], v = d[d.length - 2] || {}, lid = (q) => kdo(q, "un", "hn") + kdo(q, "uv", "hv"), w = d.slice(-7), w0 = d.slice(-14, -7), n1 = w.reduce((a, q) => a + kdo(q, "un", "hn"), 0), n0 = w0.reduce((a, q) => a + kdo(q, "un", "hn"), 0);
+    const roz = (a, b, co) => (a === b ? "stejně jako " + co : "o <u>" + Math.abs(a - b) + (a > b ? " víc" : " míň") + "</u> než " + co);
+    const nv = (k) => { const q = S.navrat[k], z = kdo(q, "uz", "hz"); return [z, kdo(q, "un", "hn")]; }, k1 = nv(1), md = w.reduce((a, q) => a + lid(q), 0), mm = w.reduce((a, q) => a + kdo(q, "um", "hm"), 0);
+    const C = cesta(), ztr = C.map((q, i) => (i ? C[i - 1][3] - q[3] : -1)), hi = ztr.indexOf(Math.max(...ztr)), vse = V.kdo === "vse";
+    return (V.kdo === "vse" ? postrehy() : "") + '<div class="g">' + dl("Hrálo dnes", N(lid(t)), roz(lid(t), lid(v), "včera")) + dl("Noví za 7 dní", N(n1), d.length >= 14 ? roz(n1, n0, "předtím") : "") + dl("Vrátí se druhý den", k1[0] ? PC(k1[1], k1[0]) + " %" : "–", k1[0] ? "z " + MN(k1[0], "nového hráče", "nových hráčů", "nových hráčů") : "ještě nikdo nemohl") + dl("Čas hraní za den", md ? (mm / md).toFixed(1).replace(".", ",") + " min" : "–", "průměr na hráče, 7 dní") +
+      bx("w7", "Kolik lidí hraje", "Každý den: kdo přišel poprvé a kdo se vrátil", lg([["vrátili se", "var(--a)"], ["noví", "var(--b)"]]) + sloupce(d.map((q) => { const a = kdo(q, "uv", "hv"), b = kdo(q, "un", "hn"); return [DEN(q.d), [a, b], DEN(q.d) + "\nvrátilo se " + a + ", nových " + b + (vse ? "\ns účtem " + (+q.un + +q.uv) + ", bez účtu " + (+q.hn + +q.hv) : "")]; }))) +
+      bx("w5", "Kolik lidí se vrací", "Kolik nových hráčů hrálo i po tolika dnech", cary([["po dnech", S.navrat.map((q, k) => { const [z, n] = nv(k); return z ? (k ? PC(n, z) : 100) : null; }), "var(--a)"]], S.navrat.map((q) => q.k + ""), { mx: 100, f: (x) => Math.round(x) + " %", tip: (i, x) => "po " + MN(i, "dni", "dnech", "dnech") + ": " + x + " %\nz " + nv(i)[0] + " hráčů" })) +
+      bx("w7", "Kam se noví dostanou", vse ? "Kolik lidí došlo až sem. Kdo si účet založil později, je v obou barvách" : "Kolik lidí došlo až sem. Oranžově největší ztráta", (vse ? lg([[JM[0], "var(--a)"], [JM[1], "var(--b)"]]) : "") + pruhy(C.map((q) => [q[0], vse ? [q[1], q[2]] : q[3], C[0][3] ? PC(q[3], C[0][3]) + " %" : ""]), { jm: JM, hi: vse ? -1 : hi }) + (V.kdo === "ucet" ? "" : '<p class="sub" style="margin-top:10px">Po hraní bez účtu si ho založilo: ' + N(S.cesta.prevod) + ".</p>")) +
+      bx("w5", "Kdy se hraje", "Počet letů podle hodiny", sloupce([...Array(12)].map((_, i) => { const q = S.hodiny, n = kdo(q[2 * i], "u", "g") + kdo(q[2 * i + 1], "u", "g"); return [2 * i + "", [n], 2 * i + " až " + (2 * i + 2) + " h: " + MN(n, "let", "lety", "letů")]; }), { mn: 26 })) + brana() + "</div>";
+  },
+  hraci() {
+    if (V.det) return detail();
+    const q = V.hled.trim().toLowerCase(), K = { jm: (h) => h.jmeno.toLowerCase(), stav: (h) => stavH(h)[2], posl: (h) => -new Date(h.posledni || 0), dni: (h) => -h.dni, letu: (h) => -h.letu, kam: (h) => -((h.yr || 0) * 1000 + +(h.pos || 0)), dar: (h) => -h.darky, zal: (h) => -new Date(h.zalozen) }[V.raz];
+    const L = D.hraci.filter((h) => !q || h.jmeno.toLowerCase().includes(q)).sort((a, b) => { const x = K(a), y = K(b); return x < y ? -1 : x > y ? 1 : 0; }), P = [0, 1, 2].map((i) => D.hraci.filter((h) => stavH(h)[2] === i).length);
+    const th = (k, t, n) => '<th class="' + (n ? "n" : "") + '"><button data-k="raz" data-v="' + k + '" class="' + (V.raz === k ? "on" : "") + '">' + t + (V.raz === k ? " ↓" : "") + "</button></th>";
+    return '<div class="bar" style="margin-top:0"><input id="hled" placeholder="Najít hráče" value="' + E(V.hled) + '"><span class="m">hraje ' + P[0] + ", odpadá (3 až 9 dní nehrál) " + P[1] + ", odešel " + P[2] + '</span></div><div class="g">' + bx("w12", "Hráči s účtem", "Klepni na hráče. Kdo hraje bez účtu, je jen v součtech na Přehledu", '<div class="sc"><table><thead><tr>' + th("jm", "Hráč") + th("stav", "Stav") + th("posl", "Naposledy") + th("dni", "Dní", 1) + th("letu", "Letů", 1) + th("kam", "Nejdál") + th("dar", "Dárky", 1) + "<th>Posledních 14 dní</th>" + th("zal", "Založen") + '</tr></thead><tbody id="hrT">' + radky(L) + "</tbody></table></div>") + "</div>";
+  },
+  obtiznost() {
+    const S = D.stat, R0 = [["1", "Rok 1"], ["2", "Rok 2"], ["3", "Rok 3"], ["4", "Rok 4"], ["5", "Rok 5"], ["6", "Rok 6"], ["7", "Rok 7"], ["8", "Rok 8"], ["rm", "Rudý měsíc"]].filter((q) => q[0] === "1" || q[0] === "rm" || S.useky.some((u) => u.r === q[0]));
+    if (!R0.some((q) => q[0] === V.rok)) V.rok = "1";
+    const kr = V.rok === "rm" ? 30 : 10, nm = (i) => (V.rok === "rm" || V.rok === "8" ? i * kr + "–" + (i + 1) * kr + " s" : USEK[i]), U = S.useky.filter((q) => q.r === V.rok).sort((a, b) => a.i - b.i), dost = U.filter((q) => q.v >= 5), nej = dost.length ? dost.reduce((a, b) => (PC(b.p, b.v) < PC(a.p, a.v) ? b : a)).i : -1, pr = V.uk === "proc";
+    const NK = {}; S.narazy.filter((q) => q.r === V.rok).forEach((q) => { const j = NAR[q.k] || "jiné"; NK[j] = (NK[j] || 0) + q.n; });
+    return '<div class="bar" style="margin-top:0">' + seg("rok", R0, V.rok) + seg("uk", [["proc", "Kolik projde"], ["konec", "Kolik tu skončí"]], V.uk) + '</div><div class="g">' +
+      bx("w12", pr ? "Kolik letů úsekem projde" : "Kolik letů v úseku skončilo", (pr ? "Ze 100 letů, které úsek začnou. Oranžově nejtěžší (aspoň 5 letů)" : "Počet letů, které dál nedoletěly") + ", posledních " + V.dni + " dní", U.length ? sloupce(U.map((q) => [nm(q.i), [pr ? PC(q.p, q.v) : q.v - q.p], nm(q.i) + "\nprojde " + PC(q.p, q.v) + " %, začalo " + q.v + ", skončilo " + (q.v - q.p), q.i === nej ? "var(--b)" : "var(--a)"]), { h: 230, mx: pr ? 100 : 0, u: pr ? " %" : "", v: 1, mn: 74 }) : NIC("V posledních dnech tu nikdo neletěl.")) +
+      bx("", "Do čeho naráží", "Kde let skončil nárazem, vybraný rok", pruhy(Object.entries(NK).sort((a, b) => b[1] - a[1]).slice(0, 8), { hi: 0, nic: "Začne se plnit od verze 1.1.3." })) +
+      bx("", "Kolik pokusů stojí rok", "Lety, než ho hráč s účtem dohraje (prostřední hráč)", pruhy(S.pokusy.map((q) => ["Rok " + q.yr, +q.med, "z " + MN(q.z, "hráče", "hráčů", "hráčů")]), { nic: "Žádný rok ještě nikdo nedohrál." })) + "</div>";
+  },
+  obchod() {
+    const S = D.stat, Z = Object.entries(S.zdroje).sort((a, b) => b[1] - a[1]), KU = {}; S.nakupy.forEach((q) => { const j = vec(q.druh, q.id); KU[j] = KU[j] || [0, 0]; KU[j][0] += q.n; KU[j][1] += q.s; });
+    const NO = {}; S.nosi.forEach((q) => { const j = nosi(q.c, q.cv); NO[j] = (NO[j] || 0) + q.n; });
+    const pl = soucet(S.darky, "plus"), mi = soucet(S.darky, "minus"), nab = soucet(S.nakupy, "nab");
+    return '<div class="g">' + dl("Vydělali", N(pl), "dárků za " + V.dni + " dní") + dl("Utratili", N(mi), pl ? PC(mi, pl) + " % vydělaného" : "") + dl("V peněžence", N(S.konto.med), "prostřední hráč, nejvíc <u>" + N(S.konto.max) + "</u>") + dl("Z nabídky dne", N(nab), "nákupů ve slevě") +
+      bx("w7", "Dárky: vydělané a utracené", "Když se čáry rozcházejí, hráči šetří, nebo nemají co kupovat", lg([["vydělané", "var(--a)"], ["utracené", "var(--b)"]]) + cary([["vydělané", S.darky.map((q) => +q.plus), "var(--a)"], ["utracené", S.darky.map((q) => +q.minus), "var(--b)"]], S.darky.map((q) => DEN(q.d)), { f: tis, x: 56 })) +
+      bx("w5", "Odkud dárky jsou", "Podíl za " + V.dni + " dní", pruhy(Z.map(([k, s]) => [DRUH[k] || k, +s, PC(s, pl) + " %"]))) +
+      bx("", "Co si kupují", "Počet nákupů a kolik za ně dali", pruhy(Object.entries(KU).sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([k, q]) => [k, q[0], N(q[1]) + " dárků"]))) +
+      bx("w3", "Za co létají", "Nasazená postava", pruhy(Object.entries(NO).sort((a, b) => b[1] - a[1]).slice(0, 12))) + bx("w3", "Na čem létají", "Nasazený pohon", pruhy(S.pohony.slice(0, 12).map((q) => [VEC["rocket:" + q.p] || q.p, q.n]))) + "</div>";
+  },
+  zpravy() {
+    const L = D.ohl.filter((o) => (V.zpr === "vse" ? o.druh !== "bavi" || o.zprava : o.druh === V.zpr)), DR = { napad: "Nápad", chyba: "Chyba", pochvala: "Pochvala", bavi: "Baví tě to?" }, ZN = ["", "Nebaví", "Ujde", "Baví"], X = (o) => { const c = o.ctx || {}; return [c.rok && "rok " + c.rok + ", kapitola " + c.kap, c.let != null && c.let + " letů", c.w && c.w + " × " + c.h + (c.dotyk ? " dotyk" : ""), c.verze].filter(Boolean).join(", "); };
+    return '<div class="g"><div class="bx w4"><h2>Baví je to?</h2><p class="sub">Známky za 60 dní</p>' + [1, 2].map((k) => (k === 2 ? '<p class="sub" style="margin-top:14px">Druhá otázka, po týdnu</p>' : "") + pruhy([3, 2, 1].map((z) => [ZN[z], +((D.znm.find((q) => q.kolo === k && q.znamka === z) || {}).pocet || 0)]))).join("") + "</div>" +
+      bx("w8", "Zprávy", "Posledních 60 dní", '<div class="bar" style="margin-top:0">' + seg("zpr", [["vse", "Vše"], ["napad", "Nápady"], ["chyba", "Chyby"], ["pochvala", "Pochvaly"], ["bavi", "Baví?"]], V.zpr) + "</div>" + (L.length ? L.map((o) => '<div class="oh"><span class="tag' + (o.druh === "chyba" ? " y" : "") + '">' + DR[o.druh] + (o.znamka ? " " + ZN[o.znamka] : "") + "</span> <b>" + E(o.jmeno) + '</b> <span class="m">' + KDY(o.kdy) + "</span>" + (o.zprava ? "<p>" + E(o.zprava) + "</p>" : "") + '<span class="m" title="' + E((o.ctx || {}).ua) + '">' + E(X(o)) + "</span>" + (o.druh === "bavi" ? "" : odmH(o)) + "</div>").join("") : NIC())) + "</div>";
+  },
+  sprava() {
+    const p = D.preh || {}, dv = D.ucty.filter((q) => q.dvoji);
+    return '<div class="g">' + bx("", "Karanténa", "Lety, které čekají na tvé rozhodnutí", D.kar.length ? '<ul class="osa">' + D.kar.map((q) => '<li style="flex-wrap:wrap"><small>' + KDY(q.kdy) + '</small><span style="flex:1;min-width:180px"><b>' + E(q.jmeno) + "</b>, " + E(q.kde) + '<br><span class="m">' + E(q.duvod) + '</span></span><span class="bar" style="margin:0;gap:6px"><button class="bt" data-a="schvalit" data-i="' + q.id + '">Schválit</button><button class="bt s" data-a="smazat" data-i="' + q.id + '">Smazat let</button><button class="bt r" data-a="blokovat" data-i="' + q.id + '">Blokovat</button></span></li>').join("") + "</ul>" : NIC("Nic nečeká.")) +
+      bx("", "Nastavení", "Registrace " + (p.registrace === "ano" ? "zapnutá" : "vypnutá") + ", záloha " + KDY(p.zaloha) + ", uzávěrka týdne " + KDY(p.uzaverka), '<div class="bar" style="margin-top:0"><button class="bt s" data-n="reg">' + (p.registrace === "ano" ? "Vypnout registraci" : "Zapnout registraci") + '</button><button class="bt s" data-n="zal">Záloha teď</button></div><div class="msg" id="nm"></div><p class="sub">Heslo, zablokování a odměnu najdeš u hráče v záložce Hráči.</p>') +
+      bx("", "Výsledky týdne", D.vys.length ? "Týden od " + DEN(D.vys[0].obdobi) + ", vyplaceno automaticky" : "Zatím žádný uzavřený týden", D.vys.length ? '<div class="sc"><table>' + D.vys.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="n">' + N(q.posun) + '</td><td class="n m">' + (q.darky ? N(q.darky) + " dárků" : "") + "</td><td>" + (q.darky ? '<span class="tag">' + (q.vyzvednuto ? "vyzvednuto" : "čeká") + "</span>" : "") + "</td></tr>").join("") + "</table></div>" : "") +
+      bx("", "Možné dvojí účty", "Podobné jméno založené ve stejný den", dv.length ? "<table>" + dv.map((q) => "<tr><td>" + E(q.jmeno) + '</td><td class="m">jako ' + E(q.dvoji) + "</td></tr>").join("") + "</table>" : NIC("Žádné.")) +
+      (D.sin.length ? bx("", "Síň slávy 1. verze", "", "<table>" + D.sin.map((q) => "<tr><td>" + q.misto + ".</td><td>" + E(q.jmeno) + '</td><td class="n">' + N(q.skore) + '</td><td class="m">' + E(q.nejdal) + "</td></tr>").join("") + "</table>") : "") + "</div>";
+  },
+};
+// brána 1 a přehled podle zdroje (K76, K34)
+const ZDR = (q) => (q.vse ? "Všichni" : q.zdroj || "Bez značky");
+function brana() {
+  if (!D.test.length || V.kdo === "host") return "";
+  const ok = (v, c) => (v == null ? "–" : (v >= c ? "✓ " : "") + v + " %"), cs = (x) => (x == null ? "–" : String(x).replace(".", ","));
+  return bx("w12", "Brána 1 a odkud hráči přišli", "Jen hráči s účtem. Cíle: 10 letů 50 %, druhý den 20 %, po týdnu 8 %, aspoň minuta letu 80 %. Splněné mají ✓, vyhodnocení 17. 1.", '<div class="sc"><table><tr><th>Zdroj</th><th class="n">Hráčů</th><th class="n">10 letů</th><th class="n">Druhý den</th><th class="n">Po týdnu</th><th class="n">Minuta letu</th><th class="n">Letů za den</th><th class="n">Minut za den</th></tr>' + D.test.map((q) => "<tr><td><b>" + E(ZDR(q)) + '</b></td><td class="n">' + q.reg + '</td><td class="n">' + ok(q.reg ? PC(q.let10, q.reg) : null, 50) + '</td><td class="n">' + ok(q.den, 20) + '</td><td class="n">' + ok(q.tyden, 8) + '</td><td class="n">' + ok(q.reg ? PC(q.min1, q.reg) : null, 80) + '</td><td class="n">' + cs(q.lety) + '</td><td class="n">' + cs(q.minuty) + "</td></tr>").join("") + "</table></div>");
+}
+const dny14 = (q) => { const t = new Date(D.stat ? D.stat.dnes : Date.now()); return [...Array(14)].map((_, i) => { const d = new Date(t); d.setUTCDate(d.getUTCDate() - 13 + i); const k = d.toISOString().slice(0, 10); return [k, +(q || {})[k] || 0]; }); };
+const mini = (q) => { const A = dny14(q), m = Math.max(1, ...A.map((x) => x[1])); return '<svg width="140" height="26">' + A.map(([k, v], i) => '<rect x="' + i * 10 + '" y="' + (v ? 24 - (22 * v) / m : 23) + '" width="8" height="' + (v ? (22 * v) / m : 1.5) + '" rx="' + (v ? 2 : 0) + '" fill="' + (v ? "var(--a)" : "#3A56A8") + '"/>').join("") + "</svg>"; };
+const radky = (L) => L.map((h) => { const s = stavH(h); return '<tr data-h="' + h.id + '" tabindex="0"><td><b>' + E(h.jmeno) + "</b>" + (h.blok ? ' <span class="tag">blok</span>' : "") + (h.zdroj ? ' <span class="tag">' + E(h.zdroj) + "</span>" : "") + '</td><td><span class="st" style="--q:' + s[1] + '">' + s[0] + "</span></td><td>" + (h.posledni ? KDY(h.posledni) : "–") + '</td><td class="n">' + h.dni + '</td><td class="n">' + N(h.letu) + "</td><td>" + (h.yr ? kde(0, h.yr, +h.pos) : "–") + '</td><td class="n">' + N(h.darky) + "</td><td>" + mini(h.q) + '</td><td class="m">' + DEN(h.zalozen) + "</td></tr>"; }).join("") || '<tr><td colspan="9">Nikdo takový tu není.</td></tr>';
+function detail() {
+  const h = D.hraci.find((q) => q.id === V.det) || {}, X = D.det[V.det], s = stavH(h), hl = '<div class="bar" style="margin-top:0"><button class="bt s" data-z="1">← Všichni hráči</button><h1 style="padding-top:3px">' + E(h.jmeno) + '</h1><span class="st" style="--q:' + s[1] + '">' + s[0] + (h.posledni ? ", naposledy " + KDY(h.posledni) : "") + "</span>" + (h.blok ? '<span class="tag y">zablokovaný</span>' : "") + "</div>";
+  if (!X) return hl + NIC("Načítám…");
+  const pl = Object.entries(X.plus).filter(([k]) => k !== "prevod"), vyd = pl.reduce((a, q) => a + +q[1], 0), K = X.lety.filter((l) => !l.rm && l.p1 != null && l.stav !== "x"), G = K.slice(0, 60).reverse(), W = X.penize || {}, P = X.profil || {}, lk = P.look || {};
+  const KO = {}; K.filter((l) => l.p1 < 480).slice(0, 50).forEach((l) => { const j = kde(0, l.yr, l.p1); KO[j] = (KO[j] || 0) + 1; });
+  const NA = {}; X.lety.forEach((l) => { if (l.kd) { const j = NAR[l.kd] || "jiné"; NA[j] = (NA[j] || 0) + 1; } });
+  const MI = {}; Object.entries(X.minus).forEach(([k, v]) => { const j = UTR[k] || k; MI[j] = (MI[j] || 0) + +v; });
+  const UD = X.pohyby.filter((p) => !/^(off|let)$/.test(p.druh)).map((p) => [p.at, p.druh === "nakup" ? "Koupil: " + vec((p.info || {}).druh, (p.info || {}).id) + " za " + N(-p.castka) : p.druh === "vraceno" ? "Vrátil: " + vec((p.info || {}).druh, (p.info || {}).id) : (DRUH[p.druh] || p.druh) + ", " + N(p.castka) + " dárků"]).concat(X.roky.map((r) => [r.at, "Dohrál rok " + r.yr]), X.zpravy.map((z) => [z.at, z.text ? "Napsal: " + z.text.slice(0, 80) : "Známka: " + ["", "nebaví", "ujde", "baví"][z.znamka]]), [[h.zalozen, "Založil účet" + (h.host ? " (předtím hrál bez něj)" : "")]]).filter((q) => q[0]).sort((a, b) => new Date(b[0]) - new Date(a[0]));
+  const kam = V.graf === "kam", y = G.map((l) => (kam ? (l.yr - 1) * 480 + Math.min(480, +l.p1) : +l.p1 - l.p0)), own = (W.own || []).filter((x) => !/^v:/.test(x)), up = Object.entries(W.up || {}).filter((q) => q[1] > 0).map(([k, n]) => UP[k] + " " + n);
+  return hl + '<div class="g">' + dl("Nejdál", h.yr ? kde(0, h.yr, +h.pos).replace(", ", "<br>") : "–", "") + dl("Letů", N(X.souhrn.letu), "za " + MN(X.souhrn.dni, "den", "dny", "dní") + ", z toho v Rudém měsíci " + X.souhrn.rm) + dl("Nalétáno", N(X.souhrn.s / 60) + " min", X.souhrn.letu ? "v průměru " + N(X.souhrn.s / X.souhrn.letu) + " s na let" : "") + dl("Dárky", N(h.darky), "celkem vydělal <u>" + N(vyd) + "</u>") +
+    bx("w8", "Jak se zlepšuje", "Poslední lety, nejvýš 60. Tečka je jeden let", '<div class="bar" style="margin-top:0">' + seg("graf", [["kam", "Kam doletěl"], ["cas", "Jak dlouho letěl"]], V.graf) + "</div>" + (G.length ? cary([["let", y, "var(--a)"]], G.map((l, i) => i + 1 + "."), { tecky: 1, x: 50, st: kam ? 480 : 0, f: (v) => N(v) + " s", osa: kam ? (v) => "Rok " + (v / 480 + 1) : null, tip: (i) => KDY(G[i].t0) + "\n" + kde(0, G[i].yr, G[i].p1) + ", " + N(G[i].p1 - G[i].p0) + " s" + (G[i].kd ? "\n" + (NAR[G[i].kd] || "") : "") }) : NIC())) +
+    bx("w4", "Kdy hrál", "Letů za den, 14 dní", sloupce(dny14(X.dny).map(([k, v]) => [DEN(k), [v], DEN(k) + ": " + MN(v, "let", "lety", "letů")]))) +
+    bx("w4", "Kde nejčastěji končí", "Posledních 50 letů", pruhy(Object.entries(KO).sort((a, b) => b[1] - a[1]).slice(0, 6), { hi: 0 }) + (Object.keys(NA).length ? '<p class="sub" style="margin-top:14px">Do čeho naráží</p>' + pruhy(Object.entries(NA).sort((a, b) => b[1] - a[1]).slice(0, 5)) : "")) +
+    bx("w4", "Na co utrácí", "Dárky podle druhu", pruhy(Object.entries(MI).filter((q) => q[1] > 0).sort((a, b) => b[1] - a[1]), { nic: "Ještě nic nekoupil." }) + '<p class="sub" style="margin-top:14px">Odkud je má</p>' + pruhy(pl.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => [DRUH[k] || k, +v]))) +
+    bx("w4", "Co se dělo", "Nejnovější nahoře", '<ul class="osa" style="max-height:330px;overflow:auto">' + UD.slice(0, 40).map((q) => "<li><small>" + KDY(q[0]) + "</small><span>" + E(q[1]) + "</span></li>").join("") + "</ul>") +
+    bx("w12", "Vybavení", "Co má a co nosí", '<p style="margin:0">Nosí: ' + E([lk.c && nosi(lk.c, lk.cv), lk.p && VEC["rocket:" + lk.p]].filter(Boolean).join(", ") || "Santa") + ".<br>Koupené věci: " + E(own.map((x) => VEC[x] || x).join(", ") || "žádné") + ".<br>Vylepšení: " + E(up.join(", ") || "žádná") + ".<br>Gadgety: " + E((W.gad || []).map((x) => GAD[x] || x).join(", ") || "žádné") + ".<br>Úroveň " + (P.lvl || 1) + ", stupňů medailí " + (P.med || 0) + ".</p>") +
+    bx("w12", "Správa hráče", "Změny platí hned", '<div class="bar" style="margin-top:0"><input id="hh" placeholder="Nové heslo"><button class="bt s" data-p="heslo">Nastavit heslo</button><button class="bt s" data-p="blok">' + (h.blok ? "Odblokovat" : "Zablokovat") + '</button><button class="bt s" data-p="skore">Smazat skóre</button></div><div class="bar" style="margin:0"><span class="m">Odměna za chybu:</span>' + Object.keys(OT).map((t) => '<button class="bt s" data-t0="' + t + '">' + OT[t] + "</button>").join("") + '</div><div class="msg" id="hm"></div>') +
+    bx("w12", "Všechny lety", "Nejnovější nahoře, nejvýš 200", '<div class="sc" style="max-height:420px;overflow:auto"><table><tr><th>Kdy</th><th>Odkud</th><th>Kam</th><th class="n">Délka</th><th class="n">Dárky</th><th>Náraz</th><th>Stav</th></tr>' + X.lety.map((l) => '<tr><td class="m">' + KDY(l.t0) + "</td><td>" + (l.rm ? "Rudý měsíc" : kde(0, l.yr, l.p0)) + "</td><td>" + kde(l.rm, l.yr, l.p1) + '</td><td class="n">' + (l.p1 == null ? "–" : N(l.p1 - l.p0) + " s") + '</td><td class="n">' + (l.g == null ? "–" : N(l.g)) + "</td><td>" + E(NAR[l.kd] || "") + '</td><td class="m">' + ({ ok: "platí", k: "čeká na schválení", x: "neplatí", opusten: "nedoletěl" }[l.stav] || l.stav) + (l.duvod ? ", " + E(l.duvod) : "") + "</td></tr>").join("") + "</table></div>") + "</div>";
+}
+const OT = { mala: "Malá, 300", stredni: "Střední, 1 000", velka: "Velká, titul" };
+const odmH = (o) => '<div class="bar">' + (o.odmena ? '<span class="tag">odměněno: ' + E(OT[o.odmena] || o.odmena) + "</span>" : '<span class="m">Odměna za chybu:</span>' + Object.keys(OT).map((t) => '<button class="bt s" data-t1="' + t + '" data-o="' + o.id + '">' + OT[t] + "</button>").join("")) + "</div>";
+const ZAL = [["prehled", "Přehled"], ["hraci", "Hráči"], ["obtiznost", "Obtížnost"], ["obchod", "Obchod a dárky"], ["zpravy", "Zprávy"], ["sprava", "Správa"]];
+function kresliVse() {
+  CH = [];
+  const nz = D.ohl.filter((o) => o.druh !== "bavi" && Date.now() - new Date(o.kdy) < 864e5).length;
+  $("T").innerHTML = ZAL.map(([k, t]) => '<button data-k="tab" data-v="' + k + '" class="' + (k === V.tab ? "on" : "") + '">' + t + (k === "sprava" && D.kar.length ? "<i>" + D.kar.length + "</i>" : k === "zpravy" && nz ? "<i>" + nz + "</i>" : "") + "</button>").join("");
+  const DN = seg("dni", [[7, "7 dní"], [14, "14 dní"], [30, "30 dní"]], V.dni);
+  $("F").innerHTML = V.tab === "prehled" ? seg("kdo", [["vse", "Všichni"], ["ucet", "S účtem"], ["host", "Bez účtu"]], V.kdo) + DN : V.tab === "obtiznost" || V.tab === "obchod" ? DN : "";
+  $("F").hidden = !$("F").innerHTML;
+  const grafy = /prehled|obtiznost|obchod/.test(V.tab), chybi = (grafy && !D.stat) || (V.tab === "hraci" && !D.hraci);
+  $("M").innerHTML = chybi ? NIC(D.chyba || "Načítám…") : T[V.tab]();
+  kresli();
+}
+const CHYBI = (x) => (/nr_u_stat|nr_u_hraci|nr_u_detail|schema cache|does not exist/.test(String(x && x.message)) ? "Grafy potřebují nový server: spusť v Supabase soubor nr12_skiny_a_prehled.sql a dej Obnovit." : errCz(x));
+async function load() {
+  D.chyba = "";
+  const J = (k, p, prazdne) => p.then((d) => { D[k] = d == null ? prazdne : d; }).catch((x) => { D[k] = prazdne; if (k === "stat" || k === "hraci") D.chyba = CHYBI(x); });
+  await Promise.all([J("stat", R("nr_u_stat", { p_dni: V.dni }), null), J("hraci", R("nr_u_hraci"), null), J("test", R("nr_u_test", { p_dni: 30 }), []), J("preh", R("nr_u_prehled"), null), J("kar", R("nr_u_karantena"), []), J("ohl", R("nr_u_ohlasy", { p_dni: 60 }), []), J("znm", R("nr_u_znamky", { p_dni: 60 }), []), J("vys", R("nr_u_vysledky", { p_druh: "w" }), []), J("sin", R("nr_u_sin_slavy"), []), J("ucty", R("nr_u_ucty"), [])]);
+  $("cas").textContent = "načteno " + new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+  D.det = {};
+  if (V.det) await nactiDet(); else kresliVse();
+}
+async function nactiDet() {
+  const id = V.det; kresliVse();
+  if (!D.det[id]) { try { D.det[id] = await R("nr_u_detail", { p_id: id }); } catch (x) { V.det = null; D.chyba = CHYBI(x); alert(D.chyba); } }
+  if (V.det === id || !V.det) kresliVse();
+}
+const otevri = (id) => { V.det = id; scrollTo(0, 0); nactiDet(); };
+const rekni = (el, p) => p.catch(errCz).then(async (t) => { await load(); if ($(el)) $(el).textContent = t; });
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-k],[data-h],[data-z],[data-a],[data-n],[data-p],[data-t0],[data-t1]");
+  if (!b) return;
+  const d = b.dataset, jm = V.det && (D.hraci.find((q) => q.id === V.det) || {}).jmeno;
+  if (d.k) {
+    V[d.k] = d.k === "dni" ? +d.v : d.v;
+    if (d.k === "tab") V.det = null;
+    if (d.k === "dni") { D.stat = null; kresliVse(); try { D.stat = await R("nr_u_stat", { p_dni: V.dni }); } catch (x) { D.chyba = CHYBI(x); } }
+    return kresliVse();
+  }
+  if (d.h) return otevri(d.h);
+  if (d.z) { V.det = null; return kresliVse(); }
+  if (d.a) { if (d.a === "blokovat" && !confirm("Opravdu zablokovat hráče?")) return; await R("nr_u_rozhodni", { p_id: +d.i, p_akce: d.a }).catch((x) => alert(errCz(x))); return load(); }
+  if (d.n === "zal") return rekni("nm", R("nr_u_zaloha"));
+  if (d.n === "reg") { const z = (D.preh || {}).registrace === "ano"; if (z && !confirm("Vypnout registraci nových hráčů?")) return; return rekni("nm", R("nr_u_registrace", { p_zapnuto: !z })); }
+  if (d.t1) { if (!confirm("Dát odměnu: " + OT[d.t1] + "?")) return; alert(await R("nr_u_odmena_chyba", { p_jmeno: null, p_typ: d.t1, p_ohlas: +d.o }).catch(errCz)); return load(); }
+  if (!jm) return;
+  if (d.t0) return confirm("Dát hráči " + jm + " odměnu: " + OT[d.t0] + "?") && rekni("hm", R("nr_u_odmena_chyba", { p_jmeno: jm, p_typ: d.t0, p_ohlas: null }));
+  if (d.p === "heslo") return $("hh").value ? rekni("hm", R("nr_u_heslo", { p_jmeno: jm, p_heslo: $("hh").value })) : ($("hm").textContent = "Napiš nové heslo.");
+  if (d.p === "blok") { const ano = !(D.hraci.find((q) => q.id === V.det) || {}).blok; return (!ano || confirm("Zablokovat " + jm + "?")) && rekni("hm", R("nr_u_blokovat", { p_jmeno: jm, p_ano: ano })); }
+  if (d.p === "skore") return confirm("Smazat skóre hráče " + jm + "?") && rekni("hm", R("nr_u_smazat_skore", { p_jmeno: jm }));
+});
+document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest("tr[data-h]"); if (t && e.key === "Enter") otevri(t.dataset.h); });
+document.addEventListener("input", (e) => { if (e.target.id !== "hled") return; V.hled = e.target.value; const m = document.createElement("div"); m.innerHTML = "<table>" + T.hraci().match(/<tbody[\s\S]*<\/tbody>/)[0] + "</table>"; $("hrT").innerHTML = m.querySelector("tbody").innerHTML; });
+const tip = (e) => { const t = e.target.closest && e.target.closest("[data-t]"), q = $("tip"); if (!t) return void (q.style.opacity = 0); q.textContent = t.dataset.t; q.style.opacity = 1; q.style.left = Math.max(6, Math.min(innerWidth - q.offsetWidth - 6, e.clientX - q.offsetWidth / 2)) + "px"; q.style.top = Math.max(4, e.clientY - q.offsetHeight - 14) + "px"; };
+document.addEventListener("pointermove", tip); document.addEventListener("pointerdown", tip); addEventListener("scroll", () => ($("tip").style.opacity = 0));
+let rsz = 0; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(kresli, 120); });
+$("obn").onclick = async () => { $("obn").disabled = true; await load(); $("obn").disabled = false; };
 $("lf").addEventListener("submit", async (e) => {
   e.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
@@ -209,8 +296,8 @@ async function start() {
     const t = await R("nr_ucitel");
     if (!t) { $("lf").hidden = false; $("app").hidden = true; $("lm").textContent = "Tento účet není učitelský."; return; }
     $("lf").hidden = true; $("app").hidden = false;
-    await load();
-  } catch (x) { $("lf").hidden = false; $("lm").textContent = /nr_ucitel|function/.test(String(x.message)) ? "Server krok 8 ještě není nainstalovaný (test/server/NAVOD.md)." : errCz(x); }
+    kresliVse(); await load();
+  } catch (x) { $("lf").hidden = false; $("lm").textContent = errCz(x); }
 }
 (async () => {
   const { data } = await sb.auth.getSession();

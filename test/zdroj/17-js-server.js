@@ -1,4 +1,33 @@
   // ---------- WEB (GitHub): žebříček v Supabase. Mimo web (GU.web) se nic z toho nepoužije.
+  // >>> K97 – HRANÍ BEZ ÚČTU V PŘEHLEDU: po letu odejde jeden bezejmenný záznam (nr_host_let). Jen: kolikátý let, kolikátý den od prvního
+  // hraní, jestli je dnes první, rok, odkud kam doletěl, do čeho narazil, dotyk/myš a nově dosažené mety. Žádné jméno, číslo hráče ani zařízení,
+  // takže lety jednoho člověka k sobě na serveru nejdou spojit. s = hrál už před zavedením (do „noví“ a návratů se nepočítá).
+  // Bez připojení se nic neposílá ani neschovává. Zkušební verze posílá jen v kontrolách (HST.zk).
+  const HST = {
+    zk: false,
+    na: () => !!GU.web && /-host$/.test(GU.sid || "") && !MER.on && typeof sb !== "undefined" && navigator.onLine !== false && (!ZKUS || HST.zk),
+    zaznam(pos, rm) {
+      const D = new Date(),
+        dn = Math.round(Date.UTC(D.getFullYear(), D.getMonth(), D.getDate()) / 864e5),
+        n = S12.fl | 0,
+        h = Object.assign({ d0: dn, dn: 0, m: [], s: n > 1 ? 1 : 0 }, LS.get("xm-santa-hst", null) || {}),
+        r = Math.max(1, N8.st().yr || 1),
+        dal = (y, p) => !rm && (r > y || (r === y && pos >= p)),
+        M = { let10: n >= 10, ves: dal(1, 80), rok1: dal(1, 480), rok3: !rm && r >= 3 },
+        m = Object.keys(M).filter((k) => M[k] && h.m.indexOf(k) < 0),
+        o = { n, d: Math.max(0, dn - h.d0), prvni: h.dn !== dn, s: h.s, yr: rm ? 1 : r, p0: rm ? 0 : N8.st().p0 || 0, p1: Math.round(pos * 10) / 10, rm: !!rm, kd: die.kd || "", dotyk: matchMedia("(pointer:coarse)").matches, m };
+      h.dn = dn;
+      h.m = h.m.concat(m);
+      LS.set("xm-santa-hst", h);
+      return o;
+    },
+    let(pos, rm) {
+      try {
+        if (HST.na()) sb.rpc("nr_host_let", { p: HST.zaznam(pos, rm) }).then(() => {}, () => {});
+      } catch (e) {}
+    },
+  };
+  // <<< K97
   const GYW = (() => {
     if (!GU.web) return null;
     document.body.classList.add("gyweb");
@@ -56,9 +85,13 @@
       saveLook();
       if (fakeD) return (last = Promise.resolve(fakeD));
       // K21: let Rudého měsíce jde na server jako let druhu „rm“ (bez nové funkce na serveru nic)
-      if (K21.fly) return (last = N8.end(dur, die.k7 && die.k7.F, true));
+      if (K21.fly) {
+        HST.let(dur, true);
+        return (last = N8.end(dur, die.k7 && die.k7.F, true));
+      }
       if (N8.on() || N8.can()) return (last = N8.end(dur, die.k7 && die.k7.F));
-      return (last = Promise.resolve(null)); // host: nic se neposílá
+      HST.let(dur, false);
+      return (last = Promise.resolve(null));
     }
     function countTo(el, from, to, ms) {
       const t0 = performance.now();
@@ -584,6 +617,7 @@
         { g: (die.gEarn || 0) | 0, g1: ((die.gEarn || 0) - (GB.bag || 0)) | 0, del: (F && F.del) || 0, near: (F && F.near) || 0, row: (F && F.row) || 0, gold: Math.round((GG.goldG || 0) / 50), pu: (F && F.pu) || 0 },
         pressSum(),
       );
+      if (die.kd) sum.kd = die.kd; // K97
       if (pe) {
         // K53: souhrn a místo letu zůstanou i ve frontě – let bez připojení se tak na serveru počítá do medailí
         pe.sum = Object.assign({}, sum);
