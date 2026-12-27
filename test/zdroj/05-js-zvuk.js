@@ -1063,7 +1063,7 @@
         ["santaZ", "Santa zlatý", 3, 0, null, { f: "santa", cv: "gold", ach: "goldSanta", tone: "gold", pal: ["#FFD21F", "#F0303A"] }],
         ["skel", "Kostlivec", 3, 4500, null, { old: 1, tone: "ice", pal: ["#FFFFFF", "#6FCBF5"] }],
         ["alien", "Mimozemšťan", 3, 5250, null, { old: 1, tone: "gold", pal: ["#8BD13B", "#6FCBF5"] }],
-        ["pern", "Perníček", 1, 1200, null, { old: 1, tone: "warm", pal: ["#C9752B", "#FFFFFF"] }],
+        ["pern", "Čokoperník", 1, 1200, null, { old: 1, tone: "warm", pal: ["#C9752B", "#FFFFFF"] }],
         ["deer", "Sob", 2, 2400, null, { old: 1, tone: "warm", pal: ["#9C6B43", "#F0303A"] }],
         ["shiba", "Shiba", 2, 2700, null, { old: 1, tone: "warm", pal: ["#FF8A1F", "#FFFFFF"] }],
         ["capy", "Kapybara", 3, 6000, null, { old: 1, tone: "gold", pal: ["#9C6B43", "#FF8A1F"] }],

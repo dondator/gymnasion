@@ -643,16 +643,16 @@
     zomb: { c: "#56608F", b: "#3A3550", b2: "#7FA262", bum: "#B4A878", f: "boot", f2: "bare", rag: 1 },
     medved: { c: "#F4F8FF", b: "#F4F8FF", pad: "#8FB0EA", bum: "#F4F8FF", f: "paw", w: 11, tail: "tuft", tc: "#F4F8FF" },
     sob2: { c: "#B07848", b: "#4A2E22", bum: "#B07848", f: "hoof", tail: "tuft", tc: "#F6E6C8" },
-    deer: { c: "#7A4A2A", b: "#2A1A14", bum: "#7A4A2A", f: "hoof", tail: "tuft", tc: "#F6E6C8" },
+    deer: { c: "#8A5A3A", b: "#2E1D16", bum: "#8A5A3A", f: "hoof", tail: "tuft", tc: "#F6E6C8" },
     cert: { c: "#B07048", b: "#3A2540", bum: "#B07048", f: "hoof", tail: "cert", fur: "#8A5234" },
     pernik2: { c: "#C98243", b: "#C98243", bum: "#C98243", f: "stub", ice: 1, w: 10 },
-    pern: { c: "#B8500F", b: "#8A3A0A", bum: "#B8500F", f: "stub", ice: 1, w: 10 },
+    pern: { c: "#B5652B", b: "#6E3D20", bum: "#B5652B", f: "stub", ice: 1, w: 10 },
     rytir: { c: "#C2CCE8", b: "#7C89B8", bum: "#2B5BE0", f: "boot", st: [[0.02, "#2B5BE0", 4], [0.66, "#8E9BC6", 2]], hem: "#FFD21F" },
     pirat: { c: "#4659AC", b: "#8A4A22", cf: "#C27A3C", bum: "#4659AC", f: "boot", f2: "peg", hem: "#F0303A" },
-    skel: { c: "#F4F7FF", b: "#F4F7FF", bum: "#27305E", f: "bone", w: 4.5 },
-    alien: { c: "#B9C4D8", b: "#4A5670", bum: "#C9D3E4", f: "boot", st: [[0.3, "#22C3E6", 2.5]] },
+    skel: { c: "#F4F7FF", b: "#F4F7FF", bum: "#3A4670", f: "bone", w: 4.5 },
+    alien: { c: "#D3DCF2", b: "#4A5670", bum: "#D3DCF2", f: "boot", st: [[0.3, "#22C3E6", 2.5]] },
     shiba: { c: "#F29A3A", b: "#FFFFFF", bum: "#F29A3A", f: "paw", pad: "#F6A8B8", w: 9, tail: "curl" },
-    capy: { c: "#8A5A34", b: "#4A2E1E", bum: "#9C6B43", f: "hoof", k: 0.72, w: 10, bw: 17 },
+    capy: { c: "#A9774A", b: "#6B4426", bum: "#A9774A", f: "hoof", k: 0.72, w: 10, bw: 17 },
   };
   const K85SC = { red: "#F0303A", blue: "#3D8BFF", green: "#1FBF74", purple: "#8B4DF0", black: "#3A4670", gold: "#FFC21A" };
   function k85Leg(hx, a1, a2, toe, S, right) {
@@ -853,7 +853,7 @@
       zD("#FF8A8A", -5.2, -5.4, 1.3);
       zD("#1FBF74", 5, -3.5, 3.5);
       zD("#8AE8B8", 4, -4.7, 1.1);
-      zD("#B8500F", 12, -2, 1.8);
+      zD("#B5652B", 12, -2, 1.8);
     } else if (id === "rytir") {
       g.save();
       g.rotate(0.28);
