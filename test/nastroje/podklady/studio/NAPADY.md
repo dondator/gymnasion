@@ -38,3 +38,20 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - ◐ Přehled pro učitele předělat: grafy, rozkliknutí hráče, co kupují, i lidé bez účtu (dnes se o nich na server neposílá nic). Návrh `test/navrh-prehled.html` s vymyšlenými čísly čeká na schválení.
 - ✔ Co je nového: okno po malém updatu nevyskočí, místo něj štítek „Nové“ u ozubeného kola a seznam všech verzí v Nastavení (rozklikávací). Okno jen po velkém updatu. V ostré hře od 1.1.5 (27. 12.).
 - 27. 12. 16:00: ◐ návrhy 12 pohonů k postavám, které ve hře už jsou (`podklady/pohony/`, obrázek `navrhy-pohonu.jpg`): Elf klíč, Perníček pytlík, Sněhulák sněžné dělo, Sob rolnička, Tučňák ryba, Medvěd lodní motor, Robot baterie, Mumie sarkofág, Přízrak lucerna, Čert kotel, Astronaut družice, Nindža šuriken. NEVKLÁDAT do hry, dokud majitel nevybere.
+
+## Připomínka majitele 29. 12. 2026: příběh po letech (1.2, zatím nestavět)
+| Rok | Co udělá Krampus | Nové pravidlo |
+|---|---|---|
+| 1 | ukradne dárky | základní let |
+| 2 | ukradne kouzelný prach, svět se převrátí | obrácená tíže |
+| 3 | rozdělí stopu | rozcestí |
+| 4 | vyvolá bouři | vítr |
+| 5 | zhasne světla | tma s lucernou |
+| 6 | uteče do perníkové vesnice | doručování před dveře |
+| 7 | poslední útěk | souboj s Krampusem |
+
+- Obrácená tíže je tím nově v roce 2 (dřív „později / Geometry Dash“). Doručování: Santa letící sám + klepnutí shodí dárek je zamítnuté, ovládání se musí vymyslet.
+- Po pauze chce odpočet, než se zase začne hrát.
+- K100 vyzkoušel: ztížení se líbí, ale křivka ne. Rok 6 je pořád lehký, chce postupný růst rok od roku. Návrh nejdřív slovy, stavět až po ano.
+  Nárazy za minutu letu (bot `x-1.2` s výbavou): roky 1–7 = 0,77 / 1,77 / 1,40 / 1,60 / 0,73 / 1,03 / 1,20, bot good 1,86 / 4,11 / 3,83 / 3,83 / 2,79 / 3,29 / 3,81.
+  Poučení: počet pokusů na rok roste i jen delším blokem bez záchytného bodu. Ladit podle nárazů za minutu, pokusy až jako druhé číslo.
