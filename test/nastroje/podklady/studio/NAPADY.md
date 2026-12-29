@@ -64,3 +64,9 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - 2×: přičítá jen + 1 k sebranému dárku (`gAdd(1, "x2")`), nenásobí cennější dárky, řady ani komíny; skóre se netýká v žádném režimu. Proto působí, že nic nedělá.
 - Rudý měsíc: místo dárků sbírat něco, co zvedá skóre (chce to od 26. 12.). Znamená novou verzi pravidel a SQL.
 - Speciální režimy (obrácená tíže, tma…): ptá se, jestli do klasiky, nebo bokem.
+
+## Rozhodnutí majitele 29. 12. 21:33 (stále jen teorie, nic nestavět)
+- ANO: pruh s celou trasou k záchytnému bodu; rok 8 v žebříčku jen „Rok 8“; měsíční úlomky místo dárků v Rudém měsíci (chce vědět, jak budou vypadat); speciální pravidla v klasice, Rudý měsíc si je půjčuje; vítr.
+- Obrácená tíže: otočí se i postava. Tma: u postavy vidět, kousek dál tlumeně, pak nic; dárky napovídají cestu jen jemně a až zblízka.
+- Rozcestí nesmí být vždycky stejné. Ptá se na další pravidla / režimy.
+- Blesky: neuměl si druhy představit, dostal pohyblivé schéma (tunel, rytmus, úder do komína, lovec). 2×: myslel si, že zvedá skóre; ptá se, kde by to dávalo smysl.
