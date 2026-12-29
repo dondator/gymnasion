@@ -55,3 +55,12 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - K100 vyzkoušel: ztížení se líbí, ale křivka ne. Rok 6 je pořád lehký, chce postupný růst rok od roku. Návrh nejdřív slovy, stavět až po ano.
   Nárazy za minutu letu (bot `x-1.2` s výbavou): roky 1–7 = 0,77 / 1,77 / 1,40 / 1,60 / 0,73 / 1,03 / 1,20, bot good 1,86 / 4,11 / 3,83 / 3,83 / 2,79 / 3,29 / 3,81.
   Poučení: počet pokusů na rok roste i jen delším blokem bez záchytného bodu. Ladit podle nárazů za minutu, pokusy až jako druhé číslo.
+
+## Připomínky majitele 29. 12. 21:14 (jen teorie, nestavět bez jeho ano)
+- Horní pruh ukazuje jen jednu pasáž, i když je záchytný bod až za několika (rok 7). Chce celou trasu až k záchytnému bodu, vzhled jako teď. Nejdřív obrázek.
+- Žebříček Celkem: v řádku roku 8 se překrývá „Rok 8 · na vteřiny“ s názvem krajiny (chyba).
+- Blesky se nelíbí: zastaví skóre, dlouho nic není, pořád stejné (skoro vždy 2 čáry), snadné. Změřeno: v kapitolách s blesky stojí postup 23–29 % času, 3 čáry má asi desetina blesků, v roce 1 žádný.
+  Zastavení (K61) vzniklo proto, že prázdná vlna dávala postup zadarmo. Návrh: překážky letí dál, nic se nezastavuje.
+- 2×: přičítá jen + 1 k sebranému dárku (`gAdd(1, "x2")`), nenásobí cennější dárky, řady ani komíny; skóre se netýká v žádném režimu. Proto působí, že nic nedělá.
+- Rudý měsíc: místo dárků sbírat něco, co zvedá skóre (chce to od 26. 12.). Znamená novou verzi pravidel a SQL.
+- Speciální režimy (obrácená tíže, tma…): ptá se, jestli do klasiky, nebo bokem.
