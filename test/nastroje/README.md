@@ -1470,6 +1470,7 @@ Let v průměru vydělá: rok 2 230, rok 3 430, rok 4 460, rok 5 870, rok 6 890,
   bez posunu, první trojice, posun o 4 při „méně efektů“, bez připojení, klasika bez K79, vejde se a písmo aspoň 12 px).
 - `node k79shot.js složka` – obrázky `posun`, `bezposunu`, `offline`, `prvni`, `dole` (+ `-844`) a `posun-start` (uprostřed dojezdu).
 
+<!-- pozor: hodnoty K78 jsou od K100 (konec souboru) jen úleva pro slabší hráče -->
 ## K78: obtížnost pro všechny – měkčí roky 1–7 (26. 12.)
 **Hodnoty `K57E` a `Y16` z K57 tímto neplatí.** Důvod: první hráčka skončila ve Vesnici, majitel sám uvázl v roce 2; měření K57 ukazovalo totéž (průměrný hráč rok 1 nedohrál,
 roky 3+ prošel jen bot pro). Nové pravidlo: příběh (rok 1) dohraje i průměrný hráč, roky 2–4 jsou pro toho, kdo se hraním zlepšil, strop pro dobrého hráče je kolem roku 7.
@@ -2122,3 +2123,22 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 ## K99: Co je nového jako seznam (27. 12.)
 - `NOVE.V` (18): verze od nejnovější, v kolečku číslo, žlutý název, rozklikávací věty. Při updatu, který hráč pozná, přidat řádek nahoru. `okno: true` jen u velkého updatu: jednou samo vyskočí (`novCheck`, klíč `noveo`).
 - `novTag` = štítek „Nové“ u ozubeného kola a v Nastavení, zmizí po otevření seznamu (`novOpen`, klíč `nove`). Nový hráč ho nevidí. Kontrola test73.
+
+## K100: těžší klasika s úlevou (29. 12., zatím jen zkušební verze)
+- **Proč**: majitel: „až příliš jednoduché, od začátku“. Měření to potvrdilo: rok 2 s výbavou byl lehčí než rok 1, bot pro prolétal všechno napoprvé.
+- **Plná obtížnost** = `K57E` (rok 1) a `Y16.vN / dN / sN / eN` (roky 2–7). **Lehké hodnoty** = dřívější K78 / K93, teď `K57L` a `Y16.L`. Rudý měsíc (otisk `trat.js` shodný), rok 8, skóre a server beze změny.
+- **Úleva** `LEH` (08): od 5. nárazu za sebou ve stejném úseku (`hh`, zároveň s pomocnou rukou) každý další + 10 % směrem k lehkým hodnotám, dokončený úsek − 20 %. Drží se v zařízení (`xm-santa-leh`),
+  za letu je zmrazená (`LEH.f`). Hráči se nikde neukazuje. Režim měření ji nemá.
+- Bot, pokusy na celý rok (roky 2+ s výbavou, `zivoty`, n 60; „s úlevou“ = výpočet z doletů při úlevě 0 / 0,5 / 1, ne skutečné lety). „zkušený“ = úroveň `x-1.2`, mezi good a pro:
+
+| rok | good dřív | good teď bez úlevy | good teď s úlevou | zkušený teď |
+|---|---|---|---|---|
+| 1 | 23 | 51 | asi 44 | 22 |
+| 2 | 13 | 35 | asi 33 | 12 |
+| 3 | 16 | 132 | asi 34 | 10 |
+| 4 | 33 | 205 | asi 47 | 12 |
+| 5 | 72 | 572 | asi 159 | 5 |
+
+  Průměrný hráč (avg) v roce 1: dřív 117, teď bez úlevy 618, s úlevou asi 135. Roky 6 a 7: good bez úlevy asi 900 / 1 370.
+- Průletnost: `prulet.js` n 6, roky 1–7, asi 3 400 s letu na rok, 0 zdí i v nejpřísnějším c. Ladění: `mer57.js` umí `leh` (0 až 1).
+- Neověřeno: skuteční hráči; roky 5–7 pro nejlepší hráče jsou pořád lehčí než rok 1 (mají výbavu).

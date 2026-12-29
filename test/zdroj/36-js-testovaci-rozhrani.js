@@ -29,6 +29,7 @@
       },
       od: () => Object.assign({ nx: (odNx() || {}).id, unl: unl(), nFl }, od()), // K63
       SV: () => ({ SV, SVC }),
+      leh: () => LEH, hhSet, // K100
       e57: () => K57E, // K57: zmírnění roku 1
       e57v,
       // K16: roky (stav a přímá volání)
@@ -105,6 +106,7 @@
         }
         if (k === "pas") pasSel = v;
         if (k === "hh") hh = v;
+        if (k === "leh") LEH.u = LEH.f = v; // K100
         if (k === "yr") yr = v;
         if (k === "nFl" || k === "secU" || k === "yr") odSet();
         if (k === "yOld") yOld = v;

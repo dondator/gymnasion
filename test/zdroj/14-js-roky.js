@@ -49,29 +49,40 @@
     // K57 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = konec úseku z roku 1). Laděno na bota pro S VYLEPŠENÍMI:
     // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
     // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
-    vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.98 },
-    dN: { 2: [0.8, 0.8, 0.65, 0.6], 3: [0.79, 0.74, 0.57, 0.48], 4: [0.9, 0.85, 0.67, 0.59], 5: [0.9, 0.86, 0.6, 0.5], 6: [0.95, 0.9, 0.66, 0.57], 7: [0.99, 0.94, 0.69, 0.6] }, // K93: od roku 4 lehce hustěji
-    sN: { 2: [0.75, 0.75, 0.7, 0.7], 3: [0.74, 0.73, 0.65, 0.62], 4: [0.77, 0.76, 0.69, 0.67], 5: [0.76, 0.74, 0.62, 0.6], 6: [0.79, 0.77, 0.69, 0.66], 7: [0.8, 0.78, 0.7, 0.67] },
+    vN: { 2: 0.98, 3: 0.99, 4: 1, 5: 1, 6: 1.01, 7: 1.02 },
+    dN: { 2: [1.3, 1.25, 1.02, 0.96], 3: [1.12, 0.92, 0.7, 0.65], 4: [1.15, 1, 0.77, 0.67], 5: [0.96, 0.9, 0.63, 0.53], 6: [1, 0.95, 0.69, 0.6], 7: [1.04, 0.99, 0.72, 0.63] },
+    sN: { 2: [0.95, 0.95, 0.85, 0.85], 3: [0.85, 0.85, 0.75, 0.72], 4: [0.87, 0.87, 0.76, 0.75], 5: [0.82, 0.82, 0.68, 0.66], 6: [0.85, 0.85, 0.73, 0.71], 7: [0.87, 0.87, 0.75, 0.73] },
     lN: { 2: [1, 1, 0.5, 0.5], 3: [1, 1, 0.45, 0.42], 4: [0, 0.4, 0.6, 0.5], 5: [1, 1, 0.42, 0.4], 6: [1, 1, 0.48, 0.46], 7: [1, 1, 0.5, 0.48] },
     cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
     dK7: 0.04, dMx: 2.2,
     // K78 – měkčí roky 2+ (jen příběh; řádek = rok, sloupce = kapitoly): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera
     // pevné brány, len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E) a rok od roku slábne.
     // Rudý měsíc beze změny (yL() = 0). Rok 8 a dál = řádek 7.
-    eN: { 2: { bl: [1.4, 1.4, 1.6, 1.6], gh: [28, 28, 28, 28], len: [0.88, 0.88, 0.88, 0.88] },
+    eN: { 2: { bl: [1.15, 1.15, 1.3, 1.3], gh: [14, 14, 14, 14], len: [0.96, 0.96, 0.95, 0.95] },
+      3: { bl: [1.27, 1.29, 1.46, 1.48], gh: [21, 22, 22, 23], len: [0.92, 0.91, 0.91, 0.9] },
+      4: { bl: [1.25, 1.27, 1.43, 1.45], gh: [19, 20, 21, 22], len: [0.92, 0.92, 0.91, 0.91] },
+      5: { bl: [1.29, 1.31, 1.53, 1.55], gh: [20, 21, 25, 26], len: [0.92, 0.92, 0.9, 0.9] },
+      6: { bl: [1.24, 1.26, 1.48, 1.5], gh: [18, 19, 23, 24], len: [0.92, 0.92, 0.9, 0.9] },
+      7: { bl: [1.23, 1.25, 1.47, 1.49], gh: [17, 18, 23, 23], len: [0.92, 0.92, 0.91, 0.9] } },
+    // K100: lehké hodnoty (K78 / K93), ke kterým se blíží hráč s úlevou
+    L: {
+      vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.98 },
+      dN: { 2: [0.8, 0.8, 0.65, 0.6], 3: [0.79, 0.74, 0.57, 0.48], 4: [0.9, 0.85, 0.67, 0.59], 5: [0.9, 0.86, 0.6, 0.5], 6: [0.95, 0.9, 0.66, 0.57], 7: [0.99, 0.94, 0.69, 0.6] },
+      sN: { 2: [0.75, 0.75, 0.7, 0.7], 3: [0.74, 0.73, 0.65, 0.62], 4: [0.77, 0.76, 0.69, 0.67], 5: [0.76, 0.74, 0.62, 0.6], 6: [0.79, 0.77, 0.69, 0.66], 7: [0.8, 0.78, 0.7, 0.67] },
+      eN: { 2: { bl: [1.4, 1.4, 1.6, 1.6], gh: [28, 28, 28, 28], len: [0.88, 0.88, 0.88, 0.88] },
       3: { bl: [1.41, 1.44, 1.68, 1.72], gh: [29, 30, 31, 33], len: [0.88, 0.87, 0.87, 0.86] },
       4: { bl: [1.36, 1.39, 1.61, 1.65], gh: [26, 27, 29, 30], len: [0.89, 0.88, 0.88, 0.87] },
       5: { bl: [1.39, 1.42, 1.71, 1.75], gh: [27, 29, 32, 34], len: [0.88, 0.88, 0.86, 0.86] },
       6: { bl: [1.33, 1.36, 1.62, 1.66], gh: [24, 26, 29, 30], len: [0.89, 0.89, 0.88, 0.87] },
-      7: { bl: [1.31, 1.34, 1.59, 1.63], gh: [23, 25, 28, 29], len: [0.89, 0.89, 0.88, 0.87] } } };
+      7: { bl: [1.31, 1.34, 1.59, 1.63], gh: [23, 25, 28, 29], len: [0.89, 0.89, 0.88, 0.87] } } } };
   const YVMAX = Y16.VMAX;
-  const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
+  const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : lehMix(Y16.vN[Math.min(7, N)], Y16.L.vN[Math.min(7, N)])),
     ySpK = () => yVK(yP()),
     // K39: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
     yL = () => (K21.fly || yP() < 2 ? 0 : Math.min(7, yP())),
     yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
-    yDnK = () => (K21.fly ? rmCap(rmT()) : R8.fly ? r8Dn() : yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())), // K82: Rudý měsíc houstne až u stropu rychlosti
-    ySpc = (v) => (R8.fly ? v * (R8P.s0 + r8T() / R8P.sT) : yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
+    yDnK = () => (K21.fly ? rmCap(rmT()) : R8.fly ? r8Dn() : yL() ? lehMix(Y16.dN[yL()][pas], Y16.L.dN[yL()][pas]) * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())), // K82: Rudý měsíc houstne až u stropu rychlosti
+    ySpc = (v) => (R8.fly ? v * (R8P.s0 + r8T() / R8P.sT) : yL() ? v * lehMix(Y16.sN[yL()][pas], Y16.L.sN[yL()][pas]) : v + Math.min(Y16.pCap, Y16.pK * yK())),
     yLtK = () => (yL() ? Y16.lN[yL()][pas] : k43On() ? Y16.lN[4][pas] : 1), // K60: blesky od kola 4 jako v roce 4
     yCalm = () => (R8.fly ? 0 : yL() ? Y16.cN[yL()] : 0),
     // K21: kolo 1 Rudého měsíce = rok 1 v čase kapitoly (tt), od kola 2 jako rok N
@@ -133,7 +144,7 @@
     if (k === "gT") v /= yDnK();
     else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, ySpc(v));
     else if (R8.fly && (k === "bl" || k === "gh" || k === "mL")) { const T = r8T(), q = (a, b, D) => a + (b - a) * Math.min(1, T / D); v = k === "bl" ? v * q(R8P.bl0, 0.7, R8P.blT) : k === "gh" ? v + q(R8P.gh0, 0, R8P.ghT) : v * q(R8P.len0, 1, R8P.lenT); }
-    else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const e = Y16.eN[yL()]; v = k === "bl" ? v * e.bl[pas] : k === "gh" ? v + e.gh[pas] : v * e.len[pas]; } // K78
+    else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const w = k === "mL" ? "len" : k, e = lehMix(Y16.eN[yL()][w][pas], Y16.L.eN[yL()][w][pas]); v = k === "gh" ? v + e : v * e; } // K78
     return v;
   }
   // Skóre roku (skóre C): jen postup, plynule. Rok N začíná přesně na konci roku N − 1 (rok 2 na součtu SV = dohraný

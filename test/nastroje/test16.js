@@ -134,19 +134,19 @@ const { open } = require('./h.js');
       yr(2); let secM = 0; for (let i = 0; i < 300; i++) if (T.k7do.k7Gen(2 + (i % 2), []).k === 'sec') secM++;
       ok('9a mise „proleť N úseků“ v roce 2+ není', secM === 0, secM);
       // 10) obtížnost a rychlost (K27: stlačené pásmo)
-      const V = 720, cap = 880;
+      const V = 720, cap = 880; T.set('leh', 0); // K100: bez úlevy z předchozích nárazů
       const bands = [[0.85, 0.9], [0.9, 0.95], [0.95, 1], [1, 1.03]];
       { let bad2 = [];
         for (const N of [2, 3, 4, 6, 9]) for (let p = 0; p < 4; p++) for (const u of [0, 0.5, 1]) {
           const ex = Math.min(cap, V * (bands[p][0] + (bands[p][1] - bands[p][0]) * u) * T.y16().Y16.vN[Math.min(7, N)]), v = Y.yVAt(N, p, u * 120);
           if (Math.abs(v - ex) > 1e-6) bad2.push([N, p, u, v, ex]); }
-        ok('10b rychlost roku N: pásmo 85→103 % V × Y16.vN (K78: 0,95–0,97), strop 880', !bad2.length, bad2.slice(0, 4)); }
+        ok('10b rychlost roku N: pásmo 85→103 % V × Y16.vN (K100: 0,98–1,02), strop 880', !bad2.length, bad2.slice(0, 4)); }
       ok('10c pásmo bez skoku na hranicích kapitol (konec = začátek další)', [2, 3, 5].every((N) => [0, 1, 2].every((p) => Math.abs(Y.yVAt(N, p, 120) - Y.yVAt(N, p + 1, 0)) < 1e-9)));
       ok('10d strop 880 platí ve všech rocích', [2, 5, 12, 31].every((N) => [0, 1, 2, 3].every((p) => Y.yVAt(N, p, 120) <= cap)));
       yr(2); Y.yStartSet(0); T.start(); const v2s = T.vel(); T.setT(119.9); const v2e = T.vel();
-      ok('10e rok 2 ve hře: start 581 px/s (85 % V = 720 × 0,95), konec lesa 616 (90 %)', Math.abs(v2s - 581.4) < 0.5 && Math.abs(v2e - 615.6) < 0.5, { v2s, v2e });
+      ok('10e rok 2 ve hře: start 600 px/s (85 % V = 720 × 0,98), konec lesa 635 (90 %; K100)', Math.abs(v2s - 599.76) < 0.5 && Math.abs(v2e - 635.04) < 0.5, { v2s, v2e });
       const gT = (n, p, tt) => { yr(n, p); Y.yStartSet(p); T.start(); T.setT(tt); return K6.g ? Y.y1v('gT', p >> 1, 80 + tt / 3) / T.y16().dnK : 0; };
-      ok('10f hustota roku 2 (K78): základní rozestup v lese 1,2–2 s', gT(2, 0, 0) >= 1.2 && gT(2, 0, 0) <= 2 && gT(2, 0, 40) >= 1.2 && gT(2, 0, 40) <= 2, [gT(2, 0, 0), gT(2, 0, 40)]);
+      ok('10f hustota roku 2 (K100): základní rozestup v lese 0,95–2 s', gT(2, 0, 0) >= 0.95 && gT(2, 0, 0) <= 2 && gT(2, 0, 40) >= 0.95 && gT(2, 0, 40) <= 2, [gT(2, 0, 0), gT(2, 0, 40)]);
       // K39: hustota roků 3+ podle tabulek Y16.dN / sN / lN (řádek 7 platí dál × dK7), rok 2 = 1, Rudý měsíc po staru
       { const Q = T.y16().Y16, at = (n, h) => { yr(n, h); Y.yStartSet(h); T.start(); return T.y16(); }, bad2 = [];
         const k2 = at(2, 0), k3 = at(3, 0);
@@ -158,7 +158,11 @@ const { open } = require('./h.js');
         ok('10g2 roky 2+: hustota, zvláštní překážky a blesky podle tabulek Y16, hustota 0,3–3 (K78)', !bad2.length, bad2.slice(0, 4));
         { const D = T.e57(), b5 = [], f = (z, k) => { yr(0); T.set('yPick', false); T.sec(z, z); T.start(); return K6.g && T.e57v(k, 1); };
           for (const k of ['gT', 'v', 'bl', 'gh', 'len', 'gy', 'sN']) if (D[k].length !== 13) b5.push(k);
-          ok('10g5 rok 1 (K78): zmírnění má 13 hodnot a drží celý rok (rozestupy aspoň × 1,4, rychlost nejvýš × 1)', !b5.length && D.gT.every((x) => x >= 1.4) && D.v.every((x) => x <= 1) && Math.abs(f(2, 'gT') - D.gT[2]) < 1e-9, b5); }
+          ok('10g5 rok 1 (K100): zmírnění má 13 hodnot (rozestupy × 1 až 1,5, rychlost nejvýš × 1,2)', !b5.length && D.gT.every((x) => x >= 1 && x <= 1.5) && D.v.every((x) => x <= 1.2) && Math.abs(f(2, 'gT') - D.gT[2]) < 1e-9, b5);
+          T.set('leh', 1); const L1 = f(2, 'gT'), y1 = at(3, 0).dnK, r1 = Q.L.dN[3][0]; T.set('leh', 0.5); const L5 = f(2, 'gT'); T.set('leh', 0); const L0 = f(2, 'gT');
+          ok('10g6 úleva (K100): plná = lehké hodnoty K78, poloviční je uprostřed, žádná = plná obtížnost', Math.abs(L1 - 2.1) < 1e-9 && Math.abs(L5 - (L0 + L1) / 2) < 1e-9 && L0 === D.gT[2] && y1 === r1, [L0, L5, L1, y1, r1]);
+          { f(0, 'gT'); const u = []; for (let i = 0; i < 7; i++) { T.hhSet(0, i + 1); u.push(T.leh().u); } T.hhSet(1, 0); u.push(T.leh().u); T.hhSet(1, 0); T.set('leh', 0);
+            ok('10g7 úleva přibývá od 5. nárazu za sebou ve stejném úseku a dokončený úsek ji ubírá', JSON.stringify(u) === '[0,0,0,0,0.1,0.2,0.3,0.1]', u); } }
         // K82: Rudý měsíc má vlastní pravidla (RMP ve hře): rychlost, rozestupy i zvláštní překážky jen podle času letu T (kolo = 120 s),
         // tabulky roků (Y16.vN / dN / sN / eN) ani zmírnění roku 1 (K57E) se ho netýkají. Dřív 10g3 / 10g4 hlídaly staré vzorce
         // (kolo N = rok N, hustota + 4 % a rychlost × 1,035 za kolo); ty v Rudém měsíci od K82 neplatí.

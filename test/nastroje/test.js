@@ -62,9 +62,9 @@ const { open } = require('./h.js');
     const K6 = window.__k6, kg = () => K6.g();
     // letí bez nárazů a sleduje: f(G, K) každý krok
     const fly = (sec, secs, f) => { window.__god = true; T.set('yPick', false); T.sec(12, sec); T.start(); for (let i = 0; i < secs * 60; i++) { mid(); T.step(1 / 60); if (f(T.g(), kg()) === false) break; } };
-    T.sec(12, 3); T.set('yPick', false); T.start(); ok('rychlost 2. kapitoly začíná na 396 (K78)', Math.abs(T.vel() - 396) < 3, T.vel());
-    T.sec(12, 6); T.start(); ok('rychlost 3. kapitoly začíná na 486 (K78)', Math.abs(T.vel() - 486) < 3, T.vel());
-    T.sec(12, 9); T.start(); ok('rychlost 4. kapitoly začíná na 558 (K78)', Math.abs(T.vel() - 558) < 3, T.vel());
+    T.sec(12, 3); T.set('yPick', false); T.start(); ok('rychlost 2. kapitoly začíná na 444 (K100)', Math.abs(T.vel() - 444.4) < 3, T.vel());
+    T.sec(12, 6); T.start(); ok('rychlost 3. kapitoly začíná na 524 (K100)', Math.abs(T.vel() - 523.8) < 3, T.vel());
+    T.sec(12, 9); T.start(); ok('rychlost 4. kapitoly začíná na 601 (K100)', Math.abs(T.vel() - 601.4) < 3, T.vel());
     ok('cedulka nové mechaniky na začátku úseku 4.1', kg().K6.ban && kg().K6.ban.k === 'mg', kg().K6.ban);
     // les: žádná nová hrozba, točení ani houpání
     { let bad = 0; fly(1, 39, (G, K) => { if (K.lcs.length || K.LT.ph || G.obs.some((o) => o.mg || o.spin || o.bob)) bad++; }); ok('les bez nových hrozeb, točení a houpání', bad === 0, bad); }
@@ -118,7 +118,7 @@ const { open } = require('./h.js');
       K6.yStartSet(0); T.start(); ok('rok: jde vybrat i start od lesa', T.g().pas === 0 && T.state().score === SVC[12], T.g().pas);
       ok('rok: zamčený záchytný bod nejde vybrat', K6.yStartSet(5) === 2, K6.yStartGet());
       T.set('yr', 2); K6.yStartSet(0); T.start(); const v2 = T.vel(); T.set('yr', 3); T.start(); const v3 = T.vel(); T.set('yr', 12); T.start(); T.setT(119); const v12 = T.vel();
-      ok('rok: rok 2 začíná na 581 (720 × 0,85 × 0,95), rok 3 stejně rychlý (K78), strop 880', Math.abs(v3 / v2 - 1) < 0.005 && v12 <= 880.01 && Math.abs(v2 - 581.4) < 0.5, { v2, v3, v12 });
+      ok('rok: rok 2 začíná na 600 (720 × 0,85 × 0,98), rok 3 o trochu rychlejší (K100), strop 880', v3 > v2 && v3 / v2 < 1.03 && v12 <= 880.01 && Math.abs(v2 - 599.76) < 0.5, { v2, v3, v12 });
       let lc = 0; K6.set('yck', 2); T.set('yr', 2); T.start(); for (let i = 0; i < 60 * 30; i++) { mid(); T.step(1 / 60); if (kg().lcs.length) lc++; } ok('rok: nové mechaniky kapitol se objevují také', lc > 0, lc);
       K6.set('yck', 0); T.set('yPick', false); T.set('yr', 2); window.__god = false; }
     return L;

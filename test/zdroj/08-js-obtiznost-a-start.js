@@ -251,6 +251,24 @@
   // v = násobek rychlosti, gh = o kolik px je vyšší mezera pevné brány,
   // len = násobek největší délky komínů, visících věcí a trámů, gy = o kolik px dál od stropu a země vedou řady dárků, sN = násobek podílu zvláštních překážek a bran.
   const K57E = {
+    gT: [1, 1.1, 1.25, 1.3, 1.35, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.35],
+    bl: [1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.25, 1.2, 1.2],
+    v: [1.18, 1.1, 1.04, 1.01, 0.99, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97],
+    gh: [40, 40, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16],
+    len: [0.85, 0.85, 0.85, 0.85, 0.86, 0.87, 0.88, 0.9, 0.9, 0.92, 0.93, 0.94, 0.95],
+    gy: [60, 50, 45, 35, 25, 15, 10, 5, 0, 0, 0, 0, 0],
+    sN: [0.9, 0.9, 0.85, 0.8, 0.8, 0.8, 0.8, 0.8, 0.85, 0.85, 0.85, 0.85, 0.85],
+  };
+  // >>> K100 – TĚŽŠÍ KLASIKA S ÚLEVOU (29. 12.): K57E a Y16.vN / dN / sN / eN = plná obtížnost, K57L a Y16.L = lehké hodnoty z K78 / K93.
+  // LEH.u (0 až 1) = úleva hráče: od LEH.od nárazů za sebou ve stejném úseku (hh) přidá každý další náraz LEH.plus, dokončený úsek ubere LEH.min.
+  // Za letu platí LEH.f (zmrazená na startu), takže se trať uprostřed letu nezmění. Rudý měsíc, rok 8 ani režim měření úlevu nemají.
+  const LEH = { od: 5, plus: 0.1, min: 0.2, u: Math.max(0, Math.min(1, +LS.get("xm-santa-leh", 0) || 0)), f: 0 };
+  const lehMix = (a, b) => a + (b - a) * LEH.f;
+  function lehSet(u) {
+    LEH.u = Math.max(0, Math.min(1, Math.round(u * 100) / 100));
+    LS.set("xm-santa-leh", LEH.u);
+  }
+  const K57L = {
     gT: [1.4, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.5, 2.5, 2.4, 2.3, 2.2, 2.1],
     bl: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.6, 1.6, 1.5],
     v: [1, 0.96, 0.93, 0.9, 0.89, 0.89, 0.9, 0.9, 0.9, 0.9, 0.91, 0.92, 0.92],
@@ -259,11 +277,12 @@
     gy: [80, 80, 75, 60, 45, 30, 20, 10, 0, 0, 0, 0, 0],
     sN: [0.5, 0.5, 0.45, 0.4, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.75],
   };
+  // <<< K100
   const e57 = (k, tt) => {
     const z = Math.max(0, Math.min(11.999, pas * 3 + (tt == null ? t : tt) / CHT)),
       i = Math.floor(z),
-      a = K57E[k];
-    return a[i] + (a[i + 1] - a[i]) * (z - i);
+      q = (a) => a[i] + (a[i + 1] - a[i]) * (z - i);
+    return lehMix(q(K57E[k]), q(K57L[k])); // K100
   };
   const e57v = (k, v) => (k === "gT" || k === "bl" ? v * e57(k) : k === "gh" ? v + e57("gh") : k === "mL" ? v * e57("len") : k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg" ? v * e57("sN") : v);
   const dfv = (k) => {
@@ -380,6 +399,8 @@
     pasSel = Math.floor(secSel / 3);
   }
   function hhSet(a, n) {
+    if (n >= LEH.od) lehSet(LEH.u + LEH.plus); // K100: úleva po opakovaných nárazech, dokončený úsek ji zase ubírá
+    else if (!n && LEH.u) lehSet(LEH.u - LEH.min);
     hh = [a, n];
     LS.set("xm-santa-hh", hh);
   }
@@ -406,6 +427,7 @@
     rmT0 = -1;
     rmHit = false;
     LPA.q = -1;
+    LEH.f = yLp() || MER.on ? 0 : LEH.u; // K100
     SPK.length = 0;
     k5Reset();
     seed = (Date.now() % 100000) + 7;

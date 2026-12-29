@@ -11860,6 +11860,24 @@ body.tight .sh-root .sh-grid.k17g {
   // v = násobek rychlosti, gh = o kolik px je vyšší mezera pevné brány,
   // len = násobek největší délky komínů, visících věcí a trámů, gy = o kolik px dál od stropu a země vedou řady dárků, sN = násobek podílu zvláštních překážek a bran.
   const K57E = {
+    gT: [1, 1.1, 1.25, 1.3, 1.35, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.35],
+    bl: [1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.25, 1.2, 1.2],
+    v: [1.18, 1.1, 1.04, 1.01, 0.99, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97, 0.97],
+    gh: [40, 40, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16],
+    len: [0.85, 0.85, 0.85, 0.85, 0.86, 0.87, 0.88, 0.9, 0.9, 0.92, 0.93, 0.94, 0.95],
+    gy: [60, 50, 45, 35, 25, 15, 10, 5, 0, 0, 0, 0, 0],
+    sN: [0.9, 0.9, 0.85, 0.8, 0.8, 0.8, 0.8, 0.8, 0.85, 0.85, 0.85, 0.85, 0.85],
+  };
+  // >>> K100 – TĚŽŠÍ KLASIKA S ÚLEVOU (29. 12.): K57E a Y16.vN / dN / sN / eN = plná obtížnost, K57L a Y16.L = lehké hodnoty z K78 / K93.
+  // LEH.u (0 až 1) = úleva hráče: od LEH.od nárazů za sebou ve stejném úseku (hh) přidá každý další náraz LEH.plus, dokončený úsek ubere LEH.min.
+  // Za letu platí LEH.f (zmrazená na startu), takže se trať uprostřed letu nezmění. Rudý měsíc, rok 8 ani režim měření úlevu nemají.
+  const LEH = { od: 5, plus: 0.1, min: 0.2, u: Math.max(0, Math.min(1, +LS.get("xm-santa-leh", 0) || 0)), f: 0 };
+  const lehMix = (a, b) => a + (b - a) * LEH.f;
+  function lehSet(u) {
+    LEH.u = Math.max(0, Math.min(1, Math.round(u * 100) / 100));
+    LS.set("xm-santa-leh", LEH.u);
+  }
+  const K57L = {
     gT: [1.4, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.5, 2.5, 2.4, 2.3, 2.2, 2.1],
     bl: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.6, 1.6, 1.5],
     v: [1, 0.96, 0.93, 0.9, 0.89, 0.89, 0.9, 0.9, 0.9, 0.9, 0.91, 0.92, 0.92],
@@ -11868,11 +11886,12 @@ body.tight .sh-root .sh-grid.k17g {
     gy: [80, 80, 75, 60, 45, 30, 20, 10, 0, 0, 0, 0, 0],
     sN: [0.5, 0.5, 0.45, 0.4, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.75],
   };
+  // <<< K100
   const e57 = (k, tt) => {
     const z = Math.max(0, Math.min(11.999, pas * 3 + (tt == null ? t : tt) / CHT)),
       i = Math.floor(z),
-      a = K57E[k];
-    return a[i] + (a[i + 1] - a[i]) * (z - i);
+      q = (a) => a[i] + (a[i + 1] - a[i]) * (z - i);
+    return lehMix(q(K57E[k]), q(K57L[k])); // K100
   };
   const e57v = (k, v) => (k === "gT" || k === "bl" ? v * e57(k) : k === "gh" ? v + e57("gh") : k === "mL" ? v * e57("len") : k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg" ? v * e57("sN") : v);
   const dfv = (k) => {
@@ -11989,6 +12008,8 @@ body.tight .sh-root .sh-grid.k17g {
     pasSel = Math.floor(secSel / 3);
   }
   function hhSet(a, n) {
+    if (n >= LEH.od) lehSet(LEH.u + LEH.plus); // K100: úleva po opakovaných nárazech, dokončený úsek ji zase ubírá
+    else if (!n && LEH.u) lehSet(LEH.u - LEH.min);
     hh = [a, n];
     LS.set("xm-santa-hh", hh);
   }
@@ -12015,6 +12036,7 @@ body.tight .sh-root .sh-grid.k17g {
     rmT0 = -1;
     rmHit = false;
     LPA.q = -1;
+    LEH.f = yLp() || MER.on ? 0 : LEH.u; // K100
     SPK.length = 0;
     k5Reset();
     seed = (Date.now() % 100000) + 7;
@@ -16542,29 +16564,40 @@ body.tight .sh-root .sh-grid.k17g {
     // K57 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = konec úseku z roku 1). Laděno na bota pro S VYLEPŠENÍMI:
     // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
     // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
-    vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.98 },
-    dN: { 2: [0.8, 0.8, 0.65, 0.6], 3: [0.79, 0.74, 0.57, 0.48], 4: [0.9, 0.85, 0.67, 0.59], 5: [0.9, 0.86, 0.6, 0.5], 6: [0.95, 0.9, 0.66, 0.57], 7: [0.99, 0.94, 0.69, 0.6] }, // K93: od roku 4 lehce hustěji
-    sN: { 2: [0.75, 0.75, 0.7, 0.7], 3: [0.74, 0.73, 0.65, 0.62], 4: [0.77, 0.76, 0.69, 0.67], 5: [0.76, 0.74, 0.62, 0.6], 6: [0.79, 0.77, 0.69, 0.66], 7: [0.8, 0.78, 0.7, 0.67] },
+    vN: { 2: 0.98, 3: 0.99, 4: 1, 5: 1, 6: 1.01, 7: 1.02 },
+    dN: { 2: [1.3, 1.25, 1.02, 0.96], 3: [1.12, 0.92, 0.7, 0.65], 4: [1.15, 1, 0.77, 0.67], 5: [0.96, 0.9, 0.63, 0.53], 6: [1, 0.95, 0.69, 0.6], 7: [1.04, 0.99, 0.72, 0.63] },
+    sN: { 2: [0.95, 0.95, 0.85, 0.85], 3: [0.85, 0.85, 0.75, 0.72], 4: [0.87, 0.87, 0.76, 0.75], 5: [0.82, 0.82, 0.68, 0.66], 6: [0.85, 0.85, 0.73, 0.71], 7: [0.87, 0.87, 0.75, 0.73] },
     lN: { 2: [1, 1, 0.5, 0.5], 3: [1, 1, 0.45, 0.42], 4: [0, 0.4, 0.6, 0.5], 5: [1, 1, 0.42, 0.4], 6: [1, 1, 0.48, 0.46], 7: [1, 1, 0.5, 0.48] },
     cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
     dK7: 0.04, dMx: 2.2,
     // K78 – měkčí roky 2+ (jen příběh; řádek = rok, sloupce = kapitoly): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera
     // pevné brány, len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E) a rok od roku slábne.
     // Rudý měsíc beze změny (yL() = 0). Rok 8 a dál = řádek 7.
-    eN: { 2: { bl: [1.4, 1.4, 1.6, 1.6], gh: [28, 28, 28, 28], len: [0.88, 0.88, 0.88, 0.88] },
+    eN: { 2: { bl: [1.15, 1.15, 1.3, 1.3], gh: [14, 14, 14, 14], len: [0.96, 0.96, 0.95, 0.95] },
+      3: { bl: [1.27, 1.29, 1.46, 1.48], gh: [21, 22, 22, 23], len: [0.92, 0.91, 0.91, 0.9] },
+      4: { bl: [1.25, 1.27, 1.43, 1.45], gh: [19, 20, 21, 22], len: [0.92, 0.92, 0.91, 0.91] },
+      5: { bl: [1.29, 1.31, 1.53, 1.55], gh: [20, 21, 25, 26], len: [0.92, 0.92, 0.9, 0.9] },
+      6: { bl: [1.24, 1.26, 1.48, 1.5], gh: [18, 19, 23, 24], len: [0.92, 0.92, 0.9, 0.9] },
+      7: { bl: [1.23, 1.25, 1.47, 1.49], gh: [17, 18, 23, 23], len: [0.92, 0.92, 0.91, 0.9] } },
+    // K100: lehké hodnoty (K78 / K93), ke kterým se blíží hráč s úlevou
+    L: {
+      vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.98 },
+      dN: { 2: [0.8, 0.8, 0.65, 0.6], 3: [0.79, 0.74, 0.57, 0.48], 4: [0.9, 0.85, 0.67, 0.59], 5: [0.9, 0.86, 0.6, 0.5], 6: [0.95, 0.9, 0.66, 0.57], 7: [0.99, 0.94, 0.69, 0.6] },
+      sN: { 2: [0.75, 0.75, 0.7, 0.7], 3: [0.74, 0.73, 0.65, 0.62], 4: [0.77, 0.76, 0.69, 0.67], 5: [0.76, 0.74, 0.62, 0.6], 6: [0.79, 0.77, 0.69, 0.66], 7: [0.8, 0.78, 0.7, 0.67] },
+      eN: { 2: { bl: [1.4, 1.4, 1.6, 1.6], gh: [28, 28, 28, 28], len: [0.88, 0.88, 0.88, 0.88] },
       3: { bl: [1.41, 1.44, 1.68, 1.72], gh: [29, 30, 31, 33], len: [0.88, 0.87, 0.87, 0.86] },
       4: { bl: [1.36, 1.39, 1.61, 1.65], gh: [26, 27, 29, 30], len: [0.89, 0.88, 0.88, 0.87] },
       5: { bl: [1.39, 1.42, 1.71, 1.75], gh: [27, 29, 32, 34], len: [0.88, 0.88, 0.86, 0.86] },
       6: { bl: [1.33, 1.36, 1.62, 1.66], gh: [24, 26, 29, 30], len: [0.89, 0.89, 0.88, 0.87] },
-      7: { bl: [1.31, 1.34, 1.59, 1.63], gh: [23, 25, 28, 29], len: [0.89, 0.89, 0.88, 0.87] } } };
+      7: { bl: [1.31, 1.34, 1.59, 1.63], gh: [23, 25, 28, 29], len: [0.89, 0.89, 0.88, 0.87] } } } };
   const YVMAX = Y16.VMAX;
-  const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : Y16.vN[Math.min(7, N)]),
+  const yVK = (N) => (K21.fly || N < 2 ? Math.pow(Y16.vK, Math.max(0, N - 2)) : lehMix(Y16.vN[Math.min(7, N)], Y16.L.vN[Math.min(7, N)])),
     ySpK = () => yVK(yP()),
     // K39: roky 3+ mají vlastní tabulky (yL = klíč řádku, 0 = rok 2 a kola Rudého měsíce); Rudý měsíc dál +4 % za kolo
     yL = () => (K21.fly || yP() < 2 ? 0 : Math.min(7, yP())),
     yL7 = () => Math.min(Y16.dMx, 1 + Y16.dK7 * Math.max(0, yP() - 7)),
-    yDnK = () => (K21.fly ? rmCap(rmT()) : R8.fly ? r8Dn() : yL() ? Y16.dN[yL()][pas] * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())), // K82: Rudý měsíc houstne až u stropu rychlosti
-    ySpc = (v) => (R8.fly ? v * (R8P.s0 + r8T() / R8P.sT) : yL() ? v * Y16.sN[yL()][pas] : v + Math.min(Y16.pCap, Y16.pK * yK())),
+    yDnK = () => (K21.fly ? rmCap(rmT()) : R8.fly ? r8Dn() : yL() ? lehMix(Y16.dN[yL()][pas], Y16.L.dN[yL()][pas]) * yL7() : Math.min(Y16.dCap, 1 + Y16.dK * yK())), // K82: Rudý měsíc houstne až u stropu rychlosti
+    ySpc = (v) => (R8.fly ? v * (R8P.s0 + r8T() / R8P.sT) : yL() ? v * lehMix(Y16.sN[yL()][pas], Y16.L.sN[yL()][pas]) : v + Math.min(Y16.pCap, Y16.pK * yK())),
     yLtK = () => (yL() ? Y16.lN[yL()][pas] : k43On() ? Y16.lN[4][pas] : 1), // K60: blesky od kola 4 jako v roce 4
     yCalm = () => (R8.fly ? 0 : yL() ? Y16.cN[yL()] : 0),
     // K21: kolo 1 Rudého měsíce = rok 1 v čase kapitoly (tt), od kola 2 jako rok N
@@ -16626,7 +16659,7 @@ body.tight .sh-root .sh-grid.k17g {
     if (k === "gT") v /= yDnK();
     else if ((k === "sp" || k === "bb" || k === "gate" || k === "lc" || k === "mg") && v > 0) v = Math.min(0.65, ySpc(v));
     else if (R8.fly && (k === "bl" || k === "gh" || k === "mL")) { const T = r8T(), q = (a, b, D) => a + (b - a) * Math.min(1, T / D); v = k === "bl" ? v * q(R8P.bl0, 0.7, R8P.blT) : k === "gh" ? v + q(R8P.gh0, 0, R8P.ghT) : v * q(R8P.len0, 1, R8P.lenT); }
-    else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const e = Y16.eN[yL()]; v = k === "bl" ? v * e.bl[pas] : k === "gh" ? v + e.gh[pas] : v * e.len[pas]; } // K78
+    else if (yL() && (k === "bl" || k === "gh" || k === "mL")) { const w = k === "mL" ? "len" : k, e = lehMix(Y16.eN[yL()][w][pas], Y16.L.eN[yL()][w][pas]); v = k === "gh" ? v + e : v * e; } // K78
     return v;
   }
   // Skóre roku (skóre C): jen postup, plynule. Rok N začíná přesně na konci roku N − 1 (rok 2 na součtu SV = dohraný
@@ -35281,6 +35314,7 @@ body.tight .sh-root .sh-grid.k17g {
       },
       od: () => Object.assign({ nx: (odNx() || {}).id, unl: unl(), nFl }, od()), // K63
       SV: () => ({ SV, SVC }),
+      leh: () => LEH, hhSet, // K100
       e57: () => K57E, // K57: zmírnění roku 1
       e57v,
       // K16: roky (stav a přímá volání)
@@ -35357,6 +35391,7 @@ body.tight .sh-root .sh-grid.k17g {
         }
         if (k === "pas") pasSel = v;
         if (k === "hh") hh = v;
+        if (k === "leh") LEH.u = LEH.f = v; // K100
         if (k === "yr") yr = v;
         if (k === "nFl" || k === "secU" || k === "yr") odSet();
         if (k === "yOld") yOld = v;

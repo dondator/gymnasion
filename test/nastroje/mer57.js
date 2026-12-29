@@ -39,6 +39,7 @@ const inPage = (cfg) => {
     const Y1 = cfg.yr === 1;
     if (Y1) { T.set('yPick', false); T.sec(cfg.s, cfg.s); }
     else { T.sec(12); T.set('yr', cfg.yr); T.set('yOld', 0); T.set('yPick', true); K6.set('yck', cfg.s); K6.yStartSet(cfg.s); }
+    T.set('leh', cfg.leh || 0); // K100: úleva 0 až 1
     T.set('hh', cfg.hh ? [Y1 ? cfg.s : 100 * cfg.yr + cfg.s, 5] : [0, 0]);
     T.start();
     const B16 = T.y16().B;
@@ -128,7 +129,7 @@ if (require.main === module) (async () => {
       if (!P || ++u % 40 === 0) { if (P) await P.browser.close(); P = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 1, 'xm:T-host:lowfx': true }, wait: 600 }); }
       const seed = ((j.seedx || 0) * 500009 + 104729 * j.yr + 31 * j.s + 1009 * (cfg.seed + j.c) + 7) >>> 0, kit = String(j.kit || '0');
       try {
-        const r = await P.page.evaluate(inPage, { n: Math.min(cfg.ch, cfg.n - j.c * cfg.ch), seed, yr: j.yr, s: j.s, lvl: j.lvl || 'pro', K: KIT[kit] || null, mode: cfg.mode, hh: j.hh || 0, head: cfg.head, e57: j.e57 || cfg.e57, y16: j.y16 || cfg.y16 });
+        const r = await P.page.evaluate(inPage, { n: Math.min(cfg.ch, cfg.n - j.c * cfg.ch), seed, yr: j.yr, s: j.s, lvl: j.lvl || 'pro', K: KIT[kit] || null, mode: cfg.mode, hh: j.hh || 0, leh: j.leh != null ? j.leh : cfg.leh || 0, head: cfg.head, e57: j.e57 || cfg.e57, y16: j.y16 || cfg.y16 });
         fs.appendFileSync(cfg.out, r.map((q) => [j.tag || cfg.tag, cfg.mode, j.yr, j.s, j.lvl || 'pro', kit, j.hh || 0, seed, ...q].join(';')).join('\n') + '\n');
         if (P.errs.length) { console.log('chyby', P.errs.slice(0, 3)); P.errs.length = 0; }
       } catch (e) { console.log('znovu', String(e).slice(0, 200)); try { await P.browser.close(); } catch (x) {} P = null; if (!j.re) { j.re = 1; L.push(j); } }

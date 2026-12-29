@@ -285,3 +285,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 - V ostré hře je 1.1.5, všechna SQL (nr11, nr12) puštěná, zkušební verze = ostrá. Nic není rozdělané.
 - Majitel si dává od hry delší pauzu, sám se ozve. Nic nestavět ani nenahrávat.
 - Až se vrátí: 1) přečíst přehled hráčů (`ucitel.html`), 2) co ukázalo pět lidí na zkoušku, 3) vybrat z obrázku pohonů (`podklady/pohony/navrhy-pohonu.jpg`, zatím jen kresby, bez cen a bez SQL), 4) 1.2 = příběh po letech (NAPADY.md). Do té doby jen vážné chyby.
+
+## Stav 29. 12. 2026 – K100 těžší klasika ve zkušební verzi, čeká na vyzkoušení a „ano“
+- README K100. Ostrá hra je pořád 1.1.5. Po „ano“: plné sady, řádek do `NOVE.V`, `vydani.js`. SQL netřeba.
+- Návrhy pohonů (obrázek) majitel dostal 29. 12., zatím nevybral. Přehled hráčů pošle, pak se domlouvá 1.2.
