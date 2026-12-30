@@ -4,7 +4,7 @@ import sys,json,subprocess,re,os
 tag,n,spec=sys.argv[1],int(sys.argv[2]),sys.argv[3]
 cfg=json.load(open(sys.argv[4])) if len(sys.argv)>4 and sys.argv[4]!='-' else {}
 mode=sys.argv[5] if len(sys.argv)>5 else 'zivoty'
-BL={1:list(range(12)),2:list(range(8)),3:[0,2,4,6],4:[0,2,4,6],5:[0,4],6:[0,4],7:[0],8:[0],10:[0]}
+BL={1:list(range(12)),2:list(range(8)),3:[0,2,4,6],4:[0,2,4,6],5:[0,2,4,6],6:[0,2,4,6],7:[0,2,4,6],8:[0],10:[0]}
 jobs=[]
 for g in spec.split(','):
     y,l,k=g.split(':'); y=int(y)

@@ -2142,3 +2142,12 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
   Průměrný hráč (avg) v roce 1: dřív 117, teď bez úlevy 618, s úlevou asi 135. Roky 6 a 7: good bez úlevy asi 900 / 1 370.
 - Průletnost: `prulet.js` n 6, roky 1–7, asi 3 400 s letu na rok, 0 zdí i v nejpřísnějším c. Ladění: `mer57.js` umí `leh` (0 až 1).
 - Neověřeno: skuteční hráči; roky 5–7 pro nejlepší hráče jsou pořád lehčí než rok 1 (mají výbavu).
+
+## K101: rovnoměrná křivka roků, záchytné body po 2 minutách, poctivé 2× (30. 12., zkušební verze)
+- **Měří se nárazy za minutu letu** (bot `x-1.2` s výbavou roku, n 40), ne pokusy: ty rostou i jen delším blokem. Rok 1–7: dřív 0,8 / 1,9 / 1,5 / 1,5 / 0,8 / 0,9 / 1,3, teď **0,8 / 1,5 / 1,7 / 1,9 / 2,4 / 2,9 / 3,5**.
+  Pokusy bota x-1.2 na rok 2–7: 10 / 14 / 24 / 19 / 14 / 27. Bot good bez úlevy od roku 3 stovky až tisíce, s nejvyšší úlevou 16 / 97 / 92 / 95 / 177 (rok 3–7).
+- `Y16.vN / dN / sN / eN` nové (hustota sama tohohle bota skoro nebrzdí, od roku 4 proto roste i rychlost, rok 7 × 1,14). `LEH.cap` = nejvyšší úleva v roce (1 až 0,55).
+- `yBlK`: roky 3–7 mají bod po každé kapitole. **Server: `server/nr13_zachytne_body.sql` spustit PŘED nahráním ostré hry**, jinak server lety z nových bodů odmítne.
+- 2×: `k4X2` přidá ještě jednou celou hodnotu dárku. Žebříček a mapa: rok 8 jen „Rok 8“ (`posR`).
+- Rudý měsíc: otisk `trat.js` shodný. Průletnost `prulet.js` n 3: 0 zdí ve všech rocích (měřeno na těchto hustotách).
+- **Zbývá před vydáním**: v testech přepsat staré hodnoty (test16: 1a, 1b, 2a, 2d, 3a, 8j, 8o, 8s, B2; test35: rok 3, rok 6, text, seznam bloků), plné sady, `NOVE.V`, `vydani.js`.

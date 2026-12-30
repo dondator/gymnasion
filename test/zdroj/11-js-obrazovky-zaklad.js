@@ -391,7 +391,7 @@
   };
   // bloky: [rok, pořadí bloku]; stejné jako mer16.js (yBl)
   // (K39: rok 4 po kapitolách, roky 5 a 6 po dvou kapitolách; vypsáno tady, protože yBl vzniká až níž)
-  const MERB = [2, 3, 4, 5, 6].flatMap((N) => (N === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : [0, 4]).map((h, i) => [N, i, h]));
+  const MERB = [2, 3, 4, 5, 6].flatMap((N) => (N === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 2, 4, 6]).map((h, i) => [N, i, h]));
   if (MER.on) {
     try {
       const L = JSON.parse(window.localStorage.getItem(MER.key));

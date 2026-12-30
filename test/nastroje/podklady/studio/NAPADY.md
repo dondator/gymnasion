@@ -92,3 +92,10 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Komín: blesk hezký, jiskření potom divné → tři nové podoby v náhledu 9 (Komín 1–3), modrobílé, tenké jádro, výboje po jednom.
 - Tunel A NE. Tunel B (Krampus) ano, ale jen ve vánoční verzi. Rozcestí dobré.
 - OTEVŘENÉ: jestli nepřestat s vánoční verzí a nejít rovnou na plnou (celoroční). Doporučeno: vánoční uzavřít malou aktualizací, nová pravidla stavět už jen do plné.
+
+## Rozhodnutí majitele 30. 12. 19:31
+- **Vánoční verze = beta: jen jedna malá aktualizace (1.1.6), pak už jen opravy chyb.** Oznámit to hráčům, nápady a velké změny přijdou až v plné verzi.
+- **Plná verze: nejdřív jen návrhy** (příběh, vzhled, logika, metodika), teprve pak stavět.
+- 1.1.6 = křivka, body po 2 min, 2×, rok 8 (hotovo v testu, K101) + pruh, odpočet, oznámení (`navrhy/aktualizace-1-1-6.jpg`, kód `navrhy/aktualizace-1-1-6.patch`, čeká na výběr A / B).
+- Komín 2 vybrán, ale líp ukázat plochu zásahu; rozbitý komín přestane jiskřit; blesk potřebuje důvod → **hromosvod**: jen domy s ním dostanou zásah (v náhledu 9).
+- Měsíčky = **B zářící měsíček**. Rudý měsíc v plné verzi bez jakéhokoli vylepšení (saně, magnet…), měsíčky jen násobí skóre.

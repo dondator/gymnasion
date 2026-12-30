@@ -49,21 +49,22 @@
     // K57 (ladí se jen tady, řádek = rok, sloupce = Les, Velkoměsto, Nad mraky, Pól; 1 = konec úseku z roku 1). Laděno na bota pro S VYLEPŠENÍMI:
     // vN = rychlost, dN = hustota po kapitolách, sN = násobek podílu zvláštních překážek, lN = násobek podílu dvojitých
     // a trojitých blesků, cN = klid navíc po hranici kapitoly (s). Rok 7 a dál = řádek 7, hustota × (1 + dK7 × (N − 7)), nejvýš × dMx.
-    vN: { 2: 0.98, 3: 0.99, 4: 1, 5: 1, 6: 1.01, 7: 1.02 },
-    dN: { 2: [1.3, 1.25, 1.02, 0.96], 3: [1.12, 0.92, 0.7, 0.65], 4: [1.15, 1, 0.77, 0.67], 5: [0.96, 0.9, 0.63, 0.53], 6: [1, 0.95, 0.69, 0.6], 7: [1.04, 0.99, 0.72, 0.63] },
-    sN: { 2: [0.95, 0.95, 0.85, 0.85], 3: [0.85, 0.85, 0.75, 0.72], 4: [0.87, 0.87, 0.76, 0.75], 5: [0.82, 0.82, 0.68, 0.66], 6: [0.85, 0.85, 0.73, 0.71], 7: [0.87, 0.87, 0.75, 0.73] },
+    // K101 (30. 12.): laděno na NÁRAZY ZA MINUTU letu bota x-1.2 s výbavou, každý rok o kus víc (README K101); od roku 4 znatelně roste i rychlost
+    vN: { 2: 0.98, 3: 1, 4: 1.03, 5: 1.06, 6: 1.09, 7: 1.14 },
+    dN: { 2: [1.03, 0.9, 1.35, 1.08], 3: [1.09, 0.93, 1.2, 1.2], 4: [1.34, 1.16, 1.38, 1.44], 5: [1.2, 1, 1.5, 1.5], 6: [1.36, 1.07, 1.55, 1.53], 7: [1.4, 1.17, 1.55, 1.55] },
+    sN: { 2: [0.95, 0.95, 0.88, 0.88], 3: [0.95, 0.95, 0.88, 0.88], 4: [0.95, 0.95, 0.88, 0.88], 5: [1, 1, 0.92, 0.92], 6: [1, 1, 0.92, 0.92], 7: [1, 1, 0.92, 0.92] },
     lN: { 2: [1, 1, 0.5, 0.5], 3: [1, 1, 0.45, 0.42], 4: [0, 0.4, 0.6, 0.5], 5: [1, 1, 0.42, 0.4], 6: [1, 1, 0.48, 0.46], 7: [1, 1, 0.5, 0.48] },
     cN: { 2: 0, 3: 0, 4: 0, 5: 2, 6: 2, 7: 2 },
     dK7: 0.04, dMx: 2.2,
     // K78 – měkčí roky 2+ (jen příběh; řádek = rok, sloupce = kapitoly): bl = násobek rozestupu koulí, gh = o kolik px je vyšší mezera
     // pevné brány, len = násobek největší délky komínů, visících věcí a trámů. Navazuje na konec zmírnění roku 1 (K57E) a rok od roku slábne.
     // Rudý měsíc beze změny (yL() = 0). Rok 8 a dál = řádek 7.
-    eN: { 2: { bl: [1.15, 1.15, 1.3, 1.3], gh: [14, 14, 14, 14], len: [0.96, 0.96, 0.95, 0.95] },
-      3: { bl: [1.27, 1.29, 1.46, 1.48], gh: [21, 22, 22, 23], len: [0.92, 0.91, 0.91, 0.9] },
-      4: { bl: [1.25, 1.27, 1.43, 1.45], gh: [19, 20, 21, 22], len: [0.92, 0.92, 0.91, 0.91] },
-      5: { bl: [1.29, 1.31, 1.53, 1.55], gh: [20, 21, 25, 26], len: [0.92, 0.92, 0.9, 0.9] },
-      6: { bl: [1.24, 1.26, 1.48, 1.5], gh: [18, 19, 23, 24], len: [0.92, 0.92, 0.9, 0.9] },
-      7: { bl: [1.23, 1.25, 1.47, 1.49], gh: [17, 18, 23, 23], len: [0.92, 0.92, 0.91, 0.9] } },
+    eN: { 2: { bl: [1.26, 1.26, 1.39, 1.39], gh: [18, 18, 18, 18], len: [0.92, 0.92, 0.92, 0.92] },
+      3: { bl: [1.25, 1.26, 1.41, 1.43], gh: [17, 18, 19, 20], len: [0.93, 0.92, 0.92, 0.92] },
+      4: { bl: [1.18, 1.19, 1.31, 1.32], gh: [13, 14, 14, 15], len: [0.95, 0.94, 0.94, 0.94] },
+      5: { bl: [1.18, 1.19, 1.32, 1.34], gh: [12, 13, 14, 15], len: [0.95, 0.95, 0.94, 0.94] },
+      6: { bl: [1.13, 1.14, 1.24, 1.25], gh: [9, 10, 11, 11], len: [0.96, 0.96, 0.95, 0.95] },
+      7: { bl: [1.09, 1.1, 1.18, 1.19], gh: [7, 8, 8, 9], len: [0.97, 0.97, 0.96, 0.96] } },
     // K100: lehké hodnoty (K78 / K93), ke kterým se blíží hráč s úlevou
     L: {
       vN: { 2: 0.95, 3: 0.95, 4: 0.96, 5: 0.96, 6: 0.97, 7: 0.98 },
@@ -161,7 +162,7 @@
   // Vrací { N, i, nm, u, pc, home }: i = čtvereček pasáže (0–11, 12 = doma, obrázek lpSvg), nm = jméno pasáže, u = podíl
   // této pasáže (stejně jako panel za letu a po letu), pc = celá procenta. Nezávisí na právě hraném letu ani
   // na Rudém měsíci. Bez skóre vrací null (kdo volá, ukáže číslo jako dřív).
-  const yBlK = (N) => (N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 4 ? [0, 2, 4, 6] : N <= 7 ? [0, 4] : [0]); // K93: rok 7 má záchytný bod v polovině jako roky 5 a 6
+  const yBlK = (N) => (N <= 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : N <= 7 ? [0, 2, 4, 6] : [0]); // K101: roky 3 až 7 mají záchytný bod po každé kapitole (2 min); server nr_body (nr13)
   function postupAt(N, s) {
     if (N === 8) {
       const c = Math.floor(Math.max(0, s) / 30) % 4;
@@ -188,6 +189,7 @@
   }
   // K62: poloha pasáže v roce „3/8“ (rok 1 má 12 pasáží, další roky 8); všude u názvu pasáže
   const posT = (o) => (o.s8 != null ? "na vteřiny" : o.k + "/" + o.n);
+  const posR = (o) => (o.s8 != null ? "" : " · " + posT(o)); // K101: v roce 8 jen „Rok 8“, vteřiny jsou vpravo
   const posP = (o) => (o.s8 != null ? o.s8 + "\u00a0s" : o.pc + "\u00a0%"); // K93: v roce 8 vteřiny místo procent
   function postupSc(sc) {
     sc = Math.floor(+sc);
@@ -208,7 +210,7 @@
   // řádek „obrázek pasáže v rámečku barvy roku · Rok N · název · NN %“; o = výsledek postupSc, c = další třída (rozměry podle místa)
   const pzB = (N) => "rk" + Math.max(1, Math.min(6, N)); // třída s barvou roku (--rc lem a rámeček, --rt písmo)
   function pzH(o, c) {
-    return '<span class="pz ' + pzB(o.N) + (c ? " " + c : "") + '" title="Rok ' + o.N + " · " + posT(o) + " · " + o.nm + " · " + posP(o) + '"><svg viewBox="0 0 64 60">' + lpSvg(o.i) + '</svg><i class="pzr">Rok ' + o.N + " · " + posT(o) + '</i><span class="pzn">' + o.nm + '</span><span class="pzp">' + posP(o) + "</span></span>";
+    return '<span class="pz ' + pzB(o.N) + (c ? " " + c : "") + '" title="Rok ' + o.N + posR(o) + " · " + o.nm + " · " + posP(o) + '"><svg viewBox="0 0 64 60">' + lpSvg(o.i) + '</svg><i class="pzr">Rok ' + o.N + posR(o) + '</i><span class="pzn">' + o.nm + '</span><span class="pzp">' + posP(o) + "</span></span>";
   }
   // <<< K41
   // Záchytné body roku: ycU = nejdál odemčený začátek bloku v aktuálním roce (půlka 0–7), ySel = odkud startuje další

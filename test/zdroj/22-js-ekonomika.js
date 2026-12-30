@@ -597,6 +597,13 @@
     return K4S.lk === "mag" ? "x2" : "mag";
   }
   // --- každý sebraný dárek: cennější dárky (víc dárků do pytle) a měřič bonusu
+  // K101: 2× přidá ještě jednou celou hodnotu dárku (i s vylepšením), zbytek po desetinách se střádá
+  function k4X2() {
+    K4S.ax = (K4S.ax || 0) + EF.gval(lvF("gval"));
+    const n = Math.floor(K4S.ax + 1e-6);
+    K4S.ax -= n;
+    gAdd(n, "x2");
+  }
   function k4Gift() {
     const e = EF.gval(lvF("gval")) - 1;
     if (e > 0) {

@@ -12,7 +12,7 @@ const KIT = {
   2: { upl: 1, head: 1, sh: 1, rev: 1 }, 3: { upl: 2, head: 1, sh: 1, rev: 1 }, 4: { upl: 3, head: 1, sh: 1, rev: 1 },
   5: { upl: 4, head: 1, sh: 2, rev: 1 }, 6: { upl: 4, head: 1, sh: 2, rev: 2 }, 7: { upl: 5, head: 1, sh: 2, rev: 2 },
 };
-const BL = { 1: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 2, 4, 6], 5: [0, 4], 6: [0, 4], 7: [0, 4], 8: [0], 10: [0] };
+const BL = { 1: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2: [0, 1, 2, 3, 4, 5, 6, 7], 3: [0, 2, 4, 6], 4: [0, 2, 4, 6], 5: [0, 2, 4, 6], 6: [0, 2, 4, 6], 7: [0, 2, 4, 6], 8: [0], 10: [0] };
 const inPage = (cfg) => {
   const T = window.__t, K6 = window.__k6;
   // nc = „nováček“ (K57): mezi avg a nov, seřízený na úsek 1.2 dnešního roku 1 = něco přes 20 pokusů

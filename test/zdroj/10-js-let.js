@@ -838,7 +838,7 @@
         v92Gift(p); // K92: výzva „všechny dárky v úseku“
         add(gV(), "gift");
         k4Gift();
-        if (x2T > 0) gAdd(1, "x2");
+        if (x2T > 0) k4X2(); // K101: 2× zdvojnásobí i cennější dárek (dřív jen + 1)
         k5Add(1, "gift");
         juice("gift", p.x, p.y);
         spkGift(p.x, p.y);

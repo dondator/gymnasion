@@ -289,3 +289,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 29. 12. 2026 – K100 těžší klasika ve zkušební verzi, čeká na vyzkoušení a „ano“
 - README K100. Ostrá hra je pořád 1.1.5. Po „ano“: plné sady, řádek do `NOVE.V`, `vydani.js`. SQL netřeba.
 - Návrhy pohonů (obrázek) majitel dostal 29. 12., zatím nevybral. Přehled hráčů pošle, pak se domlouvá 1.2.
+
+## Stav 30. 12. 2026 večer
+- Vánoční hra se uzavírá aktualizací 1.1.6 (README K101 + NAPADY „Rozhodnutí 30. 12. 19:31“). Čeká na výběr pruhu a odpočtu a na „ano“ do ostré hry; před tím SQL nr13.
+- Potom jen návrhy plné verze, nic nestavět.

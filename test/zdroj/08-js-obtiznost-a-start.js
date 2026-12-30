@@ -262,7 +262,8 @@
   // >>> K100 – TĚŽŠÍ KLASIKA S ÚLEVOU (29. 12.): K57E a Y16.vN / dN / sN / eN = plná obtížnost, K57L a Y16.L = lehké hodnoty z K78 / K93.
   // LEH.u (0 až 1) = úleva hráče: od LEH.od nárazů za sebou ve stejném úseku (hh) přidá každý další náraz LEH.plus, dokončený úsek ubere LEH.min.
   // Za letu platí LEH.f (zmrazená na startu), takže se trať uprostřed letu nezmění. Rudý měsíc, rok 8 ani režim měření úlevu nemají.
-  const LEH = { od: 5, plus: 0.1, min: 0.2, u: Math.max(0, Math.min(1, +LS.get("xm-santa-leh", 0) || 0)), f: 0 };
+  const LEH = { od: 5, plus: 0.1, min: 0.2, cap: [1, 1, 1, 1, 0.95, 0.85, 0.7, 0.55], // K101: cap = nejvyšší úleva v roce (konec příběhu zůstává těžký)
+    u: Math.max(0, Math.min(1, +LS.get("xm-santa-leh", 0) || 0)), f: 0 };
   const lehMix = (a, b) => a + (b - a) * LEH.f;
   function lehSet(u) {
     LEH.u = Math.max(0, Math.min(1, Math.round(u * 100) / 100));
@@ -427,7 +428,7 @@
     rmT0 = -1;
     rmHit = false;
     LPA.q = -1;
-    LEH.f = yLp() || MER.on ? 0 : LEH.u; // K100
+    LEH.f = yLp() || MER.on ? 0 : LEH.u * LEH.cap[yMode ? Math.min(7, yP()) : 1]; // K100
     SPK.length = 0;
     k5Reset();
     seed = (Date.now() % 100000) + 7;
