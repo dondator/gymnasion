@@ -1,0 +1,199 @@
+diff -u -r zdroj/09-js-prekazky.js /home/claude/exp/zdroj/09-js-prekazky.js
+--- zdroj/09-js-prekazky.js	2026-12-29 18:25:01.438993864 +0100
++++ /home/claude/exp/zdroj/09-js-prekazky.js	2026-12-30 10:34:59.280716414 +0100
+@@ -646,7 +646,154 @@
+     return { ys, w: wn, w0: wn, s: 0, hit: false, sd: Math.floor(rnd() * 997) };
+   }
+   // krok nových hrozeb; vrací true = konec letu (náraz)
++  // ===== NÁVRH BLESKY (30. 12., jen náhled): druhy blesků, mlha s ozvěnou, světla. XB.m = co právě běží, "" = hra beze změny =====
++  const XB = { m: "", k: "", lv: 0, q: 1.2, ph: 0, n: 0, hits: 0, tu: null, ga: [], hu: null, last: "", prev: [], pu: 0, T: 0 };
++  const XBL = [74, 147, 220, 293, 366, 438];
++  function xbSet(m, lv) {
++    Object.assign(XB, { m, lv, k: "", q: 1, ph: 0, n: 0, hits: 0, tu: null, ga: [], hu: null, prev: [], pu: 0, T: 0 });
++    LT.cur = null; LT.ph = 0; obs = []; balls = []; prs = []; lcs = [];
++    nextObs = dist + 500;
++  }
++  const xbClear = () => !balls.length && !obs.some((o) => o.x > PX - 70);
++  const xbHold = (v) => { nextObs = Math.max(nextObs, dist + v * 0.7); nextBall = Math.max(nextBall, t + 2.5); };
++  // úrovně, kam udeří: n z šesti, aspoň dvě sousední volné, nikdy stejná sestava jako minule; na hráče se nekouká
++  function xbPick(n) {
++    for (let i = 0; i < 60; i++) {
++      const a = XBL.map((q, j) => j).sort(() => rnd() - 0.5).slice(0, n).sort((x, y) => x - y), s = a.join("");
++      let free = false;
++      for (let j = 0; j < 5; j++) if (!a.includes(j) && !a.includes(j + 1)) free = true;
++      if (!free || XB.prev.includes(s)) continue;
++      XB.prev = [s].concat(XB.prev).slice(0, 3);
++      return a.map((j) => XBL[j]);
++    }
++    return [XBL[0], XBL[5]];
++  }
++  function xbZap(hl) {
++    SFX.play("zap");
++    if (hl) SFX.play("thunder");
++    FX.fl = Math.max(FX.fl, hl ? 0.34 : 0.16); FX.flc = "224,231,255"; FX.sh = Math.max(FX.sh || 0, hl ? 5 : 2);
++  }
++  const xbTu = (u) => { const e = XB.tu; return e.c0 + e.A * (Math.sin(u * e.w + e.f) * 0.7 + Math.sin(u * e.w * 1.73 + e.g) * 0.3); };
++  const xbGap = (u) => { const e = XB.tu, k = Math.min(1, Math.max(0, Math.min(u, e.D - u) / 0.8)); return e.h + (1 - k) * 150; };
++  const xbEnd = (q) => { XB.k = ""; XB.q = q; XB.tu = XB.hu = null; XB.ga = []; LT.cur = null; };
++  function xbStep(dt, v) {
++    const L = XB.lv; LT.ph = 0; LT.frz = true; lcs = []; XB.T += dt;
++    let dark = 0;
++    // zásah běžným bleskem (LT.cur kreslí ltDraw)
++    const b = LT.cur;
++    if (b && b.w > 0) { b.w -= dt; if (b.w <= 0) { b.s = b.S; xbZap(XB.k !== "rytmus"); } }
++    else if (b) { b.s -= dt; for (const q of b.ys) if (Math.abs(y - q) < LT.thr) { npx = PX; npy = q; hit(PX, q); } if (b.s <= 0) LT.cur = null; }
++    // komíny: blesk uhodí do komína a kolem vršku chvíli jiskří
++    if (XB.m === "komin" || (XB.m === "vse" && !XB.k)) for (const o of obs) {
++      if (o.k !== "ch" || o.gone) continue;
++      const tp = o.y - o.len / 2;
++      if (o.xb == null && (o.x - PX) / v < 1.75) o.xb = tp > 215 && !obs.some((q) => q !== o && Math.abs(q.x - o.x) < 230) && rnd() < (L ? 0.95 : 0.75) ? 1 : 0, (o.xt = 0.6);
++      if (o.xb === 1 && (o.xt -= dt) <= 0) { o.xb = 2; xbZap(1); }
++      if (o.xb === 2 && Math.hypot(o.x - PX, tp - 8 - y) < (L ? 78 : 66)) { npx = o.x; npy = tp; hit(o.x, tp); }
++    }
++    if (!XB.k) {
++      if (XB.m === "mlha") { XB.pu += dt; if (XB.pu > (L ? 2.7 : 2)) { XB.pu = 0; SFX.play("whoosh"); } }
++      else if (XB.m !== "komin" && (XB.q -= dt) <= 0) {
++        const A = ["rytmus", "lovec", "tunel", "vice"].filter((q) => q !== XB.last);
++        XB.k = XB.last = XB.m === "vse" ? A[Math.floor(rnd() * A.length)] : XB.m;
++        XB.ph = 0; XB.n = 0; XB.w = 0;
++      }
++    } else if (XB.k === "lovec") {
++      dark = 0.7;
++      const h = XB.hu || (XB.hu = { y: 256, q: L ? 1.1 : 1.6, s: 0 });
++      nextBall = Math.max(nextBall, t + 2.5);
++      if (h.s === 0) {
++        h.y += (y - h.y) * Math.min(1, dt * 5); h.q -= dt;
++        nextObs = Math.max(nextObs, dist + (h.q < 0.7 ? v * 0.4 : 0));
++        if (h.q <= 0 && !obs.some((o) => o.x > PX - 60 && o.x < PX + v * 1.05)) { h.s = 1; h.q = L ? 0.42 : 0.55; h.y = Math.max(70, Math.min(442, h.y)); SFX.play("tick"); }
++      } else if (h.s === 1) { h.q -= dt; if (h.q <= 0) { h.s = 2; h.q = 0.32; xbZap(1); } }
++      else { if (Math.abs(y - h.y) < LT.thr + 6) { npx = PX; npy = h.y; hit(PX, h.y); } if ((h.q -= dt) <= 0) { XB.hu = null; if (++XB.n >= (L ? 4 : 3)) xbEnd(3.5); } }
++    } else {
++      xbHold(v); dark = 1;
++      if (XB.ph === 0) { if (xbClear()) { XB.ph = 1; XB.w = 0.2; } }
++      else if (XB.k === "rytmus") {
++        if (!LT.cur && (XB.w -= dt) <= 0) {
++          if (XB.n++ >= (L ? 9 : 6)) xbEnd(3);
++          else { const w = L ? 0.5 : 0.68; LT.cur = { ys: xbPick(L ? 3 : 2), w, w0: w, s: 0, S: 0.16, sd: Math.floor(rnd() * 997) }; XB.w = 0.05; }
++        }
++      } else if (XB.k === "vice") {
++        if (!LT.cur && (XB.w -= dt) <= 0) {
++          if (XB.n++ >= 3) xbEnd(3);
++          else { const w = L ? 0.95 : 1.25; LT.cur = { ys: xbPick(L ? 4 : 3), w, w0: w, s: 0, S: 0.36, sd: Math.floor(rnd() * 997) }; XB.w = 0.22; }
++        }
++      } else if (XB.k === "tunel") {
++        if (!XB.tu) {
++          XB.tu = { u: -(VW - PX) / v, D: L ? 7 : 5, h: L ? 78 : 98, A: L ? 120 : 85, w: L ? 1.9 : 1.45, c0: 256, f: rnd() * 6, g: rnd() * 6, z: 0 };
++          for (let u = 0.5; u < XB.tu.D - 0.4; u += 0.13) prs.push({ x: PX + (u - XB.tu.u) * v, y: xbTu(u), c: Math.floor(rnd() * 3), r: -1, z: zi });
++          SFX.play("thunder", 0.4);
++        }
++        const e = XB.tu; e.u += dt;
++        if (e.u > 0 && e.u < e.D) { const c = xbTu(e.u), h = xbGap(e.u); if (Math.abs(y - c) > h - 20) { npx = PX; npy = y > c ? c + h : c - h; hit(PX, npy); } if ((e.z -= dt) <= 0) { e.z = 0.9; SFX.play("zap", 0.25); } }
++        if (e.u > e.D + 0.3) xbEnd(3);
++      } else if (XB.k === "svetla") {
++        const B = L ? 0.62 : 0.85;
++        if (!XB.ga.length && !XB.n) { XB.n = 1; let k = Math.ceil((XB.T + (VW - PX) / v + 0.6) / B); for (let i = 0; i < (L ? 7 : 5); i++) { XB.ga.push({ at: (k + 0.5) * B, x: 0 }); k += 2 + Math.floor(rnd() * 2); } }
++        for (const o of XB.ga) { o.x = PX + (o.at - XB.T) * v; if (Math.abs(o.x - PX) < 16 && (Math.floor(XB.T / B) % 2 ? y > 256 : y < 256)) { npx = PX; npy = y; hit(PX, y); } }
++        XB.up = Math.floor(XB.T / B) % 2 === 0; XB.fr = (XB.T / B) % 1;
++        if (XB.up !== XB.up0) { XB.up0 = XB.up; SFX.play("tick"); }
++        if (XB.ga.length && XB.ga[XB.ga.length - 1].x < -40) xbEnd(2.5);
++      }
++    }
++    LT.dark += (dark - LT.dark) * Math.min(1, dt * 2.2);
++    return false;
++  }
++  const xbLine = (P, r, al) => {
++    const fr = Math.floor(flame * 24), go = (w, c, d) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => g.lineTo(p[0] + (r === 1 ? (k6h(i * 7, fr) - 0.5) * 22 : 0), p[1] + d + (r === 1 ? 0 : (k6h(i, fr) - 0.5) * 16))); g.stroke(); };
++    g.save(); g.globalAlpha = al == null ? 1 : al; g.lineCap = g.lineJoin = "round";
++    go(15, AK.sh, 5); go(15, AK.or, 0); go(9, AK.y, 0); go(4, AK.w, 0); g.restore();
++  };
++  function xbDraw() {
++    if (!XB.m) return;
++    for (const o of obs) {
++      if (!o.xb || o.gone) continue;
++      const tp = o.y - o.len / 2 - 8, r = XB.lv ? 78 : 66;
++      if (o.xb === 1) {
++        const on = Math.floor(flame * 12) % 2; g.save(); g.fillStyle = "rgba(255,210,31,.2)"; g.fillRect(o.x - 20, VT, 40, tp - VT);
++        g.setLineDash([22, 14]); g.lineDashOffset = -flame * 260; g.strokeStyle = on ? AK.w : AK.y; g.lineWidth = 5; g.beginPath(); g.moveTo(o.x, VT); g.lineTo(o.x, tp); g.stroke(); g.restore(); akWarn(o.x, 150, 0);
++      } else {
++        o.xs = (o.xs || 0) + 1 / 60;
++        if (o.xs < 0.28) { const P = []; for (let q = VT; q < tp; q += 34) P.push([o.x, q]); P.push([o.x, tp]); xbLine(P, 1); }
++        g.save(); g.fillStyle = "rgba(255,210,31,.22)"; g.beginPath(); g.arc(o.x, tp, r - 14, 0, 7); g.fill(); g.restore();
++        const fr = Math.floor(flame * 18), P = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * 6.2832, q = r - 16 + (k6h(i % 14, fr) - 0.5) * 26; P.push([o.x + Math.cos(a) * q, tp + Math.sin(a) * q]); }
++        g.save(); g.lineJoin = "round"; for (const [w, c] of [[9, AK.or], [5, AK.y], [2, AK.w]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p) => g.lineTo(p[0], p[1])); g.stroke(); } g.restore();
++      }
++    }
++    if (XB.tu) {
++      const e = XB.tu, v = speed();
++      for (const s of [-1, 1]) { const P = []; for (let x = -20; x <= VW + 40; x += 40) { const u = e.u + (x - PX) / v; if (u >= 0 && u <= e.D) P.push([x, xbTu(u) + s * xbGap(u)]); } if (P.length > 1) xbLine(P, 0); }
++    }
++    const h = XB.hu;
++    if (h) {
++      const P = []; for (let x = -10; x <= VW + 60; x += 60) P.push([x, h.y]);
++      if (h.s === 2) xbLine(P, 0);
++      else {
++        const l = h.s === 1; g.save(); g.fillStyle = l ? "rgba(240,48,58,.34)" : "rgba(240,48,58,.12)"; g.fillRect(0, h.y - 26, VW, 52);
++        g.strokeStyle = l ? "#fff" : AK.r; g.lineWidth = l ? 5 : 3; if (!l) { g.setLineDash([22, 14]); g.lineDashOffset = -flame * 160; } g.beginPath(); g.moveTo(0, h.y); g.lineTo(VW, h.y); g.stroke(); g.setLineDash([]);
++        const r = l ? 34 : 46 + 5 * Math.sin(flame * 9); g.strokeStyle = l ? "#fff" : AK.r; g.lineWidth = 5; g.beginPath(); g.arc(PX, h.y, r, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; g.beginPath(); g.moveTo(PX + Math.cos(a) * (r - 10), h.y + Math.sin(a) * (r - 10)); g.lineTo(PX + Math.cos(a) * (r + 12), h.y + Math.sin(a) * (r + 12)); g.stroke(); } g.restore();
++        if (l) akWarn(VW - 40, h.y, 0);
++      }
++    }
++    for (const o of XB.ga) {
++      if (o.x < -40 || o.x > VW + 40) continue;
++      g.save(); g.strokeStyle = AK.sh; g.lineWidth = 5; g.beginPath(); g.moveTo(o.x, VT); g.lineTo(o.x, GROUND); g.stroke();
++      for (let q = 48, i = 0; q < GROUND - 4; q += 30, i++) { const on = q < 256 === XB.up, bl = on && XB.fr > 0.72 && Math.floor(flame * 16) % 2; if (on) { g.fillStyle = "rgba(255,210,31,.28)"; g.beginPath(); g.arc(o.x, q, 23, 0, 7); g.fill(); } g.fillStyle = AK.sh; g.beginPath(); g.arc(o.x, q + 2, 13, 0, 7); g.fill(); g.fillStyle = on && !bl ? ["#FFD21F", "#F0303A", "#1FBF74", "#fff"][i % 4] : "#3A4A85"; g.beginPath(); g.arc(o.x, q, 11, 0, 7); g.fill(); }
++      g.restore();
++    }
++    if (XB.m === "mlha") {
++      const R = XB.pu * 950, gr = g.createRadialGradient(PX, y, 0, PX, y, 1300);
++      for (let i = 0; i <= 26; i++) { const r = i * 50; let a = Math.max(0, Math.min(1, (r - 150) / 130)); const s = (R - r) / 950; if (s > -0.03) a *= Math.min(1, Math.max(0, (s - 0.45) / 0.75)); gr.addColorStop(r / 1300, "rgba(84,98,150," + (a * 0.95).toFixed(3) + ")"); }
++      g.fillStyle = gr; g.fillRect(0, VT, VW, VB - VT);
++      if (R < 1300) { g.save(); g.strokeStyle = "rgba(255,255,255," + Math.max(0, 0.85 - R / 1500) + ")"; g.lineWidth = 6; g.beginPath(); g.arc(PX, y, Math.max(1, R), 0, 7); g.stroke(); g.restore(); }
++      for (const p of prs) { g.globalAlpha = Math.max(0.12, 1 - Math.abs(p.x - PX) / 700); present(p); } g.globalAlpha = 1;
++    }
++  }
+   function k6Step(dt, v) {
++    if (XB.m) return xbStep(dt, v);
+     if (K6.ban) k13BanStep(dt);
+     for (const o of obs) if (o.mg) mgUpd(o);
+     for (const c of lcs) {
+@@ -948,6 +1095,7 @@
+       return;
+     }
+     ltDraw();
++    xbDraw();
+     for (const c of lcs) lcDraw(c);
+   }
+   // obrázek na cedulku (malý, kolem bodu 0,0 v rámečku asi 44 × 44)
+diff -u -r zdroj/10-js-let.js /home/claude/exp/zdroj/10-js-let.js
+--- zdroj/10-js-let.js	2026-12-29 18:25:01.438993864 +0100
++++ /home/claude/exp/zdroj/10-js-let.js	2026-12-30 10:33:17.189637480 +0100
+@@ -323,6 +323,7 @@
+   }
+   function hit(ox, oy) {
+     // vrací true = konec
++    if (XB.m) { if (invT <= 0) { XB.hits++; invT = 1.3; juice("hit"); FX.sh = Math.max(FX.sh || 0, 7); } return false; }
+     if (boostTo > 0 || tScn || (location.protocol === "file:" && window.__god)) return false;
+     if (sledT > 0) {
+       add(5, "smash");
+diff -u -r zdroj/34-js-hud.js /home/claude/exp/zdroj/34-js-hud.js
+--- zdroj/34-js-hud.js	2026-12-29 18:25:01.442993865 +0100
++++ /home/claude/exp/zdroj/34-js-hud.js	2026-12-30 10:33:35.219991403 +0100
+@@ -401,6 +401,7 @@
+   }
+   // K61: ve vlně blesků postup stojí: pruh ztmavne a na jeho konci bliká odznak s bleskem
+   function lpStop(x, yy, w, h, u) {
++    if (XB.m) return;
+     const a = Math.max(0, Math.min(1, (LT.dark - 0.25) * 2));
+     if (a < 0.02) return;
+     const ga = g.globalAlpha,
+diff -u -r zdroj/36-js-testovaci-rozhrani.js /home/claude/exp/zdroj/36-js-testovaci-rozhrani.js
+--- zdroj/36-js-testovaci-rozhrani.js	2026-12-29 18:52:39.978228650 +0100
++++ /home/claude/exp/zdroj/36-js-testovaci-rozhrani.js	2026-12-30 10:33:17.190132753 +0100
+@@ -29,6 +29,7 @@
+       },
+       od: () => Object.assign({ nx: (odNx() || {}).id, unl: unl(), nFl }, od()), // K63
+       SV: () => ({ SV, SVC }),
++      xb: () => XB, xbSet,
+       leh: () => LEH, hhSet, // K100
+       e57: () => K57E, // K57: zmírnění roku 1
+       e57v,

@@ -70,3 +70,11 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Obrácená tíže: otočí se i postava. Tma: u postavy vidět, kousek dál tlumeně, pak nic; dárky napovídají cestu jen jemně a až zblízka.
 - Rozcestí nesmí být vždycky stejné. Ptá se na další pravidla / režimy.
 - Blesky: neuměl si druhy představit, dostal pohyblivé schéma (tunel, rytmus, úder do komína, lovec). 2×: myslel si, že zvedá skóre; ptá se, kde by to dávalo smysl.
+
+## Rozhodnutí majitele 30. 12. 10:30 (hru zatím nestavět, jen návrhy k prohlédnutí)
+- Blesky po letech: 1 do překážek, 2 krátký rytmus, 3 lovec, 4 všechno dohromady, 5 tunel, 6 něco nového (nevymyšleno), 7 vše. V tunelu nesmí být překážky, rytmus nesmí padat na stejná místa.
+  Dnešní blesk zůstává, ale později víc než dvě čáry, těžší a NEZÁVISLE na poloze hráče. Všechno si chce nejdřív vyzkoušet.
+- 2×: souhlas (klasika poctivý dvojnásobek dárků, Rudý měsíc zdvojnásobí úlomky). Úlomky A „střípky měsíce“: tři podoby v `navrhy/ulomky-3-navrhy.jpg` (srpek, kámen, dílek), čeká na výběr.
+- Tma: líbí se, pořádně promyslet, ať není otravná. Rozcestí: líbí se, zkratka má být těžší, důležité je dobře udělat samotné rozdělení.
+- Honička ano. Lavina případně později. Ozvěna (duch) ne. Světla nepochopil, mlha s ozvěnou ho zajímá → obojí je v náhledu.
+- Náhled `nahled-9-blesky.html` (scénář `nahledy/9-blesky.js`): prototyp MIMO hru, změny proti `zdroj/` z 30. 12. jsou v `navrhy/blesky-xb.patch` (`patch -p0` v kopii složky). Bot se vyhnul všem druhům, u tunelu 2–5 zásahů za 3 min.
