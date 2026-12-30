@@ -12832,7 +12832,7 @@ window.__NAHLED = true;
   const XB = { m: "", k: "", lv: 0, q: 1.2, ph: 0, n: 0, hits: 0, tu: null, ga: [], hu: null, last: "", prev: [], pu: 0, T: 0 };
   const XBL = [74, 147, 220, 293, 366, 438];
   function xbSet(m, lv) {
-    Object.assign(XB, { m, lv, k: "", q: 1, ph: 0, n: 0, hits: 0, tu: null, ga: [], hu: null, prev: [], pu: 0, T: 0 });
+    Object.assign(XB, { m, lv, k: "", q: 1, ph: 0, n: 0, hits: 0, tu: null, ga: [], hu: null, bo: null, bl: 0, da: 0, prev: [], pu: 0, T: 0 });
     LT.cur = null; LT.ph = 0; obs = []; balls = []; prs = []; lcs = [];
     nextObs = dist + 500;
   }
@@ -12855,9 +12855,14 @@ window.__NAHLED = true;
     if (hl) SFX.play("thunder");
     FX.fl = Math.max(FX.fl, hl ? 0.34 : 0.16); FX.flc = "224,231,255"; FX.sh = Math.max(FX.sh || 0, hl ? 5 : 2);
   }
-  const xbTu = (u) => { const e = XB.tu; return e.c0 + e.A * (Math.sin(u * e.w + e.f) * 0.7 + Math.sin(u * e.w * 1.73 + e.g) * 0.3); };
-  const xbGap = (u) => { const e = XB.tu, k = Math.min(1, Math.max(0, Math.min(u, e.D - u) / 0.8)); return e.h + (1 - k) * 150; };
-  const xbEnd = (q) => { XB.k = ""; XB.q = q; XB.tu = XB.hu = null; XB.ga = []; LT.cur = null; };
+  const xbT0 = (u) => { const e = XB.tu; return e.c0 + e.A * (Math.sin(u * e.w + e.f) * 0.7 + Math.sin(u * e.w * 1.73 + e.g) * 0.3); };
+  const xbTu = (u) => { const e = XB.tu; if (e.kr) return xbT0(u); const k = Math.floor(u / e.st) * e.st, q = (u - k) / e.st; return xbT0(k) * (1 - q) + xbT0(k + e.st) * q; };
+  const xbG0 = (u) => { const e = XB.tu, k = Math.min(1, Math.max(0, Math.min(u, e.D - u) / 0.8)); return e.h + (1 - k) * 110; };
+  const xbGap = (u) => { const e = XB.tu; if (e.kr) return xbG0(u); const k = Math.floor(u / e.st) * e.st, q = (u - k) / e.st; return xbG0(k) * (1 - q) + xbG0(k + e.st) * q; };
+  const xbBo = (o, d) => { const q = (((d * o.sl + o.ph) % 2) + 2) % 2; return [VW + 30 - d, 60 + 396 * (q < 1 ? q : 2 - q)]; };
+  const xbEnd = (q) => { XB.k = ""; XB.q = q; XB.tu = XB.hu = null; XB.ga = []; XB.bo = null; LT.cur = null; };
+  // svítí žárovka ve výšce q? půlka se rozsvěcuje od okraje do středu, chvíli drží a stejně zhasíná
+  const xbOn = (q, m) => { if (XB.up !== q < 256) return false; const f = XB.fr, k = f < 0.38 ? f / 0.38 : f > 0.72 ? (1 - f) / 0.28 : 1, e = q < 256 ? (q - 34) / 222 : (478 - q) / 222; return e < k * 1.05 - (m || 0) / 222; };
   function xbStep(dt, v) {
     const L = XB.lv; LT.ph = 0; LT.frz = true; lcs = []; XB.T += dt;
     let dark = 0;
@@ -12869,14 +12874,19 @@ window.__NAHLED = true;
     if (XB.m === "komin" || (XB.m === "vse" && !XB.k)) for (const o of obs) {
       if (o.k !== "ch" || o.gone) continue;
       const tp = o.y - o.len / 2;
-      if (o.xb == null && (o.x - PX) / v < 1.75) o.xb = tp > 215 && !obs.some((q) => q !== o && Math.abs(q.x - o.x) < 230) && rnd() < (L ? 0.95 : 0.75) ? 1 : 0, (o.xt = 0.6);
-      if (o.xb === 1 && (o.xt -= dt) <= 0) { o.xb = 2; xbZap(1); }
-      if (o.xb === 2 && Math.hypot(o.x - PX, tp - 8 - y) < (L ? 78 : 66)) { npx = o.x; npy = tp; hit(o.x, tp); }
+      if (o.xb == null && (o.x - PX) / v < 1.75) o.xb = tp > 215 && !obs.some((q) => q !== o && Math.abs(q.x - o.x) < 230) && rnd() < 0.95 ? 1 : 0, (o.xt = 0.7);
+      if (o.xb === 1 && (o.xt -= dt) <= 0) {
+        o.xb = 2; o.xs = 0; xbZap(1); juice("smash", o.x, tp);
+        for (let i = 0; i < (lowFx ? 6 : 18); i++) { const a = -Math.PI * rnd(), q = 120 + rnd() * 260; parts.push({ x: o.x, y: tp - 8, vx: Math.cos(a) * q - v * 0.5, vy: Math.sin(a) * q, l: 0.5 + rnd() * 0.5, s: 4 + rnd() * 6, sh: i % 3 ? "o" : "*", g: 600, c: ["#fff", "#FFD21F", "#D5E2FF"][i % 3] }); }
+      }
+      if (o.xb === 2) o.xs += dt;
+      if (o.xb === 2 && Math.hypot(o.x - PX, tp - 8 - y) < 76) { npx = o.x; npy = tp; hit(o.x, tp); }
     }
     if (!XB.k) {
-      if (XB.m === "mlha") { XB.pu += dt; if (XB.pu > (L ? 2.7 : 2)) { XB.pu = 0; SFX.play("whoosh"); } }
+      if (XB.m === "tma") { XB.pu += dt; if (XB.pu > 6.5) { XB.pu = 0; XB.bl = 0.5; xbZap(1); } XB.bl = Math.max(0, (XB.bl || 0) - dt); const c = XB.T % 30; XB.da = Math.max(0, Math.min(1, (c - 4) / 2, (26 - c) / 2)); }
+      else if (XB.m === "mlha") { XB.pu += dt; if (XB.pu > (L ? 2.7 : 2)) { XB.pu = 0; SFX.play("whoosh"); } }
       else if (XB.m !== "komin" && (XB.q -= dt) <= 0) {
-        const A = ["rytmus", "lovec", "tunel", "vice"].filter((q) => q !== XB.last);
+        const A = ["rytmus", "lovec", "tunel", "vice", "odraz"].filter((q) => q !== XB.last);
         XB.k = XB.last = XB.m === "vse" ? A[Math.floor(rnd() * A.length)] : XB.m;
         XB.ph = 0; XB.n = 0; XB.w = 0;
       }
@@ -12895,27 +12905,41 @@ window.__NAHLED = true;
       if (XB.ph === 0) { if (xbClear()) { XB.ph = 1; XB.w = 0.2; } }
       else if (XB.k === "rytmus") {
         if (!LT.cur && (XB.w -= dt) <= 0) {
-          if (XB.n++ >= (L ? 9 : 6)) xbEnd(3);
-          else { const w = L ? 0.5 : 0.68; LT.cur = { ys: xbPick(L ? 3 : 2), w, w0: w, s: 0, S: 0.16, sd: Math.floor(rnd() * 997) }; XB.w = 0.05; }
+          if (XB.n++ >= (L ? 7 : 5)) xbEnd(3);
+          else { const w = L ? 0.85 : 1.2; LT.cur = { ys: xbPick(L ? 3 : 2), w, w0: w, s: 0, S: 0.2, sd: Math.floor(rnd() * 997) }; XB.w = L ? 0.12 : 0.3; }
         }
       } else if (XB.k === "vice") {
         if (!LT.cur && (XB.w -= dt) <= 0) {
-          if (XB.n++ >= 3) xbEnd(3);
-          else { const w = L ? 0.95 : 1.25; LT.cur = { ys: xbPick(L ? 4 : 3), w, w0: w, s: 0, S: 0.36, sd: Math.floor(rnd() * 997) }; XB.w = 0.22; }
+          if (XB.n++ >= (L ? 3 : 2)) xbEnd(3);
+          else { const w = L ? 1.05 : 1.5; LT.cur = { ys: xbPick(L ? 4 : 3), w, w0: w, s: 0, S: 0.36, sd: Math.floor(rnd() * 997) }; XB.w = 0.22; }
         }
-      } else if (XB.k === "tunel") {
+      } else if (XB.k === "tunel" || XB.k === "tunelb") {
         if (!XB.tu) {
-          XB.tu = { u: -(VW - PX) / v, D: L ? 7 : 5, h: L ? 78 : 98, A: L ? 120 : 85, w: L ? 1.9 : 1.45, c0: 256, f: rnd() * 6, g: rnd() * 6, z: 0 };
-          for (let u = 0.5; u < XB.tu.D - 0.4; u += 0.13) prs.push({ x: PX + (u - XB.tu.u) * v, y: xbTu(u), c: Math.floor(rnd() * 3), r: -1, z: zi });
+          XB.tu = { u: -(VW - PX) / v, D: L ? 7 : 5, h: L ? 78 : 98, A: L ? 120 : 85, w: L ? 1.9 : 1.45, c0: 262, f: rnd() * 6, g: rnd() * 6, z: 0, kr: XB.k === "tunelb", st: 230 / v };
+          XB.tu.D = Math.round(XB.tu.D / XB.tu.st) * XB.tu.st; if (XB.tu.kr) SFX.play("klaugh");
+          if (!XB.tu.kr) for (let u = 0.5; u < XB.tu.D - 0.4; u += 0.13) prs.push({ x: PX + (u - XB.tu.u) * v, y: xbTu(u), c: Math.floor(rnd() * 3), r: -1, z: zi });
           SFX.play("thunder", 0.4);
         }
         const e = XB.tu; e.u += dt;
+        if (e.kr) { const k = e.u + (VW - 200 - PX) / v; if (k > 0.5 && k < e.D - 0.4 && (e.gz = (e.gz || 0) - dt) <= 0) { e.gz = 0.13; prs.push({ x: VW - 200, y: xbTu(k), c: Math.floor(rnd() * 3), r: -1, z: zi }); } } // Krampusovi vypadávají ukradené dárky
         if (e.u > 0 && e.u < e.D) { const c = xbTu(e.u), h = xbGap(e.u); if (Math.abs(y - c) > h - 20) { npx = PX; npy = y > c ? c + h : c - h; hit(PX, npy); } if ((e.z -= dt) <= 0) { e.z = 0.9; SFX.play("zap", 0.25); } }
         if (e.u > e.D + 0.3) xbEnd(3);
+      } else if (XB.k === "odraz") {
+        if (!XB.bo) XB.bo = [];
+        if (XB.n < (L ? 5 : 3) && (XB.w -= dt) <= 0) { XB.n++; XB.w = L ? 1.05 : 2; let ph, q = 0; do { ph = rnd() * 2; } while (q++ < 9 && Math.abs(ph - (XB.oph || 0)) < 0.35); XB.oph = ph; XB.bo.push({ d: -(L ? 480 : 620), ph, sl: (0.8 + rnd() * 0.5) / 396, b: 0 }); }
+        for (const o of XB.bo) {
+          o.d += (L ? 760 : 640) * dt;
+          const nb = Math.floor(o.d * o.sl + o.ph);
+          if (o.d > 0 && nb !== o.b) { if (o.d < VW + 40) { SFX.play("zap", 0.4); const p = xbBo(o, o.d); spk(p[0], p[1], 8, { sp: 200, ml: 0.4, s: 6, c: "#FFD21F" }); } }
+          o.b = nb;
+          if (o.d > 0) for (let q = 0; q <= 220; q += 14) { const p = xbBo(o, o.d - q); if (o.d - q > 0 && Math.hypot(p[0] - PX, p[1] - y) < 30) { npx = p[0]; npy = p[1]; hit(p[0], p[1]); break; } }
+        }
+        XB.bo = XB.bo.filter((o) => o.d < VW + 320);
+        if (XB.n >= (L ? 5 : 3) && !XB.bo.length) xbEnd(3);
       } else if (XB.k === "svetla") {
-        const B = L ? 0.62 : 0.85;
-        if (!XB.ga.length && !XB.n) { XB.n = 1; let k = Math.ceil((XB.T + (VW - PX) / v + 0.6) / B); for (let i = 0; i < (L ? 7 : 5); i++) { XB.ga.push({ at: (k + 0.5) * B, x: 0 }); k += 2 + Math.floor(rnd() * 2); } }
-        for (const o of XB.ga) { o.x = PX + (o.at - XB.T) * v; if (Math.abs(o.x - PX) < 16 && (Math.floor(XB.T / B) % 2 ? y > 256 : y < 256)) { npx = PX; npy = y; hit(PX, y); } }
+        const B = L ? 1.05 : 1.45;
+        if (!XB.ga.length && !XB.n) { XB.n = 1; let k = Math.ceil((XB.T + (VW - PX) / v + 0.6) / B); for (let i = 0; i < (L ? 7 : 5); i++) { XB.ga.push({ at: (k + 0.5) * B, x: 0 }); k += 1 + Math.floor(rnd() * 2); } }
+        for (const o of XB.ga) { o.x = PX + (o.at - XB.T) * v; if (Math.abs(o.x - PX) < 16 && xbOn(y, 12)) { npx = PX; npy = y; hit(PX, y); } }
         XB.up = Math.floor(XB.T / B) % 2 === 0; XB.fr = (XB.T / B) % 1;
         if (XB.up !== XB.up0) { XB.up0 = XB.up; SFX.play("tick"); }
         if (XB.ga.length && XB.ga[XB.ga.length - 1].x < -40) xbEnd(2.5);
@@ -12929,25 +12953,66 @@ window.__NAHLED = true;
     g.save(); g.globalAlpha = al == null ? 1 : al; g.lineCap = g.lineJoin = "round";
     go(15, AK.sh, 5); go(15, AK.or, 0); go(9, AK.y, 0); go(4, AK.w, 0); g.restore();
   };
-  function xbDraw() {
-    if (!XB.m) return;
-    for (const o of obs) {
-      if (!o.xb || o.gone) continue;
-      const tp = o.y - o.len / 2 - 8, r = XB.lv ? 78 : 66;
-      if (o.xb === 1) {
-        const on = Math.floor(flame * 12) % 2; g.save(); g.fillStyle = "rgba(255,210,31,.2)"; g.fillRect(o.x - 20, VT, 40, tp - VT);
-        g.setLineDash([22, 14]); g.lineDashOffset = -flame * 260; g.strokeStyle = on ? AK.w : AK.y; g.lineWidth = 5; g.beginPath(); g.moveTo(o.x, VT); g.lineTo(o.x, tp); g.stroke(); g.restore(); akWarn(o.x, 150, 0);
-      } else {
-        o.xs = (o.xs || 0) + 1 / 60;
-        if (o.xs < 0.28) { const P = []; for (let q = VT; q < tp; q += 34) P.push([o.x, q]); P.push([o.x, tp]); xbLine(P, 1); }
-        g.save(); g.fillStyle = "rgba(255,210,31,.22)"; g.beginPath(); g.arc(o.x, tp, r - 14, 0, 7); g.fill(); g.restore();
-        const fr = Math.floor(flame * 18), P = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * 6.2832, q = r - 16 + (k6h(i % 14, fr) - 0.5) * 26; P.push([o.x + Math.cos(a) * q, tp + Math.sin(a) * q]); }
-        g.save(); g.lineJoin = "round"; for (const [w, c] of [[9, AK.or], [5, AK.y], [2, AK.w]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p) => g.lineTo(p[0], p[1])); g.stroke(); } g.restore();
+  // větvený blesk z mraku do bodu
+  const xbFork = (x, y0, y1, al) => {
+    const fr = Math.floor(flame * 14), P = [], n = 7; for (let i = 0; i <= n; i++) P.push([x + (i && i < n ? (k6h(i * 3, fr) - 0.5) * 46 : 0), y0 + ((y1 - y0) * i) / n]);
+    g.save(); g.globalAlpha = al; g.lineCap = g.lineJoin = "round";
+    const br = [2, 3, 5].map((i, j) => { const q = P[i], d = j % 2 ? 1 : -1; return [q, [q[0] + d * 26, q[1] + 22], [q[0] + d * (40 + 18 * k6h(j, fr)), q[1] + 56]]; });
+    for (const [w, c, d] of [[13, AK.sh, 5], [13, AK.or, 0], [8, AK.y, 0], [3.5, AK.w, 0]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1] + d) : g.moveTo(p[0], p[1] + d))); g.stroke(); g.lineWidth = w * 0.5; for (const b of br) { g.beginPath(); b.forEach((p, i) => (i ? g.lineTo(p[0], p[1] + d) : g.moveTo(p[0], p[1] + d))); g.stroke(); } }
+    g.restore();
+  };
+  const xbCloud = (x, yy, k, c) => { g.fillStyle = AK.sh; for (const o of [4, 0]) { if (!o) g.fillStyle = c; g.beginPath(); for (const [a, b, q] of [[-34, 4, 17], [-12, -7, 23], [16, -4, 20], [37, 5, 15]]) { g.moveTo(x + a * k + q * k, yy + b * k + o); g.arc(x + a * k, yy + b * k + o, q * k, 0, 7); } g.fill(); } };
+  function xbCh(o) {
+    const tp = o.y - o.len / 2 - 8, cy = VT + 62;
+    if (o.xb === 1) {
+      const u = 1 - Math.max(0, o.xt) / 0.7, on = Math.floor(flame * (6 + 12 * u)) % 2;
+      g.save(); g.globalAlpha = 0.5 + 0.5 * u; g.strokeStyle = on ? AK.w : AK.y; g.lineWidth = 3 + 2 * u; g.setLineDash([10, 14]); g.lineDashOffset = -flame * 220; g.beginPath(); g.moveTo(o.x, cy + 16); g.lineTo(o.x, tp); g.stroke(); g.setLineDash([]);
+      const R = 76 + (1 - u) * 60; g.lineWidth = 4; g.strokeStyle = AK.y; g.beginPath(); g.arc(o.x, tp, R, 0, 7); g.stroke(); g.restore();
+      xbCloud(o.x, cy, 0.4 + 0.75 * Math.min(1, u * 1.6), on && u > 0.35 ? "#8E9BD0" : "#46528C"); return;
+    }
+    const q = o.xs || 0, f = Math.min(1, q / 0.12);
+    if (q < 0.7) xbCloud(o.x, cy - q * 30, 1.15 * (1 - Math.max(0, q - 0.4) / 0.4), q < 0.25 ? "#E4EAFF" : "#46528C");
+    if (q < 0.34) xbFork(o.x, cy + 14, tp, q < 0.2 ? 1 : 1 - (q - 0.2) / 0.14);
+    g.save();
+    if (q < 0.4) { g.globalAlpha = 1 - q / 0.4; g.strokeStyle = AK.w; g.lineWidth = 10 * (1 - q / 0.4) + 1; g.beginPath(); g.arc(o.x, tp, 30 + q * 330, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    g.fillStyle = "rgba(255,210,31,.16)"; g.beginPath(); g.arc(o.x, tp, 66 * f, 0, 7); g.fill(); g.fillStyle = "rgba(255,241,194,.2)"; g.beginPath(); g.arc(o.x, tp, (40 + 5 * Math.sin(flame * 11)) * f, 0, 7); g.fill();
+    g.lineCap = g.lineJoin = "round"; const fr = Math.floor(flame * 15);
+    for (let i = 0; i < 5; i++) { const a = flame * 1.6 + i * 1.2566 + (k6h(i, fr) - 0.5) * 0.35, P = [0.2, 0.45, 0.72, 1].map((z, j) => { const b = a + (j % 2 ? 0.2 : -0.12); return [o.x + Math.cos(b) * z * 64 * f, tp + Math.sin(b) * z * 64 * f]; }); for (const [w, c] of [[8, AK.or], [5, AK.y], [2, AK.w]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p) => g.lineTo(p[0], p[1])); g.stroke(); } }
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 - flame * 2.3, z = 58 + 8 * Math.sin(flame * 9 + i * 2); g.fillStyle = i % 2 ? AK.w : AK.y; g.beginPath(); g.arc(o.x + Math.cos(a) * z * f, tp + Math.sin(a) * z * f, 3.5, 0, 7); g.fill(); }
+    g.restore();
+  }
+  function xbTun() {
+    const e = XB.tu, v = speed(), X = (u) => PX + (u - e.u) * v;
+    if (e.kr) {
+      const kx = VW - 130, ku = Math.min(e.D, e.u + (kx - PX) / v), out = Math.max(0, e.u + (kx - PX) / v - e.D), kX = kx + out * v * 1.2, ky = ku > 0 ? xbTu(Math.max(0, ku)) : 256;
+      for (const s of [-1, 1]) { const P = []; for (let x = -20; x <= kx - 60; x += 36) { const u = e.u + (x - PX) / v; if (u >= 0 && u <= e.D) P.push([x, xbTu(u) + s * xbGap(u)]); } if (P.length > 0 && !out) { P.push([kx - 30, ky + s * e.h * 0.55]); P.push([kx - 6, ky + s * 22]); } if (P.length > 1) xbLine(P, 0); }
+      const en = Math.min(1, Math.max(0, (e.u + (VW + 240 - PX) / v) / 0.5)); csKr(g, kX + (1 - en) * 260, ky - 14 + Math.sin(flame * 5) * 4, 0.42, 0.1, { flip: false }); return;
+    }
+    const n = Math.round(e.D / e.st), P = [[], []]; let la = 0;
+    for (let i = 0; i <= n; i++) {
+      const u = i * e.st, x = X(u); if (x < -260 || x > VW + 40) continue;
+      const lit = x < VW - 90; if (lit) la = i;
+      for (const s of [0, 1]) {
+        const yy = xbTu(u) + (s ? 1 : -1) * xbGap(u), a = s ? yy : VT, b = s ? GROUND + 4 : yy;
+        g.fillStyle = AK.sh; g.fillRect(x - 9, a, 24, b - a); g.fillStyle = "#fff"; g.fillRect(x - 10, a, 20, b - a);
+        g.save(); g.beginPath(); g.rect(x - 10, a, 20, b - a); g.clip(); g.strokeStyle = AK.r; g.lineWidth = 11; for (let q = a - 30; q < b + 30; q += 30) { g.beginPath(); g.moveTo(x - 14, q + 14); g.lineTo(x + 14, q - 6); g.stroke(); } g.fillStyle = "rgba(5,13,46,.18)"; g.fillRect(x + 4, a, 6, b - a); g.restore();
+        if (lit) P[s].push([x, yy]);
       }
     }
-    if (XB.tu) {
-      const e = XB.tu, v = speed();
-      for (const s of [-1, 1]) { const P = []; for (let x = -20; x <= VW + 40; x += 40) { const u = e.u + (x - PX) / v; if (u >= 0 && u <= e.D) P.push([x, xbTu(u) + s * xbGap(u)]); } if (P.length > 1) xbLine(P, 0); }
+    for (const L of P) if (L.length > 1) { const Q = []; for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < 5; j++) Q.push([L[i][0] + ((L[i + 1][0] - L[i][0]) * j) / 5, L[i][1] + ((L[i + 1][1] - L[i][1]) * j) / 5]); Q.push(L[L.length - 1]); xbLine(Q, 0); }
+    for (let i = 0; i <= n; i++) { const u = i * e.st, x = X(u); if (x < -30 || x > VW + 40) continue; const lit = x < VW - 90; for (const s of [-1, 1]) { const yy = xbTu(u) + s * xbGap(u); if (lit) { g.fillStyle = "rgba(255,210,31,.3)"; g.beginPath(); g.arc(x, yy, 24 + 3 * Math.sin(flame * 20 + i), 0, 7); g.fill(); } g.fillStyle = AK.sh; g.beginPath(); g.arc(x, yy + 3, 15, 0, 7); g.fill(); g.fillStyle = lit ? AK.y : "#8FA3DD"; g.beginPath(); g.arc(x, yy, 14, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 4, yy - 5, 4.5, 0, 7); g.fill(); } }
+    const x0 = X(0); if (x0 < VW - 90 && x0 > VW - 90 - v * 0.35) { xbFork(x0, VT, xbTu(0) - xbGap(0), 1); if (!e.fz) { e.fz = 1; xbZap(1); } }
+  }
+  function xbDraw() {
+    if (!XB.m) return;
+    for (const o of obs) if (o.xb && !o.gone) xbCh(o);
+    if (XB.tu) xbTun();
+    if (XB.bo) for (const o of XB.bo) {
+      if (o.d < 0) { const a = Math.min(1, (o.d + 620) / 200); g.save(); g.globalAlpha = Math.max(0.15, a) * 0.75; g.strokeStyle = AK.y; g.lineWidth = 4; g.setLineDash([16, 16]); g.lineDashOffset = flame * 200; g.lineJoin = "round"; g.beginPath(); for (let d = 0; d <= VW + 60; d += 10) { const p = xbBo(o, d); g.lineTo(p[0], p[1]); } g.stroke(); g.restore(); const p = xbBo(o, 70); akWarn(VW - 40, p[1], 0); continue; }
+      const P = []; for (let q = 220; q >= 0; q -= 20) if (o.d - q > -40) P.push(xbBo(o, o.d - q));
+      if (P.length > 1) xbLine(P, 0);
+      const p = xbBo(o, o.d), k = 1 + 0.12 * Math.sin(flame * 30);
+      for (const [R, c] of [[30, "rgba(255,210,31,.28)"], [19, AK.or], [15, AK.y], [8, AK.w]]) { g.fillStyle = c; g.beginPath(); g.arc(p[0], p[1], R * k, 0, 7); g.fill(); }
     }
     const h = XB.hu;
     if (h) {
@@ -12963,8 +13028,14 @@ window.__NAHLED = true;
     for (const o of XB.ga) {
       if (o.x < -40 || o.x > VW + 40) continue;
       g.save(); g.strokeStyle = AK.sh; g.lineWidth = 5; g.beginPath(); g.moveTo(o.x, VT); g.lineTo(o.x, GROUND); g.stroke();
-      for (let q = 48, i = 0; q < GROUND - 4; q += 30, i++) { const on = q < 256 === XB.up, bl = on && XB.fr > 0.72 && Math.floor(flame * 16) % 2; if (on) { g.fillStyle = "rgba(255,210,31,.28)"; g.beginPath(); g.arc(o.x, q, 23, 0, 7); g.fill(); } g.fillStyle = AK.sh; g.beginPath(); g.arc(o.x, q + 2, 13, 0, 7); g.fill(); g.fillStyle = on && !bl ? ["#FFD21F", "#F0303A", "#1FBF74", "#fff"][i % 4] : "#3A4A85"; g.beginPath(); g.arc(o.x, q, 11, 0, 7); g.fill(); }
+      for (let q = 48, i = 0; q < GROUND - 4; q += 30, i++) { const on = xbOn(q), c = ["#FFD21F", "#F0303A", "#1FBF74", "#3D8BFF"][i % 4]; if (on) { g.globalAlpha = 0.3; g.fillStyle = c; g.beginPath(); g.arc(o.x, q, 25, 0, 7); g.fill(); g.globalAlpha = 1; } const X = o.x + (i % 2 ? 5 : -5); g.fillStyle = AK.sh; g.beginPath(); g.ellipse(X, q + 3, 11, 14, 0, 0, 7); g.fill(); g.fillStyle = on ? c : LC.off[i % 4]; g.beginPath(); g.ellipse(X, q, 9.5, 13, 0, 0, 7); g.fill(); g.fillStyle = on ? "#fff" : "rgba(255,255,255,.25)"; g.beginPath(); g.ellipse(X - 3, q - 4, 2.5, 4, 0, 0, 7); g.fill(); }
       g.restore();
+    }
+    if (XB.m === "tma") {
+      const D = XB.da, fl = Math.min(1, (XB.bl || 0) / 0.4), gr = g.createRadialGradient(PX, y, 0, PX, y, 1300);
+      for (let i = 0; i <= 26; i++) { const q = i * 50, a = Math.max(0, Math.min(1, (q - 190) / 430)), e = 0.34 * Math.min(1, q / 500); gr.addColorStop(q / 1300, "rgba(4,6,22," + ((e + (Math.pow(a, 0.8) * 0.985 - e) * D) * (1 - fl * 0.9)).toFixed(3) + ")"); }
+      g.fillStyle = gr; g.fillRect(0, VT, VW, VB - VT);
+      for (const p of prs) { const q = Math.hypot(p.x - PX, p.y - y), a = D * 0.75 * Math.max(0, Math.min(1, (620 - q) / 300)); if (a > 0.03) { g.globalAlpha = a; present(p); } } g.globalAlpha = 1;
     }
     if (XB.m === "mlha") {
       const R = XB.pu * 950, gr = g.createRadialGradient(PX, y, 0, PX, y, 1300);
@@ -35707,16 +35778,16 @@ window.__NAHLED = true;
 })();
 </script>
 <script>window.addEventListener("load", () => setTimeout(() => ((T) => {
-    const J = [['komin', 'Do komína'], ['rytmus', 'Rytmus'], ['lovec', 'Lovec'], ['tunel', 'Tunel'], ['vice', 'Víc čar'], ['vse', 'Všechno'], ['mlha', 'Mlha'], ['svetla', 'Světla']];
+    const J = [['komin', 'Do komína'], ['rytmus', 'Rytmus'], ['lovec', 'Lovec'], ['tunel', 'Tunel A'], ['tunelb', 'Tunel B'], ['vice', 'Víc čar'], ['odraz', 'Odraz'], ['vse', 'Všechno'], ['svetla', 'Světla'], ['tma', 'Tma'], ['mlha', 'Mlha']];
     let m = 'komin', lv = 0;
     const go = () => { T.menu(); T.set('nFl', 60); T.sec(12); T.set('tut', 3); T.set('leh', 0); T.set('yr', 4); T.set('yOld', 0); T.set('ycU', 7); T.set('yPick', true); T.y16do.yStartSet(2); T.start(); T.xbSet(m, lv); };
     const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));z-index:9999;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;pointer-events:none;font:700 13px system-ui,sans-serif';
-    const mk = (tx, f) => { const b = document.createElement('button'); b.textContent = tx; b.style.cssText = 'pointer-events:auto;border:0;border-radius:10px;padding:9px 10px;font:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none';
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));z-index:9999;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;pointer-events:none;font:700 12px system-ui,sans-serif';
+    const mk = (tx, f) => { const b = document.createElement('button'); b.textContent = tx; b.style.cssText = 'pointer-events:auto;border:0;border-radius:10px;padding:8px 8px;font:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none';
       for (const e of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(e, (q) => q.stopPropagation()); b.addEventListener('click', (q) => { q.stopPropagation(); f(); b.blur(); on(); }); d.appendChild(b); return b; };
     const B = J.map(([k, n]) => [k, mk(n, () => { m = k; if (T.g().st !== 'play') go(); T.xbSet(m, lv); })]);
     const L = mk('', () => { lv = lv ? 0 : 1; T.xbSet(m, lv); }), Z = document.createElement('span');
-    Z.style.cssText = 'background:#050B2C;color:#fff;border-radius:10px;padding:9px 10px'; d.appendChild(Z);
+    Z.style.cssText = 'background:#050B2C;color:#fff;border-radius:10px;padding:8px 8px'; d.appendChild(Z);
     const on = () => { for (const [k, b] of B) { b.style.background = k === m ? '#FFD21F' : '#fff'; b.style.color = '#0C1B4D'; } L.textContent = lv ? 'Těžší' : 'Lehčí'; L.style.background = lv ? '#F0303A' : '#1FBF74'; L.style.color = '#fff'; };
     document.body.appendChild(d); go(); on();
     setInterval(() => { Z.textContent = 'Zásahy: ' + T.xb().hits; }, 150);

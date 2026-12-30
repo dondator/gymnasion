@@ -78,3 +78,10 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - Tma: líbí se, pořádně promyslet, ať není otravná. Rozcestí: líbí se, zkratka má být těžší, důležité je dobře udělat samotné rozdělení.
 - Honička ano. Lavina případně později. Ozvěna (duch) ne. Světla nepochopil, mlha s ozvěnou ho zajímá → obojí je v náhledu.
 - Náhled `nahled-9-blesky.html` (scénář `nahledy/9-blesky.js`): prototyp MIMO hru, změny proti `zdroj/` z 30. 12. jsou v `navrhy/blesky-xb.patch` (`patch -p0` v kopii složky). Bot se vyhnul všem druhům, u tunelu 2–5 zásahů za 3 min.
+
+## Rozhodnutí majitele 30. 12. 11:52 (dál jen návrhy, hru nestavět)
+- Úlomek = srpek, ale na začátku řady užší a postupně se mění v úplněk. Návrh `navrhy/srpek-v-uplnek.jpg` (ukazatel: 2a vlevo nahoře / 2b za Santou), čeká na výběr.
+- Blesky: do komína ANO, klidně jen těžší, hezčí animace. Rytmus byl i v lehčí moc rychlý. Lovec ANO. Tunel vizuálně ne, blesk musí odněkud vycházet. Víc čar: jen 2–3 údery, ze začátku lehčí. Všechno ANO.
+  Rok 6 = odraz (blesk letí zprava a odráží se od země a oblohy). Světla: ve hře už jsou (závěs řetězů `lcSpawn`), chce postupné rozsvěcování a zhasínání → upravit stávající, nepřidávat nové.
+- Tma: asi 20 s úplná, jinak pochmurno. Rozcestí: cedule předem, pauza kratší, ŠPIČKA ZABÍJÍ (udělat hezky), druhá cesta zmizí za ostrovem, na konci se spojí.
+- Náhled 9 přepracovaný: Tunel A = cukrové stožáry, Tunel B = Krampus před tebou, Odraz, Tma, postupná světla, pomalejší rytmus. Bot: 0 zásahů u všech druhů, když mu nepřekážejí běžné překážky.
