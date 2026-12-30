@@ -427,7 +427,83 @@
     g.rect(x0, 0, x1 - x0, 60);
     g.clip();
   }
+  // K102: trasa až k záchytnému bodu (jen když je bod dál než na konci téhle pasáže): vlevo letěná pasáž, tečka = konec každé další,
+  // vpravo místo záchytného bodu ve žlutém rámečku; pruh i procenta jsou za celou trasu
+  function lpWay() {
+    if (!yMode || K21.fly) return false;
+    const q = lpQ(), i = yBlOf(q, yP()), a = yBl(yP())[i], e = yBlEnd(i, yP()), n = e - a;
+    if (!(n >= 2)) return false;
+    const u = Math.max(0, Math.min(1, ((pas * PEND + t) / YH - a) / n)), pc = Math.floor(u * 100) + " %", nm = lpName(), w = 300, x0 = W / 2 - w / 2, xa = x0 + 22, xb = x0 + w - 22, l = xa + 27, r = xb - 27;
+    akRR(AK.sh, x0, 14, w, 41, 12);
+    akRR(AK.nv, x0, 11, w, 41, 12);
+    g.save();
+    g.strokeStyle = LPYC[Math.min(6, lpY()) - 1];
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(x0 + 1, 12, w - 2, 39, 11);
+    g.stroke();
+    g.restore();
+    g.textAlign = "left";
+    g.font = lpFont(nm, r - l - 48);
+    g.fillStyle = AK.w;
+    g.fillText(nm, l, 28);
+    g.font = AKF.t;
+    g.fillStyle = AK.y;
+    g.fillText(pc, r - akNW(AKF.t, pc), 28);
+    lpBar(l, 35, r - l, 10, u, AK.y, "#FFEB8A");
+    for (let k = 1; k < n; k++) {
+      const x = l + ((r - l) * k) / n;
+      akDot(AK.sh, x, 40, 7.5);
+      akDot(u * n >= k ? AK.y : AK.wl, x, 40, 5.5);
+    }
+    lpTile(LPH[q], xa, 31.5, 40);
+    lpTile(e >= 8 ? 12 : LPH[e], xb, 31.5, 40);
+    g.save();
+    g.strokeStyle = AK.y;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.roundRect(xb - 22.5, 10, 45, 42.5, 11);
+    g.stroke();
+    g.restore();
+    return true;
+  }
+  // K102: odpočet 3–2–1 po pauze a po druhé šanci. Svět stojí (loop nevolá step), prst se dá položit předem.
+  function odpStart() {
+    ODP.t = csOn() ? 0 : ODP.D * 3;
+    ODP.n = 0;
+  }
+  function odpTick(dt) {
+    if (ODP.t <= 0 || st !== "play") return false;
+    const n = Math.ceil(ODP.t / ODP.D);
+    if (n !== ODP.n) (ODP.n = n), SFX.play("click");
+    ODP.t -= dt;
+    return true;
+  }
+  function odpDraw() {
+    if (ODP.t <= 0 || st !== "play" || paused) return;
+    const x = W / 2, yy = 265, R = 78, z = ODP.t / ODP.D, n = Math.ceil(z), f = z - n + 1;
+    g.save();
+    g.fillStyle = "rgba(5,11,44,.42)";
+    g.fillRect(-600, -300, W + 1200, H + 600);
+    akDot(AK.sh, x, yy + 6, R);
+    akDot(AK.nv, x, yy, R);
+    g.lineCap = "round";
+    g.lineWidth = 11;
+    g.strokeStyle = AK.nv2;
+    g.beginPath();
+    g.arc(x, yy, R - 12, 0, 7);
+    g.stroke();
+    g.strokeStyle = AK.y;
+    g.beginPath();
+    g.arc(x, yy, R - 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f);
+    g.stroke();
+    g.font = "800 92px 'Baloo 2',Arial";
+    g.textAlign = "center";
+    akTxt(String(n), x, yy + 32, AK.w, AK.sh, 5);
+    g.restore();
+  }
   function lpPanel() {
+    if (lpWay()) return;
     const L = LPT,
       A = LPA,
       q = lpQ(),

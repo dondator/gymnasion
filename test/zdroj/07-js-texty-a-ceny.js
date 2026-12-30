@@ -770,6 +770,7 @@
       [36, 59, 107],
     ],
     fx = { aur: 0, fog: 0, star: 1, cl: 0, city: 0, ice: 0, storm: 0 };
+  const ODP = { t: 0, D: 0.7, n: 0 }; // K102: odpočet po pauze (kód v 34)
   let maxT = +LS.get("xm-santa-maxt", 0) || 0,
     bestD = +LS.get("xm-santa-bestd", 0) || 0,
     bdp = LS.get("xm-santa-bdp", [0, 0, 0, 0]) || [0, 0, 0, 0],

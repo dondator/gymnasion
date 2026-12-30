@@ -293,3 +293,6 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 ## Stav 30. 12. 2026 večer
 - Vánoční hra se uzavírá aktualizací 1.1.6 (README K101 + NAPADY „Rozhodnutí 30. 12. 19:31“). Čeká na výběr pruhu a odpočtu a na „ano“ do ostré hry; před tím SQL nr13.
 - Potom jen návrhy plné verze, nic nestavět.
+
+## Stav 31. 12. 2026 v noci
+- 1.1.6 je celá ve zkušební verzi (K101 + K102): pruh B, odpočet A, výrazné „Co dál“. Čeká na vyzkoušení a „ano“; před nahráním majitel spustí SQL nr13.

@@ -18,19 +18,19 @@ const { open } = require('./h.js');
       T.set('tut', 3); T.set('norev', 1);
       const yr = (n, c) => { T.sec(12); T.set('yr', n); T.set('yOld', 0); T.set('ycU', c || 0); T.set('yPick', true); };
       // 1) struktura (K27: body v půlkách kapitol 0–7)
-      ok('1a bloky (půlky): rok 2 = 8 půlek, roky 3 a 4 = 4 kapitoly, roky 5 až 7 = 2 × dvě kapitoly, rok 9 = celá cesta (K93)',
-        JSON.stringify([2, 3, 4, 5, 6, 7, 9].map(Y.yBl)) === '[[0,1,2,3,4,5,6,7],[0,2,4,6],[0,2,4,6],[0,4],[0,4],[0,4],[0]]', [2, 3, 4, 5, 6, 7, 9].map(Y.yBl));
-      ok('1b názvy bloků', Y.yBlName(3, 2) === 'Mezi mrakodrapy' && Y.yBlName(0, 2) === 'Lesem ke vsi' && Y.yBlName(1, 3) === 'Velkoměsto' && Y.yBlName(1, 4) === 'Velkoměsto' && /les.*\+.*Velkoměsto/i.test(Y.yBlName(0, 5)) && /mraky.*\+.*pól/i.test(Y.yBlName(1, 6)) && Y.yBlName(0, 9) === T.TXTU.yAll, [Y.yBlName(3, 2), Y.yBlName(1, 3), Y.yBlName(0, 5), Y.yBlName(0, 7)]);
+      ok('1a bloky (půlky): rok 2 = 8 půlek, roky 3 až 7 = 4 kapitoly, rok 9 = celá cesta (K101)',
+        JSON.stringify([2, 3, 4, 5, 6, 7, 9].map(Y.yBl)) === '[[0,1,2,3,4,5,6,7],[0,2,4,6],[0,2,4,6],[0,2,4,6],[0,2,4,6],[0,2,4,6],[0]]', [2, 3, 4, 5, 6, 7, 9].map(Y.yBl));
+      ok('1b názvy bloků', Y.yBlName(3, 2) === 'Mezi mrakodrapy' && Y.yBlName(0, 2) === 'Lesem ke vsi' && Y.yBlName(1, 3) === 'Velkoměsto' && Y.yBlName(1, 4) === 'Velkoměsto' && Y.yBlName(0, 5) === 'Zasněžený les' && Y.yBlName(1, 6) === 'Velkoměsto' && Y.yBlName(0, 9) === T.TXTU.yAll, [Y.yBlName(3, 2), Y.yBlName(1, 3), Y.yBlName(0, 5), Y.yBlName(0, 7)]);
       ok('1c půlka podle času: kapitola 1 v 59,9 s = 2, v 60 s = 3', Y.yHalfAt(1, 59.9) === 2 && Y.yHalfAt(1, 60) === 3 && Y.yHalfAt(3, 119) === 7);
       // 2) odemykání: rok 5 – přelet les→město nic neodemkne, město→nad mraky odemkne bod 4; rok 7 nic
       window.__god = true;
       yr(5); T.start(); T.setT(118.5); run(3, mid);
-      let s = T.y16(); ok('2a rok 5: přes hranici les→město se letí dál, bod se neodemkne', T.g().st === 'play' && T.g().pas === 1 && s.ycU === 0, s);
+      let s = T.y16(); ok('2a rok 5: přes hranici les→město se letí dál a odemkne se záchytný bod (K101)', T.g().st === 'play' && T.g().pas === 1 && s.ycU === 2, s);
       T.setT(118.5); run(3, mid); s = T.y16();
-      ok('2b rok 5: na začátku nad mraky se odemkne 2. záchytný bod (půlka 4) a uloží', T.g().pas === 2 && s.ycU === 4 && JSON.stringify(JSON.parse(localStorage.getItem('xm:T-host:yck'))) === '[5,4]', s);
+      ok('2b rok 5: na začátku nad mraky se odemkne další záchytný bod (půlka 4) a uloží', T.g().pas === 2 && s.ycU === 4 && JSON.stringify(JSON.parse(localStorage.getItem('xm:T-host:yck'))) === '[5,4]', s);
       ok('2c hláška „Uloženo“ (K40)', T.TXTU.yCk === 'Uloženo');
       yr(7); T.start(); for (let p = 0; p < 3; p++) { T.setT(118.5); run(3, mid); }
-      s = T.y16(); ok('2d rok 7: záchytný bod v polovině (K93)', T.g().pas === 3 && s.ycU === 4 && T.g().st === 'play', s);
+      s = T.y16(); ok('2d rok 7: záchytný bod po každé kapitole (K101)', T.g().pas === 3 && s.ycU === 6 && T.g().st === 'play', s);
       yr(3); T.start(); T.setT(58.5); run(3, mid); const c3h = T.y16().ycU;
       for (let p = 0; p < 3; p++) { T.setT(118.5); run(3, mid); }
       s = T.y16(); ok('2e rok 3: záchytný bod na začátku každé kapitoly, v půlce ne', c3h === 0 && s.ycU === 6, { c3h, s });
@@ -45,7 +45,7 @@ const { open } = require('./h.js');
       yr(2); T.start(); T.setT(55); run(4.9, mid); { const n0 = T.g().obs.filter((o) => o.x > T.g().PX + 200).length; T.setT(59.9); const L0 = T.g().obs.length; let spawned = 0, pk = L0, kdy = null; run(1.6, () => { mid(); const n = T.g().obs.length; if (n > pk && T.g().t > 60.02) { spawned++; kdy = [+T.g().t.toFixed(2), T.g().obs.map((o) => o.k + ' ' + Math.round(o.x)).join()]; } pk = n; }); // posledních 0,1 s před bodem se překážka ještě narodit smí
         ok('2i rok 2: po bodu v půlce kapitoly pár vteřin bez nové překážky', spawned === 0, { spawned, n0, kdy }); }
       // 3) výběr startu: jen odemčený, zaokrouhlení dolů na začátek bloku
-      yr(5, 4); ok('3a rok 5: start z půlky 2 = začátek bloku (les)', Y.yStartSet(2) === 0);
+      yr(5, 4); ok('3a rok 5: start z půlky 3 = začátek kapitoly (město)', Y.yStartSet(3) === 2);
       ok('3b rok 5: start z půlky 6 = záchytný bod nad mraky (4)', Y.yStartSet(6) === 4);
       yr(5, 0); ok('3c zamčený záchytný bod nejde', Y.yStartSet(4) === 0);
       yr(2, 5); ok('3d rok 2: odemčená půlka jde, zamčená ne', Y.yStartSet(3) === 3 && Y.yStartSet(7) === 5);
@@ -106,16 +106,16 @@ const { open } = require('./h.js');
       T.menu(); ok('8i Hrát pak ukazuje úsek roku 1', /Rok 1/.test(document.querySelector('.mnY').textContent));
       yr(2, 3); T.menu(); T.map(); document.querySelector('.mapw [data-k="3"]').click();
       ok('8i2 klik na odemčenou 2. půlku spustí let z poloviny kapitoly', T.econ().yMode && T.g().pas === 1 && T.g().t === 60 && T.g().st === 'play', { pas: T.g().pas, t: T.g().t });
-      yr(5, 0); T.menu(); T.map(); ok('8j rok 5: mapa 2 bloky přes dvě kapitoly', document.querySelectorAll('.mpk').length === 2 && document.querySelector('.mpk[data-k="4"]').style.gridColumn.indexOf('span 2') >= 0 && document.querySelector('.mpk[data-k="4"]').style.gridColumn.indexOf('3') === 0);
+      yr(5, 0); T.menu(); T.map(); ok('8j rok 5: mapa 4 dlaždice jako rok 3 (K101)', [...document.querySelectorAll('.mpk')].map((b) => b.dataset.k).join() === '0,2,4,6');
       document.querySelector('.mpy[data-yv="3"]').click(); ok('8k starší rok 3: 4 kapitoly, všechny odemčené', document.querySelectorAll('.mpk.lk').length === 0 && document.querySelectorAll('.mpk').length === 4 && [...document.querySelectorAll('.mpk')].map((b) => b.dataset.k).join() === '0,2,4,6');
       document.querySelector('.mpy[data-yv="2"]').click(); ok('8k2 starší rok 2: 8 půlek, všechny hotové', hb().length === 8 && hb().every((b) => b.classList.contains('dn')));
       document.querySelector('.mapw [data-k="5"]').click(); s = T.y16(); ok('8l start ze staršího roku 2 (nad mraky, 2. půlka)', T.econ().yMode && s.yP === 2 && s.yOld === 2 && T.g().pas === 2 && T.g().t === 60 && s.yr === 5, s);
       T.setT(118.5); run(3, mid); ok('8m starší rok neodemyká body aktuálního roku', T.y16().ycU === 0);
       T.set('yOld', 0); T.map(); ok('8n výchozí v mapě je zase nejvyšší rok', /Rok 5/.test(document.querySelector('.mpy.on').textContent));
       document.querySelector('.mapw') && document.querySelector('.mapw').remove();
-      // K93: rok 7 vypadá v mapě jako roky 5 a 6 (dvě dlaždice po dvou kapitolách)
+      // K93: K101: rok 7 vypadá v mapě jako roky 3 až 6 (čtyři dlaždice)
       yr(7, 0); T.menu(); T.map();
-      ok('8o rok 7: dvě dlaždice po dvou kapitolách, druhá zamčená', document.querySelectorAll('.mpk.k18t.k18d').length === 2 && !document.querySelector('.mpk.k18w') && document.querySelectorAll('.mpk.lk').length === 1);
+      ok('8o rok 7: čtyři dlaždice, tři zamčené', document.querySelectorAll('.mpk').length === 4 && !document.querySelector('.mpk.k18w') && document.querySelectorAll('.mpk.lk').length === 3);
       document.querySelector('.mapw').remove();
       // K18: záložky roků jen čísla; rok 3 = 4 velké dlaždice-tlačítka bez řádku vysvětlení
       yr(6, 0); T.menu(); T.map(3);
@@ -128,7 +128,7 @@ const { open } = require('./h.js');
       document.querySelector('.mapw').remove(); T.map(4); ok('8r2 rok 4: 4 dlaždice jako rok 3', [...document.querySelectorAll('.mpk')].map((b) => b.dataset.k).join() === '0,2,4,6');
       document.querySelector('.mapw').remove(); T.map(6);
       { const ks = [...document.querySelectorAll('.mpk')], R = (e) => e.getBoundingClientRect(), tops = ks.flatMap((k) => [...k.querySelectorAll('.k18i')].map((e) => Math.round(R(e).top)));
-        ok('8s rok 6: obě dlaždice stejně – dvě ikony vedle sebe s „+“', ks.length === 2 && ks.every((k) => k.querySelectorAll('.k18i').length === 2 && k.querySelector('.k18pl')) && tops.every((v) => Math.abs(v - tops[0]) <= 1), tops); }
+        ok('8s rok 6: čtyři stejné dlaždice s jednou ikonou (K101)', ks.length === 4 && ks.every((k) => k.querySelectorAll('.k18i').length === 1) && tops.every((v) => Math.abs(v - tops[0]) <= 1), tops); }
       document.querySelector('.mapw').remove();
       // 9) mise „proleť úsek“ se v roce 2+ nenabízí
       yr(2); let secM = 0; for (let i = 0; i < 300; i++) if (T.k7do.k7Gen(2 + (i % 2), []).k === 'sec') secM++;
@@ -225,7 +225,7 @@ const { open } = require('./h.js');
     await browser.close();
   }
   // K39: uložený záchytný bod ze staré struktury se zaokrouhlí dolů na platný začátek bloku, jinak se nic nepřevádí
-  for (const [yr, h, exp] of [[4, 4, 4], [4, 5, 4], [5, 0, 0], [5, 6, 4], [6, 3, 0], [7, 4, 4], [7, 3, 0]]) {
+  for (const [yr, h, exp] of [[4, 4, 4], [4, 5, 4], [5, 0, 0], [5, 6, 6], [6, 3, 2], [7, 4, 4], [7, 3, 2]]) {
     const { browser, page, errs } = await open({ width: 1280, height: 720 }, { ls: { 'xm:T-host:intro': 1, 'xm:T-host:tut': 3, 'xm:T-host:pas': 4, 'xm:T-host:sec': 12, 'xm:T-host:yr': yr, 'xm:T-host:yck': [yr, h], 'xm:T-host:y16': 1, 'xm:T-host:y27': 1 }, wait: 600 });
     const r = await page.evaluate(() => { const s = __t.y16(); __t.map(); __t.start(); return { yr: s.yr, ycU: s.ycU, ySel: s.ySel, pas: __t.g().pas, t: __t.g().t }; });
     ok(`B2 uložený rok ${yr}, půlka ${h} → start z půlky ${exp}`, r.yr === yr && r.ycU === exp && r.ySel === exp && r.pas === exp >> 1 && r.t === 0, r);

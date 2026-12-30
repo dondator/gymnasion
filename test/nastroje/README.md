@@ -2151,3 +2151,9 @@ Zadání majitele k 1.1.2. Dvě části; obrázky v `/home/claude/out/k92/menu/`
 - 2×: `k4X2` přidá ještě jednou celou hodnotu dárku. Žebříček a mapa: rok 8 jen „Rok 8“ (`posR`).
 - Rudý měsíc: otisk `trat.js` shodný. Průletnost `prulet.js` n 3: 0 zdí ve všech rocích (měřeno na těchto hustotách).
 - **Zbývá před vydáním**: v testech přepsat staré hodnoty (test16: 1a, 1b, 2a, 2d, 3a, 8j, 8o, 8s, B2; test35: rok 3, rok 6, text, seznam bloků), plné sady, `NOVE.V`, `vydani.js`.
+
+## K102: trasa k záchytnému bodu, odpočet 3–2–1, oznámení 1.1.6 (31. 12., zkušební verze)
+- `lpWay` (34): od roku 2, když je záchytný bod dál než na konci pasáže: název letěné pasáže, procenta a pruh za celou trasu, tečka = hranice pasáží, vpravo cíl ve žlutém rámečku. Majitel vybral podobu B.
+- `ODP` (07), `odpStart / odpTick / odpDraw` (34): po pauze a po druhé šanci 3 × 0,7 s. `loop` nevolá `step`, prst se dá položit předem; ne v cutscéně; nový let odpočet ruší. Zkoušky, které volají `T.step`, ho nevidí.
+- `NOVE.V` 1.1.6 s `hl: 1` = poslední řádek okna je výrazný žlutý blok (`.n8hl`).
+- Kontroly test16 a test35 přepsané na K101. Vydání: SQL nr13 → plné sady → `vydani.js` → `vydani.test.js` → push.

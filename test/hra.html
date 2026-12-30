@@ -11548,6 +11548,7 @@ body.tight .sh-root .sh-grid.k17g {
       [36, 59, 107],
     ],
     fx = { aur: 0, fog: 0, star: 1, cl: 0, city: 0, ice: 0, storm: 0 };
+  const ODP = { t: 0, D: 0.7, n: 0 }; // K102: odpočet po pauze (kód v 34)
   let maxT = +LS.get("xm-santa-maxt", 0) || 0,
     bestD = +LS.get("xm-santa-bestd", 0) || 0,
     bdp = LS.get("xm-santa-bdp", [0, 0, 0, 0]) || [0, 0, 0, 0],
@@ -12130,6 +12131,7 @@ body.tight .sh-root .sh-grid.k17g {
     rot = 0;
     N = { row: 0, near: 0, pu: 0, smash: 0, del: 0 };
     paused = false;
+    ODP.t = 0;
     boostTo = 0;
     homeT = 0;
     hidden = false;
@@ -20178,7 +20180,7 @@ body.tight .sh-root .sh-grid.k17g {
       if (!nFl) return novPis("noveo", q.v);
       if ((S.info && ((S.info.vanoce && !S.vanX) || (S.info.chyba && !S.chyX))) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (novT = setTimeout(novCheck, 1500));
       const host = ov.querySelector(".ak-st");
-      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + q.n + '</span><em class="n8nv">' + q.v + '</em></div><div class="n8nl">' + q.it.map((t) => "<div>" + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + q.n + '</span><em class="n8nv">' + q.v + '</em></div><div class="n8nl">' + q.it.map((t, i) => (q.hl && i === q.it.length - 1 ? '<div class="n8hl">' : "<div>") + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
       const w = host.lastElementChild;
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
       w.addEventListener("click", (e) => {
@@ -20380,6 +20382,7 @@ body.tight .sh-root .sh-grid.k17g {
   // K99: seznam novinek v Nastavení (nejnovější nahoře). Při každém updatu, který hráč pozná, přidat řádek: v = verze, d = den, n = krátký název,
   // it = nejvýš 4 věty o tom, co hráč uvidí (smí <b>; opravy a ceny sem nepatří). okno: true jen u velkého updatu = jednou samo vyskočí v menu.
   const NOVE = { h: "Co je nového", ok: "Jdu hrát", tag: "Nové", V: [
+    { v: "1.1.6", d: "31. 12.", n: "Poslední vylepšení beta verze", hl: 1, it: ["<b>Obtížnost:</b> každý další rok je o kus těžší.", "<b>Záchytné body</b> jsou v pozdějších rocích častěji a nahoře vidíš celou cestu k nim.", "<b>Po pauze</b> se nejdřív odpočítá 3, 2, 1.", "<b>Co dál:</b> v betě už opravíme jen chyby. Vaše nápady a velké novinky přijdou v plné verzi hry."] },
     { v: "1.1.4", d: "27. 12.", n: "Zlatý Santa a Zombík", it: ["<b>Zlatý Santa</b> je odměna za všech 8 výzev v medailích.", "<b>Zombík</b> je odměna za dokončení roku 5."] },
     { v: "1.1.3", d: "27. 12.", n: "Mytické postavy a Krampus", it: ["<b>Hvězdný Santa, Fénix a Ledový král</b> mají každý svůj pohon.", "<b>Krampus</b> létá s tebou, když dohraješ rok 7.", "<b>Stopy:</b> každý pohon je dělá po svém, nebo si vyber Bez stopy."] },
     { v: "1.1.2", d: "27. 12.", n: "Nové roky a hraní bez účtu", it: ["<b>Roky 6 a 7:</b> Perníkový svět a Hvězdná cesta. Kdo je dohraje, toho čeká překvapení.", "<b>Medaile:</b> jedna za každý rok a osm těžkých výzev.", "<b>Pohony:</b> Dračí křídla, Lodní dělo a barvy, které si vybereš.", "<b>Bez účtu:</b> hrát jde hned, postup si do účtu vezmeš později."] },
@@ -20814,6 +20817,7 @@ body.tight .sh-root .sh-grid.k17g {
       ".n8vt h3{margin:0;font-weight:inherit;font-size:50px;line-height:1.05}.n8van.op .n8vt h3{font-size:42px;align-self:flex-start}.n8vq{font-size:26px;line-height:1.25;text-wrap:balance;color:var(--ak-ice)}.n8van.op .n8vq{font-size:22px}.n8vt .n8btn{margin-bottom:10px}.n8vt .n8btn[disabled]{opacity:.6}.n8ve{font-style:normal;font-size:21px;color:#FFD21F;min-height:24px}" +
       ".n8vi{display:flex;gap:14px;align-self:stretch}.n8vi>div{flex:1 1 0;min-width:0;height:172px;background:var(--ak-bg);border-radius:22px;box-shadow:0 6px 0 #081236;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 6px 12px;box-sizing:border-box}.n8vi>div:nth-child(2){gap:22px}" +
       ".n8np{width:820px;max-width:calc(100% - 40px);padding:24px 30px 30px;gap:18px;align-items:stretch}.n8nv{font-style:normal;font-size:24px;color:var(--ak-deep);background:var(--ak-yellow);border-radius:10px;padding:6px 12px 1px;margin-top:6px}.n8np .n8hh{justify-content:flex-start}.n8nl{display:flex;flex-direction:column;gap:8px;width:100%}.n8nl>div{box-sizing:border-box;width:100%;text-align:left;background:var(--ak-bg);border-radius:18px;box-shadow:0 5px 0 #081236;padding:11px 18px 8px;font-size:22px;line-height:1.22;color:#fff}.n8np .n8nl>div b{color:var(--ak-yellow)!important;font-weight:inherit}.n8nl>div small{font-size:18px;color:#c9d4ff}.n8np .n8btn{align-self:center;margin-top:4px;height:72px;font-size:36px;flex:none}" +
+      ".n8np .n8nl>div.n8hl{background:var(--ak-yellow);color:var(--ak-deep);border-radius:16px;padding:16px 22px 12px;font-size:30px;line-height:1.25;margin-top:6px}.n8np .n8nl>div.n8hl b{color:var(--ak-deep)!important}" +
       ".n8vi>div:only-child{justify-content:center;gap:10px;padding-bottom:0}" +
       ".n8vi b{font-size:22px;line-height:1.1;padding-top:10px;white-space:nowrap}.n8vi>div>span:last-child{font-size:18px;color:var(--ak-ice);line-height:1.1}.n8vi .ak-ic{font-size:66px}.n8vi .n8ttlb{margin:0;height:auto;white-space:normal;font-size:20px;line-height:1.1;padding:9px 10px 5px;text-align:center}.n8vi .n8hd.n8f-vanoce26::before{inset:-8px;border-radius:28px;background:repeating-linear-gradient(45deg,#F0303A 0 9px,#fff 9px 18px)}" +
       ".n8tree .vg{transform-box:fill-box;transform-origin:50% 100%}.n8van:not(.op) .n8tree .vg{animation:n8vg 1.5s ease-in-out infinite}@keyframes n8vg{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}.n8van.lf:not(.op) .n8tree .vg{animation:none}.n8van.op .n8tree .vl{display:none}.n8van:not(.op) .n8tree .vs{display:none}" +
@@ -22030,6 +22034,7 @@ body.tight .sh-root .sh-grid.k17g {
       ov.style.display = "none";
       ov.innerHTML = "";
       last = performance.now();
+      odpStart();
     }
   }
   // ---------- GADGETY (API sdílené UI a logikou). Kupují se v obchodě (od 2. kapitoly), do letu se bere JEDEN.
@@ -23004,6 +23009,7 @@ body.tight .sh-root .sh-grid.k17g {
     LS.set("xm-santa-bank", bank);
     usedRev++;
     k15RevGo();
+    odpStart(); // K102
     vy = Math.min(vy, 0);
     juice("rev");
     spk(PX, y, 10, { sp: 170, ml: 0.5, s: 6, c: "#FFFFFF" });
@@ -34639,7 +34645,83 @@ body.tight .sh-root .sh-grid.k17g {
     g.rect(x0, 0, x1 - x0, 60);
     g.clip();
   }
+  // K102: trasa až k záchytnému bodu (jen když je bod dál než na konci téhle pasáže): vlevo letěná pasáž, tečka = konec každé další,
+  // vpravo místo záchytného bodu ve žlutém rámečku; pruh i procenta jsou za celou trasu
+  function lpWay() {
+    if (!yMode || K21.fly) return false;
+    const q = lpQ(), i = yBlOf(q, yP()), a = yBl(yP())[i], e = yBlEnd(i, yP()), n = e - a;
+    if (!(n >= 2)) return false;
+    const u = Math.max(0, Math.min(1, ((pas * PEND + t) / YH - a) / n)), pc = Math.floor(u * 100) + " %", nm = lpName(), w = 300, x0 = W / 2 - w / 2, xa = x0 + 22, xb = x0 + w - 22, l = xa + 27, r = xb - 27;
+    akRR(AK.sh, x0, 14, w, 41, 12);
+    akRR(AK.nv, x0, 11, w, 41, 12);
+    g.save();
+    g.strokeStyle = LPYC[Math.min(6, lpY()) - 1];
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(x0 + 1, 12, w - 2, 39, 11);
+    g.stroke();
+    g.restore();
+    g.textAlign = "left";
+    g.font = lpFont(nm, r - l - 48);
+    g.fillStyle = AK.w;
+    g.fillText(nm, l, 28);
+    g.font = AKF.t;
+    g.fillStyle = AK.y;
+    g.fillText(pc, r - akNW(AKF.t, pc), 28);
+    lpBar(l, 35, r - l, 10, u, AK.y, "#FFEB8A");
+    for (let k = 1; k < n; k++) {
+      const x = l + ((r - l) * k) / n;
+      akDot(AK.sh, x, 40, 7.5);
+      akDot(u * n >= k ? AK.y : AK.wl, x, 40, 5.5);
+    }
+    lpTile(LPH[q], xa, 31.5, 40);
+    lpTile(e >= 8 ? 12 : LPH[e], xb, 31.5, 40);
+    g.save();
+    g.strokeStyle = AK.y;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.roundRect(xb - 22.5, 10, 45, 42.5, 11);
+    g.stroke();
+    g.restore();
+    return true;
+  }
+  // K102: odpočet 3–2–1 po pauze a po druhé šanci. Svět stojí (loop nevolá step), prst se dá položit předem.
+  function odpStart() {
+    ODP.t = csOn() ? 0 : ODP.D * 3;
+    ODP.n = 0;
+  }
+  function odpTick(dt) {
+    if (ODP.t <= 0 || st !== "play") return false;
+    const n = Math.ceil(ODP.t / ODP.D);
+    if (n !== ODP.n) (ODP.n = n), SFX.play("click");
+    ODP.t -= dt;
+    return true;
+  }
+  function odpDraw() {
+    if (ODP.t <= 0 || st !== "play" || paused) return;
+    const x = W / 2, yy = 265, R = 78, z = ODP.t / ODP.D, n = Math.ceil(z), f = z - n + 1;
+    g.save();
+    g.fillStyle = "rgba(5,11,44,.42)";
+    g.fillRect(-600, -300, W + 1200, H + 600);
+    akDot(AK.sh, x, yy + 6, R);
+    akDot(AK.nv, x, yy, R);
+    g.lineCap = "round";
+    g.lineWidth = 11;
+    g.strokeStyle = AK.nv2;
+    g.beginPath();
+    g.arc(x, yy, R - 12, 0, 7);
+    g.stroke();
+    g.strokeStyle = AK.y;
+    g.beginPath();
+    g.arc(x, yy, R - 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f);
+    g.stroke();
+    g.font = "800 92px 'Baloo 2',Arial";
+    g.textAlign = "center";
+    akTxt(String(n), x, yy + 32, AK.w, AK.sh, 5);
+    g.restore();
+  }
   function lpPanel() {
+    if (lpWay()) return;
     const L = LPT,
       A = LPA,
       q = lpQ(),
@@ -35114,6 +35196,7 @@ body.tight .sh-root .sh-grid.k17g {
       akHud();
     }
     if (st === "play" && !(location.protocol === "file:" && window.__nohud)) nvDraw();
+    odpDraw();
   }
   let last = 0;
   // krok snímku v s: nejvýš 0,033 a NIKDY záporný. Po pauze a druhé šanci se „last“ nastaví na performance.now(),
@@ -35148,7 +35231,7 @@ body.tight .sh-root .sh-grid.k17g {
     last = ts;
     perfTick(raw);
     if (FPSD) fpsTick(raw);
-    step(dt);
+    if (paused || !odpTick(dt)) step(dt); // K102: při odpočtu svět stojí
     SFX.frame();
     draw();
     storyPost();

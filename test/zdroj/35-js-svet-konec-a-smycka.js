@@ -321,6 +321,7 @@
       akHud();
     }
     if (st === "play" && !(location.protocol === "file:" && window.__nohud)) nvDraw();
+    odpDraw();
   }
   let last = 0;
   // krok snímku v s: nejvýš 0,033 a NIKDY záporný. Po pauze a druhé šanci se „last“ nastaví na performance.now(),
@@ -355,7 +356,7 @@
     last = ts;
     perfTick(raw);
     if (FPSD) fpsTick(raw);
-    step(dt);
+    if (paused || !odpTick(dt)) step(dt); // K102: při odpočtu svět stojí
     SFX.frame();
     draw();
     storyPost();

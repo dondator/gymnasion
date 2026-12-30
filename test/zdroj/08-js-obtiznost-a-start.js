@@ -521,6 +521,7 @@
     rot = 0;
     N = { row: 0, near: 0, pu: 0, smash: 0, del: 0 };
     paused = false;
+    ODP.t = 0;
     boostTo = 0;
     homeT = 0;
     hidden = false;

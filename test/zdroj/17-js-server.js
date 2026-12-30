@@ -900,7 +900,7 @@
       if (!nFl) return novPis("noveo", q.v);
       if ((S.info && ((S.info.vanoce && !S.vanX) || (S.info.chyba && !S.chyX))) || ov.querySelector(".n8ov,.k7w,.ovl")) return void (novT = setTimeout(novCheck, 1500));
       const host = ov.querySelector(".ak-st");
-      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + q.n + '</span><em class="n8nv">' + q.v + '</em></div><div class="n8nl">' + q.it.map((t) => "<div>" + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
+      host.insertAdjacentHTML("beforeend", '<div class="n8ov n8nov"><div class="n8pn n8np"><button class="n8x">' + ai("x") + '</button><div class="n8hh"><span>' + q.n + '</span><em class="n8nv">' + q.v + '</em></div><div class="n8nl">' + q.it.map((t, i) => (q.hl && i === q.it.length - 1 ? '<div class="n8hl">' : "<div>") + t + "</div>").join("") + '</div><button class="n8btn n8nb">' + NOVE.ok + "</button></div></div>");
       const w = host.lastElementChild;
       w.addEventListener("pointerdown", (e) => e.stopPropagation());
       w.addEventListener("click", (e) => {

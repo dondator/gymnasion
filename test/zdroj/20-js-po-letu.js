@@ -340,5 +340,6 @@
       ov.style.display = "none";
       ov.innerHTML = "";
       last = performance.now();
+      odpStart();
     }
   }

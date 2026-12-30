@@ -747,6 +747,7 @@
     LS.set("xm-santa-bank", bank);
     usedRev++;
     k15RevGo();
+    odpStart(); // K102
     vy = Math.min(vy, 0);
     juice("rev");
     spk(PX, y, 10, { sp: 170, ml: 0.5, s: 6, c: "#FFFFFF" });
