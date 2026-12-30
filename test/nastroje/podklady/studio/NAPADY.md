@@ -85,3 +85,10 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
   Rok 6 = odraz (blesk letí zprava a odráží se od země a oblohy). Světla: ve hře už jsou (závěs řetězů `lcSpawn`), chce postupné rozsvěcování a zhasínání → upravit stávající, nepřidávat nové.
 - Tma: asi 20 s úplná, jinak pochmurno. Rozcestí: cedule předem, pauza kratší, ŠPIČKA ZABÍJÍ (udělat hezky), druhá cesta zmizí za ostrovem, na konci se spojí.
 - Náhled 9 přepracovaný: Tunel A = cukrové stožáry, Tunel B = Krampus před tebou, Odraz, Tma, postupná světla, pomalejší rytmus. Bot: 0 zásahů u všech druhů, když mu nepřekážejí běžné překážky.
+
+## Rozhodnutí majitele 30. 12. 12:23 (dál jen návrhy)
+- Srpek → úplněk „mega dobře“, ukazatel 2a (vlevo nahoře). Když hráč chvíli nesbírá, měsíc postupně ubývá, předtím problikává. Samotné měsíčky mu ale přijdou zvláštní → čtyři podoby `navrhy/mesicky-4-podoby.jpg`, čeká na výběr.
+- Rudý měsíc: bez boostů (tím odpadá i 2×, násobí jen úplněk) a komíny jen jako překážka, nic se do nich nehází.
+- Komín: blesk hezký, jiskření potom divné → tři nové podoby v náhledu 9 (Komín 1–3), modrobílé, tenké jádro, výboje po jednom.
+- Tunel A NE. Tunel B (Krampus) ano, ale jen ve vánoční verzi. Rozcestí dobré.
+- OTEVŘENÉ: jestli nepřestat s vánoční verzí a nejít rovnou na plnou (celoroční). Doporučeno: vánoční uzavřít malou aktualizací, nová pravidla stavět už jen do plné.
