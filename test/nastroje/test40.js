@@ -47,7 +47,7 @@ const helpers = () => {
       // roky 3+: procento je vždy podíl právě letěné pasáže, i když záchytný bod je až za několika pasážemi
       yr(3); T.start(); k = at(30); const k3 = at(90);
       ok('3a rok 3: 50 % první i druhé pasáže, cíl = další pasáž', k.s === '50 %' && k3.s === '50 %' && k.name === 'Lesem ke vsi' && k3.name === 'Vsí do vánice' && k.now === 0 && k3.now === 1 && k.next === 1 && k3.next === 3, [k, k3]);
-      T.setT(59.8); T.draw(); run(0.4); k = S(); ok('3b rok 3: v půlce kapitoly panel přejede, ale nic se neuloží (bez „Uloženo“ a záblesku)', !k.toasts.length && k.an > 0 && k.an < 1 && k.fl > 1 && k.s === '0 %', k);
+      T.setT(59.8); T.draw(); run(0.4); k = S(); ok('3b rok 3: v půlce kapitoly pruh trasy běží dál bez přejezdu a nic se neuloží (K102)', !k.toasts.length && !(k.an > 0 && k.an < 1) && k.fl > 1 && k.s === '0 %', k);
       yr(5); T.start(); k = at(75); ok('3c rok 5: 75 s = 25 % druhé pasáže, cíl Město', k.s === '25 %' && k.next === 3 && k.yc === 5, k);
       { const bad = []; for (const y of [2, 3, 5, 7]) for (let h = 0; h < 8; h++) for (const s of [1, 33, 59]) { const z = T.postup.at(y, h * 60 + s); if (z.pc !== Math.floor((s / 60) * 100 + 1e-6)) bad.push([y, h, s, z.pc]); } ok('3e žebříček Celkem a „Nejdál“ počítají procento stejně', !bad.length, bad); }
       yr(3, 2); T.start(); k = at(30); ok('3d skóre roku = yScAt', k.score === Y.yScAt(3, 1, T.g().t), k.score);
@@ -167,9 +167,9 @@ const helpers = () => {
       ok(`9a ${nm} ${pis}: levá část bez překryvu ve všech ${L.n} kombinacích (nejdál x = ${L.xm.toFixed(0)})`, L.n === 960 && !L.bad, L);
       const Z = await page.evaluate(() => {
         const T = __t, out = [], mc = document.createElement('canvas').getContext('2d'); mc.font = "800 15px 'Baloo 2',Arial"; const pcw = mc.measureText('88 %').width + 3;
-        const go = (nmW) => { const B = rec(), b = B.filter((q) => q.k === 't' && q.s === nmW).pop(), pl = B.find((q) => q.k === 'r' && q.s === '268x41'), tl = B.filter((q) => q.k === 'r' && q.s === '44x41.5');
+        const go = (nmW) => { const B = rec(), b = B.filter((q) => q.k === 't' && q.s === nmW).pop(), pl = B.find((q) => q.k === 'r' && (q.s === '268x41' || q.s === '300x41')), rx = pl && pl.s === '300x41' ? 581 : 561, tl = B.filter((q) => q.k === 'r' && q.s === '44x41.5');
           const K = document.getElementById('c').getBoundingClientRect().width / 960;
-          return b && { s: nmW, w: b.x1 - b.x0, px: (b.x1 - b.x0) * K, f: +/([\d.]+)px/.exec(b.f)[1], in: !!pl && tl.length === 4 && b.x0 >= Math.max(...tl.filter((q) => q.x0 < 480).map((q) => q.x1)) + 2 && b.x1 <= 561 - pcw && Math.max(...tl.map((q) => q.x1)) < 636 && pl.y0 >= 0 }; };
+          return b && { s: nmW, w: b.x1 - b.x0, px: (b.x1 - b.x0) * K, f: +/([\d.]+)px/.exec(b.f)[1], in: !!pl && tl.length === 4 && b.x0 >= Math.max(...tl.filter((q) => q.x0 < 480).map((q) => q.x1)) + 2 && b.x1 <= rx - pcw && Math.max(...tl.map((q) => q.x1)) < 636 && pl.y0 >= 0 }; };
         T.menu(); T.set('yr', 0); T.set('yPick', false);
         const A = T.k40nm();
         for (let q = 0; q < 12; q++) { T.menu(); T.set('yPick', false); T.sec(12, q); T.start(); T.k13do.set({ toasts: [] }); T.step(1e-4); out.push([A[q], T.k40().name, go(A[q][1])]); }

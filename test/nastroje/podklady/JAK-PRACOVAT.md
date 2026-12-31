@@ -296,3 +296,7 @@ SPUŠTĚNÍ: postup test/server/POSTUP.md (12 řádků předkontroly, kroky v Su
 
 ## Stav 31. 12. 2026 v noci
 - 1.1.6 je celá ve zkušební verzi (K101 + K102): pruh B, odpočet A, výrazné „Co dál“. Čeká na vyzkoušení a „ano“; před nahráním majitel spustí SQL nr13.
+
+## Stav 31. 12. 2026 dopoledne
+- Majitel spustil SQL nr13 („sql hotovo“). Plné sady prošly, jen test21 (I4b) padá stejně i na 1.1.5. Vydání nanečisto: vydani.test 49 OK, offline.test 47 OK.
+- Chybí jen jeho výslovné „nahraj“: pak `node test/nastroje/vydani.js`, commit, push, ověřit web.

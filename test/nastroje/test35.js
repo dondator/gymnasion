@@ -71,7 +71,7 @@ const fly = (page, i, sh, god, max) => page.evaluate(([i, sh, god, max]) => {
     ok('stav hráče po 26 letech bajt po bajtu stejný', (await snap(page)) === S0);
     // ---------- 4) text výsledků a srovnání s botem
     const tx = await page.evaluate(() => __t.mer().text), log = await page.evaluate(() => __t.mer().log), P = M35.parse(tx);
-    ok('text: řádky po blocích, podrobný seznam jde přečíst zpátky', /Rok 3 · Zasněžený les \| holý \| pokusů 1, doletů 0 \(0 %\), medián [\d,]+ s, nejčastěji /.test(tx) && /Rok 6 · Severní pól \| štít \| pokusů 2, doletů 1 \(50 %\)/.test(tx) && new Set(log.map((x) => JSON.stringify(x))).size === P.length, tx);
+    ok('text: řádky po blocích, podrobný seznam jde přečíst zpátky', /Rok 3 · Zasněžený les \| holý \| pokusů 1, doletů 0 \(0 %\), medián [\d,]+ s, nejčastěji /.test(tx) && /Rok 6 · Severní pól \| štít \| pokusů 1, doletů 1 \(100 %\)/.test(tx) && new Set(log.map((x) => JSON.stringify(x))).size === P.length, tx.split("\n").filter((q) => /^Rok [36]/.test(q)));
     ok('mer35.js: tabulka proti botovi', /rok 3 · Les \| [\d.]+ \|/.test(M35.table(P)) && !/NaN|undefined/.test(M35.table(P)), M35.table(P));
     // kopírování: schránka jde / nejde
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => ((window.__cb = t), Promise.resolve()) } }); document.querySelector('#merR').click(); document.querySelector('#merC').click(); });

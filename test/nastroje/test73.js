@@ -37,11 +37,11 @@ function mock(a) {
     const vejde = () => ev(() => { const p = document.querySelector('.k7p,.ak-pzp').getBoundingClientRect(); return p.left >= 0 && p.top >= 0 && p.right <= innerWidth + 1 && p.bottom <= innerHeight + 1; });
     ok(T + 'Nastavení s tlačítkem se vejde', await ev(() => !!document.querySelector('[data-nv] .nvt')) && await vejde());
     await page.click('[data-nv]'); await W(300); if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-3.png` });
-    ok(T + 'seznam: 5 verzí, nejnovější rozbalená, štítky zmizely, vejde se', await ev(() => document.querySelectorAll('.nvr').length === 5 && document.querySelectorAll('.nvr ul:not([hidden])').length === 1 && !document.querySelector('.nvr ul').hidden && !document.querySelector('.nvt')) && await vejde());
+    ok(T + 'seznam: 6 verzí, nejnovější rozbalená, štítky zmizely, vejde se', await ev(() => document.querySelectorAll('.nvr').length === 6 && document.querySelectorAll('.nvr ul:not([hidden])').length === 1 && !document.querySelector('.nvr ul').hidden && !document.querySelector('.nvt')) && await vejde());
     ok(T + 'názvy verzí jsou žluté, ne bílé', await ev(() => [...document.querySelectorAll('.nvh b')].every((e) => getComputedStyle(e).color === 'rgb(255, 210, 31)')));
     ok(T + 'názvy a čísla se vejdou', await ev(() => [...document.querySelectorAll('.nvh i,.nvh b,.nvr li')].every((e) => e.scrollWidth <= e.clientWidth + 1)));
     await page.click('.nvr:nth-child(3) .nvh'); await W(300); if (OUT) await page.screenshot({ path: `${OUT}/nove-${vw}-4.png` });
-    ok(T + 'klepnutí rozbalí jinou verzi a předchozí sbalí', await ev(() => [...document.querySelectorAll('.nvr ul')].map((u) => +u.hidden).join('') === '11011') && await vejde());
+    ok(T + 'klepnutí rozbalí jinou verzi a předchozí sbalí', await ev(() => [...document.querySelectorAll('.nvr ul')].map((u) => +u.hidden).join('') === '110111') && await vejde());
     await page.click('.k7w .svx'); await W(200);
     await page.reload(); await page.waitForSelector('.ak-menu', { timeout: 15000 }); await W(2500);
     ok(T + 'po znovunačtení už štítek není', await ev(() => !document.querySelector('.nvt')));
