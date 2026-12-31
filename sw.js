@@ -2,7 +2,7 @@
 // K83: ostrá hra má navíc úplný seznam svých souborů (SOUBORY, HUDBA, CIZI) – vyplňuje ho vydani.js ze skutečného obsahu, ručně se nepíše.
 //   Podle něj se po první návštěvě stáhne do mezipaměti celá hra, takže pak jde hrát bez připojení včetně hudby.
 //   Zkušební verze má seznam prázdný: chová se jako dřív (ukládá jen to, co si stránka sama vyžádala; hudbu ne).
-const P = "rozvazka-ostra-", V = "5612e0a69a11", VH = "ae75624393b2";
+const P = "rozvazka-ostra-", V = "fac69d95fb85", VH = "ae75624393b2";
 const SOUBORY = ["hra.html","index.html","manifest.webmanifest","rozvazka.html","icon-180.png","icon-192.png","icon-512.png","icon-maskable.png","prihlaseni-bg.jpg","prihlaseni-santa.png","rok-0.jpg","rok-1.jpg","rok-2.jpg","rok-3.jpg","rok-4.jpg","rok-5.jpg","zvuky/amb-boure.mp3","zvuky/amb-mesto.mp3","zvuky/amb-mraky.mp3","zvuky/amb-pol.mp3","zvuky/bird-a.mp3","zvuky/bird-b.mp3","zvuky/crash-a.mp3","zvuky/crash-b.mp3","zvuky/far-a.mp3","zvuky/far-b.mp3","zvuky/hit-a.mp3","zvuky/hit-b.mp3","zvuky/kfly-a.mp3","zvuky/kfly-b.mp3","zvuky/klaugh-a.mp3","zvuky/klaugh-b.mp3","zvuky/sled-a.mp3","zvuky/sled-b.mp3","zvuky/thunder-a.mp3","zvuky/thunder-b.mp3","zvuky/whoosh-a.mp3","zvuky/whoosh-b.mp3","zvuky/zap-a.mp3","zvuky/zap-b.mp3","js/sb.js"],
   HUDBA = ["hudba/menu.mp3","hudba/les.mp3","hudba/mesto.mp3","hudba/mraky.mp3","hudba/pol.mp3"],
   CIZI = ["https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"];
