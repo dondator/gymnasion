@@ -99,3 +99,11 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
 - 1.1.6 = křivka, body po 2 min, 2×, rok 8 (hotovo v testu, K101) + pruh, odpočet, oznámení (`navrhy/aktualizace-1-1-6.jpg`, kód `navrhy/aktualizace-1-1-6.patch`, čeká na výběr A / B).
 - Komín 2 vybrán, ale líp ukázat plochu zásahu; rozbitý komín přestane jiskřit; blesk potřebuje důvod → **hromosvod**: jen domy s ním dostanou zásah (v náhledu 9).
 - Měsíčky = **B zářící měsíček**. Rudý měsíc v plné verzi bez jakéhokoli vylepšení (saně, magnet…), měsíčky jen násobí skóre.
+
+## Plná verze: příběh (majitel 31. 12. 2026 20:08, jen teorie)
+- Směry A drony / B špatná adresa / C nedoručené dopisy / D straka. Nejlepší je pro něj **A s drony**. C = spíš zvláštní režim. B se hodí k pravidlům, ale je přitažené za vlasy. D zajímavé, ale pro děti.
+- **Chce hru pro trochu starší publikum, vzhledem i příběhem.** Chce nápady víc rozpracovat, víc režimů a další směry.
+- Navrženo (čeká na něj): „Kurýr č. 7“. Město ovládá dronová firma a její dispečerský systém; hlas ve vysílačce „Jednička“ je zakladatel, kterého systém vyhodil; černý balík (z B) = jeho důkaz.
+  Kapitoly: 1 poslední směna (základní let) · 2 uzavřené ulice (rozcestí) · 3 blackout (tma) · 4 bouře, drony nelétají (vítr, blesky) · 5 magnetické koridory (obrácená tíže) · 6 kurýři zpátky (doručování) · 7 centrála (honička, souboj).
+  Režimy: Příběh, Noční směna (nástupce Rudého měsíce), Nedoručené (C), Denní zásilka, Expres. Do první verze jen první tři.
+  Další směry: E pašerák, F ticho po síti, G noční pošta pro mrtvé, H dlužník, I letecká pošta 30. let.
