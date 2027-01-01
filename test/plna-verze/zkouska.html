@@ -1,0 +1,154 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Zkouška pohybu – Poslední zásilka</title>
+<style>html,body{margin:0;height:100%;background:#0d0f18;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;padding:6px max(8px,env(safe-area-inset-left));flex-wrap:wrap;z-index:2}
+#ui button{font:600 13px system-ui,Arial;color:#e9e2d2;background:rgba(8,9,18,.72);border:1.5px solid #4a4466;border-radius:16px;padding:7px 11px}
+#ui button.on{background:#ffd27a;color:#1a1526;border-color:#ffd27a}
+#ot{position:fixed;left:0;right:0;bottom:34px;text-align:center;color:#ffd27a;font:600 14px system-ui,Arial;display:none;z-index:2}
+@media (orientation:portrait){#ot{display:block}}</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><button data-m="1">1 Běh a tryska</button><button data-m="2">2 Volný let</button><button data-m="3">3 Tryska a střemhlav</button><button id="kam">Kamera: pevná</button></div>
+<div id="ot">Otoč telefon na šířku.</div>
+<script>
+// Zkouška pohybu: jen jednoduché tvary. Tři způsoby pohybu a dvě kamery na jedné krátké ulici.
+// Výšky se počítají od dlažby nahoru (h = 0 je dlažba).
+const VH=900,LOOP=8800,CIL=8400,RYCH=430,STROP=800,KW=36,KH=70;
+// pevné věci: x0,x1 = odkud kam, yb,yt = spodek a vršek, one = lešení (dá se jen dosednout shora)
+const SOL=[
+ {n:'stánek',x0:1000,x1:1120,yb:0,yt:70,t:'stanek'},
+ {n:'tramvaj: dá se běžet po střeše',x0:1500,x1:2100,yb:0,yt:150,t:'tram'},
+ {n:'lešení',x0:2900,x1:3500,yb:276,yt:300,one:1,t:'les'},
+ {n:'most: pod ním, nebo přes něj',x0:4000,x1:4300,yb:330,yt:620,t:'most'},
+ {n:'nízký dům: běh po střeše',x0:5200,x1:6400,yb:0,yt:380,t:'dum'},
+ {n:'komín',x0:5900,x1:5960,yb:0,yt:500,t:'komin'}];
+const DRONY=[{x:2500,h:260,a:0},{x:3250,h:170,a:70},{x:5600,h:520,a:0},{x:7300,h:150,a:0},{x:7560,h:430,a:60}];
+const OKNA=[{x:4700,h:230},{x:6800,h:470}];
+const cv=document.getElementById('c'),g=cv.getContext('2d');let VW=1600,sc=1;
+function fit(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;VW=Math.max(1100,Math.min(2200,VH*w/h));cv.width=Math.min(1800,Math.round(w*d));cv.height=Math.round(cv.width*h/w);sc=cv.width/VW}
+addEventListener('resize',fit);fit();
+let mod=1,kamP=false,st='cekej',up=false,dn=false,stisk=false;
+const p={x:0,y:0,py:0,vy:0,sp:0,onG:true,nadrz:2.2,inv:0,leze:null,faze:0,vzd:0,rot:0,tah:0,hop:0};
+let dor=0,min=0,nar=0,tes=0,cas=0,T=0,zab=0,hlasky=[],stred='',stredT=0,kamH=0,posledni='';
+function reset(){Object.assign(p,{x:0,y:0,py:0,vy:0,sp:0,onG:true,nadrz:2.2,inv:0,leze:null,vzd:0,rot:0,tah:0});dor=min=nar=tes=0;cas=0;st='cekej';up=dn=false;for(const d of DRONY){d.hit=0;d.min=999;d.hot=0}for(const o of OKNA)o.s=0;hlasky=[]}
+reset();
+const rekni=(t,x,h,c)=>hlasky.push({t,x,h,c:c||'#fff',z:1.4});
+// --- vstup ---
+const prsty=new Map();
+function prepocet(){let u=false,d=false;for(const v of prsty.values()){if(mod===1||v==='u')u=true;else d=true}if(kl.u)u=true;if(kl.d&&mod!==1)d=true;if(u&&!up)stisk=true;up=u;dn=d;if((u||d)&&st==='cekej'){st='let'}}
+const kl={u:false,d:false};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();prsty.set(e.pointerId,e.clientX<innerWidth/2?'d':'u');prepocet()},{passive:false});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{prsty.delete(e.pointerId);prepocet()});
+addEventListener('blur',()=>{prsty.clear();kl.u=kl.d=false;prepocet()});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code)){kl.u=true;e.preventDefault()}if(['ArrowDown','KeyS'].includes(e.code)){kl.d=true;e.preventDefault()}if(e.code==='Digit1')nastav(1);if(e.code==='Digit2')nastav(2);if(e.code==='Digit3')nastav(3);if(e.code==='KeyK')kamera();prepocet()});
+addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))kl.u=false;if(['ArrowDown','KeyS'].includes(e.code))kl.d=false;prepocet()});
+function nastav(m){mod=m;document.querySelectorAll('#ui button[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));reset()}
+function kamera(){kamP=!kamP;document.getElementById('kam').textContent='Kamera: '+(kamP?'pohyblivá':'pevná');document.getElementById('kam').classList.toggle('on',kamP)}
+document.querySelectorAll('#ui button[data-m]').forEach(b=>b.addEventListener('click',()=>nastav(+b.dataset.m)));document.getElementById('kam').addEventListener('click',kamera);nastav(1);
+// --- pohyb ---
+function zem(x){let z=0;for(const s of SOL)if(x+14>s.x0&&x-14<s.x1&&(s.yb===0&&!s.one&&p.py>=s.yt-1||(s.yb>0||s.one)&&p.py>=s.yt-1))z=Math.max(z,s.yt);return z}
+function naraz(t,x,h){if(p.inv>0)return;nar++;p.inv=1.1;zab=.22;rekni(t||'náraz: zásilka poškozena',x,h,'#ff8a7a')}
+function krok(dt){T+=dt;if(stredT>0)stredT-=dt;if(zab>0)zab-=dt;for(const h of hlasky)h.z-=dt;hlasky=hlasky.filter(h=>h.z>0);
+ if(st!=='let'){stisk=false;return}
+ cas+=dt;if(p.inv>0)p.inv-=dt;p.py=p.y;
+ if(p.leze){ // po nárazu se vyškrábe nahoru nebo podleze
+  const c=p.leze.y,d=Math.sign(c-p.y)*720*dt;p.y=Math.abs(c-p.y)<=Math.abs(d)?c:p.y+d;p.vy=0;if(p.y===c){p.leze=null;p.sp=0;p.x+=2}stisk=false;p.py=p.y;return}
+ // svisle
+ let nas=1;p.tah=0;
+ if(mod===1){if(stisk&&p.onG){p.vy=430;p.hop=.25}
+  if(up&&p.nadrz>0){p.vy+=2300*dt;p.nadrz-=dt;p.tah=1}else p.vy-=(p.vy>0?1700:1000)*dt;
+  p.vy=Math.max(-340,Math.min(540,p.vy));if(p.onG)p.nadrz=Math.min(2.2,p.nadrz+dt*1.8)}
+ else if(mod===2){const c=(up?520:0)-(dn?520:0),r=3200*dt;p.vy+=Math.max(-r,Math.min(r,c-p.vy));p.tah=up?1:dn?.3:.5;if(p.onG&&c<=0){p.vy=0;p.tah=0}}
+ else{if(up){p.vy+=2500*dt;p.tah=1}else p.vy-=1300*dt;if(dn){p.vy-=3000*dt;if(!p.onG)nas=1.35}p.vy=Math.max(dn?-900:-460,Math.min(560,p.vy))}
+ stisk=false;p.y+=p.vy*dt;if(p.y>STROP-KH){p.y=STROP-KH;if(p.vy>0)p.vy=0}
+ // dopředu
+ const cil=RYCH*nas;p.sp+=Math.max(-1400*dt,Math.min(900*dt,cil-p.sp));let nx=p.x+p.sp*dt;
+ for(const s of SOL){if(s.one)continue;const f0=p.x+KW/2,f1=nx+KW/2;if(f0<=s.x0&&f1>s.x0&&p.y<s.yt-1&&p.y+KH>s.yb+1){
+   if(s.yb===0&&s.yt-p.y<=80){p.y=s.yt;p.vy=Math.max(p.vy,0);p.hop=.25;p.py=p.y}
+   else{nx=s.x0-KW/2;naraz(0,s.x0,p.y+KH);const pod=s.yb>0&&p.y+KH/2<(s.yb+s.yt)/2;p.leze={y:pod?s.yb-KH-4:s.yt};break}}}
+ p.x=nx;
+ // strop pod mostem
+ for(const s of SOL)if(s.yb>0&&!s.one&&p.x+14>s.x0&&p.x-14<s.x1&&p.py+KH<=s.yb+1&&p.y+KH>s.yb){p.y=s.yb-KH;if(p.vy>0)p.vy=0}
+ const z=zem(p.x);if(p.y<=z){p.y=z;if(p.vy<0)p.vy=0;p.onG=true}else p.onG=false;
+ // drony
+ for(const d of DRONY){const dh=d.h+Math.sin(T*1.6+d.x)*d.a,dx=p.x-d.x,dy=(p.y+KH/2)-dh;
+  if(Math.abs(dx)<120){d.min=Math.min(d.min,Math.hypot(dx,dy));d.hot=1}
+  if(Math.abs(dx)<50&&Math.abs(dy)<52&&p.inv<=0){d.hit=1;naraz('náraz do dronu',d.x,dh+70);p.sp*=.4;p.vy=-220}
+  if(d.hot&&dx>120){d.hot=0;if(!d.hit&&d.min<115){tes++;p.nadrz=Math.min(2.2,p.nadrz+.6);rekni('těsně! +tah',d.x,dh+80,'#9fd8ff')}d.hit=0;d.min=999}}
+ // okna
+ for(const o of OKNA){if(o.s)continue;if(Math.abs(p.x-o.x)<70&&Math.abs(p.y+KH/2-o.h)<78){o.s=1;dor++;p.nadrz=Math.min(2.2,p.nadrz+.9);rekni('doručeno',o.x,o.h+110,'#9df0a8')}else if(p.x>o.x+70){o.s=2;min++;rekni('okno minuto',o.x,o.h+110,'#ffd27a')}}
+ // cíl a nový okruh
+ if(p.x>=CIL&&p.py!==-1&&!p.cil){p.cil=1;posledni='Okruh '+cas.toFixed(1).replace('.',',')+' s · doručeno '+dor+'/2 · nárazy '+nar+' · těsně '+tes;stred=posledni;stredT=4}
+ if(p.x>LOOP){p.x-=LOOP;p.cil=0;dor=min=nar=tes=0;cas=0;for(const o of OKNA)o.s=0;for(const d of DRONY){d.hit=0;d.min=999;d.hot=0}}
+ // póza
+ p.vzd+=((p.onG?0:1)-p.vzd)*Math.min(1,dt*9);p.faze+=dt*(p.onG?p.sp/32:3);if(p.hop>0)p.hop-=dt;
+ p.rot+=(p.vzd*(1.0-p.vy/560*.45)-p.rot)*Math.min(1,dt*10)}
+// --- kresba ---
+let Z=1,CX=0,KX=400;const X=wx=>(wx-CX)*Z,Y=h=>820-(h-kamH)*Z;
+const R=(wx,h,w,hh,c)=>{g.fillStyle=c;g.fillRect(X(wx),Y(h+hh),w*Z,hh*Z)};
+const hsh=n=>{n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)};
+function popis(t,wx,h,c){g.font=`600 ${Math.round(19*Math.max(1,Z*.9))}px system-ui,Arial`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(8,9,18,.8)';g.lineJoin='round';g.strokeText(t,X(wx),Y(h));g.fillStyle=c||'#d9d2e6';g.fillText(t,X(wx),Y(h))}
+function domy(off){ // fasády naproti přes ulici: nejsou pevné, letí se před nimi
+ for(let i=-1;i<Math.ceil(LOOP/340)+6;i++){const x=i*340+off,w=332,h=560+hsh(i%26)*150,c=['#3a2d55','#43315c','#352a52','#4a3560'][i%4];
+  if(X(x+w)<-10||X(x)>VW+10)continue;R(x,0,w,h,c);R(x,h,w,14,'#5a4674');R(x+w-26,0,26,h,'rgba(0,0,0,.14)');
+  for(let f=0;f<4;f++)for(let k=0;k<3;k++){const on=hsh(i*7+f*3+k)<.3;R(x+46+k*92,198+f*120,52,66,on?'#c9a25e':'#241b3a')}
+  R(x+130,0,70,120,'#241b3a')}}
+function pevne(s){const w=s.x1-s.x0,h=s.yt-s.yb;
+ if(s.t==='tram'){R(s.x0,26,w,h-26,'#c9462f');R(s.x0,h-22,w,22,'#e9e2d2');for(let k=0;k<6;k++)R(s.x0+24+k*96,70,72,48,'#2a3350');for(const k of[90,w-130]){g.fillStyle='#1a1526';g.beginPath();g.arc(X(s.x0+k),Y(22),22*Z,0,7);g.fill()}R(s.x0+w/2-3,h,6,70,'#777')}
+ else if(s.t==='stanek'){R(s.x0,0,w,h-14,'#3f7a5a');R(s.x0-8,h-14,w+16,14,'#e9e2d2');R(s.x0+16,22,w-32,26,'#1f3d2e')}
+ else if(s.t==='les'){R(s.x0,s.yb,w,h,'#b98a4e');for(let k=0;k<=4;k++)R(s.x0+k*(w-8)/4,0,8,s.yb,'#6e5a44');R(s.x0,s.yb-120,w,5,'#6e5a44')}
+ else if(s.t==='most'){R(s.x0,s.yb,w,h,'#7d7390');R(s.x0,s.yt-16,w,16,'#a59cb8');R(s.x0,s.yb,w,12,'#5d546e');for(let k=0;k<3;k++)R(s.x0+36+k*88,s.yb+110,52,70,'#c9a25e')}
+ else if(s.t==='dum'){R(s.x0,0,w,h,'#8a3f3a');R(s.x0-8,h-18,w+16,18,'#b5635a');for(let f=0;f<2;f++)for(let k=0;k<11;k++)R(s.x0+40+k*104,90+f*130,54,72,hsh(k+f*5)<.4?'#ffd88a':'#3a1d24')}
+ else if(s.t==='komin'){R(s.x0,380,w,120,'#5e2a2a');R(s.x0-5,488,w+10,12,'#b5635a')}
+ g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.strokeRect(X(s.x0),Y(s.yt),w*Z,2)}
+function dron(d){const h=d.h+Math.sin(T*1.6+d.x)*d.a,x=X(d.x),y=Y(h);g.fillStyle='#1c2036';g.fillRect(x-34*Z,y-16*Z,68*Z,32*Z);g.fillStyle='#8fa2e6';g.fillRect(x-58*Z,y-26*Z,40*Z,5*Z);g.fillRect(x+18*Z,y-26*Z,40*Z,5*Z);g.fillStyle='#ff4a3d';g.beginPath();g.arc(x-16*Z,y,9*Z,0,7);g.fill();g.fillStyle='rgba(255,74,61,.16)';g.beginPath();g.arc(x,y,52*Z,0,7);g.fill()}
+function okno(o){const x=X(o.x),y=Y(o.h),pu=.5+.5*Math.sin(T*5),c=o.s===1?'#9df0a8':o.s===2?'#8a8299':'#ffe08a';
+ g.fillStyle=o.s?'rgba(0,0,0,0)':`rgba(255,210,122,${.14+.1*pu})`;g.beginPath();g.arc(x,y,120*Z,0,7);g.fill();
+ g.fillStyle='#5a4674';g.fillRect(x-44*Z,y-56*Z,88*Z,112*Z);g.fillStyle=c;g.fillRect(x-36*Z,y-48*Z,72*Z,96*Z);
+ g.fillStyle='#2b1a2c';g.beginPath();g.arc(x-6*Z,y-2*Z,13*Z,0,7);g.fill();g.fillRect(x-24*Z,y+12*Z,36*Z,36*Z);g.fillRect(x+6*Z,y-12*Z,7*Z,30*Z);
+ if(!o.s){g.strokeStyle='#ffe2a0';g.lineWidth=4;g.setLineDash([14,10]);g.lineDashOffset=-T*40;g.strokeRect(x-70*Z,y-78*Z,140*Z,156*Z);g.setLineDash([])}
+ popis(o.s===1?'doručeno':o.s===2?'minuto':'okno: prolétni kolem',o.x,o.h+96,c)}
+function kuryr(){const x=X(p.x),y=Y(p.y);g.save();g.translate(x,y-32*Z);g.scale(Z,Z);if(p.inv>0&&Math.floor(T*14)%2)g.globalAlpha=.45;
+ const bez=1-p.vzd;g.rotate(.1*bez+p.rot);g.lineCap='round';g.lineJoin='round';
+ // plamen z batohu
+ if(p.tah>0&&!p.onG){const d=(34+Math.sin(T*50)*6)*p.tah;g.fillStyle='#ff7a2c';g.beginPath();g.moveTo(-22,-6);g.lineTo(-17,-6+d+14);g.lineTo(-10,-6);g.fill();g.fillStyle='#ffd27a';g.beginPath();g.moveTo(-20,-6);g.lineTo(-17,-6+d*.6+8);g.lineTo(-13,-6);g.fill()}
+ // nohy: na zemi běh, ve vzduchu vlají dozadu
+ const k=Math.sin(p.faze),k2=Math.sin(p.faze+Math.PI);
+ for(const[q,c]of[[k2,'#171c31'],[k,'#232a44']]){const fx=q*17*bez-9*p.vzd+(c==='#232a44'?4:0)*p.vzd,fy=32-Math.max(0,-q)*11*bez,kx=fx*.5+7*bez,ky=17;g.strokeStyle=c;g.lineWidth=9;g.beginPath();g.moveTo(0,0);g.lineTo(kx,ky);g.lineTo(fx,fy);g.stroke();g.strokeStyle='#0e1222';g.lineWidth=9;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+9,fy);g.stroke()}
+ // šála
+ g.strokeStyle='#f0b24a';g.lineWidth=6;g.beginPath();g.moveTo(-2,-30);g.quadraticCurveTo(-18,-32+Math.sin(T*9)*4,-34-p.sp*.02,-26+Math.sin(T*7)*6);g.stroke();
+ // batoh, trup, balík, ruka, hlava
+ g.fillStyle='#7f8bb0';g.fillRect(-24,-30,13,26);g.fillStyle='#c9462f';g.beginPath();g.roundRect(-11,-34,22,36,7);g.fill();g.fillStyle='#d9a066';g.fillRect(4,-14,15,13);g.strokeStyle='#7a4f2b';g.lineWidth=2;g.strokeRect(4,-14,15,13);
+ g.strokeStyle='#8e2c26';g.lineWidth=7;g.beginPath();g.moveTo(3,-27);g.lineTo(14+6*p.vzd-k*7*bez,-17-8*p.vzd);g.stroke();
+ g.fillStyle='#e9e2d2';g.beginPath();g.arc(2,-45,11,0,7);g.fill();g.fillStyle='#1a2340';g.fillRect(4,-49,10,7);g.restore()}
+function kresli(){g.setTransform(sc,0,0,sc,0,0);Z=kamP?1.3:1;KX=VW*.26;CX=p.x-KX/Z;
+ const ck=kamP?Math.max(0,Math.min(430,p.y-170)):0;kamH+=(ck-kamH)*.12;
+ const q=g.createLinearGradient(0,0,0,VH);[[0,'#161a3a'],[.4,'#43305f'],[.7,'#a24d63'],[1,'#ee8a5c']].forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,VW,VH);
+ g.save();if(zab>0)g.translate((Math.random()-.5)*14,(Math.random()-.5)*8);
+ // vzdálené město
+ for(let i=0;i<40;i++){const w=130+hsh(i)*120,x=((i*210-CX*.3)%(40*210)+40*210)%(40*210)-300,h=300+hsh(i+9)*330;g.fillStyle='rgba(120,62,98,.55)';g.fillRect(x,820+kamH*.3-h,w,h)}
+ for(const o of[0,-LOOP,LOOP]){if(X(o+LOOP)<0||X(o)>VW)continue;const s=CX;CX-=o;domy(0);
+  // dlažba a koleje
+  R(-400,-200,LOOP+800,200,'#1d1830');R(-400,-6,LOOP+800,6,'#6a6080');for(let x=0;x<LOOP;x+=90)R(x,-20,44,4,'#2c2544');
+  for(const s2 of SOL)pevne(s2);for(const w of OKNA)okno(w);for(const d of DRONY){dron(d)}
+  for(const s2 of SOL)popis(s2.n,(s2.x0+s2.x1)/2,s2.yt+18);for(const d of DRONY)popis('dron',d.x,d.h+Math.sin(T*1.6+d.x)*d.a+38,'#ffb3a8');
+  // cíl
+  for(let k=0;k<14;k++)R(CIL+(k%2)*14,k*44,14,44,k%2?'#fff':'#1a1526');popis('konec ulice',CIL,640,'#fff');
+  for(const h of hlasky){g.globalAlpha=Math.min(1,h.z*2);popis(h.t,h.x,h.h+(1.4-h.z)*50,h.c);g.globalAlpha=1}
+  CX=s}
+ kuryr();g.restore();
+ // přehled dole
+ g.fillStyle='rgba(8,9,18,.7)';g.fillRect(0,VH-54,VW,54);g.font='600 24px system-ui,Arial';g.textAlign='left';g.fillStyle='#fff';
+ g.fillText('Doručeno '+dor+'/2    Nárazy '+nar+'    Těsně '+tes+'    Čas '+cas.toFixed(1).replace('.',','),24,VH-19);
+ const dot='ontouchstart'in window,nap=mod===1?(dot?'Ťuk = skok. Drž = tryska, dokud je v nádrži.':'Mezerník: ťuk = skok, drž = tryska.'):mod===2?(dot?'Pravá půlka = nahoru, levá = dolů. Nic = držíš výšku.':'W / S nebo šipky. Nic = držíš výšku.'):(dot?'Pravá půlka = tryska, levá = střemhlav.':'W = tryska, S = střemhlav.');
+ g.textAlign='right';g.fillStyle='#ffd27a';g.fillText(nap,VW-24,VH-19);
+ if(mod===1){g.fillStyle='rgba(8,9,18,.7)';g.fillRect(24,VH-96,260,30);g.fillStyle=p.nadrz<.5?'#ff8a7a':'#ffb14a';g.fillRect(28,VH-92,252*Math.max(0,p.nadrz)/2.2,22);g.fillStyle='#fff';g.font='600 18px system-ui,Arial';g.textAlign='left';g.fillText('nádrž trysky',36,VH-75)}
+ if(mod!==1&&dot&&st==='let'){g.font='700 26px system-ui,Arial';g.fillStyle='rgba(255,255,255,.22)';g.textAlign='left';g.fillText('◀ DOLŮ',30,VH/2);g.textAlign='right';g.fillText('NAHORU ▶',VW-30,VH/2)}
+ const velky=(t,y,f,c)=>{g.font=f;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(8,9,18,.8)';g.lineJoin='round';g.strokeText(t,VW/2,y);g.fillStyle=c;g.fillText(t,VW/2,y)};
+ if(st==='cekej'){velky(['','1 Běh a tryska','2 Volný let','3 Tryska a střemhlav'][mod],300,'800 64px system-ui,Arial','#ffd27a');velky(nap,370,'600 34px system-ui,Arial','#fff');velky(dot?'Ťukni a vyběhni':'Zmáčkni mezerník a vyběhni',450,'700 38px system-ui,Arial','#ffe2a0');if(posledni)velky('Minule: '+posledni,530,'600 26px system-ui,Arial','#d9d2e6')}
+ else if(stredT>0)velky(stred,200,'700 36px system-ui,Arial','#fff')}
+let po=0;function smycka(t){const dt=Math.min(.033,(t-po)/1000||0);po=t;krok(dt);kresli();requestAnimationFrame(smycka)}requestAnimationFrame(smycka);
+// pro zkoušku strojem
+window.Z9={p,stav:()=>({st,mod,x:p.x,y:p.y,vy:p.vy,sp:p.sp,onG:p.onG,nadrz:p.nadrz,dor,min,nar,tes,cas,posledni}),vstup:(u,d)=>{kl.u=u;kl.d=d;prepocet()},krok,kresli,nastav,kamera};
+</script></body></html>

@@ -6,8 +6,9 @@ Nová hra, ne přestavba Vánoční rozvážky. **Hlavní zdroj je dokument:** h
 - `obrazky/` – schválený styl A (v `styly.jpg` první), sedm čtvrtí, ukázka cutscény.
 - `kresba/s.js` – kreslicí knihovna (canvas): `dum`, `panel`, `sklo`, `jerab`, `dron`, `kur` (kurýr), `glow`, `fog`.
   Palety a scény v `ctvrti.html`, `styly.html`, `cut.html`. Snímek: `node snimek.js ctvrti` → `/tmp/ctvrti.png`.
-- `let.html` – zkouška letu: kurýr, jedno tlačítko, průlet kolem okna (doručení způsobem 1). Kulisy se předkreslí z `s.js`,
-  střechy pro náraz se čtou z nakreslených bodů. Čísla letu jsou z Vánoční rozvážky (`10-js-let.js`) × 5/3. `window.Z` je pro zkoušku strojem.
+- `zkouska.html` – zkouška pohybu z jednoduchých tvarů (nezávislá na `s.js`): tři pohyby (1 běh a tryska, 2 volný let, 3 tryska a střemhlav),
+  kamera pevná nebo pohyblivá, jedna ulice. Výšky se počítají od dlažby nahoru. `window.Z9` je pro zkoušku strojem.
+  První zkouška `let.html` (let nad střechami) neobstála a je smazaná. V `s.js` po ní zůstaly volby kurýra `fl`, `sv`, `lg`.
 - Nic z `test/nastroje/` a `test/zdroj/` (Vánoční rozvážka) není potřeba číst, dokud se nebude přebírat fyzika letu,
   generátor tratí nebo testovací bot. Pak: `test/nastroje/README.md`, hledat jen příslušný oddíl.
 - Mění se jen složka `test/plna-verze/`. Ostrá vánoční hra v kořeni se neupravuje.
