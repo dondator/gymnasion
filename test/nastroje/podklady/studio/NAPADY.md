@@ -123,3 +123,5 @@ Herně: „Markova zatáčka“ = pohyb, který drony dělají od kapitoly 1 a h
 **Cutscény:** krátké záběry ve stylu hry (pomalý pohyb kamery, titulky, 4–6 záběrů, kolem 25 s, jdou přeskočit) + vysílačka za letu. Bez obličejů zblízka: helmy, ruce, siluety, věci. Ukázka `navrhy/cutscena-uvod.jpg`.
 **Vzhled:** `navrhy/mesto-3-styly.jpg` (A filmový soumrak = doporučeno, B komiks, C neon) a `navrhy/mesto-7-ctvrti.jpg`; zdroje v `navrhy/mesto/`. Doba: vymyšlené středoevropské město, domy 1890–1930, paneláky, sklo.
 **Podobné hry (rychlé hledání 1. 1. 2027):** Cloudpunk (kurýrka v deštivém neonovém městě) → proti stylu C. Název „Last Courier“ už na Steamu je.
+
+**Od 1. 1. 2027 odpoledne se plná verze vede zvlášť:** `test/plna-verze/CTI-ME.md` a dokument https://claude.ai/artifact/11JYzpCMVuokP5axKSkrFj. Oddíly „Plná verze“ výše jsou historie, obrázky se přesunuly tam.
