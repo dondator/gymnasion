@@ -29,14 +29,15 @@ const dron=(x,y,k,o={})=>{g.save();g.translate(x,y);g.rotate(o.r||0);const d=P.d
  ell(-28*k,0,13*k,13*k,'#0a0c14');ell(-29*k,0,8*k,8*k,d.eye);ell(-31*k,-3*k,2.6*k,2.6*k,'#fff');glow(-29*k,0,46*k,d.eye,.8);
  if(!o.bez){line([[-16*k,15*k],[-20*k,28*k]],d.b2,4*k);line([[20*k,14*k],[24*k,28*k]],d.b2,4*k);rect(-24*k,28*k,52*k,34*k,d.box,ink*.7);rect(-2*k,28*k,8*k,34*k,d.box2,0)}g.restore()};
 // kurýr: dospělé proporce, let v náklonu, přilba s hledím, bunda, raketový batoh a balík
+// o: r náklon, b:0 bez balíku, fl síla plamene (1), sv posun cípu šály, lg pootočení nohou
 const kur=(x,y,k,o={})=>{const c=P.ku;g.save();g.translate(x,y);g.rotate(o.r==null?-.2:o.r);g.scale(k,k);const I=ink?ink/k*.9:0,pl=(p,f)=>{g.beginPath();p.forEach((q,i)=>{if(q.length===2)i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);else g.quadraticCurveTo(q[0],q[1],q[2],q[3])});g.closePath();g.fillStyle=f;g.fill();if(I){g.strokeStyle=P.inkC;g.lineWidth=I;g.lineJoin='round';g.stroke()}};
  // plamen
- g.save();g.globalCompositeOperation=ink?'source-over':'lighter';for(const[a,b,f]of[[150,17,c.f1],[108,11,c.f2],[62,6,'#fff']])pl([[-40,-34],[-60,-34-b,-46-a,-20+b*.3],[-60,-16+b*.5,-40,-16]],f);g.restore();glow(-90,-24,150,c.f1,.5);
+ g.save();g.globalCompositeOperation=ink?'source-over':'lighter';const FL=o.fl==null?1:o.fl,SV=o.sv||0,LG=o.lg||0,noha=(f)=>{g.save();g.translate(-4,4);g.rotate(LG);g.translate(4,-4);f();g.restore()};for(const[a,b,f]of[[150,17,c.f1],[108,11,c.f2],[62,6,'#fff']])pl([[-40,-34],[-60,-34-b,-46-a*FL,-20+b*.3],[-60,-16+b*.5,-40,-16]],f);g.restore();glow(-90,-24,150*Math.max(.5,FL),c.f1,.5*Math.min(1,FL));
  // zadní noha a ruka
- pl([[-4,10],[-46,14],[-92,30],[-136,30],[-138,20],[-98,14],[-54,-4],[-8,-10]],c.p2);pl([[-134,31],[-158,36],[-163,24],[-136,18]],c.bo);
+ noha(()=>{pl([[-4,10],[-46,14],[-92,30],[-136,30],[-138,20],[-98,14],[-54,-4],[-8,-10]],c.p2);pl([[-134,31],[-158,36],[-163,24],[-136,18]],c.bo)});
  pl([[66,2],[92,24],[122,26],[124,16],[98,10],[80,-8]],c.j2);
  // přední noha
- pl([[2,16],[-36,26],[-78,50],[-122,62],[-126,50],[-86,34],[-50,6],[-6,-8]],c.p1);pl([[-119,64],[-146,76],[-154,62],[-125,48]],c.bo);
+ noha(()=>{pl([[2,16],[-36,26],[-78,50],[-122,62],[-126,50],[-86,34],[-50,6],[-6,-8]],c.p1);pl([[-119,64],[-146,76],[-154,62],[-125,48]],c.bo)});
  // batoh s raketou
  pl([[-44,-44],[28,-50],[40,-40],[40,-24],[28,-14],[-44,-8]],c.rk);pl([[-44,-44],[28,-50],[40,-40],[-44,-32]],c.rk2);pl([[-44,-46],[-60,-40],[-60,-12],[-44,-6]],c.bo);pl([[-20,-46],[-44,-70],[-40,-44]],c.ac);
  // trup
@@ -48,7 +49,7 @@ const kur=(x,y,k,o={})=>{const c=P.ku;g.save();g.translate(x,y);g.rotate(o.r==nu
  // hlava: krk, přilba, hledí, šála
  pl([[70,-22],[94,-30],[98,-8],[78,0]],c.sk);g.save();g.translate(-7,4);pl([[86,-30],[88,-52,110,-54],[132,-52,134,-30],[134,-16,122,-9],[102,-6],[90,-12]],c.he);pl([[110,-42],[132,-40],[135,-26],[128,-17],[110,-20]],c.vi);g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(116,-38);g.lineTo(127,-37);g.lineTo(121,-25);g.lineTo(114,-26);g.fill();
  g.restore();if(!I){g.strokeStyle=c.rim;g.lineWidth=2.6;g.beginPath();g.moveTo(81,-34);g.quadraticCurveTo(87,-49,105,-48.5);g.quadraticCurveTo(121,-47,125,-34);g.moveTo(-42,-44);g.lineTo(28,-50);g.moveTo(46,-26.5);g.lineTo(80,-22);g.stroke()}
- pl([[84,-14],[60,-22,40,-44],[14,-62,-16,-60],[6,-52,26,-34],[50,-8,80,-2]],c.sa);g.restore()};
+ pl([[84,-14],[60,-22,40,-44+SV*.25],[14,-62+SV*.7,-16,-60+SV],[6,-52+SV*.8,26,-34+SV*.3],[50,-8,80,-2]],c.sa);g.restore()};
 return{g,poly,rect,line,ell,glow,fog,dum,panel,sklo,jerab,kab,dron,kur,fill}}
 const row=(f,y,y2,wa,wb,ha,hb,L,k,gap)=>{let x=-60;while(x<1660){const w=rr(wa,wb);f(x,rr(y,y2),w,rr(ha,hb),L,k);x+=w+(gap||0)*R()}};
 const desc=(g,a,b)=>{};
