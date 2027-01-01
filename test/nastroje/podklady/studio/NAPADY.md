@@ -107,3 +107,19 @@ Jedno místo, aby se nic neztratilo. Stav: ✔ hotovo ve zkušební verzi · ◐
   Kapitoly: 1 poslední směna (základní let) · 2 uzavřené ulice (rozcestí) · 3 blackout (tma) · 4 bouře, drony nelétají (vítr, blesky) · 5 magnetické koridory (obrácená tíže) · 6 kurýři zpátky (doručování) · 7 centrála (honička, souboj).
   Režimy: Příběh, Noční směna (nástupce Rudého měsíce), Nedoručené (C), Denní zásilka, Expres. Do první verze jen první tři.
   Další směry: E pašerák, F ticho po síti, G noční pošta pro mrtvé, H dlužník, I letecká pošta 30. let.
+
+## Plná verze: příběh, druhé kolo (1. 1. 2027)
+
+**Co uživatel rozhodl:** hlavní příběh = A (drony nahradily lidi jako rozvážkovou službu). První půlka „Kurýra č. 7“ dobrá, druhá (Jednička, zakladatel) zmatená → zahozeno. Chce to dramatičtější a emotivnější, vyřešit cutscény, jiný zvrat, silnější konec. Režimy: Příběh ano, Noční směna ano, Nedoručené ano (těžké pevné tratě na styl Geometry Dash), Denní zásilka až budou stálí hráči. K Expresu se nevyjádřil. Směry E–I jen jako pozdější příběhy. Každá čtvrť má vypadat jinak. Vzhledu a ilustracím se chce věnovat víc, rozhodnou o publiku.
+
+**Návrh 1, „Poslední zásilka“ (čeká na jeho názor).** Starší bratr Marek byl nejlepší kurýr, číslo 7. Před deseti lety nedoletěl z bouře; firma Okamžik řekla „chyba pilota“. Hrdina po něm vzal číslo. V poslední směně najde za skříňkou Markovu nedoručenou zásilku. Systém hlásí „příjemce neexistuje“ a chce ji zničit, protože by znovu otevřela případ. Zásada „Co se vezme, to se doručí.“
+1 Staré Město (základní let): poslední směna, nález; jeden dron zatáčí stejně jako Marek. 2 Nábřeží (rozcestí): drony zavírají ulice, ve vysílačce bývalá dispečerka Jana. 3 Sídliště (tma): systém vypne proud, lidé dávají do oken svíčky a ukazují cestu. 4 Přístav (vítr, blesky): místo nehody, Markova černá skříňka: letět odmítl, systém ho tam poslal. 5 Obchodní čtvrť (obrácená tíže): systém se učil létat z Markových letů, každý dron ve městě létá jako on. 6 Kolonie (doručování ke dveřím): vrací se staří kurýři, roznášejí, co firma nechala ležet; příjemce zásilky je hrdina sám (starý dům, přejmenovaná ulice). 7 Centrála (honička): systém pošle svůj nejlepší let, stroj s Markovým stylem. Porazit nejde. Jeho poslední let ale nikdy neskončil, hrdina mu zásilku předá a stroj ji doručí: přistane před starým domem a zazvoní.
+Konec: drony po celém městě na minutu dosednou. Firma musí přiznat, čí lety používá. Lidé si zase volají kurýry. Poslední záběr: hrdina učí nováčka Markovu zatáčku. V balíku Markovy rukavice a lístek.
+Herně: „Markova zatáčka“ = pohyb, který drony dělají od kapitoly 1 a hráč ho v kapitole 7 zná.
+
+**Návrh 2, „Jedna noc“:** lék pro dítě v Kolonii, systém čtvrť přestal obsluhovat, celá hra je jedna noc do svítání. Zvrat: drony naučil létat hrdina, lety firmě prodal. Ve finále proti němu letí jeho vlastní styl. Konec: přizná se ostatním.
+**Návrh 3, „Hlas ve sluchátku“:** dispečerka Jana vede celou hru; zvrat: je to systém sám a chce, aby ho někdo vypnul. Konec: volba hráče.
+
+**Cutscény:** krátké záběry ve stylu hry (pomalý pohyb kamery, titulky, 4–6 záběrů, kolem 25 s, jdou přeskočit) + vysílačka za letu. Bez obličejů zblízka: helmy, ruce, siluety, věci. Ukázka `navrhy/cutscena-uvod.jpg`.
+**Vzhled:** `navrhy/mesto-3-styly.jpg` (A filmový soumrak = doporučeno, B komiks, C neon) a `navrhy/mesto-7-ctvrti.jpg`; zdroje v `navrhy/mesto/`. Doba: vymyšlené středoevropské město, domy 1890–1930, paneláky, sklo.
+**Podobné hry (rychlé hledání 1. 1. 2027):** Cloudpunk (kurýrka v deštivém neonovém městě) → proti stylu C. Název „Last Courier“ už na Steamu je.

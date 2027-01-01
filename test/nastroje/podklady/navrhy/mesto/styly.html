@@ -1,0 +1,34 @@
+<body style="margin:0;background:#0d0f18"><script src="s.js"></script><script>
+function cv(h=900){const c=document.createElement('canvas');c.width=1600;c.height=h;c.style.display='block';document.body.appendChild(c);return c.getContext('2d')}
+const sky=(g,st)=>{const q=g.createLinearGradient(0,0,0,900);st.forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,1600,900)};
+// 1 filmový soumrak
+function s1(){const g=cv();S=77;const P={fog:.55,halo:1,smoke:'rgba(255,200,170,.10)',dr:{b:'#2b3350',b2:'#171d33',li:'#465078',rot:'#c9d2f0',ac:'#8fa2e6',eye:'#ff4a3d',beam:'rgba(255,90,70,.34)',box:'#c98f5a',box2:'#8f5f38'},
+ku:{f1:'#ff7a2c',f2:'#ffd27a',p1:'#232a44',p2:'#171c31',bo:'#0e1222',j1:'#c9462f',j2:'#8e2c26',rk:'#7f8bb0',rk2:'#aab5d6',ac:'#ffc46b',ba:'#d9a066',pr:'#7a4f2b',sk:'#c98d6b',he:'#e9e2d2',vi:'#1a2340',sa:'#f0b24a',rim:'#ffd9a8'}};
+const m=mk(g,P);sky(g,[[0,'#161a3a'],[.35,'#43305f'],[.6,'#a24d63'],[.78,'#ee8a5c'],[1,'#ffc98a']]);m.glow(1080,640,520,'#ffb56b',.75);m.ell(1080,610,74,74,'#ffe6b8');
+for(let i=0;i<12;i++){m.ell(rr(0,1600),rr(300,520),rr(140,330),rr(5,13),'rgba(255,190,150,.16)')}
+const L=(c,sh,r,li,wof,lit)=>({c,sh,r,li,wof,lit,won:['#ffd88a','#ffc062','#ffe9b8']});
+row(m.dum,700,720,80,150,150,300,L('#8d4a66','#7c405f','#743a5b','#9a5570','#82445f',.12),.45);for(const x of[260,760,1380]){m.poly([[x,700],[x+8,360],[x+22,300],[x+36,360],[x+44,700]],'#85455f',0);m.line([[x+22,300],[x+22,262]],'#85455f',4)}m.fog(420,330,'rgba(245,150,110,A)');
+row(m.dum,800,820,130,210,230,340,L('#4f2f58','#432650','#3a2149','#653b67','#3c2349',.3),.72,10);m.fog(560,300,'rgba(205,100,105,A)');
+row(m.dum,940,960,210,300,230,330,L('#241d40','#1b1533','#171230','#382b56','#140f29',.42),1.1,30);
+// dráha dronů přidělaná na domech
+m.line([[0,418],[1600,352]],'#1b1533',7);m.line([[0,432],[1600,366]],'rgba(255,90,70,.8)',2.5);for(const x of[190,640,1120,1510])x!==1120&&m.line([[x,418-x*.041],[x-14,640]],'#1b1533',6);
+m.dron(1290,300,.5,{r:.05});m.dron(990,352,.3,{r:.04});m.dron(1480,352,.3);m.dron(1180,520,1.25,{beam:1,r:.1,bez:1});m.kur(520,470,1.35);
+g.fillStyle='rgba(200,215,255,.16)';for(let i=0;i<150;i++){const x=rr(0,1650),y=rr(-20,900);g.fillRect(x,y,1.6,rr(14,34))}return g}
+// 2 komiks: tuš, tři barvy, rastr
+function s2(){const g=cv();S=77;const K='#14131c',C='#f3e6cd',O='#ff5a2e',T='#2f6f7d';const P={fog:0,ink:5,inkC:K,dr:{b:'#f3e6cd',b2:K,li:'#fff6e4',rot:K,ac:T,eye:O,beam:'rgba(255,90,46,.42)',box:O,box2:K},
+ku:{f1:O,f2:'#ffc94d',p1:'#2a2937',p2:K,bo:K,j1:O,j2:'#b8361a',rk:T,rk2:'#6fb0ba',ac:'#ffc94d',ba:'#e2b06c',pr:K,sk:'#e8b48c',he:C,vi:K,sa:'#ffc94d',rim:'#fff'}};
+const m=mk(g,P);g.fillStyle='#e9a24a';g.fillRect(0,0,1600,900);g.fillStyle='#f0c070';g.fillRect(0,430,1600,470);m.ell(1080,500,190,190,C);g.fillStyle='rgba(20,19,28,.20)';for(let y=0;y<430;y+=17)for(let x=(y/17%2)*8.5;x<1600;x+=17){g.beginPath();g.arc(x,y,6.2*(1-y/430),0,7);g.fill()}
+const L=(c,sh,r,li,wof,lit,won)=>({c,sh,r,li,wof,lit,won});P.ink=0;const a=mk(g,P);row(a.dum,720,730,90,160,170,310,L('#c9683c','#b85a32','#a94e2c','#d77a4c','#b85a32',0,[C]),.48);const b=mk(g,{...P,ink:4});row(b.dum,830,840,150,230,250,350,L(T,'#235864',K,'#5c98a3','#173f49',.25,['#ffc94d',C]),.8,8);const c=mk(g,{...P,ink:5});row(c.dum,960,970,230,320,230,330,L('#2a2937',K,K,'#4a495c',K,.45,['#ffc94d',O]),1.15,30);
+m.line([[0,418],[1600,352]],K,9);for(const x of[190,640,1120,1510])x!==1120&&m.line([[x,418-x*.041],[x-14,660]],K,8);m.dron(1290,296,.52,{r:.05});m.dron(980,350,.34);m.dron(1180,520,1.25,{beam:1,r:.1,bez:1});
+g.save();g.globalAlpha=.8;for(let i=0;i<14;i++)m.line([[rr(0,420),rr(330,640)],[0,0]].map((p,j,A)=>j?[A[0][0]-rr(60,170),A[0][1]+12]:p),'#fff6e4',4);g.restore();m.kur(520,470,1.35);return g}
+// 3 neon a déšť
+function s3(){const g=cv();S=77;const P={fog:.5,halo:1,dr:{b:'#131a2c',b2:'#090d18',li:'#2a3a5c',rot:'#7df3ff',ac:'#37e6ff',eye:'#ff2e63',beam:'rgba(255,46,99,.36)',box:'#1d2540',box2:'#37e6ff'},
+ku:{f1:'#2e9bff',f2:'#a8f0ff',p1:'#1a2036',p2:'#10152a',bo:'#070a14',j1:'#2b3352',j2:'#1a2039',rk:'#3a4468',rk2:'#5f6d9a',ac:'#ff2e9a',ba:'#b9834f',pr:'#5b3a20',sk:'#a57c78',he:'#141a2e',vi:'#37e6ff',sa:'#ff2e9a',rim:'#7df3ff'}};
+const m=mk(g,P);sky(g,[[0,'#05060f'],[.5,'#131036'],[.8,'#3a1457'],[1,'#7a1f6b']]);m.glow(1080,700,620,'#b02a8a',.55);m.glow(300,760,500,'#1a6fd0',.5);
+const L=(c,sh,r,li,wof,lit)=>({c,sh,r,li,wof,lit,won:['#37e6ff','#ff5cc0','#ffd27a','#9d7bff']});row(m.sklo,730,740,70,140,330,600,L('#251a4d','#1e1542','#1e1542','#35256a','#1e1542',.14),.55,20);m.fog(380,380,'rgba(120,40,140,A)');row(m.sklo,820,840,110,180,300,470,L('#161638','#10102c','#10102c','#26265a','#0d0d26',.2),.8,26);m.fog(560,300,'rgba(70,30,120,A)');row(m.dum,950,965,220,310,230,330,L('#0c0f22','#080a18','#080a18','#1b2142','#06070f',.4),1.1,40);
+const sg=(x,y,t,c,f,v)=>{g.save();g.translate(x,y);if(v)g.rotate(Math.PI/2);g.font='800 '+f+'px Arial';g.shadowColor=c;g.shadowBlur=26;g.strokeStyle=c;g.lineWidth=3;const w=g.measureText(t).width;g.strokeRect(-14,-f,w+28,f*1.35);g.fillStyle='#fff';g.fillText(t,0,0);g.restore()};sg(700,250,'OKAMŽIK','#37e6ff',40);sg(1390,470,'POŠTA','#ff2e9a',44,1);
+m.line([[0,418],[1600,352]],'#080a18',7);g.save();g.shadowColor='#37e6ff';g.shadowBlur=18;m.line([[0,432],[1600,366]],'#37e6ff',3);g.restore();m.dron(1290,296,.5,{r:.05});m.dron(980,350,.32);m.dron(1180,520,1.25,{beam:1,r:.1,bez:1});m.kur(520,470,1.35);
+g.fillStyle='rgba(170,210,255,.26)';for(let i=0;i<420;i++){const x=rr(0,1700),y=rr(-20,900),l=rr(16,46);g.save();g.translate(x,y);g.rotate(.14);g.fillRect(0,0,1.6,l);g.restore()}return g}
+const lb=(g,a,b)=>{g.fillStyle='rgba(8,9,18,.78)';g.beginPath();g.roundRect(36,34,690,112,18);g.fill();g.fillStyle='#ffd27a';g.font='800 44px Arial';g.fillText(a,62,84);g.fillStyle='#fff';g.font='600 27px Arial';g.fillText(b,62,126)};
+lb(s1(),'A. Filmový soumrak','měkké světlo, hloubka, teplá okna');lb(s2(),'B. Komiks','tuš, tři barvy, tiskový rastr');lb(s3(),'C. Neonové velkoměsto','sklo, déšť, svítící reklamy');
+</script></body>
