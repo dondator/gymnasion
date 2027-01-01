@@ -9,12 +9,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ot{position:fixed;left:0;right:0;bottom:34px;text-align:center;color:#ffd27a;font:600 14px system-ui,Arial;display:none;z-index:2}
 @media (orientation:portrait){#ot{display:block}}</style></head><body>
 <canvas id="c"></canvas>
-<div id="ui"><button data-m="1">1 Běh a tryska</button><button data-m="2">2 Volný let</button><button data-m="3">3 Tryska a střemhlav</button><button id="kam">Kamera: pevná</button></div>
+<div id="ui"><button data-m="1">A Lehká</button><button data-m="2">B Střední</button><button data-m="3">C Ostrá</button></div>
 <div id="ot">Otoč telefon na šířku.</div>
 <script>
-// Zkouška pohybu: jen jednoduché tvary. Tři způsoby pohybu a dvě kamery na jedné krátké ulici.
+// Zkouška pohybu: jen jednoduché tvary. Běh a tryska na jedno tlačítko ve třech nastaveních, kamera sleduje kurýra.
 // Výšky se počítají od dlažby nahoru (h = 0 je dlažba).
-const VH=900,LOOP=8800,CIL=8400,RYCH=430,STROP=800,KW=36,KH=70;
+const VH=900,LOOP=8800,CIL=8400,STROP=800,KW=36,KH=70;
+// nastavení: hop = výskok, g = tíha při stoupání bez trysky, th = tah trysky, up = nejvyšší rychlost nahoru,
+// gp = tíha při pádu, pad = nejvyšší rychlost pádu, nadrz = vteřiny tahu, pln = za kolik vteřin běhu se naplní, v = rychlost vpřed
+const NAST=[null,
+ {n:'A Lehká',o:'pomalé stoupání i pád, velká nádrž',hop:520,g:1500,th:1900,up:460,gp:900,pad:300,nadrz:3,pln:1.2,v:400},
+ {n:'B Střední',o:'rychlejší reakce, střední nádrž',hop:600,g:2000,th:2500,up:540,gp:1500,pad:520,nadrz:2.4,pln:1,v:430},
+ {n:'C Ostrá',o:'prudce nahoru i dolů, malá nádrž, rychlejší běh',hop:700,g:2700,th:3300,up:640,gp:2300,pad:800,nadrz:1.8,pln:.8,v:480}];
+let N=NAST[1];
 // pevné věci: x0,x1 = odkud kam, yb,yt = spodek a vršek, one = lešení (dá se jen dosednout shora)
 const SOL=[
  {n:'stánek',x0:1000,x1:1120,yb:0,yt:70,t:'stanek'},
@@ -28,24 +35,23 @@ const OKNA=[{x:4700,h:230},{x:6800,h:470}];
 const cv=document.getElementById('c'),g=cv.getContext('2d');let VW=1600,sc=1;
 function fit(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;VW=Math.max(1100,Math.min(2200,VH*w/h));cv.width=Math.min(1800,Math.round(w*d));cv.height=Math.round(cv.width*h/w);sc=cv.width/VW}
 addEventListener('resize',fit);fit();
-let mod=1,kamP=false,st='cekej',up=false,dn=false,stisk=false;
-const p={x:0,y:0,py:0,vy:0,sp:0,onG:true,nadrz:2.2,inv:0,leze:null,faze:0,vzd:0,rot:0,tah:0,hop:0};
+let mod=1,kamP=true,st='cekej',up=false,dn=false,stisk=false;
+const p={x:0,y:0,py:0,vy:0,sp:0,onG:true,drz:0,nadrz:2.2,inv:0,leze:null,faze:0,vzd:0,rot:0,tah:0,hop:0};
 let dor=0,min=0,nar=0,tes=0,cas=0,T=0,zab=0,hlasky=[],stred='',stredT=0,kamH=0,posledni='';
-function reset(){Object.assign(p,{x:0,y:0,py:0,vy:0,sp:0,onG:true,nadrz:2.2,inv:0,leze:null,vzd:0,rot:0,tah:0});dor=min=nar=tes=0;cas=0;st='cekej';up=dn=false;for(const d of DRONY){d.hit=0;d.min=999;d.hot=0}for(const o of OKNA)o.s=0;hlasky=[]}
+function reset(){N=NAST[mod];Object.assign(p,{x:0,y:0,py:0,vy:0,sp:0,onG:true,drz:0,nadrz:N.nadrz,inv:0,leze:null,vzd:0,rot:0,tah:0});dor=min=nar=tes=0;cas=0;st='cekej';up=dn=false;for(const d of DRONY){d.hit=0;d.min=999;d.hot=0}for(const o of OKNA)o.s=0;hlasky=[]}
 reset();
 const rekni=(t,x,h,c)=>hlasky.push({t,x,h,c:c||'#fff',z:1.4});
 // --- vstup ---
 const prsty=new Map();
-function prepocet(){let u=false,d=false;for(const v of prsty.values()){if(mod===1||v==='u')u=true;else d=true}if(kl.u)u=true;if(kl.d&&mod!==1)d=true;if(u&&!up)stisk=true;up=u;dn=d;if((u||d)&&st==='cekej'){st='let'}}
+function prepocet(){let u=false,d=false;if(prsty.size||kl.u)u=true;if(u&&!up)stisk=true;up=u;dn=d;if((u||d)&&st==='cekej'){st='let'}}
 const kl={u:false,d:false};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();prsty.set(e.pointerId,e.clientX<innerWidth/2?'d':'u');prepocet()},{passive:false});
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{prsty.delete(e.pointerId);prepocet()});
 addEventListener('blur',()=>{prsty.clear();kl.u=kl.d=false;prepocet()});addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code)){kl.u=true;e.preventDefault()}if(['ArrowDown','KeyS'].includes(e.code)){kl.d=true;e.preventDefault()}if(e.code==='Digit1')nastav(1);if(e.code==='Digit2')nastav(2);if(e.code==='Digit3')nastav(3);if(e.code==='KeyK')kamera();prepocet()});
+addEventListener('keydown',e=>{if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code)){kl.u=true;e.preventDefault()}if(['ArrowDown','KeyS'].includes(e.code)){kl.d=true;e.preventDefault()}if(e.code==='Digit1')nastav(1);if(e.code==='Digit2')nastav(2);if(e.code==='Digit3')nastav(3);prepocet()});
 addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))kl.u=false;if(['ArrowDown','KeyS'].includes(e.code))kl.d=false;prepocet()});
 function nastav(m){mod=m;document.querySelectorAll('#ui button[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));reset()}
-function kamera(){kamP=!kamP;document.getElementById('kam').textContent='Kamera: '+(kamP?'pohyblivá':'pevná');document.getElementById('kam').classList.toggle('on',kamP)}
-document.querySelectorAll('#ui button[data-m]').forEach(b=>b.addEventListener('click',()=>nastav(+b.dataset.m)));document.getElementById('kam').addEventListener('click',kamera);nastav(1);
+document.querySelectorAll('#ui button[data-m]').forEach(b=>b.addEventListener('click',()=>nastav(+b.dataset.m)));nastav(1);
 // --- pohyb ---
 function zem(x){let z=0;for(const s of SOL)if(x+14>s.x0&&x-14<s.x1&&(s.yb===0&&!s.one&&p.py>=s.yt-1||(s.yb>0||s.one)&&p.py>=s.yt-1))z=Math.max(z,s.yt);return z}
 function naraz(t,x,h){if(p.inv>0)return;nar++;p.inv=1.1;zab=.22;rekni(t||'náraz: zásilka poškozena',x,h,'#ff8a7a')}
@@ -56,14 +62,14 @@ function krok(dt){T+=dt;if(stredT>0)stredT-=dt;if(zab>0)zab-=dt;for(const h of h
   const c=p.leze.y,d=Math.sign(c-p.y)*720*dt;p.y=Math.abs(c-p.y)<=Math.abs(d)?c:p.y+d;p.vy=0;if(p.y===c){p.leze=null;p.sp=0;p.x+=2}stisk=false;p.py=p.y;return}
  // svisle
  let nas=1;p.tah=0;
- if(mod===1){if(stisk&&p.onG){p.vy=430;p.hop=.25}
-  if(up&&p.nadrz>0){p.vy+=2300*dt;p.nadrz-=dt;p.tah=1}else p.vy-=(p.vy>0?1700:1000)*dt;
-  p.vy=Math.max(-340,Math.min(540,p.vy));if(p.onG)p.nadrz=Math.min(2.2,p.nadrz+dt*1.8)}
- else if(mod===2){const c=(up?520:0)-(dn?520:0),r=3200*dt;p.vy+=Math.max(-r,Math.min(r,c-p.vy));p.tah=up?1:dn?.3:.5;if(p.onG&&c<=0){p.vy=0;p.tah=0}}
- else{if(up){p.vy+=2500*dt;p.tah=1}else p.vy-=1300*dt;if(dn){p.vy-=3000*dt;if(!p.onG)nas=1.35}p.vy=Math.max(dn?-900:-460,Math.min(560,p.vy))}
+ // ťuk = výskok pevné výšky; tryska naskočí až po chvilce držení (ve vzduchu hned)
+ if(stisk){if(p.onG){p.vy=N.hop;p.hop=.25;p.drz=0}else p.drz=1}
+ if(up)p.drz+=dt;
+ if(up&&p.drz>=.13&&p.nadrz>0){p.vy=Math.min(N.up,Math.max(p.vy,p.vy+N.th*dt));p.nadrz-=dt;p.tah=1}else p.vy-=(p.vy>0?N.g:N.gp)*dt;
+ p.vy=Math.max(-N.pad,Math.min(Math.max(N.up,N.hop),p.vy));if(p.onG)p.nadrz=Math.min(N.nadrz,p.nadrz+dt*N.nadrz/N.pln);
  stisk=false;p.y+=p.vy*dt;if(p.y>STROP-KH){p.y=STROP-KH;if(p.vy>0)p.vy=0}
  // dopředu
- const cil=RYCH*nas;p.sp+=Math.max(-1400*dt,Math.min(900*dt,cil-p.sp));let nx=p.x+p.sp*dt;
+ const cil=N.v*nas;p.sp+=Math.max(-1400*dt,Math.min(900*dt,cil-p.sp));let nx=p.x+p.sp*dt;
  for(const s of SOL){if(s.one)continue;const f0=p.x+KW/2,f1=nx+KW/2;if(f0<=s.x0&&f1>s.x0&&p.y<s.yt-1&&p.y+KH>s.yb+1){
    if(s.yb===0&&s.yt-p.y<=80){p.y=s.yt;p.vy=Math.max(p.vy,0);p.hop=.25;p.py=p.y}
    else{nx=s.x0-KW/2;naraz(0,s.x0,p.y+KH);const pod=s.yb>0&&p.y+KH/2<(s.yb+s.yt)/2;p.leze={y:pod?s.yb-KH-4:s.yt};break}}}
@@ -75,15 +81,15 @@ function krok(dt){T+=dt;if(stredT>0)stredT-=dt;if(zab>0)zab-=dt;for(const h of h
  for(const d of DRONY){const dh=d.h+Math.sin(T*1.6+d.x)*d.a,dx=p.x-d.x,dy=(p.y+KH/2)-dh;
   if(Math.abs(dx)<120){d.min=Math.min(d.min,Math.hypot(dx,dy));d.hot=1}
   if(Math.abs(dx)<50&&Math.abs(dy)<52&&p.inv<=0){d.hit=1;naraz('náraz do dronu',d.x,dh+70);p.sp*=.4;p.vy=-220}
-  if(d.hot&&dx>120){d.hot=0;if(!d.hit&&d.min<115){tes++;p.nadrz=Math.min(2.2,p.nadrz+.6);rekni('těsně! +tah',d.x,dh+80,'#9fd8ff')}d.hit=0;d.min=999}}
+  if(d.hot&&dx>120){d.hot=0;if(!d.hit&&d.min<115){tes++;p.nadrz=Math.min(N.nadrz,p.nadrz+N.nadrz*.27);rekni('těsně! +tah',d.x,dh+80,'#9fd8ff')}d.hit=0;d.min=999}}
  // okna
- for(const o of OKNA){if(o.s)continue;if(Math.abs(p.x-o.x)<70&&Math.abs(p.y+KH/2-o.h)<78){o.s=1;dor++;p.nadrz=Math.min(2.2,p.nadrz+.9);rekni('doručeno',o.x,o.h+110,'#9df0a8')}else if(p.x>o.x+70){o.s=2;min++;rekni('okno minuto',o.x,o.h+110,'#ffd27a')}}
+ for(const o of OKNA){if(o.s)continue;if(Math.abs(p.x-o.x)<70&&Math.abs(p.y+KH/2-o.h)<78){o.s=1;dor++;p.nadrz=Math.min(N.nadrz,p.nadrz+N.nadrz*.4);rekni('doručeno',o.x,o.h+110,'#9df0a8')}else if(p.x>o.x+70){o.s=2;min++;rekni('okno minuto',o.x,o.h+110,'#ffd27a')}}
  // cíl a nový okruh
  if(p.x>=CIL&&p.py!==-1&&!p.cil){p.cil=1;posledni='Okruh '+cas.toFixed(1).replace('.',',')+' s · doručeno '+dor+'/2 · nárazy '+nar+' · těsně '+tes;stred=posledni;stredT=4}
  if(p.x>LOOP){p.x-=LOOP;p.cil=0;dor=min=nar=tes=0;cas=0;for(const o of OKNA)o.s=0;for(const d of DRONY){d.hit=0;d.min=999;d.hot=0}}
  // póza
  p.vzd+=((p.onG?0:1)-p.vzd)*Math.min(1,dt*9);p.faze+=dt*(p.onG?p.sp/32:3);if(p.hop>0)p.hop-=dt;
- p.rot+=(p.vzd*(1.0-p.vy/560*.45)-p.rot)*Math.min(1,dt*10)}
+ p.rot+=(p.vzd*(1.0-Math.max(-1,Math.min(1,p.vy/560))*.45)-p.rot)*Math.min(1,dt*10)}
 // --- kresba ---
 let Z=1,CX=0,KX=400;const X=wx=>(wx-CX)*Z,Y=h=>820-(h-kamH)*Z;
 const R=(wx,h,w,hh,c)=>{g.fillStyle=c;g.fillRect(X(wx),Y(h+hh),w*Z,hh*Z)};
@@ -123,7 +129,7 @@ function kuryr(){const x=X(p.x),y=Y(p.y);g.save();g.translate(x,y-32*Z);g.scale(
  g.strokeStyle='#8e2c26';g.lineWidth=7;g.beginPath();g.moveTo(3,-27);g.lineTo(14+6*p.vzd-k*7*bez,-17-8*p.vzd);g.stroke();
  g.fillStyle='#e9e2d2';g.beginPath();g.arc(2,-45,11,0,7);g.fill();g.fillStyle='#1a2340';g.fillRect(4,-49,10,7);g.restore()}
 function kresli(){g.setTransform(sc,0,0,sc,0,0);Z=kamP?1.3:1;KX=VW*.26;CX=p.x-KX/Z;
- const ck=kamP?Math.max(0,Math.min(430,p.y-170)):0;kamH+=(ck-kamH)*.12;
+ const ck=Math.max(0,Math.min(430,p.y-170+p.vy*.22));kamH+=(ck-kamH)*.1;
  const q=g.createLinearGradient(0,0,0,VH);[[0,'#161a3a'],[.4,'#43305f'],[.7,'#a24d63'],[1,'#ee8a5c']].forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,VW,VH);
  g.save();if(zab>0)g.translate((Math.random()-.5)*14,(Math.random()-.5)*8);
  // vzdálené město
@@ -141,14 +147,13 @@ function kresli(){g.setTransform(sc,0,0,sc,0,0);Z=kamP?1.3:1;KX=VW*.26;CX=p.x-KX
  // přehled dole
  g.fillStyle='rgba(8,9,18,.7)';g.fillRect(0,VH-54,VW,54);g.font='600 24px system-ui,Arial';g.textAlign='left';g.fillStyle='#fff';
  g.fillText('Doručeno '+dor+'/2    Nárazy '+nar+'    Těsně '+tes+'    Čas '+cas.toFixed(1).replace('.',','),24,VH-19);
- const dot='ontouchstart'in window,nap=mod===1?(dot?'Ťuk = skok. Drž = tryska, dokud je v nádrži.':'Mezerník: ťuk = skok, drž = tryska.'):mod===2?(dot?'Pravá půlka = nahoru, levá = dolů. Nic = držíš výšku.':'W / S nebo šipky. Nic = držíš výšku.'):(dot?'Pravá půlka = tryska, levá = střemhlav.':'W = tryska, S = střemhlav.');
+ const dot='ontouchstart'in window,nap=dot?'Ťuk = výskok. Drž = tryska, dokud je v nádrži.':'Mezerník: ťuk = výskok, drž = tryska.';
  g.textAlign='right';g.fillStyle='#ffd27a';g.fillText(nap,VW-24,VH-19);
- if(mod===1){g.fillStyle='rgba(8,9,18,.7)';g.fillRect(24,VH-96,260,30);g.fillStyle=p.nadrz<.5?'#ff8a7a':'#ffb14a';g.fillRect(28,VH-92,252*Math.max(0,p.nadrz)/2.2,22);g.fillStyle='#fff';g.font='600 18px system-ui,Arial';g.textAlign='left';g.fillText('nádrž trysky',36,VH-75)}
- if(mod!==1&&dot&&st==='let'){g.font='700 26px system-ui,Arial';g.fillStyle='rgba(255,255,255,.22)';g.textAlign='left';g.fillText('◀ DOLŮ',30,VH/2);g.textAlign='right';g.fillText('NAHORU ▶',VW-30,VH/2)}
+ {g.fillStyle='rgba(8,9,18,.7)';g.fillRect(24,VH-96,260,30);g.fillStyle=p.nadrz<.5?'#ff8a7a':'#ffb14a';g.fillRect(28,VH-92,252*Math.max(0,p.nadrz)/N.nadrz,22);g.fillStyle='#fff';g.font='600 18px system-ui,Arial';g.textAlign='left';g.fillText('nádrž trysky',36,VH-75)}
  const velky=(t,y,f,c)=>{g.font=f;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(8,9,18,.8)';g.lineJoin='round';g.strokeText(t,VW/2,y);g.fillStyle=c;g.fillText(t,VW/2,y)};
- if(st==='cekej'){velky(['','1 Běh a tryska','2 Volný let','3 Tryska a střemhlav'][mod],300,'800 64px system-ui,Arial','#ffd27a');velky(nap,370,'600 34px system-ui,Arial','#fff');velky(dot?'Ťukni a vyběhni':'Zmáčkni mezerník a vyběhni',450,'700 38px system-ui,Arial','#ffe2a0');if(posledni)velky('Minule: '+posledni,530,'600 26px system-ui,Arial','#d9d2e6')}
+ if(st==='cekej'){velky(N.n,290,'800 64px system-ui,Arial','#ffd27a');velky(N.o,345,'600 30px system-ui,Arial','#d9d2e6');velky(nap,395,'600 34px system-ui,Arial','#fff');velky(dot?'Ťukni a vyběhni':'Zmáčkni mezerník a vyběhni',450,'700 38px system-ui,Arial','#ffe2a0');if(posledni)velky('Minule: '+posledni,530,'600 26px system-ui,Arial','#d9d2e6')}
  else if(stredT>0)velky(stred,200,'700 36px system-ui,Arial','#fff')}
 let po=0;function smycka(t){const dt=Math.min(.033,(t-po)/1000||0);po=t;krok(dt);kresli();requestAnimationFrame(smycka)}requestAnimationFrame(smycka);
 // pro zkoušku strojem
-window.Z9={p,stav:()=>({st,mod,x:p.x,y:p.y,vy:p.vy,sp:p.sp,onG:p.onG,nadrz:p.nadrz,dor,min,nar,tes,cas,posledni}),vstup:(u,d)=>{kl.u=u;kl.d=d;prepocet()},krok,kresli,nastav,kamera};
+window.Z9={p,stav:()=>({st,mod,x:p.x,y:p.y,vy:p.vy,sp:p.sp,onG:p.onG,nadrz:p.nadrz,dor,min,nar,tes,cas,posledni}),vstup:(u)=>{kl.u=u;prepocet()},krok,kresli,nastav,N:()=>N};
 </script></body></html>
