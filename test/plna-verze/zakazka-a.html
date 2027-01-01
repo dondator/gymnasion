@@ -1,0 +1,157 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Zakázka A (zkouška) – Poslední zásilka</title>
+<style>html,body{margin:0;height:100%;background:#0d0f18;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ot{position:fixed;left:0;right:0;bottom:34px;text-align:center;color:#ffd27a;font:600 14px system-ui,Arial;display:none;z-index:2}
+@media (orientation:portrait){#ot{display:block}}</style></head><body>
+<canvas id="c"></canvas>
+<div id="ot">Otoč telefon na šířku.</div>
+<script>
+// Zakázka A „Pochůzka“: zkouška z jednoduchých tvarů. Rovná ulice, tři okna, živé město.
+// Pohyb je nastavení B ze zkouska.html (běh a tryska na jedno tlačítko), nádrž se plní pomaleji (3 s běhu).
+// Navíc: tah prstem dolů (šipka dolů) = seskok z lešení; kurýr nikdy nezůstane stát.
+// Výšky se počítají od dlažby nahoru (h = 0 je dlažba). Vše pohyblivé se řídí časem od startu (cas).
+const VH=900,DELKA=10600,CIL=10000,STROP=800,KW=36,KH=70;
+const N={hop:600,g:2000,th:2500,up:540,gp:1500,pad:520,nadrz:2.4,pln:3,v:430};
+// pevné věci: x0,x1 odkud kam, yb,yt spodek a vršek, one = dá se jen dosednout shora (lešení, šňůra), vx = jede
+const SOL=[
+ {n:'stánek',x0:900,x1:1020,yb:0,yt:70,t:'stanek'},
+ {n:'tramvaj jede: naskoč na střechu',x0:2500,x1:3100,yb:0,yt:150,t:'tram',vx:-140},
+ {n:'lešení (tah dolů = seskok)',x0:3000,x1:3700,yb:276,yt:300,one:1,t:'les'},
+ {n:'šňůra: odrazí tě',x0:4750,x1:5050,yb:194,yt:200,one:1,t:'snura'},
+ {n:'výdech',x0:5310,x1:5380,yb:0,yt:60,t:'vydech'},
+ {n:'most: pod ním, nebo přes něj',x0:6600,x1:6900,yb:330,yt:620,t:'most'},
+ {n:'bedny',x0:7600,x1:7700,yb:0,yt:70,t:'bedny'},
+ {n:'bedny',x0:8450,x1:8550,yb:0,yt:70,t:'bedny'}];
+for(const s of SOL){s.a0=s.x0;s.a1=s.x1}
+const PARA={x0:5350,x1:5700,yt:720}; // pára nadnáší bez paliva
+const L=(a,b,k)=>a+(b-a)*k;
+// pohyblivé překážky: f(cas) vrací [x, h]
+const HAZ=[
+ {t:'bedna',n:'kladka',r:46,f:c=>[3350,300+210*Math.sin(c*2.1)]},
+ {t:'dron',n:'dron veze balík',r:50,A:[4650,660],B:[4230,470],nese:c=>c%6<2.6,
+  f(c){const k=c%6,q=k<2?k/2:k<3?1:k<5?1-(k-3)/2:0;return[L(4650,4230,q),L(660,470,q)]}},
+ {t:'dron',n:'kolona dronů',r:50,f:c=>[11600-160*c,230]},
+ {t:'dron',n:'',r:50,f:c=>[11900-160*c,230]},
+ {t:'dron',n:'',r:50,f:c=>[12200-160*c,230]}];
+const OKNA=[{x:2440,h:250,p:'1. patro'},{x:4000,h:470,p:'2. patro'},{x:5900,h:640,p:'podkroví'}];
+const cv=document.getElementById('c'),g=cv.getContext('2d');let VW=1600,sc=1;
+function fit(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;VW=Math.max(1100,Math.min(2200,VH*w/h));cv.width=Math.min(1800,Math.round(w*d));cv.height=Math.round(cv.width*h/w);sc=cv.width/VW}
+addEventListener('resize',fit);fit();
+let st='cekej',up=false,stisk=false;
+const p={x:0,y:0,py:0,vy:0,sp:0,onG:true,drz:0,nadrz:2.4,inv:0,leze:null,faze:0,vzd:0,rot:0,tah:0,hop:0,jet:0,nz:0,pro:0,pl:null,plT:0};
+let dor=0,min=0,nar=0,tes=0,spr=0,cas=0,T=0,zab=0,hlasky=[],kamH=0,konT=0,souhrn=null;
+function reset(){Object.assign(p,{x:0,y:0,py:0,vy:0,sp:0,onG:true,drz:0,nadrz:N.nadrz,inv:0,leze:null,vzd:0,rot:0,tah:0,pro:0,pl:null});dor=min=nar=tes=spr=0;cas=0;st='cekej';up=false;for(const d of HAZ){d.hit=0;d.min=999;d.hot=0}for(const o of OKNA)o.s=0;for(const s of SOL){s.x0=s.a0;s.x1=s.a1}hlasky=[]}
+reset();
+const rekni=(t,x,h,c)=>hlasky.push({t,x,h,c:c||'#fff',z:1.4});
+// --- vstup ---
+const prsty=new Map(),kl={u:false};
+function prepocet(){const u=prsty.size>0||kl.u;if(u&&!up){stisk=true;if(st==='cekej')st='let';else if(st==='konec'&&konT<=0){reset();stisk=false}}up=u}
+function seskok(){if(st!=='let')return;if(p.pl&&p.pl.one&&(p.onG||T-p.plT<.35)){p.pro=.4;p.vy=Math.min(p.vy,-260);p.onG=false;rekni('seskok',p.x,p.y+130,'#9fd8ff')}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();prsty.set(e.pointerId,e.clientY);prepocet()},{passive:false});
+addEventListener('pointermove',e=>{const y0=prsty.get(e.pointerId);if(y0!==undefined&&e.clientY-y0>34){prsty.delete(e.pointerId);prepocet();seskok()}});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{prsty.delete(e.pointerId);prepocet()});
+addEventListener('blur',()=>{prsty.clear();kl.u=false;prepocet()});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.repeat)return;if(['Space','ArrowUp','KeyW'].includes(e.code)){kl.u=true;e.preventDefault()}if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();seskok()}prepocet()});
+addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))kl.u=false;prepocet()});
+// --- pohyb ---
+function zem(){let z=0,zs=null;for(const s of SOL){if(s.one&&p.pro>0)continue;if(p.x+14>s.x0&&p.x-14<s.x1&&p.py>=s.yt-1&&s.yt>z){z=s.yt;zs=s}}return[z,zs]}
+function naraz(t,x,h){if(p.inv>0)return;nar++;p.inv=1.1;zab=.22;rekni(t||'náraz: zásilka poškozena',x,h,'#ff8a7a')}
+function krok(dt){T+=dt;if(zab>0)zab-=dt;if(konT>0)konT-=dt;for(const h of hlasky)h.z-=dt;hlasky=hlasky.filter(h=>h.z>0);
+ if(st!=='let'){stisk=false;return}
+ cas+=dt;if(p.inv>0)p.inv-=dt;if(p.pro>0)p.pro-=dt;p.py=p.y;
+ for(const s of SOL)if(s.vx){s.x0=s.a0+s.vx*cas;s.x1=s.a1+s.vx*cas}
+ if(p.leze){ // přeleze nebo podleze, nikdy nezůstane stát
+  const c=p.leze.y,d=Math.sign(c-p.y)*720*dt;p.y=Math.abs(c-p.y)<=Math.abs(d)?c:p.y+d;p.vy=0;p.x=p.leze.s.x0-KW/2;if(p.y===c){p.leze=null;p.sp=N.v*.5;p.x+=2}stisk=false;p.py=p.y;return}
+ p.tah=0;
+ if(stisk){if(p.onG){p.vy=N.hop;p.hop=.25;p.drz=0}else p.drz=1}
+ if(up)p.drz+=dt;
+ if(up&&p.drz>=.13&&p.nadrz>0){p.jet=1;p.vy=p.vy<N.up?Math.min(N.up,p.vy+N.th*dt):Math.max(N.up,p.vy-N.g*dt);p.nadrz-=dt;p.tah=1}else p.vy-=(p.vy>0?N.g:N.gp)*dt;
+ if(p.x>PARA.x0&&p.x<PARA.x1&&p.y<PARA.yt){p.vy=Math.min(560,p.vy+3600*dt);p.par=1}else p.par=0;
+ p.vy=Math.max(-N.pad,Math.min(820,p.vy));if(p.onG)p.nadrz=Math.min(N.nadrz,p.nadrz+dt*N.nadrz/N.pln);
+ stisk=false;p.y+=p.vy*dt;if(p.y>STROP-KH){p.y=STROP-KH;if(p.vy>0)p.vy=0}
+ p.sp+=Math.max(-1400*dt,Math.min(900*dt,N.v-p.sp));p.x+=p.sp*dt;
+ for(const s of SOL){if(s.one)continue;if(!(p.x+KW/2>s.x0&&p.x-KW/2<s.x1&&p.y<s.yt-1&&p.y+KH>s.yb+1)||p.py>=s.yt-1)continue;
+  if(s.yb>0&&p.py+KH<=s.yb+1){p.y=s.yb-KH;if(p.vy>0)p.vy=0;continue} // strop pod mostem
+  const d=s.yt-p.y;
+  if(s.yb===0&&d<=80){p.y=s.yt;p.vy=Math.max(p.vy,0);p.hop=.25;p.py=p.y} // nízké přeskočí sám
+  else{const pod=s.yb>0&&p.y+KH/2<(s.yb+s.yt)/2;if(s.yb>0||d>260)naraz(0,s.x0,p.y+KH);else rekni('přelezl',s.x0,s.yt+60,'#d9d2e6');p.x=s.x0-KW/2;p.leze={y:pod?s.yb-KH-4:s.yt,s};break}}
+ const[z,zs]=zem();
+ if(p.y<=z){p.y=z;if(zs&&zs.t==='snura'&&p.vy<0){p.vy=760;p.onG=false;rekni('odraz',p.x,z+120,'#9df0a8')}else{if(p.vy<0)p.vy=0;p.onG=true;p.pl=zs;p.plT=T}}else p.onG=false;
+ // pohyblivé překážky
+ for(const d of HAZ){const[hx,hh]=d.f(cas),dx=p.x-hx,dy=(p.y+KH/2)-hh;
+  if(Math.abs(dx)<120){d.min=Math.min(d.min,Math.hypot(dx,dy));d.hot=1}
+  if(Math.abs(dx)<d.r&&Math.abs(dy)<d.r+2&&p.inv<=0){d.hit=1;naraz(d.t==='dron'?'náraz do dronu':'náraz do bedny',hx,hh+70);p.sp*=.4;p.vy=-220;p.nadrz=Math.max(0,p.nadrz-.4)}
+  if(d.hot&&dx>120){d.hot=0;if(!d.hit&&d.min<115){tes++;p.nadrz=Math.min(N.nadrz,p.nadrz+N.nadrz*.27);rekni('těsně! +palivo',hx,hh+80,'#9fd8ff')}d.hit=0;d.min=999}}
+ // okna: předání při průletu kolem, středem okna je spropitné
+ for(const o of OKNA){if(o.s)continue;const dy=Math.abs(p.y+KH/2-o.h);if(Math.abs(p.x-o.x)<22&&dy<78){o.s=1;dor++;if(dy<32){spr++;rekni('doručeno + spropitné',o.x,o.h+110,'#9df0a8')}else rekni('doručeno',o.x,o.h+110,'#9df0a8')}else if(p.x>o.x+22){o.s=2;min++;rekni('okno minuto: nedoručeno',o.x,o.h+110,'#ffd27a')}}
+ if(p.x>=CIL){st='konec';konT=1;const v=Math.max(0,dor*20+spr*5-nar*5);souhrn=['Doručeno '+dor+' ze 3','Spropitné '+spr+'×   Nárazy '+nar+'   Těsné průlety '+tes,'Výdělek '+v+' korun   Pověst '+(dor-min>0?'+':'')+(dor-min),'Čas '+cas.toFixed(1).replace('.',',')+' s']}
+ p.vzd+=((p.onG?0:1)-p.vzd)*Math.min(1,dt*9);p.faze+=dt*(p.onG?p.sp/32:3);if(p.hop>0)p.hop-=dt;
+ if(p.onG)p.jet=0;p.nz=p.y-z;const bl=!p.onG&&p.vy<0&&p.nz<90,cr=p.onG?0:!p.jet?.04:bl?.12:p.tah?.6:.45;p.rot+=(cr-p.rot)*Math.min(1,dt*(bl?12:7))}
+// --- kresba ---
+let Z=1,CX=0,KX=400;const X=wx=>(wx-CX)*Z,Y=h=>820-(h-kamH)*Z;
+const R=(wx,h,w,hh,c)=>{g.fillStyle=c;g.fillRect(X(wx),Y(h+hh),w*Z,hh*Z)};
+const hsh=n=>{n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)};
+function popis(t,wx,h,c){if(!t)return;g.font=`600 ${Math.round(19*Math.max(1,Z*.9))}px system-ui,Arial`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(8,9,18,.8)';g.lineJoin='round';g.strokeText(t,X(wx),Y(h));g.fillStyle=c||'#d9d2e6';g.fillText(t,X(wx),Y(h))}
+function domy(){for(let i=-2;i<Math.ceil(DELKA/340)+6;i++){const x=i*340,w=332,h=560+hsh((i+40)%26)*150,c=['#3a2d55','#43315c','#352a52','#4a3560'][(i+40)%4];
+  if(X(x+w)<-10||X(x)>VW+10)continue;R(x,0,w,h,c);R(x,h,w,14,'#5a4674');R(x+w-26,0,26,h,'rgba(0,0,0,.14)');
+  for(let f=0;f<4;f++)for(let k=0;k<3;k++){const on=hsh(i*7+f*3+k)<.3;R(x+46+k*92,198+f*120,52,66,on?'#c9a25e':'#241b3a')}
+  R(x+130,0,70,120,'#241b3a')}}
+function pevne(s){const w=s.x1-s.x0,h=s.yt-s.yb;if(X(s.x1)<-60||X(s.x0)>VW+60)return;
+ if(s.t==='tram'){R(s.x0,26,w,h-26,'#c9462f');R(s.x0,h-22,w,22,'#e9e2d2');for(let k=0;k<6;k++)R(s.x0+24+k*96,70,72,48,'#2a3350');for(const k of[90,w-130]){g.fillStyle='#1a1526';g.beginPath();g.arc(X(s.x0+k),Y(22),22*Z,0,7);g.fill()}R(s.x0+w/2-3,h,6,70,'#777');R(s.x0-14,60,14,30,'#ffe08a')}
+ else if(s.t==='stanek'){R(s.x0,0,w,h-14,'#3f7a5a');R(s.x0-8,h-14,w+16,14,'#e9e2d2');R(s.x0+16,22,w-32,26,'#1f3d2e')}
+ else if(s.t==='bedny'){R(s.x0,0,w/2-2,h,'#a9773f');R(s.x0+w/2+2,0,w/2-2,h-22,'#8f6434');R(s.x0,h-6,w/2-2,6,'#c99555')}
+ else if(s.t==='vydech'){R(s.x0,0,w,h,'#5d546e');R(s.x0-6,h-10,w+12,10,'#8a8299')}
+ else if(s.t==='les'){R(s.x0,s.yb,w,h,'#b98a4e');for(let k=0;k<=4;k++)R(s.x0+k*(w-8)/4,0,8,s.yb,'#6e5a44');R(s.x0,s.yb-120,w,5,'#6e5a44')}
+ else if(s.t==='snura'){R(s.x0,s.yb,w,h,'#e9e2d2');R(s.x0-6,0,6,s.yt+20,'#6e5a44');R(s.x1,0,6,s.yt+20,'#6e5a44');for(let k=0;k<5;k++)R(s.x0+24+k*56,s.yb-46,34,46,['#9fd8ff','#e9e2d2','#f0b24a','#e9e2d2','#c9462f'][k])}
+ else if(s.t==='most'){R(s.x0,s.yb,w,h,'#7d7390');R(s.x0,s.yt-16,w,16,'#a59cb8');R(s.x0,s.yb,w,12,'#5d546e');for(let k=0;k<3;k++)R(s.x0+36+k*88,s.yb+110,52,70,'#c9a25e')}
+ g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.strokeRect(X(s.x0),Y(s.yt),w*Z,2)}
+function para(){if(X(PARA.x1)<0||X(PARA.x0)>VW)return;R(PARA.x0,0,PARA.x1-PARA.x0,PARA.yt,'rgba(255,255,255,.07)');g.fillStyle='rgba(255,255,255,.22)';for(let k=0;k<16;k++){const h=((T*420+k*97)%PARA.yt),x=PARA.x0+20+hsh(k)*(PARA.x1-PARA.x0-40);g.fillRect(X(x),Y(h+50),8*Z,50*Z)}popis('pára: nadnese tě bez paliva',(PARA.x0+PARA.x1)/2,PARA.yt+18,'#9df0a8')}
+function prekazka(d){const[hx,hh]=d.f(cas),x=X(hx),y=Y(hh);if(x<-200||x>VW+200)return;
+ if(d.A){g.strokeStyle='rgba(255,140,120,.45)';g.lineWidth=3;g.setLineDash([10,12]);g.beginPath();g.moveTo(X(d.A[0]),Y(d.A[1]));g.lineTo(X(d.B[0]),Y(d.B[1]));g.stroke();g.setLineDash([]);R(d.A[0]-40,d.A[1]+30,80,16,'#1c2036');R(d.B[0]-30,d.B[1]-50,60,80,'#c9a25e')}
+ if(d.t==='bedna'){g.strokeStyle='#6e5a44';g.lineWidth=4;g.beginPath();g.moveTo(x,Y(760));g.lineTo(x,y);g.stroke();g.fillStyle='#a9773f';g.fillRect(x-40*Z,y-40*Z,80*Z,80*Z);g.strokeStyle='#5e3f1c';g.lineWidth=4;g.strokeRect(x-40*Z,y-40*Z,80*Z,80*Z);g.beginPath();g.moveTo(x-40*Z,y-40*Z);g.lineTo(x+40*Z,y+40*Z);g.stroke()}
+ else{if(d.nese&&d.nese(cas)){g.fillStyle='#d9a066';g.fillRect(x-16*Z,y+16*Z,32*Z,26*Z)}
+  g.fillStyle='#1c2036';g.fillRect(x-34*Z,y-16*Z,68*Z,32*Z);g.fillStyle='#8fa2e6';g.fillRect(x-58*Z,y-26*Z,40*Z,5*Z);g.fillRect(x+18*Z,y-26*Z,40*Z,5*Z);g.fillStyle='#ff4a3d';g.beginPath();g.arc(x-16*Z,y,9*Z,0,7);g.fill();g.fillStyle='rgba(255,74,61,.16)';g.beginPath();g.arc(x,y,52*Z,0,7);g.fill()}
+ popis(d.n,hx,hh+(d.t==='bedna'?56:38),'#ffb3a8')}
+function okno(o){const x=X(o.x),y=Y(o.h),pu=.5+.5*Math.sin(T*5),c=o.s===1?'#9df0a8':o.s===2?'#8a8299':'#ffe08a';if(x<-200||x>VW+200)return;
+ g.fillStyle=o.s?'rgba(0,0,0,0)':`rgba(255,210,122,${.14+.1*pu})`;g.beginPath();g.arc(x,y,120*Z,0,7);g.fill();
+ g.fillStyle='#5a4674';g.fillRect(x-44*Z,y-56*Z,88*Z,112*Z);g.fillStyle=c;g.fillRect(x-36*Z,y-48*Z,72*Z,96*Z);
+ g.fillStyle='#2b1a2c';g.beginPath();g.arc(x-6*Z,y-2*Z,13*Z,0,7);g.fill();g.fillRect(x-24*Z,y+12*Z,36*Z,36*Z);g.fillRect(x+6*Z,y-12*Z,7*Z,30*Z);
+ if(!o.s){g.strokeStyle='#ffe2a0';g.lineWidth=4;g.setLineDash([14,10]);g.lineDashOffset=-T*40;g.strokeRect(x-70*Z,y-78*Z,140*Z,156*Z);g.setLineDash([])}
+ popis(o.s===1?'doručeno':o.s===2?'nedoručeno':'okno ('+o.p+'): prolétni kolem',o.x,o.h+96,c)}
+function sipky(){ // co je mimo záběr nahoře nebo dole
+ for(const o of OKNA){if(o.s)continue;const x=X(o.x),y=Y(o.h);if(x<0||x>VW+500)continue;const xx=Math.min(VW-60,Math.max(60,x));if(y<70||y>VH-120){const n=y<70,yy=n?86:VH-130;g.fillStyle='#ffe08a';g.beginPath();g.moveTo(xx,yy+(n?-26:26));g.lineTo(xx-20,yy);g.lineTo(xx+20,yy);g.fill();g.font='600 20px system-ui,Arial';g.textAlign='center';g.fillText('okno',xx,yy+(n?24:-10))}}}
+function kuryr(){const x=X(p.x),y=Y(p.y);g.save();g.translate(x,y-32*Z);g.scale(Z,Z);if(p.inv>0&&Math.floor(T*14)%2)g.globalAlpha=.45;
+ const bez=1-p.vzd,lt=Math.min(1,p.rot/.45)*p.vzd;g.rotate(.1*bez+p.rot);g.lineCap='round';g.lineJoin='round';
+ if(p.tah>0&&!p.onG){const d=(34+Math.sin(T*50)*6)*p.tah;g.fillStyle='#ff7a2c';g.beginPath();g.moveTo(-22,-6);g.lineTo(-17,-6+d+14);g.lineTo(-10,-6);g.fill();g.fillStyle='#ffd27a';g.beginPath();g.moveTo(-20,-6);g.lineTo(-17,-6+d*.6+8);g.lineTo(-13,-6);g.fill()}
+ const k=Math.sin(p.faze),k2=Math.sin(p.faze+Math.PI);
+ for(const[q,c]of[[k2,'#171c31'],[k,'#232a44']]){const pr=c==='#232a44'?1:0,sk=p.vzd*(1-lt),fx=q*17*bez-9*lt+4*pr*lt+(pr?9:-7)*sk,fy=32-Math.max(0,-q)*11*bez-(pr?9:2)*sk,kx=fx*.5+7*bez+(pr?9:0)*sk,ky=17-3*sk;g.strokeStyle=c;g.lineWidth=9;g.beginPath();g.moveTo(0,0);g.lineTo(kx,ky);g.lineTo(fx,fy);g.stroke();g.strokeStyle='#0e1222';g.lineWidth=9;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+9,fy);g.stroke()}
+ g.strokeStyle='#f0b24a';g.lineWidth=6;g.beginPath();g.moveTo(-2,-30);g.quadraticCurveTo(-18,-32+Math.sin(T*9)*4,-34-p.sp*.02,-26+Math.sin(T*7)*6);g.stroke();
+ g.fillStyle='#7f8bb0';g.fillRect(-24,-30,13,26);g.fillStyle='#c9462f';g.beginPath();g.roundRect(-11,-34,22,36,7);g.fill();g.fillStyle='#d9a066';g.fillRect(4,-14,15,13);g.strokeStyle='#7a4f2b';g.lineWidth=2;g.strokeRect(4,-14,15,13);
+ g.strokeStyle='#8e2c26';g.lineWidth=7;g.beginPath();g.moveTo(3,-27);g.lineTo(14+6*lt-k*7*bez,-17-8*lt-5*p.vzd*(1-lt));g.stroke();
+ g.fillStyle='#e9e2d2';g.beginPath();g.arc(2,-45,11,0,7);g.fill();g.fillStyle='#1a2340';g.fillRect(4,-49,10,7);g.restore()}
+function kresli(){g.setTransform(sc,0,0,sc,0,0);Z=1.3;KX=VW*.26;CX=p.x-KX/Z;
+ const ck=Math.max(0,Math.min(430,p.y-170+p.vy*.22));kamH+=(ck-kamH)*.1;
+ const q=g.createLinearGradient(0,0,0,VH);[[0,'#161a3a'],[.4,'#43305f'],[.7,'#a24d63'],[1,'#ee8a5c']].forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,VW,VH);
+ g.save();if(zab>0)g.translate((Math.random()-.5)*14,(Math.random()-.5)*8);
+ for(let i=0;i<40;i++){const w=130+hsh(i)*120,x=((i*210-CX*.3)%(40*210)+40*210)%(40*210)-300,h=300+hsh(i+9)*330;g.fillStyle='rgba(120,62,98,.55)';g.fillRect(x,820+kamH*.3-h,w,h)}
+ domy();R(-800,-200,DELKA+1600,200,'#1d1830');R(-800,-6,DELKA+1600,6,'#6a6080');for(let x=-720;x<DELKA+700;x+=90)R(x,-20,44,4,'#2c2544');
+ para();for(const s of SOL)pevne(s);for(const w of OKNA)okno(w);for(const d of HAZ)prekazka(d);
+ for(const s of SOL)popis(s.n,(s.x0+s.x1)/2,s.yt+(s.t==='snura'?30:18));
+ for(let k=0;k<14;k++)R(CIL+(k%2)*14,k*44,14,44,k%2?'#fff':'#1a1526');popis('konec ulice',CIL,640,'#fff');
+ for(const h of hlasky){g.globalAlpha=Math.min(1,h.z*2);popis(h.t,h.x,h.h+(1.4-h.z)*50,h.c);g.globalAlpha=1}
+ kuryr();g.restore();if(st==='let')sipky();
+ g.fillStyle='rgba(8,9,18,.7)';g.fillRect(0,VH-54,VW,54);g.font='600 24px system-ui,Arial';g.textAlign='left';g.fillStyle='#fff';
+ g.fillText('Zásilky',24,VH-19);for(let i=0;i<3;i++){const o=OKNA[i];g.fillStyle=o.s===1?'#9df0a8':o.s===2?'#6a6080':'#d9a066';g.fillRect(118+i*34,VH-40,26,26)}
+ g.fillStyle='#fff';g.fillText('Nárazy '+nar+'    Těsně '+tes,240,VH-19);
+ const dot='ontouchstart'in window,nap=dot?'Ťuk = výskok · drž = tryska · tah dolů = seskok z lešení':'Mezerník: ťuk = výskok, drž = tryska · šipka dolů = seskok z lešení';
+ g.textAlign='right';g.fillStyle='#ffd27a';g.fillText(nap,VW-24,VH-19);
+ {g.fillStyle='rgba(8,9,18,.7)';g.fillRect(24,VH-96,260,30);g.fillStyle=p.nadrz<.5?'#ff8a7a':'#ffb14a';g.fillRect(28,VH-92,252*Math.max(0,p.nadrz)/N.nadrz,22);g.fillStyle='#fff';g.font='600 18px system-ui,Arial';g.textAlign='left';g.fillText('nádrž trysky',36,VH-75)}
+ const velky=(t,y,f,c)=>{g.font=f;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(8,9,18,.8)';g.lineJoin='round';g.strokeText(t,VW/2,y);g.fillStyle=c;g.fillText(t,VW/2,y)};
+ if(st==='cekej'){velky('Zakázka A: Pochůzka',270,'800 64px system-ui,Arial','#ffd27a');velky('Tři zásilky do tří oken. Prolétni těsně kolem každého.',330,'600 30px system-ui,Arial','#d9d2e6');velky(nap,385,'600 30px system-ui,Arial','#fff');velky(dot?'Ťukni a vyběhni':'Zmáčkni mezerník a vyběhni',450,'700 38px system-ui,Arial','#ffe2a0')}
+ else if(st==='konec'&&souhrn){g.fillStyle='rgba(8,9,18,.72)';g.fillRect(VW/2-440,190,880,360);velky(souhrn[0],270,'800 58px system-ui,Arial',dor===3?'#9df0a8':'#ffd27a');velky(souhrn[1],335,'600 30px system-ui,Arial','#d9d2e6');velky(souhrn[2],395,'700 38px system-ui,Arial','#fff');velky(souhrn[3],445,'600 26px system-ui,Arial','#d9d2e6');if(konT<=0)velky(dot?'Ťukni a leť znovu':'Mezerník = znovu',510,'700 32px system-ui,Arial','#ffe2a0')}}
+let po=0;function smycka(t){const dt=Math.min(.033,(t-po)/1000||0);po=t;krok(dt);kresli();requestAnimationFrame(smycka)}requestAnimationFrame(smycka);
+// pro zkoušku strojem
+window.Z9={p,stav:()=>({st,x:p.x,y:p.y,vy:p.vy,sp:p.sp,onG:p.onG,nadrz:p.nadrz,dor,min,nar,tes,spr,cas,souhrn,okna:OKNA.map(o=>o.s)}),vstup:u=>{kl.u=u;prepocet()},seskok,krok,kresli,reset,N:()=>N};
+</script></body></html>

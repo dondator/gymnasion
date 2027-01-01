@@ -9,6 +9,8 @@ Nová hra, ne přestavba Vánoční rozvážky. **Hlavní zdroj je dokument:** h
 - `zkouska.html` – zkouška pohybu z jednoduchých tvarů (nezávislá na `s.js`): běh a tryska na jedno tlačítko
   ve třech nastaveních (tabulka `NAST`: A lehká, B střední, C ostrá), kamera sleduje kurýra, jedna ulice. Volný let a střemhlav Dominik zamítl. Výšky se počítají od dlažby nahoru. `window.Z9` je pro zkoušku strojem.
   První zkouška `let.html` (let nad střechami) neobstála a je smazaná. V `s.js` po ní zůstaly volby kurýra `fl`, `sv`, `lg`.
+- `zakazka-a.html` – první zakázka „Pochůzka“ z jednoduchých tvarů (vychází ze `zkouska.html`, nastavení B, nádrž se plní 3 s): jedoucí tramvaj,
+  kladka, dron s trasou, šňůra (odraz), pára, kolona dronů, tři okna, souhrn s výdělkem. Tah dolů / šipka dolů = seskok z lešení. Pevné věci `SOL`, pohyblivé `HAZ` (funkce času `cas`). `window.Z9` pro zkoušku strojem.
 - Nic z `test/nastroje/` a `test/zdroj/` (Vánoční rozvážka) není potřeba číst, dokud se nebude přebírat fyzika letu,
   generátor tratí nebo testovací bot. Pak: `test/nastroje/README.md`, hledat jen příslušný oddíl.
 - Mění se jen složka `test/plna-verze/`. Ostrá vánoční hra v kořeni se neupravuje.
